@@ -26,6 +26,7 @@ import os
 
 import cv2
 import numpy as np
+from skimage.filters import threshold_multiotsu
 
 import tiles
 from frames import make_source
@@ -50,10 +51,13 @@ def whitish(bgr):
     survive), falling back to binary Otsu if multi-Otsu can't split."""
     mn = _CLAHE.apply(bgr.min(axis=2).astype("uint8"))
     try:
-        from skimage.filters import threshold_multiotsu
         t = threshold_multiotsu(mn, classes=3)
         m = ((mn > t[-1]).astype("uint8")) * 255
-    except Exception:
+    except ValueError:
+        # too few distinct intensity levels to split into 3 classes (e.g. a
+        # near-blank crop) -- fall back to binary Otsu. NOT for a missing
+        # skimage import: that should fail loudly, not silently degrade
+        # segmentation (see requirements.txt).
         _, m = cv2.threshold(mn, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), "uint8"))
 
