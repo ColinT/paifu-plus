@@ -1,6 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import {
+  HelloServerMessage,
   PingClientMessage,
+  PongServerMessage,
   ServerMessageType,
   getServerMessage,
 } from '@paifu/game-protocol';
@@ -42,11 +44,11 @@ export class GameServerService {
           return;
         }
         this.lastServerMessageType.set(serverMessage.type);
-        if (serverMessage.type === ServerMessageType.Pong) {
+        if (serverMessage instanceof PongServerMessage) {
           window.clearTimeout(timer);
           this.status.set(GameServerPingStatus.Ok);
           webSocket.close();
-        } else if (serverMessage.type === ServerMessageType.Hello) {
+        } else if (serverMessage instanceof HelloServerMessage) {
           this.status.set(GameServerPingStatus.Connected);
         }
       } catch {
