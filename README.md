@@ -21,6 +21,7 @@ Angular apps (`mahjong-web`, `mahjong-admin`) use **Angular 22** and need **Node
 
 ```bash
 npm install
+npm run check:eof-newline   # CI enforces final LF on tracked text sources
 npm run build          # PaifuPlus
 npm run test           # PaifuPlus unit tests
 npm run dev:paifu      # Vite dev server
