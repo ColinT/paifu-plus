@@ -2,18 +2,18 @@
 
 Mahjong-related apps and shared libraries.
 
-| Path | Purpose |
-|------|---------|
-| [apps/paifu-plus](apps/paifu-plus) | Paifu PDF editor → Tenhou JSON ([paifu-plus.web.app](https://paifu-plus.web.app)) |
-| [apps/mahjong-web](apps/mahjong-web) | Online player client (Angular + Firebase Hosting, project `red-dragons-riichi-mahjong`) |
-| [apps/mahjong-admin](apps/mahjong-admin) | Customer support console — **skeleton** |
-| [packages/riichi-core](packages/riichi-core) | Shared riichi domain (extract from PaifuPlus) |
-| [packages/game-protocol](packages/game-protocol) | WebSocket / API message types |
-| [packages/rulesets](packages/rulesets) | Gamemode & ruleset metadata |
-| [services/game-server](services/game-server) | Authoritative match server — **health + ping/pong** |
-| [services/firebase](services/firebase) | Shared notes for the mahjong Firebase project (`red-dragons-riichi-mahjong`) |
-| [clients/playcanvas](clients/playcanvas) | PlayCanvas project placeholder |
-| [tools/video-transcribe](tools/video-transcribe) | Broadcast → record pipeline (Python) |
+| Path                                             | Purpose                                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [apps/paifu-plus](apps/paifu-plus)               | Paifu PDF editor → Tenhou JSON ([paifu-plus.web.app](https://paifu-plus.web.app))       |
+| [apps/mahjong-web](apps/mahjong-web)             | Online player client (Angular + Firebase Hosting, project `red-dragons-riichi-mahjong`) |
+| [apps/mahjong-admin](apps/mahjong-admin)         | Customer support console — **skeleton**                                                 |
+| [packages/riichi-core](packages/riichi-core)     | Shared riichi domain (extract from PaifuPlus)                                           |
+| [packages/game-protocol](packages/game-protocol) | WebSocket / API message types                                                           |
+| [packages/rulesets](packages/rulesets)           | Gamemode & ruleset metadata                                                             |
+| [services/game-server](services/game-server)     | Authoritative match server — **health + ping/pong**                                     |
+| [services/firebase](services/firebase)           | Shared notes for the mahjong Firebase project (`red-dragons-riichi-mahjong`)            |
+| [clients/playcanvas](clients/playcanvas)         | PlayCanvas project placeholder                                                          |
+| [tools/video-transcribe](tools/video-transcribe) | Broadcast → record pipeline (Python)                                                    |
 
 ## Commands (from repo root)
 
@@ -21,7 +21,7 @@ Angular apps (`mahjong-web`, `mahjong-admin`) use **Angular 22** and need **Node
 
 ```bash
 npm install
-npm run check:eof-newline   # CI enforces final LF on tracked text sources
+npm run format:check   # Prettier (includes final LF / endOfLine lf); npm run format to fix
 npm run build          # PaifuPlus
 npm run test           # PaifuPlus unit tests
 npm run dev:paifu      # Vite dev server

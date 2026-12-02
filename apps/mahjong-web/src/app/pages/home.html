@@ -1,7 +1,9 @@
 <section class="page">
   <h1>Home</h1>
   @if (authentication.user(); as signedInUser) {
-    <p>Signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.</p>
+    <p>
+      Signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.
+    </p>
     <p><a routerLink="/lobby">Open lobby</a></p>
   } @else {
     <p>Sign in with Google to reach the lobby.</p>
@@ -13,8 +15,7 @@
       <h2>Game server (dev)</h2>
       <p>
         Optional WebSocket ping to <code>services/game-server</code> at
-        <code>ws://localhost:8080</code>. Start it with
-        <code>npm run dev:game-server</code>.
+        <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
       </p>
       <button type="button" (click)="gameServer.ping()">Ping</button>
       <p class="status">Status: {{ gameServer.status() }}</p>

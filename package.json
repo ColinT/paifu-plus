@@ -18,7 +18,10 @@
     "build:game-server": "npm run build -w @paifu/game-server",
     "build:mahjong-web": "npm run build -w @paifu/mahjong-web",
     "build:mahjong-admin": "npm run build -w @paifu/mahjong-admin",
-    "check:eof-newline": "node scripts/check-eof-newline.mjs",
-    "fix:eof-newline": "node scripts/check-eof-newline.mjs --fix"
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1"
   }
 }

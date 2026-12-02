@@ -25,11 +25,11 @@ Home → **Ping** sends `PingClientMessage` and expects `HelloServerMessage` / `
 
 ## Firebase
 
-| | |
-|---|---|
-| Project | `red-dragons-riichi-mahjong` (not `paifu-plus`) |
+|                |                                                   |
+| -------------- | ------------------------------------------------- |
+| Project        | `red-dragons-riichi-mahjong` (not `paifu-plus`)   |
 | Hosting config | `firebase.json` / `.firebaserc` in this directory |
-| Web SDK config | `src/environments/firebase.ts` |
+| Web SDK config | `src/environments/firebase.ts`                    |
 
 Google sign-in needs:
 

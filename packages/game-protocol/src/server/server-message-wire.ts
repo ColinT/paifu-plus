@@ -12,14 +12,21 @@ import {
   parseWireMessageTypeOrThrow,
 } from '../parse-utilities.js';
 
-export type { ServerMessage as ServerMessageWire, HelloServerMessageWire, PongServerMessageWire, RoomStateServerMessageWire };
+export type {
+  ServerMessage as ServerMessageWire,
+  HelloServerMessageWire,
+  PongServerMessageWire,
+  RoomStateServerMessageWire,
+};
 
 export function parsePongServerMessageWire(record: Record<string, unknown>): PongServerMessageWire {
   parseWireMessageTypeOrThrow(record, ServerMessageType.Pong, 'PongServerMessage');
   return { type: ServerMessageType.Pong };
 }
 
-export function parseHelloServerMessageWire(record: Record<string, unknown>): HelloServerMessageWire {
+export function parseHelloServerMessageWire(
+  record: Record<string, unknown>,
+): HelloServerMessageWire {
   parseWireMessageTypeOrThrow(record, ServerMessageType.Hello, 'HelloServerMessage');
   return {
     type: ServerMessageType.Hello,
@@ -49,7 +56,10 @@ export function parseRoomStateServerMessageWire(
 
 export function parseServerMessageWire(raw: unknown): ServerMessage {
   const record = parseRecordOrThrow(raw, 'Server message must be a JSON object');
-  const wireType = parseStringOrThrow(record['type'], 'Server message field "type" must be a string');
+  const wireType = parseStringOrThrow(
+    record['type'],
+    'Server message field "type" must be a string',
+  );
   switch (wireType) {
     case ServerMessageType.Pong:
       return parsePongServerMessageWire(record);

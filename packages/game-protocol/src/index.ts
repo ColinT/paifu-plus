@@ -23,14 +23,8 @@ export {
   parseWireMessageTypeOrThrow,
 } from './parse-utilities.js';
 
-export {
-  parseClientMessageWire,
-  type ClientMessageWire,
-} from './client/client-message-wire.js';
-export {
-  parseServerMessageWire,
-  type ServerMessageWire,
-} from './server/server-message-wire.js';
+export { parseClientMessageWire, type ClientMessageWire } from './client/client-message-wire.js';
+export { parseServerMessageWire, type ServerMessageWire } from './server/server-message-wire.js';
 
 export { ClientWireMessage } from './client/client-wire-message.js';
 export { PingClientMessage } from './client/ping-client-message.js';

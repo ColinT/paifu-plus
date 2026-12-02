@@ -1,0 +1,8 @@
+.claude/
+node_modules/
+dist/
+.angular/
+**/dist/
+apps/paifu-plus/
+tools/video-transcribe/
+package-lock.json

@@ -34,4 +34,5 @@ export type RoomStateServerMessageWire = {
   readonly revision: number;
 };
 
-export type ServerMessage = PongServerMessageWire | HelloServerMessageWire | RoomStateServerMessageWire;
+export type ServerMessage =
+  PongServerMessageWire | HelloServerMessageWire | RoomStateServerMessageWire;

@@ -23,16 +23,16 @@ Use that ID everywhere below unless they give a different hosting site name.
 
 ## What exists today
 
-| Piece | Location | State |
-|--------|-----------|--------|
-| Angular 19 shell | `apps/mahjong-web` | Standalone app, default routes, placeholder home |
-| Admin shell (out of scope unless trivial) | `apps/mahjong-admin` | Placeholder only |
-| Wire types | `packages/game-protocol` | `ping` / `pong`, stub `join_room` |
-| Ruleset stubs | `packages/rulesets` | `riichi-default` metadata only |
-| Riichi library | `packages/riichi-core` | Empty skeleton; real code still in `apps/paifu-plus/src/core` |
-| Game server | `services/game-server` | `GET /health`, WebSocket `hello` + `ping`→`pong` |
-| Firebase placeholder | `services/firebase/` | README + deny-all `firestore.rules` |
-| PlayCanvas | `clients/playcanvas/` | README only |
+| Piece                                     | Location                 | State                                                         |
+| ----------------------------------------- | ------------------------ | ------------------------------------------------------------- |
+| Angular 19 shell                          | `apps/mahjong-web`       | Standalone app, default routes, placeholder home              |
+| Admin shell (out of scope unless trivial) | `apps/mahjong-admin`     | Placeholder only                                              |
+| Wire types                                | `packages/game-protocol` | `ping` / `pong`, stub `join_room`                             |
+| Ruleset stubs                             | `packages/rulesets`      | `riichi-default` metadata only                                |
+| Riichi library                            | `packages/riichi-core`   | Empty skeleton; real code still in `apps/paifu-plus/src/core` |
+| Game server                               | `services/game-server`   | `GET /health`, WebSocket `hello` + `ping`→`pong`              |
+| Firebase placeholder                      | `services/firebase/`     | README + deny-all `firestore.rules`                           |
+| PlayCanvas                                | `clients/playcanvas/`    | README only                                                   |
 
 **Architecture (locked for later phases, design against this now):**
 

@@ -10,11 +10,13 @@ import {
   parseWireMessageTypeOrThrow,
 } from '../parse-utilities.js';
 
-export type { ClientMessage as ClientMessageWire, JoinRoomClientMessageWire, PingClientMessageWire };
+export type {
+  ClientMessage as ClientMessageWire,
+  JoinRoomClientMessageWire,
+  PingClientMessageWire,
+};
 
-export function parsePingClientMessageWire(
-  record: Record<string, unknown>,
-): PingClientMessageWire {
+export function parsePingClientMessageWire(record: Record<string, unknown>): PingClientMessageWire {
   parseWireMessageTypeOrThrow(record, ClientMessageType.Ping, 'PingClientMessage');
   return { type: ClientMessageType.Ping };
 }
@@ -38,7 +40,10 @@ export function parseJoinRoomClientMessageWire(
 
 export function parseClientMessageWire(raw: unknown): ClientMessage {
   const record = parseRecordOrThrow(raw, 'Client message must be a JSON object');
-  const wireType = parseStringOrThrow(record['type'], 'Client message field "type" must be a string');
+  const wireType = parseStringOrThrow(
+    record['type'],
+    'Client message field "type" must be a string',
+  );
   switch (wireType) {
     case ClientMessageType.Ping:
       return parsePingClientMessageWire(record);
