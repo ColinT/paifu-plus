@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../environments/environment';
+import { AuthenticationProviderId } from '../core/authentication/authentication-provider-id';
 import { AuthenticationService } from '../core/authentication.service';
 
 @Component({
@@ -10,4 +12,9 @@ import { AuthenticationService } from '../core/authentication.service';
 })
 export class LoginPage {
   readonly authentication = inject(AuthenticationService);
+  readonly isGoogleOAuthReady = Boolean(environment.googleOAuthClientId);
+
+  beginGoogleSignIn(): void {
+    this.authentication.beginSignIn(AuthenticationProviderId.Google);
+  }
 }

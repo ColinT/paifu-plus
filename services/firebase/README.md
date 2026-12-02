@@ -8,7 +8,7 @@ Planned targets:
 
 - **mahjong-web** — player Angular app + PlayCanvas shell
 - **mahjong-admin** — support console (callable functions only)
-- **Cloud Functions** — Twitch OAuth bridge, matchmaking, admin callables
+- **Cloud Functions** — `services/firebase/functions` (`exchangeOAuthSignIn` for Google OAuth → custom token; Twitch later)
 - **Firestore** — users, rooms, match records, support audit log
 
 PaifuPlus continues to deploy from `apps/paifu-plus` to project `paifu-plus`.

@@ -12,8 +12,13 @@
         Firebase web config is not set. Add the SDK snippet from project settings to
         <code>src/environments/firebase.ts</code>.
       </p>
+    } @else if (!isGoogleOAuthReady) {
+      <p class="error">
+        Google OAuth client ID is not set. Add <code>googleOAuthClientId</code> to the Angular
+        environment and register the callback URL in Google Cloud Console.
+      </p>
     }
-    <button type="button" (click)="authentication.signInWithGoogle()">Continue with Google</button>
+    <button type="button" (click)="beginGoogleSignIn()">Continue with Google</button>
   }
   @if (authentication.error()) {
     <p class="error">{{ authentication.error() }}</p>

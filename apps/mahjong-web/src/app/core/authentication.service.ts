@@ -1,36 +1,39 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   Auth as FirebaseAuthentication,
-  GoogleAuthProvider,
   type User,
-  getRedirectResult,
-  signInWithPopup,
-  signInWithRedirect,
+  signInWithCustomToken,
   signOut as firebaseSignOut,
   user,
 } from '@angular/fire/auth';
 import { isFirebaseConfigured } from '../../environments/firebase';
+import { AuthenticationProviderId } from './authentication/authentication-provider-id';
+import type { AuthenticationProvider } from './authentication/authentication-provider';
+import { AUTHENTICATION_PROVIDERS } from './authentication/authentication-providers.token';
+import { GoogleAuthenticationProvider } from './authentication/google-authentication.provider';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
   private readonly firebaseAuthentication = inject(FirebaseAuthentication, { optional: true });
+  private readonly providersById: Map<AuthenticationProviderId, AuthenticationProvider>;
 
   readonly isConfigured = isFirebaseConfigured && Boolean(this.firebaseAuthentication);
+  readonly isBusy = signal(false);
   readonly error = signal<string | null>(null);
   readonly user = this.firebaseAuthentication
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
     : signal<User | null>(null);
+  readonly userId = computed(() => this.user()?.uid ?? null);
 
   constructor() {
-    if (this.firebaseAuthentication) {
-      void getRedirectResult(this.firebaseAuthentication).catch((caughtError: unknown) => {
-        this.error.set(this.getErrorMessage(caughtError));
-      });
-    }
+    const configuredProviders = inject(AUTHENTICATION_PROVIDERS, { optional: true }) ?? [
+      inject(GoogleAuthenticationProvider),
+    ];
+    this.providersById = new Map(configuredProviders.map((provider) => [provider.id, provider]));
   }
 
-  async signInWithGoogle(): Promise<void> {
+  beginSignIn(providerId: AuthenticationProviderId): void {
     this.error.set(null);
     if (!this.firebaseAuthentication) {
       this.error.set(
@@ -38,16 +41,45 @@ export class AuthenticationService {
       );
       return;
     }
-    const provider = new GoogleAuthProvider();
+
     try {
-      await signInWithPopup(this.firebaseAuthentication, provider);
+      this.getProvider(providerId).beginSignIn();
     } catch (caughtError: unknown) {
-      if (this.getErrorCode(caughtError) === 'auth/popup-blocked') {
-        await signInWithRedirect(this.firebaseAuthentication, provider);
-        return;
-      }
       this.error.set(this.getErrorMessage(caughtError));
     }
+  }
+
+  async completeSignInFromCallback(
+    providerId: AuthenticationProviderId,
+    authorizationCode: string,
+    state: string,
+  ): Promise<void> {
+    this.error.set(null);
+    this.isBusy.set(true);
+    if (!this.firebaseAuthentication) {
+      this.error.set('Firebase web config is not set.');
+      this.isBusy.set(false);
+      return;
+    }
+
+    try {
+      const customToken = await this.getProvider(providerId).exchangeAuthorizationCode(
+        authorizationCode,
+        state,
+      );
+      await signInWithCustomToken(this.firebaseAuthentication, customToken);
+    } catch (caughtError: unknown) {
+      this.error.set(this.getErrorMessage(caughtError));
+      throw caughtError;
+    } finally {
+      this.isBusy.set(false);
+    }
+  }
+
+  getProviderForCallbackSegment(callbackSegment: string): AuthenticationProvider | undefined {
+    return [...this.providersById.values()].find(
+      (provider) => provider.callbackSegment === callbackSegment,
+    );
   }
 
   async signOut(): Promise<void> {
@@ -58,10 +90,12 @@ export class AuthenticationService {
     await firebaseSignOut(this.firebaseAuthentication);
   }
 
-  private getErrorCode(caughtError: unknown): string | undefined {
-    return typeof caughtError === 'object' && caughtError !== null && 'code' in caughtError
-      ? String((caughtError as { code: unknown }).code)
-      : undefined;
+  private getProvider(providerId: AuthenticationProviderId): AuthenticationProvider {
+    const provider = this.providersById.get(providerId);
+    if (!provider) {
+      throw new Error(`Unknown authentication provider: ${providerId}`);
+    }
+    return provider;
   }
 
   private getErrorMessage(caughtError: unknown): string {

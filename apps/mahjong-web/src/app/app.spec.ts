@@ -14,9 +14,11 @@ describe('App', () => {
           provide: AuthenticationService,
           useValue: {
             user: signal(null),
+            userId: () => null,
             error: signal(null),
+            isBusy: signal(false),
             signOut: async () => undefined,
-            signInWithGoogle: async () => undefined,
+            beginSignIn: () => undefined,
           },
         },
       ],

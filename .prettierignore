@@ -6,3 +6,4 @@ dist/
 apps/paifu-plus/
 tools/video-transcribe/
 package-lock.json
+services/firebase/functions/lib/
