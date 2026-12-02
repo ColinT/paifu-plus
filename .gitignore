@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-tsc/
+.angular/
 *.log
 .DS_Store
 scratch/
