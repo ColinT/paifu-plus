@@ -1,0 +1,19 @@
+<section class="page">
+  <h1>Sign in</h1>
+  @if (auth.user(); as u) {
+    <p>Already signed in as <strong>{{ u.displayName || u.email }}</strong>.</p>
+    <p><a routerLink="/">Back home</a> · <a routerLink="/lobby">Lobby</a></p>
+  } @else {
+    <p>Use a Google account. Twitch sign-in is not in this phase.</p>
+    @if (!auth.configured) {
+      <p class="error">
+        Firebase web config is not set. Add the SDK snippet from project settings to
+        <code>src/environments/firebase.ts</code>.
+      </p>
+    }
+    <button type="button" (click)="auth.signInWithGoogle()">Continue with Google</button>
+  }
+  @if (auth.error()) {
+    <p class="error">{{ auth.error() }}</p>
+  }
+</section>

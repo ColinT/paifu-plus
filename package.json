@@ -14,6 +14,7 @@
     "test": "npm run test -w paifuplus",
     "dev:paifu": "npm run dev -w paifuplus",
     "dev:game-server": "npm run dev -w @paifu/game-server",
+    "dev:mahjong-web": "npm run start -w @paifu/mahjong-web",
     "build:game-server": "npm run build -w @paifu/game-server",
     "build:mahjong-web": "npm run build -w @paifu/mahjong-web",
     "build:mahjong-admin": "npm run build -w @paifu/mahjong-admin"

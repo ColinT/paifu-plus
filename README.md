@@ -5,13 +5,13 @@ Mahjong-related apps and shared libraries.
 | Path | Purpose |
 |------|---------|
 | [apps/paifu-plus](apps/paifu-plus) | Paifu PDF editor → Tenhou JSON ([paifu-plus.web.app](https://paifu-plus.web.app)) |
-| [apps/mahjong-web](apps/mahjong-web) | Online player client (Angular + PlayCanvas) — **skeleton** |
+| [apps/mahjong-web](apps/mahjong-web) | Online player client (Angular + Firebase Hosting, project `red-dragons-riichi-mahjong`) |
 | [apps/mahjong-admin](apps/mahjong-admin) | Customer support console — **skeleton** |
 | [packages/riichi-core](packages/riichi-core) | Shared riichi domain (extract from PaifuPlus) |
 | [packages/game-protocol](packages/game-protocol) | WebSocket / API message types |
 | [packages/rulesets](packages/rulesets) | Gamemode & ruleset metadata |
 | [services/game-server](services/game-server) | Authoritative match server — **health + ping/pong** |
-| [services/firebase](services/firebase) | Future mahjong-online Firebase config |
+| [services/firebase](services/firebase) | Shared notes for the mahjong Firebase project (`red-dragons-riichi-mahjong`) |
 | [clients/playcanvas](clients/playcanvas) | PlayCanvas project placeholder |
 | [tools/video-transcribe](tools/video-transcribe) | Broadcast → record pipeline (Python) |
 
@@ -25,9 +25,12 @@ npm run build          # PaifuPlus
 npm run test           # PaifuPlus unit tests
 npm run dev:paifu      # Vite dev server
 npm run dev:game-server
+npm run dev:mahjong-web   # Angular ng serve (http://localhost:4200/)
 npm run build:mahjong-web
 npm run build:mahjong-admin
 ```
+
+`mahjong-web` deploys to Firebase project **`red-dragons-riichi-mahjong`** (GitHub secret `FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB`). PaifuPlus stays on project `paifu-plus`. See [apps/mahjong-web/README.md](apps/mahjong-web/README.md).
 
 ## AI disclaimer
 

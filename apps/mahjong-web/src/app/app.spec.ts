@@ -1,10 +1,25 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
 import { App } from './app';
+import { AuthService } from './core/auth.service';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            user: signal(null),
+            error: signal(null),
+            signOut: async () => undefined,
+            signInWithGoogle: async () => undefined,
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -13,11 +28,11 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render skeleton heading', async () => {
+  it('should render shell heading', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Mahjong online');
+    expect(compiled.querySelector('.brand')?.textContent).toContain('Mahjong online');
   });
 });

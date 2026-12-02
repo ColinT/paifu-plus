@@ -1,6 +1,8 @@
 # Firebase (mahjong-online)
 
-Placeholder for the **online client** Firebase project (separate from `paifu-plus` hosting).
+Firebase project **`red-dragons-riichi-mahjong`** (separate from `paifu-plus` hosting).
+
+Hosting for the player app lives in [`apps/mahjong-web`](../../apps/mahjong-web) (`firebase.json`, `.firebaserc`).
 
 Planned targets:
 
@@ -10,5 +12,3 @@ Planned targets:
 - **Firestore** — users, rooms, match records, support audit log
 
 PaifuPlus continues to deploy from `apps/paifu-plus` to project `paifu-plus`.
-
-Run `firebase init` here when the mahjong-online GCP/Firebase project exists.

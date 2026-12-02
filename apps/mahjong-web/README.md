@@ -1,59 +1,50 @@
-# MahjongWeb
+# Mahjong web (`@paifu/mahjong-web`)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Player-facing Angular 22 client for **red-dragons-riichi-mahjong**. Phase 1 is the auth shell, Firebase Hosting, and an optional local game-server ping. PlayCanvas, matchmaking, and Twitch are out of scope.
 
-## Development server
+Requires **Node.js ≥ 22.22.3**.
 
-To start a local development server, run:
+## Local development
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+From the monorepo root:
 
 ```bash
-ng generate component component-name
+npm install
+npm run dev:mahjong-web
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Then open `http://localhost:4200/`.
+
+Optional WebSocket ping (dev configuration only) talks to `services/game-server`:
 
 ```bash
-ng generate --help
+npm run dev:game-server
 ```
 
-## Building
+Home → **Ping** sends `{ "type": "ping" }` and expects `hello` / `pong`.
 
-To build the project run:
+## Firebase
+
+| | |
+|---|---|
+| Project | `red-dragons-riichi-mahjong` (not `paifu-plus`) |
+| Hosting config | `firebase.json` / `.firebaserc` in this directory |
+| Web SDK config | `src/environments/firebase.ts` |
+
+Google sign-in needs:
+
+1. A **Web** app in Firebase project settings (paste `apiKey` / `appId` / `messagingSenderId` into `src/environments/firebase.ts`).
+2. Authentication → Sign-in method → **Google** enabled.
+3. Authorized domains: `localhost` and the Hosting domain.
+
+## CI / deploy
+
+On merge to `master`, `.github/workflows/mahjong-web-hosting-merge.yml` builds this workspace and deploys Hosting with `entryPoint: apps/mahjong-web`.
+
+Create GitHub secret **`FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB`** (Firebase service account JSON for `red-dragons-riichi-mahjong`). Do not reuse `FIREBASE_SERVICE_ACCOUNT_PAIFU_PLUS`.
+
+PaifuPlus keeps deploying from `apps/paifu-plus` to project `paifu-plus`.
 
 ```bash
-ng build
+npm run build -w @paifu/mahjong-web
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
