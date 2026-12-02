@@ -1,10 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import {
-  ClientMessageType,
+  PingClientMessage,
   ServerMessageType,
-  getEncodedMessage,
   getServerMessage,
-  type ClientMessage,
 } from '@paifu/game-protocol';
 import { environment } from '../../environments/environment';
 import { GameServerPingStatus } from './game-server-ping-status';
@@ -25,14 +23,14 @@ export class GameServerService {
     this.lastServerMessageType.set(null);
 
     const webSocket = new WebSocket(environment.gameServerUrl);
-    const ping: ClientMessage = { type: ClientMessageType.Ping };
+    const ping = new PingClientMessage();
     const timer = window.setTimeout(() => {
       this.status.set(GameServerPingStatus.Timeout);
       webSocket.close();
     }, 4000);
 
     webSocket.addEventListener('open', () => {
-      webSocket.send(getEncodedMessage(ping));
+      webSocket.send(ping.getEncoded());
     });
 
     webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {

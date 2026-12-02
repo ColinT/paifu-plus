@@ -2,11 +2,10 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WebSocketServer } from 'ws';
 import {
-  ClientMessageType,
-  ServerMessageType,
+  HelloServerMessage,
+  PingClientMessage,
+  PongServerMessage,
   getClientMessage,
-  getEncodedMessage,
-  type ServerMessage,
 } from '@paifu/game-protocol';
 
 const PORT = Number(process.env.PORT ?? 8080);
@@ -28,17 +27,13 @@ const httpServer = createServer((request: IncomingMessage, response: ServerRespo
 const webSocketServer = new WebSocketServer({ server: httpServer });
 
 webSocketServer.on('connection', (webSocket) => {
-  const hello: ServerMessage = {
-    type: ServerMessageType.Hello,
-    service: '@paifu/game-server',
-  };
-  webSocket.send(getEncodedMessage(hello));
+  const hello = new HelloServerMessage('@paifu/game-server');
+  webSocket.send(hello.getEncoded());
   webSocket.on('message', (data) => {
     try {
       const clientMessage = getClientMessage(JSON.parse(String(data)));
-      if (clientMessage?.type === ClientMessageType.Ping) {
-        const pong: ServerMessage = { type: ServerMessageType.Pong };
-        webSocket.send(getEncodedMessage(pong));
+      if (clientMessage instanceof PingClientMessage) {
+        webSocket.send(new PongServerMessage().getEncoded());
       }
     } catch {
       // ignore malformed frames in skeleton
