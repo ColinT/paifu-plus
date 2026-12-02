@@ -1,5 +1,4 @@
-import { ServerMessageType, type ServerMessage } from '../message-types.js';
-import { parseStringOrThrow, parseWireMessageTypeOrThrow } from '../parse-utilities.js';
+import { ServerMessageType, type HelloServerMessageWire } from '../message-types.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class HelloServerMessage extends ServerWireMessage {
@@ -9,16 +8,14 @@ export class HelloServerMessage extends ServerWireMessage {
     super();
   }
 
-  static parse(record: Record<string, unknown>): HelloServerMessage {
-    parseWireMessageTypeOrThrow(record, ServerMessageType.Hello, 'HelloServerMessage');
-    const service = parseStringOrThrow(
-      record['service'],
-      'Hello message field "service" must be a string',
-    );
-    return new HelloServerMessage(service);
+  static fromWire(wire: HelloServerMessageWire): HelloServerMessage {
+    if (wire.type !== ServerMessageType.Hello) {
+      throw new Error('HelloServerMessage.fromWire expects type "hello"');
+    }
+    return new HelloServerMessage(wire.service);
   }
 
-  toWire(): ServerMessage {
+  toWire(): HelloServerMessageWire {
     return { type: ServerMessageType.Hello, service: this.service };
   }
 }

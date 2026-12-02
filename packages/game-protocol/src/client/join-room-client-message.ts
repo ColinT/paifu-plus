@@ -1,5 +1,4 @@
-import { ClientMessageType, type ClientMessage } from '../message-types.js';
-import { parseStringOrThrow, parseWireMessageTypeOrThrow } from '../parse-utilities.js';
+import { ClientMessageType, type JoinRoomClientMessageWire } from '../message-types.js';
 import { ClientWireMessage } from './client-wire-message.js';
 
 export class JoinRoomClientMessage extends ClientWireMessage {
@@ -12,20 +11,14 @@ export class JoinRoomClientMessage extends ClientWireMessage {
     super();
   }
 
-  static parse(record: Record<string, unknown>): JoinRoomClientMessage {
-    parseWireMessageTypeOrThrow(record, ClientMessageType.JoinRoom, 'JoinRoomClientMessage');
-    const roomId = parseStringOrThrow(
-      record['roomId'],
-      'Join room message field "roomId" must be a string',
-    );
-    const rulesetId = parseStringOrThrow(
-      record['rulesetId'],
-      'Join room message field "rulesetId" must be a string',
-    );
-    return new JoinRoomClientMessage(roomId, rulesetId);
+  static fromWire(wire: JoinRoomClientMessageWire): JoinRoomClientMessage {
+    if (wire.type !== ClientMessageType.JoinRoom) {
+      throw new Error('JoinRoomClientMessage.fromWire expects type "join_room"');
+    }
+    return new JoinRoomClientMessage(wire.roomId, wire.rulesetId);
   }
 
-  toWire(): ClientMessage {
+  toWire(): JoinRoomClientMessageWire {
     return {
       type: ClientMessageType.JoinRoom,
       roomId: this.roomId,

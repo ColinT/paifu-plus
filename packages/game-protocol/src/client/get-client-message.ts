@@ -1,18 +1,15 @@
 import { ClientMessageType } from '../message-types.js';
-import { parseRecordOrThrow, parseStringOrThrow } from '../parse-utilities.js';
 import type { ClientWireMessage } from './client-wire-message.js';
+import { parseClientMessageWire } from './client-message-wire.js';
 import { JoinRoomClientMessage } from './join-room-client-message.js';
 import { PingClientMessage } from './ping-client-message.js';
 
 export function getClientMessage(raw: unknown): ClientWireMessage {
-  const record = parseRecordOrThrow(raw, 'Client message must be a JSON object');
-  const wireType = parseStringOrThrow(record['type'], 'Client message field "type" must be a string');
-  switch (wireType) {
+  const wire = parseClientMessageWire(raw);
+  switch (wire.type) {
     case ClientMessageType.Ping:
-      return PingClientMessage.parse(record);
+      return PingClientMessage.fromWire(wire);
     case ClientMessageType.JoinRoom:
-      return JoinRoomClientMessage.parse(record);
-    default:
-      throw new Error(`Unknown client message type: ${wireType}`);
+      return JoinRoomClientMessage.fromWire(wire);
   }
 }

@@ -9,11 +9,29 @@ export enum ServerMessageType {
   RoomState = 'room_state',
 }
 
-export type ClientMessage =
-  | { type: ClientMessageType.Ping }
-  | { type: ClientMessageType.JoinRoom; roomId: string; rulesetId: string };
+/** JSON on the wire from client → game-server. */
+export type PingClientMessageWire = { readonly type: ClientMessageType.Ping };
 
-export type ServerMessage =
-  | { type: ServerMessageType.Pong }
-  | { type: ServerMessageType.Hello; service: string }
-  | { type: ServerMessageType.RoomState; roomId: string; revision: number };
+export type JoinRoomClientMessageWire = {
+  readonly type: ClientMessageType.JoinRoom;
+  readonly roomId: string;
+  readonly rulesetId: string;
+};
+
+export type ClientMessage = PingClientMessageWire | JoinRoomClientMessageWire;
+
+/** JSON on the wire from game-server → client. */
+export type PongServerMessageWire = { readonly type: ServerMessageType.Pong };
+
+export type HelloServerMessageWire = {
+  readonly type: ServerMessageType.Hello;
+  readonly service: string;
+};
+
+export type RoomStateServerMessageWire = {
+  readonly type: ServerMessageType.RoomState;
+  readonly roomId: string;
+  readonly revision: number;
+};
+
+export type ServerMessage = PongServerMessageWire | HelloServerMessageWire | RoomStateServerMessageWire;

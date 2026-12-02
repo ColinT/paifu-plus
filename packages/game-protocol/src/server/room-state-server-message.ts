@@ -1,9 +1,4 @@
-import { ServerMessageType, type ServerMessage } from '../message-types.js';
-import {
-  parseNumberOrThrow,
-  parseStringOrThrow,
-  parseWireMessageTypeOrThrow,
-} from '../parse-utilities.js';
+import { ServerMessageType, type RoomStateServerMessageWire } from '../message-types.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class RoomStateServerMessage extends ServerWireMessage {
@@ -16,20 +11,14 @@ export class RoomStateServerMessage extends ServerWireMessage {
     super();
   }
 
-  static parse(record: Record<string, unknown>): RoomStateServerMessage {
-    parseWireMessageTypeOrThrow(record, ServerMessageType.RoomState, 'RoomStateServerMessage');
-    const roomId = parseStringOrThrow(
-      record['roomId'],
-      'Room state message field "roomId" must be a string',
-    );
-    const revision = parseNumberOrThrow(
-      record['revision'],
-      'Room state message field "revision" must be a number',
-    );
-    return new RoomStateServerMessage(roomId, revision);
+  static fromWire(wire: RoomStateServerMessageWire): RoomStateServerMessage {
+    if (wire.type !== ServerMessageType.RoomState) {
+      throw new Error('RoomStateServerMessage.fromWire expects type "room_state"');
+    }
+    return new RoomStateServerMessage(wire.roomId, wire.revision);
   }
 
-  toWire(): ServerMessage {
+  toWire(): RoomStateServerMessageWire {
     return {
       type: ServerMessageType.RoomState,
       roomId: this.roomId,

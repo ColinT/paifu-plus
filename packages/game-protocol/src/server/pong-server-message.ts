@@ -1,16 +1,17 @@
-import { ServerMessageType, type ServerMessage } from '../message-types.js';
-import { parseWireMessageTypeOrThrow } from '../parse-utilities.js';
+import { ServerMessageType, type PongServerMessageWire } from '../message-types.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class PongServerMessage extends ServerWireMessage {
   readonly type = ServerMessageType.Pong;
 
-  static parse(record: Record<string, unknown>): PongServerMessage {
-    parseWireMessageTypeOrThrow(record, ServerMessageType.Pong, 'PongServerMessage');
+  static fromWire(wire: PongServerMessageWire): PongServerMessage {
+    if (wire.type !== ServerMessageType.Pong) {
+      throw new Error('PongServerMessage.fromWire expects type "pong"');
+    }
     return new PongServerMessage();
   }
 
-  toWire(): ServerMessage {
+  toWire(): PongServerMessageWire {
     return { type: ServerMessageType.Pong };
   }
 }
