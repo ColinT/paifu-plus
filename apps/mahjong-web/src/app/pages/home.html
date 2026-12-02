@@ -18,8 +18,8 @@
       </p>
       <button type="button" (click)="gameServer.ping()">Ping</button>
       <p class="status">Status: {{ gameServer.status() }}</p>
-      @if (gameServer.lastServerMessageType(); as lastType) {
-        <p class="status">Last event: {{ lastType }}</p>
+      @if (gameServer.isLastServerMessageReceived()) {
+        <p class="status">Last event: {{ gameServer.lastServerMessageType() }}</p>
       }
     </div>
   }

@@ -13,7 +13,8 @@ import { GameServerPingStatus } from './game-server-ping-status';
 export class GameServerService {
   readonly isGameServerPingEnabled = environment.isGameServerPingEnabled;
   readonly status = signal<GameServerPingStatus>(GameServerPingStatus.Idle);
-  readonly lastServerMessageType = signal<ServerMessageType | null>(null);
+  readonly isLastServerMessageReceived = signal(false);
+  readonly lastServerMessageType = signal<ServerMessageType>(ServerMessageType.Hello);
 
   ping(): void {
     if (!this.isGameServerPingEnabled || !environment.gameServerUrl) {
@@ -22,7 +23,7 @@ export class GameServerService {
     }
 
     this.status.set(GameServerPingStatus.Connecting);
-    this.lastServerMessageType.set(null);
+    this.isLastServerMessageReceived.set(false);
 
     const webSocket = new WebSocket(environment.gameServerUrl);
     const ping = new PingClientMessage();
@@ -38,12 +39,8 @@ export class GameServerService {
     webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {
       try {
         const serverMessage = getServerMessage(JSON.parse(String(messageEvent.data)));
-        if (!serverMessage) {
-          this.status.set(GameServerPingStatus.Error);
-          webSocket.close();
-          return;
-        }
         this.lastServerMessageType.set(serverMessage.type);
+        this.isLastServerMessageReceived.set(true);
         if (serverMessage instanceof PongServerMessage) {
           window.clearTimeout(timer);
           this.status.set(GameServerPingStatus.Ok);

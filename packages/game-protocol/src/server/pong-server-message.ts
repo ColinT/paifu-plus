@@ -1,14 +1,12 @@
 import { ServerMessageType, type ServerMessage } from '../message-types.js';
-import { isRecord } from '../wire.js';
+import { parseWireMessageTypeOrThrow } from '../parse-utilities.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class PongServerMessage extends ServerWireMessage {
   readonly type = ServerMessageType.Pong;
 
-  static parse(raw: unknown): PongServerMessage | undefined {
-    if (!isRecord(raw) || raw['type'] !== ServerMessageType.Pong) {
-      return undefined;
-    }
+  static parse(record: Record<string, unknown>): PongServerMessage {
+    parseWireMessageTypeOrThrow(record, ServerMessageType.Pong, 'PongServerMessage');
     return new PongServerMessage();
   }
 

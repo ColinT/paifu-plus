@@ -1,5 +1,5 @@
 import { ClientMessageType, type ClientMessage } from '../message-types.js';
-import { isRecord } from '../wire.js';
+import { parseStringOrThrow, parseWireMessageTypeOrThrow } from '../parse-utilities.js';
 import { ClientWireMessage } from './client-wire-message.js';
 
 export class JoinRoomClientMessage extends ClientWireMessage {
@@ -12,15 +12,16 @@ export class JoinRoomClientMessage extends ClientWireMessage {
     super();
   }
 
-  static parse(raw: unknown): JoinRoomClientMessage | undefined {
-    if (!isRecord(raw) || raw['type'] !== ClientMessageType.JoinRoom) {
-      return undefined;
-    }
-    const roomId = raw['roomId'];
-    const rulesetId = raw['rulesetId'];
-    if (typeof roomId !== 'string' || typeof rulesetId !== 'string') {
-      return undefined;
-    }
+  static parse(record: Record<string, unknown>): JoinRoomClientMessage {
+    parseWireMessageTypeOrThrow(record, ClientMessageType.JoinRoom, 'JoinRoomClientMessage');
+    const roomId = parseStringOrThrow(
+      record['roomId'],
+      'Join room message field "roomId" must be a string',
+    );
+    const rulesetId = parseStringOrThrow(
+      record['rulesetId'],
+      'Join room message field "rulesetId" must be a string',
+    );
     return new JoinRoomClientMessage(roomId, rulesetId);
   }
 

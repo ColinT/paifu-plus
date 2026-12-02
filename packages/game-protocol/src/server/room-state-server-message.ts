@@ -1,5 +1,9 @@
 import { ServerMessageType, type ServerMessage } from '../message-types.js';
-import { isRecord } from '../wire.js';
+import {
+  parseNumberOrThrow,
+  parseStringOrThrow,
+  parseWireMessageTypeOrThrow,
+} from '../parse-utilities.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class RoomStateServerMessage extends ServerWireMessage {
@@ -12,15 +16,16 @@ export class RoomStateServerMessage extends ServerWireMessage {
     super();
   }
 
-  static parse(raw: unknown): RoomStateServerMessage | undefined {
-    if (!isRecord(raw) || raw['type'] !== ServerMessageType.RoomState) {
-      return undefined;
-    }
-    const roomId = raw['roomId'];
-    const revision = raw['revision'];
-    if (typeof roomId !== 'string' || typeof revision !== 'number') {
-      return undefined;
-    }
+  static parse(record: Record<string, unknown>): RoomStateServerMessage {
+    parseWireMessageTypeOrThrow(record, ServerMessageType.RoomState, 'RoomStateServerMessage');
+    const roomId = parseStringOrThrow(
+      record['roomId'],
+      'Room state message field "roomId" must be a string',
+    );
+    const revision = parseNumberOrThrow(
+      record['revision'],
+      'Room state message field "revision" must be a number',
+    );
     return new RoomStateServerMessage(roomId, revision);
   }
 

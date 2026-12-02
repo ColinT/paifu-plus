@@ -9,7 +9,14 @@ export {
   type ServerMessage,
 } from './message-types.js';
 
-export { getEncodedWire, isRecord } from './wire.js';
+export { getEncodedWire } from './wire.js';
+
+export {
+  parseNumberOrThrow,
+  parseRecordOrThrow,
+  parseStringOrThrow,
+  parseWireMessageTypeOrThrow,
+} from './parse-utilities.js';
 
 export { ClientWireMessage } from './client/client-wire-message.js';
 export { PingClientMessage } from './client/ping-client-message.js';
