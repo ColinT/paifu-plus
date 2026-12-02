@@ -3,6 +3,6 @@ import { firebaseConfig } from './firebase';
 export const environment = {
   production: false,
   firebase: firebaseConfig,
-  gameServerPing: true,
+  isGameServerPingEnabled: true,
   gameServerUrl: 'ws://localhost:8080',
 };

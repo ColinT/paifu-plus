@@ -5,7 +5,7 @@
     <p><a routerLink="/">Back home</a> · <a routerLink="/lobby">Lobby</a></p>
   } @else {
     <p>Use a Google account. Twitch sign-in is not in this phase.</p>
-    @if (!authentication.configured) {
+    @if (!authentication.isConfigured) {
       <p class="error">
         Firebase web config is not set. Add the SDK snippet from project settings to
         <code>src/environments/firebase.ts</code>.

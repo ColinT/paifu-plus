@@ -16,7 +16,7 @@ import { isFirebaseConfigured } from '../../environments/firebase';
 export class AuthenticationService {
   private readonly firebaseAuthentication = inject(FirebaseAuthentication, { optional: true });
 
-  readonly configured = isFirebaseConfigured && Boolean(this.firebaseAuthentication);
+  readonly isConfigured = isFirebaseConfigured && Boolean(this.firebaseAuthentication);
   readonly error = signal<string | null>(null);
   readonly user = this.firebaseAuthentication
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
@@ -25,7 +25,7 @@ export class AuthenticationService {
   constructor() {
     if (this.firebaseAuthentication) {
       void getRedirectResult(this.firebaseAuthentication).catch((caughtError: unknown) => {
-        this.error.set(this.errorMessageFrom(caughtError));
+        this.error.set(this.getErrorMessage(caughtError));
       });
     }
   }
@@ -42,11 +42,11 @@ export class AuthenticationService {
     try {
       await signInWithPopup(this.firebaseAuthentication, provider);
     } catch (caughtError: unknown) {
-      if (this.errorCodeFrom(caughtError) === 'auth/popup-blocked') {
+      if (this.getErrorCode(caughtError) === 'auth/popup-blocked') {
         await signInWithRedirect(this.firebaseAuthentication, provider);
         return;
       }
-      this.error.set(this.errorMessageFrom(caughtError));
+      this.error.set(this.getErrorMessage(caughtError));
     }
   }
 
@@ -58,13 +58,13 @@ export class AuthenticationService {
     await firebaseSignOut(this.firebaseAuthentication);
   }
 
-  private errorCodeFrom(caughtError: unknown): string | undefined {
+  private getErrorCode(caughtError: unknown): string | undefined {
     return typeof caughtError === 'object' && caughtError !== null && 'code' in caughtError
       ? String((caughtError as { code: unknown }).code)
       : undefined;
   }
 
-  private errorMessageFrom(caughtError: unknown): string {
+  private getErrorMessage(caughtError: unknown): string {
     if (typeof caughtError === 'object' && caughtError !== null && 'message' in caughtError) {
       return String((caughtError as { message: unknown }).message);
     }

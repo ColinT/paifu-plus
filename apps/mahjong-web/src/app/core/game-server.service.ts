@@ -2,20 +2,20 @@ import { Injectable, signal } from '@angular/core';
 import {
   ClientMessageType,
   ServerMessageType,
-  encodeMessage,
-  parseServerMessage,
+  getEncodedMessage,
+  getServerMessage,
   type ClientMessage,
 } from '@paifu/game-protocol';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class GameServerService {
-  readonly enabled = environment.gameServerPing;
+  readonly isGameServerPingEnabled = environment.isGameServerPingEnabled;
   readonly status = signal('idle');
   readonly lastEvent = signal('');
 
   ping(): void {
-    if (!this.enabled || !environment.gameServerUrl) {
+    if (!this.isGameServerPingEnabled || !environment.gameServerUrl) {
       this.status.set('disabled');
       return;
     }
@@ -31,12 +31,12 @@ export class GameServerService {
     }, 4000);
 
     webSocket.addEventListener('open', () => {
-      webSocket.send(encodeMessage(ping));
+      webSocket.send(getEncodedMessage(ping));
     });
 
     webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {
       try {
-        const serverMessage = parseServerMessage(JSON.parse(String(messageEvent.data)));
+        const serverMessage = getServerMessage(JSON.parse(String(messageEvent.data)));
         if (!serverMessage) {
           this.status.set('error');
           webSocket.close();

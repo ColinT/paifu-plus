@@ -4,8 +4,8 @@ import { WebSocketServer } from 'ws';
 import {
   ClientMessageType,
   ServerMessageType,
-  encodeMessage,
-  parseClientMessage,
+  getClientMessage,
+  getEncodedMessage,
   type ServerMessage,
 } from '@paifu/game-protocol';
 
@@ -32,13 +32,13 @@ webSocketServer.on('connection', (webSocket) => {
     type: ServerMessageType.Hello,
     service: '@paifu/game-server',
   };
-  webSocket.send(encodeMessage(hello));
+  webSocket.send(getEncodedMessage(hello));
   webSocket.on('message', (data) => {
     try {
-      const clientMessage = parseClientMessage(JSON.parse(String(data)));
+      const clientMessage = getClientMessage(JSON.parse(String(data)));
       if (clientMessage?.type === ClientMessageType.Ping) {
         const pong: ServerMessage = { type: ServerMessageType.Pong };
-        webSocket.send(encodeMessage(pong));
+        webSocket.send(getEncodedMessage(pong));
       }
     } catch {
       // ignore malformed frames in skeleton

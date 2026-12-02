@@ -24,11 +24,11 @@ export type ServerMessage =
   | { type: ServerMessageType.Hello; service: string }
   | { type: ServerMessageType.RoomState; roomId: string; revision: number };
 
-export function encodeMessage(message: ClientMessage | ServerMessage): string {
+export function getEncodedMessage(message: ClientMessage | ServerMessage): string {
   return JSON.stringify(message);
 }
 
-export function parseClientMessage(raw: unknown): ClientMessage | undefined {
+export function getClientMessage(raw: unknown): ClientMessage | undefined {
   if (!isRecord(raw) || typeof raw['type'] !== 'string') {
     return undefined;
   }
@@ -48,7 +48,7 @@ export function parseClientMessage(raw: unknown): ClientMessage | undefined {
   }
 }
 
-export function parseServerMessage(raw: unknown): ServerMessage | undefined {
+export function getServerMessage(raw: unknown): ServerMessage | undefined {
   if (!isRecord(raw) || typeof raw['type'] !== 'string') {
     return undefined;
   }
