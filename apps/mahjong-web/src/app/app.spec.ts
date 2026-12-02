@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { App } from './app';
-import { AuthService } from './core/auth.service';
+import { AuthenticationService } from './core/authentication.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -11,7 +11,7 @@ describe('App', () => {
       providers: [
         provideRouter([]),
         {
-          provide: AuthService,
+          provide: AuthenticationService,
           useValue: {
             user: signal(null),
             error: signal(null),

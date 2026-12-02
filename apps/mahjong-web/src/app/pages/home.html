@@ -1,7 +1,7 @@
 <section class="page">
   <h1>Home</h1>
-  @if (auth.user(); as u) {
-    <p>Signed in as <strong>{{ u.displayName || u.email }}</strong>.</p>
+  @if (authentication.user(); as signedInUser) {
+    <p>Signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.</p>
     <p><a routerLink="/lobby">Open lobby</a></p>
   } @else {
     <p>Sign in with Google to reach the lobby.</p>

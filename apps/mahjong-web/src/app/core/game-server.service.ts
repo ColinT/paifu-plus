@@ -17,36 +17,36 @@ export class GameServerService {
     this.status.set('connecting');
     this.lastEvent.set('');
 
-    const ws = new WebSocket(environment.gameServerUrl);
+    const webSocket = new WebSocket(environment.gameServerUrl);
     const ping: ClientMessage = { type: 'ping' };
     const timer = window.setTimeout(() => {
       this.status.set('timeout');
-      ws.close();
+      webSocket.close();
     }, 4000);
 
-    ws.addEventListener('open', () => {
-      ws.send(JSON.stringify(ping));
+    webSocket.addEventListener('open', () => {
+      webSocket.send(JSON.stringify(ping));
     });
 
-    ws.addEventListener('message', (ev: MessageEvent<string>) => {
+    webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {
       try {
-        const msg = JSON.parse(String(ev.data)) as ServerMessage;
-        this.lastEvent.set(msg.type);
-        if (msg.type === 'pong') {
+        const serverMessage = JSON.parse(String(messageEvent.data)) as ServerMessage;
+        this.lastEvent.set(serverMessage.type);
+        if (serverMessage.type === 'pong') {
           window.clearTimeout(timer);
           this.status.set('ok');
-          ws.close();
-        } else if (msg.type === 'hello') {
+          webSocket.close();
+        } else if (serverMessage.type === 'hello') {
           this.status.set('connected');
         }
       } catch {
         window.clearTimeout(timer);
         this.status.set('error');
-        ws.close();
+        webSocket.close();
       }
     });
 
-    ws.addEventListener('error', () => {
+    webSocket.addEventListener('error', () => {
       window.clearTimeout(timer);
       this.status.set('error');
     });
