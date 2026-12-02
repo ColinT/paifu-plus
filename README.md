@@ -17,12 +17,16 @@ Mahjong-related apps and shared libraries.
 
 ## Commands (from repo root)
 
+Angular apps (`mahjong-web`, `mahjong-admin`) use **Angular 22** and need **Node.js ≥ 22.22.3** (see each app’s `packageManager` / CLI engine range).
+
 ```bash
 npm install
 npm run build          # PaifuPlus
 npm run test           # PaifuPlus unit tests
 npm run dev:paifu      # Vite dev server
 npm run dev:game-server
+npm run build:mahjong-web
+npm run build:mahjong-admin
 ```
 
 ## AI disclaimer
