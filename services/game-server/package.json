@@ -1,0 +1,23 @@
+{
+  "name": "@paifu/game-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative mahjong match engine (Cloud Run target).",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@paifu/game-protocol": "*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

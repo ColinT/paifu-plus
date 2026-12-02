@@ -3,12 +3,15 @@ import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
 import { extractPage } from '../src/pdf/extract.js';
 import { parseKyoku } from '../src/pdf/parse.js';
 import { gameToTenhou } from '../src/core/tenhou.js';
 import type { Kyoku, Game } from '../src/core/model.js';
 
-const cmapDir = path.join(process.cwd(), 'node_modules', 'pdfjs-dist', 'cmaps') + path.sep;
+const require = createRequire(import.meta.url);
+const pdfjsRoot = path.dirname(require.resolve('pdfjs-dist/package.json'));
+const cmapDir = path.join(pdfjsRoot, 'cmaps') + path.sep;
 const hashImage = (o: any): string => {
   const d = o?.data;
   if (!d) return '';

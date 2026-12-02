@@ -1,31 +1,21 @@
 {
-  "name": "paifuplus",
+  "name": "paifu-monorepo",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "description": "Convert riichi mahjong paifun PDF records into tenhou.net/6 JSON, and create paifu manually.",
+  "description": "Mahjong tools and online client monorepo (PaifuPlus, mahjong-web, admin, game-server).",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
   "scripts": {
-    "copy-cmaps": "node scripts/copy-cmaps.mjs",
-    "predev": "node scripts/copy-cmaps.mjs",
-    "prebuild": "node scripts/copy-cmaps.mjs",
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "convert": "tsx scripts/convert-cli.ts",
-    "gen-aka": "node scripts/gen-aka-tiles.mjs"
-  },
-  "dependencies": {
-    "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^4.10.38"
-  },
-  "devDependencies": {
-    "@napi-rs/canvas": "^0.1.65",
-    "@types/node": "^26.1.1",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.5",
-    "vitest": "^2.1.8"
+    "build": "npm run build -w paifuplus",
+    "build:paifu": "npm run build -w paifuplus",
+    "test": "npm run test -w paifuplus",
+    "dev:paifu": "npm run dev -w paifuplus",
+    "dev:game-server": "npm run dev -w @paifu/game-server",
+    "build:game-server": "npm run build -w @paifu/game-server",
+    "build:mahjong-web": "npm run build -w @paifu/mahjong-web",
+    "build:mahjong-admin": "npm run build -w @paifu/mahjong-admin"
   }
 }

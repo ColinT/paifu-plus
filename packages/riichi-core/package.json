@@ -1,0 +1,16 @@
+{
+  "name": "@paifu/riichi-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared riichi domain model (migrate from apps/paifu-plus/src/core).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
