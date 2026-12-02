@@ -1,35 +1,44 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WebSocketServer } from 'ws';
-import type { ServerMessage } from '@paifu/game-protocol';
+import {
+  ClientMessageType,
+  ServerMessageType,
+  encodeMessage,
+  parseClientMessage,
+  type ServerMessage,
+} from '@paifu/game-protocol';
 
 const PORT = Number(process.env.PORT ?? 8080);
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(body));
+function sendJson(response: ServerResponse, status: number, body: unknown): void {
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(body));
 }
 
-const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
-  if (req.url === '/health') {
-    sendJson(res, 200, { ok: true, service: '@paifu/game-server' });
+const httpServer = createServer((request: IncomingMessage, response: ServerResponse) => {
+  if (request.url === '/health') {
+    sendJson(response, 200, { ok: true, service: '@paifu/game-server' });
     return;
   }
-  res.writeHead(404);
-  res.end();
+  response.writeHead(404);
+  response.end();
 });
 
-const wss = new WebSocketServer({ server: httpServer });
+const webSocketServer = new WebSocketServer({ server: httpServer });
 
-wss.on('connection', (ws) => {
-  const hello: ServerMessage = { type: 'hello', service: '@paifu/game-server' };
-  ws.send(JSON.stringify(hello));
-  ws.on('message', (data) => {
+webSocketServer.on('connection', (webSocket) => {
+  const hello: ServerMessage = {
+    type: ServerMessageType.Hello,
+    service: '@paifu/game-server',
+  };
+  webSocket.send(encodeMessage(hello));
+  webSocket.on('message', (data) => {
     try {
-      const msg = JSON.parse(String(data)) as { type?: string };
-      if (msg.type === 'ping') {
-        const pong: ServerMessage = { type: 'pong' };
-        ws.send(JSON.stringify(pong));
+      const clientMessage = parseClientMessage(JSON.parse(String(data)));
+      if (clientMessage?.type === ClientMessageType.Ping) {
+        const pong: ServerMessage = { type: ServerMessageType.Pong };
+        webSocket.send(encodeMessage(pong));
       }
     } catch {
       // ignore malformed frames in skeleton

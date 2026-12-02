@@ -21,7 +21,7 @@ Optional WebSocket ping (dev configuration only) talks to `services/game-server`
 npm run dev:game-server
 ```
 
-Home → **Ping** sends `{ "type": "ping" }` and expects `hello` / `pong`.
+Home → **Ping** sends `ClientMessageType.Ping` and expects `ServerMessageType.Hello` / `ServerMessageType.Pong` from `@paifu/game-protocol`.
 
 ## Firebase
 

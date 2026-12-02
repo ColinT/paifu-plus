@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared wire types between mahjong-web and game-server.",
+  "description": "Shared WebSocket message contract (enums + types) for mahjong-web and game-server.",
   "exports": {
     ".": "./src/index.ts"
   },
