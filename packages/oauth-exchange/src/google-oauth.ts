@@ -1,7 +1,6 @@
 import { OAuth2Client } from 'google-auth-library';
 import * as admin from 'firebase-admin';
 import { AuthenticationProviderId } from './authentication-provider-id';
-import { getGoogleAuthProviderMetadata } from './auth-provider-metadata';
 import {
   AUTH_PROVIDER_LINKS_COLLECTION,
   AuthProviderLink,
@@ -38,7 +37,6 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     throw new Error('Google ID token did not include a subject identifier.');
   }
 
-  const providerMetadata = getGoogleAuthProviderMetadata();
   const externalSubjectId = idTokenPayload.sub;
   const firestore = admin.firestore();
   const linkDocumentId = getAuthProviderLinkDocumentId(
@@ -65,7 +63,6 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
       firebaseUserId,
       provider: AuthenticationProviderId.Google,
       externalSubjectId,
-      providerMetadata,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
