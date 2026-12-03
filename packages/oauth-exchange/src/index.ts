@@ -4,7 +4,7 @@ export {
   type AuthProviderLink,
   getAuthProviderLinkDocumentId,
 } from './auth-provider-link';
-export { DEFAULT_OAUTH_REDIRECT_URI_ALLOWLIST, isRedirectUriAllowed } from './redirect-uri';
+export { isRedirectUriAllowed } from './redirect-uri';
 export {
   exchangeOAuthSignIn,
   ExchangeOAuthSignInError,

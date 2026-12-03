@@ -20,7 +20,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
       response.status(503).json({
         error: 'failed-precondition',
         message:
-          'OAuth exchange is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH, GOOGLE_OAUTH_CLIENT_ID, and GOOGLE_OAUTH_CLIENT_SECRET.',
+          'OAuth exchange is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH, GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, and OAUTH_REDIRECT_URI_ALLOWLIST.',
       });
       return;
     }

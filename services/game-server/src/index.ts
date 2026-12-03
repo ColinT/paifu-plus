@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import {
@@ -9,19 +8,23 @@ import {
 } from '@paifu/game-protocol';
 import { EXCHANGE_OAUTH_SIGN_IN_PATH } from '@paifu/oauth-exchange';
 import { createHttpApplication } from './http/create-http-application.js';
-import { initializeFirebaseAdminFromEnvironment } from './firebase-admin.js';
-import { getOAuthExchangeConfiguration } from './oauth-exchange-configuration.js';
+import {
+  loadGameServerEnvironment,
+  toExchangeOAuthSignInConfiguration,
+} from './environment/game-server-environment.js';
+import { initializeFirebaseAdmin } from './firebase-admin.js';
 
-const PORT = Number(process.env.PORT ?? 8080);
-const corsOrigin = process.env.AUTH_EXCHANGE_CORS_ORIGIN?.trim() ?? 'http://localhost:4200';
+const gameServerEnvironment = loadGameServerEnvironment();
 
-const isFirebaseReady = initializeFirebaseAdminFromEnvironment();
-const oauthExchangeConfiguration = getOAuthExchangeConfiguration();
+const isFirebaseReady = initializeFirebaseAdmin(gameServerEnvironment.firebaseServiceAccountPath);
+const oauthExchangeConfiguration = gameServerEnvironment.oauthExchange
+  ? toExchangeOAuthSignInConfiguration(gameServerEnvironment.oauthExchange)
+  : null;
 
 const httpApplication = createHttpApplication({
-  corsOrigin,
+  corsOrigin: gameServerEnvironment.authExchangeCorsOrigin,
   isFirebaseReady,
-  oauthExchangeConfiguration: oauthExchangeConfiguration ?? null,
+  oauthExchangeConfiguration,
 });
 
 const httpServer = createServer(httpApplication);
@@ -43,8 +46,8 @@ webSocketServer.on('connection', (webSocket) => {
   });
 });
 
-httpServer.listen(PORT, () => {
+httpServer.listen(gameServerEnvironment.port, () => {
   console.log(
-    `@paifu/game-server listening on http://localhost:${PORT} (health: /health, oauth: ${EXCHANGE_OAUTH_SIGN_IN_PATH}, REST: /v1/*)`,
+    `@paifu/game-server listening on http://localhost:${gameServerEnvironment.port} (health: /health, oauth: ${EXCHANGE_OAUTH_SIGN_IN_PATH}, REST: /v1/*)`,
   );
 });
