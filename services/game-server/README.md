@@ -43,15 +43,15 @@ If both are set, **JSON wins**. Regenerate `.env.example` with `npm run sync-env
 
 **`master`** is the main branch and deployment source of truth (Firebase Hosting for `mahjong-web`, Suga container builds for `@paifu/game-server`).
 
-| Suga build setting | Value                                                                |
-| ------------------ | -------------------------------------------------------------------- |
-| Branch             | `master`                                                             |
-| Root directory     | **empty** (not `services/game-server` or `services/game-server/src`) |
-| Build context      | `.` (repository root)                                                |
-| Dockerfile         | `Dockerfile` or `services/game-server/Dockerfile`                    |
+| Suga build setting | Value                                                             |
+| ------------------ | ----------------------------------------------------------------- |
+| Branch             | `master`                                                          |
+| Root directory     | **empty** / monorepo root (not `services/game-server` or `…/src`) |
+| Build context      | `.` (repository root)                                             |
+| Dockerfile path    | `services/game-server/Dockerfile`                                 |
+| Container port     | `8080` (`PORT` env; must match the exposed port)                  |
 
 See [SUGA.md](./SUGA.md) if the build log shows context `services/game-server/src`.
-| Container port | `8080` (`PORT` env; must match the exposed port) |
 
 Set runtime env vars in Suga (see `.env.example`). Use **`FIREBASE_SERVICE_ACCOUNT_JSON`**; leave **`FIREBASE_SERVICE_ACCOUNT_PATH`** unset in containers.
 
