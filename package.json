@@ -22,10 +22,12 @@
     "build:oauth-exchange": "npm run build -w @paifu/local-development && npm run build -w @paifu/http && npm run build -w @paifu/oauth-exchange",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:editorconfig": "editorconfig-checker"
+    "check:editorconfig": "editorconfig-checker",
+    "prepare": "husky"
   },
   "devDependencies": {
     "editorconfig-checker": "^4.0.2",
+    "husky": "^9.1.7",
     "prettier": "^3.8.1"
   }
 }
