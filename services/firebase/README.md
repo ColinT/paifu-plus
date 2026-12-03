@@ -7,8 +7,9 @@ Hosting for the player app lives in [`apps/mahjong-web`](../../apps/mahjong-web)
 Planned targets:
 
 - **mahjong-web** — player Angular app + PlayCanvas shell
-- **mahjong-admin** — support console (callable functions only)
-- **Cloud Functions** — `services/firebase/functions` (`exchangeOAuthSignIn` for Google OAuth → custom token; Twitch later)
+- **mahjong-admin** — support console (later)
 - **Firestore** — users, rooms, match records, support audit log
+
+**OAuth token exchange** is **not** on Firebase Cloud Functions. It runs on [`@paifu/game-server`](../game-server) (`POST /v1/exchange-oauth-sign-in`), deployable to Cloud Run or similar.
 
 PaifuPlus continues to deploy from `apps/paifu-plus` to project `paifu-plus`.

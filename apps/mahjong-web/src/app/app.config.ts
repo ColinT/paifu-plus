@@ -3,7 +3,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
-import { connectFunctionsEmulator, getFunctions, provideFunctions } from '@angular/fire/functions';
 import { provideRouter } from '@angular/router';
 import { isFirebaseConfigured } from '../environments/firebase';
 import { environment } from '../environments/environment';
@@ -16,15 +15,6 @@ const firebaseProviders = isFirebaseConfigured
       provideFirebaseApp(() => initializeApp(environment.firebase)),
       provideAuth(() => getAuth()),
       provideFirestore(() => getFirestore()),
-      provideFunctions(() => {
-        const functions = getFunctions();
-        if (environment.useFunctionsEmulator && environment.functionsEmulatorHost) {
-          const [host, portString] = environment.functionsEmulatorHost.split(':');
-          const port = Number(portString ?? '5001');
-          connectFunctionsEmulator(functions, host, port);
-        }
-        return functions;
-      }),
     ]
   : [];
 

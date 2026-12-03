@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Functions, httpsCallable } from '@angular/fire/functions';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthenticationProviderId } from './authentication-provider-id';
@@ -27,7 +26,6 @@ interface AuthExchangeErrorBody {
 @Injectable({ providedIn: 'root' })
 export class GoogleAuthenticationProvider implements AuthenticationProvider {
   private readonly http = inject(HttpClient);
-  private readonly functions = inject(Functions, { optional: true });
 
   readonly id = AuthenticationProviderId.Google;
   readonly callbackSegment = 'google';
@@ -58,28 +56,22 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
       throw new Error('Sign-in state mismatch. Start sign-in again from the login page.');
     }
 
-    const redirectUri = getOAuthCallbackUrl(this.callbackSegment);
-    const requestBody: ExchangeOAuthSignInRequest = {
-      provider: this.id,
-      authorizationCode,
-      redirectUri,
-    };
-
     const authExchangeBaseUrl = environment.authExchangeBaseUrl?.trim();
-    if (authExchangeBaseUrl) {
-      return this.exchangeViaLocalAuthServer(authExchangeBaseUrl, requestBody);
+    if (!authExchangeBaseUrl) {
+      throw new Error(
+        'authExchangeBaseUrl is not set. Point it at @paifu/game-server (e.g. http://127.0.0.1:8080).',
+      );
     }
-    return this.exchangeViaCloudFunction(requestBody);
-  }
 
-  private async exchangeViaLocalAuthServer(
-    authExchangeBaseUrl: string,
-    requestBody: ExchangeOAuthSignInRequest,
-  ): Promise<string> {
+    const redirectUri = getOAuthCallbackUrl(this.callbackSegment);
     const url = `${authExchangeBaseUrl.replace(/\/$/, '')}/v1/exchange-oauth-sign-in`;
     try {
       const response = await firstValueFrom(
-        this.http.post<ExchangeOAuthSignInResponse>(url, requestBody),
+        this.http.post<ExchangeOAuthSignInResponse>(url, {
+          provider: this.id,
+          authorizationCode,
+          redirectUri,
+        } satisfies ExchangeOAuthSignInRequest),
       );
       if (!response.customToken) {
         throw new Error('Token exchange did not return a Firebase session.');
@@ -88,26 +80,6 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
     } catch (caughtError: unknown) {
       throw new Error(this.getHttpExchangeErrorMessage(caughtError));
     }
-  }
-
-  private async exchangeViaCloudFunction(requestBody: ExchangeOAuthSignInRequest): Promise<string> {
-    if (!this.functions) {
-      throw new Error(
-        'Firebase is not configured. For local dev without Cloud Functions billing, set authExchangeBaseUrl and run npm run dev:auth-exchange.',
-      );
-    }
-
-    const exchangeOAuthSignIn = httpsCallable<
-      ExchangeOAuthSignInRequest,
-      ExchangeOAuthSignInResponse
-    >(this.functions, 'exchangeOAuthSignIn');
-
-    const callableResult = await exchangeOAuthSignIn(requestBody);
-    const customToken = callableResult.data.customToken;
-    if (!customToken) {
-      throw new Error('Token exchange did not return a Firebase session.');
-    }
-    return customToken;
   }
 
   private getHttpExchangeErrorMessage(caughtError: unknown): string {

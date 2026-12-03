@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci && npm run format:check && npm run build:oauth-exchange && npm run build:firebase-functions && npm run build -w @paifu/mahjong-web
+      - run: npm ci && npm run format:check && npm run build:game-server && npm run build -w @paifu/mahjong-web
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -20,8 +20,3 @@ jobs:
           channelId: live
           projectId: red-dragons-riichi-mahjong
           entryPoint: apps/mahjong-web
-      - uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB }}
-      - run: npx firebase-tools@14.25.0 deploy --only functions --project red-dragons-riichi-mahjong --non-interactive
-        working-directory: apps/mahjong-web

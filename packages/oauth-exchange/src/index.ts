@@ -11,3 +11,8 @@ export {
   type ExchangeOAuthSignInConfiguration,
   type ExchangeOAuthSignInRequest,
 } from './exchange-oauth-sign-in';
+export {
+  EXCHANGE_OAUTH_SIGN_IN_PATH,
+  handleExchangeOAuthSignInHttpRequest,
+  setOAuthExchangeCorsHeaders,
+} from './http-server';
