@@ -7,10 +7,10 @@ import { AuthenticationService } from '../core/authentication.service';
 @Component({
   imports: [RouterLink],
   selector: 'app-login',
-  styleUrl: './login.scss',
-  templateUrl: './login.html',
+  styleUrl: './login-page.component.scss',
+  templateUrl: './login-page.component.html',
 })
-export class LoginPage {
+export class LoginPageComponent {
   readonly authentication = inject(AuthenticationService);
   readonly isGoogleOAuthReady = Boolean(environment.googleOAuthClientId);
 

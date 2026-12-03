@@ -5,22 +5,10 @@ import { AuthenticationService } from '../core/authentication.service';
 @Component({
   imports: [RouterLink],
   selector: 'app-auth-callback',
-  template: `
-    <section class="page">
-      <h1>Signing in</h1>
-      @if (authentication.isBusy()) {
-        <p>Completing sign-in…</p>
-      } @else if (authentication.error(); as errorMessage) {
-        <p class="error">{{ errorMessage }}</p>
-        <p><a routerLink="/login">Back to login</a></p>
-      } @else if (completed()) {
-        <p>Sign-in complete.</p>
-        <p><a routerLink="/lobby">Continue to lobby</a></p>
-      }
-    </section>
-  `,
+  styleUrl: './auth-callback-page.component.scss',
+  templateUrl: './auth-callback-page.component.html',
 })
-export class AuthCallbackPage implements OnInit {
+export class AuthCallbackPageComponent implements OnInit {
   readonly authentication = inject(AuthenticationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

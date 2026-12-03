@@ -5,9 +5,9 @@ import { AuthenticationService } from './core/authentication.service';
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
+  styleUrl: './app.component.scss',
+  templateUrl: './app.component.html',
 })
-export class App {
+export class AppComponent {
   readonly authentication = inject(AuthenticationService);
 }
