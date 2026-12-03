@@ -6,10 +6,11 @@ import {
   type ServerMessage,
 } from '../message-types.js';
 import {
+  createStringSet,
   parseNumberOrThrow,
   parseRecordOrThrow,
+  parseStringFromSetOrThrow,
   parseStringOrThrow,
-  parseWireMessageTypeOrThrow,
 } from '../parse-utilities.js';
 
 export type {
@@ -19,17 +20,31 @@ export type {
   RoomStateServerMessageWire,
 };
 
+const SERVER_MESSAGE_TYPE_SET = createStringSet(
+  ServerMessageType.Pong,
+  ServerMessageType.Hello,
+  ServerMessageType.RoomState,
+);
+
 export function parsePongServerMessageWire(record: Record<string, unknown>): PongServerMessageWire {
-  parseWireMessageTypeOrThrow(record, ServerMessageType.Pong, 'PongServerMessage');
-  return { type: ServerMessageType.Pong };
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ServerMessageType.Pong),
+    `PongServerMessage expects wire field "type" to be "${ServerMessageType.Pong}"`,
+  );
+  return { type: wireType };
 }
 
 export function parseHelloServerMessageWire(
   record: Record<string, unknown>,
 ): HelloServerMessageWire {
-  parseWireMessageTypeOrThrow(record, ServerMessageType.Hello, 'HelloServerMessage');
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ServerMessageType.Hello),
+    `HelloServerMessage expects wire field "type" to be "${ServerMessageType.Hello}"`,
+  );
   return {
-    type: ServerMessageType.Hello,
+    type: wireType,
     service: parseStringOrThrow(
       record['service'],
       'Hello message field "service" must be a string',
@@ -40,9 +55,13 @@ export function parseHelloServerMessageWire(
 export function parseRoomStateServerMessageWire(
   record: Record<string, unknown>,
 ): RoomStateServerMessageWire {
-  parseWireMessageTypeOrThrow(record, ServerMessageType.RoomState, 'RoomStateServerMessage');
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ServerMessageType.RoomState),
+    `RoomStateServerMessage expects wire field "type" to be "${ServerMessageType.RoomState}"`,
+  );
   return {
-    type: ServerMessageType.RoomState,
+    type: wireType,
     roomId: parseStringOrThrow(
       record['roomId'],
       'Room state message field "roomId" must be a string',
@@ -56,9 +75,10 @@ export function parseRoomStateServerMessageWire(
 
 export function parseServerMessageWire(raw: unknown): ServerMessage {
   const record = parseRecordOrThrow(raw, 'Server message must be a JSON object');
-  const wireType = parseStringOrThrow(
+  const wireType = parseStringFromSetOrThrow(
     record['type'],
-    'Server message field "type" must be a string',
+    SERVER_MESSAGE_TYPE_SET,
+    'Server message field "type" must be a known message type',
   );
   switch (wireType) {
     case ServerMessageType.Pong:

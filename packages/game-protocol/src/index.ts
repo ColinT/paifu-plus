@@ -17,10 +17,11 @@ export {
 export { getEncodedWire } from './wire.js';
 
 export {
+  createStringSet,
   parseNumberOrThrow,
   parseRecordOrThrow,
+  parseStringFromSetOrThrow,
   parseStringOrThrow,
-  parseWireMessageTypeOrThrow,
 } from './parse-utilities.js';
 
 export { parseClientMessageWire, type ClientMessageWire } from './client/client-message-wire.js';

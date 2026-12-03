@@ -22,15 +22,21 @@ export function parseNumberOrThrow(value: unknown, errorMessage = 'Expected a nu
   return value;
 }
 
-export function parseWireMessageTypeOrThrow(
-  record: Record<string, unknown>,
-  expectedType: string,
-  messageLabel: string,
-): void {
-  const wireType = record['type'];
-  if (wireType !== expectedType) {
-    throw new Error(
-      `${messageLabel} expects wire field "type" to be "${expectedType}", got ${String(wireType)}`,
-    );
+/** Builds a `Set` that preserves literal union types for `parseStringFromSetOrThrow`. */
+export function createStringSet<const T extends string>(...values: readonly T[]): ReadonlySet<T> {
+  return new Set(values);
+}
+
+/** Parses `raw` when it is a string member of `allowedValues` (closed set / enum values). */
+export function parseStringFromSetOrThrow<const T extends string>(
+  raw: unknown,
+  allowedValues: ReadonlySet<T>,
+  errorMessage?: string,
+): T {
+  const allowedList = [...allowedValues].join(', ');
+  const defaultMessage = `Expected one of [${allowedList}], got ${String(raw)}`;
+  if (typeof raw !== 'string' || !allowedValues.has(raw as T)) {
+    throw new Error(errorMessage ?? defaultMessage);
   }
+  return raw as T;
 }
