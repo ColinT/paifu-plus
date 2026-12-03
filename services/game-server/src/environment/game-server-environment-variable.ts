@@ -1,6 +1,8 @@
 /** Names of environment variables read by `loadGameServerEnvironment()`. */
 export enum GameServerEnvironmentVariable {
   AuthExchangeCorsOrigin = 'AUTH_EXCHANGE_CORS_ORIGIN',
+  /** Firebase Admin service account JSON (preferred in Docker / Suga). */
+  FirebaseServiceAccountJson = 'FIREBASE_SERVICE_ACCOUNT_JSON',
   FirebaseServiceAccountPath = 'FIREBASE_SERVICE_ACCOUNT_PATH',
   GoogleOauthClientId = 'GOOGLE_OAUTH_CLIENT_ID',
   GoogleOauthClientSecret = 'GOOGLE_OAUTH_CLIENT_SECRET',

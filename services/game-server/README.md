@@ -32,7 +32,12 @@ npm run dev:game-server
 
 Configuration is loaded via `loadGameServerEnvironment()` in `src/environment/` (reads `services/game-server/.env` through dotenv once). Env var **names** are in `GameServerEnvironmentVariable`; unset fallbacks use `GameServerEnvironmentDefault` (values from `@paifu/local-development`). Application code should not read `process.env` directly.
 
-See `.env.example` for OAuth exchange, `OAUTH_REDIRECT_URI_ALLOWLIST`, and `FIREBASE_SERVICE_ACCOUNT_PATH`. Regenerate it from `@paifu/local-development` with `npm run sync-env-example -w @paifu/game-server`.
+See `.env.example` for OAuth exchange and Firebase Admin:
+
+- **`FIREBASE_SERVICE_ACCOUNT_PATH`** — local file (`secrets/…`, gitignored).
+- **`FIREBASE_SERVICE_ACCOUNT_JSON`** — full JSON string in `.env` or container env (Suga Sensitive). **Do not put keys in the Docker image.**
+
+If both are set, **JSON wins**. Regenerate `.env.example` with `npm run sync-env-example -w @paifu/game-server`.
 
 ## Docker / Suga (production)
 
@@ -45,14 +50,15 @@ See `.env.example` for OAuth exchange, `OAUTH_REDIRECT_URI_ALLOWLIST`, and `FIRE
 | Build context      | `.` (repository root)                            |
 | Container port     | `8080` (`PORT` env; must match the exposed port) |
 
-Set runtime env vars in Suga (see `.env.example`). Mount a volume for `FIREBASE_SERVICE_ACCOUNT_PATH` or supply credentials another way your host supports.
+Set runtime env vars in Suga (see `.env.example`). Use **`FIREBASE_SERVICE_ACCOUNT_JSON`**; leave **`FIREBASE_SERVICE_ACCOUNT_PATH`** unset in containers.
 
 Local image smoke test from the **repo root**:
 
 ```bash
 docker build -f services/game-server/Dockerfile -t paifu-game-server .
-docker run --rm -p 8080:8080 -e PORT=8080 paifu-game-server
+docker run --rm -p 8080:8080 \
+  -e PORT=8080 \
+  -e FIREBASE_SERVICE_ACCOUNT_JSON="$(cat path/to/service-account.json)" \
+  paifu-game-server
 # curl http://127.0.0.1:8080/health
 ```
-
-Until `monorepo-skeleton` is fully merged into `master`, point Suga at `monorepo-skeleton` or merge first so `master` contains mahjong-web + game-server.

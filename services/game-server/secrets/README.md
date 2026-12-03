@@ -13,3 +13,5 @@ FIREBASE_SERVICE_ACCOUNT_PATH=secrets/firebase-service-account.json
 ```
 
 This directory is not committed. Do not rename the file in git.
+
+**Docker / Suga:** do not copy this file into the image. Set `FIREBASE_SERVICE_ACCOUNT_JSON` in container env (same JSON body).
