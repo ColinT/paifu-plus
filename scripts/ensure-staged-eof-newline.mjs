@@ -18,9 +18,13 @@ const NO_EOF_FIX_EXTENSIONS = new Set([
 ]);
 
 function getStagedFiles() {
-  const output = execFileSync('git', ['diff', '--cached', '--name-only', '--diff-filter=ACM', '-z'], {
-    encoding: 'utf8',
-  });
+  const output = execFileSync(
+    'git',
+    ['diff', '--cached', '--name-only', '--diff-filter=ACM', '-z'],
+    {
+      encoding: 'utf8',
+    },
+  );
   return output.split('\0').filter(Boolean);
 }
 

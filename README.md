@@ -21,7 +21,7 @@ Mahjong-related apps and shared libraries.
 
 Angular apps (`mahjong-web`, `mahjong-admin`) use **Angular 22** and need **Node.js ≥ 22.22.3** (see each app’s `packageManager` / CLI engine range).
 
-After `npm install`, Husky runs a **pre-commit** hook that appends a missing final newline to staged text files (`scripts/ensure-staged-eof-newline.mjs`).
+After `npm install`, Husky runs a **pre-commit** hook that formats staged files with Prettier (`scripts/format-staged-prettier.mjs`) and appends a missing final newline where needed (`scripts/ensure-staged-eof-newline.mjs`).
 
 ```bash
 npm install

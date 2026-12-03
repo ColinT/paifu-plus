@@ -1,1 +1,2 @@
+node scripts/format-staged-prettier.mjs
 node scripts/ensure-staged-eof-newline.mjs
