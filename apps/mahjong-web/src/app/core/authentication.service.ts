@@ -12,6 +12,7 @@ import { AuthenticationProviderId } from './authentication/authentication-provid
 import type { AuthenticationProvider } from './authentication/authentication-provider';
 import { AUTHENTICATION_PROVIDERS } from './authentication/authentication-providers.token';
 import { GoogleAuthenticationProvider } from './authentication/google-authentication.provider';
+import { consumeOAuthState, createOAuthState } from './authentication/oauth-callback-state';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
@@ -43,7 +44,8 @@ export class AuthenticationService {
     }
 
     try {
-      this.getProvider(providerId).beginSignIn();
+      const oauthState = createOAuthState(providerId);
+      this.getProvider(providerId).beginSignIn(oauthState);
     } catch (caughtError: unknown) {
       this.error.set(this.getErrorMessage(caughtError));
     }
@@ -63,9 +65,11 @@ export class AuthenticationService {
     }
 
     try {
+      if (!consumeOAuthState(providerId, state)) {
+        throw new Error('Sign-in state mismatch. Start sign-in again from the login page.');
+      }
       const customToken = await this.getProvider(providerId).exchangeAuthorizationCode(
         authorizationCode,
-        state,
       );
       await signInWithCustomToken(this.firebaseAuthentication, customToken);
     } catch (caughtError: unknown) {

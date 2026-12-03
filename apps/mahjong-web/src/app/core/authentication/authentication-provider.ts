@@ -2,8 +2,8 @@ import { AuthenticationProviderId } from './authentication-provider-id';
 
 /**
  * OAuth2 authorization-code flow: redirect to the provider, then complete on an app-owned callback.
- * Implementations must not call Firebase Auth sign-in directly; the central {@link AuthenticationService}
- * applies the Firebase custom token returned from the server exchange.
+ * CSRF {@link OAuth state} is owned by {@link AuthenticationService}; implementations must not
+ * call Firebase Auth sign-in directly.
  */
 export interface AuthenticationProvider {
   readonly id: AuthenticationProviderId;
@@ -11,9 +11,9 @@ export interface AuthenticationProvider {
   /** Path segment under `/auth/callback` (e.g. `google`). */
   readonly callbackSegment: string;
 
-  /** Build authorization URL, persist CSRF state, and navigate to the provider. */
-  beginSignIn(): void;
+  /** Navigate to the provider authorize URL using the server-generated OAuth `state`. */
+  beginSignIn(oauthState: string): void;
 
-  /** Validate callback state and exchange the authorization code for a Firebase custom token. */
-  exchangeAuthorizationCode(authorizationCode: string, state: string): Promise<string>;
+  /** Exchange the authorization code for a Firebase custom token (state already validated). */
+  exchangeAuthorizationCode(authorizationCode: string): Promise<string>;
 }

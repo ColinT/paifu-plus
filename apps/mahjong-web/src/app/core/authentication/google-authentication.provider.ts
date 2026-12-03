@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthenticationProviderId } from './authentication-provider-id';
 import type { AuthenticationProvider } from './authentication-provider';
-import { consumeOAuthState, createOAuthState, getOAuthCallbackUrl } from './oauth-callback-state';
+import { getOAuthCallbackUrl } from './oauth-callback-state';
 
 const GOOGLE_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_OAUTH_SCOPES = ['openid', 'email', 'profile'];
@@ -30,7 +30,7 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
   readonly id = AuthenticationProviderId.Google;
   readonly callbackSegment = 'google';
 
-  beginSignIn(): void {
+  beginSignIn(oauthState: string): void {
     const clientId = environment.googleOAuthClientId;
     if (!clientId) {
       throw new Error(
@@ -39,23 +39,18 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
     }
 
     const redirectUri = getOAuthCallbackUrl(this.callbackSegment);
-    const state = createOAuthState(this.id);
     const authorizeUrl = new URL(GOOGLE_AUTHORIZE_URL);
     authorizeUrl.searchParams.set('client_id', clientId);
     authorizeUrl.searchParams.set('redirect_uri', redirectUri);
     authorizeUrl.searchParams.set('response_type', 'code');
     authorizeUrl.searchParams.set('scope', GOOGLE_OAUTH_SCOPES.join(' '));
-    authorizeUrl.searchParams.set('state', state);
+    authorizeUrl.searchParams.set('state', oauthState);
     authorizeUrl.searchParams.set('prompt', 'select_account');
 
     window.location.assign(authorizeUrl.toString());
   }
 
-  async exchangeAuthorizationCode(authorizationCode: string, state: string): Promise<string> {
-    if (!consumeOAuthState(this.id, state)) {
-      throw new Error('Sign-in state mismatch. Start sign-in again from the login page.');
-    }
-
+  async exchangeAuthorizationCode(authorizationCode: string): Promise<string> {
     const authExchangeBaseUrl = environment.authExchangeBaseUrl?.trim();
     if (!authExchangeBaseUrl) {
       throw new Error(

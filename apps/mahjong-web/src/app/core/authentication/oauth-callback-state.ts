@@ -1,3 +1,4 @@
+/** OAuth2 CSRF `state` helpers — used only by {@link AuthenticationService}. */
 const OAUTH_STATE_STORAGE_PREFIX = 'mahjong.oauth.state.';
 
 export function createOAuthState(providerId: string): string {
