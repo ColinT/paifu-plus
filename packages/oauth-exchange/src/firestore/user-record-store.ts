@@ -11,6 +11,17 @@ export interface UserRecord {
   updatedAt: FieldValue;
 }
 
+function toUserRecord(data: FirebaseFirestore.DocumentData | undefined): UserRecord | null {
+  if (!data || typeof data.publicPlayerId !== 'string') {
+    return null;
+  }
+  return {
+    publicPlayerId: data.publicPlayerId,
+    createdAt: data.createdAt,
+    updatedAt: data.updatedAt,
+  };
+}
+
 /** Sole access point for Firestore `users` reads and writes. */
 export class UserRecordStore {
   constructor(private readonly firestore: Firestore = admin.firestore()) {}
@@ -19,24 +30,21 @@ export class UserRecordStore {
     return this.firestore.collection(USERS_COLLECTION).doc(firebaseUserId);
   }
 
-  async findPublicPlayerId(firebaseUserId: string): Promise<string | null> {
+  async get(firebaseUserId: string): Promise<UserRecord | null> {
     const snapshot = await this.userDocumentReference(firebaseUserId).get();
     if (!snapshot.exists) {
       return null;
     }
-    const publicPlayerId = snapshot.data()?.publicPlayerId;
-    return typeof publicPlayerId === 'string' ? publicPlayerId : null;
+    return toUserRecord(snapshot.data());
   }
 
-  /** Creates `users/{firebaseUserId}` on first sign-up; idempotent if the document already exists. */
-  async ensureUserRecordForNewFirebaseUser(firebaseUserId: string): Promise<string> {
+  /** Creates `users/{firebaseUserId}`; returns `publicPlayerId` (returns existing id if already set). */
+  async set(firebaseUserId: string): Promise<string> {
     const documentReference = this.userDocumentReference(firebaseUserId);
     const existing = await documentReference.get();
-    if (existing.exists) {
-      const publicPlayerId = existing.data()?.publicPlayerId;
-      if (typeof publicPlayerId === 'string') {
-        return publicPlayerId;
-      }
+    const existingRecord = toUserRecord(existing.data());
+    if (existingRecord) {
+      return existingRecord.publicPlayerId;
     }
 
     const publicPlayerId = randomUUID();

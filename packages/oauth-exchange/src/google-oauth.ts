@@ -39,17 +39,15 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
   const authProviderLinkStore = new AuthProviderLinkStore();
   const userRecordStore = new UserRecordStore();
 
-  let firebaseUserId =
-    (await authProviderLinkStore.findFirebaseUserIdForProviderSubject(
-      AuthenticationProviderId.Google,
-      externalSubjectId,
-    )) ?? null;
+  const existingLink = await authProviderLinkStore.get(
+    AuthenticationProviderId.Google,
+    externalSubjectId,
+  );
 
-  if (firebaseUserId) {
-    await authProviderLinkStore.touchProviderLink(
-      AuthenticationProviderId.Google,
-      externalSubjectId,
-    );
+  let firebaseUserId: string;
+  if (existingLink) {
+    firebaseUserId = existingLink.firebaseUserId;
+    await authProviderLinkStore.update(AuthenticationProviderId.Google, externalSubjectId);
   } else {
     const createdUser = await admin.auth().createUser({
       email: idTokenPayload.email,
@@ -65,8 +63,8 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
-    await authProviderLinkStore.createProviderLink(link);
-    await userRecordStore.ensureUserRecordForNewFirebaseUser(firebaseUserId);
+    await authProviderLinkStore.set(link);
+    await userRecordStore.set(firebaseUserId);
   }
 
   return admin.auth().createCustomToken(firebaseUserId);
