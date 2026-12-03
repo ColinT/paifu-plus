@@ -42,7 +42,7 @@ Google sign-in uses an **OAuth2 authorization-code** flow through an app-owned c
 4. **Game server** (`services/game-server/.env`): `FIREBASE_SERVICE_ACCOUNT_PATH`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGIN`.
 5. Angular **`authExchangeBaseUrl`**: `http://127.0.0.1:8080` in dev; production HTTPS game-server URL in `environment.prod.ts`.
 
-External provider subject (`sub`) is mapped to a stable Firebase `uid` in Firestore `authProviderLinks` on first sign-in.
+External provider subject (`sub`) is mapped to a stable Firebase `uid` in Firestore `authProviderLinks` on first sign-in. A **`publicPlayerId`** (UUID) is created in `users/{uid}` for friend requests, invites, and public search—REST APIs should expose that id, not the Auth `uid`.
 
 ## CI / deploy
 

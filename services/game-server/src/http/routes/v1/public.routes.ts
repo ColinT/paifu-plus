@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { Router } from 'express';
+import { HttpStatus } from '@paifu/http';
 import {
   EXCHANGE_OAUTH_SIGN_IN_PATH,
   handleExchangeOAuthSignInHttpRequest,
@@ -17,7 +18,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
 
   const oauthExchangeHandler: RequestHandler = (request, response) => {
     if (!context.isFirebaseReady || !context.oauthExchangeConfiguration) {
-      response.status(503).json({
+      response.status(HttpStatus.ServiceUnavailable).json({
         error: 'failed-precondition',
         message:
           'OAuth exchange is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH, GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, and OAUTH_REDIRECT_URI_ALLOWLIST.',
@@ -31,7 +32,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
     ).catch((error: unknown) => {
       if (!response.headersSent) {
         const message = error instanceof Error ? error.message : 'OAuth token exchange failed.';
-        response.status(500).json({ error: 'internal', message });
+        response.status(HttpStatus.InternalServerError).json({ error: 'internal', message });
       }
     });
   };

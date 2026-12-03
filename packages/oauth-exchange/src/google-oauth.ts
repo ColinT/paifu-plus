@@ -1,11 +1,9 @@
 import { OAuth2Client } from 'google-auth-library';
 import * as admin from 'firebase-admin';
 import { AuthenticationProviderId } from './authentication-provider-id';
-import {
-  AUTH_PROVIDER_LINKS_COLLECTION,
-  AuthProviderLink,
-  getAuthProviderLinkDocumentId,
-} from './auth-provider-link';
+import type { AuthProviderLink } from './auth-provider-link';
+import { AuthProviderLinkStore } from './firestore/auth-provider-link-store';
+import { UserRecordStore } from './firestore/user-record-store';
 
 export interface GoogleOAuthExchangeInput {
   authorizationCode: string;
@@ -38,20 +36,20 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
   }
 
   const externalSubjectId = idTokenPayload.sub;
-  const firestore = admin.firestore();
-  const linkDocumentId = getAuthProviderLinkDocumentId(
-    AuthenticationProviderId.Google,
-    externalSubjectId,
-  );
-  const linkRef = firestore.collection(AUTH_PROVIDER_LINKS_COLLECTION).doc(linkDocumentId);
-  const existingLink = await linkRef.get();
+  const authProviderLinkStore = new AuthProviderLinkStore();
+  const userRecordStore = new UserRecordStore();
 
-  let firebaseUserId: string;
-  if (existingLink.exists) {
-    firebaseUserId = existingLink.data()?.firebaseUserId as string;
-    await linkRef.update({
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+  let firebaseUserId =
+    (await authProviderLinkStore.findFirebaseUserIdForProviderSubject(
+      AuthenticationProviderId.Google,
+      externalSubjectId,
+    )) ?? null;
+
+  if (firebaseUserId) {
+    await authProviderLinkStore.touchProviderLink(
+      AuthenticationProviderId.Google,
+      externalSubjectId,
+    );
   } else {
     const createdUser = await admin.auth().createUser({
       email: idTokenPayload.email,
@@ -59,6 +57,7 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
       photoURL: idTokenPayload.picture,
     });
     firebaseUserId = createdUser.uid;
+
     const link: AuthProviderLink = {
       firebaseUserId,
       provider: AuthenticationProviderId.Google,
@@ -66,7 +65,8 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
-    await linkRef.set(link);
+    await authProviderLinkStore.createProviderLink(link);
+    await userRecordStore.ensureUserRecordForNewFirebaseUser(firebaseUserId);
   }
 
   return admin.auth().createCustomToken(firebaseUserId);

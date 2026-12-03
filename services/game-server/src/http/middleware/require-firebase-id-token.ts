@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'express';
+import { HttpStatus } from '@paifu/http';
 import { getFirebaseAuth } from '../../firebase-admin.js';
 
 /**
@@ -8,7 +9,7 @@ import { getFirebaseAuth } from '../../firebase-admin.js';
 export const requireFirebaseIdToken: RequestHandler = async (request, response, next) => {
   const authorization = request.headers.authorization;
   if (!authorization?.startsWith('Bearer ')) {
-    response.status(401).json({
+    response.status(HttpStatus.Unauthorized).json({
       error: 'unauthenticated',
       message: 'Missing or invalid Authorization header. Expected Bearer <Firebase ID token>.',
     });
@@ -17,7 +18,7 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
 
   const auth = getFirebaseAuth();
   if (!auth) {
-    response.status(503).json({
+    response.status(HttpStatus.ServiceUnavailable).json({
       error: 'failed-precondition',
       message: 'Firebase Admin is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH.',
     });
@@ -29,7 +30,7 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
     request.firebaseUser = await auth.verifyIdToken(idToken);
     next();
   } catch {
-    response.status(401).json({
+    response.status(HttpStatus.Unauthorized).json({
       error: 'unauthenticated',
       message: 'Firebase ID token verification failed.',
     });

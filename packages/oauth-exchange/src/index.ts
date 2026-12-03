@@ -1,9 +1,7 @@
 export { AuthenticationProviderId } from './authentication-provider-id';
-export {
-  AUTH_PROVIDER_LINKS_COLLECTION,
-  type AuthProviderLink,
-  getAuthProviderLinkDocumentId,
-} from './auth-provider-link';
+export { type AuthProviderLink } from './auth-provider-link';
+export { AuthProviderLinkStore } from './firestore/auth-provider-link-store';
+export { UserRecordStore, type UserRecord } from './firestore/user-record-store';
 export { isRedirectUriAllowed } from './redirect-uri';
 export {
   exchangeOAuthSignIn,

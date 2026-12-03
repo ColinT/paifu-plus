@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from 'express';
+import { HttpStatus } from '@paifu/http';
 
 /** Last middleware: JSON errors for uncaught route failures. */
 export const errorHandler: ErrorRequestHandler = (error, _request, response, next) => {
@@ -7,5 +8,5 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
     return;
   }
   const message = error instanceof Error ? error.message : 'Internal server error.';
-  response.status(500).json({ error: 'internal', message });
+  response.status(HttpStatus.InternalServerError).json({ error: 'internal', message });
 };

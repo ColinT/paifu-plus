@@ -8,7 +8,7 @@ Planned targets:
 
 - **mahjong-web** — player Angular app + PlayCanvas shell
 - **mahjong-admin** — support console (later)
-- **Firestore** — users, rooms, match records, support audit log
+- **Firestore** — `users` (includes `publicPlayerId` for invites/friends), `authProviderLinks`, rooms, match records, support audit log (server writes via Admin SDK stores in `@paifu/oauth-exchange` until dedicated packages exist)
 
 **OAuth token exchange** and future **query/search REST** are **not** on Firebase Cloud Functions. They run on [`@paifu/game-server`](../game-server) (Express `/v1/*` + WebSocket), deployable to Cloud Run or similar. See [game-server/README.md](../game-server/README.md).
 

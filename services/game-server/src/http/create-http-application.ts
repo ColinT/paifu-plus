@@ -1,4 +1,5 @@
 import express from 'express';
+import { HttpStatus } from '@paifu/http';
 import type { GameServerContext } from './game-server-context.js';
 import { corsForBrowserClient } from './middleware/cors-for-browser-client.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -22,7 +23,7 @@ export function createHttpApplication(context: GameServerContext): express.Appli
   app.use('/v1', v1Router);
 
   app.use((_request, response) => {
-    response.status(404).json({ error: 'not-found', message: 'Not found' });
+    response.status(HttpStatus.NotFound).json({ error: 'not-found', message: 'Not found' });
   });
 
   app.use(errorHandler);
