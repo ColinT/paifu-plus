@@ -46,9 +46,9 @@ External provider subject (`sub`) is mapped to a stable Firebase `uid` in Firest
 
 ## CI / deploy
 
-On merge to `master`, hosting deploys from this app via GitHub Actions. **Game-server** (OAuth + WebSocket) is deployed separately (e.g. Cloud Run).
+Pull requests run **build + unit tests only** (no Firebase Hosting preview). Ephemeral preview URLs are not listed as **Google OAuth redirect URIs**, so sign-in cannot work on PR previews anyway.
 
-Create GitHub secret **`FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB`** for Hosting deploy only.
+On merge to `master`, hosting deploys from this app via GitHub Actions. **Game-server** (OAuth + WebSocket) is deployed separately (e.g. Suga). Create GitHub secret **`FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB`** for merge-to-`master` Hosting deploy.
 
 ```bash
 npm run build -w @paifu/mahjong-web
