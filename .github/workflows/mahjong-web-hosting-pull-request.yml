@@ -1,3 +1,5 @@
+# PRs: build and test only (no Firebase Hosting preview).
+# Preview channel URLs are not registered as Google OAuth redirect URIs, so sign-in cannot work on PR previews.
 name: Build mahjong-web on PR
 on: pull_request
 permissions:
@@ -5,7 +7,7 @@ permissions:
   contents: read
   pull-requests: write
 jobs:
-  build_and_preview:
+  build_and_verify:
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     steps:
@@ -15,21 +17,3 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci && npm run format:check && npm run check:editorconfig && npm run build:game-server && npm run test -w @paifu/mahjong-web -- --watch=false && npm run build -w @paifu/mahjong-web
-      # secrets.* is not valid in step `if:`; probe via env in a prior step.
-      - id: firebase_deploy
-        env:
-          FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB is unset; skipping Hosting preview deploy."
-          fi
-      - uses: FirebaseExtended/action-hosting-deploy@v0
-        if: steps.firebase_deploy.outputs.enabled == 'true'
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB }}
-          projectId: red-dragons-riichi-mahjong
-          entryPoint: apps/mahjong-web
