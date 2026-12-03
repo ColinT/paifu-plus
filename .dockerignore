@@ -1,0 +1,15 @@
+# Smaller build context for @paifu/game-server image (monorepo root is the context).
+.git
+.github
+.claude
+**/.angular
+**/coverage
+**/node_modules
+**/dist
+apps/paifu-plus/src
+apps/paifu-plus/public
+tools/video-transcribe
+services/game-server/.env
+services/game-server/secrets
+**/*.md
+!services/game-server/README.md

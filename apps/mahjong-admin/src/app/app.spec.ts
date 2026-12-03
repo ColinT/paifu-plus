@@ -13,10 +13,11 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render skeleton heading', () => {
+  it('should render skeleton heading', async () => {
     const fixture = TestBed.createComponent(AppComponent);
+    await fixture.whenStable();
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Mahjong admin');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Mahjong online');
   });
 });

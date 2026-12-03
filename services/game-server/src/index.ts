@@ -1,35 +1,44 @@
 import { createServer } from 'node:http';
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WebSocketServer } from 'ws';
-import type { ServerMessage } from '@paifu/game-protocol';
+import {
+  HelloServerMessage,
+  PingClientMessage,
+  PongServerMessage,
+  getClientMessage,
+} from '@paifu/game-protocol';
+import { EXCHANGE_OAUTH_SIGN_IN_PATH } from '@paifu/oauth-exchange';
+import { createHttpApplication } from './http/create-http-application.js';
+import {
+  loadGameServerEnvironment,
+  toExchangeOAuthSignInConfiguration,
+} from './environment/game-server-environment.js';
+import { initializeFirebaseAdmin } from './firebase-admin.js';
 
-const PORT = Number(process.env.PORT ?? 8080);
+const gameServerEnvironment = loadGameServerEnvironment();
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(body));
-}
+const isFirebaseReady = initializeFirebaseAdmin(gameServerEnvironment.firebaseServiceAccountPath);
+const oauthExchangeConfiguration = gameServerEnvironment.oauthExchange
+  ? toExchangeOAuthSignInConfiguration(gameServerEnvironment.oauthExchange)
+  : null;
 
-const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
-  if (req.url === '/health') {
-    sendJson(res, 200, { ok: true, service: '@paifu/game-server' });
-    return;
-  }
-  res.writeHead(404);
-  res.end();
+const httpApplication = createHttpApplication({
+  corsOrigin: gameServerEnvironment.authExchangeCorsOrigin,
+  isFirebaseReady,
+  oauthExchangeConfiguration,
 });
 
-const wss = new WebSocketServer({ server: httpServer });
+const httpServer = createServer(httpApplication);
 
-wss.on('connection', (ws) => {
-  const hello: ServerMessage = { type: 'hello', service: '@paifu/game-server' };
-  ws.send(JSON.stringify(hello));
-  ws.on('message', (data) => {
+const webSocketServer = new WebSocketServer({ server: httpServer });
+
+webSocketServer.on('connection', (webSocket) => {
+  const hello = new HelloServerMessage('@paifu/game-server');
+  webSocket.send(hello.getEncoded());
+  webSocket.on('message', (data) => {
     try {
-      const msg = JSON.parse(String(data)) as { type?: string };
-      if (msg.type === 'ping') {
-        const pong: ServerMessage = { type: 'pong' };
-        ws.send(JSON.stringify(pong));
+      const clientMessage = getClientMessage(JSON.parse(String(data)));
+      if (clientMessage instanceof PingClientMessage) {
+        webSocket.send(new PongServerMessage().getEncoded());
       }
     } catch {
       // ignore malformed frames in skeleton
@@ -37,6 +46,8 @@ wss.on('connection', (ws) => {
   });
 });
 
-httpServer.listen(PORT, () => {
-  console.log(`@paifu/game-server listening on http://localhost:${PORT} (health: /health)`);
+httpServer.listen(gameServerEnvironment.port, () => {
+  console.log(
+    `@paifu/game-server listening on http://localhost:${gameServerEnvironment.port} (health: /health, oauth: ${EXCHANGE_OAUTH_SIGN_IN_PATH}, REST: /v1/*)`,
+  );
 });

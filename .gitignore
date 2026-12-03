@@ -1,4 +1,8 @@
 node_modules/
+.env
+**/.env
+!**/.env.example
+services/game-server/secrets/*.json
 dist/
 dist-tsc/
 .angular/
@@ -7,3 +11,5 @@ dist-tsc/
 scratch/
 public/*.pdf
 public/cmaps/
+apps/paifu-plus/public/*.pdf
+apps/paifu-plus/public/cmaps/

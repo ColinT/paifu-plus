@@ -1,0 +1,19 @@
+# PRs: build and test only (no Firebase Hosting preview).
+# Preview channel URLs are not registered as Google OAuth redirect URIs, so sign-in cannot work on PR previews.
+name: Build mahjong-web on PR
+on: pull_request
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+jobs:
+  build_and_verify:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci && npm run format:check && npm run check:editorconfig && npm run build:game-server && npm run test -w @paifu/mahjong-web -- --watch=false && npm run build -w @paifu/mahjong-web

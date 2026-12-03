@@ -1,0 +1,26 @@
+<section class="page">
+  <h1>Sign in</h1>
+  @if (authentication.user(); as signedInUser) {
+    <p>
+      Already signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.
+    </p>
+    <p><a routerLink="/">Back home</a> · <a routerLink="/lobby">Lobby</a></p>
+  } @else {
+    <p>Use a Google account. Twitch sign-in is not in this phase.</p>
+    @if (!authentication.isConfigured) {
+      <p class="error">
+        Firebase web config is not set. Add the SDK snippet from project settings to
+        <code>src/environments/firebase.ts</code>.
+      </p>
+    } @else if (!isGoogleOAuthReady) {
+      <p class="error">
+        Google OAuth client ID is not set. Add <code>googleOAuthClientId</code> to the Angular
+        environment and register the callback URL in Google Cloud Console.
+      </p>
+    }
+    <button type="button" (click)="beginGoogleSignIn()">Continue with Google</button>
+  }
+  @if (authentication.error()) {
+    <p class="error">{{ authentication.error() }}</p>
+  }
+</section>
