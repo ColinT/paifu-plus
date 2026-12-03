@@ -1,12 +1,39 @@
 /**
- * Client ↔ game-server messages. Expand as the authoritative server grows.
+ * Shared WebSocket contract between mahjong-web and game-server.
  */
 
-export type ClientMessage =
-  | { type: 'ping' }
-  | { type: 'join_room'; roomId: string; rulesetId: string };
+export {
+  ClientMessageType,
+  ServerMessageType,
+  type ClientMessage,
+  type HelloServerMessageWire,
+  type JoinRoomClientMessageWire,
+  type PingClientMessageWire,
+  type PongServerMessageWire,
+  type RoomStateServerMessageWire,
+  type ServerMessage,
+} from './message-types.js';
 
-export type ServerMessage =
-  | { type: 'pong' }
-  | { type: 'hello'; service: string }
-  | { type: 'room_state'; roomId: string; revision: number };
+export { getEncodedWire } from './wire.js';
+
+export {
+  createStringSet,
+  parseNumberOrThrow,
+  parseRecordOrThrow,
+  parseStringFromSetOrThrow,
+  parseStringOrThrow,
+} from './parse-utilities.js';
+
+export { parseClientMessageWire, type ClientMessageWire } from './client/client-message-wire.js';
+export { parseServerMessageWire, type ServerMessageWire } from './server/server-message-wire.js';
+
+export { ClientWireMessage } from './client/client-wire-message.js';
+export { PingClientMessage } from './client/ping-client-message.js';
+export { JoinRoomClientMessage } from './client/join-room-client-message.js';
+export { getClientMessage } from './client/get-client-message.js';
+
+export { ServerWireMessage } from './server/server-wire-message.js';
+export { PongServerMessage } from './server/pong-server-message.js';
+export { HelloServerMessage } from './server/hello-server-message.js';
+export { RoomStateServerMessage } from './server/room-state-server-message.js';
+export { getServerMessage } from './server/get-server-message.js';

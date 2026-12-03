@@ -13,9 +13,22 @@
     "build:paifu": "npm run build -w paifuplus",
     "test": "npm run test -w paifuplus",
     "dev:paifu": "npm run dev -w paifuplus",
-    "dev:game-server": "npm run dev -w @paifu/game-server",
-    "build:game-server": "npm run build -w @paifu/game-server",
+    "dev:game-server": "npm run build:game-server:deps && npm run dev -w @paifu/game-server",
+    "dev:mahjong-web": "npm run start -w @paifu/mahjong-web",
+    "build:game-server:deps": "npm run build:oauth-exchange && npm run build -w @paifu/game-protocol",
+    "build:game-server": "npm run build:game-server:deps && npm run build -w @paifu/game-server",
     "build:mahjong-web": "npm run build -w @paifu/mahjong-web",
-    "build:mahjong-admin": "npm run build -w @paifu/mahjong-admin"
+    "build:mahjong-admin": "npm run build -w @paifu/mahjong-admin",
+    "build:local-development": "npm run build -w @paifu/local-development",
+    "build:oauth-exchange": "npm run build -w @paifu/local-development && npm run build -w @paifu/http && npm run build -w @paifu/oauth-exchange",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:editorconfig": "editorconfig-checker",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "editorconfig-checker": "^4.0.2",
+    "husky": "^9.1.7",
+    "prettier": "^3.8.1"
   }
 }

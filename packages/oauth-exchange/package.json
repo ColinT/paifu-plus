@@ -1,0 +1,21 @@
+{
+  "name": "@paifu/oauth-exchange",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@paifu/http": "*",
+    "firebase-admin": "^13.6.0",
+    "google-auth-library": "^10.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3"
+  }
+}
