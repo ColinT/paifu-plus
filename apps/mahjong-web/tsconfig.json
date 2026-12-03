@@ -12,7 +12,14 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@paifu/game-protocol": ["../../packages/game-protocol/src/index.ts"],
+      "@paifu/local-development": ["../../packages/local-development/src/index.ts"],
+      "@paifu/oauth-exchange/exchange-oauth-sign-in-contract": [
+        "../../packages/oauth-exchange/src/exchange-oauth-sign-in-contract.ts"
+      ]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

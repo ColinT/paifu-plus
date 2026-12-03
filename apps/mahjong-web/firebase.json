@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "../../services/firebase/firestore.rules"
+  },
+  "hosting": {
+    "public": "dist/mahjong-web/browser",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

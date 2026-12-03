@@ -1,5 +1,4 @@
-# Editor configuration, see https://editorconfig.org
-root = true
+# Editor configuration, see https://editorconfig.org — repo root .editorconfig also applies
 
 [*]
 charset = utf-8

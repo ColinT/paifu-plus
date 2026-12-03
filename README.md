@@ -2,32 +2,41 @@
 
 Mahjong-related apps and shared libraries.
 
-| Path | Purpose |
-|------|---------|
-| [apps/paifu-plus](apps/paifu-plus) | Paifu PDF editor → Tenhou JSON ([paifu-plus.web.app](https://paifu-plus.web.app)) |
-| [apps/mahjong-web](apps/mahjong-web) | Online player client (Angular + PlayCanvas) — **skeleton** |
-| [apps/mahjong-admin](apps/mahjong-admin) | Customer support console — **skeleton** |
-| [packages/riichi-core](packages/riichi-core) | Shared riichi domain (extract from PaifuPlus) |
-| [packages/game-protocol](packages/game-protocol) | WebSocket / API message types |
-| [packages/rulesets](packages/rulesets) | Gamemode & ruleset metadata |
-| [services/game-server](services/game-server) | Authoritative match server — **health + ping/pong** |
-| [services/firebase](services/firebase) | Future mahjong-online Firebase config |
-| [clients/playcanvas](clients/playcanvas) | PlayCanvas project placeholder |
-| [tools/video-transcribe](tools/video-transcribe) | Broadcast → record pipeline (Python) |
+| Path                                                     | Purpose                                                                                 |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [apps/paifu-plus](apps/paifu-plus)                       | Paifu PDF editor → Tenhou JSON ([paifu-plus.web.app](https://paifu-plus.web.app))       |
+| [apps/mahjong-web](apps/mahjong-web)                     | Online player client (Angular + Firebase Hosting, project `red-dragons-riichi-mahjong`) |
+| [apps/mahjong-admin](apps/mahjong-admin)                 | Customer support console — **skeleton**                                                 |
+| [packages/riichi-core](packages/riichi-core)             | Shared riichi domain (extract from PaifuPlus)                                           |
+| [packages/game-protocol](packages/game-protocol)         | WebSocket / API message types                                                           |
+| [packages/http](packages/http)                           | Shared HTTP methods, headers, and status codes                                          |
+| [packages/local-development](packages/local-development) | Local dev origins (`localhost:4200`, game-server port `8080`)                           |
+| [packages/rulesets](packages/rulesets)                   | Gamemode & ruleset metadata                                                             |
+| [services/game-server](services/game-server)             | Express REST (`/v1/*`) + WebSocket match server                                         |
+| [services/firebase](services/firebase)                   | Shared notes for the mahjong Firebase project (`red-dragons-riichi-mahjong`)            |
+| [clients/playcanvas](clients/playcanvas)                 | PlayCanvas project placeholder                                                          |
+| [tools/video-transcribe](tools/video-transcribe)         | Broadcast → record pipeline (Python)                                                    |
 
 ## Commands (from repo root)
 
 Angular apps (`mahjong-web`, `mahjong-admin`) use **Angular 22** and need **Node.js ≥ 22.22.3** (see each app’s `packageManager` / CLI engine range).
 
+After `npm install`, Husky runs a **pre-commit** hook that formats staged files with Prettier (`scripts/format-staged-prettier.mjs`) and appends a missing final newline where needed (`scripts/ensure-staged-eof-newline.mjs`).
+
 ```bash
 npm install
+npm run format:check   # Prettier (includes final LF / endOfLine lf); npm run format to fix
+npm run check:editorconfig
 npm run build          # PaifuPlus
 npm run test           # PaifuPlus unit tests
 npm run dev:paifu      # Vite dev server
 npm run dev:game-server
+npm run dev:mahjong-web   # Angular ng serve (http://localhost:4200/)
 npm run build:mahjong-web
 npm run build:mahjong-admin
 ```
+
+`mahjong-web` deploys to Firebase project **`red-dragons-riichi-mahjong`** (GitHub secret `FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB`). PaifuPlus stays on project `paifu-plus`. See [apps/mahjong-web/README.md](apps/mahjong-web/README.md).
 
 ## AI disclaimer
 

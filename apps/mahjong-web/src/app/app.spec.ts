@@ -1,23 +1,40 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { AppComponent } from './app.component';
+import { AuthenticationService } from './core/authentication.service';
 
-describe('App', () => {
+describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [AppComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthenticationService,
+          useValue: {
+            user: signal(null),
+            userId: () => null,
+            error: signal(null),
+            isBusy: signal(false),
+            signOut: async () => undefined,
+            beginSignIn: () => undefined,
+          },
+        },
+      ],
     }).compileComponents();
   });
 
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(AppComponent);
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render skeleton heading', async () => {
-    const fixture = TestBed.createComponent(App);
+  it('should render shell heading', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
     await fixture.whenStable();
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Mahjong online');
+    expect(compiled.querySelector('.brand')?.textContent).toContain('Mahjong online');
   });
 });

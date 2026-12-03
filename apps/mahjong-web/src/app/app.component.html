@@ -1,0 +1,20 @@
+<div class="shell">
+  <header class="top">
+    <a routerLink="/" class="brand">Mahjong online</a>
+    <nav>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Home</a
+      >
+      <a routerLink="/lobby" routerLinkActive="active">Lobby</a>
+      @if (authentication.user(); as signedInUser) {
+        <span class="signed-in-user">{{ signedInUser.displayName || signedInUser.email }}</span>
+        <button type="button" (click)="authentication.signOut()">Sign out</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Sign in</a>
+      }
+    </nav>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+</div>
