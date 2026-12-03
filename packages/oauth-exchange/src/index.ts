@@ -5,10 +5,9 @@ export {
   getAuthProviderLinkDocumentId,
 } from './auth-provider-link';
 export {
-  getGoogleAuthProviderMetadataFromIdToken,
+  getGoogleAuthProviderMetadata,
   type AuthProviderMetadata,
   type GoogleAuthProviderMetadata,
-  type GoogleIdTokenProfile,
 } from './auth-provider-metadata';
 export { DEFAULT_OAUTH_REDIRECT_URI_ALLOWLIST, isRedirectUriAllowed } from './redirect-uri';
 export {
