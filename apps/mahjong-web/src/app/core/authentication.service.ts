@@ -68,9 +68,8 @@ export class AuthenticationService {
       if (!consumeOAuthState(providerId, state)) {
         throw new Error('Sign-in state mismatch. Start sign-in again from the login page.');
       }
-      const customToken = await this.getProvider(providerId).exchangeAuthorizationCode(
-        authorizationCode,
-      );
+      const customToken =
+        await this.getProvider(providerId).exchangeAuthorizationCode(authorizationCode);
       await signInWithCustomToken(this.firebaseAuthentication, customToken);
     } catch (caughtError: unknown) {
       this.error.set(this.getErrorMessage(caughtError));
