@@ -5,7 +5,8 @@
   "compilerOptions": {
     "types": [],
     "paths": {
-      "@paifu/game-protocol": ["../../packages/game-protocol/src/index.ts"]
+      "@paifu/game-protocol": ["../../packages/game-protocol/src/index.ts"],
+      "@paifu/local-development": ["../../packages/local-development/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts"],

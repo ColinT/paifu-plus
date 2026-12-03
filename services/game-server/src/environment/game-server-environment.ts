@@ -56,7 +56,7 @@ export function loadGameServerEnvironment(): GameServerEnvironment {
     port: Number.isFinite(port) ? port : GameServerEnvironmentDefault.port,
     authExchangeCorsOrigin:
       readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
-      GameServerEnvironmentDefault.authExchangeCorsOrigin,
+      GameServerEnvironmentDefault.mahjongWebOrigin,
     firebaseServiceAccountPath: readTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountPath,
     ),
