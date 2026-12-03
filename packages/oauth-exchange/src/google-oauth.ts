@@ -1,6 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
 import * as admin from 'firebase-admin';
 import { AuthenticationProviderId } from './authentication-provider-id';
+import { getGoogleAuthProviderMetadataFromIdToken } from './auth-provider-metadata';
 import {
   AUTH_PROVIDER_LINKS_COLLECTION,
   AuthProviderLink,
@@ -37,6 +38,7 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     throw new Error('Google ID token did not include a subject identifier.');
   }
 
+  const providerMetadata = getGoogleAuthProviderMetadataFromIdToken(idTokenPayload);
   const externalSubjectId = idTokenPayload.sub;
   const firestore = admin.firestore();
   const linkDocumentId = getAuthProviderLinkDocumentId(
@@ -50,22 +52,21 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
   if (existingLink.exists) {
     firebaseUserId = existingLink.data()?.firebaseUserId as string;
     await linkRef.update({
-      email: idTokenPayload.email ?? null,
-      displayName: idTokenPayload.name ?? null,
+      providerMetadata,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
   } else {
     const createdUser = await admin.auth().createUser({
-      email: idTokenPayload.email,
-      displayName: idTokenPayload.name,
+      email: providerMetadata.email ?? undefined,
+      displayName: providerMetadata.displayName ?? undefined,
+      photoURL: providerMetadata.profilePictureUrl ?? undefined,
     });
     firebaseUserId = createdUser.uid;
     const link: AuthProviderLink = {
       firebaseUserId,
       provider: AuthenticationProviderId.Google,
       externalSubjectId,
-      email: idTokenPayload.email,
-      displayName: idTokenPayload.name,
+      providerMetadata,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };

@@ -21,9 +21,7 @@ export function initializeFirebaseAdminFromEnvironment(): boolean {
   const resolvedPath = isAbsolute(serviceAccountPath)
     ? serviceAccountPath
     : resolve(gameServerRoot, serviceAccountPath);
-  const serviceAccount = JSON.parse(
-    readFileSync(resolvedPath, 'utf8'),
-  ) as admin.ServiceAccount;
+  const serviceAccount = JSON.parse(readFileSync(resolvedPath, 'utf8')) as admin.ServiceAccount;
   admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
   isInitialized = true;
   return true;
