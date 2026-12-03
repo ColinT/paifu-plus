@@ -1,11 +1,10 @@
+import { v4 as createRandomUuid } from 'uuid';
+
 /** OAuth2 CSRF `state` helpers — used only by {@link AuthenticationService}. */
 const OAUTH_STATE_STORAGE_PREFIX = 'mahjong.oauth.state.';
 
 export function createOAuthState(providerId: string): string {
-  const state =
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const state = createRandomUuid();
   sessionStorage.setItem(getOAuthStateStorageKey(providerId), state);
   return state;
 }
