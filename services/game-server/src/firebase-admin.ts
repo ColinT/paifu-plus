@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { isAbsolute, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import admin from 'firebase-admin';
+
+const gameServerRoot = resolve(fileURLToPath(new URL('..', import.meta.url)), '..');
 
 let isInitialized = false;
 
@@ -14,8 +18,11 @@ export function initializeFirebaseAdminFromEnvironment(): boolean {
     return false;
   }
 
+  const resolvedPath = isAbsolute(serviceAccountPath)
+    ? serviceAccountPath
+    : resolve(gameServerRoot, serviceAccountPath);
   const serviceAccount = JSON.parse(
-    readFileSync(serviceAccountPath, 'utf8'),
+    readFileSync(resolvedPath, 'utf8'),
   ) as admin.ServiceAccount;
   admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
   isInitialized = true;
