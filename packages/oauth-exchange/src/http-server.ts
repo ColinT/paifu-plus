@@ -7,14 +7,14 @@ import {
   HttpOAuthExchangeAllowedMethods,
   HttpStatus,
 } from '@paifu/http';
-import { AuthenticationProviderId } from './authentication-provider-id';
+import { AuthenticationProviderId } from './authentication-provider-id.js';
 import {
   exchangeOAuthSignIn,
   ExchangeOAuthSignInError,
   type ExchangeOAuthSignInConfiguration,
   type ExchangeOAuthSignInRequest,
-} from './exchange-oauth-sign-in';
-import { readJsonBody } from './read-json-body';
+} from './exchange-oauth-sign-in.js';
+import { readJsonBody } from './read-json-body.js';
 
 export const EXCHANGE_OAUTH_SIGN_IN_PATH = '/v1/exchange-oauth-sign-in';
 

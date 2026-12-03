@@ -1,9 +1,8 @@
 import { OAuth2Client } from 'google-auth-library';
 import * as admin from 'firebase-admin';
-import { AuthenticationProviderId } from './authentication-provider-id';
-import type { AuthProviderLink } from './auth-provider-link';
-import { AuthProviderLinkStore } from './firestore/auth-provider-link-store';
-import { UserRecordStore } from './firestore/user-record-store';
+import { AuthenticationProviderId } from './authentication-provider-id.js';
+import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
+import { UserRecordStore } from './firestore/user-record-store.js';
 
 export interface GoogleOAuthExchangeInput {
   authorizationCode: string;
@@ -39,14 +38,14 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
   const authProviderLinkStore = new AuthProviderLinkStore();
   const userRecordStore = new UserRecordStore();
 
-  const existingLink = await authProviderLinkStore.get(
+  const claim = await authProviderLinkStore.claim(
     AuthenticationProviderId.Google,
     externalSubjectId,
   );
 
   let firebaseUserId: string;
-  if (existingLink) {
-    firebaseUserId = existingLink.firebaseUserId;
+  if (claim.status === 'existing') {
+    firebaseUserId = claim.firebaseUserId;
     await authProviderLinkStore.update(AuthenticationProviderId.Google, externalSubjectId);
   } else {
     const createdUser = await admin.auth().createUser({
@@ -56,14 +55,11 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     });
     firebaseUserId = createdUser.uid;
 
-    const link: AuthProviderLink = {
-      firebaseUserId,
-      provider: AuthenticationProviderId.Google,
+    await authProviderLinkStore.complete(
+      AuthenticationProviderId.Google,
       externalSubjectId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
-    await authProviderLinkStore.set(link);
+      firebaseUserId,
+    );
     await userRecordStore.set(firebaseUserId);
   }
 

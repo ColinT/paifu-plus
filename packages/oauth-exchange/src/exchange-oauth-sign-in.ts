@@ -1,12 +1,12 @@
-import { AuthenticationProviderId } from './authentication-provider-id';
-import { exchangeGoogleAuthorizationCodeForCustomToken } from './google-oauth';
-import { isRedirectUriAllowed } from './redirect-uri';
+import { AuthenticationProviderId } from './authentication-provider-id.js';
+import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-contract.js';
+import { exchangeGoogleAuthorizationCodeForCustomToken } from './google-oauth.js';
+import { isRedirectUriAllowed } from './redirect-uri.js';
 
-export interface ExchangeOAuthSignInRequest {
-  provider: AuthenticationProviderId;
-  authorizationCode: string;
-  redirectUri: string;
-}
+export type {
+  ExchangeOAuthSignInRequest,
+  ExchangeOAuthSignInResponse,
+} from './exchange-oauth-sign-in-contract.js';
 
 export interface ExchangeOAuthSignInConfiguration {
   googleOauthClientId: string;

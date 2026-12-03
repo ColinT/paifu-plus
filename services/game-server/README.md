@@ -32,4 +32,4 @@ npm run dev:game-server
 
 Configuration is loaded via `loadGameServerEnvironment()` in `src/environment/` (reads `services/game-server/.env` through dotenv once). Env var **names** are in `GameServerEnvironmentVariable`; unset fallbacks use `GameServerEnvironmentDefault` (values from `@paifu/local-development`). Application code should not read `process.env` directly.
 
-See `.env.example` for OAuth exchange, `OAUTH_REDIRECT_URI_ALLOWLIST`, and `FIREBASE_SERVICE_ACCOUNT_PATH`.
+See `.env.example` for OAuth exchange, `OAUTH_REDIRECT_URI_ALLOWLIST`, and `FIREBASE_SERVICE_ACCOUNT_PATH`. Regenerate it from `@paifu/local-development` with `npm run sync-env-example -w @paifu/game-server`.

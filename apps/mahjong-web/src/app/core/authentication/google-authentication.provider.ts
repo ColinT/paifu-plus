@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type {
+  ExchangeOAuthSignInRequest,
+  ExchangeOAuthSignInResponse,
+} from '@paifu/oauth-exchange/exchange-oauth-sign-in-contract';
 import { environment } from '../../../environments/environment';
 import { AuthenticationProviderId } from './authentication-provider-id';
 import type { AuthenticationProvider } from './authentication-provider';
@@ -8,16 +12,6 @@ import { getOAuthCallbackUrl } from './oauth-callback-state';
 
 const GOOGLE_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_OAUTH_SCOPES = ['openid', 'email', 'profile'];
-
-interface ExchangeOAuthSignInRequest {
-  provider: AuthenticationProviderId;
-  authorizationCode: string;
-  redirectUri: string;
-}
-
-interface ExchangeOAuthSignInResponse {
-  customToken: string;
-}
 
 interface AuthExchangeErrorBody {
   message?: string;

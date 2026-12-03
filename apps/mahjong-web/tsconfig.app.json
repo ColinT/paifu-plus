@@ -3,11 +3,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": [],
-    "paths": {
-      "@paifu/game-protocol": ["../../packages/game-protocol/src/index.ts"],
-      "@paifu/local-development": ["../../packages/local-development/src/index.ts"]
-    }
+    "types": []
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]

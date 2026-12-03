@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FieldValue, Firestore } from 'firebase-admin/firestore';
 import * as admin from 'firebase-admin';
+import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const USERS_COLLECTION = 'users';
 
@@ -38,22 +39,27 @@ export class UserRecordStore {
     return toUserRecord(snapshot.data());
   }
 
-  /** Creates `users/{firebaseUserId}`; returns `publicPlayerId` (returns existing id if already set). */
+  /** Creates `users/{firebaseUserId}`; returns `publicPlayerId` (idempotent under concurrent create). */
   async set(firebaseUserId: string): Promise<string> {
     const documentReference = this.userDocumentReference(firebaseUserId);
-    const existing = await documentReference.get();
-    const existingRecord = toUserRecord(existing.data());
-    if (existingRecord) {
-      return existingRecord.publicPlayerId;
-    }
-
     const publicPlayerId = randomUUID();
     const record: UserRecord = {
       publicPlayerId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
-    await documentReference.set(record);
-    return publicPlayerId;
+
+    try {
+      await documentReference.create(record);
+      return publicPlayerId;
+    } catch (error: unknown) {
+      if (isFirestoreAlreadyExistsError(error)) {
+        const existing = await this.get(firebaseUserId);
+        if (existing) {
+          return existing.publicPlayerId;
+        }
+      }
+      throw error;
+    }
   }
 }

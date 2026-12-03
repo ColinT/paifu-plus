@@ -8,7 +8,8 @@
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sync-env-example": "npm run build -w @paifu/local-development && node scripts/sync-env-example.mjs"
   },
   "dependencies": {
     "@paifu/http": "*",

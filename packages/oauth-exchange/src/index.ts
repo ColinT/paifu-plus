@@ -1,16 +1,19 @@
-export { AuthenticationProviderId } from './authentication-provider-id';
-export { type AuthProviderLink } from './auth-provider-link';
-export { AuthProviderLinkStore } from './firestore/auth-provider-link-store';
-export { UserRecordStore, type UserRecord } from './firestore/user-record-store';
-export { isRedirectUriAllowed } from './redirect-uri';
+export { AuthenticationProviderId } from './authentication-provider-id.js';
+export { type AuthProviderLink } from './auth-provider-link.js';
+export { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
+export { UserRecordStore, type UserRecord } from './firestore/user-record-store.js';
+export { isRedirectUriAllowed } from './redirect-uri.js';
+export type {
+  ExchangeOAuthSignInRequest,
+  ExchangeOAuthSignInResponse,
+} from './exchange-oauth-sign-in-contract.js';
 export {
   exchangeOAuthSignIn,
   ExchangeOAuthSignInError,
   type ExchangeOAuthSignInConfiguration,
-  type ExchangeOAuthSignInRequest,
-} from './exchange-oauth-sign-in';
+} from './exchange-oauth-sign-in.js';
 export {
   EXCHANGE_OAUTH_SIGN_IN_PATH,
   handleExchangeOAuthSignInHttpRequest,
   setOAuthExchangeCorsHeaders,
-} from './http-server';
+} from './http-server.js';
