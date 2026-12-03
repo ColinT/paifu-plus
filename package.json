@@ -20,9 +20,11 @@
     "build:mahjong-admin": "npm run build -w @paifu/mahjong-admin",
     "build:oauth-exchange": "npm run build -w @paifu/oauth-exchange",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:editorconfig": "editorconfig-checker"
   },
   "devDependencies": {
+    "editorconfig-checker": "^4.0.2",
     "prettier": "^3.8.1"
   }
 }

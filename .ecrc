@@ -1,0 +1,11 @@
+{
+  "Exclude": [
+    "apps/paifu-plus/**",
+    "tools/video-transcribe/**",
+    ".claude/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.angular/**",
+    "packages/oauth-exchange/dist/**"
+  ]
+}

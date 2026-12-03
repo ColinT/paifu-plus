@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci && npm run format:check && npm run build:game-server && npm run build -w @paifu/mahjong-web
+      - run: npm ci && npm run format:check && npm run check:editorconfig && npm run build:game-server && npm run build -w @paifu/mahjong-web
       - uses: FirebaseExtended/action-hosting-deploy@v0
         if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MAHJONG_WEB != '' }}
         with:

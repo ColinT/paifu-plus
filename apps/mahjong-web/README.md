@@ -34,9 +34,11 @@ Google sign-in uses an **OAuth2 authorization-code** flow through an app-owned c
 1. Firebase **Web** app config in `src/environments/firebase.ts` (`apiKey`, `appId`, `messagingSenderId`).
 2. Google Cloud **OAuth 2.0 Web client** — set the same client ID in `environment.googleOAuthClientId` / `environment.prod.ts`.
 3. **Authorized redirect URIs** on that OAuth client:
-   - `http://localhost:4200/auth/callback/google`
-   - `https://red-dragons-riichi-mahjong.web.app/auth/callback/google`
-   - `https://red-dragons-riichi-mahjong.firebaseapp.com/auth/callback/google`
+
+- `http://localhost:4200/auth/callback/google`
+- `https://red-dragons-riichi-mahjong.web.app/auth/callback/google`
+- `https://red-dragons-riichi-mahjong.firebaseapp.com/auth/callback/google`
+
 4. **Game server** (`services/game-server/.env`): `FIREBASE_SERVICE_ACCOUNT_PATH`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGIN`.
 5. Angular **`authExchangeBaseUrl`**: `http://127.0.0.1:8080` in dev; production HTTPS game-server URL in `environment.prod.ts`.
 
