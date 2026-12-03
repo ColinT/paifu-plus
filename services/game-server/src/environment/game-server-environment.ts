@@ -1,4 +1,5 @@
 import type { ExchangeOAuthSignInConfiguration } from '@paifu/oauth-exchange';
+import { GameServerEnvironmentVariable } from './game-server-environment-variable.js';
 import { loadGameServerDotenv } from './load-game-server-dotenv.js';
 
 export interface GameServerOAuthExchangeEnvironment {
@@ -16,15 +17,21 @@ export interface GameServerEnvironment {
   oauthExchange: GameServerOAuthExchangeEnvironment | null;
 }
 
-function readTrimmedEnvironmentVariable(name: string): string | null {
+function readTrimmedEnvironmentVariable(name: GameServerEnvironmentVariable): string | null {
   const value = process.env[name]?.trim();
   return value ? value : null;
 }
 
 function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | null {
-  const googleOauthClientId = readTrimmedEnvironmentVariable('GOOGLE_OAUTH_CLIENT_ID');
-  const googleOauthClientSecret = readTrimmedEnvironmentVariable('GOOGLE_OAUTH_CLIENT_SECRET');
-  const oauthRedirectUriAllowlist = readTrimmedEnvironmentVariable('OAUTH_REDIRECT_URI_ALLOWLIST');
+  const googleOauthClientId = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.GoogleOauthClientId,
+  );
+  const googleOauthClientSecret = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.GoogleOauthClientSecret,
+  );
+  const oauthRedirectUriAllowlist = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.OauthRedirectUriAllowlist,
+  );
 
   if (!googleOauthClientId || !googleOauthClientSecret || !oauthRedirectUriAllowlist) {
     return null;
@@ -41,14 +48,17 @@ function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | nu
 export function loadGameServerEnvironment(): GameServerEnvironment {
   loadGameServerDotenv();
 
-  const portRaw = readTrimmedEnvironmentVariable('PORT');
+  const portRaw = readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.Port);
   const port = portRaw ? Number(portRaw) : 8080;
 
   return {
     port: Number.isFinite(port) ? port : 8080,
     authExchangeCorsOrigin:
-      readTrimmedEnvironmentVariable('AUTH_EXCHANGE_CORS_ORIGIN') ?? 'http://localhost:4200',
-    firebaseServiceAccountPath: readTrimmedEnvironmentVariable('FIREBASE_SERVICE_ACCOUNT_PATH'),
+      readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
+      'http://localhost:4200',
+    firebaseServiceAccountPath: readTrimmedEnvironmentVariable(
+      GameServerEnvironmentVariable.FirebaseServiceAccountPath,
+    ),
     oauthExchange: readOAuthExchangeEnvironment(),
   };
 }
@@ -62,3 +72,5 @@ export function toExchangeOAuthSignInConfiguration(
     oauthRedirectUriAllowlist: oauthExchange.oauthRedirectUriAllowlist,
   };
 }
+
+export { GameServerEnvironmentVariable } from './game-server-environment-variable.js';

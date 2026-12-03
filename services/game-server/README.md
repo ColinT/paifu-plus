@@ -30,6 +30,6 @@ Do **not** hang new HTTP handlers off raw `createServer` callbacks. Extend the v
 npm run dev:game-server
 ```
 
-Configuration is loaded via `loadGameServerEnvironment()` in `src/environment/` (reads `services/game-server/.env` through dotenv once). Application code should not read `process.env` directly.
+Configuration is loaded via `loadGameServerEnvironment()` in `src/environment/` (reads `services/game-server/.env` through dotenv once). Env var **names** are defined in `GameServerEnvironmentVariable`; application code should not read `process.env` directly.
 
 See `.env.example` for OAuth exchange, `OAUTH_REDIRECT_URI_ALLOWLIST`, and `FIREBASE_SERVICE_ACCOUNT_PATH`.

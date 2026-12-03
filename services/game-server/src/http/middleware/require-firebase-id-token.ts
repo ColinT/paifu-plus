@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { HttpStatus } from '@paifu/http';
+import { GameServerEnvironmentVariable } from '../../environment/game-server-environment.js';
 import { getFirebaseAuth } from '../../firebase-admin.js';
 
 /**
@@ -20,7 +21,7 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
   if (!auth) {
     response.status(HttpStatus.ServiceUnavailable).json({
       error: 'failed-precondition',
-      message: 'Firebase Admin is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH.',
+      message: `Firebase Admin is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}.`,
     });
     return;
   }

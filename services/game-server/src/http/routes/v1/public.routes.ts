@@ -5,6 +5,7 @@ import {
   EXCHANGE_OAUTH_SIGN_IN_PATH,
   handleExchangeOAuthSignInHttpRequest,
 } from '@paifu/oauth-exchange';
+import { GameServerEnvironmentVariable } from '../../../environment/game-server-environment.js';
 import type { GameServerContext } from '../../game-server-context.js';
 
 const OAUTH_EXCHANGE_SUFFIX = EXCHANGE_OAUTH_SIGN_IN_PATH.replace(/^\/v1/, '');
@@ -20,8 +21,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
     if (!context.isFirebaseReady || !context.oauthExchangeConfiguration) {
       response.status(HttpStatus.ServiceUnavailable).json({
         error: 'failed-precondition',
-        message:
-          'OAuth exchange is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH, GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, and OAUTH_REDIRECT_URI_ALLOWLIST.',
+        message: `OAuth exchange is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}, ${GameServerEnvironmentVariable.GoogleOauthClientId}, ${GameServerEnvironmentVariable.GoogleOauthClientSecret}, and ${GameServerEnvironmentVariable.OauthRedirectUriAllowlist}.`,
       });
       return;
     }
