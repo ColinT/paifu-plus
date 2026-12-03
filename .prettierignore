@@ -7,3 +7,5 @@ apps/paifu-plus/
 tools/video-transcribe/
 package-lock.json
 services/firebase/functions/lib/
+packages/oauth-exchange/dist/
+services/auth-exchange/dist/

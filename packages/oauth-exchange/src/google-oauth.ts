@@ -1,11 +1,11 @@
 import { OAuth2Client } from 'google-auth-library';
+import * as admin from 'firebase-admin';
 import { AuthenticationProviderId } from './authentication-provider-id';
 import {
   AUTH_PROVIDER_LINKS_COLLECTION,
   AuthProviderLink,
   getAuthProviderLinkDocumentId,
 } from './auth-provider-link';
-import * as admin from 'firebase-admin';
 
 export interface GoogleOAuthExchangeInput {
   authorizationCode: string;

@@ -39,7 +39,12 @@ Google sign-in uses an **OAuth2 authorization-code** flow through an app-owned c
    - `http://localhost:4200/auth/callback/google`
    - `https://red-dragons-riichi-mahjong.web.app/auth/callback/google`
    - `https://red-dragons-riichi-mahjong.firebaseapp.com/auth/callback/google`
-4. Deploy Cloud Functions (`exchangeOAuthSignIn`) and set params/secrets:
+4. **Local dev without Blaze billing** — run the token exchange on your machine:
+   - Copy `services/auth-exchange/.env.example` → `services/auth-exchange/.env`
+   - Set `FIREBASE_SERVICE_ACCOUNT_PATH`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`
+   - `npm run dev:auth-exchange` (dev Angular uses `authExchangeBaseUrl` → `http://127.0.0.1:8791`)
+
+5. **Production** — deploy Cloud Functions (`exchangeOAuthSignIn`) and set params/secrets:
    - `GOOGLE_OAUTH_CLIENT_ID` (same web client ID)
    - `GOOGLE_OAUTH_CLIENT_SECRET` (secret)
    - optional `OAUTH_REDIRECT_URI_ALLOWLIST` (comma-separated; defaults match the URIs above)
