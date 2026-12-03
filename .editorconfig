@@ -11,3 +11,10 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+
+[*.{ico,png,jpg,jpeg,gif,webp,pdf}]
+insert_final_newline = false
+
+[*.svg]
+insert_final_newline = true
+end_of_line = lf

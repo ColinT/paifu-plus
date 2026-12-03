@@ -6,6 +6,13 @@
     "**/node_modules/**",
     "**/dist/**",
     "**/.angular/**",
-    "packages/oauth-exchange/dist/**"
+    "packages/oauth-exchange/dist/**",
+    "**/*.ico",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.gif",
+    "**/*.webp",
+    "**/*.pdf"
   ]
 }
