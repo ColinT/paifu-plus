@@ -1,4 +1,5 @@
 import type { ExchangeOAuthSignInConfiguration } from '@paifu/oauth-exchange';
+import { GameServerEnvironmentDefault } from './game-server-environment-default.js';
 import { GameServerEnvironmentVariable } from './game-server-environment-variable.js';
 import { loadGameServerDotenv } from './load-game-server-dotenv.js';
 
@@ -49,13 +50,13 @@ export function loadGameServerEnvironment(): GameServerEnvironment {
   loadGameServerDotenv();
 
   const portRaw = readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.Port);
-  const port = portRaw ? Number(portRaw) : 8080;
+  const port = portRaw ? Number(portRaw) : GameServerEnvironmentDefault.port;
 
   return {
-    port: Number.isFinite(port) ? port : 8080,
+    port: Number.isFinite(port) ? port : GameServerEnvironmentDefault.port,
     authExchangeCorsOrigin:
       readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
-      'http://localhost:4200',
+      GameServerEnvironmentDefault.authExchangeCorsOrigin,
     firebaseServiceAccountPath: readTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountPath,
     ),
@@ -73,4 +74,5 @@ export function toExchangeOAuthSignInConfiguration(
   };
 }
 
+export { GameServerEnvironmentDefault } from './game-server-environment-default.js';
 export { GameServerEnvironmentVariable } from './game-server-environment-variable.js';
