@@ -4,12 +4,12 @@ The Depot log must show the git source ending in `:#commit` with **no** subpath 
 
 ## Required build settings
 
-| Setting            | Value                                                 |
-| ------------------ | ----------------------------------------------------- |
-| Branch             | `master`                                              |
-| **Root directory** | **empty** (repository root)                           |
-| **Build context**  | **`.`** (repository root)                             |
-| Dockerfile         | `Dockerfile` **or** `services/game-server/Dockerfile` |
+| Setting            | Value                             |
+| ------------------ | --------------------------------- |
+| Branch             | `master`                          |
+| **Root directory** | **empty** (repository root)       |
+| **Build context**  | **`.`** (repository root)         |
+| Dockerfile         | `services/game-server/Dockerfile` |
 
 Do **not** set Root directory to `services/game-server` or `services/game-server/src`. The image runs `npm ci` at the monorepo root and needs `package.json`, `packages/`, `services/`, and `apps/`.
 
