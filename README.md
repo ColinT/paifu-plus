@@ -10,7 +10,7 @@ Mahjong-related apps and shared libraries.
 | [packages/riichi-core](packages/riichi-core)     | Shared riichi domain (extract from PaifuPlus)                                           |
 | [packages/game-protocol](packages/game-protocol) | WebSocket / API message types                                                           |
 | [packages/rulesets](packages/rulesets)           | Gamemode & ruleset metadata                                                             |
-| [services/game-server](services/game-server)     | Authoritative match server — **health + ping/pong**                                     |
+| [services/game-server](services/game-server)     | Express REST (`/v1/*`) + WebSocket match server                                         |
 | [services/firebase](services/firebase)           | Shared notes for the mahjong Firebase project (`red-dragons-riichi-mahjong`)            |
 | [clients/playcanvas](clients/playcanvas)         | PlayCanvas project placeholder                                                          |
 | [tools/video-transcribe](tools/video-transcribe) | Broadcast → record pipeline (Python)                                                    |

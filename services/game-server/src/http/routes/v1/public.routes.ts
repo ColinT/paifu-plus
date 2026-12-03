@@ -1,0 +1,42 @@
+import type { RequestHandler } from 'express';
+import { Router } from 'express';
+import {
+  EXCHANGE_OAUTH_SIGN_IN_PATH,
+  handleExchangeOAuthSignInHttpRequest,
+} from '@paifu/oauth-exchange';
+import type { GameServerContext } from '../../game-server-context.js';
+
+const OAUTH_EXCHANGE_SUFFIX = EXCHANGE_OAUTH_SIGN_IN_PATH.replace(/^\/v1/, '');
+
+/**
+ * Browser-facing v1 routes (no Firebase ID token).
+ * Keep body parsing off this router — OAuth uses `readJsonBody` on the raw stream.
+ */
+export function createPublicV1Router(context: GameServerContext): Router {
+  const router = Router();
+
+  const oauthExchangeHandler: RequestHandler = (request, response) => {
+    if (!context.isFirebaseReady || !context.oauthExchangeConfiguration) {
+      response.status(503).json({
+        error: 'failed-precondition',
+        message:
+          'OAuth exchange is not configured. Set FIREBASE_SERVICE_ACCOUNT_PATH, GOOGLE_OAUTH_CLIENT_ID, and GOOGLE_OAUTH_CLIENT_SECRET.',
+      });
+      return;
+    }
+    void handleExchangeOAuthSignInHttpRequest(
+      request,
+      response,
+      context.oauthExchangeConfiguration,
+    ).catch((error: unknown) => {
+      if (!response.headersSent) {
+        const message = error instanceof Error ? error.message : 'OAuth token exchange failed.';
+        response.status(500).json({ error: 'internal', message });
+      }
+    });
+  };
+
+  router.post(OAUTH_EXCHANGE_SUFFIX, oauthExchangeHandler);
+
+  return router;
+}

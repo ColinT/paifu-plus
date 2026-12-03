@@ -26,3 +26,10 @@ export function initializeFirebaseAdminFromEnvironment(): boolean {
   isInitialized = true;
   return true;
 }
+
+export function getFirebaseAuth(): admin.auth.Auth | null {
+  if (admin.apps.length === 0) {
+    return null;
+  }
+  return admin.auth();
+}

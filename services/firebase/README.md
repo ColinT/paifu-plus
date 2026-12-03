@@ -10,6 +10,6 @@ Planned targets:
 - **mahjong-admin** — support console (later)
 - **Firestore** — users, rooms, match records, support audit log
 
-**OAuth token exchange** is **not** on Firebase Cloud Functions. It runs on [`@paifu/game-server`](../game-server) (`POST /v1/exchange-oauth-sign-in`), deployable to Cloud Run or similar.
+**OAuth token exchange** and future **query/search REST** are **not** on Firebase Cloud Functions. They run on [`@paifu/game-server`](../game-server) (Express `/v1/*` + WebSocket), deployable to Cloud Run or similar. See [game-server/README.md](../game-server/README.md).
 
 PaifuPlus continues to deploy from `apps/paifu-plus` to project `paifu-plus`.
