@@ -13,6 +13,8 @@ export interface GameServerOAuthExchangeEnvironment {
 export interface GameServerEnvironment {
   port: number;
   authExchangeCorsOrigin: string;
+  /** Inline service account JSON; used when unset path or in containers (JSON wins if both set). */
+  firebaseServiceAccountJson: string | null;
   firebaseServiceAccountPath: string | null;
   /** Present only when Google OAuth + redirect allowlist are fully configured. */
   oauthExchange: GameServerOAuthExchangeEnvironment | null;
@@ -57,6 +59,9 @@ export function loadGameServerEnvironment(): GameServerEnvironment {
     authExchangeCorsOrigin:
       readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
       GameServerEnvironmentDefault.mahjongWebOrigin,
+    firebaseServiceAccountJson: readTrimmedEnvironmentVariable(
+      GameServerEnvironmentVariable.FirebaseServiceAccountJson,
+    ),
     firebaseServiceAccountPath: readTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountPath,
     ),

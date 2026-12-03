@@ -16,7 +16,10 @@ import { initializeFirebaseAdmin } from './firebase-admin.js';
 
 const gameServerEnvironment = loadGameServerEnvironment();
 
-const isFirebaseReady = initializeFirebaseAdmin(gameServerEnvironment.firebaseServiceAccountPath);
+const isFirebaseReady = initializeFirebaseAdmin({
+  serviceAccountJson: gameServerEnvironment.firebaseServiceAccountJson,
+  serviceAccountPath: gameServerEnvironment.firebaseServiceAccountPath,
+});
 const oauthExchangeConfiguration = gameServerEnvironment.oauthExchange
   ? toExchangeOAuthSignInConfiguration(gameServerEnvironment.oauthExchange)
   : null;
