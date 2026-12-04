@@ -27,4 +27,8 @@ export interface HandEndSummary {
   readonly loser?: SeatIndex;
   readonly winningTile?: TileCode;
   readonly scoreDeltas: readonly [number, number, number, number];
+  readonly han?: number;
+  readonly fu?: number;
+  readonly scoreText?: string;
+  readonly yaku?: readonly { readonly name: string; readonly han: number }[];
 }

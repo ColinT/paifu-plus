@@ -10,6 +10,7 @@ export {
   type GameActionClientMessageWire,
   type HelloServerMessageWire,
   type JoinRoomClientMessageWire,
+  type HandEndPublicWire,
   type MatchSnapshotWire,
   type MatchSnapshotServerMessageWire,
   type ActionRejectedServerMessageWire,

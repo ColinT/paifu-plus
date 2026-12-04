@@ -4,10 +4,20 @@ import type {
   LegalAction,
   PlayerAction,
   RiichiRulesetPolicy,
+  Rules,
   SeatIndex,
   TileCode,
 } from '@paifu/riichi-core';
-import { tile, waitingTiles } from '@paifu/riichi-core';
+import {
+  agariDeltas,
+  counts,
+  evaluateWin,
+  isLegalWin,
+  isTenpai,
+  ryuukyokuDeltas,
+  tile,
+  waitingTiles,
+} from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
 
 function seededRandom(seed: string): () => number {
@@ -25,14 +35,23 @@ function seededRandom(seed: string): () => number {
 }
 
 /**
- * Mahjong Soul 四人東-style standard rules (server authoritative subset).
- * Scoring uses a simplified placeholder until @paifu/riichi-core integrates the PaifuPlus scorer.
+ * Mahjong Soul 四人東-style standard rules (server authoritative).
+ * Yaku/han/fu via PaifuPlus scorer in @paifu/riichi-core.
  */
 export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   readonly id = RulesetId.MahjongSoulStandard;
   readonly displayName = 'Mahjong Soul (standard 4p East)';
   readonly startingScore = 25000;
   readonly redFiveTiles = [tile('m', 5, true), tile('p', 5, true), tile('s', 5, true)] as const;
+
+  scoringRules(): Rules {
+    return {
+      aka: 1,
+      kuitan: false,
+      kiriageMangan: true,
+      doubleWindPairFu: true,
+    };
+  }
 
   createSeededRandom(seed: string): () => number {
     return seededRandom(seed);
@@ -44,10 +63,23 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
 
   validateAction(state: KyokuState, seat: SeatIndex, action: PlayerAction): string | null {
     const player = state.players[seat];
+    const rules = this.scoringRules();
     if (action.kind === 'riichi') {
       if (!player.menzen) return 'open hand cannot declare riichi';
       if (player.riichi) return 'already in riichi';
       if (!isTenpaiAfterDiscard(player, action.tile)) return 'not tenpai after riichi discard';
+    }
+    if (action.kind === 'tsumo') {
+      const winTile = player.concealed[player.concealed.length - 1];
+      if (winTile === undefined || !isLegalWin(state, seat, true, winTile, rules)) {
+        return 'no valid tsumo';
+      }
+    }
+    if (action.kind === 'ron') {
+      const called = state.lastDiscard?.tile;
+      if (called === undefined || !isLegalWin(state, seat, false, called, rules)) {
+        return 'no valid ron';
+      }
     }
     return null;
   }
@@ -57,53 +89,45 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
     winner: SeatIndex,
     kind: 'tsumo' | 'ron',
     loser: SeatIndex | null,
-    _winningTile: TileCode,
+    winningTile: TileCode,
   ): HandEndSummary {
-    const deltas: [number, number, number, number] = [0, 0, 0, 0];
-    const base = 3900;
-    const stickBonus = state.riichiSticks * 1000;
-    if (kind === 'tsumo') {
-      const each = Math.ceil(base / 3);
-      const dealerPays = Math.ceil((base * 2) / 3);
-      for (let s = 0; s < 4; s++) {
-        if (s === winner) continue;
-        const pay = s === state.dealerSeat || winner === state.dealerSeat ? dealerPays : each;
-        deltas[s as SeatIndex] -= pay;
-        deltas[winner] += pay;
-      }
-    } else if (loser !== null) {
-      deltas[loser] -= base;
-      deltas[winner] += base;
+    const rules = this.scoringRules();
+    const isTsumo = kind === 'tsumo';
+    const scored = evaluateWin(state, winner, isTsumo, winningTile, rules);
+    if (!scored.valid) {
+      throw new Error('scoreWin called without a valid yaku hand');
     }
-    deltas[winner] += stickBonus;
+    const from = isTsumo ? winner : loser!;
+    const { deltas } = agariDeltas({
+      winner,
+      from,
+      dealerSeat: state.dealerSeat,
+      isTsumo,
+      base: scored.base,
+      honba: state.honba,
+      sticks: state.riichiSticks,
+    });
     state.riichiSticks = 0;
     return {
       kind,
       winner,
       loser: loser ?? undefined,
-      winningTile: _winningTile,
-      scoreDeltas: deltas,
+      winningTile,
+      scoreDeltas: deltas as [number, number, number, number],
+      han: scored.han,
+      fu: scored.fu,
+      scoreText: scored.text,
+      yaku: scored.yaku,
     };
   }
 
   scoreExhaustiveDraw(state: KyokuState): HandEndSummary {
-    const deltas: [number, number, number, number] = [0, 0, 0, 0];
-    const tenpai: SeatIndex[] = [];
-    for (let s = 0; s < 4; s++) {
-      const seat = s as SeatIndex;
-      const p = state.players[seat];
-      if (waitingTiles(p.concealed, p.melds.length).length > 0) tenpai.push(seat);
-    }
-    if (tenpai.length > 0 && tenpai.length < 4) {
-      const pay = 3000 / tenpai.length;
-      const notenCount = 4 - tenpai.length;
-      const eachPay = 3000 / notenCount;
-      for (const s of tenpai) deltas[s] += eachPay;
-      for (let s = 0; s < 4; s++) {
-        if (!tenpai.includes(s as SeatIndex)) deltas[s as SeatIndex] -= pay;
-      }
-    }
-    return { kind: 'ryuukyoku', scoreDeltas: deltas };
+    const tenpaiFlags = [0, 1, 2, 3].map((s) => {
+      const p = state.players[s as SeatIndex];
+      return isTenpai(counts(p.concealed), p.melds.length);
+    });
+    const deltas = ryuukyokuDeltas(tenpaiFlags);
+    return { kind: 'ryuukyoku', scoreDeltas: deltas as [number, number, number, number] };
   }
 }
 

@@ -29,6 +29,18 @@ export interface KyokuPublicSnapshot {
   readonly turnSeat: number | null;
   readonly wallRemaining: number;
   readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
+  readonly handEnd: HandEndPublicSnapshot | null;
+}
+
+export interface HandEndPublicSnapshot {
+  readonly kind: string;
+  readonly winner?: number;
+  readonly loser?: number;
+  readonly winningTile?: number;
+  readonly han?: number;
+  readonly fu?: number;
+  readonly scoreText?: string;
+  readonly yaku?: readonly { readonly name: string; readonly han: number }[];
 }
 
 export interface MatchSnapshot {
@@ -113,6 +125,18 @@ export function buildMatchSnapshot(
           turnSeat: kyoku.turnSeat,
           wallRemaining: kyoku.wall.length,
           lastDiscard: kyoku.lastDiscard,
+          handEnd: kyoku.handEnd
+            ? {
+                kind: kyoku.handEnd.kind,
+                winner: kyoku.handEnd.winner,
+                loser: kyoku.handEnd.loser,
+                winningTile: kyoku.handEnd.winningTile,
+                han: kyoku.handEnd.han,
+                fu: kyoku.handEnd.fu,
+                scoreText: kyoku.handEnd.scoreText,
+                yaku: kyoku.handEnd.yaku,
+              }
+            : null,
         }
       : null,
     selfSeat: viewerSeat,

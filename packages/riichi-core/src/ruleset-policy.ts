@@ -6,12 +6,16 @@ import type { KyokuState } from './kyoku-state.js';
 import type { HandEndSummary, LegalAction, PlayerAction } from './actions.js';
 import type { SeatIndex } from './seat.js';
 import type { TileCode } from './tiles.js';
+import type { Rules } from './scoring/types.js';
 
 export interface RiichiRulesetPolicy {
   readonly id: string;
   readonly displayName: string;
   readonly startingScore: number;
   readonly redFiveTiles: readonly TileCode[];
+
+  /** Han/fu/yaku table flags (Mahjong Soul vs house rules). */
+  scoringRules(): Rules;
 
   createSeededRandom(seed: string): () => number;
 

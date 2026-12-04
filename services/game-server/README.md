@@ -50,6 +50,8 @@ Match orchestration: `src/websocket/` + `src/match/`. Rules: `@paifu/rulesets` (
 
 When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
 
+Wins require at least one yaku (PaifuPlus scorer in `@paifu/riichi-core`). Mahjong Soul standard uses closed tanyao (`kuitan: false`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
+
 ## Local dev
 
 ```bash

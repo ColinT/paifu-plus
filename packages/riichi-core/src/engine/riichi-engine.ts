@@ -6,7 +6,8 @@ import { roundWindSeat } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
 import { nextSeat, relativeSeat } from '../seat.js';
 import { buildStandardWall, drawFromWall, injectRedFives, shuffleWall, sortHand } from '../wall.js';
-import { canWinWith, tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
+import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
+import { isLegalWin } from '../scoring/legal-win.js';
 import { compareTiles, normalizeTile, type TileCode } from '../tiles.js';
 import type { Meld } from '../meld.js';
 
@@ -161,17 +162,17 @@ export function getLegalActions(
         actions.push({ kind: 'riichi', tile: t });
       }
     }
-    if (
-      player.concealed.length % 3 === 2 &&
-      canWinWith(player.concealed, player.melds, player.concealed[player.concealed.length - 1]!)
-    ) {
-      actions.push({ kind: 'tsumo' });
+    if (player.concealed.length % 3 === 2) {
+      const winTile = player.concealed[player.concealed.length - 1]!;
+      if (isLegalWin(state, seat, true, winTile, ruleset.scoringRules())) {
+        actions.push({ kind: 'tsumo' });
+      }
     }
   }
 
   if (state.phase === 'claim_window' && state.lastDiscard && state.lastDiscard.seat !== seat) {
     const called = state.lastDiscard.tile;
-    if (canWinWith(player.concealed, player.melds, called)) {
+    if (isLegalWin(state, seat, false, called, ruleset.scoringRules())) {
       actions.push({ kind: 'ron' });
     }
     if (canPon(player, called)) actions.push({ kind: 'pon' });

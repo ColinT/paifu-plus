@@ -43,6 +43,17 @@ export type PlayerPublicWire = {
   readonly concealedCount: number;
 };
 
+export type HandEndPublicWire = {
+  readonly kind: string;
+  readonly winner?: number;
+  readonly loser?: number;
+  readonly winningTile?: number;
+  readonly han?: number;
+  readonly fu?: number;
+  readonly scoreText?: string;
+  readonly yaku?: readonly { readonly name: string; readonly han: number }[];
+};
+
 export type KyokuPublicWire = {
   readonly round: number;
   readonly honba: number;
@@ -53,6 +64,7 @@ export type KyokuPublicWire = {
   readonly turnSeat: number | null;
   readonly wallRemaining: number;
   readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
+  readonly handEnd: HandEndPublicWire | null;
 };
 
 export type MatchSnapshotWire = {

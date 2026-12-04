@@ -16,3 +16,6 @@ export {
   type MatchContext,
 } from './engine/riichi-engine.js';
 export { advanceDrawPhase } from './engine/advance-turn.js';
+export { agariDeltas, ryuukyokuDeltas, scoreWin, isTenpai, counts } from './scoring/index.js';
+export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
+export type { Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';
