@@ -12,8 +12,6 @@ import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
 
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
 const TWITCH_VALIDATE_URL = 'https://id.twitch.tv/oauth2/validate';
-const TWITCH_USERS_URL = 'https://api.twitch.tv/helix/users';
-
 export interface TwitchOAuthExchangeInput {
   authorizationCode: string;
   redirectUri: string;
@@ -28,14 +26,6 @@ interface TwitchTokenResponse {
 
 interface TwitchValidateResponse {
   user_id?: string;
-  login?: string;
-}
-
-interface TwitchHelixUsersResponse {
-  data?: Array<{
-    display_name?: string;
-    email?: string;
-  }>;
 }
 
 export async function exchangeTwitchAuthorizationCodeForCustomToken(
@@ -88,28 +78,6 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
     );
   }
 
-  const login = validatePayload.login?.trim();
-  let displayName = login;
-  let email: string | undefined;
-
-  const usersResponse = await fetch(TWITCH_USERS_URL, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Client-Id': input.clientId,
-    },
-  });
-
-  if (usersResponse.ok) {
-    const usersPayload = (await usersResponse.json()) as TwitchHelixUsersResponse;
-    const twitchUser = usersPayload.data?.[0];
-    if (twitchUser?.display_name) {
-      displayName = twitchUser.display_name;
-    }
-    if (twitchUser?.email) {
-      email = twitchUser.email;
-    }
-  }
-
   const authProviderLinkStore = new AuthProviderLinkStore();
   const userRecordStore = new UserRecordStore();
 
@@ -117,10 +85,7 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
     AuthenticationProviderId.Twitch,
     externalSubjectId,
     async () => {
-      const createdUser = await getAuth().createUser({
-        displayName,
-        email,
-      });
+      const createdUser = await getAuth().createUser({});
       const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
       await userRecordStore.upsert(createdUser.uid, userRecord);
       return createdUser.uid;

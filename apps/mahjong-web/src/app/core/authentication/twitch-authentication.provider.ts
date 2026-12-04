@@ -9,7 +9,7 @@ import type { AuthenticationProvider } from './authentication-provider';
 import { getOAuthCallbackUrl } from './oauth-callback-state';
 
 const TWITCH_AUTHORIZE_URL = 'https://id.twitch.tv/oauth2/authorize';
-const TWITCH_OAUTH_SCOPES = ['openid', 'user:read:email'];
+const TWITCH_OAUTH_SCOPES = ['openid'];
 
 interface AuthExchangeErrorBody {
   message?: string;

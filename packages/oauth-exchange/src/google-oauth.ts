@@ -44,11 +44,7 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     AuthenticationProviderId.Google,
     externalSubjectId,
     async () => {
-      const createdUser = await getAuth().createUser({
-        email: idTokenPayload.email,
-        displayName: idTokenPayload.name,
-        photoURL: idTokenPayload.picture,
-      });
+      const createdUser = await getAuth().createUser({});
       const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
       await userRecordStore.upsert(createdUser.uid, userRecord);
       return createdUser.uid;

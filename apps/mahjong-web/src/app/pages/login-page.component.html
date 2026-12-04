@@ -2,7 +2,8 @@
   <h1>Sign in</h1>
   @if (authentication.user(); as signedInUser) {
     <p>
-      Already signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.
+      Already signed in as
+      <strong>{{ signedInUser.displayName || signedInUser.email || signedInUser.uid }}</strong>.
     </p>
     <p><a routerLink="/">Back home</a> · <a routerLink="/lobby">Lobby</a></p>
   } @else {
