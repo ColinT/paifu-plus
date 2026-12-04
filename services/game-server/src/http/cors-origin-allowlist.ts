@@ -6,15 +6,8 @@ export function parseCorsOriginAllowlist(allowlistCsv: string): string[] {
 }
 
 export function resolveAllowedCorsOrigin(
-  requestOrigin: string | undefined,
+  requestOrigin: string,
   allowlistCsv: string,
 ): string | null {
-  if (!requestOrigin) {
-    return null;
-  }
-  const trimmedOrigin = requestOrigin.trim();
-  if (!trimmedOrigin) {
-    return null;
-  }
-  return parseCorsOriginAllowlist(allowlistCsv).includes(trimmedOrigin) ? trimmedOrigin : null;
+  return parseCorsOriginAllowlist(allowlistCsv).includes(requestOrigin) ? requestOrigin : null;
 }

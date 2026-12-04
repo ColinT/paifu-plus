@@ -11,10 +11,13 @@ import { resolveAllowedCorsOrigin } from '../cors-origin-allowlist.js';
 /** CORS for mahjong-web (and other browser clients) calling this API from another origin. */
 export function corsForBrowserClient(corsOriginAllowlistCsv: string): RequestHandler {
   return (request, response, next) => {
-    const allowedOrigin = resolveAllowedCorsOrigin(request.headers.origin, corsOriginAllowlistCsv);
-    if (allowedOrigin) {
-      response.setHeader(HttpHeader.AccessControlAllowOrigin, allowedOrigin);
-      response.setHeader(HttpHeader.Vary, 'Origin');
+    const requestOrigin = request.headers.origin?.trim();
+    if (requestOrigin) {
+      const allowedOrigin = resolveAllowedCorsOrigin(requestOrigin, corsOriginAllowlistCsv);
+      if (allowedOrigin) {
+        response.setHeader(HttpHeader.AccessControlAllowOrigin, allowedOrigin);
+        response.setHeader(HttpHeader.Vary, 'Origin');
+      }
     }
     response.setHeader(HttpHeader.AccessControlAllowMethods, HttpCorsAllowedMethods);
     response.setHeader(HttpHeader.AccessControlAllowHeaders, HttpCorsAllowedHeaders);
