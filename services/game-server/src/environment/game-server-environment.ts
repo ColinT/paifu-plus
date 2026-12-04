@@ -13,7 +13,8 @@ export interface GameServerOAuthExchangeEnvironment {
 /** Typed configuration for `@paifu/game-server`. Populated from `.env` + process environment. */
 export interface GameServerEnvironment {
   port: number;
-  authExchangeCorsOrigin: string;
+  /** Comma-separated values from `AUTH_EXCHANGE_CORS_ORIGIN`. */
+  authExchangeCorsOriginAllowlist: string;
   /** Inline service account JSON; used when unset path or in containers (JSON wins if both set). */
   firebaseServiceAccountJson: string | null;
   firebaseServiceAccountPath: string | null;
@@ -66,9 +67,9 @@ export function loadGameServerEnvironment(): GameServerEnvironment {
 
   return {
     port: Number.isFinite(port) ? port : GameServerEnvironmentDefault.port,
-    authExchangeCorsOrigin:
+    authExchangeCorsOriginAllowlist:
       readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
-      GameServerEnvironmentDefault.mahjongWebOrigin,
+      GameServerEnvironmentDefault.authExchangeCorsOriginAllowlist,
     firebaseServiceAccountJson: readTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountJson,
     ),

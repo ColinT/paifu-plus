@@ -1,5 +1,6 @@
 /** Names of environment variables read by `loadGameServerEnvironment()`. */
 export enum GameServerEnvironmentVariable {
+  /** Comma-separated browser origins for `/v1` CORS (exact match on request `Origin`). */
   AuthExchangeCorsOrigin = 'AUTH_EXCHANGE_CORS_ORIGIN',
   /** Firebase Admin service account JSON (preferred in Docker / Suga). */
   FirebaseServiceAccountJson = 'FIREBASE_SERVICE_ACCOUNT_JSON',

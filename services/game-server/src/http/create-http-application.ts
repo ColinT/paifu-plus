@@ -15,7 +15,7 @@ export function createHttpApplication(context: GameServerContext): express.Appli
   app.get('/health', createHealthHandler(context));
 
   const v1Router = express.Router();
-  v1Router.use(corsForBrowserClient(context.corsOrigin));
+  v1Router.use(corsForBrowserClient(context.corsOriginAllowlist));
   v1Router.use(createPublicV1Router(context));
 
   v1Router.use(createAuthenticatedV1Router());
