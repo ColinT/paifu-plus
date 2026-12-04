@@ -4,16 +4,14 @@ import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,
 } from '../exchange-oauth-sign-in-error.js';
-import { parseEpochMillisecondsOrThrow } from '../epoch-milliseconds-parse.js';
+import {
+  OAuthSignInIdempotencyRecordPayload,
+  OAuthSignInIdempotencyState,
+} from '../oauth-sign-in-idempotency-record.js';
 
 const OAUTH_SIGN_IN_IDEMPOTENCY_COLLECTION = 'oauthSignInIdempotency';
 /** Reject a second in-flight exchange for the same OAuth `state`. */
 const IDEMPOTENCY_LEASE_MS = 60_000;
-
-enum OAuthSignInIdempotencyState {
-  InProgress = 'in_progress',
-  Succeeded = 'succeeded',
-}
 
 type IdempotencyBeginResult =
   { status: 'run' } | { status: 'cached'; customToken: string } | { status: 'duplicate' };
@@ -22,18 +20,7 @@ function idempotencyDocumentReference(firestore: Firestore, idempotencyKey: stri
   return firestore.collection(OAUTH_SIGN_IN_IDEMPOTENCY_COLLECTION).doc(idempotencyKey);
 }
 
-function readUpdatedAtEpochMs(value: unknown): number | undefined {
-  try {
-    return parseEpochMillisecondsOrThrow(value);
-  } catch {
-    return undefined;
-  }
-}
-
-function isIdempotencyLeaseExpired(updatedAtMs: number | undefined, now = Date.now()): boolean {
-  if (updatedAtMs === undefined) {
-    return true;
-  }
+function isIdempotencyLeaseExpired(updatedAtMs: number, now = Date.now()): boolean {
   return now - updatedAtMs >= IDEMPOTENCY_LEASE_MS;
 }
 
@@ -80,25 +67,17 @@ export class OAuthSignInIdempotencyStore {
         return { status: 'run' as const };
       }
 
-      const data = snapshot.data();
-      const state = data?.state;
-      const updatedAt = readUpdatedAtEpochMs(data?.updatedAt);
+      const record = OAuthSignInIdempotencyRecordPayload.parseFirestore(snapshot.data());
 
-      if (state === OAuthSignInIdempotencyState.Succeeded) {
-        const customToken = data?.customToken;
-        if (typeof customToken === 'string' && customToken.length > 0) {
-          return { status: 'cached' as const, customToken };
-        }
+      if (record.state === OAuthSignInIdempotencyState.Succeeded) {
+        return { status: 'cached' as const, customToken: record.customToken };
       }
 
-      if (
-        state === OAuthSignInIdempotencyState.InProgress &&
-        !isIdempotencyLeaseExpired(updatedAt)
-      ) {
+      if (!isIdempotencyLeaseExpired(record.updatedAt)) {
         return { status: 'duplicate' as const };
       }
 
-      transaction.set(documentReference, {
+      transaction.update(documentReference, {
         state: OAuthSignInIdempotencyState.InProgress,
         provider,
         updatedAt: Date.now(),
@@ -108,7 +87,7 @@ export class OAuthSignInIdempotencyStore {
   }
 
   private async markSucceeded(idempotencyKey: string, customToken: string): Promise<void> {
-    await idempotencyDocumentReference(this.firestore, idempotencyKey).set({
+    await idempotencyDocumentReference(this.firestore, idempotencyKey).update({
       state: OAuthSignInIdempotencyState.Succeeded,
       customToken,
       updatedAt: Date.now(),

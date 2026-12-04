@@ -5,7 +5,6 @@ import {
   type AuthProviderLinkProvisioningCreate,
   type AuthProviderLinkRecord,
 } from '../auth-provider-link-record.js';
-import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
 
@@ -35,18 +34,6 @@ export class AuthProviderLinkStore {
       createdAt: now,
       updatedAt: now,
     });
-  }
-
-  /** @throws Firestore gRPC ALREADY_EXISTS when the slug is taken. */
-  async createProvisioningOrThrow(fields: AuthProviderLinkProvisioningCreate): Promise<void> {
-    try {
-      await this.createProvisioning(fields);
-    } catch (error: unknown) {
-      if (isFirestoreAlreadyExistsError(error)) {
-        throw error;
-      }
-      throw error;
-    }
   }
 
   async markActive(slug: string, firebaseUserId: string): Promise<void> {

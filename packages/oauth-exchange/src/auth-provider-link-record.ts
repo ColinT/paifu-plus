@@ -1,4 +1,9 @@
-import { parseRecordOrThrow, parseStringFromEnumOrThrow, parseStringOrThrow } from '@paifu/http';
+import {
+  parseNonEmptyTrimmedStringOrThrow,
+  parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
+  parseStringOrThrow,
+} from '@paifu/http';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import {
   type EpochMilliseconds,
@@ -77,13 +82,10 @@ export class AuthProviderLinkRecordPayload {
     );
 
     if (state === AuthProviderLinkState.Active) {
-      const firebaseUserId = parseStringOrThrow(
+      const firebaseUserId = parseNonEmptyTrimmedStringOrThrow(
         data['firebaseUserId'],
-        'Active auth provider link field "firebaseUserId" must be a string',
-      ).trim();
-      if (!firebaseUserId) {
-        throw new Error('Active auth provider link field "firebaseUserId" must be non-empty');
-      }
+        'Active auth provider link field "firebaseUserId" must be a non-empty string',
+      );
       return {
         state: AuthProviderLinkState.Active,
         provider,
