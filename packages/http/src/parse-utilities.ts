@@ -49,3 +49,21 @@ export function parseStringFromSetOrThrow<const T extends string>(
   }
   return raw as T;
 }
+
+function stringEnumWireValues(enumObject: Record<string, string | number>): string[] {
+  return Object.values(enumObject).filter((value): value is string => typeof value === 'string');
+}
+
+/** Parses `raw` when it is a wire value of a string TypeScript `enum`. */
+export function parseStringFromEnumOrThrow<
+  const TEnum extends Record<string, string>,
+  TValue extends TEnum[keyof TEnum] = TEnum[keyof TEnum],
+>(raw: unknown, enumObject: TEnum, errorMessage?: string): TValue {
+  const allowedValues = new Set(stringEnumWireValues(enumObject));
+  const allowedList = [...allowedValues].join(', ');
+  const defaultMessage = `Expected one of [${allowedList}], got ${String(raw)}`;
+  if (typeof raw !== 'string' || !allowedValues.has(raw)) {
+    throw new Error(errorMessage ?? defaultMessage);
+  }
+  return raw as TValue;
+}

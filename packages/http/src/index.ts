@@ -3,6 +3,7 @@ export {
   parseNonEmptyTrimmedStringOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
 } from './parse-utilities.js';
