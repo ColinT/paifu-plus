@@ -3,6 +3,7 @@ import { parseRecordOrThrow, parseStringFromEnumOrThrow, parseStringOrThrow } fr
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkState } from './auth-provider-link-state.js';
 import { buildAuthProviderLinkSlug } from './auth-provider-link.js';
+import { parseFieldValueOrTimestampOrThrow } from './firestore-parse-utilities.js';
 
 interface AuthProviderLinkBase {
   provider: AuthenticationProviderId;
@@ -47,8 +48,14 @@ export class AuthProviderLinkRecordPayload {
       data['externalSubjectId'],
       'Auth provider link field "externalSubjectId" must be a string',
     );
-    const createdAt = data['createdAt'] as FieldValue | Timestamp;
-    const updatedAt = data['updatedAt'] as FieldValue | Timestamp;
+    const createdAt = parseFieldValueOrTimestampOrThrow(
+      data['createdAt'],
+      'Auth provider link field "createdAt" must be a Firestore timestamp',
+    );
+    const updatedAt = parseFieldValueOrTimestampOrThrow(
+      data['updatedAt'],
+      'Auth provider link field "updatedAt" must be a Firestore timestamp',
+    );
     const state = parseStringFromEnumOrThrow(
       data['state'],
       AuthProviderLinkState,
@@ -95,8 +102,14 @@ export class AuthProviderLinkRecordPayload {
         return null;
       }
       const provider = data['provider'] as AuthenticationProviderId;
-      const createdAt = data['createdAt'] as FieldValue | Timestamp;
-      const updatedAt = data['updatedAt'] as FieldValue | Timestamp;
+      const createdAt = parseFieldValueOrTimestampOrThrow(
+        data['createdAt'],
+        'Auth provider link field "createdAt" must be a Firestore timestamp',
+      );
+      const updatedAt = parseFieldValueOrTimestampOrThrow(
+        data['updatedAt'],
+        'Auth provider link field "updatedAt" must be a Firestore timestamp',
+      );
       const firebaseUserId = data['firebaseUserId'];
       if (typeof firebaseUserId === 'string' && firebaseUserId) {
         return {
