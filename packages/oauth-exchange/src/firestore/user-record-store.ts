@@ -27,7 +27,7 @@ export class UserRecordStore {
     const documentReference = this.userDocumentReference(firebaseUserId);
     const now = Date.now();
     const document = {
-      publicPlayerId: record.publicPlayerId,
+      publicUserId: record.publicUserId,
       createdAt: now,
       updatedAt: now,
     };

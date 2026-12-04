@@ -62,7 +62,7 @@ export class GoogleSignInService {
       throw error;
     }
 
-    const firebaseUserId = await this.createFirebasePlayer();
+    const firebaseUserId = await this.createFirebaseUser();
     await this.authProviderLinkStore.markActive(slug, firebaseUserId);
     return getAuth().createCustomToken(firebaseUserId);
   }
@@ -77,9 +77,9 @@ export class GoogleSignInService {
     return claims.subjectId;
   }
 
-  private async createFirebasePlayer(): Promise<string> {
+  private async createFirebaseUser(): Promise<string> {
     const createdUser = await getAuth().createUser({});
-    const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
+    const userRecord: UserRecordUpsert = { publicUserId: randomUUID() };
     await this.userRecordStore.upsert(createdUser.uid, userRecord);
     return createdUser.uid;
   }

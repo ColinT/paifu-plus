@@ -33,7 +33,7 @@ export class TwitchSignInService {
     if (!isTwitchUserAllowlisted(externalSubjectId, this.configuration.twitchOauthUserAllowlist)) {
       throw new ExchangeOAuthSignInError(
         ExchangeOAuthSignInErrorCode.PermissionDenied,
-        'Sign-in is limited to invited players.',
+        'Sign-in is limited to invited users.',
       );
     }
 
@@ -70,7 +70,7 @@ export class TwitchSignInService {
       throw error;
     }
 
-    const firebaseUserId = await this.createFirebasePlayer();
+    const firebaseUserId = await this.createFirebaseUser();
     await this.authProviderLinkStore.markActive(slug, firebaseUserId);
     return getAuth().createCustomToken(firebaseUserId);
   }
@@ -87,9 +87,9 @@ export class TwitchSignInService {
     return validatePayload.userId;
   }
 
-  private async createFirebasePlayer(): Promise<string> {
+  private async createFirebaseUser(): Promise<string> {
     const createdUser = await getAuth().createUser({});
-    const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
+    const userRecord: UserRecordUpsert = { publicUserId: randomUUID() };
     await this.userRecordStore.upsert(createdUser.uid, userRecord);
     return createdUser.uid;
   }

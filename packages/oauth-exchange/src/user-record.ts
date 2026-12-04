@@ -6,12 +6,12 @@ import {
 
 /** Caller-supplied fields for `users/{firebaseUserId}` (document id is the Firebase Auth uid). */
 export type UserRecordUpsert = Readonly<{
-  publicPlayerId: string;
+  publicUserId: string;
 }>;
 
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */
 export type UserRecord = Readonly<{
-  publicPlayerId: string;
+  publicUserId: string;
   createdAt: EpochMilliseconds;
   updatedAt: EpochMilliseconds;
 }>;
@@ -22,9 +22,9 @@ export class UserRecordPayload {
   static parseFirestore(raw: unknown): UserRecord {
     const data = parseRecordOrThrow(raw, 'User record must be a plain object');
     return {
-      publicPlayerId: parseStringOrThrow(
-        data['publicPlayerId'],
-        'User record field "publicPlayerId" must be a string',
+      publicUserId: parseStringOrThrow(
+        data['publicUserId'],
+        'User record field "publicUserId" must be a string',
       ),
       createdAt: parseEpochMillisecondsOrThrow(
         data['createdAt'],
