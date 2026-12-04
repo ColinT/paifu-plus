@@ -1,7 +1,7 @@
 # Build from monorepo root (required for npm workspaces):
 #   docker build -f services/game-server/Dockerfile .
 #
-# Suga (watch branch master): Dockerfile path `services/game-server/Dockerfile`, build context `.`
+# Suga: monorepo root, build context `.`, Dockerfile path services/game-server/Dockerfile (see SUGA.md).
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
