@@ -36,8 +36,11 @@ See `.env.example` for OAuth exchange and Firebase Admin:
 
 - **`FIREBASE_SERVICE_ACCOUNT_PATH`** — local file (`secrets/…`, gitignored).
 - **`FIREBASE_SERVICE_ACCOUNT_JSON`** — full JSON string in `.env` or container env (Suga Sensitive). **Do not put keys in the Docker image.**
+- **`TWITCH_OAUTH_CLIENT_ID`** / **`TWITCH_OAUTH_CLIENT_SECRET`** — Twitch app credentials for authorization-code exchange.
+- **`TWITCH_OAUTH_USER_ALLOWLIST`** — comma-separated Twitch numeric user IDs allowed to sign in (empty = deny all).
+- **`OAUTH_REDIRECT_URI_ALLOWLIST`** — must include each deployed callback URL (e.g. `…/auth/callback/twitch`).
 
-If both are set, **JSON wins**. Regenerate `.env.example` with `npm run sync-env-example -w @paifu/game-server`.
+If both Firebase path and JSON are set, **JSON wins**. Regenerate `.env.example` with `npm run sync-env-example -w @paifu/game-server`.
 
 ## Docker / Suga (production)
 

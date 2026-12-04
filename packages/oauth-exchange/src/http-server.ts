@@ -8,12 +8,12 @@ import {
   HttpStatus,
 } from '@paifu/http';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
+import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-contract.js';
 import {
   exchangeOAuthSignIn,
-  ExchangeOAuthSignInError,
   type ExchangeOAuthSignInConfiguration,
-  type ExchangeOAuthSignInRequest,
 } from './exchange-oauth-sign-in.js';
+import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
 import { readJsonBody } from './read-json-body.js';
 
 export const EXCHANGE_OAUTH_SIGN_IN_PATH = '/v1/exchange-oauth-sign-in';
@@ -34,6 +34,8 @@ function toHttpStatus(code: ExchangeOAuthSignInError['code']): number {
   switch (code) {
     case 'invalid-argument':
       return HttpStatus.BadRequest;
+    case 'permission-denied':
+      return HttpStatus.Forbidden;
     case 'failed-precondition':
       return HttpStatus.ServiceUnavailable;
     default:

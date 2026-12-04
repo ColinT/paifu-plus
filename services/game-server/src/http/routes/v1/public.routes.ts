@@ -21,7 +21,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
     if (!context.isFirebaseReady || !context.oauthExchangeConfiguration) {
       response.status(HttpStatus.ServiceUnavailable).json({
         error: 'failed-precondition',
-        message: `OAuth exchange is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}, ${GameServerEnvironmentVariable.GoogleOauthClientId}, ${GameServerEnvironmentVariable.GoogleOauthClientSecret}, and ${GameServerEnvironmentVariable.OauthRedirectUriAllowlist}.`,
+        message: `OAuth exchange is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}, ${GameServerEnvironmentVariable.TwitchOauthClientId}, ${GameServerEnvironmentVariable.TwitchOauthClientSecret}, ${GameServerEnvironmentVariable.OauthRedirectUriAllowlist}, and ${GameServerEnvironmentVariable.TwitchOauthUserAllowlist}.`,
       });
       return;
     }

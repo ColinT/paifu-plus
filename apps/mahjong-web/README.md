@@ -1,6 +1,6 @@
 # Mahjong web (`@paifu/mahjong-web`)
 
-Player-facing Angular 22 client for **red-dragons-riichi-mahjong**. Phase 1 is the auth shell, Firebase Hosting, and an optional local game-server ping. PlayCanvas, matchmaking, and Twitch are out of scope.
+Player-facing Angular 22 client for **red-dragons-riichi-mahjong**. Phase 1 is the auth shell (Twitch OAuth), Firebase Hosting, and an optional local game-server ping. PlayCanvas and matchmaking are out of scope.
 
 Requires **Node.js ≥ 22.22.3**.
 
@@ -29,18 +29,20 @@ Home → **Ping** sends `PingClientMessage` and expects `HelloServerMessage` / `
 | Hosting config | `firebase.json` / `.firebaserc` in this directory |
 | Web SDK config | `src/environments/firebase.ts`                    |
 
-Google sign-in uses an **OAuth2 authorization-code** flow through an app-owned callback, then **`@paifu/game-server`** token exchange:
+Twitch sign-in uses an **OAuth2 authorization-code** flow through an app-owned callback, then **`@paifu/game-server`** token exchange (allowlisted Twitch user IDs only):
 
 1. Firebase **Web** app config in `src/environments/firebase.ts` (`apiKey`, `appId`, `messagingSenderId`).
-2. Google Cloud **OAuth 2.0 Web client** — set the same client ID in `environment.googleOAuthClientId` / `environment.prod.ts`.
-3. **Authorized redirect URIs** on that OAuth client:
+2. [Twitch Developer Console](https://dev.twitch.tv/console/apps) application — set the client ID in `environment.twitchOAuthClientId` / `environment.prod.ts`.
+3. **OAuth redirect URLs** on that Twitch app:
 
-- `http://localhost:4200/auth/callback/google`
-- `https://red-dragons-riichi-mahjong.web.app/auth/callback/google`
-- `https://red-dragons-riichi-mahjong.firebaseapp.com/auth/callback/google`
+- `http://localhost:4200/auth/callback/twitch`
+- `https://red-dragons-riichi-mahjong.web.app/auth/callback/twitch`
+- `https://red-dragons-riichi-mahjong.firebaseapp.com/auth/callback/twitch`
 
-4. **Game server** (`services/game-server/.env`): `FIREBASE_SERVICE_ACCOUNT_PATH`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGIN`.
+4. **Game server** (`services/game-server/.env`): `FIREBASE_SERVICE_ACCOUNT_PATH`, `TWITCH_OAUTH_CLIENT_ID`, `TWITCH_OAUTH_CLIENT_SECRET`, `TWITCH_OAUTH_USER_ALLOWLIST` (comma-separated numeric Twitch user IDs), `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGIN`.
 5. Angular **`authExchangeBaseUrl`**: `http://127.0.0.1:8080` in dev; production HTTPS game-server URL in `environment.prod.ts`.
+
+Google sign-in is disabled in the UI; the game server rejects `provider: google` with a not-available response.
 
 External provider subject (`sub`) is mapped to a stable Firebase `uid` in Firestore `authProviderLinks` on first sign-in. A **`publicPlayerId`** (UUID) is created in `users/{uid}` for friend requests, invites, and public search—REST APIs should expose that id, not the Auth `uid`.
 

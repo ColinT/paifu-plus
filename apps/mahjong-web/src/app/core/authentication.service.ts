@@ -12,6 +12,7 @@ import { AuthenticationProviderId } from './authentication/authentication-provid
 import type { AuthenticationProvider } from './authentication/authentication-provider';
 import { AUTHENTICATION_PROVIDERS } from './authentication/authentication-providers.token';
 import { GoogleAuthenticationProvider } from './authentication/google-authentication.provider';
+import { TwitchAuthenticationProvider } from './authentication/twitch-authentication.provider';
 import { consumeOAuthState, createOAuthState } from './authentication/oauth-callback-state';
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +30,7 @@ export class AuthenticationService {
 
   constructor() {
     const configuredProviders = inject(AUTHENTICATION_PROVIDERS, { optional: true }) ?? [
+      inject(TwitchAuthenticationProvider),
       inject(GoogleAuthenticationProvider),
     ];
     this.providersById = new Map(configuredProviders.map((provider) => [provider.id, provider]));

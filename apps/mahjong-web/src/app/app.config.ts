@@ -7,6 +7,7 @@ import { isFirebaseConfigured } from '../environments/firebase';
 import { environment } from '../environments/environment';
 import { AUTHENTICATION_PROVIDERS } from './core/authentication/authentication-providers.token';
 import { GoogleAuthenticationProvider } from './core/authentication/google-authentication.provider';
+import { TwitchAuthenticationProvider } from './core/authentication/twitch-authentication.provider';
 import { routes } from './app.routes';
 
 const firebaseProviders = isFirebaseConfigured
@@ -19,9 +20,13 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideRouter(routes),
     GoogleAuthenticationProvider,
+    TwitchAuthenticationProvider,
     {
       provide: AUTHENTICATION_PROVIDERS,
-      useFactory: () => [inject(GoogleAuthenticationProvider)],
+      useFactory: () => [
+        inject(TwitchAuthenticationProvider),
+        inject(GoogleAuthenticationProvider),
+      ],
     },
     ...firebaseProviders,
   ],

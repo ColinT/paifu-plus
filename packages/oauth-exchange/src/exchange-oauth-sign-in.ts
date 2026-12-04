@@ -1,28 +1,23 @@
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-contract.js';
-import { exchangeGoogleAuthorizationCodeForCustomToken } from './google-oauth.js';
+import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
 import { isRedirectUriAllowed } from './redirect-uri.js';
+import { exchangeTwitchAuthorizationCodeForCustomToken } from './twitch-oauth.js';
 
 export type {
   ExchangeOAuthSignInRequest,
   ExchangeOAuthSignInResponse,
 } from './exchange-oauth-sign-in-contract.js';
+export {
+  ExchangeOAuthSignInError,
+  type ExchangeOAuthSignInErrorCode,
+} from './exchange-oauth-sign-in-error.js';
 
 export interface ExchangeOAuthSignInConfiguration {
-  googleOauthClientId: string;
-  googleOauthClientSecret: string;
+  twitchOauthClientId: string;
+  twitchOauthClientSecret: string;
   oauthRedirectUriAllowlist: string;
-}
-
-export type ExchangeOAuthSignInErrorCode = 'invalid-argument' | 'failed-precondition' | 'internal';
-
-export class ExchangeOAuthSignInError extends Error {
-  readonly code: ExchangeOAuthSignInErrorCode;
-
-  constructor(code: ExchangeOAuthSignInErrorCode, message: string) {
-    super(message);
-    this.code = code;
-  }
+  twitchOauthUserAllowlist: string;
 }
 
 export async function exchangeOAuthSignIn(
@@ -44,22 +39,27 @@ export async function exchangeOAuthSignIn(
     throw new ExchangeOAuthSignInError('invalid-argument', 'redirectUri is not allowlisted.');
   }
 
-  const clientId = configuration.googleOauthClientId;
-  const clientSecret = configuration.googleOauthClientSecret;
+  if (provider === AuthenticationProviderId.Google) {
+    throw new ExchangeOAuthSignInError('failed-precondition', 'Google sign-in is not available.');
+  }
+
+  const clientId = configuration.twitchOauthClientId;
+  const clientSecret = configuration.twitchOauthClientSecret;
   if (!clientId || !clientSecret) {
     throw new ExchangeOAuthSignInError(
       'failed-precondition',
-      'Google OAuth client credentials are not configured.',
+      'Twitch OAuth client credentials are not configured.',
     );
   }
 
   try {
-    if (provider === AuthenticationProviderId.Google) {
-      const customToken = await exchangeGoogleAuthorizationCodeForCustomToken({
+    if (provider === AuthenticationProviderId.Twitch) {
+      const customToken = await exchangeTwitchAuthorizationCodeForCustomToken({
         authorizationCode,
         redirectUri,
         clientId,
         clientSecret,
+        twitchOauthUserAllowlist: configuration.twitchOauthUserAllowlist,
       });
       return { customToken };
     }
