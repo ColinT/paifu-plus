@@ -27,7 +27,7 @@ export class GoogleSignInService {
   ) {}
 
   async getCustomFirebaseTokenFromGoogleIdToken(idToken: string): Promise<string> {
-    const externalSubjectId = await this.resolveGoogleSubjectId(idToken);
+    const externalSubjectId = await this.getGoogleSubjectId(idToken);
 
     const provider = AuthenticationProviderId.Google;
     const slug = AuthProviderLinkRecordPayload.slug(provider, externalSubjectId);
@@ -67,7 +67,7 @@ export class GoogleSignInService {
     return getAuth().createCustomToken(firebaseUserId);
   }
 
-  private async resolveGoogleSubjectId(idToken: string): Promise<string> {
+  private async getGoogleSubjectId(idToken: string): Promise<string> {
     const oauthClient = new OAuth2Client(this.configuration.clientId);
     const ticket = await oauthClient.verifyIdToken({
       idToken,

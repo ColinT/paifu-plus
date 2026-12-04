@@ -29,7 +29,7 @@ export class TwitchSignInService {
   ) {}
 
   async getCustomFirebaseTokenFromTwitchAccessToken(twitchAccessToken: string): Promise<string> {
-    const externalSubjectId = await this.resolveTwitchUserId(twitchAccessToken);
+    const externalSubjectId = await this.getTwitchUserId(twitchAccessToken);
     if (!isTwitchUserAllowlisted(externalSubjectId, this.configuration.twitchOauthUserAllowlist)) {
       throw new ExchangeOAuthSignInError(
         ExchangeOAuthSignInErrorCode.PermissionDenied,
@@ -75,7 +75,7 @@ export class TwitchSignInService {
     return getAuth().createCustomToken(firebaseUserId);
   }
 
-  private async resolveTwitchUserId(twitchAccessToken: string): Promise<string> {
+  private async getTwitchUserId(twitchAccessToken: string): Promise<string> {
     const validateResponse = await fetch(TWITCH_VALIDATE_URL, {
       headers: { Authorization: `OAuth ${twitchAccessToken}` },
     });
