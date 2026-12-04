@@ -1,0 +1,122 @@
+import type { KyokuState } from './kyoku-state.js';
+import type { SeatIndex } from './seat.js';
+import type { LegalAction } from './actions.js';
+import { getLegalActions } from './engine/riichi-engine.js';
+import type { RiichiRulesetPolicy } from './ruleset-policy.js';
+
+export interface PlayerPublicSnapshot {
+  readonly seat: number;
+  readonly playerId: string;
+  readonly displayName: string;
+  readonly score: number;
+  readonly riichi: boolean;
+  readonly melds: readonly {
+    readonly kind: string;
+    readonly tiles: readonly number[];
+    readonly fromSeat?: number;
+  }[];
+  readonly discards: readonly number[];
+  readonly concealedCount: number;
+}
+
+export interface KyokuPublicSnapshot {
+  readonly round: number;
+  readonly honba: number;
+  readonly riichiSticks: number;
+  readonly dealerSeat: number;
+  readonly doraIndicators: readonly number[];
+  readonly phase: string;
+  readonly turnSeat: number | null;
+  readonly wallRemaining: number;
+  readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
+}
+
+export interface MatchSnapshot {
+  readonly rulesetId: string;
+  readonly revision: number;
+  readonly gamePhase: 'waiting' | 'playing' | 'hand_end';
+  readonly seats: readonly (PlayerPublicSnapshot | null)[];
+  readonly kyoku: KyokuPublicSnapshot | null;
+  readonly selfSeat: number | null;
+  readonly concealed: readonly number[] | null;
+  readonly legalActions: readonly LegalAction[];
+}
+
+export function buildMatchSnapshot(
+  rulesetId: string,
+  revision: number,
+  gamePhase: MatchSnapshot['gamePhase'],
+  seatBindings: readonly ({ seat: SeatIndex; playerId: string; displayName: string } | null)[],
+  kyoku: KyokuState | null,
+  viewerSeat: SeatIndex | null,
+  ruleset: RiichiRulesetPolicy | null,
+): MatchSnapshot {
+  const seats: (PlayerPublicSnapshot | null)[] = [null, null, null, null];
+  if (kyoku) {
+    for (const player of kyoku.players) {
+      seats[player.seat] = {
+        seat: player.seat,
+        playerId: player.playerId,
+        displayName: player.displayName,
+        score: player.score,
+        riichi: player.riichi,
+        melds: player.melds.map((m) => ({
+          kind: m.kind,
+          tiles: [...m.tiles],
+          fromSeat: m.fromSeat,
+        })),
+        discards: [...player.discards],
+        concealedCount: player.concealed.length,
+      };
+    }
+  } else {
+    for (const b of seatBindings) {
+      if (!b) continue;
+      seats[b.seat] = {
+        seat: b.seat,
+        playerId: b.playerId,
+        displayName: b.displayName,
+        score: ruleset?.startingScore ?? 25000,
+        riichi: false,
+        melds: [],
+        discards: [],
+        concealedCount: 0,
+      };
+    }
+  }
+
+  let legalActions: LegalAction[] = [];
+  if (kyoku && ruleset && viewerSeat !== null && kyoku.phase !== 'ended') {
+    if (kyoku.phase === 'draw') {
+      const advanced = { ...kyoku };
+      // Caller should advance draw before snapshot; still expose empty legal until discard.
+    }
+    legalActions = getLegalActions(kyoku, viewerSeat, ruleset);
+  }
+
+  const concealed =
+    kyoku && viewerSeat !== null ? kyoku.players[viewerSeat].concealed.slice() : null;
+
+  return {
+    rulesetId,
+    revision,
+    gamePhase,
+    seats,
+    kyoku: kyoku
+      ? {
+          round: kyoku.round,
+          honba: kyoku.honba,
+          riichiSticks: kyoku.riichiSticks,
+          dealerSeat: kyoku.dealerSeat,
+          doraIndicators: kyoku.doraIndicators,
+          phase: kyoku.phase,
+          turnSeat: kyoku.turnSeat,
+          wallRemaining: kyoku.wall.length,
+          lastDiscard: kyoku.lastDiscard,
+        }
+      : null,
+    selfSeat: viewerSeat,
+    concealed,
+    legalActions,
+  };
+}

@@ -1,13 +1,70 @@
 export enum ClientMessageType {
   Ping = 'ping',
   JoinRoom = 'join_room',
+  GameAction = 'game_action',
 }
 
 export enum ServerMessageType {
   Pong = 'pong',
   Hello = 'hello',
   RoomState = 'room_state',
+  MatchSnapshot = 'match_snapshot',
+  ActionRejected = 'action_rejected',
+  ProtocolError = 'protocol_error',
 }
+
+/** Player intent on the authoritative match (JSON-friendly). */
+export type GameActionWire =
+  | { readonly kind: 'discard'; readonly tile: number }
+  | { readonly kind: 'riichi'; readonly tile: number }
+  | { readonly kind: 'tsumo' }
+  | { readonly kind: 'ron' }
+  | { readonly kind: 'pass' }
+  | { readonly kind: 'pon' }
+  | { readonly kind: 'chi'; readonly tiles: readonly [number, number] }
+  | { readonly kind: 'ankan'; readonly tile: number }
+  | { readonly kind: 'daiminkan' }
+  | { readonly kind: 'kakan'; readonly tile: number };
+
+export type MatchGamePhaseWire = 'waiting' | 'playing' | 'hand_end';
+
+export type PlayerPublicWire = {
+  readonly seat: number;
+  readonly playerId: string;
+  readonly displayName: string;
+  readonly score: number;
+  readonly riichi: boolean;
+  readonly melds: readonly {
+    readonly kind: string;
+    readonly tiles: readonly number[];
+    readonly fromSeat?: number;
+  }[];
+  readonly discards: readonly number[];
+  readonly concealedCount: number;
+};
+
+export type KyokuPublicWire = {
+  readonly round: number;
+  readonly honba: number;
+  readonly riichiSticks: number;
+  readonly dealerSeat: number;
+  readonly doraIndicators: readonly number[];
+  readonly phase: string;
+  readonly turnSeat: number | null;
+  readonly wallRemaining: number;
+  readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
+};
+
+export type MatchSnapshotWire = {
+  readonly rulesetId: string;
+  readonly revision: number;
+  readonly gamePhase: MatchGamePhaseWire;
+  readonly seats: readonly (PlayerPublicWire | null)[];
+  readonly kyoku: KyokuPublicWire | null;
+  readonly selfSeat: number | null;
+  readonly concealed: readonly number[] | null;
+  readonly legalActions: readonly GameActionWire[];
+};
 
 /** JSON on the wire from client → game-server. */
 export type PingClientMessageWire = { readonly type: ClientMessageType.Ping };
@@ -18,7 +75,14 @@ export type JoinRoomClientMessageWire = {
   readonly rulesetId: string;
 };
 
-export type ClientMessage = PingClientMessageWire | JoinRoomClientMessageWire;
+export type GameActionClientMessageWire = {
+  readonly type: ClientMessageType.GameAction;
+  readonly roomId: string;
+  readonly action: GameActionWire;
+};
+
+export type ClientMessage =
+  PingClientMessageWire | JoinRoomClientMessageWire | GameActionClientMessageWire;
 
 /** JSON on the wire from game-server → client. */
 export type PongServerMessageWire = { readonly type: ServerMessageType.Pong };
@@ -34,5 +98,28 @@ export type RoomStateServerMessageWire = {
   readonly revision: number;
 };
 
+export type MatchSnapshotServerMessageWire = {
+  readonly type: ServerMessageType.MatchSnapshot;
+  readonly roomId: string;
+  readonly snapshot: MatchSnapshotWire;
+};
+
+export type ActionRejectedServerMessageWire = {
+  readonly type: ServerMessageType.ActionRejected;
+  readonly roomId: string;
+  readonly reason: string;
+};
+
+export type ProtocolErrorServerMessageWire = {
+  readonly type: ServerMessageType.ProtocolError;
+  readonly code: string;
+  readonly message: string;
+};
+
 export type ServerMessage =
-  PongServerMessageWire | HelloServerMessageWire | RoomStateServerMessageWire;
+  | PongServerMessageWire
+  | HelloServerMessageWire
+  | RoomStateServerMessageWire
+  | MatchSnapshotServerMessageWire
+  | ActionRejectedServerMessageWire
+  | ProtocolErrorServerMessageWire;

@@ -1,5 +1,18 @@
-/**
- * Skeleton — extract tiles, model, tenhou, and replay from PaifuPlus next.
- * @see apps/paifu-plus/src/core
- */
-export const RICHI_CORE_VERSION = '0.0.0-skeleton';
+export * from './tiles.js';
+export * from './seat.js';
+export * from './meld.js';
+export * from './wall.js';
+export * from './actions.js';
+export * from './player-state.js';
+export * from './kyoku-state.js';
+export * from './ruleset-policy.js';
+export * from './hand-analysis.js';
+export * from './snapshot.js';
+export {
+  createInitialKyoku,
+  applyPlayerAction,
+  getLegalActions,
+  bindPlayerIds,
+  type MatchContext,
+} from './engine/riichi-engine.js';
+export { advanceDrawPhase } from './engine/advance-turn.js';

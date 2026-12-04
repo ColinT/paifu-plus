@@ -1,9 +1,11 @@
 import {
   ClientMessageType,
   type ClientMessage,
+  type GameActionClientMessageWire,
   type JoinRoomClientMessageWire,
   type PingClientMessageWire,
 } from '../message-types.js';
+import { parseGameActionWire } from '../game-action-wire.js';
 import {
   createStringSet,
   parseRecordOrThrow,
@@ -17,7 +19,11 @@ export type {
   PingClientMessageWire,
 };
 
-const CLIENT_MESSAGE_TYPE_SET = createStringSet(ClientMessageType.Ping, ClientMessageType.JoinRoom);
+const CLIENT_MESSAGE_TYPE_SET = createStringSet(
+  ClientMessageType.Ping,
+  ClientMessageType.JoinRoom,
+  ClientMessageType.GameAction,
+);
 
 export function parsePingClientMessageWire(record: Record<string, unknown>): PingClientMessageWire {
   const wireType = parseStringFromSetOrThrow(
@@ -26,6 +32,24 @@ export function parsePingClientMessageWire(record: Record<string, unknown>): Pin
     `PingClientMessage expects wire field "type" to be "${ClientMessageType.Ping}"`,
   );
   return { type: wireType };
+}
+
+export function parseGameActionClientMessageWire(
+  record: Record<string, unknown>,
+): GameActionClientMessageWire {
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ClientMessageType.GameAction),
+    `GameActionClientMessage expects wire field "type" to be "${ClientMessageType.GameAction}"`,
+  );
+  return {
+    type: wireType,
+    roomId: parseStringOrThrow(
+      record['roomId'],
+      'Game action message field "roomId" must be a string',
+    ),
+    action: parseGameActionWire(record['action']),
+  };
 }
 
 export function parseJoinRoomClientMessageWire(
@@ -61,6 +85,8 @@ export function parseClientMessageWire(raw: unknown): ClientMessage {
       return parsePingClientMessageWire(record);
     case ClientMessageType.JoinRoom:
       return parseJoinRoomClientMessageWire(record);
+    case ClientMessageType.GameAction:
+      return parseGameActionClientMessageWire(record);
     default:
       throw new Error(`Unknown client message type: ${wireType}`);
   }

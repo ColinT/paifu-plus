@@ -8,7 +8,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@paifu/riichi-core": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2"
