@@ -8,10 +8,6 @@ import { OAuthSignInIdempotencyStore } from './firestore/oauth-sign-in-idempoten
 import { isRedirectUriAllowed } from './redirect-uri.js';
 import { exchangeTwitchAuthorizationCodeForCustomToken } from './twitch-oauth.js';
 
-export type {
-  ExchangeOAuthSignInRequest,
-  ExchangeOAuthSignInResponse,
-} from './exchange-oauth-sign-in-contract.js';
 export {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,

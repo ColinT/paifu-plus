@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ExchangeOAuthSignInRequestPayload } from '@paifu/oauth-exchange';
 import type { ExchangeOAuthSignInResponse } from '@paifu/oauth-exchange/exchange-oauth-sign-in-contract';
+import { ExchangeOAuthSignInRequestPayload } from '@paifu/oauth-exchange/exchange-oauth-sign-in-request-payload';
 import { environment } from '../../../environments/environment';
 import { AuthenticationProviderId } from './authentication-provider-id';
 import type { AuthenticationProvider } from './authentication-provider';

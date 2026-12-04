@@ -9,7 +9,7 @@ import {
   parseRecordOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
-} from '../parse-utilities.js';
+} from '@paifu/http';
 
 export type {
   ClientMessage as ClientMessageWire,

@@ -18,6 +18,9 @@
       "@paifu/local-development": ["../../packages/local-development/src/index.ts"],
       "@paifu/oauth-exchange/exchange-oauth-sign-in-contract": [
         "../../packages/oauth-exchange/src/exchange-oauth-sign-in-contract.ts"
+      ],
+      "@paifu/oauth-exchange/exchange-oauth-sign-in-request-payload": [
+        "../../packages/oauth-exchange/src/exchange-oauth-sign-in-request-payload.ts"
       ]
     }
   },
