@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { FieldValue, Firestore } from 'firebase-admin/firestore';
-import * as admin from 'firebase-admin';
+import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const USERS_COLLECTION = 'users';
@@ -25,7 +24,7 @@ function toUserRecord(data: FirebaseFirestore.DocumentData | undefined): UserRec
 
 /** Sole access point for Firestore `users` reads and writes. */
 export class UserRecordStore {
-  constructor(private readonly firestore: Firestore = admin.firestore()) {}
+  constructor(private readonly firestore: Firestore = getFirestore()) {}
 
   private userDocumentReference(firebaseUserId: string) {
     return this.firestore.collection(USERS_COLLECTION).doc(firebaseUserId);
@@ -45,8 +44,8 @@ export class UserRecordStore {
     const publicPlayerId = randomUUID();
     const record: UserRecord = {
       publicPlayerId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
 
     try {

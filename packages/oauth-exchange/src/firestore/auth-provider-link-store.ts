@@ -1,5 +1,4 @@
-import type { Firestore } from 'firebase-admin/firestore';
-import * as admin from 'firebase-admin';
+import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { AuthenticationProviderId } from '../authentication-provider-id.js';
 import type { AuthProviderLink } from '../auth-provider-link.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
@@ -51,7 +50,7 @@ function delay(milliseconds: number): Promise<void> {
 
 /** Sole access point for Firestore `authProviderLinks` reads and writes. */
 export class AuthProviderLinkStore {
-  constructor(private readonly firestore: Firestore = admin.firestore()) {}
+  constructor(private readonly firestore: Firestore = getFirestore()) {}
 
   async get(
     provider: AuthenticationProviderId,
@@ -88,8 +87,8 @@ export class AuthProviderLinkStore {
         provider,
         externalSubjectId,
         firebaseUserId: '',
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
       return { status: 'claimed' };
     } catch (error: unknown) {
@@ -107,7 +106,7 @@ export class AuthProviderLinkStore {
   ): Promise<void> {
     await linkDocumentReference(this.firestore, provider, externalSubjectId).update({
       firebaseUserId,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     });
   }
 
@@ -117,7 +116,7 @@ export class AuthProviderLinkStore {
 
   async update(provider: AuthenticationProviderId, externalSubjectId: string): Promise<void> {
     await linkDocumentReference(this.firestore, provider, externalSubjectId).update({
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     });
   }
 

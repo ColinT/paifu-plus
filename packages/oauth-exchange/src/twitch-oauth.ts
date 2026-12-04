@@ -1,4 +1,4 @@
-import * as admin from 'firebase-admin';
+import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import {
   ExchangeOAuthSignInError,
@@ -121,7 +121,7 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
     firebaseUserId = claim.firebaseUserId;
     await authProviderLinkStore.update(AuthenticationProviderId.Twitch, externalSubjectId);
   } else {
-    const createdUser = await admin.auth().createUser({
+    const createdUser = await getAuth().createUser({
       displayName,
       email,
     });
@@ -135,5 +135,5 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
     await userRecordStore.set(firebaseUserId);
   }
 
-  return admin.auth().createCustomToken(firebaseUserId);
+  return getAuth().createCustomToken(firebaseUserId);
 }

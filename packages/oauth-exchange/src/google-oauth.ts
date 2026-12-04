@@ -1,5 +1,5 @@
 import { OAuth2Client } from 'google-auth-library';
-import * as admin from 'firebase-admin';
+import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
@@ -48,7 +48,7 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     firebaseUserId = claim.firebaseUserId;
     await authProviderLinkStore.update(AuthenticationProviderId.Google, externalSubjectId);
   } else {
-    const createdUser = await admin.auth().createUser({
+    const createdUser = await getAuth().createUser({
       email: idTokenPayload.email,
       displayName: idTokenPayload.name,
       photoURL: idTokenPayload.picture,
@@ -63,5 +63,5 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     await userRecordStore.set(firebaseUserId);
   }
 
-  return admin.auth().createCustomToken(firebaseUserId);
+  return getAuth().createCustomToken(firebaseUserId);
 }
