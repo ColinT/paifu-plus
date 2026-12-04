@@ -1,13 +1,7 @@
-export function parseCorsOriginAllowlist(allowlistCsv: string): string[] {
-  return allowlistCsv
+export function isCorsOriginAllowlisted(requestOrigin: string, allowlistCsv: string): boolean {
+  const allowlist = allowlistCsv
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean);
-}
-
-export function resolveAllowedCorsOrigin(
-  requestOrigin: string,
-  allowlistCsv: string,
-): string | null {
-  return parseCorsOriginAllowlist(allowlistCsv).includes(requestOrigin) ? requestOrigin : null;
+  return allowlist.includes(requestOrigin);
 }
