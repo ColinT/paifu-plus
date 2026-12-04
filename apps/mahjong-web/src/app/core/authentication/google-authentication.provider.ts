@@ -1,10 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type {
-  ExchangeOAuthSignInRequest,
-  ExchangeOAuthSignInResponse,
-} from '@paifu/oauth-exchange/exchange-oauth-sign-in-contract';
+import { ExchangeOAuthSignInRequestPayload } from '@paifu/oauth-exchange';
+import type { ExchangeOAuthSignInResponse } from '@paifu/oauth-exchange/exchange-oauth-sign-in-contract';
 import { environment } from '../../../environments/environment';
 import { AuthenticationProviderId } from './authentication-provider-id';
 import type { AuthenticationProvider } from './authentication-provider';
@@ -59,12 +57,15 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
     const url = `${authExchangeBaseUrl.replace(/\/$/, '')}/v1/exchange-oauth-sign-in`;
     try {
       const response = await firstValueFrom(
-        this.http.post<ExchangeOAuthSignInResponse>(url, {
-          provider: this.id,
-          authorizationCode,
-          redirectUri,
-          idempotencyKey,
-        } satisfies ExchangeOAuthSignInRequest),
+        this.http.post<ExchangeOAuthSignInResponse>(
+          url,
+          ExchangeOAuthSignInRequestPayload.create({
+            provider: this.id,
+            authorizationCode,
+            redirectUri,
+            idempotencyKey,
+          }).toJSON(),
+        ),
       );
       if (!response.customToken) {
         throw new Error('Token exchange did not return a Firebase session.');

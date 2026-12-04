@@ -1,5 +1,5 @@
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-contract.js';
+import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-request-payload.js';
 import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,
@@ -28,17 +28,7 @@ export async function exchangeOAuthSignIn(
   request: ExchangeOAuthSignInRequest,
   configuration: ExchangeOAuthSignInConfiguration,
 ): Promise<{ customToken: string }> {
-  const provider = request.provider;
-  const authorizationCode = request.authorizationCode.trim();
-  const redirectUri = request.redirectUri.trim();
-  const idempotencyKey = request.idempotencyKey.trim();
-
-  if (!provider || !authorizationCode || !redirectUri || !idempotencyKey) {
-    throw new ExchangeOAuthSignInError(
-      ExchangeOAuthSignInErrorCode.InvalidArgument,
-      'provider, authorizationCode, redirectUri, and idempotencyKey are required.',
-    );
-  }
+  const { provider, authorizationCode, redirectUri, idempotencyKey } = request;
 
   if (!isRedirectUriAllowed(redirectUri, configuration.oauthRedirectUriAllowlist)) {
     throw new ExchangeOAuthSignInError(

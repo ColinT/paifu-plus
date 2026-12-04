@@ -18,6 +18,7 @@ export { getEncodedWire } from './wire.js';
 
 export {
   createStringSet,
+  parseNonEmptyTrimmedStringOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromSetOrThrow,

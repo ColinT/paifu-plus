@@ -7,8 +7,7 @@ import {
   HttpOAuthExchangeAllowedMethods,
   HttpStatus,
 } from '@paifu/http';
-import { AuthenticationProviderId } from './authentication-provider-id.js';
-import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-contract.js';
+import { ExchangeOAuthSignInRequestPayload } from './exchange-oauth-sign-in-request-payload.js';
 import {
   exchangeOAuthSignIn,
   type ExchangeOAuthSignInConfiguration,
@@ -70,16 +69,18 @@ export async function handleExchangeOAuthSignInHttpRequest(
   }
 
   try {
-    const body = (await readJsonBody(request)) as Partial<ExchangeOAuthSignInRequest>;
-    const result = await exchangeOAuthSignIn(
-      {
-        provider: body.provider as AuthenticationProviderId,
-        authorizationCode: body.authorizationCode ?? '',
-        redirectUri: body.redirectUri ?? '',
-        idempotencyKey: body.idempotencyKey ?? '',
-      },
-      configuration,
-    );
+    const rawBody = await readJsonBody(request);
+    let payload: ExchangeOAuthSignInRequestPayload;
+    try {
+      payload = ExchangeOAuthSignInRequestPayload.parse(rawBody);
+    } catch (parseError: unknown) {
+      const message =
+        parseError instanceof Error
+          ? parseError.message
+          : 'Exchange OAuth sign-in body is invalid.';
+      throw new ExchangeOAuthSignInError(ExchangeOAuthSignInErrorCode.InvalidArgument, message);
+    }
+    const result = await exchangeOAuthSignIn(payload.toJSON(), configuration);
     sendJson(response, HttpStatus.Ok, result);
   } catch (caughtError: unknown) {
     if (caughtError instanceof ExchangeOAuthSignInError) {
