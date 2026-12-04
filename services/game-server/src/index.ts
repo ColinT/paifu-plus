@@ -25,7 +25,7 @@ const oauthExchangeConfiguration = gameServerEnvironment.oauthExchange
   : null;
 
 const httpApplication = createHttpApplication({
-  corsOriginAllowlist: gameServerEnvironment.authExchangeCorsOriginAllowlist,
+  corsOriginsAllowlist: gameServerEnvironment.authExchangeCorsOrigins,
   isFirebaseReady,
   oauthExchangeConfiguration,
 });

@@ -18,7 +18,7 @@ TWITCH_OAUTH_USER_ALLOWLIST=
 
 OAUTH_REDIRECT_URI_ALLOWLIST=${localTwitchOAuthRedirectUri}
 # Comma-separated mahjong-web origins (exact match on request Origin header)
-AUTH_EXCHANGE_CORS_ORIGIN=${LocalDevelopmentDefault.mahjongWebOrigin}
+AUTH_EXCHANGE_CORS_ORIGINS=${LocalDevelopmentDefault.mahjongWebOrigin}
 PORT=${LocalDevelopmentDefault.gameServerPort}
 `;
 

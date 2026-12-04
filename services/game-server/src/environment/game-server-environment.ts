@@ -13,8 +13,8 @@ export interface GameServerOAuthExchangeEnvironment {
 /** Typed configuration for `@paifu/game-server`. Populated from `.env` + process environment. */
 export interface GameServerEnvironment {
   port: number;
-  /** Comma-separated values from `AUTH_EXCHANGE_CORS_ORIGIN`. */
-  authExchangeCorsOriginAllowlist: string;
+  /** Comma-separated values from `AUTH_EXCHANGE_CORS_ORIGINS`. */
+  authExchangeCorsOrigins: string;
   /** Inline service account JSON; used when unset path or in containers (JSON wins if both set). */
   firebaseServiceAccountJson: string | null;
   firebaseServiceAccountPath: string | null;
@@ -67,9 +67,9 @@ export function loadGameServerEnvironment(): GameServerEnvironment {
 
   return {
     port: Number.isFinite(port) ? port : GameServerEnvironmentDefault.port,
-    authExchangeCorsOriginAllowlist:
-      readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
-      GameServerEnvironmentDefault.authExchangeCorsOriginAllowlist,
+    authExchangeCorsOrigins:
+      readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigins) ??
+      GameServerEnvironmentDefault.authExchangeCorsOrigins,
     firebaseServiceAccountJson: readTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountJson,
     ),

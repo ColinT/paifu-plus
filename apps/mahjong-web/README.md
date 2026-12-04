@@ -39,7 +39,7 @@ Twitch sign-in uses an **OAuth2 authorization-code** flow through an app-owned c
 - `https://red-dragons-riichi-mahjong.web.app/auth/callback/twitch`
 - `https://red-dragons-riichi-mahjong.firebaseapp.com/auth/callback/twitch`
 
-4. **Game server** (`services/game-server/.env`): `FIREBASE_SERVICE_ACCOUNT_PATH`, `TWITCH_OAUTH_CLIENT_ID`, `TWITCH_OAUTH_CLIENT_SECRET`, `TWITCH_OAUTH_USER_ALLOWLIST` (comma-separated numeric Twitch user IDs), `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGIN` (comma-separated mahjong-web origins, e.g. localhost plus both Firebase Hosting URLs).
+4. **Game server** (`services/game-server/.env`): `FIREBASE_SERVICE_ACCOUNT_PATH`, `TWITCH_OAUTH_CLIENT_ID`, `TWITCH_OAUTH_CLIENT_SECRET`, `TWITCH_OAUTH_USER_ALLOWLIST` (comma-separated numeric Twitch user IDs), `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGINS` (comma-separated mahjong-web origins, e.g. localhost plus both Firebase Hosting URLs).
 5. Angular **`authExchangeBaseUrl`**: `http://127.0.0.1:8080` in dev; production HTTPS game-server URL in `environment.prod.ts`.
 
 Google sign-in is disabled in the UI; the game server rejects `provider: google` with a not-available response.
