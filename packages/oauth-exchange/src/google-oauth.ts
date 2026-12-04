@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
+import { AuthProviderLinkRecordPayload } from './auth-provider-link-record.js';
+import { AuthProviderLinkState } from './auth-provider-link-state.js';
+import {
+  ExchangeOAuthSignInError,
+  ExchangeOAuthSignInErrorCode,
+} from './exchange-oauth-sign-in-error.js';
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
+import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import type { UserRecordUpsert } from './user-record.js';
 
@@ -36,20 +43,39 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     throw new Error('Google ID token did not include a subject identifier.');
   }
 
+  const provider = AuthenticationProviderId.Google;
   const externalSubjectId = idTokenPayload.sub;
   const authProviderLinkStore = new AuthProviderLinkStore();
   const userRecordStore = new UserRecordStore();
+  const slug = AuthProviderLinkRecordPayload.slug(provider, externalSubjectId);
 
-  const firebaseUserId = await authProviderLinkStore.resolveFirebaseUserId(
-    AuthenticationProviderId.Google,
-    externalSubjectId,
-    async () => {
-      const createdUser = await getAuth().createUser({});
-      const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
-      await userRecordStore.upsert(createdUser.uid, userRecord);
-      return createdUser.uid;
-    },
-  );
+  const existingLink = await authProviderLinkStore.get(slug);
+  if (existingLink?.state === AuthProviderLinkState.Active) {
+    await authProviderLinkStore.touchUpdatedAt(slug);
+    return getAuth().createCustomToken(existingLink.firebaseUserId);
+  }
+  if (existingLink?.state === AuthProviderLinkState.Provisioning) {
+    throw new ExchangeOAuthSignInError(
+      ExchangeOAuthSignInErrorCode.Conflict,
+      'Sign-in is already in progress for this Google account.',
+    );
+  }
 
-  return getAuth().createCustomToken(firebaseUserId);
+  try {
+    await authProviderLinkStore.createProvisioning({ provider, externalSubjectId });
+  } catch (error: unknown) {
+    if (isFirestoreAlreadyExistsError(error)) {
+      throw new ExchangeOAuthSignInError(
+        ExchangeOAuthSignInErrorCode.Conflict,
+        'Sign-in is already in progress for this Google account.',
+      );
+    }
+    throw error;
+  }
+
+  const createdUser = await getAuth().createUser({});
+  const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
+  await userRecordStore.upsert(createdUser.uid, userRecord);
+  await authProviderLinkStore.markActive(slug, createdUser.uid);
+  return getAuth().createCustomToken(createdUser.uid);
 }

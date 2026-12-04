@@ -1,17 +1,7 @@
-import { randomUUID } from 'node:crypto';
-import { getAuth } from 'firebase-admin/auth';
-import { AuthenticationProviderId } from './authentication-provider-id.js';
-import {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from './exchange-oauth-sign-in-error.js';
-import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
-import { UserRecordStore } from './firestore/user-record-store.js';
-import type { UserRecordUpsert } from './user-record.js';
-import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
+import { TwitchSignInService } from './twitch-sign-in-service.js';
 
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
-const TWITCH_VALIDATE_URL = 'https://id.twitch.tv/oauth2/validate';
+
 export interface TwitchOAuthExchangeInput {
   authorizationCode: string;
   redirectUri: string;
@@ -22,10 +12,6 @@ export interface TwitchOAuthExchangeInput {
 
 interface TwitchTokenResponse {
   access_token?: string;
-}
-
-interface TwitchValidateResponse {
-  user_id?: string;
 }
 
 export async function exchangeTwitchAuthorizationCodeForCustomToken(
@@ -56,41 +42,8 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
     throw new Error('Twitch token response did not include an access token.');
   }
 
-  const validateResponse = await fetch(TWITCH_VALIDATE_URL, {
-    headers: { Authorization: `OAuth ${accessToken}` },
+  const twitchSignInService = new TwitchSignInService({
+    twitchOauthUserAllowlist: input.twitchOauthUserAllowlist,
   });
-
-  if (!validateResponse.ok) {
-    const detail = await validateResponse.text();
-    throw new Error(`Twitch token validation failed (${validateResponse.status}): ${detail}`);
-  }
-
-  const validatePayload = (await validateResponse.json()) as TwitchValidateResponse;
-  const externalSubjectId = validatePayload.user_id?.trim();
-  if (!externalSubjectId) {
-    throw new Error('Twitch validate response did not include a user ID.');
-  }
-
-  if (!isTwitchUserAllowlisted(externalSubjectId, input.twitchOauthUserAllowlist)) {
-    throw new ExchangeOAuthSignInError(
-      ExchangeOAuthSignInErrorCode.PermissionDenied,
-      'Sign-in is limited to invited players.',
-    );
-  }
-
-  const authProviderLinkStore = new AuthProviderLinkStore();
-  const userRecordStore = new UserRecordStore();
-
-  const firebaseUserId = await authProviderLinkStore.resolveFirebaseUserId(
-    AuthenticationProviderId.Twitch,
-    externalSubjectId,
-    async () => {
-      const createdUser = await getAuth().createUser({});
-      const userRecord: UserRecordUpsert = { publicPlayerId: randomUUID() };
-      await userRecordStore.upsert(createdUser.uid, userRecord);
-      return createdUser.uid;
-    },
-  );
-
-  return getAuth().createCustomToken(firebaseUserId);
+  return twitchSignInService.getCustomFirebaseTokenFromTwitchAccessToken(accessToken);
 }
