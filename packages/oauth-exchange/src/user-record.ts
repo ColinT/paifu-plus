@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import type { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 /** Caller-supplied fields for `users/{firebaseUserId}` (document id is the Firebase Auth uid). */
@@ -12,7 +11,3 @@ export type UserRecord = Readonly<{
   createdAt: FieldValue | Timestamp;
   updatedAt: FieldValue | Timestamp;
 }>;
-
-export function createUserRecord(publicPlayerId: string = randomUUID()): UserRecordUpsert {
-  return { publicPlayerId };
-}
