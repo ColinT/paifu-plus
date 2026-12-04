@@ -3,6 +3,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
+import { createUserRecord } from './user-record.js';
 
 export interface GoogleOAuthExchangeInput {
   authorizationCode: string;
@@ -47,7 +48,7 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
         displayName: idTokenPayload.name,
         photoURL: idTokenPayload.picture,
       });
-      await userRecordStore.set(createdUser.uid);
+      await userRecordStore.upsert(createdUser.uid, createUserRecord());
       return createdUser.uid;
     },
   );

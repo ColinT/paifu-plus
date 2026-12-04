@@ -6,6 +6,7 @@ import {
 } from './exchange-oauth-sign-in-error.js';
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
+import { createUserRecord } from './user-record.js';
 import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
 
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
@@ -119,7 +120,7 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
         displayName,
         email,
       });
-      await userRecordStore.set(createdUser.uid);
+      await userRecordStore.upsert(createdUser.uid, createUserRecord());
       return createdUser.uid;
     },
   );
