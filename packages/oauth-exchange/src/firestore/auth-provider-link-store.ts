@@ -51,11 +51,15 @@ function delay(milliseconds: number): Promise<void> {
 }
 
 /** An unfinished claim older than the lease, or one with no timestamp, can be taken over. */
-function isClaimStale(updatedAt: unknown, now = Date.now()): boolean {
-  if (!(updatedAt instanceof Timestamp)) {
+function isClaimStale(updatedAt: Timestamp | undefined, now = Date.now()): boolean {
+  if (!updatedAt) {
     return true;
   }
   return now - updatedAt.toMillis() >= CLAIM_LEASE_MS;
+}
+
+function readUpdatedAt(link: AuthProviderLink | null): Timestamp | undefined {
+  return link?.updatedAt instanceof Timestamp ? link.updatedAt : undefined;
 }
 
 /** Sole access point for Firestore `authProviderLinks` reads and writes. */
@@ -127,7 +131,7 @@ export class AuthProviderLinkStore {
         return { status: 'existing' as const, firebaseUserId: link.firebaseUserId };
       }
 
-      if (snapshot.exists && !isClaimStale(link?.updatedAt)) {
+      if (snapshot.exists && !isClaimStale(readUpdatedAt(link))) {
         return 'in-progress' as const;
       }
 
