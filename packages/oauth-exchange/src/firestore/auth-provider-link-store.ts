@@ -1,7 +1,6 @@
-import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { AuthenticationProviderId } from '../authentication-provider-id.js';
 import type { AuthProviderLink } from '../auth-provider-link.js';
-import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
 /** How long an incomplete claim is left for the request that created it. */
@@ -51,38 +50,12 @@ function delay(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-function claimUpdatedAtMillis(updatedAt: unknown): number | null {
-  if (
-    typeof updatedAt === 'object' &&
-    updatedAt !== null &&
-    'toMillis' in updatedAt &&
-    typeof updatedAt.toMillis === 'function'
-  ) {
-    return updatedAt.toMillis();
-  }
-  return null;
-}
-
-/** An incomplete claim with no timestamp, or one older than the lease, can be taken over. */
-function isIncompleteClaimStale(updatedAt: unknown, now = Date.now()): boolean {
-  const updatedAtMillis = claimUpdatedAtMillis(updatedAt);
-  if (updatedAtMillis === null) {
+/** An unfinished claim older than the lease, or one with no timestamp, can be taken over. */
+function isClaimStale(updatedAt: unknown, now = Date.now()): boolean {
+  if (!(updatedAt instanceof Timestamp)) {
     return true;
   }
-  return now - updatedAtMillis >= CLAIM_LEASE_MS;
-}
-
-function incompleteClaimDocument(
-  provider: AuthenticationProviderId,
-  externalSubjectId: string,
-) {
-  return {
-    provider,
-    externalSubjectId,
-    firebaseUserId: '',
-    createdAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  };
+  return now - updatedAt.toMillis() >= CLAIM_LEASE_MS;
 }
 
 /** Sole access point for Firestore `authProviderLinks` reads and writes. */
@@ -101,32 +74,23 @@ export class AuthProviderLinkStore {
   }
 
   /**
-   * Reserves a provider link doc (create) or returns an existing `firebaseUserId`.
-   * A claim left unfinished after the lease (for example a failed `createUser`) is taken over.
+   * Reserves the provider link, or returns the Firebase user already stored on it.
+   * Another request's unfinished claim is left alone until the lease expires.
    */
   async claim(
     provider: AuthenticationProviderId,
     externalSubjectId: string,
   ): Promise<ClaimResult> {
-    const documentReference = linkDocumentReference(this.firestore, provider, externalSubjectId);
-
-    const existingSnapshot = await documentReference.get();
-    if (existingSnapshot.exists) {
-      const existingUserId = toAuthProviderLink(existingSnapshot.data())?.firebaseUserId;
-      if (existingUserId) {
-        return { status: 'existing', firebaseUserId: existingUserId };
+    const deadline = Date.now() + CLAIM_LEASE_MS;
+    while (true) {
+      const outcome = await this.tryClaim(provider, externalSubjectId);
+      if (outcome !== 'in-progress') {
+        return outcome;
       }
-      return this.waitForCompletedClaim(provider, externalSubjectId);
-    }
-
-    try {
-      await documentReference.create(incompleteClaimDocument(provider, externalSubjectId));
-      return { status: 'claimed' };
-    } catch (error: unknown) {
-      if (isFirestoreAlreadyExistsError(error)) {
-        return this.waitForCompletedClaim(provider, externalSubjectId);
+      if (Date.now() >= deadline) {
+        throw new Error('Timed out waiting for auth provider link to be completed.');
       }
-      throw error;
+      await delay(CLAIM_POLL_MS);
     }
   }
 
@@ -151,56 +115,36 @@ export class AuthProviderLinkStore {
     });
   }
 
-  private async waitForCompletedClaim(
+  private async tryClaim(
     provider: AuthenticationProviderId,
     externalSubjectId: string,
-  ): Promise<ClaimResult> {
-    const deadline = Date.now() + CLAIM_LEASE_MS;
-    while (Date.now() < deadline) {
-      const outcome = await this.resolveIncompleteClaim(provider, externalSubjectId);
-      if (outcome.status !== 'pending') {
-        return outcome;
-      }
-      await delay(CLAIM_POLL_MS);
-    }
-
-    const outcome = await this.resolveIncompleteClaim(provider, externalSubjectId);
-    if (outcome.status !== 'pending') {
-      return outcome;
-    }
-    throw new Error('Timed out waiting for auth provider link to be completed.');
-  }
-
-  /**
-   * Completes the race for an unfinished link. A fresh empty claim stays with its owner (`pending`).
-   * A stale empty claim is renewed and returned to the caller to finish.
-   */
-  private async resolveIncompleteClaim(
-    provider: AuthenticationProviderId,
-    externalSubjectId: string,
-  ): Promise<ClaimResult | { status: 'pending' }> {
+  ): Promise<ClaimResult | 'in-progress'> {
     const documentReference = linkDocumentReference(this.firestore, provider, externalSubjectId);
     return this.firestore.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(documentReference);
-      if (!snapshot.exists) {
-        transaction.create(
-          documentReference,
-          incompleteClaimDocument(provider, externalSubjectId),
-        );
-        return { status: 'claimed' as const };
-      }
-
-      const link = toAuthProviderLink(snapshot.data());
+      const link = snapshot.exists ? toAuthProviderLink(snapshot.data()) : null;
       if (link?.firebaseUserId) {
         return { status: 'existing' as const, firebaseUserId: link.firebaseUserId };
       }
-      if (!isIncompleteClaimStale(link?.updatedAt)) {
-        return { status: 'pending' as const };
+
+      if (snapshot.exists && !isClaimStale(link?.updatedAt)) {
+        return 'in-progress' as const;
       }
 
-      transaction.update(documentReference, {
+      const reservation = {
+        provider,
+        externalSubjectId,
+        firebaseUserId: '',
         updatedAt: FieldValue.serverTimestamp(),
-      });
+      };
+      if (snapshot.exists) {
+        transaction.update(documentReference, reservation);
+      } else {
+        transaction.create(documentReference, {
+          ...reservation,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
       return { status: 'claimed' as const };
     });
   }
