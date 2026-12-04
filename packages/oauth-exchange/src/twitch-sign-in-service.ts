@@ -11,13 +11,10 @@ import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 import type { UserRecordUpsert } from './user-record.js';
+import { TwitchOAuthValidateResponsePayload } from './twitch-oauth-validate-response-payload.js';
 import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
 
 const TWITCH_VALIDATE_URL = 'https://id.twitch.tv/oauth2/validate';
-
-interface TwitchValidateResponse {
-  user_id?: string;
-}
 
 export interface TwitchSignInServiceConfiguration {
   twitchOauthUserAllowlist: string;
@@ -86,12 +83,8 @@ export class TwitchSignInService {
       const detail = await validateResponse.text();
       throw new Error(`Twitch token validation failed (${validateResponse.status}): ${detail}`);
     }
-    const validatePayload = (await validateResponse.json()) as TwitchValidateResponse;
-    const externalSubjectId = validatePayload.user_id?.trim();
-    if (!externalSubjectId) {
-      throw new Error('Twitch validate response did not include a user ID.');
-    }
-    return externalSubjectId;
+    const validatePayload = TwitchOAuthValidateResponsePayload.parse(await validateResponse.json());
+    return validatePayload.userId;
   }
 
   private async createFirebasePlayer(): Promise<string> {

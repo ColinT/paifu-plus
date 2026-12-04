@@ -1,3 +1,4 @@
+import { TwitchOAuthTokenResponsePayload } from './twitch-oauth-token-response-payload.js';
 import { TwitchSignInService } from './twitch-sign-in-service.js';
 
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
@@ -8,10 +9,6 @@ export interface TwitchOAuthExchangeInput {
   clientId: string;
   clientSecret: string;
   twitchOauthUserAllowlist: string;
-}
-
-interface TwitchTokenResponse {
-  access_token?: string;
 }
 
 export async function exchangeTwitchAuthorizationCodeForCustomToken(
@@ -36,14 +33,10 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
     throw new Error(`Twitch token exchange failed (${tokenResponse.status}): ${detail}`);
   }
 
-  const tokenPayload = (await tokenResponse.json()) as TwitchTokenResponse;
-  const accessToken = tokenPayload.access_token;
-  if (!accessToken) {
-    throw new Error('Twitch token response did not include an access token.');
-  }
+  const tokenPayload = TwitchOAuthTokenResponsePayload.parse(await tokenResponse.json());
 
   const twitchSignInService = new TwitchSignInService({
     twitchOauthUserAllowlist: input.twitchOauthUserAllowlist,
   });
-  return twitchSignInService.getCustomFirebaseTokenFromTwitchAccessToken(accessToken);
+  return twitchSignInService.getCustomFirebaseTokenFromTwitchAccessToken(tokenPayload.accessToken);
 }
