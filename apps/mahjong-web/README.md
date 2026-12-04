@@ -33,7 +33,7 @@ Twitch sign-in uses an **OAuth2 authorization-code** flow through an app-owned c
 
 1. Firebase **Web** app config in `src/environments/firebase.ts` (`apiKey`, `appId`, `messagingSenderId`).
 2. [Twitch Developer Console](https://dev.twitch.tv/console/apps) application — set the client ID in `environment.twitchOAuthClientId` / `environment.prod.ts`.
-3. **OAuth redirect URLs** on that Twitch app:
+3. **OAuth redirect URLs** on that Twitch app (production must be HTTPS; Twitch allows `http://localhost` for local dev):
 
 - `http://localhost:4200/auth/callback/twitch`
 - `https://red-dragons-riichi-mahjong.web.app/auth/callback/twitch`
