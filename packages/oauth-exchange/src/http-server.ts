@@ -73,9 +73,9 @@ export async function handleExchangeOAuthSignInHttpRequest(
 
   try {
     const rawBody = await readJsonBody(request);
-    let request: ExchangeOAuthSignInRequest;
+    let signInRequest: ExchangeOAuthSignInRequest;
     try {
-      request = ExchangeOAuthSignInRequestPayload.parse(rawBody);
+      signInRequest = ExchangeOAuthSignInRequestPayload.parse(rawBody);
     } catch (parseError: unknown) {
       const message =
         parseError instanceof Error
@@ -83,7 +83,7 @@ export async function handleExchangeOAuthSignInHttpRequest(
           : 'Exchange OAuth sign-in body is invalid.';
       throw new ExchangeOAuthSignInError(ExchangeOAuthSignInErrorCode.InvalidArgument, message);
     }
-    const result = await exchangeOAuthSignIn(request, configuration);
+    const result = await exchangeOAuthSignIn(signInRequest, configuration);
     sendJson(response, HttpStatus.Ok, result);
   } catch (caughtError: unknown) {
     if (caughtError instanceof ExchangeOAuthSignInError) {
