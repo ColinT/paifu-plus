@@ -18,7 +18,6 @@ export interface ExchangeOAuthSignInConfiguration {
   twitchOauthClientSecret: string;
   oauthRedirectUriAllowlist: string;
   twitchOauthUserAllowlist: string;
-  publicUserIdPepper: string;
 }
 
 export async function exchangeOAuthSignIn(
@@ -61,7 +60,6 @@ export async function exchangeOAuthSignIn(
           clientId,
           clientSecret,
           twitchOauthUserAllowlist: configuration.twitchOauthUserAllowlist,
-          publicUserIdPepper: configuration.publicUserIdPepper,
         }),
       );
       return { customToken };

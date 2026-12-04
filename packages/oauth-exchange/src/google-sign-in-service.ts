@@ -11,26 +11,17 @@ import { GoogleOAuthIdTokenClaimsPayload } from './google-oauth-id-token-claims-
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
-import { PublicUserIdService } from './public-user-id-service.js';
-
 export interface GoogleSignInServiceConfiguration {
   clientId: string;
-  publicUserIdPepper: string;
 }
 
 /** Links Google accounts to Firebase Auth users and mints custom tokens. */
 export class GoogleSignInService {
-  private readonly userRecordStore: UserRecordStore;
-
   constructor(
     private readonly configuration: GoogleSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    userRecordStore?: UserRecordStore,
-  ) {
-    this.userRecordStore =
-      userRecordStore ??
-      new UserRecordStore(new PublicUserIdService({ pepper: configuration.publicUserIdPepper }));
-  }
+    private readonly userRecordStore = new UserRecordStore(),
+  ) {}
 
   async getCustomFirebaseTokenFromGoogleIdToken(idToken: string): Promise<string> {
     const externalSubjectId = await this.getGoogleSubjectId(idToken);

@@ -15,18 +15,10 @@ export type UserRecord = Readonly<{
 export class UserRecordPayload {
   private constructor() {}
 
-  static parseFirestore(
-    raw: unknown,
-    firebaseUserId: string,
-    publicUserIdService: PublicUserIdService,
-  ): UserRecord {
+  static parseFirestore(raw: unknown, publicUserIdService: PublicUserIdService): UserRecord {
     const data = parseRecordOrThrow(raw, 'User record must be a plain object');
-    const publicUserId = PublicUserIdService.parseFormattedPublicUserId(data['publicUserId']);
-    if (!publicUserIdService.verify(firebaseUserId, publicUserId)) {
-      throw new Error('User record field "publicUserId" does not match firebaseUserId');
-    }
     return {
-      publicUserId,
+      publicUserId: publicUserIdService.parseFormattedPublicUserId(data['publicUserId']),
       createdAt: parseEpochMillisecondsOrThrow(
         data['createdAt'],
         'User record field "createdAt" must be epoch milliseconds',

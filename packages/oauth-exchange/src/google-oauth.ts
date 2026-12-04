@@ -7,7 +7,6 @@ export interface GoogleOAuthExchangeInput {
   redirectUri: string;
   clientId: string;
   clientSecret: string;
-  publicUserIdPepper: string;
 }
 
 export async function exchangeGoogleAuthorizationCodeForCustomToken(
@@ -21,9 +20,6 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
 
   const tokenPayload = GoogleOAuthTokenResponsePayload.parse(tokenResponse.tokens);
 
-  const googleSignInService = new GoogleSignInService({
-    clientId: input.clientId,
-    publicUserIdPepper: input.publicUserIdPepper,
-  });
+  const googleSignInService = new GoogleSignInService({ clientId: input.clientId });
   return googleSignInService.getCustomFirebaseTokenFromGoogleIdToken(tokenPayload.idToken);
 }

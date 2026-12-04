@@ -9,7 +9,6 @@ export interface TwitchOAuthExchangeInput {
   clientId: string;
   clientSecret: string;
   twitchOauthUserAllowlist: string;
-  publicUserIdPepper: string;
 }
 
 export async function exchangeTwitchAuthorizationCodeForCustomToken(
@@ -38,7 +37,6 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
 
   const twitchSignInService = new TwitchSignInService({
     twitchOauthUserAllowlist: input.twitchOauthUserAllowlist,
-    publicUserIdPepper: input.publicUserIdPepper,
   });
   return twitchSignInService.getCustomFirebaseTokenFromTwitchAccessToken(tokenPayload.accessToken);
 }

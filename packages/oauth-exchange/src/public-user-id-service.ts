@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { parseNonEmptyTrimmedStringOrThrow } from '@paifu/http';
 
 /** Public handle for invites and search (`users.publicUserId`), not the Firebase Auth uid. */
@@ -8,34 +8,15 @@ const CROCKFORD_BASE32_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const PUBLIC_USER_ID_BODY_LENGTH = 12;
 const PUBLIC_USER_ID_GROUP_LENGTH = 4;
 
-export interface PublicUserIdServiceConfiguration {
-  /** Server secret; HMAC prevents guessing public ids from known Firebase uids. */
-  pepper: string;
-}
-
+/** Generates and validates human-friendly public user ids (independent of Firebase Auth uids). */
 export class PublicUserIdService {
-  constructor(private readonly configuration: PublicUserIdServiceConfiguration) {}
-
-  /** Deterministic, non-reversible public id for a Firebase Auth uid. */
-  getPublicUserId(firebaseUserId: string): PublicUserId {
-    const digest = createHmac('sha256', this.configuration.pepper)
-      .update(firebaseUserId, 'utf8')
-      .digest();
-    const crockfordBody = encodeHmacDigestAsCrockfordBody(digest, PUBLIC_USER_ID_BODY_LENGTH);
-    return formatGroupedPublicUserId(crockfordBody);
-  }
-
-  verify(firebaseUserId: string, publicUserId: PublicUserId): boolean {
-    const expected = this.getPublicUserId(firebaseUserId);
-    const actual = PublicUserIdService.parseFormattedPublicUserId(publicUserId);
-    if (expected.length !== actual.length) {
-      return false;
-    }
-    return timingSafeEqual(Buffer.from(expected), Buffer.from(actual));
+  createPublicUserId(): PublicUserId {
+    const body = generateRandomCrockfordBody(PUBLIC_USER_ID_BODY_LENGTH);
+    return formatGroupedPublicUserId(body);
   }
 
   /** Validates stored/wire formatting (grouped Crockford base-32). */
-  static parseFormattedPublicUserId(raw: unknown): PublicUserId {
+  parseFormattedPublicUserId(raw: unknown): PublicUserId {
     const trimmed = parseNonEmptyTrimmedStringOrThrow(
       raw,
       'Public user id must be a non-empty string',
@@ -55,24 +36,12 @@ export class PublicUserIdService {
   }
 }
 
-function encodeHmacDigestAsCrockfordBody(digest: Buffer, length: number): string {
-  let pendingBits = 0;
-  let pendingBitCount = 0;
+function generateRandomCrockfordBody(length: number): string {
+  const bytes = randomBytes(length);
   let body = '';
-
-  for (const byte of digest) {
-    pendingBits = (pendingBits << 8) | byte;
-    pendingBitCount += 8;
-    while (pendingBitCount >= 5 && body.length < length) {
-      pendingBitCount -= 5;
-      const alphabetIndex = (pendingBits >> pendingBitCount) & 31;
-      body += CROCKFORD_BASE32_ALPHABET[alphabetIndex]!;
-    }
-    if (body.length >= length) {
-      break;
-    }
+  for (const byte of bytes) {
+    body += CROCKFORD_BASE32_ALPHABET[byte % CROCKFORD_BASE32_ALPHABET.length]!;
   }
-
   return body;
 }
 

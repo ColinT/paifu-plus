@@ -1,5 +1,5 @@
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
-import type { PublicUserIdService } from '../public-user-id-service.js';
+import { PublicUserIdService } from '../public-user-id-service.js';
 import { UserRecordPayload, type UserRecord } from '../user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
@@ -8,7 +8,7 @@ const USERS_COLLECTION = 'users';
 /** Sole access point for Firestore `users` reads and writes. */
 export class UserRecordStore {
   constructor(
-    private readonly publicUserIdService: PublicUserIdService,
+    private readonly publicUserIdService = new PublicUserIdService(),
     private readonly firestore: Firestore = getFirestore(),
   ) {}
 
@@ -21,11 +21,7 @@ export class UserRecordStore {
     if (!snapshot.exists) {
       return null;
     }
-    return UserRecordPayload.parseFirestore(
-      snapshot.data(),
-      firebaseUserId,
-      this.publicUserIdService,
-    );
+    return UserRecordPayload.parseFirestore(snapshot.data(), this.publicUserIdService);
   }
 
   /** Creates `users/{firebaseUserId}` (no-op if the document already exists). */
@@ -33,7 +29,7 @@ export class UserRecordStore {
     const documentReference = this.userDocumentReference(firebaseUserId);
     const now = Date.now();
     const document = {
-      publicUserId: this.publicUserIdService.getPublicUserId(firebaseUserId),
+      publicUserId: this.publicUserIdService.createPublicUserId(),
       createdAt: now,
       updatedAt: now,
     };
