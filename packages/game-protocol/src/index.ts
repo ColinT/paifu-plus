@@ -16,14 +16,6 @@ export {
 
 export { getEncodedWire } from './wire.js';
 
-export {
-  createStringSet,
-  parseNumberOrThrow,
-  parseRecordOrThrow,
-  parseStringFromSetOrThrow,
-  parseStringOrThrow,
-} from './parse-utilities.js';
-
 export { parseClientMessageWire, type ClientMessageWire } from './client/client-message-wire.js';
 export { parseServerMessageWire, type ServerMessageWire } from './server/server-message-wire.js';
 

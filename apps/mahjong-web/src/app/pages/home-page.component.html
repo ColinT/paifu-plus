@@ -2,7 +2,8 @@
   <h1>Home</h1>
   @if (authentication.user(); as signedInUser) {
     <p>
-      Signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.
+      Signed in as
+      <strong>{{ signedInUser.displayName || signedInUser.email || signedInUser.uid }}</strong>.
     </p>
     <p><a routerLink="/lobby">Open lobby</a></p>
   } @else {

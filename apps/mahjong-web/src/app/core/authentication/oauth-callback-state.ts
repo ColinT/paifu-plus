@@ -9,11 +9,17 @@ export function createOAuthState(providerId: string): string {
   return state;
 }
 
-export function consumeOAuthState(providerId: string, receivedState: string): boolean {
-  const storageKey = getOAuthStateStorageKey(providerId);
-  const expectedState = sessionStorage.getItem(storageKey);
-  sessionStorage.removeItem(storageKey);
+export function verifyOAuthState(providerId: string, receivedState: string): boolean {
+  const expectedState = sessionStorage.getItem(getOAuthStateStorageKey(providerId));
   return Boolean(expectedState && expectedState === receivedState);
+}
+
+export function consumeOAuthState(providerId: string, receivedState: string): boolean {
+  if (!verifyOAuthState(providerId, receivedState)) {
+    return false;
+  }
+  sessionStorage.removeItem(getOAuthStateStorageKey(providerId));
+  return true;
 }
 
 export function getOAuthCallbackUrl(callbackSegment: string): string {

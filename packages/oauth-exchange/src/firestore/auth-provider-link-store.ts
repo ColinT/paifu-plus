@@ -1,136 +1,52 @@
-import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
-import { AuthenticationProviderId } from '../authentication-provider-id.js';
-import type { AuthProviderLink } from '../auth-provider-link.js';
-import { isFirestoreAlreadyExistsError } from './firestore-error.js';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import {
+  AuthProviderLinkRecordPayload,
+  AuthProviderLinkState,
+  type AuthProviderLinkProvisioningCreate,
+  type AuthProviderLinkRecord,
+} from '../auth-provider-link-record.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
-const CLAIM_RETRY_ATTEMPTS = 15;
-const CLAIM_RETRY_DELAY_MS = 200;
 
-function getAuthProviderLinkDocumentId(
-  provider: AuthenticationProviderId,
-  externalSubjectId: string,
-): string {
-  return `${provider}_${externalSubjectId}`;
-}
-
-function linkDocumentReference(
-  firestore: Firestore,
-  provider: AuthenticationProviderId,
-  externalSubjectId: string,
-) {
-  const documentId = getAuthProviderLinkDocumentId(provider, externalSubjectId);
-  return firestore.collection(AUTH_PROVIDER_LINKS_COLLECTION).doc(documentId);
-}
-
-function toAuthProviderLink(
-  data: FirebaseFirestore.DocumentData | undefined,
-): AuthProviderLink | null {
-  if (!data) {
-    return null;
-  }
-  const firebaseUserId = data.firebaseUserId;
-  const provider = data.provider;
-  const externalSubjectId = data.externalSubjectId;
-  if (typeof externalSubjectId !== 'string') {
-    return null;
-  }
-  return {
-    firebaseUserId: typeof firebaseUserId === 'string' ? firebaseUserId : '',
-    provider: provider as AuthenticationProviderId,
-    externalSubjectId,
-    createdAt: data.createdAt,
-    updatedAt: data.updatedAt,
-  };
-}
-
-function delay(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-/** Sole access point for Firestore `authProviderLinks` reads and writes. */
+/** Firestore CRUD for `authProviderLinks` (no sign-in orchestration). */
 export class AuthProviderLinkStore {
   constructor(private readonly firestore: Firestore = getFirestore()) {}
 
-  async get(
-    provider: AuthenticationProviderId,
-    externalSubjectId: string,
-  ): Promise<AuthProviderLink | null> {
-    const snapshot = await linkDocumentReference(this.firestore, provider, externalSubjectId).get();
+  private documentReference(slug: string) {
+    return this.firestore.collection(AUTH_PROVIDER_LINKS_COLLECTION).doc(slug);
+  }
+
+  async get(slug: string): Promise<AuthProviderLinkRecord | null> {
+    const snapshot = await this.documentReference(slug).get();
     if (!snapshot.exists) {
       return null;
     }
-    return toAuthProviderLink(snapshot.data());
+    return AuthProviderLinkRecordPayload.parseFirestore(snapshot.data());
   }
 
-  /**
-   * Reserves a provider link doc (create) or returns an existing `firebaseUserId`.
-   * Used to make first-time Google sign-up idempotent under concurrent requests.
-   */
-  async claim(
-    provider: AuthenticationProviderId,
-    externalSubjectId: string,
-  ): Promise<{ status: 'claimed' } | { status: 'existing'; firebaseUserId: string }> {
-    const documentReference = linkDocumentReference(this.firestore, provider, externalSubjectId);
-
-    const existingSnapshot = await documentReference.get();
-    if (existingSnapshot.exists) {
-      const existingUserId = toAuthProviderLink(existingSnapshot.data())?.firebaseUserId;
-      if (existingUserId) {
-        return { status: 'existing', firebaseUserId: existingUserId };
-      }
-      return this.waitForCompletedClaim(provider, externalSubjectId);
-    }
-
-    try {
-      await documentReference.create({
-        provider,
-        externalSubjectId,
-        firebaseUserId: '',
-        createdAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-      return { status: 'claimed' };
-    } catch (error: unknown) {
-      if (isFirestoreAlreadyExistsError(error)) {
-        return this.waitForCompletedClaim(provider, externalSubjectId);
-      }
-      throw error;
-    }
+  async createProvisioning(fields: AuthProviderLinkProvisioningCreate): Promise<void> {
+    const slug = AuthProviderLinkRecordPayload.slug(fields.provider, fields.externalSubjectId);
+    const now = Date.now();
+    await this.documentReference(slug).create({
+      state: AuthProviderLinkState.Provisioning,
+      provider: fields.provider,
+      externalSubjectId: fields.externalSubjectId,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
-  async complete(
-    provider: AuthenticationProviderId,
-    externalSubjectId: string,
-    firebaseUserId: string,
-  ): Promise<void> {
-    await linkDocumentReference(this.firestore, provider, externalSubjectId).update({
+  async markActive(slug: string, firebaseUserId: string): Promise<void> {
+    await this.documentReference(slug).update({
+      state: AuthProviderLinkState.Active,
       firebaseUserId,
-      updatedAt: FieldValue.serverTimestamp(),
+      updatedAt: Date.now(),
     });
   }
 
-  async set(link: AuthProviderLink): Promise<void> {
-    await linkDocumentReference(this.firestore, link.provider, link.externalSubjectId).set(link);
-  }
-
-  async update(provider: AuthenticationProviderId, externalSubjectId: string): Promise<void> {
-    await linkDocumentReference(this.firestore, provider, externalSubjectId).update({
-      updatedAt: FieldValue.serverTimestamp(),
+  async touchUpdatedAt(slug: string): Promise<void> {
+    await this.documentReference(slug).update({
+      updatedAt: Date.now(),
     });
-  }
-
-  private async waitForCompletedClaim(
-    provider: AuthenticationProviderId,
-    externalSubjectId: string,
-  ): Promise<{ status: 'existing'; firebaseUserId: string }> {
-    for (let attempt = 0; attempt < CLAIM_RETRY_ATTEMPTS; attempt += 1) {
-      const link = await this.get(provider, externalSubjectId);
-      if (link?.firebaseUserId) {
-        return { status: 'existing', firebaseUserId: link.firebaseUserId };
-      }
-      await delay(CLAIM_RETRY_DELAY_MS);
-    }
-    throw new Error('Timed out waiting for auth provider link to be completed.');
   }
 }

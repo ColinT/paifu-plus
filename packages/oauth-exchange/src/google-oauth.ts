@@ -1,8 +1,6 @@
 import { OAuth2Client } from 'google-auth-library';
-import { getAuth } from 'firebase-admin/auth';
-import { AuthenticationProviderId } from './authentication-provider-id.js';
-import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
-import { UserRecordStore } from './firestore/user-record-store.js';
+import { GoogleOAuthTokenResponsePayload } from './google-oauth-token-response-payload.js';
+import { GoogleSignInService } from './google-sign-in-service.js';
 
 export interface GoogleOAuthExchangeInput {
   authorizationCode: string;
@@ -20,48 +18,8 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
     redirect_uri: input.redirectUri,
   });
 
-  const idToken = tokenResponse.tokens.id_token;
-  if (!idToken) {
-    throw new Error('Google token response did not include an ID token.');
-  }
+  const tokenPayload = GoogleOAuthTokenResponsePayload.parse(tokenResponse.tokens);
 
-  const ticket = await oauthClient.verifyIdToken({
-    idToken,
-    audience: input.clientId,
-  });
-  const idTokenPayload = ticket.getPayload();
-  if (!idTokenPayload?.sub) {
-    throw new Error('Google ID token did not include a subject identifier.');
-  }
-
-  const externalSubjectId = idTokenPayload.sub;
-  const authProviderLinkStore = new AuthProviderLinkStore();
-  const userRecordStore = new UserRecordStore();
-
-  const claim = await authProviderLinkStore.claim(
-    AuthenticationProviderId.Google,
-    externalSubjectId,
-  );
-
-  let firebaseUserId: string;
-  if (claim.status === 'existing') {
-    firebaseUserId = claim.firebaseUserId;
-    await authProviderLinkStore.update(AuthenticationProviderId.Google, externalSubjectId);
-  } else {
-    const createdUser = await getAuth().createUser({
-      email: idTokenPayload.email,
-      displayName: idTokenPayload.name,
-      photoURL: idTokenPayload.picture,
-    });
-    firebaseUserId = createdUser.uid;
-
-    await authProviderLinkStore.complete(
-      AuthenticationProviderId.Google,
-      externalSubjectId,
-      firebaseUserId,
-    );
-    await userRecordStore.set(firebaseUserId);
-  }
-
-  return getAuth().createCustomToken(firebaseUserId);
+  const googleSignInService = new GoogleSignInService({ clientId: input.clientId });
+  return googleSignInService.getCustomFirebaseTokenFromGoogleIdToken(tokenPayload.idToken);
 }

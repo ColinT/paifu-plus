@@ -16,6 +16,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@paifu/parse": "*"
+  },
   "devDependencies": {
     "typescript": "^5.7.2"
   }

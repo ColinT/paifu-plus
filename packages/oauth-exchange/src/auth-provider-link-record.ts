@@ -1,0 +1,105 @@
+import {
+  type EpochMilliseconds,
+  parseEpochMillisecondsOrThrow,
+  parseNonEmptyTrimmedStringOrThrow,
+  parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
+  parseStringOrThrow,
+} from '@paifu/parse';
+import { AuthenticationProviderId } from './authentication-provider-id.js';
+
+/** Lifecycle of an `authProviderLinks` document. */
+export enum AuthProviderLinkState {
+  Provisioning = 'provisioning',
+  Active = 'active',
+}
+
+/** Firestore document id for `authProviderLinks` (one row per provider account). */
+export function buildAuthProviderLinkSlug(
+  provider: AuthenticationProviderId,
+  externalSubjectId: string,
+): string {
+  return `${provider}_${externalSubjectId}`;
+}
+
+interface AuthProviderLinkBase {
+  provider: AuthenticationProviderId;
+  externalSubjectId: string;
+  createdAt: EpochMilliseconds;
+  updatedAt: EpochMilliseconds;
+}
+
+export interface AuthProviderLinkProvisioningRecord extends AuthProviderLinkBase {
+  state: AuthProviderLinkState.Provisioning;
+}
+
+export interface AuthProviderLinkActiveRecord extends AuthProviderLinkBase {
+  state: AuthProviderLinkState.Active;
+  firebaseUserId: string;
+}
+
+export type AuthProviderLinkRecord =
+  AuthProviderLinkProvisioningRecord | AuthProviderLinkActiveRecord;
+
+/** Fields required to create a provisioning `authProviderLinks` document. */
+export type AuthProviderLinkProvisioningCreate = Readonly<{
+  provider: AuthenticationProviderId;
+  externalSubjectId: string;
+}>;
+
+export class AuthProviderLinkRecordPayload {
+  private constructor() {}
+
+  static slug(provider: AuthenticationProviderId, externalSubjectId: string): string {
+    return buildAuthProviderLinkSlug(provider, externalSubjectId);
+  }
+
+  static parseFirestore(raw: unknown): AuthProviderLinkRecord {
+    const data = parseRecordOrThrow(raw, 'Auth provider link must be a plain object');
+    const provider = parseStringFromEnumOrThrow(
+      data['provider'],
+      AuthenticationProviderId,
+      'Auth provider link field "provider" must be a known authentication provider',
+    );
+    const externalSubjectId = parseStringOrThrow(
+      data['externalSubjectId'],
+      'Auth provider link field "externalSubjectId" must be a string',
+    );
+    const createdAt = parseEpochMillisecondsOrThrow(
+      data['createdAt'],
+      'Auth provider link field "createdAt" must be epoch milliseconds',
+    );
+    const updatedAt = parseEpochMillisecondsOrThrow(
+      data['updatedAt'],
+      'Auth provider link field "updatedAt" must be epoch milliseconds',
+    );
+    const state = parseStringFromEnumOrThrow(
+      data['state'],
+      AuthProviderLinkState,
+      'Auth provider link field "state" must be provisioning or active',
+    );
+
+    if (state === AuthProviderLinkState.Active) {
+      const firebaseUserId = parseNonEmptyTrimmedStringOrThrow(
+        data['firebaseUserId'],
+        'Active auth provider link field "firebaseUserId" must be a non-empty string',
+      );
+      return {
+        state: AuthProviderLinkState.Active,
+        provider,
+        externalSubjectId,
+        firebaseUserId,
+        createdAt,
+        updatedAt,
+      };
+    }
+
+    return {
+      state: AuthProviderLinkState.Provisioning,
+      provider,
+      externalSubjectId,
+      createdAt,
+      updatedAt,
+    };
+  }
+}

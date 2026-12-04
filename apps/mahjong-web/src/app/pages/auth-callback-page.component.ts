@@ -13,8 +13,13 @@ export class AuthCallbackPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly completed = signal(false);
+  private callbackHandled = false;
 
   ngOnInit(): void {
+    if (this.callbackHandled) {
+      return;
+    }
+    this.callbackHandled = true;
     void this.completeSignInFromRoute();
   }
 

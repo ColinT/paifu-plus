@@ -2,6 +2,7 @@ export enum ExchangeOAuthSignInErrorCode {
   InvalidArgument = 'invalid-argument',
   FailedPrecondition = 'failed-precondition',
   PermissionDenied = 'permission-denied',
+  Conflict = 'conflict',
   Internal = 'internal',
 }
 

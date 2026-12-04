@@ -40,7 +40,6 @@ function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | nu
   const twitchOauthUserAllowlist = readTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.TwitchOauthUserAllowlist,
   );
-
   if (
     !twitchOauthClientId ||
     !twitchOauthClientSecret ||

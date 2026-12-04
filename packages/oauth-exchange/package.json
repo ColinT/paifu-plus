@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@paifu/http": "*",
+    "@paifu/parse": "*",
     "firebase-admin": "^13.6.0",
     "google-auth-library": "^10.3.0"
   },

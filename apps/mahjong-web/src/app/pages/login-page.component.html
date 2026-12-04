@@ -2,7 +2,8 @@
   <h1>Sign in</h1>
   @if (authentication.user(); as signedInUser) {
     <p>
-      Already signed in as <strong>{{ signedInUser.displayName || signedInUser.email }}</strong>.
+      Already signed in as
+      <strong>{{ signedInUser.displayName || signedInUser.email || signedInUser.uid }}</strong>.
     </p>
     <p><a routerLink="/">Back home</a> · <a routerLink="/lobby">Lobby</a></p>
   } @else {
@@ -18,7 +19,13 @@
         environment and register the callback URL in the Twitch Developer Console.
       </p>
     }
-    <button type="button" (click)="beginTwitchSignIn()">Continue with Twitch</button>
+    <button type="button" [disabled]="authentication.isSignInBusy()" (click)="beginTwitchSignIn()">
+      @if (authentication.signInPhase() === signInPhase.RedirectingToProvider) {
+        Redirecting to Twitch…
+      } @else {
+        Continue with Twitch
+      }
+    </button>
   }
   @if (authentication.error()) {
     <p class="error">{{ authentication.error() }}</p>
