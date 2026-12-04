@@ -1,4 +1,4 @@
-import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import {
   AuthProviderLinkRecordPayload,
   type AuthProviderLinkProvisioningCreate,
@@ -27,12 +27,13 @@ export class AuthProviderLinkStore {
 
   async createProvisioning(fields: AuthProviderLinkProvisioningCreate): Promise<void> {
     const slug = AuthProviderLinkRecordPayload.slug(fields.provider, fields.externalSubjectId);
+    const now = Date.now();
     await this.documentReference(slug).create({
       state: AuthProviderLinkState.Provisioning,
       provider: fields.provider,
       externalSubjectId: fields.externalSubjectId,
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
+      createdAt: now,
+      updatedAt: now,
     });
   }
 
@@ -52,13 +53,13 @@ export class AuthProviderLinkStore {
     await this.documentReference(slug).update({
       state: AuthProviderLinkState.Active,
       firebaseUserId,
-      updatedAt: FieldValue.serverTimestamp(),
+      updatedAt: Date.now(),
     });
   }
 
   async touchUpdatedAt(slug: string): Promise<void> {
     await this.documentReference(slug).update({
-      updatedAt: FieldValue.serverTimestamp(),
+      updatedAt: Date.now(),
     });
   }
 }

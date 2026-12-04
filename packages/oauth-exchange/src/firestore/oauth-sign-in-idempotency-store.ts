@@ -1,9 +1,10 @@
-import { FieldValue, Timestamp, getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { AuthenticationProviderId } from '../authentication-provider-id.js';
 import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,
 } from '../exchange-oauth-sign-in-error.js';
+import { parseEpochMillisecondsOrThrow } from '../epoch-milliseconds-parse.js';
 
 const OAUTH_SIGN_IN_IDEMPOTENCY_COLLECTION = 'oauthSignInIdempotency';
 /** Reject a second in-flight exchange for the same OAuth `state`. */
@@ -15,23 +16,25 @@ enum OAuthSignInIdempotencyState {
 }
 
 type IdempotencyBeginResult =
-  | { status: 'run' }
-  | { status: 'cached'; customToken: string }
-  | { status: 'duplicate' };
+  { status: 'run' } | { status: 'cached'; customToken: string } | { status: 'duplicate' };
 
 function idempotencyDocumentReference(firestore: Firestore, idempotencyKey: string) {
   return firestore.collection(OAUTH_SIGN_IN_IDEMPOTENCY_COLLECTION).doc(idempotencyKey);
 }
 
-function readTimestamp(value: unknown): Timestamp | undefined {
-  return value instanceof Timestamp ? value : undefined;
+function readUpdatedAtEpochMs(value: unknown): number | undefined {
+  try {
+    return parseEpochMillisecondsOrThrow(value);
+  } catch {
+    return undefined;
+  }
 }
 
-function isIdempotencyLeaseExpired(updatedAt: Timestamp | undefined, now = Date.now()): boolean {
-  if (!updatedAt) {
+function isIdempotencyLeaseExpired(updatedAtMs: number | undefined, now = Date.now()): boolean {
+  if (updatedAtMs === undefined) {
     return true;
   }
-  return now - updatedAt.toMillis() >= IDEMPOTENCY_LEASE_MS;
+  return now - updatedAtMs >= IDEMPOTENCY_LEASE_MS;
 }
 
 /** One OAuth callback (`state` / CSRF nonce) may exchange at most once; safe retries return the same token. */
@@ -67,18 +70,19 @@ export class OAuthSignInIdempotencyStore {
     return this.firestore.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(documentReference);
       if (!snapshot.exists) {
+        const now = Date.now();
         transaction.create(documentReference, {
           state: OAuthSignInIdempotencyState.InProgress,
           provider,
-          createdAt: FieldValue.serverTimestamp(),
-          updatedAt: FieldValue.serverTimestamp(),
+          createdAt: now,
+          updatedAt: now,
         });
         return { status: 'run' as const };
       }
 
       const data = snapshot.data();
       const state = data?.state;
-      const updatedAt = readTimestamp(data?.updatedAt);
+      const updatedAt = readUpdatedAtEpochMs(data?.updatedAt);
 
       if (state === OAuthSignInIdempotencyState.Succeeded) {
         const customToken = data?.customToken;
@@ -87,14 +91,17 @@ export class OAuthSignInIdempotencyStore {
         }
       }
 
-      if (state === OAuthSignInIdempotencyState.InProgress && !isIdempotencyLeaseExpired(updatedAt)) {
+      if (
+        state === OAuthSignInIdempotencyState.InProgress &&
+        !isIdempotencyLeaseExpired(updatedAt)
+      ) {
         return { status: 'duplicate' as const };
       }
 
       transaction.set(documentReference, {
         state: OAuthSignInIdempotencyState.InProgress,
         provider,
-        updatedAt: FieldValue.serverTimestamp(),
+        updatedAt: Date.now(),
       });
       return { status: 'run' as const };
     });
@@ -104,7 +111,7 @@ export class OAuthSignInIdempotencyStore {
     await idempotencyDocumentReference(this.firestore, idempotencyKey).set({
       state: OAuthSignInIdempotencyState.Succeeded,
       customToken,
-      updatedAt: FieldValue.serverTimestamp(),
+      updatedAt: Date.now(),
     });
   }
 }

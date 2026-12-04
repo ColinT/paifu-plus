@@ -1,4 +1,4 @@
-import type { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import type { EpochMilliseconds } from './epoch-milliseconds-parse.js';
 
 /** Caller-supplied fields for `users/{firebaseUserId}` (document id is the Firebase Auth uid). */
 export type UserRecordUpsert = Readonly<{
@@ -8,6 +8,6 @@ export type UserRecordUpsert = Readonly<{
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */
 export type UserRecord = Readonly<{
   publicPlayerId: string;
-  createdAt: FieldValue | Timestamp;
-  updatedAt: FieldValue | Timestamp;
+  createdAt: EpochMilliseconds;
+  updatedAt: EpochMilliseconds;
 }>;

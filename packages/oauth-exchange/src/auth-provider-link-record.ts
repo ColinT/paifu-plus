@@ -1,15 +1,17 @@
-import type { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { parseRecordOrThrow, parseStringFromEnumOrThrow, parseStringOrThrow } from '@paifu/http';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkState } from './auth-provider-link-state.js';
 import { buildAuthProviderLinkSlug } from './auth-provider-link.js';
-import { parseFieldValueOrTimestampOrThrow } from './firestore-parse-utilities.js';
+import {
+  type EpochMilliseconds,
+  parseEpochMillisecondsOrThrow,
+} from './epoch-milliseconds-parse.js';
 
 interface AuthProviderLinkBase {
   provider: AuthenticationProviderId;
   externalSubjectId: string;
-  createdAt: FieldValue | Timestamp;
-  updatedAt: FieldValue | Timestamp;
+  createdAt: EpochMilliseconds;
+  updatedAt: EpochMilliseconds;
 }
 
 export interface AuthProviderLinkProvisioningRecord extends AuthProviderLinkBase {
@@ -48,13 +50,13 @@ export class AuthProviderLinkRecordPayload {
       data['externalSubjectId'],
       'Auth provider link field "externalSubjectId" must be a string',
     );
-    const createdAt = parseFieldValueOrTimestampOrThrow(
+    const createdAt = parseEpochMillisecondsOrThrow(
       data['createdAt'],
-      'Auth provider link field "createdAt" must be a Firestore timestamp',
+      'Auth provider link field "createdAt" must be epoch milliseconds',
     );
-    const updatedAt = parseFieldValueOrTimestampOrThrow(
+    const updatedAt = parseEpochMillisecondsOrThrow(
       data['updatedAt'],
-      'Auth provider link field "updatedAt" must be a Firestore timestamp',
+      'Auth provider link field "updatedAt" must be epoch milliseconds',
     );
     const state = parseStringFromEnumOrThrow(
       data['state'],
@@ -102,13 +104,13 @@ export class AuthProviderLinkRecordPayload {
         return null;
       }
       const provider = data['provider'] as AuthenticationProviderId;
-      const createdAt = parseFieldValueOrTimestampOrThrow(
+      const createdAt = parseEpochMillisecondsOrThrow(
         data['createdAt'],
-        'Auth provider link field "createdAt" must be a Firestore timestamp',
+        'Auth provider link field "createdAt" must be epoch milliseconds',
       );
-      const updatedAt = parseFieldValueOrTimestampOrThrow(
+      const updatedAt = parseEpochMillisecondsOrThrow(
         data['updatedAt'],
-        'Auth provider link field "updatedAt" must be a Firestore timestamp',
+        'Auth provider link field "updatedAt" must be epoch milliseconds',
       );
       const firebaseUserId = data['firebaseUserId'];
       if (typeof firebaseUserId === 'string' && firebaseUserId) {
