@@ -1,7 +1,9 @@
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import { AuthProviderLinkRecordPayload } from './auth-provider-link-record.js';
-import { AuthProviderLinkState } from './auth-provider-link-state.js';
+import {
+  AuthProviderLinkRecordPayload,
+  AuthProviderLinkState,
+} from './auth-provider-link-record.js';
 import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,

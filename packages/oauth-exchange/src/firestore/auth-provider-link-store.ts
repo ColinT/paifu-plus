@@ -1,10 +1,10 @@
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import {
   AuthProviderLinkRecordPayload,
+  AuthProviderLinkState,
   type AuthProviderLinkProvisioningCreate,
   type AuthProviderLinkRecord,
 } from '../auth-provider-link-record.js';
-import { AuthProviderLinkState } from '../auth-provider-link-state.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';

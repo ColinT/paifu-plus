@@ -1,11 +1,23 @@
 import { parseRecordOrThrow, parseStringFromEnumOrThrow, parseStringOrThrow } from '@paifu/http';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import { AuthProviderLinkState } from './auth-provider-link-state.js';
-import { buildAuthProviderLinkSlug } from './auth-provider-link.js';
 import {
   type EpochMilliseconds,
   parseEpochMillisecondsOrThrow,
 } from './epoch-milliseconds-parse.js';
+
+/** Lifecycle of an `authProviderLinks` document. */
+export enum AuthProviderLinkState {
+  Provisioning = 'provisioning',
+  Active = 'active',
+}
+
+/** Firestore document id for `authProviderLinks` (one row per provider account). */
+export function buildAuthProviderLinkSlug(
+  provider: AuthenticationProviderId,
+  externalSubjectId: string,
+): string {
+  return `${provider}_${externalSubjectId}`;
+}
 
 interface AuthProviderLinkBase {
   provider: AuthenticationProviderId;
