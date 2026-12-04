@@ -18,7 +18,13 @@
         environment and register the callback URL in the Twitch Developer Console.
       </p>
     }
-    <button type="button" (click)="beginTwitchSignIn()">Continue with Twitch</button>
+    <button type="button" [disabled]="authentication.isSignInBusy()" (click)="beginTwitchSignIn()">
+      @if (authentication.signInPhase() === signInPhase.RedirectingToProvider) {
+        Redirecting to Twitch…
+      } @else {
+        Continue with Twitch
+      }
+    </button>
   }
   @if (authentication.error()) {
     <p class="error">{{ authentication.error() }}</p>

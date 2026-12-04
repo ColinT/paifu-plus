@@ -44,7 +44,10 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
     window.location.assign(authorizeUrl.toString());
   }
 
-  async exchangeAuthorizationCode(authorizationCode: string): Promise<string> {
+  async exchangeAuthorizationCode(
+    authorizationCode: string,
+    idempotencyKey: string,
+  ): Promise<string> {
     const authExchangeBaseUrl = environment.authExchangeBaseUrl?.trim();
     if (!authExchangeBaseUrl) {
       throw new Error(
@@ -60,6 +63,7 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
           provider: this.id,
           authorizationCode,
           redirectUri,
+          idempotencyKey,
         } satisfies ExchangeOAuthSignInRequest),
       );
       if (!response.customToken) {

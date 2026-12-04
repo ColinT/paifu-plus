@@ -39,6 +39,8 @@ function toHttpStatus(code: ExchangeOAuthSignInErrorCode): number {
       return HttpStatus.BadRequest;
     case ExchangeOAuthSignInErrorCode.PermissionDenied:
       return HttpStatus.Forbidden;
+    case ExchangeOAuthSignInErrorCode.Conflict:
+      return HttpStatus.Conflict;
     case ExchangeOAuthSignInErrorCode.FailedPrecondition:
       return HttpStatus.ServiceUnavailable;
     case ExchangeOAuthSignInErrorCode.Internal:
@@ -74,6 +76,7 @@ export async function handleExchangeOAuthSignInHttpRequest(
         provider: body.provider as AuthenticationProviderId,
         authorizationCode: body.authorizationCode ?? '',
         redirectUri: body.redirectUri ?? '',
+        idempotencyKey: body.idempotencyKey ?? '',
       },
       configuration,
     );

@@ -12,8 +12,13 @@ import { AuthenticationProviderId } from './authentication/authentication-provid
 import type { AuthenticationProvider } from './authentication/authentication-provider';
 import { AUTHENTICATION_PROVIDERS } from './authentication/authentication-providers.token';
 import { GoogleAuthenticationProvider } from './authentication/google-authentication.provider';
+import {
+  consumeOAuthState,
+  createOAuthState,
+  verifyOAuthState,
+} from './authentication/oauth-callback-state';
+import { SignInPhase } from './authentication/sign-in-phase';
 import { TwitchAuthenticationProvider } from './authentication/twitch-authentication.provider';
-import { consumeOAuthState, createOAuthState } from './authentication/oauth-callback-state';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
@@ -21,7 +26,10 @@ export class AuthenticationService {
   private readonly providersById: Map<AuthenticationProviderId, AuthenticationProvider>;
 
   readonly isConfigured = isFirebaseConfigured && Boolean(this.firebaseAuthentication);
-  readonly isBusy = signal(false);
+  readonly signInPhase = signal(SignInPhase.Idle);
+  readonly isSignInBusy = computed(
+    () => this.signInPhase() !== SignInPhase.Idle,
+  );
   readonly error = signal<string | null>(null);
   readonly user = this.firebaseAuthentication
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
@@ -37,6 +45,9 @@ export class AuthenticationService {
   }
 
   beginSignIn(providerId: AuthenticationProviderId): void {
+    if (this.signInPhase() !== SignInPhase.Idle) {
+      return;
+    }
     this.error.set(null);
     if (!this.firebaseAuthentication) {
       this.error.set(
@@ -46,9 +57,11 @@ export class AuthenticationService {
     }
 
     try {
+      this.signInPhase.set(SignInPhase.RedirectingToProvider);
       const oauthState = createOAuthState(providerId);
       this.getProvider(providerId).beginSignIn(oauthState);
     } catch (caughtError: unknown) {
+      this.signInPhase.set(SignInPhase.Idle);
       this.error.set(this.getErrorMessage(caughtError));
     }
   }
@@ -58,26 +71,35 @@ export class AuthenticationService {
     authorizationCode: string,
     state: string,
   ): Promise<void> {
+    if (this.signInPhase() === SignInPhase.ExchangingCode) {
+      return;
+    }
     this.error.set(null);
-    this.isBusy.set(true);
+    this.signInPhase.set(SignInPhase.ExchangingCode);
     if (!this.firebaseAuthentication) {
       this.error.set('Firebase web config is not set.');
-      this.isBusy.set(false);
+      this.signInPhase.set(SignInPhase.Idle);
       return;
     }
 
     try {
-      if (!consumeOAuthState(providerId, state)) {
+      if (!verifyOAuthState(providerId, state)) {
         throw new Error('Sign-in state mismatch. Start sign-in again from the login page.');
       }
-      const customToken =
-        await this.getProvider(providerId).exchangeAuthorizationCode(authorizationCode);
+      const customToken = await this.getProvider(providerId).exchangeAuthorizationCode(
+        authorizationCode,
+        state,
+      );
       await signInWithCustomToken(this.firebaseAuthentication, customToken);
+      consumeOAuthState(providerId, state);
     } catch (caughtError: unknown) {
       this.error.set(this.getErrorMessage(caughtError));
+      this.signInPhase.set(SignInPhase.Idle);
       throw caughtError;
     } finally {
-      this.isBusy.set(false);
+      if (this.signInPhase() === SignInPhase.ExchangingCode) {
+        this.signInPhase.set(SignInPhase.Idle);
+      }
     }
   }
 

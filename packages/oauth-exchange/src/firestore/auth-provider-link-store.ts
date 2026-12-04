@@ -1,19 +1,18 @@
 import { FieldValue, Timestamp, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { AuthenticationProviderId } from '../authentication-provider-id.js';
-import type { AuthProviderLink } from '../auth-provider-link.js';
+import { AuthProviderLinkState } from '../auth-provider-link-state.js';
+import { type AuthProviderLinkDocument, buildAuthProviderLinkSlug } from '../auth-provider-link.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
-/** How long an incomplete claim is left for the request that created it. */
-const CLAIM_LEASE_MS = 15_000;
-const CLAIM_POLL_MS = 200;
+const PROVISIONING_WAIT_MS = 15_000;
+const PROVISIONING_POLL_MS = 200;
 
-type ClaimResult = { status: 'claimed' } | { status: 'existing'; firebaseUserId: string };
+type ProvisionResult =
+  | { status: 'existing'; firebaseUserId: string }
+  | { status: 'provision' };
 
-function getAuthProviderLinkDocumentId(
-  provider: AuthenticationProviderId,
-  externalSubjectId: string,
-): string {
-  return `${provider}_${externalSubjectId}`;
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 function linkDocumentReference(
@@ -21,45 +20,76 @@ function linkDocumentReference(
   provider: AuthenticationProviderId,
   externalSubjectId: string,
 ) {
-  const documentId = getAuthProviderLinkDocumentId(provider, externalSubjectId);
-  return firestore.collection(AUTH_PROVIDER_LINKS_COLLECTION).doc(documentId);
+  return firestore
+    .collection(AUTH_PROVIDER_LINKS_COLLECTION)
+    .doc(buildAuthProviderLinkSlug(provider, externalSubjectId));
 }
 
-function toAuthProviderLink(
+function readTimestamp(value: unknown): Timestamp | undefined {
+  return value instanceof Timestamp ? value : undefined;
+}
+
+function parseAuthProviderLinkDocument(
   data: FirebaseFirestore.DocumentData | undefined,
-): AuthProviderLink | null {
-  if (!data) {
+): AuthProviderLinkDocument | null {
+  if (!data || typeof data.externalSubjectId !== 'string') {
     return null;
   }
-  const firebaseUserId = data.firebaseUserId;
-  const provider = data.provider;
-  const externalSubjectId = data.externalSubjectId;
-  if (typeof externalSubjectId !== 'string') {
-    return null;
+
+  const provider = data.provider as AuthenticationProviderId;
+  const createdAt = data.createdAt;
+  const updatedAt = data.updatedAt;
+
+  if (data.state === AuthProviderLinkState.Active) {
+    if (typeof data.firebaseUserId !== 'string' || !data.firebaseUserId) {
+      return null;
+    }
+    return {
+      state: AuthProviderLinkState.Active,
+      provider,
+      externalSubjectId: data.externalSubjectId,
+      firebaseUserId: data.firebaseUserId,
+      createdAt,
+      updatedAt,
+    };
   }
+
+  if (data.state === AuthProviderLinkState.Provisioning) {
+    return {
+      state: AuthProviderLinkState.Provisioning,
+      provider,
+      externalSubjectId: data.externalSubjectId,
+      createdAt,
+      updatedAt,
+    };
+  }
+
+  // Legacy rows written before `state` existed.
+  if (typeof data.firebaseUserId === 'string' && data.firebaseUserId) {
+    return {
+      state: AuthProviderLinkState.Active,
+      provider,
+      externalSubjectId: data.externalSubjectId,
+      firebaseUserId: data.firebaseUserId,
+      createdAt,
+      updatedAt,
+    };
+  }
+
   return {
-    firebaseUserId: typeof firebaseUserId === 'string' ? firebaseUserId : '',
-    provider: provider as AuthenticationProviderId,
-    externalSubjectId,
-    createdAt: data.createdAt,
-    updatedAt: data.updatedAt,
+    state: AuthProviderLinkState.Provisioning,
+    provider,
+    externalSubjectId: data.externalSubjectId,
+    createdAt,
+    updatedAt,
   };
 }
 
-function delay(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-/** An unfinished claim older than the lease, or one with no timestamp, can be taken over. */
-function isClaimStale(updatedAt: Timestamp | undefined, now = Date.now()): boolean {
+function isProvisioningStale(updatedAt: Timestamp | undefined, now = Date.now()): boolean {
   if (!updatedAt) {
     return true;
   }
-  return now - updatedAt.toMillis() >= CLAIM_LEASE_MS;
-}
-
-function readUpdatedAt(link: AuthProviderLink | null): Timestamp | undefined {
-  return link?.updatedAt instanceof Timestamp ? link.updatedAt : undefined;
+  return now - updatedAt.toMillis() >= PROVISIONING_WAIT_MS;
 }
 
 /** Sole access point for Firestore `authProviderLinks` reads and writes. */
@@ -69,87 +99,101 @@ export class AuthProviderLinkStore {
   async get(
     provider: AuthenticationProviderId,
     externalSubjectId: string,
-  ): Promise<AuthProviderLink | null> {
+  ): Promise<AuthProviderLinkDocument | null> {
     const snapshot = await linkDocumentReference(this.firestore, provider, externalSubjectId).get();
     if (!snapshot.exists) {
       return null;
     }
-    return toAuthProviderLink(snapshot.data());
+    return parseAuthProviderLinkDocument(snapshot.data());
   }
 
   /**
-   * Reserves the provider link, or returns the Firebase user already stored on it.
-   * Another request's unfinished claim is left alone until the lease expires.
+   * Returns a stable Firebase user id for this provider account, creating Auth + link on first sign-in.
    */
-  async claim(
+  async resolveFirebaseUserId(
     provider: AuthenticationProviderId,
     externalSubjectId: string,
-  ): Promise<ClaimResult> {
-    const deadline = Date.now() + CLAIM_LEASE_MS;
+    createFirebaseUser: () => Promise<string>,
+  ): Promise<string> {
+    const deadline = Date.now() + PROVISIONING_WAIT_MS;
     while (true) {
-      const outcome = await this.tryClaim(provider, externalSubjectId);
-      if (outcome !== 'in-progress') {
-        return outcome;
+      const step = await this.tryBeginProvisioning(provider, externalSubjectId);
+      if (step === 'wait') {
+        if (Date.now() >= deadline) {
+          throw new Error('Timed out waiting for auth provider link to be completed.');
+        }
+        await delay(PROVISIONING_POLL_MS);
+        continue;
       }
-      if (Date.now() >= deadline) {
-        throw new Error('Timed out waiting for auth provider link to be completed.');
+
+      if (step.status === 'existing') {
+        await this.touch(provider, externalSubjectId);
+        return step.firebaseUserId;
       }
-      await delay(CLAIM_POLL_MS);
+
+      const firebaseUserId = await createFirebaseUser();
+      await this.activate(provider, externalSubjectId, firebaseUserId);
+      return firebaseUserId;
     }
   }
 
-  async complete(
+  private async tryBeginProvisioning(
+    provider: AuthenticationProviderId,
+    externalSubjectId: string,
+  ): Promise<ProvisionResult | 'wait'> {
+    const documentReference = linkDocumentReference(this.firestore, provider, externalSubjectId);
+    return this.firestore.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(documentReference);
+      const link = snapshot.exists ? parseAuthProviderLinkDocument(snapshot.data()) : null;
+
+      if (link?.state === AuthProviderLinkState.Active) {
+        return { status: 'existing' as const, firebaseUserId: link.firebaseUserId };
+      }
+
+      if (link?.state === AuthProviderLinkState.Provisioning) {
+        if (!isProvisioningStale(readTimestamp(link.updatedAt))) {
+          return 'wait' as const;
+        }
+      }
+
+      const timestamps = {
+        updatedAt: FieldValue.serverTimestamp(),
+      };
+      if (snapshot.exists) {
+        transaction.update(documentReference, {
+          state: AuthProviderLinkState.Provisioning,
+          provider,
+          externalSubjectId,
+          ...timestamps,
+        });
+      } else {
+        transaction.create(documentReference, {
+          state: AuthProviderLinkState.Provisioning,
+          provider,
+          externalSubjectId,
+          createdAt: FieldValue.serverTimestamp(),
+          ...timestamps,
+        });
+      }
+      return { status: 'provision' as const };
+    });
+  }
+
+  private async activate(
     provider: AuthenticationProviderId,
     externalSubjectId: string,
     firebaseUserId: string,
   ): Promise<void> {
     await linkDocumentReference(this.firestore, provider, externalSubjectId).update({
+      state: AuthProviderLinkState.Active,
       firebaseUserId,
       updatedAt: FieldValue.serverTimestamp(),
     });
   }
 
-  async set(link: AuthProviderLink): Promise<void> {
-    await linkDocumentReference(this.firestore, link.provider, link.externalSubjectId).set(link);
-  }
-
-  async update(provider: AuthenticationProviderId, externalSubjectId: string): Promise<void> {
+  private async touch(provider: AuthenticationProviderId, externalSubjectId: string): Promise<void> {
     await linkDocumentReference(this.firestore, provider, externalSubjectId).update({
       updatedAt: FieldValue.serverTimestamp(),
-    });
-  }
-
-  private async tryClaim(
-    provider: AuthenticationProviderId,
-    externalSubjectId: string,
-  ): Promise<ClaimResult | 'in-progress'> {
-    const documentReference = linkDocumentReference(this.firestore, provider, externalSubjectId);
-    return this.firestore.runTransaction(async (transaction) => {
-      const snapshot = await transaction.get(documentReference);
-      const link = snapshot.exists ? toAuthProviderLink(snapshot.data()) : null;
-      if (link?.firebaseUserId) {
-        return { status: 'existing' as const, firebaseUserId: link.firebaseUserId };
-      }
-
-      if (snapshot.exists && !isClaimStale(readUpdatedAt(link))) {
-        return 'in-progress' as const;
-      }
-
-      const reservation = {
-        provider,
-        externalSubjectId,
-        firebaseUserId: '',
-        updatedAt: FieldValue.serverTimestamp(),
-      };
-      if (snapshot.exists) {
-        transaction.update(documentReference, reservation);
-      } else {
-        transaction.create(documentReference, {
-          ...reservation,
-          createdAt: FieldValue.serverTimestamp(),
-        });
-      }
-      return { status: 'claimed' as const };
     });
   }
 }

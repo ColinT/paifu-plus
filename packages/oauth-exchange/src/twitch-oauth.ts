@@ -111,29 +111,18 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
   const authProviderLinkStore = new AuthProviderLinkStore();
   const userRecordStore = new UserRecordStore();
 
-  const claim = await authProviderLinkStore.claim(
+  const firebaseUserId = await authProviderLinkStore.resolveFirebaseUserId(
     AuthenticationProviderId.Twitch,
     externalSubjectId,
+    async () => {
+      const createdUser = await getAuth().createUser({
+        displayName,
+        email,
+      });
+      await userRecordStore.set(createdUser.uid);
+      return createdUser.uid;
+    },
   );
-
-  let firebaseUserId: string;
-  if (claim.status === 'existing') {
-    firebaseUserId = claim.firebaseUserId;
-    await authProviderLinkStore.update(AuthenticationProviderId.Twitch, externalSubjectId);
-  } else {
-    const createdUser = await getAuth().createUser({
-      displayName,
-      email,
-    });
-    firebaseUserId = createdUser.uid;
-
-    await authProviderLinkStore.complete(
-      AuthenticationProviderId.Twitch,
-      externalSubjectId,
-      firebaseUserId,
-    );
-    await userRecordStore.set(firebaseUserId);
-  }
 
   return getAuth().createCustomToken(firebaseUserId);
 }

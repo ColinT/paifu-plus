@@ -5,6 +5,8 @@ export interface ExchangeOAuthSignInRequest {
   provider: AuthenticationProviderId;
   authorizationCode: string;
   redirectUri: string;
+  /** OAuth2 CSRF `state` from the callback; one exchange per value. */
+  idempotencyKey: string;
 }
 
 export interface ExchangeOAuthSignInResponse {

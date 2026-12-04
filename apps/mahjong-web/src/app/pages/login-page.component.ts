@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { AuthenticationProviderId } from '../core/authentication/authentication-provider-id';
 import { AuthenticationService } from '../core/authentication.service';
+import { SignInPhase } from '../core/authentication/sign-in-phase';
 
 @Component({
   imports: [RouterLink],
@@ -12,6 +13,7 @@ import { AuthenticationService } from '../core/authentication.service';
 })
 export class LoginPageComponent {
   readonly authentication = inject(AuthenticationService);
+  readonly signInPhase = SignInPhase;
   readonly isTwitchOAuthReady = Boolean(environment.twitchOAuthClientId);
 
   beginTwitchSignIn(): void {

@@ -4,6 +4,7 @@ import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,
 } from './exchange-oauth-sign-in-error.js';
+import { OAuthSignInIdempotencyStore } from './firestore/oauth-sign-in-idempotency-store.js';
 import { isRedirectUriAllowed } from './redirect-uri.js';
 import { exchangeTwitchAuthorizationCodeForCustomToken } from './twitch-oauth.js';
 
@@ -30,11 +31,12 @@ export async function exchangeOAuthSignIn(
   const provider = request.provider;
   const authorizationCode = request.authorizationCode.trim();
   const redirectUri = request.redirectUri.trim();
+  const idempotencyKey = request.idempotencyKey.trim();
 
-  if (!provider || !authorizationCode || !redirectUri) {
+  if (!provider || !authorizationCode || !redirectUri || !idempotencyKey) {
     throw new ExchangeOAuthSignInError(
       ExchangeOAuthSignInErrorCode.InvalidArgument,
-      'provider, authorizationCode, and redirectUri are required.',
+      'provider, authorizationCode, redirectUri, and idempotencyKey are required.',
     );
   }
 
@@ -61,15 +63,19 @@ export async function exchangeOAuthSignIn(
     );
   }
 
+  const idempotencyStore = new OAuthSignInIdempotencyStore();
+
   try {
     if (provider === AuthenticationProviderId.Twitch) {
-      const customToken = await exchangeTwitchAuthorizationCodeForCustomToken({
-        authorizationCode,
-        redirectUri,
-        clientId,
-        clientSecret,
-        twitchOauthUserAllowlist: configuration.twitchOauthUserAllowlist,
-      });
+      const customToken = await idempotencyStore.run(idempotencyKey, provider, () =>
+        exchangeTwitchAuthorizationCodeForCustomToken({
+          authorizationCode,
+          redirectUri,
+          clientId,
+          clientSecret,
+          twitchOauthUserAllowlist: configuration.twitchOauthUserAllowlist,
+        }),
+      );
       return { customToken };
     }
     throw new ExchangeOAuthSignInError(

@@ -1,11 +1,31 @@
-import type { FieldValue } from 'firebase-admin/firestore';
+import type { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
+import { AuthProviderLinkState } from './auth-provider-link-state.js';
 
-/** Stored document shape for `authProviderLinks` (see `AuthProviderLinkStore`). */
-export interface AuthProviderLink {
-  firebaseUserId: string;
+/** Firestore document id for `authProviderLinks` (one row per provider account). */
+export function buildAuthProviderLinkSlug(
+  provider: AuthenticationProviderId,
+  externalSubjectId: string,
+): string {
+  return `${provider}_${externalSubjectId}`;
+}
+
+interface AuthProviderLinkBase {
   provider: AuthenticationProviderId;
   externalSubjectId: string;
-  createdAt: FieldValue;
-  updatedAt: FieldValue;
+  createdAt: FieldValue | Timestamp;
+  updatedAt: FieldValue | Timestamp;
 }
+
+/** First sign-in reserved the slug; Firebase user is not linked yet. */
+export interface AuthProviderLinkProvisioning extends AuthProviderLinkBase {
+  state: AuthProviderLinkState.Provisioning;
+}
+
+/** Provider account is linked to a Firebase Auth user. */
+export interface AuthProviderLinkActive extends AuthProviderLinkBase {
+  state: AuthProviderLinkState.Active;
+  firebaseUserId: string;
+}
+
+export type AuthProviderLinkDocument = AuthProviderLinkProvisioning | AuthProviderLinkActive;

@@ -38,30 +38,19 @@ export async function exchangeGoogleAuthorizationCodeForCustomToken(
   const authProviderLinkStore = new AuthProviderLinkStore();
   const userRecordStore = new UserRecordStore();
 
-  const claim = await authProviderLinkStore.claim(
+  const firebaseUserId = await authProviderLinkStore.resolveFirebaseUserId(
     AuthenticationProviderId.Google,
     externalSubjectId,
+    async () => {
+      const createdUser = await getAuth().createUser({
+        email: idTokenPayload.email,
+        displayName: idTokenPayload.name,
+        photoURL: idTokenPayload.picture,
+      });
+      await userRecordStore.set(createdUser.uid);
+      return createdUser.uid;
+    },
   );
-
-  let firebaseUserId: string;
-  if (claim.status === 'existing') {
-    firebaseUserId = claim.firebaseUserId;
-    await authProviderLinkStore.update(AuthenticationProviderId.Google, externalSubjectId);
-  } else {
-    const createdUser = await getAuth().createUser({
-      email: idTokenPayload.email,
-      displayName: idTokenPayload.name,
-      photoURL: idTokenPayload.picture,
-    });
-    firebaseUserId = createdUser.uid;
-
-    await authProviderLinkStore.complete(
-      AuthenticationProviderId.Google,
-      externalSubjectId,
-      firebaseUserId,
-    );
-    await userRecordStore.set(firebaseUserId);
-  }
 
   return getAuth().createCustomToken(firebaseUserId);
 }

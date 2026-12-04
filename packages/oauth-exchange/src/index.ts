@@ -1,5 +1,9 @@
 export { AuthenticationProviderId } from './authentication-provider-id.js';
-export { type AuthProviderLink } from './auth-provider-link.js';
+export { AuthProviderLinkState } from './auth-provider-link-state.js';
+export {
+  buildAuthProviderLinkSlug,
+  type AuthProviderLinkDocument,
+} from './auth-provider-link.js';
 export { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 export { UserRecordStore, type UserRecord } from './firestore/user-record-store.js';
 export { isRedirectUriAllowed } from './redirect-uri.js';

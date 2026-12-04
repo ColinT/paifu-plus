@@ -1,6 +1,6 @@
 <section class="page">
   <h1>Signing in</h1>
-  @if (authentication.isBusy()) {
+  @if (authentication.isSignInBusy()) {
     <p>Completing sign-in…</p>
   } @else if (authentication.error(); as errorMessage) {
     <p class="error">{{ errorMessage }}</p>

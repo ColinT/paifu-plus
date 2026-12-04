@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 import { AuthenticationService } from './core/authentication.service';
+import { SignInPhase } from './core/authentication/sign-in-phase';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -16,7 +17,8 @@ describe('AppComponent', () => {
             user: signal(null),
             userId: () => null,
             error: signal(null),
-            isBusy: signal(false),
+            signInPhase: signal(SignInPhase.Idle),
+            isSignInBusy: () => false,
             signOut: async () => undefined,
             beginSignIn: () => undefined,
           },

@@ -14,6 +14,6 @@ export interface AuthenticationProvider {
   /** Navigate to the provider authorize URL using the server-generated OAuth `state`. */
   beginSignIn(oauthState: string): void;
 
-  /** Exchange the authorization code for a Firebase custom token (state already validated). */
-  exchangeAuthorizationCode(authorizationCode: string): Promise<string>;
+  /** Exchange the authorization code for a Firebase custom token (CSRF state is the idempotency key). */
+  exchangeAuthorizationCode(authorizationCode: string, idempotencyKey: string): Promise<string>;
 }
