@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
@@ -12,6 +11,7 @@ import { GoogleOAuthIdTokenClaimsPayload } from './google-oauth-id-token-claims-
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
+import { PublicUserIdPayload } from './public-user-id-payload.js';
 import type { UserRecordUpsert } from './user-record.js';
 
 export interface GoogleSignInServiceConfiguration {
@@ -79,7 +79,7 @@ export class GoogleSignInService {
 
   private async createFirebaseUser(): Promise<string> {
     const createdUser = await getAuth().createUser({});
-    const userRecord: UserRecordUpsert = { publicUserId: randomUUID() };
+    const userRecord: UserRecordUpsert = { publicUserId: PublicUserIdPayload.create() };
     await this.userRecordStore.upsert(createdUser.uid, userRecord);
     return createdUser.uid;
   }

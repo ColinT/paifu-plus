@@ -22,7 +22,7 @@ export class AuthProviderLinkStore {
     if (!snapshot.exists) {
       return null;
     }
-    return AuthProviderLinkRecordPayload.parseFirestoreLenient(snapshot.data());
+    return AuthProviderLinkRecordPayload.parseFirestore(snapshot.data());
   }
 
   async createProvisioning(fields: AuthProviderLinkProvisioningCreate): Promise<void> {

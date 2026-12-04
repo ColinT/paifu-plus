@@ -90,46 +90,4 @@ export class AuthProviderLinkRecordPayload {
       updatedAt,
     };
   }
-
-  /** Legacy documents written before `state` existed. */
-  static parseFirestoreLenient(raw: unknown): AuthProviderLinkRecord | null {
-    if (raw === undefined) {
-      return null;
-    }
-    try {
-      return AuthProviderLinkRecordPayload.parseFirestore(raw);
-    } catch {
-      const data = parseRecordOrThrow(raw, 'Auth provider link must be a plain object');
-      if (typeof data['externalSubjectId'] !== 'string') {
-        return null;
-      }
-      const provider = data['provider'] as AuthenticationProviderId;
-      const createdAt = parseEpochMillisecondsOrThrow(
-        data['createdAt'],
-        'Auth provider link field "createdAt" must be epoch milliseconds',
-      );
-      const updatedAt = parseEpochMillisecondsOrThrow(
-        data['updatedAt'],
-        'Auth provider link field "updatedAt" must be epoch milliseconds',
-      );
-      const firebaseUserId = data['firebaseUserId'];
-      if (typeof firebaseUserId === 'string' && firebaseUserId) {
-        return {
-          state: AuthProviderLinkState.Active,
-          provider,
-          externalSubjectId: data['externalSubjectId'],
-          firebaseUserId,
-          createdAt,
-          updatedAt,
-        };
-      }
-      return {
-        state: AuthProviderLinkState.Provisioning,
-        provider,
-        externalSubjectId: data['externalSubjectId'],
-        createdAt,
-        updatedAt,
-      };
-    }
-  }
 }

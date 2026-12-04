@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkRecordPayload } from './auth-provider-link-record.js';
@@ -10,6 +9,7 @@ import {
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
+import { PublicUserIdPayload } from './public-user-id-payload.js';
 import type { UserRecordUpsert } from './user-record.js';
 import { TwitchOAuthValidateResponsePayload } from './twitch-oauth-validate-response-payload.js';
 import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
@@ -89,7 +89,7 @@ export class TwitchSignInService {
 
   private async createFirebaseUser(): Promise<string> {
     const createdUser = await getAuth().createUser({});
-    const userRecord: UserRecordUpsert = { publicUserId: randomUUID() };
+    const userRecord: UserRecordUpsert = { publicUserId: PublicUserIdPayload.create() };
     await this.userRecordStore.upsert(createdUser.uid, userRecord);
     return createdUser.uid;
   }

@@ -17,7 +17,7 @@ export class UserRecordStore {
     if (!snapshot.exists) {
       return null;
     }
-    return UserRecordPayload.parseFirestoreLenient(snapshot.data());
+    return UserRecordPayload.parseFirestore(snapshot.data());
   }
 
   /**
