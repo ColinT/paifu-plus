@@ -20,28 +20,18 @@ const EXCHANGE_OAUTH_SIGN_IN_PROVIDER_SET = createStringSet(
   AuthenticationProviderId.Twitch,
 );
 
-export class ExchangeOAuthSignInRequestPayload implements ExchangeOAuthSignInRequest {
-  readonly provider: AuthenticationProviderId;
-  readonly authorizationCode: string;
-  readonly redirectUri: string;
-  readonly idempotencyKey: string;
-
-  private constructor(fields: ExchangeOAuthSignInRequest) {
-    this.provider = fields.provider;
-    this.authorizationCode = fields.authorizationCode;
-    this.redirectUri = fields.redirectUri;
-    this.idempotencyKey = fields.idempotencyKey;
-  }
+export class ExchangeOAuthSignInRequestPayload {
+  private constructor() {}
 
   /** Trusted caller (e.g. Angular client) — validates the same invariants as {@link parse}. */
-  static create(fields: ExchangeOAuthSignInRequest): ExchangeOAuthSignInRequestPayload {
+  static create(fields: ExchangeOAuthSignInRequest): ExchangeOAuthSignInRequest {
     return ExchangeOAuthSignInRequestPayload.parse(fields);
   }
 
   /** Untrusted JSON from `readJsonBody` or an HTTP client. */
-  static parse(raw: unknown): ExchangeOAuthSignInRequestPayload {
+  static parse(raw: unknown): ExchangeOAuthSignInRequest {
     const record = parseRecordOrThrow(raw, 'Exchange OAuth sign-in body must be a JSON object');
-    return new ExchangeOAuthSignInRequestPayload({
+    return {
       provider: parseStringFromSetOrThrow(
         record['provider'],
         EXCHANGE_OAUTH_SIGN_IN_PROVIDER_SET,
@@ -59,15 +49,6 @@ export class ExchangeOAuthSignInRequestPayload implements ExchangeOAuthSignInReq
         record['idempotencyKey'],
         'Exchange OAuth sign-in field "idempotencyKey" must be a non-empty string',
       ),
-    });
-  }
-
-  toJSON(): ExchangeOAuthSignInRequest {
-    return {
-      provider: this.provider,
-      authorizationCode: this.authorizationCode,
-      redirectUri: this.redirectUri,
-      idempotencyKey: this.idempotencyKey,
     };
   }
 }

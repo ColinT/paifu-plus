@@ -7,7 +7,10 @@ import {
   HttpOAuthExchangeAllowedMethods,
   HttpStatus,
 } from '@paifu/http';
-import { ExchangeOAuthSignInRequestPayload } from './exchange-oauth-sign-in-request-payload.js';
+import {
+  ExchangeOAuthSignInRequestPayload,
+  type ExchangeOAuthSignInRequest,
+} from './exchange-oauth-sign-in-request-payload.js';
 import {
   exchangeOAuthSignIn,
   type ExchangeOAuthSignInConfiguration,
@@ -70,9 +73,9 @@ export async function handleExchangeOAuthSignInHttpRequest(
 
   try {
     const rawBody = await readJsonBody(request);
-    let payload: ExchangeOAuthSignInRequestPayload;
+    let request: ExchangeOAuthSignInRequest;
     try {
-      payload = ExchangeOAuthSignInRequestPayload.parse(rawBody);
+      request = ExchangeOAuthSignInRequestPayload.parse(rawBody);
     } catch (parseError: unknown) {
       const message =
         parseError instanceof Error
@@ -80,7 +83,7 @@ export async function handleExchangeOAuthSignInHttpRequest(
           : 'Exchange OAuth sign-in body is invalid.';
       throw new ExchangeOAuthSignInError(ExchangeOAuthSignInErrorCode.InvalidArgument, message);
     }
-    const result = await exchangeOAuthSignIn(payload.toJSON(), configuration);
+    const result = await exchangeOAuthSignIn(request, configuration);
     sendJson(response, HttpStatus.Ok, result);
   } catch (caughtError: unknown) {
     if (caughtError instanceof ExchangeOAuthSignInError) {

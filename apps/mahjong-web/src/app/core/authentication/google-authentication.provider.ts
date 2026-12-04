@@ -64,7 +64,7 @@ export class GoogleAuthenticationProvider implements AuthenticationProvider {
             authorizationCode,
             redirectUri,
             idempotencyKey,
-          }).toJSON(),
+          }),
         ),
       );
       if (!response.customToken) {
