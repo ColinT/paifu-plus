@@ -10,6 +10,7 @@ export type {
 export {
   exchangeOAuthSignIn,
   ExchangeOAuthSignInError,
+  ExchangeOAuthSignInErrorCode,
   type ExchangeOAuthSignInConfiguration,
 } from './exchange-oauth-sign-in.js';
 export {

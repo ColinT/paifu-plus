@@ -13,7 +13,10 @@ import {
   exchangeOAuthSignIn,
   type ExchangeOAuthSignInConfiguration,
 } from './exchange-oauth-sign-in.js';
-import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
+import {
+  ExchangeOAuthSignInError,
+  ExchangeOAuthSignInErrorCode,
+} from './exchange-oauth-sign-in-error.js';
 import { readJsonBody } from './read-json-body.js';
 
 export const EXCHANGE_OAUTH_SIGN_IN_PATH = '/v1/exchange-oauth-sign-in';
@@ -30,14 +33,16 @@ function sendJson(response: ServerResponse, statusCode: number, body: unknown): 
   response.end(JSON.stringify(body));
 }
 
-function toHttpStatus(code: ExchangeOAuthSignInError['code']): number {
+function toHttpStatus(code: ExchangeOAuthSignInErrorCode): number {
   switch (code) {
-    case 'invalid-argument':
+    case ExchangeOAuthSignInErrorCode.InvalidArgument:
       return HttpStatus.BadRequest;
-    case 'permission-denied':
+    case ExchangeOAuthSignInErrorCode.PermissionDenied:
       return HttpStatus.Forbidden;
-    case 'failed-precondition':
+    case ExchangeOAuthSignInErrorCode.FailedPrecondition:
       return HttpStatus.ServiceUnavailable;
+    case ExchangeOAuthSignInErrorCode.Internal:
+      return HttpStatus.InternalServerError;
     default:
       return HttpStatus.InternalServerError;
   }

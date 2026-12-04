@@ -1,6 +1,9 @@
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-contract.js';
-import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
+import {
+  ExchangeOAuthSignInError,
+  ExchangeOAuthSignInErrorCode,
+} from './exchange-oauth-sign-in-error.js';
 import { isRedirectUriAllowed } from './redirect-uri.js';
 import { exchangeTwitchAuthorizationCodeForCustomToken } from './twitch-oauth.js';
 
@@ -10,7 +13,7 @@ export type {
 } from './exchange-oauth-sign-in-contract.js';
 export {
   ExchangeOAuthSignInError,
-  type ExchangeOAuthSignInErrorCode,
+  ExchangeOAuthSignInErrorCode,
 } from './exchange-oauth-sign-in-error.js';
 
 export interface ExchangeOAuthSignInConfiguration {
@@ -30,24 +33,30 @@ export async function exchangeOAuthSignIn(
 
   if (!provider || !authorizationCode || !redirectUri) {
     throw new ExchangeOAuthSignInError(
-      'invalid-argument',
+      ExchangeOAuthSignInErrorCode.InvalidArgument,
       'provider, authorizationCode, and redirectUri are required.',
     );
   }
 
   if (!isRedirectUriAllowed(redirectUri, configuration.oauthRedirectUriAllowlist)) {
-    throw new ExchangeOAuthSignInError('invalid-argument', 'redirectUri is not allowlisted.');
+    throw new ExchangeOAuthSignInError(
+      ExchangeOAuthSignInErrorCode.InvalidArgument,
+      'redirectUri is not allowlisted.',
+    );
   }
 
   if (provider === AuthenticationProviderId.Google) {
-    throw new ExchangeOAuthSignInError('failed-precondition', 'Google sign-in is not available.');
+    throw new ExchangeOAuthSignInError(
+      ExchangeOAuthSignInErrorCode.FailedPrecondition,
+      'Google sign-in is not available.',
+    );
   }
 
   const clientId = configuration.twitchOauthClientId;
   const clientSecret = configuration.twitchOauthClientSecret;
   if (!clientId || !clientSecret) {
     throw new ExchangeOAuthSignInError(
-      'failed-precondition',
+      ExchangeOAuthSignInErrorCode.FailedPrecondition,
       'Twitch OAuth client credentials are not configured.',
     );
   }
@@ -63,13 +72,16 @@ export async function exchangeOAuthSignIn(
       });
       return { customToken };
     }
-    throw new ExchangeOAuthSignInError('invalid-argument', `Unsupported provider: ${provider}`);
+    throw new ExchangeOAuthSignInError(
+      ExchangeOAuthSignInErrorCode.InvalidArgument,
+      `Unsupported provider: ${provider}`,
+    );
   } catch (caughtError: unknown) {
     if (caughtError instanceof ExchangeOAuthSignInError) {
       throw caughtError;
     }
     const message =
       caughtError instanceof Error ? caughtError.message : 'OAuth token exchange failed.';
-    throw new ExchangeOAuthSignInError('internal', message);
+    throw new ExchangeOAuthSignInError(ExchangeOAuthSignInErrorCode.Internal, message);
   }
 }

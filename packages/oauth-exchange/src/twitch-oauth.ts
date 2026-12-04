@@ -1,6 +1,9 @@
 import * as admin from 'firebase-admin';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
+import {
+  ExchangeOAuthSignInError,
+  ExchangeOAuthSignInErrorCode,
+} from './exchange-oauth-sign-in-error.js';
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
@@ -78,7 +81,7 @@ export async function exchangeTwitchAuthorizationCodeForCustomToken(
 
   if (!isTwitchUserAllowlisted(externalSubjectId, input.twitchOauthUserAllowlist)) {
     throw new ExchangeOAuthSignInError(
-      'permission-denied',
+      ExchangeOAuthSignInErrorCode.PermissionDenied,
       'Sign-in is limited to invited players.',
     );
   }
