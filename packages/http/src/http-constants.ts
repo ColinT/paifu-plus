@@ -20,6 +20,7 @@ export const HttpHeader = {
   AccessControlAllowOrigin: 'Access-Control-Allow-Origin',
   Authorization: 'Authorization',
   ContentType: 'Content-Type',
+  Vary: 'Vary',
 } as const;
 
 export const HttpContentType = {

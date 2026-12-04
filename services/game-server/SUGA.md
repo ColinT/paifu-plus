@@ -17,7 +17,7 @@ Do **not** set Root directory to `services/game-server` or `services/game-server
 
 - `FIREBASE_SERVICE_ACCOUNT_JSON` — full key JSON
 - `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET`
-- `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGIN`
+- `OAUTH_REDIRECT_URI_ALLOWLIST`, `AUTH_EXCHANGE_CORS_ORIGINS`
 - `PORT=8080`
 
 See [README.md](./README.md) and `.env.example`.

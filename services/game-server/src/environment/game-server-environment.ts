@@ -4,19 +4,21 @@ import { GameServerEnvironmentVariable } from './game-server-environment-variabl
 import { loadGameServerDotenv } from './load-game-server-dotenv.js';
 
 export interface GameServerOAuthExchangeEnvironment {
-  googleOauthClientId: string;
-  googleOauthClientSecret: string;
+  twitchOauthClientId: string;
+  twitchOauthClientSecret: string;
   oauthRedirectUriAllowlist: string;
+  twitchOauthUserAllowlist: string;
 }
 
 /** Typed configuration for `@paifu/game-server`. Populated from `.env` + process environment. */
 export interface GameServerEnvironment {
   port: number;
-  authExchangeCorsOrigin: string;
+  /** Comma-separated values from `AUTH_EXCHANGE_CORS_ORIGINS`. */
+  authExchangeCorsOrigins: string;
   /** Inline service account JSON; used when unset path or in containers (JSON wins if both set). */
   firebaseServiceAccountJson: string | null;
   firebaseServiceAccountPath: string | null;
-  /** Present only when Google OAuth + redirect allowlist are fully configured. */
+  /** Present only when Twitch OAuth, redirect allowlist, and user allowlist are fully configured. */
   oauthExchange: GameServerOAuthExchangeEnvironment | null;
 }
 
@@ -26,24 +28,33 @@ function readTrimmedEnvironmentVariable(name: GameServerEnvironmentVariable): st
 }
 
 function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | null {
-  const googleOauthClientId = readTrimmedEnvironmentVariable(
-    GameServerEnvironmentVariable.GoogleOauthClientId,
+  const twitchOauthClientId = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.TwitchOauthClientId,
   );
-  const googleOauthClientSecret = readTrimmedEnvironmentVariable(
-    GameServerEnvironmentVariable.GoogleOauthClientSecret,
+  const twitchOauthClientSecret = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.TwitchOauthClientSecret,
   );
   const oauthRedirectUriAllowlist = readTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.OauthRedirectUriAllowlist,
   );
+  const twitchOauthUserAllowlist = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.TwitchOauthUserAllowlist,
+  );
 
-  if (!googleOauthClientId || !googleOauthClientSecret || !oauthRedirectUriAllowlist) {
+  if (
+    !twitchOauthClientId ||
+    !twitchOauthClientSecret ||
+    !oauthRedirectUriAllowlist ||
+    !twitchOauthUserAllowlist
+  ) {
     return null;
   }
 
   return {
-    googleOauthClientId,
-    googleOauthClientSecret,
+    twitchOauthClientId,
+    twitchOauthClientSecret,
     oauthRedirectUriAllowlist,
+    twitchOauthUserAllowlist,
   };
 }
 
@@ -56,9 +67,9 @@ export function loadGameServerEnvironment(): GameServerEnvironment {
 
   return {
     port: Number.isFinite(port) ? port : GameServerEnvironmentDefault.port,
-    authExchangeCorsOrigin:
-      readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigin) ??
-      GameServerEnvironmentDefault.mahjongWebOrigin,
+    authExchangeCorsOrigins:
+      readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigins) ??
+      GameServerEnvironmentDefault.authExchangeCorsOrigins,
     firebaseServiceAccountJson: readTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountJson,
     ),
@@ -73,9 +84,10 @@ export function toExchangeOAuthSignInConfiguration(
   oauthExchange: GameServerOAuthExchangeEnvironment,
 ): ExchangeOAuthSignInConfiguration {
   return {
-    googleOauthClientId: oauthExchange.googleOauthClientId,
-    googleOauthClientSecret: oauthExchange.googleOauthClientSecret,
+    twitchOauthClientId: oauthExchange.twitchOauthClientId,
+    twitchOauthClientSecret: oauthExchange.twitchOauthClientSecret,
     oauthRedirectUriAllowlist: oauthExchange.oauthRedirectUriAllowlist,
+    twitchOauthUserAllowlist: oauthExchange.twitchOauthUserAllowlist,
   };
 }
 

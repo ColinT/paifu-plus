@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LocalDevelopmentDefault, localGoogleOAuthRedirectUri } from '@paifu/local-development';
+import { LocalDevelopmentDefault, localTwitchOAuthRedirectUri } from '@paifu/local-development';
 
 const gameServerRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -11,11 +11,14 @@ const content = `# Copy to .env for local OAuth token exchange on the game serve
 # Firebase Admin: PATH for local file; JSON for Docker/Suga. Set one; JSON wins if both are set.
 FIREBASE_SERVICE_ACCOUNT_PATH=secrets/firebase-service-account.json
 # FIREBASE_SERVICE_ACCOUNT_JSON=
-GOOGLE_OAUTH_CLIENT_ID=
-GOOGLE_OAUTH_CLIENT_SECRET=
+TWITCH_OAUTH_CLIENT_ID=
+TWITCH_OAUTH_CLIENT_SECRET=
+# Comma-separated Twitch numeric user IDs (fail closed when empty)
+TWITCH_OAUTH_USER_ALLOWLIST=
 
-OAUTH_REDIRECT_URI_ALLOWLIST=${localGoogleOAuthRedirectUri}
-AUTH_EXCHANGE_CORS_ORIGIN=${LocalDevelopmentDefault.mahjongWebOrigin}
+OAUTH_REDIRECT_URI_ALLOWLIST=${localTwitchOAuthRedirectUri}
+# Comma-separated mahjong-web origins (exact match on request Origin header)
+AUTH_EXCHANGE_CORS_ORIGINS=${LocalDevelopmentDefault.mahjongWebOrigin}
 PORT=${LocalDevelopmentDefault.gameServerPort}
 `;
 

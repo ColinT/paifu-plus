@@ -12,9 +12,9 @@ import { AuthenticationService } from '../core/authentication.service';
 })
 export class LoginPageComponent {
   readonly authentication = inject(AuthenticationService);
-  readonly isGoogleOAuthReady = Boolean(environment.googleOAuthClientId);
+  readonly isTwitchOAuthReady = Boolean(environment.twitchOAuthClientId);
 
-  beginGoogleSignIn(): void {
-    this.authentication.beginSignIn(AuthenticationProviderId.Google);
+  beginTwitchSignIn(): void {
+    this.authentication.beginSignIn(AuthenticationProviderId.Twitch);
   }
 }

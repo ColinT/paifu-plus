@@ -6,11 +6,16 @@ import {
   HttpMethod,
   HttpStatus,
 } from '@paifu/http';
+import { isCorsOriginAllowlisted } from '../cors-origin-allowlist.js';
 
 /** CORS for mahjong-web (and other browser clients) calling this API from another origin. */
-export function corsForBrowserClient(allowedOrigin: string): RequestHandler {
+export function corsForBrowserClient(corsOriginAllowlistCsv: string): RequestHandler {
   return (request, response, next) => {
-    response.setHeader(HttpHeader.AccessControlAllowOrigin, allowedOrigin);
+    const requestOrigin = request.headers.origin?.trim();
+    if (requestOrigin && isCorsOriginAllowlisted(requestOrigin, corsOriginAllowlistCsv)) {
+      response.setHeader(HttpHeader.AccessControlAllowOrigin, requestOrigin);
+      response.setHeader(HttpHeader.Vary, 'Origin');
+    }
     response.setHeader(HttpHeader.AccessControlAllowMethods, HttpCorsAllowedMethods);
     response.setHeader(HttpHeader.AccessControlAllowHeaders, HttpCorsAllowedHeaders);
     if (request.method === HttpMethod.Options) {

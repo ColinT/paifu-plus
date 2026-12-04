@@ -6,19 +6,19 @@
     </p>
     <p><a routerLink="/">Back home</a> · <a routerLink="/lobby">Lobby</a></p>
   } @else {
-    <p>Use a Google account. Twitch sign-in is not in this phase.</p>
+    <p>Sign in with Twitch. Access is limited to invited players.</p>
     @if (!authentication.isConfigured) {
       <p class="error">
         Firebase web config is not set. Add the SDK snippet from project settings to
         <code>src/environments/firebase.ts</code>.
       </p>
-    } @else if (!isGoogleOAuthReady) {
+    } @else if (!isTwitchOAuthReady) {
       <p class="error">
-        Google OAuth client ID is not set. Add <code>googleOAuthClientId</code> to the Angular
-        environment and register the callback URL in Google Cloud Console.
+        Twitch OAuth client ID is not set. Add <code>twitchOAuthClientId</code> to the Angular
+        environment and register the callback URL in the Twitch Developer Console.
       </p>
     }
-    <button type="button" (click)="beginGoogleSignIn()">Continue with Google</button>
+    <button type="button" (click)="beginTwitchSignIn()">Continue with Twitch</button>
   }
   @if (authentication.error()) {
     <p class="error">{{ authentication.error() }}</p>
