@@ -1,4 +1,4 @@
-import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/http';
+import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/parse';
 
 /** Parsed claims from a verified Google OpenID Connect ID token. */
 export type GoogleOAuthIdTokenClaims = Readonly<{

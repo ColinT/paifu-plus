@@ -1,4 +1,4 @@
-import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/http';
+import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/parse';
 
 /** Parsed Google OAuth token exchange fields we use (`oauthClient.getToken`). */
 export type GoogleOAuthTokenResponse = Readonly<{

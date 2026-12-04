@@ -11,7 +11,7 @@ import {
   parseRecordOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
-} from '@paifu/http';
+} from '@paifu/parse';
 
 export type {
   ServerMessage as ServerMessageWire,

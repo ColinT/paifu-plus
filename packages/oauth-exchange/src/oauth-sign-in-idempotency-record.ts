@@ -1,13 +1,11 @@
 import {
+  type EpochMilliseconds,
+  parseEpochMillisecondsOrThrow,
   parseNonEmptyTrimmedStringOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
-} from '@paifu/http';
+} from '@paifu/parse';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import {
-  type EpochMilliseconds,
-  parseEpochMillisecondsOrThrow,
-} from './epoch-milliseconds-parse.js';
 
 export enum OAuthSignInIdempotencyState {
   InProgress = 'in_progress',

@@ -1,8 +1,8 @@
-import { parseRecordOrThrow } from '@paifu/http';
 import {
-  type EpochMilliseconds,
   parseEpochMillisecondsOrThrow,
-} from './epoch-milliseconds-parse.js';
+  parseRecordOrThrow,
+  type EpochMilliseconds,
+} from '@paifu/parse';
 import { type PublicUserId, PublicUserIdService } from './public-user-id-service.js';
 
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */

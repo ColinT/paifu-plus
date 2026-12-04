@@ -2,7 +2,7 @@ import {
   parseNonEmptyTrimmedStringOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
-} from '@paifu/http';
+} from '@paifu/parse';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 
 /** Parsed wire body for `POST /v1/exchange-oauth-sign-in` (client and server contract). */

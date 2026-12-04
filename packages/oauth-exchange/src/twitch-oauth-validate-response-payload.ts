@@ -1,4 +1,4 @@
-import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/http';
+import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/parse';
 
 /** Parsed Twitch `GET /oauth2/validate` JSON body. */
 export type TwitchOAuthValidateResponse = Readonly<{

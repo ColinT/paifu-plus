@@ -1,4 +1,4 @@
-import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/http';
+import { parseNonEmptyTrimmedStringOrThrow, parseRecordOrThrow } from '@paifu/parse';
 
 /** Parsed Twitch `POST /oauth2/token` JSON body (fields we use). */
 export type TwitchOAuthTokenResponse = Readonly<{

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { parseNonEmptyTrimmedStringOrThrow } from '@paifu/http';
+import { parseNonEmptyTrimmedStringOrThrow } from '@paifu/parse';
 
 /** Public handle for invites and search (`users.publicUserId`), not the Firebase Auth uid. */
 export type PublicUserId = string;

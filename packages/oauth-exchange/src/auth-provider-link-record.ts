@@ -1,14 +1,12 @@
 import {
+  type EpochMilliseconds,
+  parseEpochMillisecondsOrThrow,
   parseNonEmptyTrimmedStringOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   parseStringOrThrow,
-} from '@paifu/http';
+} from '@paifu/parse';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import {
-  type EpochMilliseconds,
-  parseEpochMillisecondsOrThrow,
-} from './epoch-milliseconds-parse.js';
 
 /** Lifecycle of an `authProviderLinks` document. */
 export enum AuthProviderLinkState {

@@ -1,3 +1,6 @@
+/** Stored instant as Unix epoch milliseconds (vendor-neutral). */
+export type EpochMilliseconds = number;
+
 export function parseRecordOrThrow(
   value: unknown,
   errorMessage = 'Expected a plain JSON object',
@@ -29,6 +32,16 @@ export function parseNumberOrThrow(value: unknown, errorMessage = 'Expected a nu
     throw new Error(errorMessage);
   }
   return value;
+}
+
+export function parseEpochMillisecondsOrThrow(
+  value: unknown,
+  errorMessage = 'Expected epoch milliseconds',
+): EpochMilliseconds {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  throw new Error(errorMessage);
 }
 
 /** Builds a `Set` that preserves literal union types for `parseStringFromSetOrThrow`. */
