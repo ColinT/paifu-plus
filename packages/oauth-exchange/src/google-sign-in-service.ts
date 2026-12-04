@@ -11,20 +11,26 @@ import { GoogleOAuthIdTokenClaimsPayload } from './google-oauth-id-token-claims-
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
-import { PublicUserIdPayload } from './public-user-id-payload.js';
-import type { UserRecordUpsert } from './user-record.js';
+import { PublicUserIdService } from './public-user-id-service.js';
 
 export interface GoogleSignInServiceConfiguration {
   clientId: string;
+  publicUserIdPepper: string;
 }
 
 /** Links Google accounts to Firebase Auth users and mints custom tokens. */
 export class GoogleSignInService {
+  private readonly userRecordStore: UserRecordStore;
+
   constructor(
     private readonly configuration: GoogleSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    private readonly userRecordStore = new UserRecordStore(),
-  ) {}
+    userRecordStore?: UserRecordStore,
+  ) {
+    this.userRecordStore =
+      userRecordStore ??
+      new UserRecordStore(new PublicUserIdService({ pepper: configuration.publicUserIdPepper }));
+  }
 
   async getCustomFirebaseTokenFromGoogleIdToken(idToken: string): Promise<string> {
     const externalSubjectId = await this.getGoogleSubjectId(idToken);
@@ -79,8 +85,7 @@ export class GoogleSignInService {
 
   private async createFirebaseUser(): Promise<string> {
     const createdUser = await getAuth().createUser({});
-    const userRecord: UserRecordUpsert = { publicUserId: PublicUserIdPayload.create() };
-    await this.userRecordStore.upsert(createdUser.uid, userRecord);
+    await this.userRecordStore.upsert(createdUser.uid);
     return createdUser.uid;
   }
 }

@@ -9,8 +9,7 @@ import {
 import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
-import { PublicUserIdPayload } from './public-user-id-payload.js';
-import type { UserRecordUpsert } from './user-record.js';
+import { PublicUserIdService } from './public-user-id-service.js';
 import { TwitchOAuthValidateResponsePayload } from './twitch-oauth-validate-response-payload.js';
 import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
 
@@ -18,15 +17,22 @@ const TWITCH_VALIDATE_URL = 'https://id.twitch.tv/oauth2/validate';
 
 export interface TwitchSignInServiceConfiguration {
   twitchOauthUserAllowlist: string;
+  publicUserIdPepper: string;
 }
 
 /** Links Twitch accounts to Firebase Auth users and mints custom tokens. */
 export class TwitchSignInService {
+  private readonly userRecordStore: UserRecordStore;
+
   constructor(
     private readonly configuration: TwitchSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    private readonly userRecordStore = new UserRecordStore(),
-  ) {}
+    userRecordStore?: UserRecordStore,
+  ) {
+    this.userRecordStore =
+      userRecordStore ??
+      new UserRecordStore(new PublicUserIdService({ pepper: configuration.publicUserIdPepper }));
+  }
 
   async getCustomFirebaseTokenFromTwitchAccessToken(twitchAccessToken: string): Promise<string> {
     const externalSubjectId = await this.getTwitchUserId(twitchAccessToken);
@@ -89,8 +95,7 @@ export class TwitchSignInService {
 
   private async createFirebaseUser(): Promise<string> {
     const createdUser = await getAuth().createUser({});
-    const userRecord: UserRecordUpsert = { publicUserId: PublicUserIdPayload.create() };
-    await this.userRecordStore.upsert(createdUser.uid, userRecord);
+    await this.userRecordStore.upsert(createdUser.uid);
     return createdUser.uid;
   }
 }

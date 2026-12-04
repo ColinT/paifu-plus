@@ -8,6 +8,7 @@ export interface GameServerOAuthExchangeEnvironment {
   twitchOauthClientSecret: string;
   oauthRedirectUriAllowlist: string;
   twitchOauthUserAllowlist: string;
+  publicUserIdPepper: string;
 }
 
 /** Typed configuration for `@paifu/game-server`. Populated from `.env` + process environment. */
@@ -40,12 +41,16 @@ function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | nu
   const twitchOauthUserAllowlist = readTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.TwitchOauthUserAllowlist,
   );
+  const publicUserIdPepper = readTrimmedEnvironmentVariable(
+    GameServerEnvironmentVariable.PublicUserIdPepper,
+  );
 
   if (
     !twitchOauthClientId ||
     !twitchOauthClientSecret ||
     !oauthRedirectUriAllowlist ||
-    !twitchOauthUserAllowlist
+    !twitchOauthUserAllowlist ||
+    !publicUserIdPepper
   ) {
     return null;
   }
@@ -55,6 +60,7 @@ function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | nu
     twitchOauthClientSecret,
     oauthRedirectUriAllowlist,
     twitchOauthUserAllowlist,
+    publicUserIdPepper,
   };
 }
 
@@ -88,6 +94,7 @@ export function toExchangeOAuthSignInConfiguration(
     twitchOauthClientSecret: oauthExchange.twitchOauthClientSecret,
     oauthRedirectUriAllowlist: oauthExchange.oauthRedirectUriAllowlist,
     twitchOauthUserAllowlist: oauthExchange.twitchOauthUserAllowlist,
+    publicUserIdPepper: oauthExchange.publicUserIdPepper,
   };
 }
 

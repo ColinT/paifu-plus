@@ -6,6 +6,8 @@ export enum GameServerEnvironmentVariable {
   FirebaseServiceAccountJson = 'FIREBASE_SERVICE_ACCOUNT_JSON',
   FirebaseServiceAccountPath = 'FIREBASE_SERVICE_ACCOUNT_PATH',
   OauthRedirectUriAllowlist = 'OAUTH_REDIRECT_URI_ALLOWLIST',
+  /** HMAC pepper for deterministic `users.publicUserId` values. */
+  PublicUserIdPepper = 'PUBLIC_USER_ID_PEPPER',
   Port = 'PORT',
   TwitchOauthClientId = 'TWITCH_OAUTH_CLIENT_ID',
   TwitchOauthClientSecret = 'TWITCH_OAUTH_CLIENT_SECRET',

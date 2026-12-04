@@ -3,12 +3,7 @@ import {
   type EpochMilliseconds,
   parseEpochMillisecondsOrThrow,
 } from './epoch-milliseconds-parse.js';
-import { type PublicUserId, PublicUserIdPayload } from './public-user-id-payload.js';
-
-/** Caller-supplied fields for `users/{firebaseUserId}` (document id is the Firebase Auth uid). */
-export type UserRecordUpsert = Readonly<{
-  publicUserId: PublicUserId;
-}>;
+import { type PublicUserId, PublicUserIdService } from './public-user-id-service.js';
 
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */
 export type UserRecord = Readonly<{
@@ -20,10 +15,18 @@ export type UserRecord = Readonly<{
 export class UserRecordPayload {
   private constructor() {}
 
-  static parseFirestore(raw: unknown): UserRecord {
+  static parseFirestore(
+    raw: unknown,
+    firebaseUserId: string,
+    publicUserIdService: PublicUserIdService,
+  ): UserRecord {
     const data = parseRecordOrThrow(raw, 'User record must be a plain object');
+    const publicUserId = PublicUserIdService.parseFormattedPublicUserId(data['publicUserId']);
+    if (!publicUserIdService.verify(firebaseUserId, publicUserId)) {
+      throw new Error('User record field "publicUserId" does not match firebaseUserId');
+    }
     return {
-      publicUserId: PublicUserIdPayload.parse(data['publicUserId']),
+      publicUserId,
       createdAt: parseEpochMillisecondsOrThrow(
         data['createdAt'],
         'User record field "createdAt" must be epoch milliseconds',
