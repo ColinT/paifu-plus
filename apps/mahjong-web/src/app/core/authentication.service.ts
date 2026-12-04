@@ -27,9 +27,7 @@ export class AuthenticationService {
 
   readonly isConfigured = isFirebaseConfigured && Boolean(this.firebaseAuthentication);
   readonly signInPhase = signal(SignInPhase.Idle);
-  readonly isSignInBusy = computed(
-    () => this.signInPhase() !== SignInPhase.Idle,
-  );
+  readonly isSignInBusy = computed(() => this.signInPhase() !== SignInPhase.Idle);
   readonly error = signal<string | null>(null);
   readonly user = this.firebaseAuthentication
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
