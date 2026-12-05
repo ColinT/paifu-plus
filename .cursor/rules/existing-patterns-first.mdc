@@ -1,0 +1,15 @@
+---
+description: Find and copy established patterns before adding APIs or parsers
+alwaysApply: true
+---
+
+# Existing patterns first
+
+Before adding a enum, parser, auth helper, or wire type:
+
+1. **Search the same package** for a sibling that solves the same job (e.g. another wire enum, another server message parser).
+2. **Copy that file’s shape** — same exports, same `@paifu/parse` helpers, same message class layout. Do not introduce a second style in the same package without an explicit repo-wide decision.
+3. **Prefer extending** an existing module over a parallel file (no alias re-exports, no duplicate `*_VALUES` lists hand-written beside the enum).
+4. If nothing similar exists, add the smallest new file and document it in the package README so the next change has a template.
+
+File-scoped rules under `.cursor/rules/` (e.g. `game-protocol.mdc`) list canonical examples for this repo.
