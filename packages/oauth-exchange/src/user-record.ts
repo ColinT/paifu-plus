@@ -6,22 +6,16 @@ import {
 } from '@paifu/parse';
 import { type PublicUserId, PublicUserIdService } from './public-user-id-service.js';
 
+/** Default `users.displayName` written at account creation and used when legacy docs omit the field. */
+export const DEFAULT_TABLE_DISPLAY_NAME = 'Player';
+
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */
 export type UserRecord = Readonly<{
   publicUserId: PublicUserId;
-  /** Optional table-facing name; defaults to {@link DEFAULT_TABLE_DISPLAY_NAME} when unset. */
-  displayName?: string;
+  displayName: string;
   createdAt: EpochMilliseconds;
   updatedAt: EpochMilliseconds;
 }>;
-
-/** Table label when Firestore `users.displayName` is unset (not a public id or uid). */
-export const DEFAULT_TABLE_DISPLAY_NAME = 'Player';
-
-/** Name shown at the mahjong table and in match snapshots. */
-export function tableDisplayNameFromUserRecord(userRecord: UserRecord): string {
-  return userRecord.displayName ?? DEFAULT_TABLE_DISPLAY_NAME;
-}
 
 export class UserRecordPayload {
   private constructor() {}
@@ -31,7 +25,7 @@ export class UserRecordPayload {
     const displayNameRaw = data['displayName'];
     const displayName =
       displayNameRaw === undefined || displayNameRaw === null
-        ? undefined
+        ? DEFAULT_TABLE_DISPLAY_NAME
         : parseNonEmptyTrimmedStringOrThrow(
             displayNameRaw,
             'User record field "displayName" must be a non-empty string',

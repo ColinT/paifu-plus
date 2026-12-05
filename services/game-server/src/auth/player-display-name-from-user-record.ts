@@ -1,4 +1,4 @@
-import { UserRecordStore, tableDisplayNameFromUserRecord } from '@paifu/oauth-exchange';
+import { UserRecordStore } from '@paifu/oauth-exchange';
 
 export class UserRecordNotFoundError extends Error {
   constructor(readonly firebaseUserId: string) {
@@ -13,5 +13,5 @@ export async function playerDisplayNameFromUserRecord(firebaseUserId: string): P
   if (!userRecord) {
     throw new UserRecordNotFoundError(firebaseUserId);
   }
-  return tableDisplayNameFromUserRecord(userRecord);
+  return userRecord.displayName;
 }

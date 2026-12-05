@@ -1,6 +1,6 @@
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { PublicUserIdService } from '../public-user-id-service.js';
-import { UserRecordPayload, type UserRecord } from '../user-record.js';
+import { DEFAULT_TABLE_DISPLAY_NAME, UserRecordPayload, type UserRecord } from '../user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const USERS_COLLECTION = 'users';
@@ -30,6 +30,7 @@ export class UserRecordStore {
     const now = Date.now();
     const document = {
       publicUserId: this.publicUserIdService.createPublicUserId(),
+      displayName: DEFAULT_TABLE_DISPLAY_NAME,
       createdAt: now,
       updatedAt: now,
     };
