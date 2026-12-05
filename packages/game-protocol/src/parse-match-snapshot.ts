@@ -15,17 +15,16 @@ import {
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
-import { parseKyokuPublic } from './parse-kyoku-public.js';
-import { parsePlayerPublic, type PlayerPublic } from './parse-player-public.js';
-import type { KyokuPublic } from './parse-kyoku-public.js';
+import { parseKyoku, type Kyoku } from './parse-kyoku.js';
+import { parsePlayer, type Player } from './parse-player.js';
 
 export type MatchSnapshot = {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
-  readonly seats: readonly (PlayerPublic | null)[];
-  readonly kyoku: KyokuPublic | null;
+  readonly seats: readonly (Player | null)[];
+  readonly kyoku: Kyoku | null;
   readonly selfSeat: number | null;
   readonly concealed: readonly number[] | null;
   readonly legalActions: readonly GameAction[];
@@ -44,14 +43,12 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
   if (!Array.isArray(record['seats']) || record['seats'].length !== 4) {
     throw new Error('snapshot.seats must be an array of length 4');
   }
-  const seats = record['seats'].map((seat) => (seat === null ? null : parsePlayerPublic(seat)));
+  const seats = record['seats'].map((seat) => (seat === null ? null : parsePlayer(seat)));
   const legalActionsRaw = record['legalActions'];
   if (!Array.isArray(legalActionsRaw)) {
     throw new Error('snapshot.legalActions must be an array');
   }
-  const legalActions: GameAction[] = legalActionsRaw.map((action) =>
-    parseGameAction(action),
-  );
+  const legalActions: GameAction[] = legalActionsRaw.map((action) => parseGameAction(action));
 
   const concealedRaw = record['concealed'];
   const concealed =
@@ -60,7 +57,7 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
       : parseNumberArrayOrThrow(concealedRaw, 'snapshot.concealed');
 
   const kyokuRaw = record['kyoku'] ?? null;
-  const kyoku = kyokuRaw === null ? null : parseKyokuPublic(kyokuRaw);
+  const kyoku = kyokuRaw === null ? null : parseKyoku(kyokuRaw);
 
   return {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),

@@ -4,10 +4,10 @@ import {
   MatchGamePhase,
   type GameAction,
   type MatchSnapshot,
-  type PlayerPublic,
+  type Player,
 } from '@paifu/game-protocol';
-import { meldToPublic } from './meld.js';
-import { kyokuStateToPublic } from './kyoku-public.js';
+import { toMeld } from './meld.js';
+import { toKyoku } from './to-kyoku.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import { getLegalActions } from './engine/riichi-engine.js';
@@ -24,7 +24,7 @@ export function buildMatchSnapshot(
   viewerSeat: SeatIndex | null,
   ruleset: RiichiRulesetPolicy | null,
 ): MatchSnapshot {
-  const seats: (PlayerPublic | null)[] = [null, null, null, null];
+  const seats: (Player | null)[] = [null, null, null, null];
   if (kyoku) {
     for (const player of kyoku.players) {
       seats[player.seat] = {
@@ -33,7 +33,7 @@ export function buildMatchSnapshot(
         displayName: player.displayName,
         score: player.score,
         riichi: player.riichi,
-        melds: player.melds.map(meldToPublic),
+        melds: player.melds.map(toMeld),
         discards: player.discards.map((pondEntry) => ({
           tile: pondEntry.tile,
           tsumogiri: pondEntry.tsumogiri,
@@ -72,7 +72,7 @@ export function buildMatchSnapshot(
     exhaustiveDrawDeclarationMode:
       ruleset?.exhaustiveDrawDeclarationMode ?? ExhaustiveDrawDeclarationMode.Automatic,
     seats,
-    kyoku: kyoku ? kyokuStateToPublic(kyoku) : null,
+    kyoku: kyoku ? toKyoku(kyoku) : null,
     selfSeat: viewerSeat,
     concealed,
     legalActions,

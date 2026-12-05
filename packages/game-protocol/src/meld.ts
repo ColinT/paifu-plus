@@ -7,20 +7,20 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 
-/** Open meld on `match_snapshot` (tile taken from another seat's discard). */
-export type OpenMeldPublic = {
+/** Open meld (tile taken from another seat's discard). */
+export type OpenMeld = {
   readonly kind: MeldKind.Chi | MeldKind.Pon | MeldKind.Daiminkan | MeldKind.Kakan;
   readonly tiles: readonly number[];
   readonly fromSeat: number;
 };
 
 /** Closed kan — no called discard. */
-export type AnkanMeldPublic = {
+export type AnkanMeld = {
   readonly kind: MeldKind.Ankan;
   readonly tiles: readonly number[];
 };
 
-export type MeldPublic = OpenMeldPublic | AnkanMeldPublic;
+export type Meld = OpenMeld | AnkanMeld;
 
 function rejectFieldIfPresent(
   record: Record<string, unknown>,
@@ -40,7 +40,7 @@ function requireFromSeat(record: Record<string, unknown>, kind: string, path: st
   return parseNumberOrThrow(fromSeat, `${path}.fromSeat must be a number`);
 }
 
-export function parseMeldPublic(raw: unknown, path = 'meld'): MeldPublic {
+export function parseMeld(raw: unknown, path = 'meld'): Meld {
   const meldRecord = parseRecordOrThrow(raw, `${path} must be an object`);
   const tiles = parseNumberArrayOrThrow(meldRecord['tiles'], `${path}.tiles`);
   const kind = parseStringFromEnumOrThrow(
@@ -61,7 +61,7 @@ export function parseMeldPublic(raw: unknown, path = 'meld'): MeldPublic {
   }
 }
 
-export function parseMeldPublicArray(raw: unknown, path = 'melds'): readonly MeldPublic[] {
+export function parseMelds(raw: unknown, path = 'melds'): readonly Meld[] {
   if (!Array.isArray(raw)) throw new Error(`${path} must be an array`);
-  return raw.map((entry, index) => parseMeldPublic(entry, `${path}[${index}]`));
+  return raw.map((entry, index) => parseMeld(entry, `${path}[${index}]`));
 }

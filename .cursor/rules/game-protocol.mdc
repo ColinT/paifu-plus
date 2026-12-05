@@ -16,9 +16,9 @@ Parse wire strings with **`parseStringFromEnumOrThrow(raw, Foo, message?)`** fro
 
 ## Discriminated unions on the wire
 
-When variant-specific fields depend on a string discriminator (`phase`, `kind`, …), model a **union of object types** — not optional fields that mean different things per variant. Examples: `KyokuPublic` (`parse-kyoku-public.ts`), `MeldPublic` (`meld-public.ts`).
+When variant-specific fields depend on a string discriminator (`phase`, `kind`, …), model a **union of object types** — not optional fields that mean different things per variant. Examples: `Kyoku` (`parse-kyoku.ts`), `Meld` (`meld.ts`).
 
-Parsers: `switch` on the discriminator; require fields only on the matching arm; reject forbidden fields (`rejectFieldIfPresent`) on other arms. `@paifu/riichi-core` builds the same union types (e.g. `meldToPublic`, `kyokuStateToPublic`).
+Parsers: `switch` on the discriminator; require fields only on the matching arm; reject forbidden fields (`rejectFieldIfPresent`) on other arms. `@paifu/riichi-core` builds the same contract types (`toKyoku`, `toMeld`, `toHandEnd`); engine-only fields stay in separate types (e.g. `DeclaredMeld` with `calledTile`).
 
 If a consumer needs a set or allowed list, use **`stringEnumWireValueSet`** / **`stringEnumAllowedList`** from `@paifu/parse` — do not duplicate `Object.values` on each enum.
 
@@ -26,10 +26,10 @@ Use **`createStringSet`** only for subsets (e.g. a single expected `ClientMessag
 
 ## Messages
 
-- **One serializable type per payload** (`MatchSnapshot`, `GameAction`, `KyokuPublic`, …). Server and `@paifu/riichi-core` build those types directly; do not add parallel domain types or game-server `wire-*` mappers. Parsers (`parseMatchSnapshot`, `parseGameAction`, …) exist only for **untrusted inbound JSON** on the client (and inbound client messages on the server).
+- **One serializable type per payload** (`MatchSnapshot`, `GameAction`, `Kyoku`, …). Do not add a `Public` suffix or parallel `wire-*` mappers. Server and `@paifu/riichi-core` build those types directly. Parsers (`parseMatchSnapshot`, `parseGameAction`, …) exist only for **untrusted inbound JSON** on the client (and inbound client messages on the server).
 - Wire contract types live in the same module as their parser (`parse-*.ts` or `game-action.ts`). `message-types.ts` holds `ClientMessageType` / `ServerMessageType`, unions (`ClientMessage`, `ServerMessage`), and re-exports only.
 - **No message classes** — payloads are plain types; serialize with `encodeJson`, parse with `parse*` helpers, branch on `message.type`.
-- **One parser per file** (flat under `src/`): `parse-*.ts` exports the type + parser (e.g. `parse-join-room-client-message.ts`, `parse-hand-end-public.ts`)
+- **One parser per file** (flat under `src/`): `parse-*.ts` exports the type + parser (e.g. `parse-join-room-client-message.ts`, `parse-hand-end.ts`)
 - Dispatchers: `parse-client-message.ts`, `parse-server-message.ts` (`getClientMessage` / `getServerMessage` are aliases)
 - `parse-match-snapshot.ts` and `parse-*-public.ts` are only needed where inbound JSON is validated (browser); the game-server builds those shapes in memory
 

@@ -1,13 +1,12 @@
 import {
   ExhaustiveDrawDeclarationStatus,
   KyokuTurnPhase,
-  type HandEndPublic,
-  type KyokuPublic,
+  type Kyoku,
 } from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
-import { handEndSummaryToPublic } from './hand-end-summary.js';
+import { toHandEnd } from './hand-end-summary.js';
 
-function kyokuPublicBase(kyoku: KyokuState): {
+function kyokuBase(kyoku: KyokuState): {
   round: number;
   honba: number;
   riichiSticks: number;
@@ -25,9 +24,9 @@ function kyokuPublicBase(kyoku: KyokuState): {
   };
 }
 
-/** Map authoritative kyoku state to the public JSON shape (phase-discriminated). */
-export function kyokuStateToPublic(kyoku: KyokuState): KyokuPublic {
-  const base = kyokuPublicBase(kyoku);
+/** Map authoritative kyoku state to the match-snapshot shape (phase-discriminated). */
+export function toKyoku(kyoku: KyokuState): Kyoku {
+  const base = kyokuBase(kyoku);
   switch (kyoku.phase) {
     case KyokuTurnPhase.Waiting:
       return { ...base, phase: KyokuTurnPhase.Waiting };
@@ -79,7 +78,7 @@ export function kyokuStateToPublic(kyoku: KyokuState): KyokuPublic {
       return {
         ...base,
         phase: KyokuTurnPhase.Ended,
-        handEnd: handEndSummaryToPublic(kyoku.handEnd),
+        handEnd: toHandEnd(kyoku.handEnd),
       };
     default: {
       const _exhaustive: never = kyoku.phase;
@@ -87,5 +86,3 @@ export function kyokuStateToPublic(kyoku: KyokuState): KyokuPublic {
     }
   }
 }
-
-export type { KyokuPublic, HandEndPublic };

@@ -19,11 +19,11 @@ export enum ServerMessageType {
 
 export type { GameAction } from './game-action.js';
 
-export type { HandEndPublic, HandEndWinPublic, HandEndYakuLine } from './parse-hand-end-public.js';
+export type { HandEnd, HandEndWin, HandEndYakuLine } from './parse-hand-end.js';
 
-export type { MeldPublic, OpenMeldPublic, AnkanMeldPublic } from './meld-public.js';
-export type { PlayerPublic } from './parse-player-public.js';
-export type { KyokuPublic, KyokuLastDiscard } from './parse-kyoku-public.js';
+export type { Meld, OpenMeld, AnkanMeld } from './meld.js';
+export type { Player } from './parse-player.js';
+export type { Kyoku, KyokuLastDiscard } from './parse-kyoku.js';
 export type { MatchSnapshot } from './parse-match-snapshot.js';
 
 export type { PingClientMessage } from './parse-ping-client-message.js';

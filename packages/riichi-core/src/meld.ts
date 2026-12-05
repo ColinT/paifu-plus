@@ -1,28 +1,23 @@
-import {
-  MeldKind,
-  type AnkanMeldPublic,
-  type MeldPublic,
-  type OpenMeldPublic,
-} from '@paifu/game-protocol';
+import { MeldKind, type AnkanMeld, type Meld, type OpenMeld } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
 
-export { MeldKind } from '@paifu/game-protocol';
+export { MeldKind, type AnkanMeld, type Meld, type OpenMeld } from '@paifu/game-protocol';
 
 /** Open meld in engine state (includes which tile was called from discard). */
-export type OpenMeld = OpenMeldPublic & {
+export type OpenDeclaredMeld = OpenMeld & {
   readonly tiles: readonly TileCode[];
   readonly fromSeat: SeatIndex;
   readonly calledTile: TileCode;
 };
 
-export type AnkanMeld = AnkanMeldPublic & {
+export type DeclaredAnkanMeld = AnkanMeld & {
   readonly tiles: readonly TileCode[];
 };
 
-export type Meld = OpenMeld | AnkanMeld;
+export type DeclaredMeld = OpenDeclaredMeld | DeclaredAnkanMeld;
 
-export function meldToPublic(meld: Meld): MeldPublic {
+export function toMeld(meld: DeclaredMeld): Meld {
   if (meld.kind === MeldKind.Ankan) {
     return { kind: meld.kind, tiles: [...meld.tiles] };
   }

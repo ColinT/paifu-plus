@@ -10,15 +10,15 @@ export {
   type GameActionClientMessage,
   type HelloServerMessage,
   type JoinRoomClientMessage,
-  type HandEndPublic,
-  type HandEndWinPublic,
+  type HandEnd,
+  type HandEndWin,
   type HandEndYakuLine,
   type KyokuLastDiscard,
-  type KyokuPublic,
-  type MeldPublic,
-  type OpenMeldPublic,
-  type AnkanMeldPublic,
-  type PlayerPublic,
+  type Kyoku,
+  type Meld,
+  type OpenMeld,
+  type AnkanMeld,
+  type Player,
   type MatchSnapshot,
   type MatchSnapshotServerMessage,
   type ActionRejectedServerMessage,
@@ -40,7 +40,10 @@ export { DiscardSource } from './discard-source.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameAction } from './game-action.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';
-export { parseHandEndPublic } from './parse-hand-end-public.js';
+export { parseHandEnd } from './parse-hand-end.js';
+export { parseMeld, parseMelds } from './meld.js';
+export { parseKyoku } from './parse-kyoku.js';
+export { parsePlayer } from './parse-player.js';
 
 export { encodeJson } from './encode-json.js';
 

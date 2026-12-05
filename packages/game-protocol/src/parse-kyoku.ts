@@ -1,7 +1,7 @@
 import { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 import { KyokuTurnPhase } from './kyoku-turn-phase.js';
-import type { HandEndPublic } from './parse-hand-end-public.js';
-import { parseHandEndPublic } from './parse-hand-end-public.js';
+import type { HandEnd } from './parse-hand-end.js';
+import { parseHandEnd } from './parse-hand-end.js';
 import {
   parseNumberArrayOrThrow,
   parseNumberOrThrow,
@@ -15,7 +15,7 @@ export type KyokuLastDiscard = {
   readonly seat: number;
 };
 
-type KyokuPublicBase = {
+type KyokuBase = {
   readonly round: number;
   readonly honba: number;
   readonly riichiSticks: number;
@@ -24,15 +24,15 @@ type KyokuPublicBase = {
   readonly wallRemaining: number;
 };
 
-export type KyokuPublic =
-  | (KyokuPublicBase & { readonly phase: KyokuTurnPhase.Waiting })
-  | (KyokuPublicBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnSeat: number })
-  | (KyokuPublicBase & { readonly phase: KyokuTurnPhase.Discard; readonly turnSeat: number })
-  | (KyokuPublicBase & {
+export type Kyoku =
+  | (KyokuBase & { readonly phase: KyokuTurnPhase.Waiting })
+  | (KyokuBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnSeat: number })
+  | (KyokuBase & { readonly phase: KyokuTurnPhase.Discard; readonly turnSeat: number })
+  | (KyokuBase & {
       readonly phase: KyokuTurnPhase.ClaimWindow;
       readonly lastDiscard: KyokuLastDiscard;
     })
-  | (KyokuPublicBase & {
+  | (KyokuBase & {
       readonly phase: KyokuTurnPhase.ExhaustiveDraw;
       readonly declarationSeat: number;
       readonly declarationStatuses: readonly [
@@ -42,12 +42,12 @@ export type KyokuPublic =
         ExhaustiveDrawDeclarationStatus,
       ];
     })
-  | (KyokuPublicBase & {
+  | (KyokuBase & {
       readonly phase: KyokuTurnPhase.Ended;
-      readonly handEnd: HandEndPublic;
+      readonly handEnd: HandEnd;
     });
 
-function parseKyokuPublicBase(record: Record<string, unknown>): KyokuPublicBase {
+function parseKyokuBase(record: Record<string, unknown>): KyokuBase {
   return {
     round: parseNumberOrThrow(record['round'], 'kyoku.round must be a number'),
     honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
@@ -83,9 +83,9 @@ function rejectFieldIfPresent(record: Record<string, unknown>, field: string, ph
   }
 }
 
-export function parseKyokuPublic(raw: unknown): KyokuPublic {
+export function parseKyoku(raw: unknown): Kyoku {
   const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object');
-  const base = parseKyokuPublicBase(record);
+  const base = parseKyokuBase(record);
   const phase = parseStringFromEnumOrThrow(
     record['phase'],
     KyokuTurnPhase,
@@ -164,7 +164,7 @@ export function parseKyokuPublic(raw: unknown): KyokuPublic {
       return {
         ...base,
         phase,
-        handEnd: parseHandEndPublic(record['handEnd']),
+        handEnd: parseHandEnd(record['handEnd']),
       };
     default: {
       const _exhaustive: never = phase;

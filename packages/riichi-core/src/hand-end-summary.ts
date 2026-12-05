@@ -1,4 +1,4 @@
-import { HandEndKind, type HandEndPublic } from '@paifu/game-protocol';
+import { HandEndKind, type HandEnd } from '@paifu/game-protocol';
 import type { SeatIndex } from './seat.js';
 import type { TileCode } from './tiles.js';
 
@@ -34,7 +34,7 @@ export type HandEndSummary =
       readonly tenpaiSeats: readonly SeatIndex[];
     };
 
-export function handEndSummaryToPublic(handEnd: HandEndSummary): HandEndPublic {
+export function toHandEnd(handEnd: HandEndSummary): HandEnd {
   switch (handEnd.kind) {
     case HandEndKind.Tsumo:
       return {

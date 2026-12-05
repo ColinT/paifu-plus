@@ -11,4 +11,4 @@ export interface ActionResult {
 }
 
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
-export { handEndSummaryToPublic } from './hand-end-summary.js';
+export { toHandEnd } from './hand-end-summary.js';

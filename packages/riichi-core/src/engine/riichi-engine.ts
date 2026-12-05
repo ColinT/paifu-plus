@@ -23,7 +23,7 @@ import { drawFromWall, shuffleWall, sortHand } from '../wall.js';
 import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import { compareTiles, normalizeTile, type TileCode } from '../tiles.js';
-import type { Meld } from '../meld.js';
+import type { DeclaredMeld } from '../meld.js';
 import {
   applyExhaustiveDrawDeclaration,
   enterExhaustiveDrawDeclarationPhase,
@@ -447,7 +447,7 @@ function claimPon(state: KyokuState, seat: SeatIndex): { state: KyokuState; erro
     .filter((handTile) => normalizeTile(handTile) === normalizedCalled)
     .slice(0, 2);
   removeTiles(player, fromHand);
-  const meld: Meld = {
+  const meld: DeclaredMeld = {
     kind: MeldKind.Pon,
     tiles: sortHand([called, ...fromHand]),
     calledTile: called,
@@ -471,7 +471,7 @@ function claimChi(
 ): { state: KyokuState; error?: string } {
   const called = state.lastDiscard!.tile;
   removeTiles(state.players[seat], [...tiles]);
-  const meld: Meld = {
+  const meld: DeclaredMeld = {
     kind: MeldKind.Chi,
     tiles: sortHand([called, tiles[0], tiles[1]]),
     calledTile: called,
@@ -495,7 +495,7 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
     (handTile) => normalizeTile(handTile) === normalizedCalled,
   );
   removeTiles(player, fromHand);
-  const meld: Meld = {
+  const meld: DeclaredMeld = {
     kind: MeldKind.Daiminkan,
     tiles: sortHand([called, ...fromHand]),
     calledTile: called,

@@ -12,31 +12,31 @@ export type HandEndYakuLine = {
   readonly han: number;
 };
 
-export type HandEndWinPublic = {
+export type HandEndWin = {
   readonly han: number;
   readonly fu: number;
   readonly scoreText: string;
   readonly yaku: readonly HandEndYakuLine[];
 };
 
-export type HandEndPublic =
+export type HandEnd =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: number;
       readonly winningTile: number;
-    } & HandEndWinPublic)
+    } & HandEndWin)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: number;
       readonly loser: number;
       readonly winningTile: number;
-    } & HandEndWinPublic)
+    } & HandEndWin)
   | {
       readonly kind: HandEndKind.Ryuukyoku;
       readonly tenpaiSeats: readonly number[];
     };
 
-export function parseHandEndPublic(raw: unknown): HandEndPublic {
+export function parseHandEnd(raw: unknown): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
