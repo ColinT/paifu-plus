@@ -53,7 +53,7 @@ export interface ScoreResult {
   han: number; // total han (incl. dora), 0 for yakuman
   fu: number;
   base: number; // base points `a` (payments are multiples of this)
-  limitName: string | null; // 満貫/跳満/…/役満, or null
-  /** tenhou-style scoring string, e.g. "30符3飜" or "跳満". */
+  limitName: string | null;
+  /** English payment summary for UI (until i18n). */
   text: string;
 }

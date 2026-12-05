@@ -14,3 +14,5 @@ Exception: conventional numeric loop indices (`index`, `offset`) are fine; avoid
 In user-facing prose (comments, PR text, chat), avoid decorative single-character math symbols where words are clearer.
 
 Hand-end yaku use the **`Yaku` string enum** in `@paifu/game-protocol` (`HandEndYakuLine.yaku`); localize display strings via i18n later, not free-form names in checkers.
+
+User-visible copy in `@paifu/riichi-core` and `@paifu/game-server` (score text, limits, errors shown to players) should be **English** until i18n lands; do not emit Japanese scoring strings or labels.

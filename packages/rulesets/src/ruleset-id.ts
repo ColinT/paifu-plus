@@ -3,7 +3,7 @@
 export const RulesetId = {
   /** Legacy catalog id — aliases to Mahjong Soul standard. */
   RiichiDefault: 'riichi-default',
-  /** Mahjong Soul 四人東 standard riichi (aka, kiriage mangan, uma 20/10). */
+  /** Mahjong Soul four-player East-round standard riichi (aka, kiriage mangan, uma 20/10). */
   MahjongSoulStandard: 'mahjong-soul-standard',
 } as const;
 

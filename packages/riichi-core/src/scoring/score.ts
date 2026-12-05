@@ -7,26 +7,36 @@ export interface Limit {
   name: string | null;
 }
 
+function yakumanLimitName(yakuman: number): string {
+  if (yakuman === 1) return 'Yakuman';
+  if (yakuman === 2) return 'Double Yakuman';
+  if (yakuman === 3) return 'Triple Yakuman';
+  return `${yakuman}x Yakuman`;
+}
+
 /** Base points `a` (payments are multiples of this), plus any limit name. */
 export function limitBase(han: number, fu: number, yakuman: number, rules: Rules): Limit {
-  if (yakuman > 0)
-    return { base: 8000 * yakuman, name: yakuman === 1 ? '役満' : `${yakuman}倍役満` };
-  if (han >= 13) return { base: 8000, name: '数え役満' };
-  if (han >= 11) return { base: 6000, name: '三倍満' };
-  if (han >= 8) return { base: 4000, name: '倍満' };
-  if (han >= 6) return { base: 3000, name: '跳満' };
-  if (han >= 5) return { base: 2000, name: '満貫' };
+  if (yakuman > 0) return { base: 8000 * yakuman, name: yakumanLimitName(yakuman) };
+  if (han >= 13) return { base: 8000, name: 'Counted Yakuman' };
+  if (han >= 11) return { base: 6000, name: 'Triple Mangan' };
+  if (han >= 8) return { base: 4000, name: 'Double Mangan' };
+  if (han >= 6) return { base: 3000, name: 'Half Mangan' };
+  if (han >= 5) return { base: 2000, name: 'Mangan' };
   const base = fu * Math.pow(2, 2 + han);
   if (rules.kiriageMangan && ((han === 4 && fu === 30) || (han === 3 && fu === 60)))
-    return { base: 2000, name: '満貫' };
-  if (base >= 2000) return { base: 2000, name: '満貫' }; // 3han70+/4han40+ cap
+    return { base: 2000, name: 'Mangan' };
+  if (base >= 2000) return { base: 2000, name: 'Mangan' };
   return { base, name: null };
 }
 
 const roundUp = (value: number) => Math.ceil(value / 100) * 100;
 
-/** tenhou-style score string, e.g. "30符3飜3900点", "満貫8000点",
- *  "20符4飜1300-2600点" (non-dealer tsumo), "跳満6000点∀" (dealer tsumo). */
+function scorePrefix(fu: number, han: number, limitName: string | null): string {
+  if (limitName) return limitName;
+  return `${fu} fu ${han} han`;
+}
+
+/** Human-readable payment summary (English until i18n). */
 export function scoreString(
   base: number,
   fu: number,
@@ -35,12 +45,12 @@ export function scoreString(
   isDealer: boolean,
   isTsumo: boolean,
 ): string {
-  const prefix = limitName ?? `${fu}符${han}飜`;
+  const prefix = scorePrefix(fu, han, limitName);
   if (isTsumo) {
-    if (isDealer) return `${prefix}${roundUp(base * 2)}点∀`;
-    return `${prefix}${roundUp(base)}-${roundUp(base * 2)}点`;
+    if (isDealer) return `${prefix} ${roundUp(base * 2)} points from all`;
+    return `${prefix} ${roundUp(base)}-${roundUp(base * 2)} points`;
   }
-  return `${prefix}${roundUp(base * (isDealer ? 6 : 4))}点`;
+  return `${prefix} ${roundUp(base * (isDealer ? 6 : 4))} points`;
 }
 
 export interface AgariPayments {

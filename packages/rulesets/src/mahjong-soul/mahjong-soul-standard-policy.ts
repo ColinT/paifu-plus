@@ -34,7 +34,7 @@ function seededRandom(seed: string): () => number {
 }
 
 /**
- * Mahjong Soul 四人東-style standard rules (server authoritative).
+ * Mahjong Soul four-player East-round standard rules (server authoritative).
  * Yaku/han/fu via PaifuPlus scorer in @paifu/riichi-core.
  */
 export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {

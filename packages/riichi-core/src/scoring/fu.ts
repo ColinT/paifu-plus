@@ -1,4 +1,4 @@
-/** Fu (符) calculation for a finalized hand. */
+/** Fu calculation for a finalized hand. */
 
 import { isTerminalOrHonor } from './hand.js';
 import { SetKind } from './set-kind.js';
