@@ -45,7 +45,7 @@ After a successful upgrade, the socket is bound to Firebase `uid` for the lifeti
 | `join_room`   | `{ roomId, rulesetId }` — seat uses Auth `uid`; display name from Firestore `users/{uid}.displayName` (defaults to `Player` at sign-up) |
 | `game_action` | `{ roomId, action }` — riichi game intent                                                                                               |
 
-`rulesetId`: `ladder` (canonical). Legacy aliases: `riichi-default`, `mahjong-soul-standard`.
+`rulesetId`: `ladder`.
 
 ### Server → client
 

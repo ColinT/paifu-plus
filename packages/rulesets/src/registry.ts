@@ -1,11 +1,9 @@
 import type { RiichiRulesetPolicy, RulesetRegistry } from '@paifu/riichi-core';
-import { LadderRulesetLegacyId, RulesetId } from './ruleset-id.js';
+import { RulesetId } from './ruleset-id.js';
 import { ladderRulesetPolicy } from './ladder/ladder-ruleset-policy.js';
 
 const BY_ID: Record<string, RiichiRulesetPolicy> = {
   [RulesetId.Ladder]: ladderRulesetPolicy,
-  [LadderRulesetLegacyId.RiichiDefault]: ladderRulesetPolicy,
-  [LadderRulesetLegacyId.MahjongSoulStandard]: ladderRulesetPolicy,
 };
 
 export const rulesetRegistry: RulesetRegistry = {
