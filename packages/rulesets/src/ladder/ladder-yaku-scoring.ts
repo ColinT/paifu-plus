@@ -51,7 +51,7 @@ const FLAT_HAN: Partial<Record<Yaku, number>> = {
   [Yaku.ThirteenOrphans]: 13,
 };
 
-export function mahjongSoulHanFor(yaku: Yaku, context: YakuCheckContext): number {
+export function ladderHanFor(yaku: Yaku, context: YakuCheckContext): number {
   switch (yaku) {
     case Yaku.MixedTripleSequence:
       return context.open ? 1 : 2;
@@ -70,9 +70,9 @@ export function mahjongSoulHanFor(yaku: Yaku, context: YakuCheckContext): number
   }
 }
 
-export const mahjongSoulYakuScoring: YakuScoringPolicy = {
+export const ladderYakuScoring: YakuScoringPolicy = {
   standardCheckers: standardRiichiYakuCheckers,
   yakumanCheckers,
-  hanFor: mahjongSoulHanFor,
+  hanFor: ladderHanFor,
   countsAsYakuman: (yaku) => YAKUMAN_YAKU.has(yaku),
 };

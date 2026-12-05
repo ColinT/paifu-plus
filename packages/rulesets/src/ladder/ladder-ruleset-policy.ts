@@ -18,7 +18,7 @@ import {
 } from '@paifu/riichi-core';
 import { ExhaustiveDrawDeclarationMode, HandEndKind } from '@paifu/game-protocol';
 import { RulesetId } from '../ruleset-id.js';
-import { mahjongSoulYakuScoring } from './mahjong-soul-yaku-scoring.js';
+import { ladderYakuScoring } from './ladder-yaku-scoring.js';
 
 function seededRandom(seed: string): () => number {
   let hash = 2166136261 >>> 0;
@@ -35,12 +35,12 @@ function seededRandom(seed: string): () => number {
 }
 
 /**
- * Mahjong Soul four-player East-round standard rules (server authoritative).
- * Yaku/han/fu via PaifuPlus scorer in @paifu/riichi-core.
+ * Ladder four-player East-round riichi (server authoritative).
+ * Yaku/han/fu via scorer in @paifu/riichi-core.
  */
-export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
-  readonly id = RulesetId.MahjongSoulStandard;
-  readonly displayName = 'Mahjong Soul (standard 4p East)';
+export class LadderRulesetPolicy implements RiichiRulesetPolicy {
+  readonly id = RulesetId.Ladder;
+  readonly displayName = 'Ladder (4p East)';
   readonly startingScore = 25000;
   readonly redFiveTiles = [tile('m', 5, true), tile('p', 5, true), tile('s', 5, true)] as const;
   readonly exhaustiveDrawDeclarationMode = ExhaustiveDrawDeclarationMode.Automatic;
@@ -55,7 +55,7 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   }
 
   yakuScoring() {
-    return mahjongSoulYakuScoring;
+    return ladderYakuScoring;
   }
 
   createSeededRandom(seed: string): () => number {
@@ -168,4 +168,4 @@ function isTenpaiAfterDiscard(
   return waitingTiles(remaining, player.melds.length).length > 0;
 }
 
-export const mahjongSoulStandardPolicy = new MahjongSoulStandardPolicy();
+export const ladderRulesetPolicy = new LadderRulesetPolicy();

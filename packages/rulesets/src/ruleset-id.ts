@@ -1,9 +1,13 @@
 /** Known ruleset identifiers (stable wire / API values). */
 
 export const RulesetId = {
-  /** Legacy catalog id — aliases to Mahjong Soul standard. */
+  /** Four-player East-round ladder riichi (aka, kiriage mangan, closed tanyao). */
+  Ladder: 'ladder',
+} as const;
+
+/** Legacy join_room rulesetId values that resolve to {@link RulesetId.Ladder}. */
+export const LadderRulesetLegacyId = {
   RiichiDefault: 'riichi-default',
-  /** Mahjong Soul four-player East-round standard riichi (aka, kiriage mangan, uma 20/10). */
   MahjongSoulStandard: 'mahjong-soul-standard',
 } as const;
 

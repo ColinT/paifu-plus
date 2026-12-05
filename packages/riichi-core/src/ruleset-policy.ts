@@ -1,5 +1,5 @@
 /**
- * Pluggable ruleset behavior. Concrete rules (Mahjong Soul, house rules) implement this.
+ * Pluggable ruleset behavior. Concrete rules (ladder, house rules) implement this.
  */
 
 import { ExhaustiveDrawDeclarationMode, HandEndKind } from '@paifu/game-protocol';
@@ -20,7 +20,7 @@ export interface RiichiRulesetPolicy {
   /** Full tile multiset for one kyoku (pre-shuffle; includes dead-wall tiles). */
   buildTileset(): readonly TileCode[];
 
-  /** Han/fu/yaku table flags (Mahjong Soul vs house rules). */
+  /** Han/fu/yaku table flags (ruleset-specific). */
   scoringRules(): Rules;
 
   /** Which yaku checkers run for a hand and how many han each awards. */

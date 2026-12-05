@@ -45,7 +45,7 @@ After a successful upgrade, the socket is bound to Firebase `uid` for the lifeti
 | `join_room`   | `{ roomId, rulesetId }` — seat uses Auth `uid`; display name from Firestore `users/{uid}.displayName` (defaults to `Player` at sign-up) |
 | `game_action` | `{ roomId, action }` — riichi game intent                                                                                               |
 
-`rulesetId`: `mahjong-soul-standard` or alias `riichi-default` (Mahjong Soul four-player East-round baseline).
+`rulesetId`: `ladder` (canonical). Legacy aliases: `riichi-default`, `mahjong-soul-standard`.
 
 ### Server → client
 
@@ -64,7 +64,7 @@ When the live wall is empty, `kyoku.phase` becomes `exhaustive_draw`. Each seat 
 
 When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
 
-Wins require at least one yaku (PaifuPlus scorer in `@paifu/riichi-core`). Mahjong Soul standard uses closed tanyao (`kuitan: false`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
+Wins require at least one yaku (scorer in `@paifu/riichi-core`). The ladder ruleset uses closed tanyao (`kuitan: false`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
 
 ## Local dev
 

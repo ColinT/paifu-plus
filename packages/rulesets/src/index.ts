@@ -1,8 +1,8 @@
 /** Ruleset catalog (data-driven config will live here). */
 
-export { RulesetId, type RulesetIdValue } from './ruleset-id.js';
+export { LadderRulesetLegacyId, RulesetId, type RulesetIdValue } from './ruleset-id.js';
 export { rulesetRegistry } from './registry.js';
-export { mahjongSoulStandardPolicy } from './mahjong-soul/mahjong-soul-standard-policy.js';
+export { ladderRulesetPolicy, LadderRulesetPolicy } from './ladder/ladder-ruleset-policy.js';
 
 export interface RulesetMeta {
   id: string;

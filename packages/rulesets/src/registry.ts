@@ -1,10 +1,11 @@
 import type { RiichiRulesetPolicy, RulesetRegistry } from '@paifu/riichi-core';
-import { RulesetId } from './ruleset-id.js';
-import { mahjongSoulStandardPolicy } from './mahjong-soul/mahjong-soul-standard-policy.js';
+import { LadderRulesetLegacyId, RulesetId } from './ruleset-id.js';
+import { ladderRulesetPolicy } from './ladder/ladder-ruleset-policy.js';
 
 const BY_ID: Record<string, RiichiRulesetPolicy> = {
-  [RulesetId.MahjongSoulStandard]: mahjongSoulStandardPolicy,
-  [RulesetId.RiichiDefault]: mahjongSoulStandardPolicy,
+  [RulesetId.Ladder]: ladderRulesetPolicy,
+  [LadderRulesetLegacyId.RiichiDefault]: ladderRulesetPolicy,
+  [LadderRulesetLegacyId.MahjongSoulStandard]: ladderRulesetPolicy,
 };
 
 export const rulesetRegistry: RulesetRegistry = {
@@ -12,9 +13,6 @@ export const rulesetRegistry: RulesetRegistry = {
     return BY_ID[rulesetId] ?? null;
   },
   list() {
-    return [
-      { id: RulesetId.MahjongSoulStandard, displayName: mahjongSoulStandardPolicy.displayName },
-      { id: RulesetId.RiichiDefault, displayName: 'Japanese riichi (default alias)' },
-    ];
+    return [{ id: RulesetId.Ladder, displayName: ladderRulesetPolicy.displayName }];
   },
 };
