@@ -10,7 +10,10 @@ import {
   ServerMessageType,
   type JoinRoomClientMessageWire,
 } from '@paifu/game-protocol';
-import { displayNameFromFirebaseUser } from '../auth/display-name-from-firebase-user.js';
+import {
+  playerDisplayNameFromUserRecord,
+  UserRecordNotFoundError,
+} from '../auth/player-display-name-from-user-record.js';
 import type { MatchRoomManager } from '../match/match-room-manager.js';
 
 export function attachGameWebSocketHandler(
@@ -28,7 +31,7 @@ export function attachGameWebSocketHandler(
           webSocket.send(getEncodedWire({ type: ServerMessageType.Pong }));
           return;
         case ClientMessageType.JoinRoom:
-          handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
+          void handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
           return;
         case ClientMessageType.GameAction:
           roomManager.routeGameAction(connectionId, clientMessage.roomId, clientMessage.action);
@@ -51,15 +54,31 @@ export function attachGameWebSocketHandler(
   });
 }
 
-function handleJoinRoom(
+async function handleJoinRoom(
   webSocket: WebSocket,
   roomManager: MatchRoomManager,
   connectionId: string,
   clientMessage: JoinRoomClientMessageWire,
   firebaseUser: DecodedIdToken,
-): void {
+): Promise<void> {
   const playerId = firebaseUser.uid;
-  const displayName = displayNameFromFirebaseUser(firebaseUser);
+  let displayName: string;
+  try {
+    displayName = await playerDisplayNameFromUserRecord(playerId);
+  } catch (error) {
+    const message =
+      error instanceof UserRecordNotFoundError
+        ? 'User profile not found. Sign in through the app first.'
+        : 'Could not load user profile.';
+    webSocket.send(
+      getEncodedWire({
+        type: ServerMessageType.ProtocolError,
+        code: ProtocolErrorCode.JoinFailed,
+        message,
+      }),
+    );
+    return;
+  }
 
   const error = roomManager.joinRoom(
     connectionId,

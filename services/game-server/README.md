@@ -39,11 +39,11 @@ After a successful upgrade, the socket is bound to Firebase `uid` for the lifeti
 
 ### Client → server
 
-| `type`        | Purpose                                                                     |
-| ------------- | --------------------------------------------------------------------------- |
-| `ping`        | Keepalive                                                                   |
-| `join_room`   | `{ roomId, rulesetId }` — seat uses `uid`; display name from Firebase token |
-| `game_action` | `{ roomId, action }` — riichi game intent                                   |
+| `type`        | Purpose                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `ping`        | Keepalive                                                                                                                   |
+| `join_room`   | `{ roomId, rulesetId }` — seat uses Auth `uid`; display name from Firestore `users/{uid}` (`displayName` or `publicUserId`) |
+| `game_action` | `{ roomId, action }` — riichi game intent                                                                                   |
 
 `rulesetId`: `mahjong-soul-standard` or alias `riichi-default` (Mahjong Soul 四人東 baseline).
 
