@@ -9,15 +9,18 @@ import { type PublicUserId, PublicUserIdService } from './public-user-id-service
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */
 export type UserRecord = Readonly<{
   publicUserId: PublicUserId;
-  /** Optional table-facing name; defaults to {@link publicUserId} when unset. */
+  /** Optional table-facing name; defaults to {@link DEFAULT_TABLE_DISPLAY_NAME} when unset. */
   displayName?: string;
   createdAt: EpochMilliseconds;
   updatedAt: EpochMilliseconds;
 }>;
 
+/** Table label when Firestore `users.displayName` is unset (not a public id or uid). */
+export const DEFAULT_TABLE_DISPLAY_NAME = 'Player';
+
 /** Name shown at the mahjong table and in match snapshots. */
 export function tableDisplayNameFromUserRecord(userRecord: UserRecord): string {
-  return userRecord.displayName ?? userRecord.publicUserId;
+  return userRecord.displayName ?? DEFAULT_TABLE_DISPLAY_NAME;
 }
 
 export class UserRecordPayload {
