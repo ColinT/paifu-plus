@@ -1,9 +1,10 @@
+import type { MeldKind } from '@paifu/game-protocol';
 import type { TileCode as TenhouTile } from '../tiles.js';
 import { SetKind } from './set-kind.js';
+import { WaitType } from './wait-type.js';
 
 export { SetKind } from './set-kind.js';
-
-export type WaitType = 'ryanmen' | 'kanchan' | 'penchan' | 'shanpon' | 'tanki';
+export { WaitType } from './wait-type.js';
 
 /** A finalized set within a winning hand (34-index start). */
 export interface FullSet {
@@ -24,7 +25,7 @@ export interface WinContext {
   /** Concealed tiles held at the win, EXCLUDING the winning tile. */
   concealed: TenhouTile[];
   /** Declared melds (chi/pon/kan). */
-  melds: { type: string; tiles: TenhouTile[] }[];
+  melds: { type: MeldKind; tiles: TenhouTile[] }[];
   winningTile: TenhouTile;
   isTsumo: boolean;
   seatWind: number; // 34-index (27=E..30=N)

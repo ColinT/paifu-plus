@@ -5,8 +5,10 @@ import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
 import { detectYaku } from './yaku.js';
 import { calcFu } from './fu.js';
 import { limitBase, scoreString } from './score.js';
+import { MeldKind } from '@paifu/game-protocol';
 import { SetKind } from './set-kind.js';
-import type { FullSet, WaitType, WinContext, ScoreResult, YakuLine } from './types.js';
+import { WaitType } from './wait-type.js';
+import type { FullSet, WinContext, ScoreResult, YakuLine } from './types.js';
 import type { TileCode as TenhouTile } from '../tiles.js';
 
 export { agariDeltas, ryuukyokuDeltas, limitBase } from './score.js';
@@ -14,14 +16,15 @@ export * from './types.js';
 export { isTenpai, waits } from './decompose.js';
 export { counts, toIndex } from './hand.js';
 
-function meldToSet(meld: { type: string; tiles: TenhouTile[] }): FullSet {
+function meldToSet(meld: { type: MeldKind; tiles: TenhouTile[] }): FullSet {
   const indexes = meld.tiles.map(toIndex).sort((left, right) => left - right);
   const start = indexes[0]!;
-  if (meld.type === 'chi') return { kind: SetKind.Sequence, start, open: true };
-  if (meld.type === 'ankan') return { kind: SetKind.Kan, start, open: false, kanClosed: true };
-  if (meld.type === 'daiminkan' || meld.type === 'kakan' || meld.type === 'minkan')
+  if (meld.type === MeldKind.Chi) return { kind: SetKind.Sequence, start, open: true };
+  if (meld.type === MeldKind.Ankan)
+    return { kind: SetKind.Kan, start, open: false, kanClosed: true };
+  if (meld.type === MeldKind.Daiminkan || meld.type === MeldKind.Kakan)
     return { kind: SetKind.Kan, start, open: true };
-  return { kind: SetKind.Triplet, start, open: true }; // pon
+  return { kind: SetKind.Triplet, start, open: true };
 }
 
 function doraHanFor(indicators: TenhouTile[], allTileIndexes: number[]): number {
@@ -39,7 +42,7 @@ export function scoreWin(ctx: WinContext): ScoreResult {
   const allTileIndexes = [...concealedTiles, ...meldTiles].map(toIndex);
   const concealedCounts = counts(concealedTiles);
   const meldCount = ctx.melds.length;
-  const menzen = ctx.melds.every((meld) => meld.type === 'ankan');
+  const menzen = ctx.melds.every((meld) => meld.type === MeldKind.Ankan);
   const dealer = ctx.seatWind === 27; // dealer's seat wind is East (27)
   const winningTileIndex = toIndex(ctx.winningTile);
 
@@ -165,7 +168,7 @@ function placements(
 ): Placement[] {
   const out: Placement[] = [];
   // tanki: winning tile is the pair
-  if (pair === winningTileIndex) out.push({ sets: sets.slice(), wait: 'tanki' });
+  if (pair === winningTileIndex) out.push({ sets: sets.slice(), wait: WaitType.Tanki });
   sets.forEach((set, setIndex) => {
     if (set.kind === SetKind.Sequence) {
       const inSeq =
@@ -175,19 +178,19 @@ function placements(
       if (!inSeq) return;
       let wait: WaitType;
       const rank = (winningTileIndex % 9) + 1;
-      if (winningTileIndex === set.start + 1) wait = 'kanchan';
-      else if (winningTileIndex === set.start && rank === 7) wait = 'penchan';
-      else if (winningTileIndex === set.start + 2 && rank === 3) wait = 'penchan';
-      else wait = 'ryanmen';
+      if (winningTileIndex === set.start + 1) wait = WaitType.Kanchan;
+      else if (winningTileIndex === set.start && rank === 7) wait = WaitType.Penchan;
+      else if (winningTileIndex === set.start + 2 && rank === 3) wait = WaitType.Penchan;
+      else wait = WaitType.Ryanmen;
       out.push({ sets: sets.slice(), wait });
     } else if (set.start === winningTileIndex) {
       // shanpon: winning tile completes this triplet; ron marks meld open
       const copy = sets.map((entry, index) =>
         index === setIndex ? { ...entry, open: !isTsumo } : entry,
       );
-      out.push({ sets: copy, wait: 'shanpon' });
+      out.push({ sets: copy, wait: WaitType.Shanpon });
     }
   });
-  if (out.length === 0) out.push({ sets: sets.slice(), wait: 'tanki' }); // fallback
+  if (out.length === 0) out.push({ sets: sets.slice(), wait: WaitType.Tanki }); // fallback
   return out;
 }

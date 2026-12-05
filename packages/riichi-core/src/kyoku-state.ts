@@ -1,9 +1,10 @@
+import { KyokuTurnPhase } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
 import type { PlayerState } from './player-state.js';
 import type { HandEndSummary } from './actions.js';
 
-export type TurnPhase = 'waiting' | 'draw' | 'discard' | 'claim_window' | 'ended';
+export { KyokuTurnPhase as TurnPhase } from '@paifu/game-protocol';
 
 export interface KyokuState {
   /** Absolute round index: 0=E1, 1=E2, … 4=S1, … */
@@ -17,7 +18,7 @@ export interface KyokuState {
   doraIndicators: TileCode[];
   uraIndicators: TileCode[];
   turnSeat: SeatIndex | null;
-  phase: TurnPhase;
+  phase: KyokuTurnPhase;
   lastDiscard: { tile: TileCode; seat: SeatIndex } | null;
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<SeatIndex>;

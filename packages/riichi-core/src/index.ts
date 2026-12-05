@@ -16,7 +16,14 @@ export {
   type MatchContext,
 } from './engine/riichi-engine.js';
 export { advanceDrawPhase } from './engine/advance-turn.js';
-export { DiscardSource, GameActionKind, MatchGamePhase } from '@paifu/game-protocol';
+export {
+  DiscardSource,
+  GameActionKind,
+  HandEndKind,
+  KyokuTurnPhase,
+  MatchGamePhase,
+  MeldKind,
+} from '@paifu/game-protocol';
 export { agariDeltas, ryuukyokuDeltas, scoreWin, isTenpai, counts } from './scoring/index.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
 export type { Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';

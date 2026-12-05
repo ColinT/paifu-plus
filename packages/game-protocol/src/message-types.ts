@@ -1,6 +1,9 @@
 import type { DiscardSource } from './discard-source.js';
 import type { GameActionKind } from './game-action-kind.js';
+import type { HandEndKind } from './hand-end-kind.js';
+import type { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { MatchGamePhase } from './match-game-phase.js';
+import type { MeldKind } from './meld-kind.js';
 import type { ProtocolErrorCode } from './protocol-error-code.js';
 
 export { DiscardSource } from './discard-source.js';
@@ -42,7 +45,7 @@ export type PlayerPublicWire = {
   readonly score: number;
   readonly riichi: boolean;
   readonly melds: readonly {
-    readonly kind: string;
+    readonly kind: MeldKind;
     readonly tiles: readonly number[];
     readonly fromSeat?: number;
   }[];
@@ -51,7 +54,7 @@ export type PlayerPublicWire = {
 };
 
 export type HandEndPublicWire = {
-  readonly kind: string;
+  readonly kind: HandEndKind;
   readonly winner?: number;
   readonly loser?: number;
   readonly winningTile?: number;
@@ -67,7 +70,7 @@ export type KyokuPublicWire = {
   readonly riichiSticks: number;
   readonly dealerSeat: number;
   readonly doraIndicators: readonly number[];
-  readonly phase: string;
+  readonly phase: KyokuTurnPhase;
   readonly turnSeat: number | null;
   readonly wallRemaining: number;
   readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;

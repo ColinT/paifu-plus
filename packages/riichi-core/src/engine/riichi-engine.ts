@@ -1,5 +1,11 @@
 import type { RiichiRulesetPolicy } from '../ruleset-policy.js';
-import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
+import {
+  DiscardSource,
+  GameActionKind,
+  HandEndKind,
+  KyokuTurnPhase,
+  MeldKind,
+} from '@paifu/game-protocol';
 import {
   canOfferTedashiDiscard,
   canOfferTsumogiriDiscard,
@@ -8,7 +14,7 @@ import {
 } from '../discard-source-validation.js';
 import { pondDiscard } from '../discard-pond.js';
 import type { PlayerAction, LegalAction, HandEndSummary } from '../actions.js';
-import type { KyokuState, TurnPhase } from '../kyoku-state.js';
+import type { KyokuState } from '../kyoku-state.js';
 import type { PlayerState } from '../player-state.js';
 import { roundWindSeat } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
@@ -59,14 +65,15 @@ export function createInitialKyoku(context: MatchContext): KyokuState {
     doraIndicators,
     uraIndicators,
     turnSeat: dealerSeat,
-    phase: dealerSeat === roundWindSeat(context.round) ? 'discard' : 'draw',
+    phase:
+      dealerSeat === roundWindSeat(context.round) ? KyokuTurnPhase.Discard : KyokuTurnPhase.Draw,
     lastDiscard: null,
     claimPasses: new Set(),
     pendingClaims: [],
     handEnd: null,
   };
 
-  if (state.phase === 'discard') {
+  if (state.phase === KyokuTurnPhase.Discard) {
     // Dealer already has 14; skip draw.
   }
   return state;
@@ -111,7 +118,7 @@ export function applyPlayerAction(
   action: PlayerAction,
   ruleset: RiichiRulesetPolicy,
 ): { state: KyokuState; error?: string } {
-  if (state.phase === 'ended') return { state, error: 'hand already ended' };
+  if (state.phase === KyokuTurnPhase.Ended) return { state, error: 'hand already ended' };
 
   const validation = ruleset.validateAction?.(state, seat, action);
   if (validation) return { state, error: validation };
@@ -154,12 +161,12 @@ export function getLegalActions(
   seat: SeatIndex,
   ruleset: RiichiRulesetPolicy,
 ): LegalAction[] {
-  if (state.phase === 'ended') return [];
+  if (state.phase === KyokuTurnPhase.Ended) return [];
 
   const actions: LegalAction[] = [];
   const player = state.players[seat];
 
-  if (state.phase === 'discard' && state.turnSeat === seat) {
+  if (state.phase === KyokuTurnPhase.Discard && state.turnSeat === seat) {
     for (const candidateTile of distinctDiscardCandidates(player)) {
       if (canOfferTsumogiriDiscard(player, candidateTile)) {
         actions.push({
@@ -205,7 +212,11 @@ export function getLegalActions(
     }
   }
 
-  if (state.phase === 'claim_window' && state.lastDiscard && state.lastDiscard.seat !== seat) {
+  if (
+    state.phase === KyokuTurnPhase.ClaimWindow &&
+    state.lastDiscard &&
+    state.lastDiscard.seat !== seat
+  ) {
     const called = state.lastDiscard.tile;
     if (isLegalWin(state, seat, false, called, ruleset.scoringRules())) {
       actions.push({ kind: GameActionKind.Ron });
@@ -219,7 +230,7 @@ export function getLegalActions(
     actions.push({ kind: GameActionKind.Pass });
   }
 
-  if (state.phase === 'discard' && state.turnSeat === seat && !player.riichi) {
+  if (state.phase === KyokuTurnPhase.Discard && state.turnSeat === seat && !player.riichi) {
     for (const candidateTile of ankanCandidates(player)) {
       actions.push({ kind: GameActionKind.Ankan, tile: candidateTile });
     }
@@ -265,7 +276,7 @@ function discardTile(
   player.lastDrawnTile = null;
   state.lastDiscard = { tile, seat };
   state.turnSeat = null;
-  state.phase = 'claim_window';
+  state.phase = KyokuTurnPhase.ClaimWindow;
   state.claimPasses = new Set();
   state.pendingClaims = [];
   player.riichiDeclaredThisTurn = false;
@@ -296,7 +307,7 @@ function resolveTsumo(
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const winningTile = player.concealed[player.concealed.length - 1]!;
-  const summary = ruleset.scoreWin(state, seat, 'tsumo', null, winningTile);
+  const summary = ruleset.scoreWin(state, seat, HandEndKind.Tsumo, null, winningTile);
   return endHand(state, summary);
 }
 
@@ -307,7 +318,7 @@ function resolveRon(
 ): { state: KyokuState; error?: string } {
   if (!state.lastDiscard) return { state, error: 'no discard to ron' };
   const loser = state.lastDiscard.seat;
-  const summary = ruleset.scoreWin(state, seat, 'ron', loser, state.lastDiscard.tile);
+  const summary = ruleset.scoreWin(state, seat, HandEndKind.Ron, loser, state.lastDiscard.tile);
   return endHand(state, summary);
 }
 
@@ -320,7 +331,7 @@ function resolvePass(
   if (state.claimPasses.size >= 3) {
     const nextSeat = nextSeatFromDiscard(state.lastDiscard!.seat);
     state.turnSeat = nextSeat;
-    state.phase = 'draw';
+    state.phase = KyokuTurnPhase.Draw;
     state.lastDiscard = null;
     state.claimPasses = new Set();
     return drawForCurrent(state, ruleset);
@@ -343,7 +354,7 @@ function drawForCurrent(
   drawnPlayer.concealed.push(drawn);
   sortHand(drawnPlayer.concealed);
   drawnPlayer.lastDrawnTile = drawn;
-  state.phase = 'discard';
+  state.phase = KyokuTurnPhase.Discard;
   return { state };
 }
 
@@ -355,7 +366,7 @@ function endHand(
     state.players[seatIndex as SeatIndex].score += summary.scoreDeltas[seatIndex];
   }
   state.handEnd = summary;
-  state.phase = 'ended';
+  state.phase = KyokuTurnPhase.Ended;
   return { state };
 }
 
@@ -423,7 +434,7 @@ function claimPon(state: KyokuState, seat: SeatIndex): { state: KyokuState; erro
     .slice(0, 2);
   removeTiles(player, fromHand);
   const meld: Meld = {
-    kind: 'pon',
+    kind: MeldKind.Pon,
     tiles: sortHand([called, ...fromHand]),
     calledTile: called,
     fromSeat: state.lastDiscard!.seat,
@@ -433,7 +444,7 @@ function claimPon(state: KyokuState, seat: SeatIndex): { state: KyokuState; erro
   clearCalledDiscard(state, state.lastDiscard!.seat);
   player.lastDrawnTile = null;
   state.turnSeat = seat;
-  state.phase = 'discard';
+  state.phase = KyokuTurnPhase.Discard;
   state.lastDiscard = null;
   state.claimPasses = new Set();
   return { state };
@@ -447,7 +458,7 @@ function claimChi(
   const called = state.lastDiscard!.tile;
   removeTiles(state.players[seat], [...tiles]);
   const meld: Meld = {
-    kind: 'chi',
+    kind: MeldKind.Chi,
     tiles: sortHand([called, tiles[0], tiles[1]]),
     calledTile: called,
     fromSeat: state.lastDiscard!.seat,
@@ -457,7 +468,7 @@ function claimChi(
   clearCalledDiscard(state, state.lastDiscard!.seat);
   state.players[seat].lastDrawnTile = null;
   state.turnSeat = seat;
-  state.phase = 'discard';
+  state.phase = KyokuTurnPhase.Discard;
   state.lastDiscard = null;
   return { state };
 }
@@ -471,7 +482,7 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
   );
   removeTiles(player, fromHand);
   const meld: Meld = {
-    kind: 'daiminkan',
+    kind: MeldKind.Daiminkan,
     tiles: sortHand([called, ...fromHand]),
     calledTile: called,
     fromSeat: state.lastDiscard!.seat,
@@ -482,7 +493,7 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
   revealKanDora(state);
   player.lastDrawnTile = null;
   state.turnSeat = seat;
-  state.phase = 'discard';
+  state.phase = KyokuTurnPhase.Discard;
   state.lastDiscard = null;
   return { state };
 }
@@ -506,7 +517,7 @@ function ankanCandidates(player: PlayerState): TileCode[] {
 function kakanCandidates(player: PlayerState): TileCode[] {
   const out: TileCode[] = [];
   for (const meld of player.melds) {
-    if (meld.kind !== 'pon') continue;
+    if (meld.kind !== MeldKind.Pon) continue;
     const normalizedPon = normalizeTile(meld.tiles[0]!);
     const extra = player.concealed.find((handTile) => normalizeTile(handTile) === normalizedPon);
     if (extra !== undefined) out.push(extra);
@@ -524,7 +535,7 @@ function claimAnkan(
   const four = player.concealed.filter((handTile) => normalizeTile(handTile) === normalizedTile);
   if (four.length < 4) return { state, error: 'invalid ankan' };
   removeTiles(player, four);
-  player.melds.push({ kind: 'ankan', tiles: sortHand(four) });
+  player.melds.push({ kind: MeldKind.Ankan, tiles: sortHand(four) });
   revealKanDora(state);
   const draw = drawFromWall(state.wall, 1);
   state.wall = draw.remaining;
@@ -533,7 +544,7 @@ function claimAnkan(
   sortHand(player.concealed);
   player.lastDrawnTile = rinshan;
   state.turnSeat = seat;
-  state.phase = 'discard';
+  state.phase = KyokuTurnPhase.Discard;
   return { state };
 }
 
@@ -544,19 +555,19 @@ function claimKakan(
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const ponIndex = player.melds.findIndex(
-    (meld) => meld.kind === 'pon' && tileMatchesNormalized(meld.tiles[0]!, tile),
+    (meld) => meld.kind === MeldKind.Pon && tileMatchesNormalized(meld.tiles[0]!, tile),
   );
   if (ponIndex < 0) return { state, error: 'no pon to upgrade' };
   removeTiles(player, [tile]);
   const pon = player.melds[ponIndex]!;
   player.melds[ponIndex] = {
-    kind: 'kakan',
+    kind: MeldKind.Kakan,
     tiles: sortHand([...pon.tiles, tile]),
     calledTile: pon.calledTile,
     fromSeat: pon.fromSeat,
   };
   revealKanDora(state);
-  state.phase = 'claim_window';
+  state.phase = KyokuTurnPhase.ClaimWindow;
   state.lastDiscard = { tile, seat };
   state.claimPasses = new Set();
   return { state };

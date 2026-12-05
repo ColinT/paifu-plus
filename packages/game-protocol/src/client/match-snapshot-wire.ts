@@ -3,7 +3,10 @@
  * The game-server builds snapshots in memory and only serializes outbound JSON; it never parses them back.
  */
 
+import { HAND_END_KIND_VALUES, HandEndKind } from '../hand-end-kind.js';
+import { KYOKU_TURN_PHASE_VALUES, KyokuTurnPhase } from '../kyoku-turn-phase.js';
 import { MATCH_GAME_PHASE_VALUES, MatchGamePhase } from '../match-game-phase.js';
+import { MELD_KIND_VALUES, MeldKind } from '../meld-kind.js';
 import {
   ServerMessageType,
   type GameActionWire,
@@ -64,7 +67,11 @@ function parseMelds(raw: unknown): PlayerPublicWire['melds'] {
   return raw.map((entry, index) => {
     const meldRecord = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);
     return {
-      kind: parseStringOrThrow(meldRecord['kind'], `melds[${index}].kind must be a string`),
+      kind: parseStringFromSetOrThrow(
+        meldRecord['kind'],
+        MELD_KIND_VALUES,
+        `melds[${index}].kind must be one of: ${[...MELD_KIND_VALUES].join(', ')}`,
+      ) as MeldKind,
       tiles: parseNumberArray(meldRecord['tiles'], `melds[${index}].tiles`),
       fromSeat:
         meldRecord['fromSeat'] === undefined
@@ -103,7 +110,11 @@ function parseKyokuPublicWire(raw: unknown): KyokuPublicWire | null {
     riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
     dealerSeat: parseNumberOrThrow(record['dealerSeat'], 'kyoku.dealerSeat must be a number'),
     doraIndicators: parseNumberArray(record['doraIndicators'], 'kyoku.doraIndicators'),
-    phase: parseStringOrThrow(record['phase'], 'kyoku.phase must be a string'),
+    phase: parseStringFromSetOrThrow(
+      record['phase'],
+      KYOKU_TURN_PHASE_VALUES,
+      `kyoku.phase must be one of: ${[...KYOKU_TURN_PHASE_VALUES].join(', ')}`,
+    ) as KyokuTurnPhase,
     turnSeat:
       record['turnSeat'] === null
         ? null
@@ -139,7 +150,11 @@ function parseHandEndPublicWire(raw: unknown): KyokuPublicWire['handEnd'] {
           })
         : undefined;
   return {
-    kind: parseStringOrThrow(record['kind'], 'handEnd.kind must be a string'),
+    kind: parseStringFromSetOrThrow(
+      record['kind'],
+      HAND_END_KIND_VALUES,
+      `handEnd.kind must be one of: ${[...HAND_END_KIND_VALUES].join(', ')}`,
+    ) as HandEndKind,
     winner:
       record['winner'] === undefined
         ? undefined

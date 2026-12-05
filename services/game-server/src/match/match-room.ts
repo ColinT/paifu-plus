@@ -1,6 +1,7 @@
 import type WebSocket from 'ws';
 import {
   ActionRejectedServerMessage,
+  KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotServerMessage,
   RoomStateServerMessage,
@@ -102,10 +103,10 @@ export class MatchRoom {
       return;
     }
     this.kyoku = result.state;
-    if (this.kyoku.phase === 'draw' && this.kyoku.turnSeat !== null) {
+    if (this.kyoku.phase === KyokuTurnPhase.Draw && this.kyoku.turnSeat !== null) {
       this.kyoku = advanceDrawPhase(this.kyoku, this.ruleset);
     }
-    if (this.kyoku.phase === 'ended') {
+    if (this.kyoku.phase === KyokuTurnPhase.Ended) {
       this.gamePhase = MatchGamePhase.HandEnd;
       for (let seatIndex = 0; seatIndex < 4; seatIndex++) {
         this.scores[seatIndex as SeatIndex] = this.kyoku.players[seatIndex as SeatIndex].score;

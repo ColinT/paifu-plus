@@ -22,6 +22,9 @@ export {
 } from './message-types.js';
 
 export { MatchGamePhase, MATCH_GAME_PHASE_VALUES } from './match-game-phase.js';
+export { KyokuTurnPhase, KYOKU_TURN_PHASE_VALUES } from './kyoku-turn-phase.js';
+export { HandEndKind, HAND_END_KIND_VALUES } from './hand-end-kind.js';
+export { MeldKind, MELD_KIND_VALUES } from './meld-kind.js';
 export { GameActionKind, GAME_ACTION_KIND_VALUES } from './game-action-kind.js';
 export { DiscardSource, DISCARD_SOURCE_VALUES } from './discard-source.js';
 export { ProtocolErrorCode, PROTOCOL_ERROR_CODE_VALUES } from './protocol-error-code.js';

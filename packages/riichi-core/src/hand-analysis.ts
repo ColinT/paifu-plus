@@ -1,5 +1,6 @@
 /** Minimal winning-shape checks (34-index space). */
 
+import { MeldKind } from '@paifu/game-protocol';
 import { SetKind } from './scoring/set-kind.js';
 import { normalizeTile, type TileCode } from './tiles.js';
 
@@ -122,7 +123,7 @@ function indexToRepresentativeTile(tileIndex: number): TileCode {
 /** True if `tile` would complete the hand (ron or tsumo). */
 export function canWinWith(
   concealed: readonly TileCode[],
-  melds: readonly { kind: string }[],
+  melds: readonly { kind: MeldKind }[],
   winningTile: TileCode,
 ): boolean {
   const meldCount = melds.length;

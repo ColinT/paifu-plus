@@ -2,6 +2,7 @@
  * Pluggable ruleset behavior. Concrete rules (Mahjong Soul, house rules) implement this.
  */
 
+import { HandEndKind } from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
 import type { HandEndSummary, LegalAction, PlayerAction } from './actions.js';
 import type { SeatIndex } from './seat.js';
@@ -23,7 +24,7 @@ export interface RiichiRulesetPolicy {
   scoreWin(
     state: KyokuState,
     winner: SeatIndex,
-    kind: 'tsumo' | 'ron',
+    kind: HandEndKind.Tsumo | HandEndKind.Ron,
     losingSeat: SeatIndex | null,
     winningTile: TileCode,
   ): HandEndSummary;

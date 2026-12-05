@@ -1,4 +1,4 @@
-import { MatchGamePhase } from '@paifu/game-protocol';
+import { HandEndKind, KyokuTurnPhase, MatchGamePhase, MeldKind } from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import type { LegalAction } from './actions.js';
@@ -12,7 +12,7 @@ export interface PlayerPublicSnapshot {
   readonly score: number;
   readonly riichi: boolean;
   readonly melds: readonly {
-    readonly kind: string;
+    readonly kind: MeldKind;
     readonly tiles: readonly number[];
     readonly fromSeat?: number;
   }[];
@@ -26,7 +26,7 @@ export interface KyokuPublicSnapshot {
   readonly riichiSticks: number;
   readonly dealerSeat: number;
   readonly doraIndicators: readonly number[];
-  readonly phase: string;
+  readonly phase: KyokuTurnPhase;
   readonly turnSeat: number | null;
   readonly wallRemaining: number;
   readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
@@ -34,7 +34,7 @@ export interface KyokuPublicSnapshot {
 }
 
 export interface HandEndPublicSnapshot {
-  readonly kind: string;
+  readonly kind: HandEndKind;
   readonly winner?: number;
   readonly loser?: number;
   readonly winningTile?: number;
@@ -102,8 +102,8 @@ export function buildMatchSnapshot(
   }
 
   let legalActions: LegalAction[] = [];
-  if (kyoku && ruleset && viewerSeat !== null && kyoku.phase !== 'ended') {
-    if (kyoku.phase === 'draw') {
+  if (kyoku && ruleset && viewerSeat !== null && kyoku.phase !== KyokuTurnPhase.Ended) {
+    if (kyoku.phase === KyokuTurnPhase.Draw) {
       const advanced = { ...kyoku };
       // Caller should advance draw before snapshot; still expose empty legal until discard.
     }

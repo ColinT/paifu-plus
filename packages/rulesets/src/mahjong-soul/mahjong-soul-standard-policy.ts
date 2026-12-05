@@ -17,6 +17,7 @@ import {
   type SeatIndex,
   type TileCode,
 } from '@paifu/riichi-core';
+import { HandEndKind } from '@paifu/game-protocol';
 import { RulesetId } from '../ruleset-id.js';
 
 function seededRandom(seed: string): () => number {
@@ -86,12 +87,12 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   scoreWin(
     state: KyokuState,
     winner: SeatIndex,
-    kind: 'tsumo' | 'ron',
+    kind: HandEndKind.Tsumo | HandEndKind.Ron,
     loser: SeatIndex | null,
     winningTile: TileCode,
   ): HandEndSummary {
     const rules = this.scoringRules();
-    const isTsumo = kind === 'tsumo';
+    const isTsumo = kind === HandEndKind.Tsumo;
     const scored = evaluateWin(state, winner, isTsumo, winningTile, rules);
     if (!scored.valid) {
       throw new Error('scoreWin called without a valid yaku hand');
@@ -126,7 +127,10 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
       return isTenpai(counts(player.concealed), player.melds.length);
     });
     const deltas = ryuukyokuDeltas(tenpaiFlags);
-    return { kind: 'ryuukyoku', scoreDeltas: deltas as [number, number, number, number] };
+    return {
+      kind: HandEndKind.Ryuukyoku,
+      scoreDeltas: deltas as [number, number, number, number],
+    };
   }
 }
 

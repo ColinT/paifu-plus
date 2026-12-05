@@ -2,7 +2,8 @@
 
 import { isTerminalOrHonor } from './hand.js';
 import { SetKind } from './set-kind.js';
-import type { FullSet, WaitType, WinContext } from './types.js';
+import { WaitType } from './wait-type.js';
+import type { FullSet, WinContext } from './types.js';
 
 const DRAGONS = [31, 32, 33];
 
@@ -15,7 +16,7 @@ export function isPinfuShape(
 ): boolean {
   if (!menzen) return false;
   if (!sets.every((set) => set.kind === SetKind.Sequence)) return false;
-  if (wait !== 'ryanmen') return false;
+  if (wait !== WaitType.Ryanmen) return false;
   if (DRAGONS.includes(pair) || pair === ctx.roundWind || pair === ctx.seatWind) return false;
   return true;
 }
@@ -30,7 +31,7 @@ export function calcFu(
   if (isPinfuShape(sets, pair, wait, ctx, menzen)) return ctx.isTsumo ? 20 : 30;
 
   let fu = 20;
-  if (wait === 'kanchan' || wait === 'penchan' || wait === 'tanki') fu += 2;
+  if (wait === WaitType.Kanchan || wait === WaitType.Penchan || wait === WaitType.Tanki) fu += 2;
   if (DRAGONS.includes(pair)) fu += 2;
   if (pair === ctx.roundWind) fu += 2;
   if (pair === ctx.seatWind) fu += 2;

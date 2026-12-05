@@ -1,4 +1,4 @@
-import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
+import { DiscardSource, GameActionKind, HandEndKind } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
 
@@ -30,7 +30,7 @@ export interface ActionResult {
 }
 
 export interface HandEndSummary {
-  readonly kind: 'tsumo' | 'ron' | 'ryuukyoku';
+  readonly kind: HandEndKind;
   readonly winner?: SeatIndex;
   readonly loser?: SeatIndex;
   readonly winningTile?: TileCode;

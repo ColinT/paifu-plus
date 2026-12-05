@@ -1,7 +1,8 @@
+import { MeldKind } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
 
-export type MeldKind = 'chi' | 'pon' | 'ankan' | 'daiminkan' | 'kakan';
+export { MeldKind } from '@paifu/game-protocol';
 
 export interface Meld {
   readonly kind: MeldKind;
@@ -14,14 +15,14 @@ export interface Meld {
 
 export function meldTileCount(kind: MeldKind): number {
   switch (kind) {
-    case 'chi':
+    case MeldKind.Chi:
       return 3;
-    case 'pon':
+    case MeldKind.Pon:
       return 3;
-    case 'ankan':
-    case 'daiminkan':
+    case MeldKind.Ankan:
+    case MeldKind.Daiminkan:
       return 4;
-    case 'kakan':
+    case MeldKind.Kakan:
       return 4;
   }
 }

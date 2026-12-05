@@ -1,3 +1,4 @@
+import { WaitType } from '../../wait-type.js';
 import { DRAGON_TILES } from '../constants.js';
 import type { YakuCheckContext } from '../context.js';
 import type { YakuChecker } from '../yaku-checker.js';
@@ -7,7 +8,7 @@ const DRAGONS = DRAGON_TILES as readonly number[];
 
 export class PinfuChecker implements YakuChecker {
   detect({ parsed, sequences, menzen, win }: YakuCheckContext): readonly YakuLine[] {
-    if (!menzen || sequences.length !== 4 || parsed.waitType !== 'ryanmen') return [];
+    if (!menzen || sequences.length !== 4 || parsed.waitType !== WaitType.Ryanmen) return [];
     const pairYakuhai =
       DRAGONS.includes(parsed.pair) ||
       parsed.pair === win.roundWind ||
