@@ -1,7 +1,15 @@
 export * from './tiles.js';
 export * from './seat.js';
 export * from './meld.js';
-export * from './wall.js';
+export {
+  buildRiichiTileset,
+  buildTilesetMultiset,
+  drawFromWall,
+  shuffleWall,
+  sortHand,
+  standardRiichiIdentityTiles,
+  substituteRedFivesInTileset,
+} from './wall.js';
 export * from './actions.js';
 export * from './player-state.js';
 export * from './kyoku-state.js';

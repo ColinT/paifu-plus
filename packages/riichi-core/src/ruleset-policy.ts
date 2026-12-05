@@ -15,6 +15,9 @@ export interface RiichiRulesetPolicy {
   readonly startingScore: number;
   readonly redFiveTiles: readonly TileCode[];
 
+  /** Full tile multiset for one kyoku (pre-shuffle; includes dead-wall tiles). */
+  buildTileset(): readonly TileCode[];
+
   /** Han/fu/yaku table flags (Mahjong Soul vs house rules). */
   scoringRules(): Rules;
 

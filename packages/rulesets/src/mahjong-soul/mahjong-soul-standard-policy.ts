@@ -1,6 +1,7 @@
 import {
   GameActionKind,
   agariDeltas,
+  buildRiichiTileset,
   counts,
   evaluateWin,
   isLegalWin,
@@ -55,6 +56,10 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
 
   createSeededRandom(seed: string): () => number {
     return seededRandom(seed);
+  }
+
+  buildTileset(): readonly TileCode[] {
+    return buildRiichiTileset(this.redFiveTiles);
   }
 
   refineLegalActions(_state: KyokuState, _seat: SeatIndex, actions: LegalAction[]): LegalAction[] {
