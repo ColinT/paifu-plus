@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { HttpStatus } from '@paifu/http';
+import { setFirebaseUserForRequest } from '../../auth/firebase-user-for-request.js';
 import {
   FirebaseAuthUnavailableError,
   verifyFirebaseIdToken,
@@ -8,7 +9,7 @@ import { GameServerEnvironmentVariable } from '../../environment/game-server-env
 
 /**
  * Requires `Authorization: Bearer <Firebase ID token>`.
- * Sets `request.firebaseUser` on success. Use on authenticated v1 routes only.
+ * Stores the verified user for this request (see `firebaseUserForExpressRequest`). Use on authenticated v1 routes only.
  */
 export const requireFirebaseIdToken: RequestHandler = async (request, response, next) => {
   const authorization = request.headers.authorization;
@@ -22,7 +23,7 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
 
   try {
     const idToken = authorization.slice('Bearer '.length);
-    request.firebaseUser = await verifyFirebaseIdToken(idToken);
+    setFirebaseUserForRequest(request, await verifyFirebaseIdToken(idToken));
     next();
   } catch (error) {
     if (error instanceof FirebaseAuthUnavailableError) {

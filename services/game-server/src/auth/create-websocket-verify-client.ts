@@ -1,5 +1,6 @@
 import { HttpStatus } from '@paifu/http';
 import type { IncomingMessage } from 'node:http';
+import { setFirebaseUserForRequest } from './firebase-user-for-request.js';
 import { readIdTokenFromUpgradeRequest } from './read-id-token-from-upgrade-request.js';
 import { verifyFirebaseIdToken } from './verify-firebase-id-token.js';
 
@@ -39,7 +40,7 @@ async function verifyClient(
     return { ok: false, code: HttpStatus.Unauthorized, message: 'Unauthorized' };
   }
   try {
-    request.firebaseUser = await verifyFirebaseIdToken(idToken);
+    setFirebaseUserForRequest(request, await verifyFirebaseIdToken(idToken));
     return { ok: true };
   } catch {
     return { ok: false, code: HttpStatus.Unauthorized, message: 'Unauthorized' };
