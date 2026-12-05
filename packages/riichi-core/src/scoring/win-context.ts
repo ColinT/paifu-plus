@@ -22,6 +22,7 @@ export function buildWinContext(
   isTsumo: boolean,
   winningTile: TileId,
   ruleset: RiichiRuleset,
+  loser: SeatIndex | null = isTsumo ? null : (state.lastDiscard?.seat ?? null),
 ): WinContext {
   const player = state.players[winner];
   return {
@@ -40,6 +41,12 @@ export function buildWinContext(
     uraIndicators: [...state.uraIndicators],
     riichi: player.riichi,
     ippatsu: player.ippatsu,
+    match: {
+      kyoku: state,
+      winner,
+      loser,
+      winningTile,
+    },
     rules: ruleset.scoring,
     yakuScoring: ruleset.yakuScoring,
   };

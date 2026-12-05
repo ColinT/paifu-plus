@@ -1,7 +1,10 @@
 import {
   Yaku,
+  standardConditionalSituationCheckers,
   standardRiichiYakuCheckers,
   yakumanCheckers,
+  conditionalOpenRiichiChecker,
+  openRiichiDealInYakumanChecker,
   type YakuCheckContext,
   type YakuScoringPolicy,
 } from '@paifu/riichi-core';
@@ -17,11 +20,13 @@ const YAKUMAN_YAKU = new Set<Yaku>([
   Yaku.AllGreen,
   Yaku.NineGates,
   Yaku.FourQuads,
+  Yaku.OpenRiichiDealIn,
 ]);
 
 const FLAT_HAN: Partial<Record<Yaku, number>> = {
   [Yaku.Riichi]: 1,
   [Yaku.DoubleRiichi]: 2,
+  [Yaku.OpenRiichi]: 2,
   [Yaku.Ippatsu]: 1,
   [Yaku.ClosedTsumo]: 1,
   [Yaku.Haitei]: 1,
@@ -49,6 +54,7 @@ const FLAT_HAN: Partial<Record<Yaku, number>> = {
   [Yaku.FullFlush]: 5,
   [Yaku.SevenPairs]: 2,
   [Yaku.ThirteenOrphans]: 13,
+  [Yaku.OpenRiichiDealIn]: 13,
 };
 
 export function ladderHanFor(yaku: Yaku, context: YakuCheckContext): number {
@@ -70,9 +76,17 @@ export function ladderHanFor(yaku: Yaku, context: YakuCheckContext): number {
   }
 }
 
+/** Ladder: open-riichi deal-in yakuman unless loser proves every discard was furiten deal-in. */
+const ladderOpenRiichiDealInYakuman = openRiichiDealInYakumanChecker({
+  enabled: true,
+  allowProofDefense: true,
+});
+
 export const ladderYakuScoring: YakuScoringPolicy = {
   standardCheckers: standardRiichiYakuCheckers,
   yakumanCheckers,
+  conditionalCheckers: [...standardConditionalSituationCheckers, conditionalOpenRiichiChecker],
+  conditionalYakumanCheckers: [ladderOpenRiichiDealInYakuman],
   hanFor: ladderHanFor,
   countsAsYakuman: (yaku) => YAKUMAN_YAKU.has(yaku),
 };

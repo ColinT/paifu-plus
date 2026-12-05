@@ -118,6 +118,7 @@ function makeEmptyPlayer(
     discards: [],
     lastDrawnTile: null,
     riichi: false,
+    openRiichi: false,
     riichiDeclaredThisTurn: false,
     ippatsu: false,
     menzen: true,

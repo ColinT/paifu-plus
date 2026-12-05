@@ -26,6 +26,8 @@ export enum Yaku {
   LittleFourWinds = 'little_four_winds',
   LittleThreeDragons = 'little_three_dragons',
   MixedTripleSequence = 'mixed_triple_sequence',
+  OpenRiichi = 'open_riichi',
+  OpenRiichiDealIn = 'open_riichi_deal_in',
   NineGates = 'nine_gates',
   Pinfu = 'pinfu',
   PrevalentWind = 'prevalent_wind',

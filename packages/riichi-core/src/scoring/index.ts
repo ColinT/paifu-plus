@@ -3,7 +3,7 @@
 import { counts, toIndex, akaCount, doraFromIndicator, canSequence } from './hand.js';
 import { defaultChiitoitsuMode } from './chiitoitsu.js';
 import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
-import { collectYakuLines } from './yaku-scoring-policy.js';
+import { collectAllConditionalYakuLines, collectYakuLines } from './yaku-scoring-policy.js';
 import { buildTilesOnlyYakuContext, concealedTileIndexes } from './yaku/context.js';
 import { chiitoitsuHandCheckers } from './standard-riichi-yaku-checkers.js';
 import { detectYaku } from './yaku.js';
@@ -96,8 +96,9 @@ export function scoreWin(ctx: WinContext): ScoreResult {
         menzen,
         concealedTileIndexes(catalog, ctx.concealed, ctx.winningTile),
       );
-      const lines = collectYakuLines(scoring, tileContext, chiitoitsuHandCheckers);
-      return finalizeStandard(lines, 25, dora, doraLines(dora));
+      const shapeLines = collectYakuLines(scoring, tileContext, chiitoitsuHandCheckers);
+      const situationalLines = collectAllConditionalYakuLines(scoring, tileContext, ctx);
+      return finalizeStandard([...situationalLines, ...shapeLines], 25, dora, doraLines(dora));
     }
   }
 

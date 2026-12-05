@@ -48,12 +48,23 @@ export type {
   YakuScoringPolicy,
 } from './scoring/types.js';
 export type { YakuChecker } from './scoring/yaku/yaku-checker.js';
+export type { ConditionalYakuChecker } from './scoring/yaku/conditional-yaku-checker.js';
+export type {
+  ConditionalYakuContext,
+  WinMatchContext,
+} from './scoring/yaku/conditional-yaku-context.js';
 export type { YakuCheckContext } from './scoring/yaku/context.js';
+export type { OpenRiichiDealInYakumanRule } from './scoring/yaku/checkers/open-riichi-checkers.js';
 export {
   standardRiichiYakuCheckers,
+  standardConditionalSituationCheckers,
   chiitoitsuHandCheckers,
   yakumanCheckers,
 } from './scoring/standard-riichi-yaku-checkers.js';
+export {
+  conditionalOpenRiichiChecker,
+  openRiichiDealInYakumanChecker,
+} from './scoring/yaku/checkers/open-riichi-checkers.js';
 export { collectYakuLines } from './scoring/yaku-scoring-policy.js';
 export { gameActionFromWire, gameActionToWire } from './wire-game-action.js';
 export type { TileGameAction } from './wire-game-action.js';

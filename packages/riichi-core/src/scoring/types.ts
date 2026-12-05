@@ -1,4 +1,5 @@
 import type { HandEndYakuLine, MeldKind } from '@paifu/game-protocol';
+import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
 import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 
 export type { Yaku } from '@paifu/game-protocol';
@@ -50,6 +51,8 @@ export interface WinContext {
   houtei?: boolean;
   rinshan?: boolean;
   chankan?: boolean;
+  /** Full kyoku at agari; required for ruleset conditional yaku checkers. */
+  match?: WinMatchContext | null;
   rules: Rules;
   yakuScoring: YakuScoringPolicy;
 }

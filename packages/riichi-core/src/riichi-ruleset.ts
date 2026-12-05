@@ -11,5 +11,6 @@ export interface RiichiRuleset {
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly scoring: Rules;
+  /** Han tables plus hand-shape and situational (full-kyoku) yaku checkers. */
   readonly yakuScoring: YakuScoringPolicy;
 }
