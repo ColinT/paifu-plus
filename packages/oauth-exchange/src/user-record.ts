@@ -6,8 +6,8 @@ import {
 } from '@paifu/parse';
 import { type PublicUserId, PublicUserIdService } from './public-user-id-service.js';
 
-/** Default `users.displayName` written at account creation and used when legacy docs omit the field. */
-export const DEFAULT_TABLE_DISPLAY_NAME = 'Player';
+/** Default `users.displayName` for new accounts and when legacy docs omit the field. */
+export const DEFAULT_DISPLAY_NAME = 'Player';
 
 /** Stored shape of `users/{firebaseUserId}` after a read from Firestore. */
 export type UserRecord = Readonly<{
@@ -25,7 +25,7 @@ export class UserRecordPayload {
     const displayNameRaw = data['displayName'];
     const displayName =
       displayNameRaw === undefined || displayNameRaw === null
-        ? DEFAULT_TABLE_DISPLAY_NAME
+        ? DEFAULT_DISPLAY_NAME
         : parseNonEmptyTrimmedStringOrThrow(
             displayNameRaw,
             'User record field "displayName" must be a non-empty string',
