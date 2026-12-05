@@ -1,4 +1,5 @@
 import type { RiichiRulesetPolicy } from '../ruleset-policy.js';
+import { GameActionKind } from '@paifu/game-protocol';
 import type { PlayerAction, LegalAction, HandEndSummary } from '../actions.js';
 import type { KyokuState, TurnPhase } from '../kyoku-state.js';
 import type { PlayerState } from '../player-state.js';
@@ -115,25 +116,25 @@ export function applyPlayerAction(
   const next = cloneState(state);
 
   switch (action.kind) {
-    case 'discard':
+    case GameActionKind.Discard:
       return discardTile(next, seat, action.tile, ruleset);
-    case 'riichi':
+    case GameActionKind.Riichi:
       return declareRiichi(next, seat, action.tile, ruleset);
-    case 'tsumo':
+    case GameActionKind.Tsumo:
       return resolveTsumo(next, seat, ruleset);
-    case 'ron':
+    case GameActionKind.Ron:
       return resolveRon(next, seat, ruleset);
-    case 'pass':
+    case GameActionKind.Pass:
       return resolvePass(next, seat, ruleset);
-    case 'pon':
+    case GameActionKind.Pon:
       return claimPon(next, seat);
-    case 'chi':
+    case GameActionKind.Chi:
       return claimChi(next, seat, action.tiles);
-    case 'ankan':
+    case GameActionKind.Ankan:
       return claimAnkan(next, seat, action.tile);
-    case 'daiminkan':
+    case GameActionKind.Daiminkan:
       return claimDaiminkan(next, seat);
-    case 'kakan':
+    case GameActionKind.Kakan:
       return claimKakan(next, seat, action.tile);
     default:
       return { state, error: 'unknown action' };
@@ -152,20 +153,20 @@ export function getLegalActions(
 
   if (state.phase === 'discard' && state.turnSeat === seat) {
     for (const t of distinctDiscardCandidates(player)) {
-      actions.push({ kind: 'discard', tile: t });
+      actions.push({ kind: GameActionKind.Discard, tile: t });
       if (
         player.menzen &&
         !player.riichi &&
         player.score >= 1000 &&
         isTenpaiAfterDiscard(player, t)
       ) {
-        actions.push({ kind: 'riichi', tile: t });
+        actions.push({ kind: GameActionKind.Riichi, tile: t });
       }
     }
     if (player.concealed.length % 3 === 2) {
       const winTile = player.concealed[player.concealed.length - 1]!;
       if (isLegalWin(state, seat, true, winTile, ruleset.scoringRules())) {
-        actions.push({ kind: 'tsumo' });
+        actions.push({ kind: GameActionKind.Tsumo });
       }
     }
   }
@@ -173,20 +174,20 @@ export function getLegalActions(
   if (state.phase === 'claim_window' && state.lastDiscard && state.lastDiscard.seat !== seat) {
     const called = state.lastDiscard.tile;
     if (isLegalWin(state, seat, false, called, ruleset.scoringRules())) {
-      actions.push({ kind: 'ron' });
+      actions.push({ kind: GameActionKind.Ron });
     }
-    if (canPon(player, called)) actions.push({ kind: 'pon' });
-    if (canDaiminkan(player, called)) actions.push({ kind: 'daiminkan' });
+    if (canPon(player, called)) actions.push({ kind: GameActionKind.Pon });
+    if (canDaiminkan(player, called)) actions.push({ kind: GameActionKind.Daiminkan });
     if (relativeSeat(seat, state.lastDiscard.seat) === 1 && canChi(player, called)) {
       const chis = chiOptions(player, called);
-      for (const tiles of chis) actions.push({ kind: 'chi', tiles });
+      for (const tiles of chis) actions.push({ kind: GameActionKind.Chi, tiles });
     }
-    actions.push({ kind: 'pass' });
+    actions.push({ kind: GameActionKind.Pass });
   }
 
   if (state.phase === 'discard' && state.turnSeat === seat && !player.riichi) {
-    for (const t of ankanCandidates(player)) actions.push({ kind: 'ankan', tile: t });
-    for (const t of kakanCandidates(player)) actions.push({ kind: 'kakan', tile: t });
+    for (const t of ankanCandidates(player)) actions.push({ kind: GameActionKind.Ankan, tile: t });
+    for (const t of kakanCandidates(player)) actions.push({ kind: GameActionKind.Kakan, tile: t });
   }
 
   return ruleset.refineLegalActions(state, seat, actions);
@@ -556,13 +557,22 @@ function cloneState(state: KyokuState): KyokuState {
 function actionsEqual(a: PlayerAction, b: PlayerAction): boolean {
   if (a.kind !== b.kind) return false;
   switch (a.kind) {
-    case 'discard':
-    case 'riichi':
-    case 'ankan':
-    case 'kakan':
-      return b.kind === a.kind && b.tile === a.tile;
-    case 'chi':
-      return b.kind === 'chi' && a.tiles[0] === b.tiles[0] && a.tiles[1] === b.tiles[1];
+    case GameActionKind.Discard:
+    case GameActionKind.Riichi:
+    case GameActionKind.Ankan:
+    case GameActionKind.Kakan:
+      return (
+        (b.kind === GameActionKind.Discard ||
+          b.kind === GameActionKind.Riichi ||
+          b.kind === GameActionKind.Ankan ||
+          b.kind === GameActionKind.Kakan) &&
+        a.kind === b.kind &&
+        a.tile === b.tile
+      );
+    case GameActionKind.Chi:
+      return (
+        b.kind === GameActionKind.Chi && a.tiles[0] === b.tiles[0] && a.tiles[1] === b.tiles[1]
+      );
     default:
       return true;
   }

@@ -22,6 +22,7 @@ export {
 } from './message-types.js';
 
 export { MatchGamePhase, MATCH_GAME_PHASE_VALUES } from './match-game-phase.js';
+export { GameActionKind, GAME_ACTION_KIND_VALUES } from './game-action-kind.js';
 export { parseGameActionWire } from './game-action-wire.js';
 export { parseMatchSnapshotWire } from './client/match-snapshot-wire.js';
 

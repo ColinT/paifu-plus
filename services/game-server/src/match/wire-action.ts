@@ -1,52 +1,52 @@
-import type { GameActionWire } from '@paifu/game-protocol';
+import { GameActionKind, type GameActionWire } from '@paifu/game-protocol';
 import type { PlayerAction } from '@paifu/riichi-core';
 
 export function toPlayerAction(wire: GameActionWire): PlayerAction {
   switch (wire.kind) {
-    case 'discard':
-      return { kind: 'discard', tile: wire.tile };
-    case 'riichi':
-      return { kind: 'riichi', tile: wire.tile };
-    case 'tsumo':
-      return { kind: 'tsumo' };
-    case 'ron':
-      return { kind: 'ron' };
-    case 'pass':
-      return { kind: 'pass' };
-    case 'pon':
-      return { kind: 'pon' };
-    case 'chi':
-      return { kind: 'chi', tiles: wire.tiles };
-    case 'ankan':
-      return { kind: 'ankan', tile: wire.tile };
-    case 'daiminkan':
-      return { kind: 'daiminkan' };
-    case 'kakan':
-      return { kind: 'kakan', tile: wire.tile };
+    case GameActionKind.Discard:
+      return { kind: GameActionKind.Discard, tile: wire.tile };
+    case GameActionKind.Riichi:
+      return { kind: GameActionKind.Riichi, tile: wire.tile };
+    case GameActionKind.Tsumo:
+      return { kind: GameActionKind.Tsumo };
+    case GameActionKind.Ron:
+      return { kind: GameActionKind.Ron };
+    case GameActionKind.Pass:
+      return { kind: GameActionKind.Pass };
+    case GameActionKind.Pon:
+      return { kind: GameActionKind.Pon };
+    case GameActionKind.Chi:
+      return { kind: GameActionKind.Chi, tiles: wire.tiles };
+    case GameActionKind.Ankan:
+      return { kind: GameActionKind.Ankan, tile: wire.tile };
+    case GameActionKind.Daiminkan:
+      return { kind: GameActionKind.Daiminkan };
+    case GameActionKind.Kakan:
+      return { kind: GameActionKind.Kakan, tile: wire.tile };
   }
 }
 
 export function toGameActionWire(action: PlayerAction): GameActionWire {
   switch (action.kind) {
-    case 'discard':
-      return { kind: 'discard', tile: action.tile };
-    case 'riichi':
-      return { kind: 'riichi', tile: action.tile };
-    case 'tsumo':
-      return { kind: 'tsumo' };
-    case 'ron':
-      return { kind: 'ron' };
-    case 'pass':
-      return { kind: 'pass' };
-    case 'pon':
-      return { kind: 'pon' };
-    case 'chi':
-      return { kind: 'chi', tiles: action.tiles };
-    case 'ankan':
-      return { kind: 'ankan', tile: action.tile };
-    case 'daiminkan':
-      return { kind: 'daiminkan' };
-    case 'kakan':
-      return { kind: 'kakan', tile: action.tile };
+    case GameActionKind.Discard:
+      return { kind: GameActionKind.Discard, tile: action.tile };
+    case GameActionKind.Riichi:
+      return { kind: GameActionKind.Riichi, tile: action.tile };
+    case GameActionKind.Tsumo:
+      return { kind: GameActionKind.Tsumo };
+    case GameActionKind.Ron:
+      return { kind: GameActionKind.Ron };
+    case GameActionKind.Pass:
+      return { kind: GameActionKind.Pass };
+    case GameActionKind.Pon:
+      return { kind: GameActionKind.Pon };
+    case GameActionKind.Chi:
+      return { kind: GameActionKind.Chi, tiles: action.tiles };
+    case GameActionKind.Ankan:
+      return { kind: GameActionKind.Ankan, tile: action.tile };
+    case GameActionKind.Daiminkan:
+      return { kind: GameActionKind.Daiminkan };
+    case GameActionKind.Kakan:
+      return { kind: GameActionKind.Kakan, tile: action.tile };
   }
 }

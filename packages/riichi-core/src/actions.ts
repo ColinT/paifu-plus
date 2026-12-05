@@ -1,18 +1,18 @@
+import { GameActionKind } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
-import type { MeldKind } from './meld.js';
 
 export type PlayerAction =
-  | { readonly kind: 'discard'; readonly tile: TileCode }
-  | { readonly kind: 'riichi'; readonly tile: TileCode }
-  | { readonly kind: 'tsumo' }
-  | { readonly kind: 'ron' }
-  | { readonly kind: 'pass' }
-  | { readonly kind: 'pon' }
-  | { readonly kind: 'chi'; readonly tiles: readonly [TileCode, TileCode] }
-  | { readonly kind: 'ankan'; readonly tile: TileCode }
-  | { readonly kind: 'daiminkan' }
-  | { readonly kind: 'kakan'; readonly tile: TileCode };
+  | { readonly kind: GameActionKind.Discard; readonly tile: TileCode }
+  | { readonly kind: GameActionKind.Riichi; readonly tile: TileCode }
+  | { readonly kind: GameActionKind.Tsumo }
+  | { readonly kind: GameActionKind.Ron }
+  | { readonly kind: GameActionKind.Pass }
+  | { readonly kind: GameActionKind.Pon }
+  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [TileCode, TileCode] }
+  | { readonly kind: GameActionKind.Ankan; readonly tile: TileCode }
+  | { readonly kind: GameActionKind.Daiminkan }
+  | { readonly kind: GameActionKind.Kakan; readonly tile: TileCode };
 
 export type LegalAction = PlayerAction;
 

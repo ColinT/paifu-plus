@@ -1,12 +1,14 @@
+import type { GameActionKind } from './game-action-kind.js';
+import type { MatchGamePhase } from './match-game-phase.js';
+
+export { GameActionKind } from './game-action-kind.js';
+export { MatchGamePhase } from './match-game-phase.js';
+
 export enum ClientMessageType {
   Ping = 'ping',
   JoinRoom = 'join_room',
   GameAction = 'game_action',
 }
-
-import type { MatchGamePhase } from './match-game-phase.js';
-
-export { MatchGamePhase } from './match-game-phase.js';
 
 export enum ServerMessageType {
   Pong = 'pong',
@@ -19,16 +21,16 @@ export enum ServerMessageType {
 
 /** Player intent on the authoritative match (JSON-friendly). */
 export type GameActionWire =
-  | { readonly kind: 'discard'; readonly tile: number }
-  | { readonly kind: 'riichi'; readonly tile: number }
-  | { readonly kind: 'tsumo' }
-  | { readonly kind: 'ron' }
-  | { readonly kind: 'pass' }
-  | { readonly kind: 'pon' }
-  | { readonly kind: 'chi'; readonly tiles: readonly [number, number] }
-  | { readonly kind: 'ankan'; readonly tile: number }
-  | { readonly kind: 'daiminkan' }
-  | { readonly kind: 'kakan'; readonly tile: number };
+  | { readonly kind: GameActionKind.Discard; readonly tile: number }
+  | { readonly kind: GameActionKind.Riichi; readonly tile: number }
+  | { readonly kind: GameActionKind.Tsumo }
+  | { readonly kind: GameActionKind.Ron }
+  | { readonly kind: GameActionKind.Pass }
+  | { readonly kind: GameActionKind.Pon }
+  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [number, number] }
+  | { readonly kind: GameActionKind.Ankan; readonly tile: number }
+  | { readonly kind: GameActionKind.Daiminkan }
+  | { readonly kind: GameActionKind.Kakan; readonly tile: number };
 
 export type PlayerPublicWire = {
   readonly seat: number;

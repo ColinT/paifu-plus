@@ -1,14 +1,5 @@
-import type {
-  HandEndSummary,
-  KyokuState,
-  LegalAction,
-  PlayerAction,
-  RiichiRulesetPolicy,
-  Rules,
-  SeatIndex,
-  TileCode,
-} from '@paifu/riichi-core';
 import {
+  GameActionKind,
   agariDeltas,
   counts,
   evaluateWin,
@@ -17,6 +8,14 @@ import {
   ryuukyokuDeltas,
   tile,
   waitingTiles,
+  type HandEndSummary,
+  type KyokuState,
+  type LegalAction,
+  type PlayerAction,
+  type RiichiRulesetPolicy,
+  type Rules,
+  type SeatIndex,
+  type TileCode,
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
 
@@ -64,18 +63,18 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   validateAction(state: KyokuState, seat: SeatIndex, action: PlayerAction): string | null {
     const player = state.players[seat];
     const rules = this.scoringRules();
-    if (action.kind === 'riichi') {
+    if (action.kind === GameActionKind.Riichi) {
       if (!player.menzen) return 'open hand cannot declare riichi';
       if (player.riichi) return 'already in riichi';
       if (!isTenpaiAfterDiscard(player, action.tile)) return 'not tenpai after riichi discard';
     }
-    if (action.kind === 'tsumo') {
+    if (action.kind === GameActionKind.Tsumo) {
       const winTile = player.concealed[player.concealed.length - 1];
       if (winTile === undefined || !isLegalWin(state, seat, true, winTile, rules)) {
         return 'no valid tsumo';
       }
     }
-    if (action.kind === 'ron') {
+    if (action.kind === GameActionKind.Ron) {
       const called = state.lastDiscard?.tile;
       if (called === undefined || !isLegalWin(state, seat, false, called, rules)) {
         return 'no valid ron';
