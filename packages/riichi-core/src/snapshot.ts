@@ -16,7 +16,7 @@ export interface PlayerPublicSnapshot {
     readonly tiles: readonly number[];
     readonly fromSeat?: number;
   }[];
-  readonly discards: readonly number[];
+  readonly discards: readonly { readonly tile: number; readonly tsumogiri: boolean }[];
   readonly concealedCount: number;
 }
 
@@ -78,7 +78,7 @@ export function buildMatchSnapshot(
           tiles: [...m.tiles],
           fromSeat: m.fromSeat,
         })),
-        discards: [...player.discards],
+        discards: player.discards.map((d) => ({ tile: d.tile, tsumogiri: d.tsumogiri })),
         concealedCount: player.concealed.length,
       };
     }

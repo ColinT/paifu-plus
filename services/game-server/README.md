@@ -48,7 +48,7 @@ The game-server **serializes** `match_snapshot` from authoritative in-memory sta
 | `action_rejected` | Illegal move explanation                      |
 | `protocol_error`  | Parse / join errors                           |
 
-`action.kind`: `GameActionKind` (`discard`, `riichi`, `tsumo`, `ron`, `pass`, `pon`, `chi`, `ankan`, `daiminkan`, `kakan`).
+`action.kind`: `GameActionKind`. Discard and riichi require `source`: `DiscardSource` (`tsumogiri` = discard the drawn tile, `tedashi` = hand discard). Pond tiles are `{ tile, tsumogiri }`.
 
 When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
 

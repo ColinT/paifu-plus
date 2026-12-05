@@ -1,6 +1,15 @@
 import { parseNumberOrThrow, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
+import { DISCARD_SOURCE_VALUES, DiscardSource } from './discard-source.js';
 import { GAME_ACTION_KIND_VALUES, GameActionKind } from './game-action-kind.js';
 import type { GameActionWire } from './message-types.js';
+
+function parseDiscardSource(raw: unknown, label: string): DiscardSource {
+  return parseStringFromSetOrThrow(
+    raw,
+    DISCARD_SOURCE_VALUES,
+    `${label} must be one of: ${[...DISCARD_SOURCE_VALUES].join(', ')}`,
+  ) as DiscardSource;
+}
 
 export function parseGameActionWire(raw: unknown): GameActionWire {
   const record = parseRecordOrThrow(raw, 'Game action must be an object');
@@ -13,6 +22,11 @@ export function parseGameActionWire(raw: unknown): GameActionWire {
   switch (kind) {
     case GameActionKind.Discard:
     case GameActionKind.Riichi:
+      return {
+        kind,
+        tile: parseNumberOrThrow(record['tile'], `Action "${kind}" requires numeric "tile"`),
+        source: parseDiscardSource(record['source'], `Action "${kind}" field "source"`),
+      };
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
       return {

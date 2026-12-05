@@ -1,10 +1,18 @@
-import { GameActionKind } from '@paifu/game-protocol';
+import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
 
 export type PlayerAction =
-  | { readonly kind: GameActionKind.Discard; readonly tile: TileCode }
-  | { readonly kind: GameActionKind.Riichi; readonly tile: TileCode }
+  | {
+      readonly kind: GameActionKind.Discard;
+      readonly tile: TileCode;
+      readonly source: DiscardSource;
+    }
+  | {
+      readonly kind: GameActionKind.Riichi;
+      readonly tile: TileCode;
+      readonly source: DiscardSource;
+    }
   | { readonly kind: GameActionKind.Tsumo }
   | { readonly kind: GameActionKind.Ron }
   | { readonly kind: GameActionKind.Pass }

@@ -1,6 +1,8 @@
+import type { DiscardSource } from './discard-source.js';
 import type { GameActionKind } from './game-action-kind.js';
 import type { MatchGamePhase } from './match-game-phase.js';
 
+export { DiscardSource } from './discard-source.js';
 export { GameActionKind } from './game-action-kind.js';
 export { MatchGamePhase } from './match-game-phase.js';
 
@@ -21,8 +23,8 @@ export enum ServerMessageType {
 
 /** Player intent on the authoritative match (JSON-friendly). */
 export type GameActionWire =
-  | { readonly kind: GameActionKind.Discard; readonly tile: number }
-  | { readonly kind: GameActionKind.Riichi; readonly tile: number }
+  | { readonly kind: GameActionKind.Discard; readonly tile: number; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Riichi; readonly tile: number; readonly source: DiscardSource }
   | { readonly kind: GameActionKind.Tsumo }
   | { readonly kind: GameActionKind.Ron }
   | { readonly kind: GameActionKind.Pass }
@@ -43,7 +45,7 @@ export type PlayerPublicWire = {
     readonly tiles: readonly number[];
     readonly fromSeat?: number;
   }[];
-  readonly discards: readonly number[];
+  readonly discards: readonly { readonly tile: number; readonly tsumogiri: boolean }[];
   readonly concealedCount: number;
 };
 

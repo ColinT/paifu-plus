@@ -40,12 +40,23 @@ function parsePlayerPublicWire(raw: unknown): PlayerPublicWire | null {
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
     riichi: record['riichi'] === true,
     melds: parseMelds(record['melds']),
-    discards: parseNumberArray(record['discards'], 'player.discards'),
+    discards: parseDiscardPond(record['discards']),
     concealedCount: parseNumberOrThrow(
       record['concealedCount'],
       'player.concealedCount must be a number',
     ),
   };
+}
+
+function parseDiscardPond(raw: unknown): PlayerPublicWire['discards'] {
+  if (!Array.isArray(raw)) throw new Error('player.discards must be an array');
+  return raw.map((entry, index) => {
+    const d = parseRecordOrThrow(entry, `player.discards[${index}] must be an object`);
+    return {
+      tile: parseNumberOrThrow(d['tile'], `discards[${index}].tile must be a number`),
+      tsumogiri: d['tsumogiri'] === true,
+    };
+  });
 }
 
 function parseMelds(raw: unknown): PlayerPublicWire['melds'] {

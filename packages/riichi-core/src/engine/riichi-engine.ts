@@ -1,5 +1,12 @@
 import type { RiichiRulesetPolicy } from '../ruleset-policy.js';
-import { GameActionKind } from '@paifu/game-protocol';
+import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
+import {
+  canOfferTedashiDiscard,
+  canOfferTsumogiriDiscard,
+  removeDiscardedTile,
+  validateDiscardSource,
+} from '../discard-source-validation.js';
+import { pondDiscard } from '../discard-pond.js';
 import type { PlayerAction, LegalAction, HandEndSummary } from '../actions.js';
 import type { KyokuState, TurnPhase } from '../kyoku-state.js';
 import type { PlayerState } from '../player-state.js';
@@ -90,6 +97,7 @@ function makeEmptyPlayer(
     concealed: [],
     melds: [],
     discards: [],
+    lastDrawnTile: null,
     riichi: false,
     riichiDeclaredThisTurn: false,
     ippatsu: false,
@@ -117,9 +125,9 @@ export function applyPlayerAction(
 
   switch (action.kind) {
     case GameActionKind.Discard:
-      return discardTile(next, seat, action.tile, ruleset);
+      return discardTile(next, seat, action.tile, action.source, ruleset);
     case GameActionKind.Riichi:
-      return declareRiichi(next, seat, action.tile, ruleset);
+      return declareRiichi(next, seat, action.tile, action.source, ruleset);
     case GameActionKind.Tsumo:
       return resolveTsumo(next, seat, ruleset);
     case GameActionKind.Ron:
@@ -153,14 +161,24 @@ export function getLegalActions(
 
   if (state.phase === 'discard' && state.turnSeat === seat) {
     for (const t of distinctDiscardCandidates(player)) {
-      actions.push({ kind: GameActionKind.Discard, tile: t });
+      if (canOfferTsumogiriDiscard(player, t)) {
+        actions.push({ kind: GameActionKind.Discard, tile: t, source: DiscardSource.Tsumogiri });
+      }
+      if (canOfferTedashiDiscard(player, t)) {
+        actions.push({ kind: GameActionKind.Discard, tile: t, source: DiscardSource.Tedashi });
+      }
       if (
         player.menzen &&
         !player.riichi &&
         player.score >= 1000 &&
         isTenpaiAfterDiscard(player, t)
       ) {
-        actions.push({ kind: GameActionKind.Riichi, tile: t });
+        if (canOfferTsumogiriDiscard(player, t)) {
+          actions.push({ kind: GameActionKind.Riichi, tile: t, source: DiscardSource.Tsumogiri });
+        }
+        if (canOfferTedashiDiscard(player, t)) {
+          actions.push({ kind: GameActionKind.Riichi, tile: t, source: DiscardSource.Tedashi });
+        }
       }
     }
     if (player.concealed.length % 3 === 2) {
@@ -215,14 +233,16 @@ function discardTile(
   state: KyokuState,
   seat: SeatIndex,
   tile: TileCode,
-  ruleset: RiichiRulesetPolicy,
+  source: DiscardSource,
+  _ruleset: RiichiRulesetPolicy,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
-  const index = player.concealed.findIndex((t) => t === tile);
-  if (index < 0) return { state, error: 'tile not in hand' };
+  const validation = validateDiscardSource(player, tile, source);
+  if (validation) return { state, error: validation };
 
-  player.concealed.splice(index, 1);
-  player.discards.push(tile);
+  removeDiscardedTile(player, tile, source);
+  player.discards.push(pondDiscard(tile, source === DiscardSource.Tsumogiri));
+  player.lastDrawnTile = null;
   state.lastDiscard = { tile, seat };
   state.turnSeat = null;
   state.phase = 'claim_window';
@@ -237,6 +257,7 @@ function declareRiichi(
   state: KyokuState,
   seat: SeatIndex,
   tile: TileCode,
+  source: DiscardSource,
   ruleset: RiichiRulesetPolicy,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
@@ -245,7 +266,7 @@ function declareRiichi(
   state.riichiSticks += 1;
   player.riichi = true;
   player.ippatsu = true;
-  return discardTile(state, seat, tile, ruleset);
+  return discardTile(state, seat, tile, source, ruleset);
 }
 
 function resolveTsumo(
@@ -297,8 +318,11 @@ function drawForCurrent(
   const seat = state.turnSeat!;
   const draw = drawFromWall(state.wall, 1);
   state.wall = draw.remaining;
-  state.players[seat].concealed.push(draw.drawn[0]!);
-  sortHand(state.players[seat].concealed);
+  const drawn = draw.drawn[0]!;
+  const drawnPlayer = state.players[seat];
+  drawnPlayer.concealed.push(drawn);
+  sortHand(drawnPlayer.concealed);
+  drawnPlayer.lastDrawnTile = drawn;
   state.phase = 'discard';
   return { state };
 }
@@ -383,6 +407,7 @@ function claimPon(state: KyokuState, seat: SeatIndex): { state: KyokuState; erro
   player.melds.push(meld);
   player.menzen = false;
   clearCalledDiscard(state, state.lastDiscard!.seat);
+  player.lastDrawnTile = null;
   state.turnSeat = seat;
   state.phase = 'discard';
   state.lastDiscard = null;
@@ -406,6 +431,7 @@ function claimChi(
   state.players[seat].melds.push(meld);
   state.players[seat].menzen = false;
   clearCalledDiscard(state, state.lastDiscard!.seat);
+  state.players[seat].lastDrawnTile = null;
   state.turnSeat = seat;
   state.phase = 'discard';
   state.lastDiscard = null;
@@ -428,6 +454,7 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
   player.menzen = false;
   clearCalledDiscard(state, state.lastDiscard!.seat);
   revealKanDora(state);
+  player.lastDrawnTile = null;
   state.turnSeat = seat;
   state.phase = 'discard';
   state.lastDiscard = null;
@@ -473,8 +500,10 @@ function claimAnkan(
   revealKanDora(state);
   const draw = drawFromWall(state.wall, 1);
   state.wall = draw.remaining;
-  player.concealed.push(draw.drawn[0]!);
+  const rinshan = draw.drawn[0]!;
+  player.concealed.push(rinshan);
   sortHand(player.concealed);
+  player.lastDrawnTile = rinshan;
   state.turnSeat = seat;
   state.phase = 'discard';
   return { state };
@@ -558,14 +587,13 @@ function actionsEqual(a: PlayerAction, b: PlayerAction): boolean {
   if (a.kind !== b.kind) return false;
   switch (a.kind) {
     case GameActionKind.Discard:
+      return b.kind === GameActionKind.Discard && a.tile === b.tile && a.source === b.source;
     case GameActionKind.Riichi:
+      return b.kind === GameActionKind.Riichi && a.tile === b.tile && a.source === b.source;
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
       return (
-        (b.kind === GameActionKind.Discard ||
-          b.kind === GameActionKind.Riichi ||
-          b.kind === GameActionKind.Ankan ||
-          b.kind === GameActionKind.Kakan) &&
+        (b.kind === GameActionKind.Ankan || b.kind === GameActionKind.Kakan) &&
         a.kind === b.kind &&
         a.tile === b.tile
       );

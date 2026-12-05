@@ -4,9 +4,9 @@ import type { PlayerAction } from '@paifu/riichi-core';
 export function toPlayerAction(wire: GameActionWire): PlayerAction {
   switch (wire.kind) {
     case GameActionKind.Discard:
-      return { kind: GameActionKind.Discard, tile: wire.tile };
+      return { kind: GameActionKind.Discard, tile: wire.tile, source: wire.source };
     case GameActionKind.Riichi:
-      return { kind: GameActionKind.Riichi, tile: wire.tile };
+      return { kind: GameActionKind.Riichi, tile: wire.tile, source: wire.source };
     case GameActionKind.Tsumo:
       return { kind: GameActionKind.Tsumo };
     case GameActionKind.Ron:
@@ -29,9 +29,9 @@ export function toPlayerAction(wire: GameActionWire): PlayerAction {
 export function toGameActionWire(action: PlayerAction): GameActionWire {
   switch (action.kind) {
     case GameActionKind.Discard:
-      return { kind: GameActionKind.Discard, tile: action.tile };
+      return { kind: GameActionKind.Discard, tile: action.tile, source: action.source };
     case GameActionKind.Riichi:
-      return { kind: GameActionKind.Riichi, tile: action.tile };
+      return { kind: GameActionKind.Riichi, tile: action.tile, source: action.source };
     case GameActionKind.Tsumo:
       return { kind: GameActionKind.Tsumo };
     case GameActionKind.Ron:

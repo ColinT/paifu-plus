@@ -19,8 +19,11 @@ export function advanceDrawPhase(state: KyokuState, ruleset: RiichiRulesetPolicy
   const seat = state.turnSeat;
   const draw = drawFromWall(state.wall, 1);
   state.wall = draw.remaining;
-  state.players[seat].concealed.push(draw.drawn[0]!);
-  sortHand(state.players[seat].concealed);
+  const drawn = draw.drawn[0]!;
+  const player = state.players[seat];
+  player.concealed.push(drawn);
+  sortHand(player.concealed);
+  player.lastDrawnTile = drawn;
   state.phase = 'discard';
   return state;
 }
