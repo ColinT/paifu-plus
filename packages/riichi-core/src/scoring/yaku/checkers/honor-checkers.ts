@@ -1,6 +1,7 @@
 import { DRAGON_TILES } from '../constants.js';
 import { Yaku } from '@paifu/game-protocol';
 import type { YakuChecker } from '../yaku-checker.js';
+import { littleThreeDragonsChecker } from './little-three-dragons-checker.js';
 
 const DRAGONS = DRAGON_TILES as readonly number[];
 
@@ -28,6 +29,7 @@ export const seatWindChecker: YakuChecker = {
 
 export const honorCheckers: readonly YakuChecker[] = [
   dragonTripletChecker,
+  littleThreeDragonsChecker,
   prevalentWindChecker,
   seatWindChecker,
 ];

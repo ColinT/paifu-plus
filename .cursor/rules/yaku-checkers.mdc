@@ -1,0 +1,12 @@
+---
+description: One checker per file; bundles group related presets only
+globs: packages/riichi-core/src/scoring/yaku/checkers/**
+alwaysApply: false
+---
+
+# Yaku checker files
+
+- **One `YakuChecker` (or `ConditionalYakuChecker`) per file**, named `{topic}-checker.ts` and exporting `{topic}Checker` (e.g. `little-three-dragons-checker.ts` → `littleThreeDragonsChecker`).
+- **Bundle files** (e.g. `meld-layout-checkers.ts`, `honor-checkers.ts`) only **import and list** checkers for preset convenience; do not define detection logic there.
+- Group bundles by **what the yaku means**, not which tiles you read: e.g. 小三元 is dragon/honor composition, not “meld layout”; 三色同順 / 一気通貫 are layout.
+- Conditional/situational checkers may stay grouped in `conditional-situation-checkers.ts` until split the same way.

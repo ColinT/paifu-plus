@@ -1,5 +1,5 @@
 import { honorCheckers } from './yaku/checkers/honor-checkers.js';
-import { meldPatternCheckers } from './yaku/checkers/meld-checkers.js';
+import { meldLayoutCheckers } from './yaku/checkers/meld-layout-checkers.js';
 import { sevenPairsChecker, shapeCheckers } from './yaku/checkers/shape-checkers.js';
 import { tanyaoCheckers } from './yaku/checkers/tanyao-checker.js';
 import {
@@ -17,7 +17,7 @@ export const standardRiichiYakuCheckers: readonly YakuChecker[] = [
   ...tanyaoCheckers,
   ...honorCheckers,
   ...shapeCheckers,
-  ...meldPatternCheckers,
+  ...meldLayoutCheckers,
   ...terminalSuitCheckers,
 ];
 
