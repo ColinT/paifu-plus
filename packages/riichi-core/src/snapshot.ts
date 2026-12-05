@@ -12,6 +12,7 @@ import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import { getLegalActions } from './engine/riichi-engine.js';
 import type { RiichiRuleset } from './riichi-ruleset.js';
+import { wireTiles } from './wire-tile.js';
 
 export type { MatchSnapshot } from '@paifu/game-protocol';
 
@@ -24,8 +25,11 @@ export function buildMatchSnapshot(
   viewerSeat: SeatIndex | null,
   ruleset: RiichiRuleset | null,
 ): MatchSnapshot {
+  const catalog = kyoku?.tileCatalog ?? ruleset?.tileCatalog ?? null;
+  const tileCatalog = catalog ? [...catalog.definitionIds] : [];
+
   const seats: (Player | null)[] = [null, null, null, null];
-  if (kyoku) {
+  if (kyoku && catalog) {
     for (const player of kyoku.players) {
       seats[player.seat] = {
         seat: player.seat,
@@ -33,9 +37,9 @@ export function buildMatchSnapshot(
         displayName: player.displayName,
         score: player.score,
         riichi: player.riichi,
-        melds: player.melds.map(toMeld),
+        melds: player.melds.map((meld) => toMeld(catalog, meld)),
         discards: player.discards.map((pondEntry) => ({
-          tile: pondEntry.tile,
+          tile: wireTiles(catalog, [pondEntry.tile])[0]!,
           tsumogiri: pondEntry.tsumogiri,
         })),
         concealedCount: player.concealed.length,
@@ -63,12 +67,15 @@ export function buildMatchSnapshot(
   }
 
   const concealed =
-    kyoku && viewerSeat !== null ? kyoku.players[viewerSeat].concealed.slice() : null;
+    kyoku && catalog && viewerSeat !== null
+      ? wireTiles(catalog, kyoku.players[viewerSeat].concealed)
+      : null;
 
   return {
     rulesetId,
     revision,
     gamePhase,
+    tileCatalog,
     exhaustiveDrawDeclarationMode:
       ruleset?.exhaustiveDrawDeclarationMode ?? ExhaustiveDrawDeclarationMode.Automatic,
     seats,

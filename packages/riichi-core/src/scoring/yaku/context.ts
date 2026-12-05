@@ -2,7 +2,8 @@ import { SetKind } from '../set-kind.js';
 import type { FullSet, WinContext } from '../types.js';
 import { WaitType } from '../wait-type.js';
 import { toIndex } from '../hand.js';
-import type { TileCode } from '../../tiles.js';
+import type { TileCatalog } from '../../tile-catalog.js';
+import type { TileId } from '../../tile-definition.js';
 import { expandedTiles } from './hand-view.js';
 import type { ParsedHand } from './parsed-hand.js';
 
@@ -40,11 +41,12 @@ export function buildTilesOnlyYakuContext(
   menzen: boolean,
   tileIndexes: readonly number[],
 ): YakuCheckContext {
+  const catalog = win.tileCatalog;
   const parsed: ParsedHand = {
     sets: [],
     pair: tileIndexes[0] ?? 0,
     waitType: WaitType.Tanki,
-    winningTile: toIndex(win.winningTile),
+    winningTile: toIndex(catalog, win.winningTile),
   };
   return {
     parsed,
@@ -58,8 +60,9 @@ export function buildTilesOnlyYakuContext(
 }
 
 export function concealedTileIndexes(
-  concealed: readonly TileCode[],
-  winningTile: TileCode,
+  catalog: TileCatalog,
+  concealed: readonly TileId[],
+  winningTile: TileId,
 ): number[] {
-  return [...concealed, winningTile].map(toIndex);
+  return [...concealed, winningTile].map((tileId) => toIndex(catalog, tileId));
 }

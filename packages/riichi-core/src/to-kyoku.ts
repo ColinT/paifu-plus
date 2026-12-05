@@ -1,10 +1,7 @@
-import {
-  ExhaustiveDrawDeclarationStatus,
-  KyokuTurnPhase,
-  type Kyoku,
-} from '@paifu/game-protocol';
+import { ExhaustiveDrawDeclarationStatus, KyokuTurnPhase, type Kyoku } from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
+import { tileToWire, wireTiles } from './wire-tile.js';
 
 function kyokuBase(kyoku: KyokuState): {
   round: number;
@@ -14,18 +11,20 @@ function kyokuBase(kyoku: KyokuState): {
   doraIndicators: readonly number[];
   wallRemaining: number;
 } {
+  const catalog = kyoku.tileCatalog;
   return {
     round: kyoku.round,
     honba: kyoku.honba,
     riichiSticks: kyoku.riichiSticks,
     dealerSeat: kyoku.dealerSeat,
-    doraIndicators: kyoku.doraIndicators,
+    doraIndicators: wireTiles(catalog, kyoku.doraIndicators),
     wallRemaining: kyoku.wall.length,
   };
 }
 
 /** Map authoritative kyoku state to the match-snapshot shape (phase-discriminated). */
 export function toKyoku(kyoku: KyokuState): Kyoku {
+  const catalog = kyoku.tileCatalog;
   const base = kyokuBase(kyoku);
   switch (kyoku.phase) {
     case KyokuTurnPhase.Waiting:
@@ -69,7 +68,10 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
       return {
         ...base,
         phase: KyokuTurnPhase.ClaimWindow,
-        lastDiscard: kyoku.lastDiscard,
+        lastDiscard: {
+          tile: tileToWire(catalog, kyoku.lastDiscard.tile),
+          seat: kyoku.lastDiscard.seat,
+        },
       };
     case KyokuTurnPhase.Ended:
       if (kyoku.handEnd === null) {
@@ -78,7 +80,7 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
       return {
         ...base,
         phase: KyokuTurnPhase.Ended,
-        handEnd: toHandEnd(kyoku.handEnd),
+        handEnd: toHandEnd(catalog, kyoku.handEnd),
       };
     default: {
       const _exhaustive: never = kyoku.phase;

@@ -18,7 +18,7 @@ export function advanceDrawPhase(state: KyokuState, _ruleset: RiichiRuleset): Ky
   const drawn = draw.drawn[0]!;
   const player = state.players[seat];
   player.concealed.push(drawn);
-  sortHand(player.concealed);
+  player.concealed = sortHand(state.tileCatalog, player.concealed);
   player.lastDrawnTile = drawn;
   state.phase = KyokuTurnPhase.Discard;
   return state;

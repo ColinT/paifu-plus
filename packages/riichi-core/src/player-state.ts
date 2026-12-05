@@ -1,4 +1,4 @@
-import type { TileCode } from './tiles.js';
+import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';
 import type { DeclaredMeld } from './meld.js';
 import type { PondDiscard } from './discard-pond.js';
@@ -8,11 +8,11 @@ export interface PlayerState {
   playerId: string;
   displayName: string;
   score: number;
-  concealed: TileCode[];
+  concealed: TileId[];
   melds: DeclaredMeld[];
   discards: PondDiscard[];
   /** Tile just drawn (or rinshan); cleared after discard. */
-  lastDrawnTile: TileCode | null;
+  lastDrawnTile: TileId | null;
   riichi: boolean;
   riichiDeclaredThisTurn: boolean;
   ippatsu: boolean;

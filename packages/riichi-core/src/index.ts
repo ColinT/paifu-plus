@@ -1,15 +1,7 @@
 export * from './tiles.js';
 export * from './seat.js';
 export * from './meld.js';
-export {
-  buildRiichiTileset,
-  buildTilesetMultiset,
-  drawFromWall,
-  shuffleWall,
-  sortHand,
-  standardRiichiIdentityTiles,
-  substituteRedFivesInTileset,
-} from './wall.js';
+export { buildRiichiTileset, drawFromWall, shuffleWall, sortHand } from './wall.js';
 export * from './actions.js';
 export * from './player-state.js';
 export * from './kyoku-state.js';
@@ -38,7 +30,14 @@ export {
   MatchGamePhase,
   MeldKind,
 } from '@paifu/game-protocol';
-export { agariDeltas, ryuukyokuDeltas, scoreWin, isTenpai, counts } from './scoring/index.js';
+export {
+  agariDeltas,
+  ryuukyokuDeltas,
+  scoreWin,
+  isTenpai,
+  counts,
+  toIndex,
+} from './scoring/index.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
 export { Yaku } from '@paifu/game-protocol';
 export type {
@@ -56,3 +55,5 @@ export {
   yakumanCheckers,
 } from './scoring/standard-riichi-yaku-checkers.js';
 export { collectYakuLines } from './scoring/yaku-scoring-policy.js';
+export { gameActionFromWire, gameActionToWire } from './wire-game-action.js';
+export type { TileGameAction } from './wire-game-action.js';

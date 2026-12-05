@@ -13,15 +13,19 @@ import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
 import type { FullSet, WinContext, ScoreResult, YakuLine } from './types.js';
 import { Yaku } from '@paifu/game-protocol';
-import type { TileCode as TenhouTile } from '../tiles.js';
+import type { TileCatalog } from '../tile-catalog.js';
+import type { TileId } from '../tile-definition.js';
+import type { DoraSchemeId } from '../dora.js';
 
 export { agariDeltas, ryuukyokuDeltas, limitBase } from './score.js';
 export * from './types.js';
 export { isTenpai, waits } from './decompose.js';
 export { counts, toIndex } from './hand.js';
 
-function meldToSet(meld: { type: MeldKind; tiles: TenhouTile[] }): FullSet {
-  const indexes = meld.tiles.map(toIndex).sort((left, right) => left - right);
+function meldToSet(catalog: TileCatalog, meld: { type: MeldKind; tiles: TileId[] }): FullSet {
+  const indexes = meld.tiles
+    .map((tileId) => toIndex(catalog, tileId))
+    .sort((left, right) => left - right);
   const start = indexes[0]!;
   if (meld.type === MeldKind.Chi) return { kind: SetKind.Sequence, start, open: true };
   if (meld.type === MeldKind.Ankan)
@@ -31,34 +35,42 @@ function meldToSet(meld: { type: MeldKind; tiles: TenhouTile[] }): FullSet {
   return { kind: SetKind.Triplet, start, open: true };
 }
 
-function doraHanFor(indicators: TenhouTile[], allTileIndexes: number[]): number {
+function doraHanFor(
+  catalog: TileCatalog,
+  scheme: DoraSchemeId,
+  indicators: TileId[],
+  allTileIndexes: number[],
+): number {
   let han = 0;
   for (const indicator of indicators) {
-    const doraIndex = doraFromIndicator(indicator);
+    const doraIndex = doraFromIndicator(catalog, indicator, scheme);
     han += allTileIndexes.filter((tileIndex) => tileIndex === doraIndex).length;
   }
   return han;
 }
 
 export function scoreWin(ctx: WinContext): ScoreResult {
+  const catalog = ctx.tileCatalog;
   const concealedTiles = [...ctx.concealed, ctx.winningTile];
   const meldTiles = ctx.melds.flatMap((meld) => meld.tiles);
-  const allTileIndexes = [...concealedTiles, ...meldTiles].map(toIndex);
-  const concealedCounts = counts(concealedTiles);
+  const allTileIndexes = [...concealedTiles, ...meldTiles].map((tileId) =>
+    toIndex(catalog, tileId),
+  );
+  const concealedCounts = counts(catalog, concealedTiles);
   const meldCount = ctx.melds.length;
   const menzen = ctx.melds.every((meld) => meld.type === MeldKind.Ankan);
   const dealer = ctx.seatWind === 27; // dealer's seat wind is East (27)
-  const winningTileIndex = toIndex(ctx.winningTile);
+  const winningTileIndex = toIndex(catalog, ctx.winningTile);
 
   const dora =
-    doraHanFor(ctx.doraIndicators, allTileIndexes) +
-    akaCount(concealedTiles) +
-    akaCount(meldTiles) +
-    (ctx.riichi ? doraHanFor(ctx.uraIndicators, allTileIndexes) : 0);
+    doraHanFor(catalog, ctx.doraScheme, ctx.doraIndicators, allTileIndexes) +
+    akaCount(catalog, concealedTiles) +
+    akaCount(catalog, meldTiles) +
+    (ctx.riichi ? doraHanFor(catalog, ctx.doraScheme, ctx.uraIndicators, allTileIndexes) : 0);
   const doraLines = (doraCount: number): YakuLine[] =>
     doraCount > 0 ? [{ yaku: Yaku.Dora, han: doraCount }] : [];
 
-  const meldSets = ctx.melds.map(meldToSet);
+  const meldSets = ctx.melds.map((meld) => meldToSet(catalog, meld));
 
   // ----- special hands (concealed only) -----
   if (meldCount === 0) {
@@ -68,7 +80,7 @@ export function scoreWin(ctx: WinContext): ScoreResult {
       const tileContext = buildTilesOnlyYakuContext(
         ctx,
         menzen,
-        concealedTileIndexes(ctx.concealed, ctx.winningTile),
+        concealedTileIndexes(catalog, ctx.concealed, ctx.winningTile),
       );
       const line = {
         yaku: Yaku.ThirteenOrphans,
@@ -80,7 +92,7 @@ export function scoreWin(ctx: WinContext): ScoreResult {
       const tileContext = buildTilesOnlyYakuContext(
         ctx,
         menzen,
-        concealedTileIndexes(ctx.concealed, ctx.winningTile),
+        concealedTileIndexes(catalog, ctx.concealed, ctx.winningTile),
       );
       const lines = collectYakuLines(scoring, tileContext, chiitoitsuHandCheckers);
       return finalizeStandard(lines, 25, dora, doraLines(dora));

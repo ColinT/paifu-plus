@@ -3,7 +3,9 @@ import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 
 export type { Yaku } from '@paifu/game-protocol';
 export type { YakuScoringPolicy } from './yaku-scoring-policy.js';
-import type { TileCode as TenhouTile } from '../tiles.js';
+import type { DoraSchemeId } from '../dora.js';
+import type { TileCatalog } from '../tile-catalog.js';
+import type { TileId } from '../tile-definition.js';
 import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
 
@@ -26,16 +28,18 @@ export interface Rules {
 }
 
 export interface WinContext {
+  readonly tileCatalog: TileCatalog;
+  readonly doraScheme: DoraSchemeId;
   /** Concealed tiles held at the win, EXCLUDING the winning tile. */
-  concealed: TenhouTile[];
+  concealed: TileId[];
   /** Declared melds (chi/pon/kan). */
-  melds: { type: MeldKind; tiles: TenhouTile[] }[];
-  winningTile: TenhouTile;
+  melds: { type: MeldKind; tiles: TileId[] }[];
+  winningTile: TileId;
   isTsumo: boolean;
   seatWind: number; // 34-index (27=E..30=N)
   roundWind: number; // 34-index
-  doraIndicators: TenhouTile[];
-  uraIndicators: TenhouTile[];
+  doraIndicators: TileId[];
+  uraIndicators: TileId[];
   riichi?: boolean;
   doubleRiichi?: boolean;
   ippatsu?: boolean;

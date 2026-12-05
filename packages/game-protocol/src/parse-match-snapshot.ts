@@ -22,6 +22,8 @@ export type MatchSnapshot = {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
+  /** Ordered tile definition ids for decoding wire tile indices in this snapshot. */
+  readonly tileCatalog: readonly string[];
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly seats: readonly (Player | null)[];
   readonly kyoku: Kyoku | null;
@@ -59,10 +61,19 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
   const kyokuRaw = record['kyoku'] ?? null;
   const kyoku = kyokuRaw === null ? null : parseKyoku(kyokuRaw);
 
+  const tileCatalogRaw = record['tileCatalog'];
+  if (!Array.isArray(tileCatalogRaw)) {
+    throw new Error('snapshot.tileCatalog must be an array');
+  }
+  const tileCatalog = tileCatalogRaw.map((entry, index) =>
+    parseStringOrThrow(entry, `snapshot.tileCatalog[${index}] must be a string`),
+  );
+
   return {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),
     revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
     gamePhase: parseMatchGamePhase(record['gamePhase']),
+    tileCatalog,
     exhaustiveDrawDeclarationMode: parseStringFromEnumOrThrow(
       record['exhaustiveDrawDeclarationMode'],
       ExhaustiveDrawDeclarationMode,

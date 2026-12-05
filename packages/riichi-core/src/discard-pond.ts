@@ -1,11 +1,10 @@
-import type { TileCode } from './tiles.js';
-import { normalizeTile } from './tiles.js';
+import type { TileId } from './tile-definition.js';
 
 export interface PondDiscard {
-  tile: TileCode;
+  tile: TileId;
   tsumogiri: boolean;
 }
 
-export function pondDiscard(tile: TileCode, tsumogiri: boolean): PondDiscard {
+export function pondDiscard(tile: TileId, tsumogiri: boolean): PondDiscard {
   return { tile, tsumogiri };
 }

@@ -5,7 +5,7 @@ import type { RiichiRuleset } from '../riichi-ruleset.js';
 import { agariDeltas, ryuukyokuDeltas } from '../scoring/index.js';
 import { evaluateWin } from '../scoring/legal-win.js';
 import type { SeatIndex } from '../seat.js';
-import type { TileCode } from '../tiles.js';
+import type { TileId } from '../tile-definition.js';
 
 export function scoreHandEnd(
   ruleset: RiichiRuleset,
@@ -13,17 +13,10 @@ export function scoreHandEnd(
   winner: SeatIndex,
   kind: HandEndKind.Tsumo | HandEndKind.Ron,
   loser: SeatIndex | null,
-  winningTile: TileCode,
+  winningTile: TileId,
 ): HandEndSummary {
   const isTsumo = kind === HandEndKind.Tsumo;
-  const scored = evaluateWin(
-    state,
-    winner,
-    isTsumo,
-    winningTile,
-    ruleset.scoring,
-    ruleset.yakuScoring,
-  );
+  const scored = evaluateWin(state, winner, isTsumo, winningTile, ruleset);
   if (!scored.valid) {
     throw new Error('scoreHandEnd called without a valid yaku hand');
   }

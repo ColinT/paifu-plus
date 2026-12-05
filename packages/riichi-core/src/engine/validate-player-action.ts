@@ -5,7 +5,8 @@ import { waitingTiles } from '../hand-analysis.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import type { SeatIndex } from '../seat.js';
-import type { TileCode } from '../tiles.js';
+import type { TileId } from '../tile-definition.js';
+import { gameActionFromWire } from '../wire-game-action.js';
 
 export function validatePlayerAction(
   ruleset: RiichiRuleset,
@@ -14,21 +15,22 @@ export function validatePlayerAction(
   action: PlayerAction,
 ): string | null {
   const player = state.players[seat];
-  const { scoring, yakuScoring } = ruleset;
-  if (action.kind === GameActionKind.Riichi) {
+  const decoded = gameActionFromWire(state.tileCatalog, action);
+  if (decoded.kind === GameActionKind.Riichi) {
     if (!player.menzen) return 'open hand cannot declare riichi';
     if (player.riichi) return 'already in riichi';
-    if (!isTenpaiAfterDiscard(player, action.tile)) return 'not tenpai after riichi discard';
+    if (!isTenpaiAfterDiscard(state, player, decoded.tile))
+      return 'not tenpai after riichi discard';
   }
-  if (action.kind === GameActionKind.Tsumo) {
+  if (decoded.kind === GameActionKind.Tsumo) {
     const winTile = player.concealed[player.concealed.length - 1];
-    if (winTile === undefined || !isLegalWin(state, seat, true, winTile, scoring, yakuScoring)) {
+    if (winTile === undefined || !isLegalWin(state, seat, true, winTile, ruleset)) {
       return 'no valid tsumo';
     }
   }
-  if (action.kind === GameActionKind.Ron) {
+  if (decoded.kind === GameActionKind.Ron) {
     const called = state.lastDiscard?.tile;
-    if (called === undefined || !isLegalWin(state, seat, false, called, scoring, yakuScoring)) {
+    if (called === undefined || !isLegalWin(state, seat, false, called, ruleset)) {
       return 'no valid ron';
     }
   }
@@ -36,10 +38,12 @@ export function validatePlayerAction(
 }
 
 function isTenpaiAfterDiscard(
+  state: KyokuState,
   player: KyokuState['players'][SeatIndex],
-  discard: TileCode,
+  discard: TileId,
 ): boolean {
+  const catalog = state.tileCatalog;
   const remaining = player.concealed.filter((tile) => tile !== discard);
   if (remaining.length % 3 !== 1) return false;
-  return waitingTiles(remaining, player.melds.length).length > 0;
+  return waitingTiles(catalog, remaining, player.melds.length).length > 0;
 }

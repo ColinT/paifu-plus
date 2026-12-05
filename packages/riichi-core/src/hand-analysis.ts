@@ -1,39 +1,25 @@
-/** Minimal winning-shape checks (34-index space). */
+/** Minimal winning-shape checks (34-index space via {@link TileCatalog}). */
 
 import { MeldKind } from '@paifu/game-protocol';
 import { SetKind } from './scoring/set-kind.js';
-import { normalizeTile, type TileCode } from './tiles.js';
+import { HONOR } from './tile-identity.js';
+import type { TileCatalog } from './tile-catalog.js';
+import type { TileId } from './tile-definition.js';
 
-export const MAN = 0;
-export const PIN = 9;
-export const SOU = 18;
-export const HONOR = 27;
-
-export function toIndex(tileCode: TileCode): number {
-  let code = tileCode;
-  if (code >= 100) code -= 100;
-  if (code === 51) return MAN + 4;
-  if (code === 52) return PIN + 4;
-  if (code === 53) return SOU + 4;
-  if (code >= 41) return HONOR + (code - 41);
-  const suit = Math.floor(code / 10);
-  const rank = code % 10;
-  const base = suit === 1 ? MAN : suit === 2 ? PIN : SOU;
-  return base + (rank - 1);
-}
-
-function canSequence(tileIndex: number): boolean {
-  return tileIndex < HONOR && tileIndex % 9 <= 6;
-}
+export { MAN, PIN, SOU, HONOR } from './tile-identity.js';
 
 export type HandSet = {
   kind: SetKind.Sequence | SetKind.Triplet;
   start: number;
 };
 
-export function countsFromTiles(tiles: readonly TileCode[]): number[] {
+function canSequence(tileIndex: number): boolean {
+  return tileIndex < HONOR && tileIndex % 9 <= 6;
+}
+
+function countsFromTiles(catalog: TileCatalog, tiles: readonly TileId[]): number[] {
   const tileCounts = new Array(34).fill(0);
-  for (const tileCode of tiles) tileCounts[toIndex(tileCode)]++;
+  for (const tileId of tiles) tileCounts[catalog.identity34(tileId)]++;
   return tileCounts;
 }
 
@@ -83,54 +69,59 @@ function extractSets(workingCounts: number[], need: number): HandSet[][] {
   return out;
 }
 
-function isChiitoitsu(counts: number[]): boolean {
+function isChiitoitsu(tileCounts: number[]): boolean {
   let pairs = 0;
-  for (const count of counts) {
+  for (const count of tileCounts) {
     if (count === 2) pairs++;
     else if (count !== 0) return false;
   }
   return pairs === 7;
 }
 
-export function isCompleteHand(concealed: readonly TileCode[], meldCount: number): boolean {
-  const tileCounts = countsFromTiles(concealed);
+export function isCompleteHand(
+  catalog: TileCatalog,
+  concealed: readonly TileId[],
+  meldCount: number,
+): boolean {
+  const tileCounts = countsFromTiles(catalog, concealed);
   const setsNeeded = 4 - meldCount;
   if (meldCount === 0 && isChiitoitsu(tileCounts)) return true;
   return decompose(tileCounts, setsNeeded).length > 0;
 }
 
-export function waitingTiles(concealed: readonly TileCode[], meldCount: number): TileCode[] {
-  const baseCounts = countsFromTiles(concealed);
-  const waitTiles: TileCode[] = [];
+export function waitingTiles(
+  catalog: TileCatalog,
+  concealed: readonly TileId[],
+  meldCount: number,
+): TileId[] {
+  const baseCounts = countsFromTiles(catalog, concealed);
+  const waitTiles: TileId[] = [];
   for (let tileIndex = 0; tileIndex < 34; tileIndex++) {
     if (baseCounts[tileIndex] >= 4) continue;
+    const candidate = catalog.representativeForIdentity34(tileIndex);
     baseCounts[tileIndex]++;
-    if (isCompleteHand(concealed.concat([indexToRepresentativeTile(tileIndex)]), meldCount)) {
-      waitTiles.push(indexToRepresentativeTile(tileIndex));
+    if (isCompleteHand(catalog, [...concealed, candidate], meldCount)) {
+      waitTiles.push(candidate);
     }
     baseCounts[tileIndex]--;
   }
   return waitTiles;
 }
 
-function indexToRepresentativeTile(tileIndex: number): TileCode {
-  if (tileIndex >= HONOR) return 41 + (tileIndex - HONOR);
-  const suit = Math.floor(tileIndex / 9);
-  const rank = (tileIndex % 9) + 1;
-  return (suit === 0 ? 10 : suit === 1 ? 20 : 30) + rank;
-}
-
-/** True if `tile` would complete the hand (ron or tsumo). */
 export function canWinWith(
-  concealed: readonly TileCode[],
+  catalog: TileCatalog,
+  concealed: readonly TileId[],
   melds: readonly { kind: MeldKind }[],
-  winningTile: TileCode,
+  winningTile: TileId,
 ): boolean {
   const meldCount = melds.length;
-  const all = concealed.concat([winningTile]);
-  return isCompleteHand(all, meldCount);
+  return isCompleteHand(catalog, [...concealed, winningTile], meldCount);
 }
 
-export function tileMatchesNormalized(first: TileCode, second: TileCode): boolean {
-  return normalizeTile(first) === normalizeTile(second);
+export function tileMatchesNormalized(
+  catalog: TileCatalog,
+  first: TileId,
+  second: TileId,
+): boolean {
+  return catalog.sameIdentity(first, second);
 }

@@ -1,5 +1,6 @@
 import { KyokuTurnPhase } from '@paifu/game-protocol';
-import type { TileCode } from './tiles.js';
+import type { TileCatalog } from './tile-catalog.js';
+import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';
 import type { PlayerState } from './player-state.js';
 import type { HandEndSummary } from './actions.js';
@@ -12,19 +13,20 @@ export type ExhaustiveDrawProgress = {
 };
 
 export interface KyokuState {
+  readonly tileCatalog: TileCatalog;
   /** Absolute round index: 0=E1, 1=E2, … 4=S1, … */
   round: number;
   honba: number;
   riichiSticks: number;
   dealerSeat: SeatIndex;
   players: [PlayerState, PlayerState, PlayerState, PlayerState];
-  wall: TileCode[];
-  deadWall: TileCode[];
-  doraIndicators: TileCode[];
-  uraIndicators: TileCode[];
+  wall: TileId[];
+  deadWall: TileId[];
+  doraIndicators: TileId[];
+  uraIndicators: TileId[];
   turnSeat: SeatIndex | null;
   phase: KyokuTurnPhase;
-  lastDiscard: { tile: TileCode; seat: SeatIndex } | null;
+  lastDiscard: { tile: TileId; seat: SeatIndex } | null;
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<SeatIndex>;
   pendingClaims: SeatIndex[];

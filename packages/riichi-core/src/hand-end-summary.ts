@@ -1,6 +1,8 @@
 import { HandEndKind, type HandEnd, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { SeatIndex } from './seat.js';
-import type { TileCode } from './tiles.js';
+import type { TileId } from './tile-definition.js';
+import type { TileCatalog } from './tile-catalog.js';
+import { tileToWire } from './wire-tile.js';
 
 export type { HandEndYakuLine } from '@paifu/game-protocol';
 
@@ -15,14 +17,14 @@ export type HandEndSummary =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: SeatIndex;
-      readonly winningTile: TileCode;
+      readonly winningTile: TileId;
       readonly scoreDeltas: readonly [number, number, number, number];
     } & HandEndWinScoring)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: SeatIndex;
       readonly loser: SeatIndex;
-      readonly winningTile: TileCode;
+      readonly winningTile: TileId;
       readonly scoreDeltas: readonly [number, number, number, number];
     } & HandEndWinScoring)
   | {
@@ -31,13 +33,13 @@ export type HandEndSummary =
       readonly tenpaiSeats: readonly SeatIndex[];
     };
 
-export function toHandEnd(handEnd: HandEndSummary): HandEnd {
+export function toHandEnd(catalog: TileCatalog, handEnd: HandEndSummary): HandEnd {
   switch (handEnd.kind) {
     case HandEndKind.Tsumo:
       return {
         kind: HandEndKind.Tsumo,
         winner: handEnd.winner,
-        winningTile: handEnd.winningTile,
+        winningTile: tileToWire(catalog, handEnd.winningTile),
         han: handEnd.han,
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
@@ -48,7 +50,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         kind: HandEndKind.Ron,
         winner: handEnd.winner,
         loser: handEnd.loser,
-        winningTile: handEnd.winningTile,
+        winningTile: tileToWire(catalog, handEnd.winningTile),
         han: handEnd.han,
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,

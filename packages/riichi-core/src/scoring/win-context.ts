@@ -1,7 +1,8 @@
 import type { KyokuState } from '../kyoku-state.js';
+import type { RiichiRuleset } from '../riichi-ruleset.js';
 import type { SeatIndex } from '../seat.js';
-import type { TileCode } from '../tiles.js';
-import type { Rules, WinContext, YakuScoringPolicy } from './types.js';
+import type { TileId } from '../tile-definition.js';
+import type { WinContext } from './types.js';
 
 const WIND_BASE = 27;
 
@@ -19,12 +20,13 @@ export function buildWinContext(
   state: KyokuState,
   winner: SeatIndex,
   isTsumo: boolean,
-  winningTile: TileCode,
-  rules: Rules,
-  yakuScoring: YakuScoringPolicy,
+  winningTile: TileId,
+  ruleset: RiichiRuleset,
 ): WinContext {
   const player = state.players[winner];
   return {
+    tileCatalog: ruleset.tileCatalog,
+    doraScheme: ruleset.doraScheme,
     concealed: player.concealed.slice(),
     melds: player.melds.map((meld) => ({
       type: meld.kind,
@@ -38,7 +40,7 @@ export function buildWinContext(
     uraIndicators: [...state.uraIndicators],
     riichi: player.riichi,
     ippatsu: player.ippatsu,
-    rules,
-    yakuScoring,
+    rules: ruleset.scoring,
+    yakuScoring: ruleset.yakuScoring,
   };
 }

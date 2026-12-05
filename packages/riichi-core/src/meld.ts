@@ -1,27 +1,32 @@
 import { MeldKind, type AnkanMeld, type Meld, type OpenMeld } from '@paifu/game-protocol';
-import type { TileCode } from './tiles.js';
+import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';
+import type { TileCatalog } from './tile-catalog.js';
+import { wireTiles } from './wire-tile.js';
 
 export { MeldKind, type AnkanMeld, type Meld, type OpenMeld } from '@paifu/game-protocol';
 
 /** Open meld in engine state (includes which tile was called from discard). */
-export type OpenDeclaredMeld = OpenMeld & {
-  readonly tiles: readonly TileCode[];
+export type OpenDeclaredMeld = {
+  readonly kind: MeldKind.Chi | MeldKind.Pon | MeldKind.Daiminkan | MeldKind.Kakan;
+  readonly tiles: readonly TileId[];
   readonly fromSeat: SeatIndex;
-  readonly calledTile: TileCode;
+  readonly calledTile: TileId;
 };
 
-export type DeclaredAnkanMeld = AnkanMeld & {
-  readonly tiles: readonly TileCode[];
+export type DeclaredAnkanMeld = {
+  readonly kind: MeldKind.Ankan;
+  readonly tiles: readonly TileId[];
 };
 
 export type DeclaredMeld = OpenDeclaredMeld | DeclaredAnkanMeld;
 
-export function toMeld(meld: DeclaredMeld): Meld {
+export function toMeld(catalog: TileCatalog, meld: DeclaredMeld): Meld {
+  const tiles = wireTiles(catalog, meld.tiles);
   if (meld.kind === MeldKind.Ankan) {
-    return { kind: meld.kind, tiles: [...meld.tiles] };
+    return { kind: meld.kind, tiles };
   }
-  return { kind: meld.kind, tiles: [...meld.tiles], fromSeat: meld.fromSeat };
+  return { kind: meld.kind, tiles, fromSeat: meld.fromSeat };
 }
 
 export function meldTileCount(kind: MeldKind): number {
