@@ -1,4 +1,4 @@
-import { ProtocolErrorCode } from '../protocol-error-code.js';
+import { PROTOCOL_ERROR_CODE_VALUES, ProtocolErrorCode } from '../protocol-error-code.js';
 import {
   ServerMessageType,
   type ActionRejectedServerMessageWire,
@@ -12,7 +12,6 @@ import {
   createStringSet,
   parseNumberOrThrow,
   parseRecordOrThrow,
-  parseStringFromEnumOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
 } from '@paifu/parse';
@@ -83,11 +82,11 @@ export function parseProtocolErrorServerMessageWire(
   );
   return {
     type: wireType,
-    code: parseStringFromEnumOrThrow(
+    code: parseStringFromSetOrThrow(
       record['code'],
-      ProtocolErrorCode,
-      'Protocol error field "code" must be a known protocol error code',
-    ),
+      PROTOCOL_ERROR_CODE_VALUES,
+      `Protocol error field "code" must be one of: ${[...PROTOCOL_ERROR_CODE_VALUES].join(', ')}`,
+    ) as ProtocolErrorCode,
     message: parseStringOrThrow(
       record['message'],
       'Protocol error field "message" must be a string',

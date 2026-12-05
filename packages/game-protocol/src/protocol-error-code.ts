@@ -5,3 +5,7 @@ export enum ProtocolErrorCode {
   Unauthenticated = 'unauthenticated',
   ServiceUnavailable = 'service_unavailable',
 }
+
+export const PROTOCOL_ERROR_CODE_VALUES: ReadonlySet<string> = new Set(
+  Object.values(ProtocolErrorCode) as string[],
+);

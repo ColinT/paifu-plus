@@ -1,7 +1,10 @@
 import type { RequestHandler } from 'express';
 import { HttpStatus } from '@paifu/http';
+import {
+  FirebaseAuthUnavailableError,
+  verifyFirebaseIdToken,
+} from '../../auth/verify-firebase-id-token.js';
 import { GameServerEnvironmentVariable } from '../../environment/game-server-environment.js';
-import { getFirebaseAuth } from '../../firebase-admin.js';
 
 /**
  * Requires `Authorization: Bearer <Firebase ID token>`.
@@ -17,20 +20,18 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
     return;
   }
 
-  const auth = getFirebaseAuth();
-  if (!auth) {
-    response.status(HttpStatus.ServiceUnavailable).json({
-      error: 'failed-precondition',
-      message: `Firebase Admin is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}.`,
-    });
-    return;
-  }
-
   try {
     const idToken = authorization.slice('Bearer '.length).trim();
-    request.firebaseUser = await auth.verifyIdToken(idToken);
+    request.firebaseUser = await verifyFirebaseIdToken(idToken);
     next();
-  } catch {
+  } catch (error) {
+    if (error instanceof FirebaseAuthUnavailableError) {
+      response.status(HttpStatus.ServiceUnavailable).json({
+        error: 'failed-precondition',
+        message: `Firebase Admin is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}.`,
+      });
+      return;
+    }
     response.status(HttpStatus.Unauthorized).json({
       error: 'unauthenticated',
       message: 'Firebase ID token verification failed.',
