@@ -10,7 +10,7 @@ import {
   ServerMessageType,
   type JoinRoomClientMessageWire,
 } from '@paifu/game-protocol';
-import { resolvePlayerDisplayName } from '../auth/resolve-player-display-name.js';
+import { displayNameFromFirebaseUser } from '../auth/display-name-from-firebase-user.js';
 import type { MatchRoomManager } from '../match/match-room-manager.js';
 
 export function attachGameWebSocketHandler(
@@ -59,7 +59,7 @@ function handleJoinRoom(
   firebaseUser: DecodedIdToken,
 ): void {
   const playerId = firebaseUser.uid;
-  const displayName = resolvePlayerDisplayName(firebaseUser);
+  const displayName = displayNameFromFirebaseUser(firebaseUser);
 
   const error = roomManager.joinRoom(
     connectionId,

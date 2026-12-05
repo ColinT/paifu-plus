@@ -140,11 +140,11 @@ export function applyPlayerAction(
     case GameActionKind.Riichi:
       return declareRiichi(next, seat, action.tile, action.source, ruleset);
     case GameActionKind.Tsumo:
-      return resolveTsumo(next, seat, ruleset);
+      return winByTsumo(next, seat, ruleset);
     case GameActionKind.Ron:
-      return resolveRon(next, seat, ruleset);
+      return winByRon(next, seat, ruleset);
     case GameActionKind.Pass:
-      return resolvePass(next, seat, ruleset);
+      return passClaimWindow(next, seat, ruleset);
     case GameActionKind.Pon:
       return claimPon(next, seat);
     case GameActionKind.Chi:
@@ -314,7 +314,7 @@ function declareRiichi(
   return discardTile(state, seat, tile, source, ruleset);
 }
 
-function resolveTsumo(
+function winByTsumo(
   state: KyokuState,
   seat: SeatIndex,
   ruleset: RiichiRulesetPolicy,
@@ -325,7 +325,7 @@ function resolveTsumo(
   return endHand(state, summary);
 }
 
-function resolveRon(
+function winByRon(
   state: KyokuState,
   seat: SeatIndex,
   ruleset: RiichiRulesetPolicy,
@@ -336,7 +336,7 @@ function resolveRon(
   return endHand(state, summary);
 }
 
-function resolvePass(
+function passClaimWindow(
   state: KyokuState,
   seat: SeatIndex,
   ruleset: RiichiRulesetPolicy,

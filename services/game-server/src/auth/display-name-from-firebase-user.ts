@@ -1,7 +1,7 @@
 import type { DecodedIdToken } from 'firebase-admin/auth';
 
 /** Display name shown at the table; derived from verified Firebase claims only. */
-export function resolvePlayerDisplayName(firebaseUser: DecodedIdToken): string {
+export function displayNameFromFirebaseUser(firebaseUser: DecodedIdToken): string {
   const fromName = typeof firebaseUser.name === 'string' ? firebaseUser.name.trim() : '';
   if (fromName) {
     return fromName;
