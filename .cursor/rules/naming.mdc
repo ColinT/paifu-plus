@@ -1,0 +1,14 @@
+---
+description: Readable names; no single-character identifiers
+alwaysApply: true
+---
+
+# Naming
+
+Do not use **single-character** variable, parameter, or callback argument names (`s`, `x`, `p`, `h`, and similar). Names should read clearly in isolation, including inside short lambdas.
+
+Prefer a word that matches the value's role, for example `connectionIdAtSeat` instead of `s` when scanning `seats` for an empty slot.
+
+Exception: conventional numeric loop indices (`index`, `offset`) are fine; avoid bare `i` / `j` when the loop body is non-trivial or the index meaning is not obvious.
+
+In user-facing prose (comments, PR text, chat), avoid decorative single-character math symbols where words are clearer.

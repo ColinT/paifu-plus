@@ -55,7 +55,7 @@ export class MatchRoom {
     socket: WebSocket,
   ): string | null {
     if (this.players.has(connectionId)) return null;
-    const openSeat = this.seats.findIndex((s) => s === null);
+    const openSeat = this.seats.findIndex((connectionIdAtSeat) => connectionIdAtSeat === null);
     if (openSeat < 0) return 'room is full';
     const seat = openSeat as SeatIndex;
     this.seats[seat] = connectionId;
