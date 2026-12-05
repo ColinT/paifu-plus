@@ -15,8 +15,6 @@ import {
   type RiichiRulesetPolicy,
   type SeatIndex,
 } from '@paifu/riichi-core';
-import { toMatchSnapshotWire } from './wire-snapshot.js';
-import { toPlayerAction } from './wire-action.js';
 import type { GameActionWire } from '@paifu/game-protocol';
 
 export interface RoomPlayer {
@@ -101,7 +99,7 @@ export class MatchRoom {
       }
     }
 
-    const result = applyPlayerAction(state, player.seat, toPlayerAction(action), this.ruleset);
+    const result = applyPlayerAction(state, player.seat, action, this.ruleset);
     if (result.error) {
       this.sendRejected(connectionId, this.roomId, result.error);
       return;
@@ -179,11 +177,10 @@ export class MatchRoom {
         player.seat,
         this.ruleset,
       );
-      const wire = toMatchSnapshotWire(snapshot);
       const msg = getEncodedWire({
         type: ServerMessageType.MatchSnapshot,
         roomId: this.roomId,
-        snapshot: wire,
+        snapshot,
       });
       if (player.socket.readyState === player.socket.OPEN) {
         player.socket.send(msg);

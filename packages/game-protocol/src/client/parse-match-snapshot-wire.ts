@@ -1,6 +1,6 @@
 /**
- * Client-side parsing for server → client match snapshots.
- * The game-server builds snapshots in memory and only serializes outbound JSON; it never parses them back.
+ * Shared `MatchSnapshot` contract (JSON-serializable). Server builds this type in memory;
+ * clients validate inbound JSON with `parseMatchSnapshot` at the trust boundary.
  */
 
 import { ExhaustiveDrawDeclarationMode } from '../exhaustive-draw-declaration-mode.js';
@@ -19,7 +19,7 @@ import { parseKyokuPublicWire } from './parse-kyoku-public-wire.js';
 import { parsePlayerPublicWire, type PlayerPublicWire } from './parse-player-public-wire.js';
 import type { KyokuPublicWire } from './parse-kyoku-public-wire.js';
 
-export type MatchSnapshotWire = {
+export type MatchSnapshot = {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
@@ -39,7 +39,7 @@ function parseMatchGamePhase(raw: unknown): MatchGamePhase {
   );
 }
 
-export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
+export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
   const record = parseRecordOrThrow(raw, 'Match snapshot must be an object');
   if (!Array.isArray(record['seats']) || record['seats'].length !== 4) {
     throw new Error('snapshot.seats must be an array of length 4');

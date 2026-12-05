@@ -27,7 +27,7 @@ export type {
 
 export type { PlayerPublicWire } from './client/parse-player-public-wire.js';
 export type { KyokuPublicWire, KyokuLastDiscardWire } from './client/parse-kyoku-public-wire.js';
-export type { MatchSnapshotWire } from './client/parse-match-snapshot-wire.js';
+export type { MatchSnapshot } from './client/parse-match-snapshot-wire.js';
 
 export type { PingClientMessageWire } from './client/parse-ping-client-message-wire.js';
 export type { JoinRoomClientMessageWire } from './client/parse-join-room-client-message-wire.js';

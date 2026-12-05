@@ -15,7 +15,8 @@ export {
   type HandEndYakuLineWire,
   type KyokuLastDiscardWire,
   type KyokuPublicWire,
-  type MatchSnapshotWire,
+  type PlayerPublicWire,
+  type MatchSnapshot,
   type MatchSnapshotServerMessageWire,
   type ActionRejectedServerMessageWire,
   type ProtocolErrorServerMessageWire,
@@ -35,7 +36,7 @@ export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameActionWire } from './game-action-wire.js';
-export { parseMatchSnapshotWire } from './client/parse-match-snapshot-wire.js';
+export { parseMatchSnapshot } from './client/parse-match-snapshot-wire.js';
 export { parseHandEndPublicWire } from './parse-hand-end-public-wire.js';
 
 export { getEncodedWire } from './wire.js';

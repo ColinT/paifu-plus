@@ -1,59 +1,29 @@
 import {
-  type HandEndPublicWire,
   ExhaustiveDrawDeclarationMode,
   KyokuTurnPhase,
   MatchGamePhase,
-  MeldKind,
-  type KyokuPublicWire,
+  type GameActionWire,
+  type MatchSnapshot,
+  type PlayerPublicWire,
 } from '@paifu/game-protocol';
 import { kyokuStateToPublicWire } from './kyoku-public-wire.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
-import type { LegalAction } from './actions.js';
 import { getLegalActions } from './engine/riichi-engine.js';
 import type { RiichiRulesetPolicy } from './ruleset-policy.js';
 
-export interface PlayerPublicSnapshot {
-  readonly seat: number;
-  readonly playerId: string;
-  readonly displayName: string;
-  readonly score: number;
-  readonly riichi: boolean;
-  readonly melds: readonly {
-    readonly kind: MeldKind;
-    readonly tiles: readonly number[];
-    readonly fromSeat?: number;
-  }[];
-  readonly discards: readonly { readonly tile: number; readonly tsumogiri: boolean }[];
-  readonly concealedCount: number;
-}
-
-export type KyokuPublicSnapshot = KyokuPublicWire;
-
-export type HandEndPublicSnapshot = HandEndPublicWire;
-
-export interface MatchSnapshot {
-  readonly rulesetId: string;
-  readonly revision: number;
-  readonly gamePhase: MatchGamePhase;
-  readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
-  readonly seats: readonly (PlayerPublicSnapshot | null)[];
-  readonly kyoku: KyokuPublicSnapshot | null;
-  readonly selfSeat: number | null;
-  readonly concealed: readonly number[] | null;
-  readonly legalActions: readonly LegalAction[];
-}
+export type { MatchSnapshot } from '@paifu/game-protocol';
 
 export function buildMatchSnapshot(
   rulesetId: string,
   revision: number,
-  gamePhase: MatchSnapshot['gamePhase'],
+  gamePhase: MatchGamePhase,
   seatBindings: readonly ({ seat: SeatIndex; playerId: string; displayName: string } | null)[],
   kyoku: KyokuState | null,
   viewerSeat: SeatIndex | null,
   ruleset: RiichiRulesetPolicy | null,
 ): MatchSnapshot {
-  const seats: (PlayerPublicSnapshot | null)[] = [null, null, null, null];
+  const seats: (PlayerPublicWire | null)[] = [null, null, null, null];
   if (kyoku) {
     for (const player of kyoku.players) {
       seats[player.seat] = {
@@ -90,12 +60,8 @@ export function buildMatchSnapshot(
     }
   }
 
-  let legalActions: LegalAction[] = [];
+  let legalActions: GameActionWire[] = [];
   if (kyoku && ruleset && viewerSeat !== null && kyoku.phase !== KyokuTurnPhase.Ended) {
-    if (kyoku.phase === KyokuTurnPhase.Draw) {
-      const advanced = { ...kyoku };
-      // Caller should advance draw before snapshot; still expose empty legal until discard.
-    }
     legalActions = getLegalActions(kyoku, viewerSeat, ruleset);
   }
 
