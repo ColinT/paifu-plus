@@ -31,12 +31,19 @@ export { GameActionKind, GAME_ACTION_KIND_VALUES } from './game-action-kind.js';
 export { DiscardSource, DISCARD_SOURCE_VALUES } from './discard-source.js';
 export { ProtocolErrorCode, PROTOCOL_ERROR_CODE_VALUES } from './protocol-error-code.js';
 export { parseGameActionWire } from './game-action-wire.js';
-export { parseMatchSnapshotWire } from './client/match-snapshot-wire.js';
+export { parseMatchSnapshotWire } from './client/parse-match-snapshot-wire.js';
+export { parseHandEndPublicWire } from './parse-hand-end-public-wire.js';
 
 export { getEncodedWire } from './wire.js';
 
-export { parseClientMessageWire, type ClientMessageWire } from './client/client-message-wire.js';
-export { parseServerMessageWire, type ServerMessageWire } from './server/server-message-wire.js';
+export {
+  parseClientMessageWire,
+  type ClientMessageWire,
+} from './client/parse-client-message-wire.js';
+export {
+  parseServerMessageWire,
+  type ServerMessageWire,
+} from './server/parse-server-message-wire.js';
 
 export { ClientWireMessage } from './client/client-wire-message.js';
 export { PingClientMessage } from './client/ping-client-message.js';

@@ -1,5 +1,5 @@
 import { createStringSet, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
-import { parseMatchSnapshotServerMessageWire } from '../client/match-snapshot-wire.js';
+import { parseMatchSnapshotServerMessageWire } from '../client/parse-match-snapshot-server-message-wire.js';
 import { ServerMessageType } from '../message-types.js';
 import { ActionRejectedServerMessage } from './action-rejected-server-message.js';
 import { HelloServerMessage } from './hello-server-message.js';
@@ -7,7 +7,7 @@ import { MatchSnapshotServerMessage } from './match-snapshot-server-message.js';
 import { ProtocolErrorServerMessage } from './protocol-error-server-message.js';
 import { PongServerMessage } from './pong-server-message.js';
 import { RoomStateServerMessage } from './room-state-server-message.js';
-import { parseServerMessageWire } from './server-message-wire.js';
+import { parseServerMessageWire } from './parse-server-message-wire.js';
 import type { ServerWireMessage } from './server-wire-message.js';
 
 const SERVER_MESSAGE_TYPE_SET = createStringSet(

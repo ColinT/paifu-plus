@@ -17,7 +17,7 @@ export enum Foo { Bar = 'bar' }
 export const FOO_VALUES: ReadonlySet<string> = new Set(Object.values(Foo) as string[]);
 ```
 
-Parse with **`parseStringFromSetOrThrow(raw, FOO_VALUES, message)`** and `as Foo` (see `game-action-wire.ts`, `client/match-snapshot-wire.ts` `parseMatchGamePhase`).
+Parse with **`parseStringFromSetOrThrow(raw, FOO_VALUES, message)`** and `as Foo` (see `game-action-wire.ts`, `client/parse-match-snapshot-wire.ts`).
 
 Do **not** use `parseStringFromEnumOrThrow` in this package (that style is for `oauth-exchange`, not game-protocol).
 
@@ -25,14 +25,15 @@ Do **not** hand-maintain a separate `readonly Foo[]` or `createStringSet(...spre
 
 ## Messages
 
-- Wire types in `message-types.ts`
+- Wire types in `message-types.ts` (or `*-public-wire.ts` for nested snapshot shapes)
 - Classes: `client/*-client-message.ts`, `server/*-server-message.ts`
-- Parsers: `client/client-message-wire.ts`, `server/server-message-wire.ts`
-- Match snapshot parsing stays client-only: `client/match-snapshot-wire.ts`
+- **One parser per file**: `parse-*-wire.ts` next to the message or wire type (e.g. `client/parse-join-room-client-message-wire.ts`, `parse-hand-end-public-wire.ts`)
+- Dispatchers: `client/parse-client-message-wire.ts`, `server/parse-server-message-wire.ts`
+- Match snapshot parsing stays client-only: `client/parse-match-snapshot-wire.ts` and related `parse-*-public-wire.ts` modules
 
 ## New server/client message checklist
 
 1. Add enum member to `ClientMessageType` or `ServerMessageType`
 2. Add `*Wire` type in `message-types.ts`
-3. Add parser + `getClientMessage` / `getServerMessage` switch arm
+3. Add `parse-<name>-wire.ts`, wire arm in dispatcher + `getClientMessage` / `getServerMessage`
 4. Export from `index.ts` if public

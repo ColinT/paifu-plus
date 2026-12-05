@@ -1,0 +1,18 @@
+import { ServerMessageType, type MatchSnapshotServerMessageWire } from '../message-types.js';
+import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
+import { parseMatchSnapshotWire } from './parse-match-snapshot-wire.js';
+
+export function parseMatchSnapshotServerMessageWire(
+  record: Record<string, unknown>,
+): MatchSnapshotServerMessageWire {
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ServerMessageType.MatchSnapshot),
+    `MatchSnapshotServerMessage expects wire field "type" to be "${ServerMessageType.MatchSnapshot}"`,
+  );
+  return {
+    type: wireType,
+    roomId: parseStringOrThrow(record['roomId'], 'Match snapshot field "roomId" must be a string'),
+    snapshot: parseMatchSnapshotWire(record['snapshot']),
+  };
+}
