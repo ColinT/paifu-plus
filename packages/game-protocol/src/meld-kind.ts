@@ -6,5 +6,3 @@ export enum MeldKind {
   Daiminkan = 'daiminkan',
   Kakan = 'kakan',
 }
-
-export const MELD_KIND_VALUES: ReadonlySet<string> = new Set(Object.values(MeldKind) as string[]);

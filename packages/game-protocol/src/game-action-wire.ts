@@ -1,23 +1,28 @@
-import { parseNumberOrThrow, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
-import { DISCARD_SOURCE_VALUES, DiscardSource } from './discard-source.js';
-import { GAME_ACTION_KIND_VALUES, GameActionKind } from './game-action-kind.js';
+import {
+  parseNumberOrThrow,
+  parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
+  stringEnumAllowedList,
+} from '@paifu/parse';
+import { DiscardSource } from './discard-source.js';
+import { GameActionKind } from './game-action-kind.js';
 import type { GameActionWire } from './message-types.js';
 
 function parseDiscardSource(raw: unknown, label: string): DiscardSource {
-  return parseStringFromSetOrThrow(
+  return parseStringFromEnumOrThrow(
     raw,
-    DISCARD_SOURCE_VALUES,
-    `${label} must be one of: ${[...DISCARD_SOURCE_VALUES].join(', ')}`,
-  ) as DiscardSource;
+    DiscardSource,
+    `${label} must be one of: ${stringEnumAllowedList(DiscardSource)}`,
+  );
 }
 
 export function parseGameActionWire(raw: unknown): GameActionWire {
   const record = parseRecordOrThrow(raw, 'Game action must be an object');
-  const kind = parseStringFromSetOrThrow(
+  const kind = parseStringFromEnumOrThrow(
     record['kind'],
-    GAME_ACTION_KIND_VALUES,
-    `Game action field "kind" must be one of: ${[...GAME_ACTION_KIND_VALUES].join(', ')}`,
-  ) as GameActionKind;
+    GameActionKind,
+    `Game action field "kind" must be one of: ${stringEnumAllowedList(GameActionKind)}`,
+  );
 
   switch (kind) {
     case GameActionKind.Discard:

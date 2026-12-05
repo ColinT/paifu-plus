@@ -4,9 +4,3 @@ export enum MatchGamePhase {
   Playing = 'playing',
   HandEnd = 'hand_end',
 }
-
-export const MATCH_GAME_PHASE_VALUES: ReadonlySet<string> = new Set([
-  MatchGamePhase.Waiting,
-  MatchGamePhase.Playing,
-  MatchGamePhase.HandEnd,
-]);

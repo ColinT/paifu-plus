@@ -1,6 +1,12 @@
-import { PROTOCOL_ERROR_CODE_VALUES, ProtocolErrorCode } from '../protocol-error-code.js';
+import { ProtocolErrorCode } from '../protocol-error-code.js';
 import { ServerMessageType, type ProtocolErrorServerMessageWire } from '../message-types.js';
-import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
+import {
+  createStringSet,
+  parseStringFromEnumOrThrow,
+  parseStringFromSetOrThrow,
+  parseStringOrThrow,
+  stringEnumAllowedList,
+} from '@paifu/parse';
 
 export function parseProtocolErrorServerMessageWire(
   record: Record<string, unknown>,
@@ -12,11 +18,11 @@ export function parseProtocolErrorServerMessageWire(
   );
   return {
     type: wireType,
-    code: parseStringFromSetOrThrow(
+    code: parseStringFromEnumOrThrow(
       record['code'],
-      PROTOCOL_ERROR_CODE_VALUES,
-      `Protocol error field "code" must be one of: ${[...PROTOCOL_ERROR_CODE_VALUES].join(', ')}`,
-    ) as ProtocolErrorCode,
+      ProtocolErrorCode,
+      `Protocol error field "code" must be one of: ${stringEnumAllowedList(ProtocolErrorCode)}`,
+    ),
     message: parseStringOrThrow(
       record['message'],
       'Protocol error field "message" must be a string',

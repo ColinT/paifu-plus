@@ -3,26 +3,26 @@
  * The game-server builds snapshots in memory and only serializes outbound JSON; it never parses them back.
  */
 
-import { MATCH_GAME_PHASE_VALUES, MatchGamePhase } from '../match-game-phase.js';
+import { MatchGamePhase } from '../match-game-phase.js';
 import type { GameActionWire, MatchSnapshotWire } from '../message-types.js';
 import { parseGameActionWire } from '../game-action-wire.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
-  parseStringFromSetOrThrow,
+  parseStringFromEnumOrThrow,
   parseStringOrThrow,
+  stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseKyokuPublicWire } from './parse-kyoku-public-wire.js';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
 import { parsePlayerPublicWire } from './parse-player-public-wire.js';
 
 function parseMatchGamePhase(raw: unknown): MatchGamePhase {
-  const value = parseStringFromSetOrThrow(
+  return parseStringFromEnumOrThrow(
     raw,
-    MATCH_GAME_PHASE_VALUES,
-    `snapshot.gamePhase must be one of: ${[...MATCH_GAME_PHASE_VALUES].join(', ')}`,
+    MatchGamePhase,
+    `snapshot.gamePhase must be one of: ${stringEnumAllowedList(MatchGamePhase)}`,
   );
-  return value as MatchGamePhase;
 }
 
 export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {

@@ -1,7 +1,12 @@
-import { KYOKU_TURN_PHASE_VALUES, KyokuTurnPhase } from '../kyoku-turn-phase.js';
+import { KyokuTurnPhase } from '../kyoku-turn-phase.js';
 import type { KyokuPublicWire } from '../message-types.js';
 import { parseHandEndPublicWire } from '../parse-hand-end-public-wire.js';
-import { parseNumberOrThrow, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
+import {
+  parseNumberOrThrow,
+  parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
+  stringEnumAllowedList,
+} from '@paifu/parse';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
 
 export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
@@ -25,11 +30,11 @@ export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
     riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
     dealerSeat: parseNumberOrThrow(record['dealerSeat'], 'kyoku.dealerSeat must be a number'),
     doraIndicators: parseNumberArrayWire(record['doraIndicators'], 'kyoku.doraIndicators'),
-    phase: parseStringFromSetOrThrow(
+    phase: parseStringFromEnumOrThrow(
       record['phase'],
-      KYOKU_TURN_PHASE_VALUES,
-      `kyoku.phase must be one of: ${[...KYOKU_TURN_PHASE_VALUES].join(', ')}`,
-    ) as KyokuTurnPhase,
+      KyokuTurnPhase,
+      `kyoku.phase must be one of: ${stringEnumAllowedList(KyokuTurnPhase)}`,
+    ),
     turnSeat:
       record['turnSeat'] === null
         ? null

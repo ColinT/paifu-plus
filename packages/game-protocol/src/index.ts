@@ -23,13 +23,13 @@ export {
   type ServerMessage,
 } from './message-types.js';
 
-export { MatchGamePhase, MATCH_GAME_PHASE_VALUES } from './match-game-phase.js';
-export { KyokuTurnPhase, KYOKU_TURN_PHASE_VALUES } from './kyoku-turn-phase.js';
-export { HandEndKind, HAND_END_KIND_VALUES } from './hand-end-kind.js';
-export { MeldKind, MELD_KIND_VALUES } from './meld-kind.js';
-export { GameActionKind, GAME_ACTION_KIND_VALUES } from './game-action-kind.js';
-export { DiscardSource, DISCARD_SOURCE_VALUES } from './discard-source.js';
-export { ProtocolErrorCode, PROTOCOL_ERROR_CODE_VALUES } from './protocol-error-code.js';
+export { MatchGamePhase } from './match-game-phase.js';
+export { KyokuTurnPhase } from './kyoku-turn-phase.js';
+export { HandEndKind } from './hand-end-kind.js';
+export { MeldKind } from './meld-kind.js';
+export { GameActionKind } from './game-action-kind.js';
+export { DiscardSource } from './discard-source.js';
+export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameActionWire } from './game-action-wire.js';
 export { parseMatchSnapshotWire } from './client/parse-match-snapshot-wire.js';
 export { parseHandEndPublicWire } from './parse-hand-end-public-wire.js';

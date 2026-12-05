@@ -4,7 +4,3 @@ export enum HandEndKind {
   Ron = 'ron',
   Ryuukyoku = 'ryuukyoku',
 }
-
-export const HAND_END_KIND_VALUES: ReadonlySet<string> = new Set(
-  Object.values(HandEndKind) as string[],
-);

@@ -1,19 +1,20 @@
-import { HAND_END_KIND_VALUES, HandEndKind } from './hand-end-kind.js';
+import { HandEndKind } from './hand-end-kind.js';
 import type { HandEndPublicWire, HandEndYakuLineWire } from './hand-end-public-wire.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
-  parseStringFromSetOrThrow,
+  parseStringFromEnumOrThrow,
   parseStringOrThrow,
+  stringEnumAllowedList,
 } from '@paifu/parse';
 
 export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
-  const kind = parseStringFromSetOrThrow(
+  const kind = parseStringFromEnumOrThrow(
     record['kind'],
-    HAND_END_KIND_VALUES,
-    `handEnd.kind must be one of: ${[...HAND_END_KIND_VALUES].join(', ')}`,
-  ) as HandEndKind;
+    HandEndKind,
+    `handEnd.kind must be one of: ${stringEnumAllowedList(HandEndKind)}`,
+  );
   switch (kind) {
     case HandEndKind.Tsumo:
       return {

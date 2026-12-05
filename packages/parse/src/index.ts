@@ -8,4 +8,7 @@ export {
   parseStringFromEnumOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
+  stringEnumAllowedList,
+  stringEnumWireValues,
+  stringEnumWireValueSet,
 } from './parse-utilities.js';

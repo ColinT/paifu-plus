@@ -11,7 +11,3 @@ export enum GameActionKind {
   Daiminkan = 'daiminkan',
   Kakan = 'kakan',
 }
-
-export const GAME_ACTION_KIND_VALUES: ReadonlySet<string> = new Set(
-  Object.values(GameActionKind) as string[],
-);

@@ -63,8 +63,27 @@ export function parseStringFromSetOrThrow<const T extends string>(
   return raw as T;
 }
 
-function stringEnumWireValues(enumObject: Record<string, string | number>): string[] {
-  return Object.values(enumObject).filter((value): value is string => typeof value === 'string');
+/** Wire string values of a TypeScript string `enum`. */
+export function stringEnumWireValues<const TEnum extends Record<string, string>>(
+  enumObject: TEnum,
+): Array<TEnum[keyof TEnum]> {
+  return Object.values(enumObject).filter(
+    (value): value is TEnum[keyof TEnum] => typeof value === 'string',
+  );
+}
+
+/** `ReadonlySet` of wire values for a TypeScript string `enum`. */
+export function stringEnumWireValueSet<const TEnum extends Record<string, string>>(
+  enumObject: TEnum,
+): ReadonlySet<TEnum[keyof TEnum]> {
+  return new Set(stringEnumWireValues(enumObject));
+}
+
+/** Comma-separated wire values (for parse error messages). */
+export function stringEnumAllowedList<const TEnum extends Record<string, string>>(
+  enumObject: TEnum,
+): string {
+  return [...stringEnumWireValueSet(enumObject)].join(', ');
 }
 
 /** Parses `raw` when it is a wire value of a string TypeScript `enum`. */
@@ -72,10 +91,10 @@ export function parseStringFromEnumOrThrow<
   const TEnum extends Record<string, string>,
   TValue extends TEnum[keyof TEnum] = TEnum[keyof TEnum],
 >(raw: unknown, enumObject: TEnum, errorMessage?: string): TValue {
-  const allowedValues = new Set(stringEnumWireValues(enumObject));
+  const allowedValues = stringEnumWireValueSet(enumObject);
   const allowedList = [...allowedValues].join(', ');
   const defaultMessage = `Expected one of [${allowedList}], got ${String(raw)}`;
-  if (typeof raw !== 'string' || !allowedValues.has(raw)) {
+  if (typeof raw !== 'string' || !allowedValues.has(raw as TValue)) {
     throw new Error(errorMessage ?? defaultMessage);
   }
   return raw as TValue;

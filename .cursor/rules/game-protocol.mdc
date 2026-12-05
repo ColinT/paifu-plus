@@ -10,18 +10,13 @@ WebSocket JSON `type` values are **`ClientMessageType`** and **`ServerMessageTyp
 
 ## String enum on the wire
 
-Copy **`game-action-kind.ts`** + **`discard-source.ts`**:
+Copy **`game-action-kind.ts`** + **`discard-source.ts`**: string `enum` only (no per-enum `*_VALUES`).
 
-```typescript
-export enum Foo { Bar = 'bar' }
-export const FOO_VALUES: ReadonlySet<string> = new Set(Object.values(Foo) as string[]);
-```
+Parse wire strings with **`parseStringFromEnumOrThrow(raw, Foo, message?)`** from `@paifu/parse` (see `game-action-wire.ts`, `client/parse-match-snapshot-wire.ts`).
 
-Parse with **`parseStringFromSetOrThrow(raw, FOO_VALUES, message)`** and `as Foo` (see `game-action-wire.ts`, `client/parse-match-snapshot-wire.ts`).
+If a consumer needs a set or allowed list, use **`stringEnumWireValueSet`** / **`stringEnumAllowedList`** from `@paifu/parse` — do not duplicate `Object.values` on each enum.
 
-Do **not** use `parseStringFromEnumOrThrow` in this package (that style is for `oauth-exchange`, not game-protocol).
-
-Do **not** hand-maintain a separate `readonly Foo[]` or `createStringSet(...spread)` list of enum members.
+Use **`createStringSet`** only for subsets (e.g. a single expected `ClientMessageType` in a dedicated parser), not for full string enums.
 
 ## Messages
 

@@ -1,10 +1,11 @@
-import { MELD_KIND_VALUES, MeldKind } from '../meld-kind.js';
+import { MeldKind } from '../meld-kind.js';
 import type { PlayerPublicWire } from '../message-types.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
-  parseStringFromSetOrThrow,
+  parseStringFromEnumOrThrow,
   parseStringOrThrow,
+  stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
 
@@ -41,11 +42,11 @@ function parseMeldsWire(raw: unknown): PlayerPublicWire['melds'] {
   return raw.map((entry, index) => {
     const meldRecord = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);
     return {
-      kind: parseStringFromSetOrThrow(
+      kind: parseStringFromEnumOrThrow(
         meldRecord['kind'],
-        MELD_KIND_VALUES,
-        `melds[${index}].kind must be one of: ${[...MELD_KIND_VALUES].join(', ')}`,
-      ) as MeldKind,
+        MeldKind,
+        `melds[${index}].kind must be one of: ${stringEnumAllowedList(MeldKind)}`,
+      ),
       tiles: parseNumberArrayWire(meldRecord['tiles'], `melds[${index}].tiles`),
       fromSeat:
         meldRecord['fromSeat'] === undefined
