@@ -1,5 +1,6 @@
 import {
   type HandEndPublicWire,
+  ExhaustiveDrawDeclarationMode,
   KyokuTurnPhase,
   MatchGamePhase,
   MeldKind,
@@ -35,6 +36,7 @@ export interface MatchSnapshot {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
+  readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly seats: readonly (PlayerPublicSnapshot | null)[];
   readonly kyoku: KyokuPublicSnapshot | null;
   readonly selfSeat: number | null;
@@ -104,6 +106,8 @@ export function buildMatchSnapshot(
     rulesetId,
     revision,
     gamePhase,
+    exhaustiveDrawDeclarationMode:
+      ruleset?.exhaustiveDrawDeclarationMode ?? ExhaustiveDrawDeclarationMode.Automatic,
     seats,
     kyoku: kyoku ? kyokuStateToPublicWire(kyoku) : null,
     selfSeat: viewerSeat,

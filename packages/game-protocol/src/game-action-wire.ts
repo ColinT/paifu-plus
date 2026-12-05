@@ -18,7 +18,9 @@ export type GameActionWire =
   | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [number, number] }
   | { readonly kind: GameActionKind.Ankan; readonly tile: number }
   | { readonly kind: GameActionKind.Daiminkan }
-  | { readonly kind: GameActionKind.Kakan; readonly tile: number };
+  | { readonly kind: GameActionKind.Kakan; readonly tile: number }
+  | { readonly kind: GameActionKind.DeclareTenpai }
+  | { readonly kind: GameActionKind.DeclareNoten };
 
 function parseDiscardSource(raw: unknown, label: string): DiscardSource {
   return parseStringFromEnumOrThrow(
@@ -68,6 +70,9 @@ export function parseGameActionWire(raw: unknown): GameActionWire {
     case GameActionKind.Pass:
     case GameActionKind.Pon:
     case GameActionKind.Daiminkan:
+      return { kind };
+    case GameActionKind.DeclareTenpai:
+    case GameActionKind.DeclareNoten:
       return { kind };
     default:
       throw new Error(`Unhandled game action kind: ${kind}`);

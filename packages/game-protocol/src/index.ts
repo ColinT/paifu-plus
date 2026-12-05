@@ -27,6 +27,8 @@ export {
 
 export { MatchGamePhase } from './match-game-phase.js';
 export { KyokuTurnPhase } from './kyoku-turn-phase.js';
+export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
+export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 export { HandEndKind } from './hand-end-kind.js';
 export { MeldKind } from './meld-kind.js';
 export { GameActionKind } from './game-action-kind.js';

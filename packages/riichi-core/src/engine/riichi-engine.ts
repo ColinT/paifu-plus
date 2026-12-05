@@ -24,6 +24,10 @@ import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import { compareTiles, normalizeTile, type TileCode } from '../tiles.js';
 import type { Meld } from '../meld.js';
+import {
+  applyExhaustiveDrawDeclaration,
+  enterExhaustiveDrawDeclarationPhase,
+} from './exhaustive-draw.js';
 
 export interface MatchContext {
   ruleset: RiichiRulesetPolicy;
@@ -70,6 +74,7 @@ export function createInitialKyoku(context: MatchContext): KyokuState {
     claimPasses: new Set(),
     pendingClaims: [],
     handEnd: null,
+    exhaustiveDraw: null,
   };
 
   if (state.phase === KyokuTurnPhase.Discard) {
@@ -150,6 +155,10 @@ export function applyPlayerAction(
       return claimDaiminkan(next, seat);
     case GameActionKind.Kakan:
       return claimKakan(next, seat, action.tile);
+    case GameActionKind.DeclareTenpai:
+      return applyExhaustiveDrawDeclaration(next, seat, true, ruleset);
+    case GameActionKind.DeclareNoten:
+      return applyExhaustiveDrawDeclaration(next, seat, false, ruleset);
     default:
       return { state, error: 'unknown action' };
   }
@@ -163,6 +172,12 @@ export function getLegalActions(
   if (state.phase === KyokuTurnPhase.Ended) return [];
 
   const actions: LegalAction[] = [];
+  if (state.phase === KyokuTurnPhase.ExhaustiveDraw && state.turnSeat === seat) {
+    actions.push({ kind: GameActionKind.DeclareTenpai }, { kind: GameActionKind.DeclareNoten });
+    return ruleset.refineLegalActions(state, seat, actions);
+  }
+  if (state.phase === KyokuTurnPhase.ExhaustiveDraw) return [];
+
   const player = state.players[seat];
 
   if (state.phase === KyokuTurnPhase.Discard && state.turnSeat === seat) {
@@ -343,7 +358,7 @@ function drawForCurrent(
   ruleset: RiichiRulesetPolicy,
 ): { state: KyokuState; error?: string } {
   if (state.wall.length === 0) {
-    return endHand(state, ruleset.scoreExhaustiveDraw(state));
+    return { state: enterExhaustiveDrawDeclarationPhase(state) };
   }
   const seat = state.turnSeat!;
   const draw = drawFromWall(state.wall, 1);
@@ -618,6 +633,17 @@ function cloneState(state: KyokuState): KyokuState {
     uraIndicators: state.uraIndicators.slice(),
     claimPasses: new Set(state.claimPasses),
     pendingClaims: state.pendingClaims.slice(),
+    exhaustiveDraw: state.exhaustiveDraw
+      ? {
+          orderStartSeat: state.exhaustiveDraw.orderStartSeat,
+          declarations: state.exhaustiveDraw.declarations.slice() as [
+            boolean | null,
+            boolean | null,
+            boolean | null,
+            boolean | null,
+          ],
+        }
+      : null,
   };
 }
 

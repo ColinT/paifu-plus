@@ -31,7 +31,10 @@ export type HandEndPublicWire =
       readonly loser: number;
       readonly winningTile: number;
     } & HandEndWinPublicWire)
-  | { readonly kind: HandEndKind.Ryuukyoku };
+  | {
+      readonly kind: HandEndKind.Ryuukyoku;
+      readonly tenpaiSeats: readonly number[];
+    };
 
 export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
@@ -68,8 +71,18 @@ export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYakuWire(record['yaku']),
       };
-    case HandEndKind.Ryuukyoku:
-      return { kind };
+    case HandEndKind.Ryuukyoku: {
+      const tenpaiSeatsRaw = record['tenpaiSeats'];
+      if (!Array.isArray(tenpaiSeatsRaw)) {
+        throw new Error('handEnd.tenpaiSeats must be an array for ryuukyoku');
+      }
+      return {
+        kind,
+        tenpaiSeats: tenpaiSeatsRaw.map((seat, index) =>
+          parseNumberOrThrow(seat, `handEnd.tenpaiSeats[${index}] must be a number`),
+        ),
+      };
+    }
     default: {
       const _exhaustive: never = kind;
       throw new Error(`handEnd.kind is invalid: ${String(_exhaustive)}`);

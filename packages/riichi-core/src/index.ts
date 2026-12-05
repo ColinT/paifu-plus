@@ -26,6 +26,10 @@ export {
 } from './engine/riichi-engine.js';
 export { advanceDrawPhase } from './engine/advance-turn.js';
 export {
+  inferExhaustiveDrawDeclarationKind,
+  playerTenpaiAtExhaustiveDraw,
+} from './engine/exhaustive-draw.js';
+export {
   DiscardSource,
   GameActionKind,
   HandEndKind,

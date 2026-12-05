@@ -2,10 +2,8 @@ import {
   GameActionKind,
   agariDeltas,
   buildRiichiTileset,
-  counts,
   evaluateWin,
   isLegalWin,
-  isTenpai,
   ryuukyokuDeltas,
   tile,
   waitingTiles,
@@ -18,7 +16,7 @@ import {
   type SeatIndex,
   type TileCode,
 } from '@paifu/riichi-core';
-import { HandEndKind } from '@paifu/game-protocol';
+import { ExhaustiveDrawDeclarationMode, HandEndKind } from '@paifu/game-protocol';
 import { RulesetId } from '../ruleset-id.js';
 
 function seededRandom(seed: string): () => number {
@@ -44,6 +42,7 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   readonly displayName = 'Mahjong Soul (standard 4p East)';
   readonly startingScore = 25000;
   readonly redFiveTiles = [tile('m', 5, true), tile('p', 5, true), tile('s', 5, true)] as const;
+  readonly exhaustiveDrawDeclarationMode = ExhaustiveDrawDeclarationMode.Automatic;
 
   scoringRules(): Rules {
     return {
@@ -139,15 +138,16 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
     };
   }
 
-  scoreExhaustiveDraw(state: KyokuState): HandEndSummary {
-    const tenpaiFlags = [0, 1, 2, 3].map((seatIndex) => {
-      const player = state.players[seatIndex as SeatIndex];
-      return isTenpai(counts(player.concealed), player.melds.length);
-    });
-    const deltas = ryuukyokuDeltas(tenpaiFlags);
+  scoreExhaustiveDraw(
+    _state: KyokuState,
+    tenpaiFlags: readonly [boolean, boolean, boolean, boolean],
+  ): HandEndSummary {
+    const deltas = ryuukyokuDeltas([...tenpaiFlags]);
+    const tenpaiSeats = ([0, 1, 2, 3] as const).filter((seat) => tenpaiFlags[seat]);
     return {
       kind: HandEndKind.Ryuukyoku,
       scoreDeltas: deltas as [number, number, number, number],
+      tenpaiSeats,
     };
   }
 }

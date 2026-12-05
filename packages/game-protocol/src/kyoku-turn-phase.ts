@@ -4,5 +4,7 @@ export enum KyokuTurnPhase {
   Draw = 'draw',
   Discard = 'discard',
   ClaimWindow = 'claim_window',
+  /** Wall exhausted; seats declare tenpai or noten in turn order before scoring. */
+  ExhaustiveDraw = 'exhaustive_draw',
   Ended = 'ended',
 }

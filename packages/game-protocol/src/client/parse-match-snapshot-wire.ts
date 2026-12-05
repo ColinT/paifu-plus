@@ -3,6 +3,7 @@
  * The game-server builds snapshots in memory and only serializes outbound JSON; it never parses them back.
  */
 
+import { ExhaustiveDrawDeclarationMode } from '../exhaustive-draw-declaration-mode.js';
 import { MatchGamePhase } from '../match-game-phase.js';
 import type { GameActionWire } from '../game-action-wire.js';
 import { parseGameActionWire } from '../game-action-wire.js';
@@ -22,6 +23,7 @@ export type MatchSnapshotWire = {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
+  readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly seats: readonly (PlayerPublicWire | null)[];
   readonly kyoku: KyokuPublicWire | null;
   readonly selfSeat: number | null;
@@ -64,6 +66,11 @@ export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),
     revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
     gamePhase: parseMatchGamePhase(record['gamePhase']),
+    exhaustiveDrawDeclarationMode: parseStringFromEnumOrThrow(
+      record['exhaustiveDrawDeclarationMode'],
+      ExhaustiveDrawDeclarationMode,
+      `snapshot.exhaustiveDrawDeclarationMode must be one of: ${stringEnumAllowedList(ExhaustiveDrawDeclarationMode)}`,
+    ),
     seats,
     kyoku,
     selfSeat:

@@ -31,6 +31,7 @@ export type HandEndSummary =
   | {
       readonly kind: HandEndKind.Ryuukyoku;
       readonly scoreDeltas: readonly [number, number, number, number];
+      readonly tenpaiSeats: readonly SeatIndex[];
     };
 
 export function handEndSummaryToPublic(handEnd: HandEndSummary): HandEndPublicWire {
@@ -57,6 +58,6 @@ export function handEndSummaryToPublic(handEnd: HandEndSummary): HandEndPublicWi
         yaku: handEnd.yaku,
       };
     case HandEndKind.Ryuukyoku:
-      return { kind: HandEndKind.Ryuukyoku };
+      return { kind: HandEndKind.Ryuukyoku, tenpaiSeats: [...handEnd.tenpaiSeats] };
   }
 }

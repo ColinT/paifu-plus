@@ -20,7 +20,9 @@ export type PlayerAction =
   | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [TileCode, TileCode] }
   | { readonly kind: GameActionKind.Ankan; readonly tile: TileCode }
   | { readonly kind: GameActionKind.Daiminkan }
-  | { readonly kind: GameActionKind.Kakan; readonly tile: TileCode };
+  | { readonly kind: GameActionKind.Kakan; readonly tile: TileCode }
+  | { readonly kind: GameActionKind.DeclareTenpai }
+  | { readonly kind: GameActionKind.DeclareNoten };
 
 export type LegalAction = PlayerAction;
 

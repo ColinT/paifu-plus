@@ -4,18 +4,13 @@ import { drawFromWall } from '../wall.js';
 import { sortHand } from '../wall.js';
 import type { RiichiRulesetPolicy } from '../ruleset-policy.js';
 import type { SeatIndex } from '../seat.js';
+import { enterExhaustiveDrawDeclarationPhase } from './exhaustive-draw.js';
 
-/** Draw for the current seat when phase is `draw`, or end on wall exhaustion. */
-export function advanceDrawPhase(state: KyokuState, ruleset: RiichiRulesetPolicy): KyokuState {
+/** Draw for the current seat when phase is `draw`, or begin exhaustive-draw declarations on wall exhaustion. */
+export function advanceDrawPhase(state: KyokuState, _ruleset: RiichiRulesetPolicy): KyokuState {
   if (state.phase !== KyokuTurnPhase.Draw || state.turnSeat === null) return state;
   if (state.wall.length === 0) {
-    const summary = ruleset.scoreExhaustiveDraw(state);
-    for (let seatIndex = 0; seatIndex < 4; seatIndex++) {
-      state.players[seatIndex as SeatIndex].score += summary.scoreDeltas[seatIndex];
-    }
-    state.handEnd = summary;
-    state.phase = KyokuTurnPhase.Ended;
-    return state;
+    return enterExhaustiveDrawDeclarationPhase(state);
   }
   const seat = state.turnSeat;
   const draw = drawFromWall(state.wall, 1);

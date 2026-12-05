@@ -23,6 +23,10 @@ export function toPlayerAction(wire: GameActionWire): PlayerAction {
       return { kind: GameActionKind.Daiminkan };
     case GameActionKind.Kakan:
       return { kind: GameActionKind.Kakan, tile: wire.tile };
+    case GameActionKind.DeclareTenpai:
+      return { kind: GameActionKind.DeclareTenpai };
+    case GameActionKind.DeclareNoten:
+      return { kind: GameActionKind.DeclareNoten };
   }
 }
 
@@ -48,5 +52,9 @@ export function toGameActionWire(action: PlayerAction): GameActionWire {
       return { kind: GameActionKind.Daiminkan };
     case GameActionKind.Kakan:
       return { kind: GameActionKind.Kakan, tile: action.tile };
+    case GameActionKind.DeclareTenpai:
+      return { kind: GameActionKind.DeclareTenpai };
+    case GameActionKind.DeclareNoten:
+      return { kind: GameActionKind.DeclareNoten };
   }
 }

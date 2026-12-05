@@ -1,3 +1,4 @@
+import { ExhaustiveDrawDeclarationStatus } from '../exhaustive-draw-declaration-status.js';
 import { KyokuTurnPhase } from '../kyoku-turn-phase.js';
 import type { HandEndPublicWire } from '../parse-hand-end-public-wire.js';
 import { parseHandEndPublicWire } from '../parse-hand-end-public-wire.js';
@@ -30,6 +31,16 @@ export type KyokuPublicWire =
   | (KyokuPublicWireBase & {
       readonly phase: KyokuTurnPhase.ClaimWindow;
       readonly lastDiscard: KyokuLastDiscardWire;
+    })
+  | (KyokuPublicWireBase & {
+      readonly phase: KyokuTurnPhase.ExhaustiveDraw;
+      readonly declarationSeat: number;
+      readonly declarationStatuses: readonly [
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+      ];
     })
   | (KyokuPublicWireBase & {
       readonly phase: KyokuTurnPhase.Ended;
@@ -86,18 +97,57 @@ export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
       rejectFieldIfPresent(record, 'turnSeat', phase);
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
+      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationStatuses', phase);
       return { ...base, phase };
     case KyokuTurnPhase.Draw:
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
+      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationStatuses', phase);
       return { ...base, phase, turnSeat: requireTurnSeat(record, phase) };
     case KyokuTurnPhase.Discard:
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
+      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationStatuses', phase);
       return { ...base, phase, turnSeat: requireTurnSeat(record, phase) };
+    case KyokuTurnPhase.ExhaustiveDraw: {
+      rejectFieldIfPresent(record, 'lastDiscard', phase);
+      rejectFieldIfPresent(record, 'handEnd', phase);
+      rejectFieldIfPresent(record, 'turnSeat', phase);
+      const declarationSeat = parseNumberOrThrow(
+        record['declarationSeat'],
+        'kyoku.declarationSeat must be a number',
+      );
+      const statusesRaw = record['declarationStatuses'];
+      if (!Array.isArray(statusesRaw) || statusesRaw.length !== 4) {
+        throw new Error('kyoku.declarationStatuses must be an array of length 4');
+      }
+      const declarationStatuses = statusesRaw.map((status, index) =>
+        parseStringFromEnumOrThrow(
+          status,
+          ExhaustiveDrawDeclarationStatus,
+          `kyoku.declarationStatuses[${index}] must be one of: ${stringEnumAllowedList(ExhaustiveDrawDeclarationStatus)}`,
+        ),
+      ) as [
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+      ];
+      return {
+        ...base,
+        phase,
+        declarationSeat,
+        declarationStatuses,
+      };
+    }
     case KyokuTurnPhase.ClaimWindow:
       rejectFieldIfPresent(record, 'turnSeat', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
+      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationStatuses', phase);
       return {
         ...base,
         phase,
@@ -106,6 +156,8 @@ export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
     case KyokuTurnPhase.Ended:
       rejectFieldIfPresent(record, 'turnSeat', phase);
       rejectFieldIfPresent(record, 'lastDiscard', phase);
+      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationStatuses', phase);
       if (record['handEnd'] === undefined || record['handEnd'] === null) {
         throw new Error('kyoku.handEnd is required when phase is "ended"');
       }

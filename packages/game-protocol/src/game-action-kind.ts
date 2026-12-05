@@ -10,4 +10,6 @@ export enum GameActionKind {
   Ankan = 'ankan',
   Daiminkan = 'daiminkan',
   Kakan = 'kakan',
+  DeclareTenpai = 'declare_tenpai',
+  DeclareNoten = 'declare_noten',
 }

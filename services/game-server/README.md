@@ -60,6 +60,8 @@ After a successful upgrade, the socket is bound to Firebase `uid` for the lifeti
 
 `action.kind`: `GameActionKind`. Discard and riichi require `source`: `DiscardSource` (`tsumogiri` = discard the drawn tile, `tedashi` = hand discard). Pond tiles are `{ tile, tsumogiri }`.
 
+When the live wall is empty, `kyoku.phase` becomes `exhaustive_draw`. Each seat must send `declare_tenpai` or `declare_noten` in turn order (`kyoku.declarationSeat`). `snapshot.exhaustiveDrawDeclarationMode` is `automatic` (clients should auto-send via `inferExhaustiveDrawDeclarationKind` in `@paifu/riichi-core`) or `manual` (show declare UI, e.g. all-last dealer agariyame house rules).
+
 When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
 
 Wins require at least one yaku (PaifuPlus scorer in `@paifu/riichi-core`). Mahjong Soul standard uses closed tanyao (`kuitan: false`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.

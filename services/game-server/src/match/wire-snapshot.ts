@@ -7,6 +7,7 @@ export function toMatchSnapshotWire(snapshot: MatchSnapshot): MatchSnapshotWire 
     rulesetId: snapshot.rulesetId,
     revision: snapshot.revision,
     gamePhase: snapshot.gamePhase,
+    exhaustiveDrawDeclarationMode: snapshot.exhaustiveDrawDeclarationMode,
     seats: snapshot.seats,
     kyoku: snapshot.kyoku,
     selfSeat: snapshot.selfSeat,

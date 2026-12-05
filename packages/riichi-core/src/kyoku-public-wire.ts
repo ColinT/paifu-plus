@@ -1,4 +1,9 @@
-import { KyokuTurnPhase, type HandEndPublicWire, type KyokuPublicWire } from '@paifu/game-protocol';
+import {
+  ExhaustiveDrawDeclarationStatus,
+  KyokuTurnPhase,
+  type HandEndPublicWire,
+  type KyokuPublicWire,
+} from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
 import { handEndSummaryToPublic } from './hand-end-summary.js';
 
@@ -36,6 +41,28 @@ export function kyokuStateToPublicWire(kyoku: KyokuState): KyokuPublicWire {
         throw new Error('kyoku invariant: turnSeat required in discard phase');
       }
       return { ...base, phase: KyokuTurnPhase.Discard, turnSeat: kyoku.turnSeat };
+    case KyokuTurnPhase.ExhaustiveDraw: {
+      if (kyoku.turnSeat === null || kyoku.exhaustiveDraw === null) {
+        throw new Error('kyoku invariant: exhaustive draw phase requires turnSeat and progress');
+      }
+      const declarationStatuses = kyoku.exhaustiveDraw.declarations.map((declared) => {
+        if (declared === null) return ExhaustiveDrawDeclarationStatus.Pending;
+        return declared
+          ? ExhaustiveDrawDeclarationStatus.Tenpai
+          : ExhaustiveDrawDeclarationStatus.Noten;
+      }) as [
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+        ExhaustiveDrawDeclarationStatus,
+      ];
+      return {
+        ...base,
+        phase: KyokuTurnPhase.ExhaustiveDraw,
+        declarationSeat: kyoku.turnSeat,
+        declarationStatuses,
+      };
+    }
     case KyokuTurnPhase.ClaimWindow:
       if (kyoku.lastDiscard === null) {
         throw new Error('kyoku invariant: lastDiscard required in claim_window phase');

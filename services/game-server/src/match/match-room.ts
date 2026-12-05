@@ -91,9 +91,14 @@ export class MatchRoom {
     }
 
     let state = this.kyoku;
-    if (state.phase === 'draw') {
+    if (state.phase === KyokuTurnPhase.Draw) {
       state = advanceDrawPhase(state, this.ruleset);
       this.kyoku = state;
+      if (state.phase === KyokuTurnPhase.ExhaustiveDraw) {
+        this.bumpRevision();
+        this.broadcastSnapshots();
+        return;
+      }
     }
 
     const result = applyPlayerAction(state, player.seat, toPlayerAction(action), this.ruleset);
