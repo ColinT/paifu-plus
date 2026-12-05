@@ -1,13 +1,13 @@
 /** Top-level scoring: winning-hand value and ryuukyoku payments. */
 
-import { counts, toIndex, akaCount, doraFromIndicator, canSequence } from './hand.js';
+import { akaCount, doraHanFor, scoringTileCounts, scoringTileFor } from './hand.js';
 import { defaultChiitoitsuMode } from './chiitoitsu.js';
 import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
 import { collectAllConditionalYakuLines, collectYakuLines } from './yaku-scoring-policy.js';
-import { buildTilesOnlyYakuContext, concealedTileIndexes } from './yaku/context.js';
+import { buildTilesOnlyYakuContext, concealedScoringTiles } from './yaku/context.js';
 import { chiitoitsuHandCheckers } from './standard-riichi-yaku-checkers.js';
 import { detectYaku } from './yaku.js';
-import { calcFu } from './fu.js';
+import { calcFu, isDealerSeatWind } from './fu.js';
 import { limitBase, scoreString } from './score.js';
 import { MeldKind } from '@paifu/game-protocol';
 import { SetKind } from './set-kind.js';
@@ -16,66 +16,55 @@ import type { FullSet, WinContext, ScoreResult, YakuLine } from './types.js';
 import { Yaku } from '@paifu/game-protocol';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
-import type { DoraSchemeId } from '../dora.js';
+import {
+  canSequenceAnchor,
+  type ScoringTile,
+  sequenceContainsTile,
+  sequenceTilesFromAnchor,
+  suitedRankOf,
+} from './scoring-tile.js';
 
 export { agariDeltas, ryuukyokuDeltas, limitBase } from './score.js';
 export * from './types.js';
 export { isTenpai, waits } from './decompose.js';
-export { counts, toIndex } from './hand.js';
+export { ScoringTile, type ScoringTileCounts, scoringTileCounts, scoringTileFor } from './hand.js';
 
 function meldToSet(catalog: TileCatalog, meld: { type: MeldKind; tiles: TileId[] }): FullSet {
-  const indexes = meld.tiles
-    .map((tileId) => toIndex(catalog, tileId))
-    .sort((left, right) => left - right);
-  const start = indexes[0]!;
-  if (meld.type === MeldKind.Chi) return { kind: SetKind.Sequence, start, open: true };
+  const lowestTile = meld.tiles.slice().sort((left, right) => catalog.compare(left, right))[0]!;
+  const anchor = scoringTileFor(catalog, lowestTile);
+  if (meld.type === MeldKind.Chi) return { kind: SetKind.Sequence, anchor, open: true };
   if (meld.type === MeldKind.Ankan)
-    return { kind: SetKind.Kan, start, open: false, kanClosed: true };
+    return { kind: SetKind.Kan, anchor, open: false, kanClosed: true };
   if (meld.type === MeldKind.Daiminkan || meld.type === MeldKind.Kakan)
-    return { kind: SetKind.Kan, start, open: true };
-  return { kind: SetKind.Triplet, start, open: true };
-}
-
-function doraHanFor(
-  catalog: TileCatalog,
-  scheme: DoraSchemeId,
-  indicators: TileId[],
-  allTileIndexes: number[],
-): number {
-  let han = 0;
-  for (const indicator of indicators) {
-    const doraIndex = doraFromIndicator(catalog, indicator, scheme);
-    han += allTileIndexes.filter((tileIndex) => tileIndex === doraIndex).length;
-  }
-  return han;
+    return { kind: SetKind.Kan, anchor, open: true };
+  return { kind: SetKind.Triplet, anchor, open: true };
 }
 
 export function scoreWin(winContext: WinContext): ScoreResult {
   const catalog = winContext.tileCatalog;
   const concealedTiles = [...winContext.concealed, winContext.winningTile];
   const meldTiles = winContext.melds.flatMap((meld) => meld.tiles);
-  const allTileIndexes = [...concealedTiles, ...meldTiles].map((tileId) =>
-    toIndex(catalog, tileId),
+  const allScoringTiles = [...concealedTiles, ...meldTiles].map((tileId) =>
+    scoringTileFor(catalog, tileId),
   );
-  const concealedCounts = counts(catalog, concealedTiles);
+  const concealedCounts = scoringTileCounts(catalog, concealedTiles);
   const meldCount = winContext.melds.length;
   const menzen = winContext.melds.every((meld) => meld.type === MeldKind.Ankan);
-  const dealer = winContext.seatWind === 27; // dealer's seat wind is East (27)
-  const winningTileIndex = toIndex(catalog, winContext.winningTile);
+  const dealer = isDealerSeatWind(winContext.seatWind);
+  const winningScoringTile = scoringTileFor(catalog, winContext.winningTile);
 
   const dora =
-    doraHanFor(catalog, winContext.doraScheme, winContext.doraIndicators, allTileIndexes) +
+    doraHanFor(catalog, winContext.doraScheme, winContext.doraIndicators, allScoringTiles) +
     akaCount(catalog, concealedTiles) +
     akaCount(catalog, meldTiles) +
     (winContext.riichi
-      ? doraHanFor(catalog, winContext.doraScheme, winContext.uraIndicators, allTileIndexes)
+      ? doraHanFor(catalog, winContext.doraScheme, winContext.uraIndicators, allScoringTiles)
       : 0);
   const doraLines = (doraCount: number): YakuLine[] =>
     doraCount > 0 ? [{ yaku: Yaku.Dora, han: doraCount }] : [];
 
   const meldSets = winContext.melds.map((meld) => meldToSet(catalog, meld));
 
-  // ----- special hands (concealed only) -----
   if (meldCount === 0) {
     const scoring = winContext.yakuScoring;
     const kok = kokushiInfo(concealedCounts);
@@ -83,7 +72,7 @@ export function scoreWin(winContext: WinContext): ScoreResult {
       const tileContext = buildTilesOnlyYakuContext(
         winContext,
         menzen,
-        concealedTileIndexes(catalog, winContext.concealed, winContext.winningTile),
+        concealedScoringTiles(catalog, winContext.concealed, winContext.winningTile),
       );
       const line = {
         yaku: Yaku.ThirteenOrphans,
@@ -96,7 +85,7 @@ export function scoreWin(winContext: WinContext): ScoreResult {
       const tileContext = buildTilesOnlyYakuContext(
         winContext,
         menzen,
-        concealedTileIndexes(catalog, winContext.concealed, winContext.winningTile),
+        concealedScoringTiles(catalog, winContext.concealed, winContext.winningTile),
       );
       const shapeLines = collectYakuLines(scoring, tileContext, chiitoitsuHandCheckers);
       const situationalLines = collectAllConditionalYakuLines(scoring, tileContext, winContext);
@@ -104,14 +93,17 @@ export function scoreWin(winContext: WinContext): ScoreResult {
     }
   }
 
-  // ----- standard decompositions -----
   let best: ScoreResult | null = null;
   const decomps = decompose(concealedCounts, 4 - meldCount);
   for (const decomposition of decomps) {
     for (const place of placements(
-      decomposition.sets.map((set) => ({ kind: set.kind, start: set.start, open: false })),
+      decomposition.sets.map((set) => ({
+        kind: set.kind,
+        anchor: set.anchor,
+        open: false,
+      })),
       decomposition.pair,
-      winningTileIndex,
+      winningScoringTile,
       winContext.isTsumo,
     )) {
       const full: FullSet[] = [...place.sets, ...meldSets];
@@ -119,19 +111,20 @@ export function scoreWin(winContext: WinContext): ScoreResult {
         sets: full,
         pair: decomposition.pair,
         waitType: place.wait,
-        winningTile: winningTileIndex,
+        winningTile: winningScoringTile,
       };
       const { lines, yakuman } = detectYaku(parsed, winContext, menzen, winContext.yakuScoring);
       let res: ScoreResult;
       if (yakuman > 0) res = finalizeYakuman(lines, yakuman);
       else {
         const baseHan = lines.reduce((sum, line) => sum + line.han, 0);
-        if (baseHan === 0) continue; // no yaku
+        if (baseHan === 0) continue;
         const fu = calcFu(full, decomposition.pair, place.wait, winContext, menzen);
         res = finalizeStandard(lines, fu, dora, doraLines(dora));
       }
-      if (!best || res.base > best.base || (res.base === best.base && res.han > best.han))
+      if (!best || res.base > best.base || (res.base === best.base && res.han > best.han)) {
         best = res;
+      }
     }
   }
   return (
@@ -179,38 +172,38 @@ interface Placement {
   wait: WaitType;
 }
 
-/** Enumerate which concealed set the winning tile completes, and the wait type. */
 function placements(
   sets: FullSet[],
-  pair: number,
-  winningTileIndex: number,
+  pair: ScoringTile,
+  winningTile: ScoringTile,
   isTsumo: boolean,
 ): Placement[] {
   const out: Placement[] = [];
-  // tanki: winning tile is the pair
-  if (pair === winningTileIndex) out.push({ sets: sets.slice(), wait: WaitType.Tanki });
+  if (pair === winningTile) out.push({ sets: sets.slice(), wait: WaitType.Tanki });
   sets.forEach((set, setIndex) => {
     if (set.kind === SetKind.Sequence) {
-      const inSeq =
-        winningTileIndex >= set.start &&
-        winningTileIndex <= set.start + 2 &&
-        canSequence(set.start);
-      if (!inSeq) return;
+      if (!sequenceContainsTile(set.anchor, winningTile) || !canSequenceAnchor(set.anchor)) {
+        return;
+      }
+      const sequence = sequenceTilesFromAnchor(set.anchor);
+      if (!sequence) return;
       let wait: WaitType;
-      const rank = (winningTileIndex % 9) + 1;
-      if (winningTileIndex === set.start + 1) wait = WaitType.Kanchan;
-      else if (winningTileIndex === set.start && rank === 7) wait = WaitType.Penchan;
-      else if (winningTileIndex === set.start + 2 && rank === 3) wait = WaitType.Penchan;
-      else wait = WaitType.Ryanmen;
+      const middle = sequence[1]!;
+      const last = sequence[2]!;
+      if (winningTile === middle) wait = WaitType.Kanchan;
+      else if (winningTile === set.anchor && suitedRankOf(set.anchor) === 7) {
+        wait = WaitType.Penchan;
+      } else if (winningTile === last && suitedRankOf(last) === 3) {
+        wait = WaitType.Penchan;
+      } else wait = WaitType.Ryanmen;
       out.push({ sets: sets.slice(), wait });
-    } else if (set.start === winningTileIndex) {
-      // shanpon: winning tile completes this triplet; ron marks meld open
+    } else if (set.anchor === winningTile) {
       const copy = sets.map((entry, index) =>
         index === setIndex ? { ...entry, open: !isTsumo } : entry,
       );
       out.push({ sets: copy, wait: WaitType.Shanpon });
     }
   });
-  if (out.length === 0) out.push({ sets: sets.slice(), wait: WaitType.Tanki }); // fallback
+  if (out.length === 0) out.push({ sets: sets.slice(), wait: WaitType.Tanki });
   return out;
 }

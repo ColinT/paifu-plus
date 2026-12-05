@@ -1,7 +1,12 @@
-import { isHonor, isTerminal } from '../../hand.js';
 import { SetKind } from '../../set-kind.js';
 import { Yaku } from '@paifu/game-protocol';
-import { GREEN_TILE_SET } from '../constants.js';
+import {
+  GREEN_SCORING_TILE_SET,
+  isHonorScoringTile,
+  isSuitedScoringTile,
+  isTerminalScoringTile,
+  scoringTileToWind,
+} from '../../scoring-tile.js';
 import type { YakuChecker } from '../yaku-checker.js';
 import { dragonTripletCount, isChuurenPoutou, windTripletCount } from '../patterns.js';
 
@@ -31,7 +36,7 @@ export const littleFourWindsChecker: YakuChecker = {
   yaku: Yaku.LittleFourWinds,
   matchCount({ parsed, triplets }) {
     const winds = windTripletCount(triplets);
-    const windPair = parsed.pair >= 27 && parsed.pair <= 30;
+    const windPair = scoringTileToWind(parsed.pair) !== null;
     return winds === 3 && windPair ? 1 : 0;
   },
 };
@@ -39,21 +44,21 @@ export const littleFourWindsChecker: YakuChecker = {
 export const tsuuiisouChecker: YakuChecker = {
   yaku: Yaku.AllHonors,
   matchCount({ tiles }) {
-    return tiles.every(isHonor) ? 1 : 0;
+    return tiles.every(isHonorScoringTile) ? 1 : 0;
   },
 };
 
 export const chinroutouChecker: YakuChecker = {
   yaku: Yaku.AllTerminals,
   matchCount({ tiles }) {
-    return tiles.every((tile) => !isHonor(tile) && isTerminal(tile)) ? 1 : 0;
+    return tiles.every((tile) => isSuitedScoringTile(tile) && isTerminalScoringTile(tile)) ? 1 : 0;
   },
 };
 
 export const ryuuiisouChecker: YakuChecker = {
   yaku: Yaku.AllGreen,
   matchCount({ tiles }) {
-    return tiles.every((tile) => GREEN_TILE_SET.has(tile)) ? 1 : 0;
+    return tiles.every((tile) => GREEN_SCORING_TILE_SET.has(tile)) ? 1 : 0;
   },
 };
 

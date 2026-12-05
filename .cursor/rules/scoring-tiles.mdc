@@ -1,0 +1,11 @@
+---
+description: Scoring uses ScoringTile string enum, not numeric tile indices
+globs: packages/riichi-core/src/scoring/**
+alwaysApply: false
+---
+
+# Scoring tile model
+
+- **`ScoringTile`** (`scoring-tile.ts`): string enum for each scoring identity (`riichi.m.1`, `riichi.z.east`, …). Use in yaku checkers, `FullSet.anchor`, `ParsedHand`, and `WinContext` wind fields via **`Wind`** (`@paifu/game-protocol`).
+- **`TileId`**: physical/catalog tile (wire, engine, red vs plain). Convert with `scoringTileFor(catalog, tileId)` at scoring boundaries.
+- Do **not** use 34-index numbers, `toIndex`, or `HONOR = 27` in scoring / yaku code. Legacy `identity34` stays internal to catalog ordering and dora math only.

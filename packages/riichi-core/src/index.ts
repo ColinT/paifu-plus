@@ -35,11 +35,12 @@ export {
   ryuukyokuDeltas,
   scoreWin,
   isTenpai,
-  counts,
-  toIndex,
+  ScoringTile,
+  scoringTileCounts,
+  scoringTileFor,
 } from './scoring/index.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
-export { Yaku } from '@paifu/game-protocol';
+export { Yaku, Wind } from '@paifu/game-protocol';
 export type {
   Rules,
   ScoreResult,

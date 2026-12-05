@@ -1,9 +1,11 @@
-import type { HandEndYakuLine, MeldKind } from '@paifu/game-protocol';
+import type { HandEndYakuLine, MeldKind, Wind } from '@paifu/game-protocol';
 import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
 import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
+import type { ScoringTile } from './scoring-tile.js';
 
 export type { Yaku } from '@paifu/game-protocol';
 export type { YakuScoringPolicy } from './yaku-scoring-policy.js';
+export type { Wind } from '@paifu/game-protocol';
 import type { DoraSchemeId } from '../dora.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
@@ -14,10 +16,10 @@ import { WaitType } from './wait-type.js';
 export { SetKind } from './set-kind.js';
 export { WaitType } from './wait-type.js';
 
-/** A finalized set within a winning hand (34-index start). */
+/** A finalized set within a winning hand. */
 export interface FullSet {
   kind: SetKind;
-  start: number;
+  anchor: ScoringTile;
   open: boolean; // came from a call / completed by ron (for sanankou)
   kanClosed?: boolean; // ankan
 }
@@ -40,8 +42,8 @@ export interface WinContext {
   melds: { type: MeldKind; tiles: TileId[] }[];
   winningTile: TileId;
   isTsumo: boolean;
-  seatWind: number; // 34-index (27=E..30=N)
-  roundWind: number; // 34-index
+  seatWind: Wind;
+  roundWind: Wind;
   doraIndicators: TileId[];
   uraIndicators: TileId[];
   riichi?: boolean;

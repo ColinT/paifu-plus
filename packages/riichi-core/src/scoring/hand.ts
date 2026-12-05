@@ -1,56 +1,41 @@
 /**
- * Hand representation for scoring (34-index space via {@link TileCatalog}).
+ * Hand helpers for scoring ({@link ScoringTile} counts, dora).
  */
 
 import type { DoraSchemeId } from '../dora.js';
-import { doraIdentity34FromIndicator } from '../dora.js';
+import { doraScoringTileFromIndicator } from '../dora.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
 import {
-  HONOR,
-  MAN,
-  PIN,
-  SOU,
-  canSequenceAtIndex,
-  isHonorIndex,
-  isTerminal,
-  isTerminalOrHonor,
-  rankOf,
-  suitOfIndex,
-} from '../tile-identity.js';
+  type ScoringTile,
+  scoringTileCounts,
+  scoringTileFor,
+  type ScoringTileCounts,
+} from './scoring-tile.js';
 
-export { HONOR, MAN, PIN, SOU, isTerminal, isTerminalOrHonor, rankOf };
-
-export function isHonor(tileIndex: number): boolean {
-  return isHonorIndex(tileIndex);
-}
-
-export function suitOf(tileIndex: number): number {
-  return suitOfIndex(tileIndex);
-}
-
-export function canSequence(tileIndex: number): boolean {
-  return canSequenceAtIndex(tileIndex);
-}
-
-export function toIndex(catalog: TileCatalog, tileId: TileId): number {
-  return catalog.identity34(tileId);
-}
-
-export function counts(catalog: TileCatalog, tiles: readonly TileId[]): number[] {
-  const tileCounts = new Array(34).fill(0);
-  for (const tileId of tiles) tileCounts[catalog.identity34(tileId)]++;
-  return tileCounts;
-}
+export {
+  ScoringTile,
+  type ScoringTileCounts,
+  scoringTileCounts,
+  scoringTileFor,
+  emptyScoringTileCounts,
+  getScoringTileCount,
+} from './scoring-tile.js';
 
 export function akaCount(catalog: TileCatalog, tiles: readonly TileId[]): number {
   return tiles.filter((tileId) => catalog.countsAsAkaDora(tileId)).length;
 }
 
-export function doraFromIndicator(
+export function doraHanFor(
   catalog: TileCatalog,
-  indicator: TileId,
   scheme: DoraSchemeId,
+  indicators: TileId[],
+  handScoringTiles: readonly ScoringTile[],
 ): number {
-  return doraIdentity34FromIndicator(catalog.definition(indicator).identity, scheme);
+  let han = 0;
+  for (const indicator of indicators) {
+    const doraTile = doraScoringTileFromIndicator(catalog, indicator, scheme);
+    han += handScoringTiles.filter((tile) => tile === doraTile).length;
+  }
+  return han;
 }

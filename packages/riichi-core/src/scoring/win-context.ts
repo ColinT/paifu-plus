@@ -3,19 +3,10 @@ import type { RiichiRuleset } from '../riichi-ruleset.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';
 import type { WinContext } from './types.js';
+import { roundWind, seatWind } from './scoring-tile.js';
 import { buildWinMatchContext } from './yaku/conditional-yaku-context.js';
 
-const WIND_BASE = 27;
-
-/** Winner's jikaze (East = 27 when winner is dealer). */
-export function seatWind34(dealerSeat: SeatIndex, seat: SeatIndex): number {
-  return WIND_BASE + ((seat - dealerSeat + 4) % 4);
-}
-
-/** Bakaze from absolute round index (0–3 = East round, 4–7 = South, …). */
-export function roundWind34(round: number): number {
-  return WIND_BASE + (Math.floor(round / 4) % 4);
-}
+export { roundWind, seatWind } from './scoring-tile.js';
 
 export function buildWinContext(
   state: KyokuState,
@@ -42,8 +33,8 @@ export function buildWinContext(
     })),
     winningTile,
     isTsumo,
-    seatWind: seatWind34(state.dealerSeat, winner),
-    roundWind: roundWind34(state.round),
+    seatWind: seatWind(state.dealerSeat, winner),
+    roundWind: roundWind(state.round),
     doraIndicators: [...state.doraIndicators],
     uraIndicators: [...state.uraIndicators],
     riichi: player.riichi,

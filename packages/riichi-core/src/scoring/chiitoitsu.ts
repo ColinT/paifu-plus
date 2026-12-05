@@ -1,5 +1,11 @@
 /** How seven-pair hands are recognized (ruleset-specific). */
 
+import {
+  getScoringTileCount,
+  SCORING_TILES_ORDERED,
+  type ScoringTileCounts,
+} from './scoring-tile.js';
+
 export const ChiitoitsuMode = {
   /** Exactly seven pairs; only tile counts of 2 (standard riichi). */
   Standard: 'standard',
@@ -13,9 +19,10 @@ export function defaultChiitoitsuMode(): ChiitoitsuModeId {
   return ChiitoitsuMode.Standard;
 }
 
-export function isChiitoitsu(counts: number[], mode: ChiitoitsuModeId): boolean {
+export function isChiitoitsu(counts: ScoringTileCounts, mode: ChiitoitsuModeId): boolean {
   let pairCount = 0;
-  for (const count of counts) {
+  for (const tile of SCORING_TILES_ORDERED) {
+    const count = getScoringTileCount(counts, tile);
     if (count === 0) continue;
     if (mode === ChiitoitsuMode.Kansai && count === 4) {
       pairCount += 2;

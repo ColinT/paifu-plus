@@ -1,4 +1,4 @@
-/** Minimal winning-shape checks (34-index space via {@link TileCatalog}). */
+/** Minimal winning-shape checks via {@link ScoringTile} counts. */
 
 import { MeldKind } from '@paifu/game-protocol';
 import { isComplete } from './scoring/decompose.js';
@@ -7,16 +7,10 @@ import {
   defaultChiitoitsuMode,
   type ChiitoitsuModeId,
 } from './scoring/chiitoitsu.js';
+import { scoringTileCounts, representativeTileId } from './scoring/scoring-tile.js';
+import { waits } from './scoring/decompose.js';
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-definition.js';
-
-export { MAN, PIN, SOU, HONOR } from './tile-identity.js';
-
-function countsFromTiles(catalog: TileCatalog, tiles: readonly TileId[]): number[] {
-  const tileCounts = new Array(34).fill(0);
-  for (const tileId of tiles) tileCounts[catalog.identity34(tileId)]++;
-  return tileCounts;
-}
 
 export function isCompleteHand(
   catalog: TileCatalog,
@@ -24,7 +18,7 @@ export function isCompleteHand(
   meldCount: number,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
-  return isComplete(countsFromTiles(catalog, concealed), meldCount, chiitoitsuMode);
+  return isComplete(scoringTileCounts(catalog, concealed), meldCount, chiitoitsuMode);
 }
 
 export function waitingTiles(
@@ -33,18 +27,10 @@ export function waitingTiles(
   meldCount: number,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): TileId[] {
-  const baseCounts = countsFromTiles(catalog, concealed);
-  const waitTiles: TileId[] = [];
-  for (let tileIndex = 0; tileIndex < 34; tileIndex++) {
-    if (chiitoitsuMode === ChiitoitsuMode.Standard && baseCounts[tileIndex] >= 4) continue;
-    const candidate = catalog.representativeForIdentity34(tileIndex);
-    baseCounts[tileIndex]++;
-    if (isCompleteHand(catalog, [...concealed, candidate], meldCount, chiitoitsuMode)) {
-      waitTiles.push(candidate);
-    }
-    baseCounts[tileIndex]--;
-  }
-  return waitTiles;
+  const baseCounts = scoringTileCounts(catalog, concealed);
+  return waits(baseCounts, meldCount, chiitoitsuMode).map((scoringTile) =>
+    representativeTileId(scoringTile),
+  );
 }
 
 export function canWinWith(

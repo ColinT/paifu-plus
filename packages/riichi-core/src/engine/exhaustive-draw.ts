@@ -4,14 +4,14 @@ import type { ExhaustiveDrawProgress, KyokuState } from '../kyoku-state.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
 import { scoreExhaustiveDrawHandEnd } from './hand-end.js';
 import type { SeatIndex } from '../seat.js';
-import { counts, isTenpai } from '../scoring/index.js';
+import { isTenpai, scoringTileCounts } from '../scoring/index.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import { tileFromWire } from '../wire-tile.js';
 
 export function playerTenpaiAtExhaustiveDraw(state: KyokuState, seat: SeatIndex): boolean {
   const player = state.players[seat];
   return isTenpai(
-    counts(state.tileCatalog, player.concealed),
+    scoringTileCounts(state.tileCatalog, player.concealed),
     player.melds.length,
     state.chiitoitsuMode,
   );
@@ -123,7 +123,7 @@ export function inferExhaustiveDrawDeclarationKind(
   chiitoitsuMode: KyokuState['chiitoitsuMode'],
 ): GameActionKind.DeclareTenpai | GameActionKind.DeclareNoten {
   const concealed = concealedWire.map((wire) => tileFromWire(catalog, wire));
-  return isTenpai(counts(catalog, concealed), meldCount, chiitoitsuMode)
+  return isTenpai(scoringTileCounts(catalog, concealed), meldCount, chiitoitsuMode)
     ? GameActionKind.DeclareTenpai
     : GameActionKind.DeclareNoten;
 }

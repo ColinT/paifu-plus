@@ -1,6 +1,6 @@
 /**
  * Physical tiles are {@link TileId} keys into a per-match {@link TileCatalog}.
- * Scoring uses {@link TileIdentity} (34-type space) via the catalog — not tenhou numeric codes.
+ * Scoring uses {@link ScoringTile} string identities via the catalog — not numeric tile indices.
  */
 
 export type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
@@ -20,7 +20,7 @@ export {
   suitedIdentity,
   suitOfIndex,
 } from './tile-identity.js';
-export { DoraScheme, type DoraSchemeId, doraIdentity34FromIndicator } from './dora.js';
+export { DoraScheme, type DoraSchemeId, doraScoringTileFromIndicator } from './dora.js';
 export {
   TileCatalog,
   honorDefinition,

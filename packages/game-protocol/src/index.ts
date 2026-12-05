@@ -35,6 +35,7 @@ export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mod
 export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 export { HandEndKind } from './hand-end-kind.js';
 export { Yaku } from './yaku.js';
+export { Wind } from './wind.js';
 export { MeldKind } from './meld-kind.js';
 export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';

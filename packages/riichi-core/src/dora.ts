@@ -1,3 +1,6 @@
+import { SCORING_TILES_ORDERED, type ScoringTile } from './scoring/scoring-tile.js';
+import type { TileCatalog } from './tile-catalog.js';
+import type { TileId } from './tile-definition.js';
 import { HONOR, identity34, type TileIdentity } from './tile-identity.js';
 
 /** How indicator → dora identity successor is computed (yonma vs sanma, house rules). */
@@ -9,8 +12,17 @@ export const DoraScheme = {
 
 export type DoraSchemeId = (typeof DoraScheme)[keyof typeof DoraScheme];
 
-/** 34-index of the tile revealed as dora for a given indicator identity. */
-export function doraIdentity34FromIndicator(indicator: TileIdentity, scheme: DoraSchemeId): number {
+export function doraScoringTileFromIndicator(
+  catalog: TileCatalog,
+  indicator: TileId,
+  scheme: DoraSchemeId,
+): ScoringTile {
+  const identity = catalog.definition(indicator).identity;
+  const index = doraIdentity34FromIndicator(identity, scheme);
+  return SCORING_TILES_ORDERED[index]!;
+}
+
+function doraIdentity34FromIndicator(indicator: TileIdentity, scheme: DoraSchemeId): number {
   switch (scheme) {
     case DoraScheme.FourPlayerStandard:
       return fourPlayerStandardDoraSuccessor(identity34(indicator));

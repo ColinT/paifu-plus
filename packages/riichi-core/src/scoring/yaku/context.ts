@@ -1,17 +1,17 @@
 import { SetKind } from '../set-kind.js';
 import type { FullSet, WinContext } from '../types.js';
 import { WaitType } from '../wait-type.js';
-import { toIndex } from '../hand.js';
 import type { TileCatalog } from '../../tile-catalog.js';
 import type { TileId } from '../../tile-definition.js';
-import { expandedTiles } from './hand-view.js';
+import { ScoringTile, scoringTileFor } from '../scoring-tile.js';
+import { expandedScoringTiles } from './hand-view.js';
 import type { ParsedHand } from './parsed-hand.js';
 
 export interface YakuCheckContext {
   readonly parsed: ParsedHand;
   readonly win: WinContext;
   readonly menzen: boolean;
-  readonly tiles: readonly number[];
+  readonly tiles: readonly ScoringTile[];
   readonly sequences: readonly FullSet[];
   readonly triplets: readonly FullSet[];
   readonly open: boolean;
@@ -28,41 +28,39 @@ export function buildYakuCheckContext(
     parsed,
     win,
     menzen,
-    tiles: expandedTiles(parsed),
+    tiles: expandedScoringTiles(parsed),
     sequences,
     triplets,
     open: win.melds.length > 0,
   };
 }
 
-/** Chiitoitsu / kokushi paths: yaku checkers that only need the 34-index tile list. */
 export function buildTilesOnlyYakuContext(
   win: WinContext,
   menzen: boolean,
-  tileIndexes: readonly number[],
+  scoringTiles: readonly ScoringTile[],
 ): YakuCheckContext {
-  const catalog = win.tileCatalog;
   const parsed: ParsedHand = {
     sets: [],
-    pair: tileIndexes[0] ?? 0,
+    pair: scoringTiles[0] ?? ScoringTile.M1,
     waitType: WaitType.Tanki,
-    winningTile: toIndex(catalog, win.winningTile),
+    winningTile: scoringTileFor(win.tileCatalog, win.winningTile),
   };
   return {
     parsed,
     win,
     menzen,
-    tiles: [...tileIndexes],
+    tiles: [...scoringTiles],
     sequences: [],
     triplets: [],
     open: win.melds.length > 0,
   };
 }
 
-export function concealedTileIndexes(
+export function concealedScoringTiles(
   catalog: TileCatalog,
   concealed: readonly TileId[],
   winningTile: TileId,
-): number[] {
-  return [...concealed, winningTile].map((tileId) => toIndex(catalog, tileId));
+): ScoringTile[] {
+  return [...concealed, winningTile].map((tileId) => scoringTileFor(catalog, tileId));
 }

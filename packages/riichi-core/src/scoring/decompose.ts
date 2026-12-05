@@ -6,7 +6,18 @@ import {
   type ChiitoitsuModeId,
   defaultChiitoitsuMode,
 } from './chiitoitsu.js';
-import { canSequence } from './hand.js';
+import {
+  canSequenceAnchor,
+  decrementScoringTileCount,
+  emptyScoringTileCounts,
+  getScoringTileCount,
+  incrementScoringTileCount,
+  KOKUSHI_SCORING_TILES,
+  type ScoringTile,
+  SCORING_TILES_ORDERED,
+  type ScoringTileCounts,
+  sequenceTilesFromAnchor,
+} from './scoring-tile.js';
 import { SetKind } from './set-kind.js';
 
 export {
@@ -20,88 +31,94 @@ export { SetKind } from './set-kind.js';
 
 export interface HandSet {
   readonly kind: SetKind.Sequence | SetKind.Triplet;
-  /** Lowest tile 34-index in the group. */
-  readonly start: number;
+  readonly anchor: ScoringTile;
 }
 
 export interface Decomposition {
   readonly sets: readonly HandSet[];
-  /** 34-index of the pair. */
-  readonly pair: number;
+  readonly pair: ScoringTile;
 }
 
-/** All ways to split the concealed counts (which must total 3*setsNeeded + 2) into
- *  `setsNeeded` sets + one pair. Returns [] if impossible. */
-export function decompose(counts: number[], setsNeeded: number): Decomposition[] {
+export function decompose(counts: ScoringTileCounts, setsNeeded: number): Decomposition[] {
   const results: Decomposition[] = [];
-  const workingCounts = counts.slice();
-  for (let pairIndex = 0; pairIndex < 34; pairIndex++) {
-    if (workingCounts[pairIndex] >= 2) {
-      workingCounts[pairIndex] -= 2;
-      for (const sets of extractSets(workingCounts, setsNeeded)) {
-        results.push({ sets, pair: pairIndex });
+  const working = emptyScoringTileCounts();
+  for (const tile of SCORING_TILES_ORDERED) {
+    working.set(tile, getScoringTileCount(counts, tile));
+  }
+
+  for (const pairTile of SCORING_TILES_ORDERED) {
+    if (getScoringTileCount(working, pairTile) >= 2) {
+      decrementScoringTileCount(working, pairTile);
+      decrementScoringTileCount(working, pairTile);
+      for (const sets of extractSets(working, setsNeeded)) {
+        results.push({ sets, pair: pairTile });
       }
-      workingCounts[pairIndex] += 2;
+      incrementScoringTileCount(working, pairTile);
+      incrementScoringTileCount(working, pairTile);
     }
   }
   return results;
 }
 
-/** All ways to extract exactly `need` sets (sequence / triplet) from counts. */
-function extractSets(workingCounts: number[], need: number): HandSet[][] {
-  if (need === 0) return workingCounts.every((value) => value === 0) ? [[]] : [];
-  let tileIndex = 0;
-  while (tileIndex < 34 && workingCounts[tileIndex] === 0) tileIndex++;
-  if (tileIndex === 34) return [];
+function extractSets(working: ScoringTileCounts, need: number): HandSet[][] {
+  if (need === 0) {
+    return SCORING_TILES_ORDERED.every((tile) => getScoringTileCount(working, tile) === 0)
+      ? [[]]
+      : [];
+  }
+  const tile = SCORING_TILES_ORDERED.find((entry) => getScoringTileCount(working, entry) > 0);
+  if (!tile) return [];
+
   const out: HandSet[][] = [];
 
-  if (workingCounts[tileIndex] >= 3) {
-    workingCounts[tileIndex] -= 3;
-    for (const rest of extractSets(workingCounts, need - 1)) {
-      out.push([{ kind: SetKind.Triplet, start: tileIndex }, ...rest]);
+  if (getScoringTileCount(working, tile) >= 3) {
+    decrementScoringTileCount(working, tile);
+    decrementScoringTileCount(working, tile);
+    decrementScoringTileCount(working, tile);
+    for (const rest of extractSets(working, need - 1)) {
+      out.push([{ kind: SetKind.Triplet, anchor: tile }, ...rest]);
     }
-    workingCounts[tileIndex] += 3;
+    incrementScoringTileCount(working, tile);
+    incrementScoringTileCount(working, tile);
+    incrementScoringTileCount(working, tile);
   }
+
+  const sequence = sequenceTilesFromAnchor(tile);
   if (
-    canSequence(tileIndex) &&
-    workingCounts[tileIndex + 1] > 0 &&
-    workingCounts[tileIndex + 2] > 0
+    sequence &&
+    canSequenceAnchor(tile) &&
+    getScoringTileCount(working, sequence[1]!) > 0 &&
+    getScoringTileCount(working, sequence[2]!) > 0
   ) {
-    workingCounts[tileIndex]--;
-    workingCounts[tileIndex + 1]--;
-    workingCounts[tileIndex + 2]--;
-    for (const rest of extractSets(workingCounts, need - 1)) {
-      out.push([{ kind: SetKind.Sequence, start: tileIndex }, ...rest]);
+    for (const member of sequence) decrementScoringTileCount(working, member);
+    for (const rest of extractSets(working, need - 1)) {
+      out.push([{ kind: SetKind.Sequence, anchor: tile }, ...rest]);
     }
-    workingCounts[tileIndex]++;
-    workingCounts[tileIndex + 1]++;
-    workingCounts[tileIndex + 2]++;
+    for (const member of sequence) incrementScoringTileCount(working, member);
   }
+
   return out;
 }
 
-const KOKUSHI_INDICES = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
-
-/** Thirteen orphans (kokushi musou), concealed 14 tiles. */
-export function kokushiInfo(counts: number[]): { ok: boolean; thirteenWait: boolean } {
+export function kokushiInfo(counts: ScoringTileCounts): { ok: boolean; thirteenWait: boolean } {
   let total = 0;
   let hasPair = false;
-  for (let tileIndex = 0; tileIndex < 34; tileIndex++) {
-    if (!KOKUSHI_INDICES.includes(tileIndex)) {
-      if (counts[tileIndex] > 0) return { ok: false, thirteenWait: false };
+  for (const tile of SCORING_TILES_ORDERED) {
+    const count = getScoringTileCount(counts, tile);
+    if (!KOKUSHI_SCORING_TILES.includes(tile)) {
+      if (count > 0) return { ok: false, thirteenWait: false };
       continue;
     }
-    if (counts[tileIndex] === 0) return { ok: false, thirteenWait: false };
-    if (counts[tileIndex] === 2) hasPair = true;
-    if (counts[tileIndex] > 2) return { ok: false, thirteenWait: false };
-    total += counts[tileIndex];
+    if (count === 0) return { ok: false, thirteenWait: false };
+    if (count === 2) hasPair = true;
+    if (count > 2) return { ok: false, thirteenWait: false };
+    total += count;
   }
   return { ok: total === 14 && hasPair, thirteenWait: false };
 }
 
-/** Is a 14-tile concealed hand (no melds) a complete winning shape? */
 export function isCompleteConcealed(
-  counts: number[],
+  counts: ScoringTileCounts,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
   if (isChiitoitsu(counts, chiitoitsuMode)) return true;
@@ -109,9 +126,8 @@ export function isCompleteConcealed(
   return decompose(counts, 4).length > 0;
 }
 
-/** Is a hand (concealed counts, with `meldCount` declared melds) complete? */
 export function isComplete(
-  counts: number[],
+  counts: ScoringTileCounts,
   meldCount: number,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
@@ -122,24 +138,25 @@ export function isComplete(
   return decompose(counts, setsNeeded).length > 0;
 }
 
-/** Waiting tiles (34-indices) for a tenpai hand; empty if not tenpai. */
 export function waits(
-  counts: number[],
+  counts: ScoringTileCounts,
   meldCount: number,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
-): number[] {
-  const waitIndices: number[] = [];
-  for (let tileIndex = 0; tileIndex < 34; tileIndex++) {
-    if (chiitoitsuMode === ChiitoitsuMode.Standard && counts[tileIndex] >= 4) continue;
-    counts[tileIndex]++;
-    if (isComplete(counts, meldCount, chiitoitsuMode)) waitIndices.push(tileIndex);
-    counts[tileIndex]--;
+): ScoringTile[] {
+  const waitTiles: ScoringTile[] = [];
+  for (const candidate of SCORING_TILES_ORDERED) {
+    if (chiitoitsuMode === ChiitoitsuMode.Standard && getScoringTileCount(counts, candidate) >= 4) {
+      continue;
+    }
+    incrementScoringTileCount(counts, candidate);
+    if (isComplete(counts, meldCount, chiitoitsuMode)) waitTiles.push(candidate);
+    decrementScoringTileCount(counts, candidate);
   }
-  return waitIndices;
+  return waitTiles;
 }
 
 export function isTenpai(
-  counts: number[],
+  counts: ScoringTileCounts,
   meldCount: number,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
