@@ -7,5 +7,5 @@ import type { ConditionalYakuContext } from './conditional-yaku-context.js';
  */
 export interface ConditionalYakuChecker {
   readonly yaku: Yaku;
-  matchCount(context: ConditionalYakuContext): number;
+  matchCount(conditionalContext: ConditionalYakuContext): number;
 }

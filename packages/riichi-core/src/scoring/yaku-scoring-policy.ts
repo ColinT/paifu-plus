@@ -39,16 +39,16 @@ export function collectYakuLines(
 
 export function collectConditionalYakuLines(
   scoring: YakuScoringPolicy,
-  hand: YakuCheckContext,
+  yakuCheckContext: YakuCheckContext,
   match: WinMatchContext | null,
   checkers: readonly ConditionalYakuChecker[],
 ): YakuLine[] {
-  const context = buildConditionalYakuContext(hand, match);
+  const conditionalContext = buildConditionalYakuContext(yakuCheckContext, match);
   const lines: YakuLine[] = [];
   for (const checker of checkers) {
-    const count = checker.matchCount(context);
+    const count = checker.matchCount(conditionalContext);
     if (count === 0) continue;
-    const han = scoring.hanFor(checker.yaku, hand);
+    const han = scoring.hanFor(checker.yaku, yakuCheckContext);
     for (let copy = 0; copy < count; copy++) {
       lines.push({ yaku: checker.yaku, han });
     }
@@ -58,9 +58,9 @@ export function collectConditionalYakuLines(
 
 export function collectAllConditionalYakuLines(
   scoring: YakuScoringPolicy,
-  hand: YakuCheckContext,
-  win: WinContext,
+  yakuCheckContext: YakuCheckContext,
+  winContext: WinContext,
 ): YakuLine[] {
-  const match = win.match ?? null;
-  return collectConditionalYakuLines(scoring, hand, match, scoring.conditionalCheckers);
+  const match = winContext.match ?? null;
+  return collectConditionalYakuLines(scoring, yakuCheckContext, match, scoring.conditionalCheckers);
 }

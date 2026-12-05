@@ -7,39 +7,41 @@ import type { ParsedHand } from './parsed-hand.js';
 
 export function detectYaku(
   parsed: ParsedHand,
-  win: WinContext,
+  winContext: WinContext,
   menzen: boolean,
   scoring: YakuScoringPolicy,
 ): { lines: YakuLine[]; yakuman: number } {
-  const hand = buildYakuCheckContext(parsed, win, menzen);
-  const match = win.match ?? null;
+  const yakuCheckContext = buildYakuCheckContext(parsed, winContext, menzen);
+  const match = winContext.match ?? null;
   const yakumanLines: YakuLine[] = [];
   let yakuman = 0;
 
   for (const checker of scoring.yakumanCheckers) {
-    if (checker.matchCount(hand) === 0) continue;
+    if (checker.matchCount(yakuCheckContext) === 0) continue;
     yakuman++;
     yakumanLines.push({
       yaku: checker.yaku,
-      han: scoring.hanFor(checker.yaku, hand),
+      han: scoring.hanFor(checker.yaku, yakuCheckContext),
     });
   }
 
   for (const checker of scoring.conditionalYakumanCheckers ?? []) {
-    if (checker.matchCount({ match, win, hand }) === 0) continue;
+    if (checker.matchCount({ match, winContext, yakuCheckContext }) === 0) {
+      continue;
+    }
     yakuman++;
     yakumanLines.push({
       yaku: checker.yaku,
-      han: scoring.hanFor(checker.yaku, hand),
+      han: scoring.hanFor(checker.yaku, yakuCheckContext),
     });
   }
 
   if (yakuman > 0) return { lines: yakumanLines, yakuman };
 
-  const shapeLines = collectYakuLines(scoring, hand, scoring.standardCheckers);
+  const shapeLines = collectYakuLines(scoring, yakuCheckContext, scoring.standardCheckers);
   const situationalLines = collectConditionalYakuLines(
     scoring,
-    hand,
+    yakuCheckContext,
     match,
     scoring.conditionalCheckers,
   );

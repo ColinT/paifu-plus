@@ -14,13 +14,13 @@ export interface WinMatchContext {
 
 export interface ConditionalYakuContext {
   readonly match: WinMatchContext | null;
-  readonly win: WinContext;
-  readonly hand: YakuCheckContext;
+  readonly winContext: WinContext;
+  readonly yakuCheckContext: YakuCheckContext;
 }
 
 export function buildConditionalYakuContext(
-  hand: YakuCheckContext,
+  yakuCheckContext: YakuCheckContext,
   match: WinMatchContext | null,
 ): ConditionalYakuContext {
-  return { match, win: hand.win, hand };
+  return { match, winContext: yakuCheckContext.win, yakuCheckContext };
 }

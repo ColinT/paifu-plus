@@ -16,9 +16,9 @@ export interface OpenRiichiDealInYakumanRule {
 
 export const conditionalOpenRiichiChecker: ConditionalYakuChecker = {
   yaku: Yaku.OpenRiichi,
-  matchCount(ctx) {
-    if (!ctx.match) return 0;
-    return winnerPlayer(ctx.match).openRiichi ? 1 : 0;
+  matchCount(conditionalContext) {
+    if (!conditionalContext.match) return 0;
+    return winnerPlayer(conditionalContext.match).openRiichi ? 1 : 0;
   },
 };
 
@@ -41,9 +41,10 @@ export function openRiichiDealInYakumanChecker(
 ): ConditionalYakuChecker {
   return {
     yaku: Yaku.OpenRiichiDealIn,
-    matchCount(ctx) {
-      if (!ctx.match || ctx.win.isTsumo) return 0;
-      return openRiichiDealInYakumanCounts(ctx.match, rule) ? 1 : 0;
+    matchCount(conditionalContext) {
+      const { match, winContext } = conditionalContext;
+      if (!match || winContext.isTsumo) return 0;
+      return openRiichiDealInYakumanCounts(match, rule) ? 1 : 0;
     },
   };
 }
