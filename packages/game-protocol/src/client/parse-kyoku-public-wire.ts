@@ -3,12 +3,12 @@ import { KyokuTurnPhase } from '../kyoku-turn-phase.js';
 import type { HandEndPublicWire } from '../parse-hand-end-public-wire.js';
 import { parseHandEndPublicWire } from '../parse-hand-end-public-wire.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
-import { parseNumberArrayWire } from './parse-number-array-wire.js';
 
 export type KyokuLastDiscardWire = {
   readonly tile: number;
@@ -53,7 +53,7 @@ function parseKyokuPublicWireBase(record: Record<string, unknown>): KyokuPublicW
     honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
     riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
     dealerSeat: parseNumberOrThrow(record['dealerSeat'], 'kyoku.dealerSeat must be a number'),
-    doraIndicators: parseNumberArrayWire(record['doraIndicators'], 'kyoku.doraIndicators'),
+    doraIndicators: parseNumberArrayOrThrow(record['doraIndicators'], 'kyoku.doraIndicators'),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',

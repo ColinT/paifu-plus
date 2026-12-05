@@ -1,12 +1,12 @@
 import { MeldKind } from '../meld-kind.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
-import { parseNumberArrayWire } from './parse-number-array-wire.js';
 
 export type PlayerPublicWire = {
   readonly seat: number;
@@ -61,7 +61,7 @@ function parseMeldsWire(raw: unknown): PlayerPublicWire['melds'] {
         MeldKind,
         `melds[${index}].kind must be one of: ${stringEnumAllowedList(MeldKind)}`,
       ),
-      tiles: parseNumberArrayWire(meldRecord['tiles'], `melds[${index}].tiles`),
+      tiles: parseNumberArrayOrThrow(meldRecord['tiles'], `melds[${index}].tiles`),
       fromSeat:
         meldRecord['fromSeat'] === undefined
           ? undefined

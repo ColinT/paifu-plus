@@ -3,6 +3,7 @@ export {
   type EpochMilliseconds,
   parseEpochMillisecondsOrThrow,
   parseNonEmptyTrimmedStringOrThrow,
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,

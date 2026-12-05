@@ -8,6 +8,7 @@ import { MatchGamePhase } from '../match-game-phase.js';
 import type { GameActionWire } from '../game-action-wire.js';
 import { parseGameActionWire } from '../game-action-wire.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
@@ -15,7 +16,6 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseKyokuPublicWire } from './parse-kyoku-public-wire.js';
-import { parseNumberArrayWire } from './parse-number-array-wire.js';
 import { parsePlayerPublicWire, type PlayerPublicWire } from './parse-player-public-wire.js';
 import type { KyokuPublicWire } from './parse-kyoku-public-wire.js';
 
@@ -57,7 +57,7 @@ export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
   const concealed =
     concealedRaw === null || concealedRaw === undefined
       ? null
-      : parseNumberArrayWire(concealedRaw, 'snapshot.concealed');
+      : parseNumberArrayOrThrow(concealedRaw, 'snapshot.concealed');
 
   const kyokuRaw = record['kyoku'] ?? null;
   const kyoku = kyokuRaw === null ? null : parseKyokuPublicWire(kyokuRaw);

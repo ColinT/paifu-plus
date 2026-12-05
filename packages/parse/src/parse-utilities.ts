@@ -34,6 +34,16 @@ export function parseNumberOrThrow(value: unknown, errorMessage = 'Expected a nu
   return value;
 }
 
+/** `label` is used in errors: `{label} must be an array` and `{label}[i] must be a number`. */
+export function parseNumberArrayOrThrow(value: unknown, label: string): number[] {
+  if (!Array.isArray(value)) {
+    throw new Error(`${label} must be an array`);
+  }
+  return value.map((element, index) =>
+    parseNumberOrThrow(element, `${label}[${index}] must be a number`),
+  );
+}
+
 export function parseEpochMillisecondsOrThrow(
   value: unknown,
   errorMessage = 'Expected epoch milliseconds',
