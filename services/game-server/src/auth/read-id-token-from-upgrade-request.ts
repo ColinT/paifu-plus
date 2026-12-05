@@ -12,14 +12,14 @@ export function readIdTokenFromUpgradeRequest(request: IncomingMessage): string 
   const authorization = request.headers[HttpHeader.Authorization.toLowerCase()];
   const authorizationValue = Array.isArray(authorization) ? authorization[0] : authorization;
   if (typeof authorizationValue === 'string' && authorizationValue.startsWith('Bearer ')) {
-    const bearer = authorizationValue.slice('Bearer '.length).trim();
-    if (bearer) return bearer;
+    const bearer = authorizationValue.slice('Bearer '.length);
+    if (bearer.length > 0) return bearer;
   }
 
   const requestUrl = request.url;
   if (!requestUrl) return null;
-  const queryToken = new URL(requestUrl, 'http://game-server.invalid').searchParams
-    .get(GAME_SERVER_WEBSOCKET_ACCESS_TOKEN_QUERY)
-    ?.trim();
-  return queryToken || null;
+  const queryToken = new URL(requestUrl, 'http://game-server.invalid').searchParams.get(
+    GAME_SERVER_WEBSOCKET_ACCESS_TOKEN_QUERY,
+  );
+  return queryToken === null || queryToken === '' ? null : queryToken;
 }

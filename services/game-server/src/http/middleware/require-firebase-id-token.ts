@@ -21,7 +21,7 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
   }
 
   try {
-    const idToken = authorization.slice('Bearer '.length).trim();
+    const idToken = authorization.slice('Bearer '.length);
     request.firebaseUser = await verifyFirebaseIdToken(idToken);
     next();
   } catch (error) {

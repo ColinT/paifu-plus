@@ -21,12 +21,8 @@ export async function verifyFirebaseIdToken(idToken: string): Promise<DecodedIdT
   if (!auth) {
     throw new FirebaseAuthUnavailableError();
   }
-  const trimmed = idToken.trim();
-  if (!trimmed) {
-    throw new FirebaseIdTokenInvalidError();
-  }
   try {
-    return await auth.verifyIdToken(trimmed);
+    return await auth.verifyIdToken(idToken);
   } catch {
     throw new FirebaseIdTokenInvalidError();
   }
