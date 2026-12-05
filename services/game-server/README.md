@@ -64,7 +64,7 @@ When the live wall is empty, `kyoku.phase` becomes `exhaustive_draw`. Each seat 
 
 When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
 
-Wins require at least one yaku (scorer in `@paifu/riichi-core`). The ladder ruleset uses closed tanyao (`kuitan: false`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
+Wins require at least one yaku (scorer in `@paifu/riichi-core`). The ladder ruleset allows open tanyao (`kuitan: true`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
 
 ## Local dev
 

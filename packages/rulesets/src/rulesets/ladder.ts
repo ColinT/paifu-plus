@@ -27,7 +27,7 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
   scoring: {
     aka: 1,
-    kuitan: false,
+    kuitan: true,
     kiriageMangan: true,
     doubleWindPairFu: true,
   },
