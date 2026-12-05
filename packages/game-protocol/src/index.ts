@@ -11,6 +11,8 @@ export {
   type HelloServerMessageWire,
   type JoinRoomClientMessageWire,
   type HandEndPublicWire,
+  type HandEndWinPublicWire,
+  type HandEndYakuLineWire,
   type MatchSnapshotWire,
   type MatchSnapshotServerMessageWire,
   type ActionRejectedServerMessageWire,

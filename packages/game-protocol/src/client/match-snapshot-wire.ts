@@ -7,6 +7,7 @@ import { HAND_END_KIND_VALUES, HandEndKind } from '../hand-end-kind.js';
 import { KYOKU_TURN_PHASE_VALUES, KyokuTurnPhase } from '../kyoku-turn-phase.js';
 import { MATCH_GAME_PHASE_VALUES, MatchGamePhase } from '../match-game-phase.js';
 import { MELD_KIND_VALUES, MeldKind } from '../meld-kind.js';
+import type { HandEndPublicWire, HandEndYakuLineWire } from '../hand-end-public-wire.js';
 import {
   ServerMessageType,
   type GameActionWire,
@@ -128,59 +129,61 @@ function parseKyokuPublicWire(raw: unknown): KyokuPublicWire | null {
   };
 }
 
-function parseHandEndPublicWire(raw: unknown): KyokuPublicWire['handEnd'] {
+function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
-  const yakuRaw = record['yaku'];
-  const yaku =
-    yakuRaw === undefined || yakuRaw === null
-      ? undefined
-      : Array.isArray(yakuRaw)
-        ? yakuRaw.map((line, lineIndex) => {
-            const yakuLine = parseRecordOrThrow(
-              line,
-              `handEnd.yaku[${lineIndex}] must be an object`,
-            );
-            return {
-              name: parseStringOrThrow(
-                yakuLine['name'],
-                `yaku[${lineIndex}].name must be a string`,
-              ),
-              han: parseNumberOrThrow(yakuLine['han'], `yaku[${lineIndex}].han must be a number`),
-            };
-          })
-        : undefined;
-  return {
-    kind: parseStringFromSetOrThrow(
-      record['kind'],
-      HAND_END_KIND_VALUES,
-      `handEnd.kind must be one of: ${[...HAND_END_KIND_VALUES].join(', ')}`,
-    ) as HandEndKind,
-    winner:
-      record['winner'] === undefined
-        ? undefined
-        : parseNumberOrThrow(record['winner'], 'handEnd.winner must be a number'),
-    loser:
-      record['loser'] === undefined
-        ? undefined
-        : parseNumberOrThrow(record['loser'], 'handEnd.loser must be a number'),
-    winningTile:
-      record['winningTile'] === undefined
-        ? undefined
-        : parseNumberOrThrow(record['winningTile'], 'handEnd.winningTile must be a number'),
-    han:
-      record['han'] === undefined
-        ? undefined
-        : parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
-    fu:
-      record['fu'] === undefined
-        ? undefined
-        : parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
-    scoreText:
-      record['scoreText'] === undefined
-        ? undefined
-        : parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
-    yaku,
-  };
+  const kind = parseStringFromSetOrThrow(
+    record['kind'],
+    HAND_END_KIND_VALUES,
+    `handEnd.kind must be one of: ${[...HAND_END_KIND_VALUES].join(', ')}`,
+  ) as HandEndKind;
+  switch (kind) {
+    case HandEndKind.Tsumo:
+      return {
+        kind,
+        winner: parseNumberOrThrow(record['winner'], 'handEnd.winner must be a number'),
+        winningTile: parseNumberOrThrow(
+          record['winningTile'],
+          'handEnd.winningTile must be a number',
+        ),
+        han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
+        fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
+        scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
+        yaku: parseHandEndYakuWire(record['yaku']),
+      };
+    case HandEndKind.Ron:
+      return {
+        kind,
+        winner: parseNumberOrThrow(record['winner'], 'handEnd.winner must be a number'),
+        loser: parseNumberOrThrow(record['loser'], 'handEnd.loser must be a number'),
+        winningTile: parseNumberOrThrow(
+          record['winningTile'],
+          'handEnd.winningTile must be a number',
+        ),
+        han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
+        fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
+        scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
+        yaku: parseHandEndYakuWire(record['yaku']),
+      };
+    case HandEndKind.Ryuukyoku:
+      return { kind };
+    default: {
+      const _exhaustive: never = kind;
+      throw new Error(`handEnd.kind is invalid: ${String(_exhaustive)}`);
+    }
+  }
+}
+
+function parseHandEndYakuWire(raw: unknown): HandEndYakuLineWire[] {
+  if (!Array.isArray(raw)) {
+    throw new Error('handEnd.yaku must be an array');
+  }
+  return raw.map((line, lineIndex) => {
+    const yakuLine = parseRecordOrThrow(line, `handEnd.yaku[${lineIndex}] must be an object`);
+    return {
+      name: parseStringOrThrow(yakuLine['name'], `yaku[${lineIndex}].name must be a string`),
+      han: parseNumberOrThrow(yakuLine['han'], `yaku[${lineIndex}].han must be a number`),
+    };
+  });
 }
 
 export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {

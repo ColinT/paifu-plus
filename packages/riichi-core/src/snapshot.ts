@@ -1,4 +1,10 @@
-import { HandEndKind, KyokuTurnPhase, MatchGamePhase, MeldKind } from '@paifu/game-protocol';
+import {
+  type HandEndPublicWire,
+  KyokuTurnPhase,
+  MatchGamePhase,
+  MeldKind,
+} from '@paifu/game-protocol';
+import { handEndSummaryToPublic } from './hand-end-summary.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import type { LegalAction } from './actions.js';
@@ -33,16 +39,7 @@ export interface KyokuPublicSnapshot {
   readonly handEnd: HandEndPublicSnapshot | null;
 }
 
-export interface HandEndPublicSnapshot {
-  readonly kind: HandEndKind;
-  readonly winner?: number;
-  readonly loser?: number;
-  readonly winningTile?: number;
-  readonly han?: number;
-  readonly fu?: number;
-  readonly scoreText?: string;
-  readonly yaku?: readonly { readonly name: string; readonly han: number }[];
-}
+export type HandEndPublicSnapshot = HandEndPublicWire;
 
 export interface MatchSnapshot {
   readonly rulesetId: string;
@@ -129,18 +126,7 @@ export function buildMatchSnapshot(
           turnSeat: kyoku.turnSeat,
           wallRemaining: kyoku.wall.length,
           lastDiscard: kyoku.lastDiscard,
-          handEnd: kyoku.handEnd
-            ? {
-                kind: kyoku.handEnd.kind,
-                winner: kyoku.handEnd.winner,
-                loser: kyoku.handEnd.loser,
-                winningTile: kyoku.handEnd.winningTile,
-                han: kyoku.handEnd.han,
-                fu: kyoku.handEnd.fu,
-                scoreText: kyoku.handEnd.scoreText,
-                yaku: kyoku.handEnd.yaku,
-              }
-            : null,
+          handEnd: kyoku.handEnd ? handEndSummaryToPublic(kyoku.handEnd) : null,
         }
       : null,
     selfSeat: viewerSeat,

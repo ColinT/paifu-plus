@@ -1,4 +1,4 @@
-import { DiscardSource, GameActionKind, HandEndKind } from '@paifu/game-protocol';
+import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
 import type { TileCode } from './tiles.js';
 import type { SeatIndex } from './seat.js';
 
@@ -29,14 +29,5 @@ export interface ActionResult {
   readonly error?: string;
 }
 
-export interface HandEndSummary {
-  readonly kind: HandEndKind;
-  readonly winner?: SeatIndex;
-  readonly loser?: SeatIndex;
-  readonly winningTile?: TileCode;
-  readonly scoreDeltas: readonly [number, number, number, number];
-  readonly han?: number;
-  readonly fu?: number;
-  readonly scoreText?: string;
-  readonly yaku?: readonly { readonly name: string; readonly han: number }[];
-}
+export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
+export { handEndSummaryToPublic } from './hand-end-summary.js';

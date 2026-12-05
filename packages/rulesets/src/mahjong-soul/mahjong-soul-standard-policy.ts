@@ -108,16 +108,29 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
       sticks: state.riichiSticks,
     });
     state.riichiSticks = 0;
-    return {
-      kind,
-      winner,
-      loser: loser ?? undefined,
-      winningTile,
-      scoreDeltas: deltas as [number, number, number, number],
+    const scoreDeltas = deltas as [number, number, number, number];
+    const scoring = {
       han: scored.han,
       fu: scored.fu,
       scoreText: scored.text,
       yaku: scored.yaku,
+    };
+    if (kind === HandEndKind.Tsumo) {
+      return {
+        kind: HandEndKind.Tsumo,
+        winner,
+        winningTile,
+        scoreDeltas,
+        ...scoring,
+      };
+    }
+    return {
+      kind: HandEndKind.Ron,
+      winner,
+      loser: loser!,
+      winningTile,
+      scoreDeltas,
+      ...scoring,
     };
   }
 

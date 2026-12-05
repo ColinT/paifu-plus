@@ -1,6 +1,6 @@
 import type { DiscardSource } from './discard-source.js';
 import type { GameActionKind } from './game-action-kind.js';
-import type { HandEndKind } from './hand-end-kind.js';
+import type { HandEndPublicWire } from './hand-end-public-wire.js';
 import type { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { MatchGamePhase } from './match-game-phase.js';
 import type { MeldKind } from './meld-kind.js';
@@ -53,16 +53,11 @@ export type PlayerPublicWire = {
   readonly concealedCount: number;
 };
 
-export type HandEndPublicWire = {
-  readonly kind: HandEndKind;
-  readonly winner?: number;
-  readonly loser?: number;
-  readonly winningTile?: number;
-  readonly han?: number;
-  readonly fu?: number;
-  readonly scoreText?: string;
-  readonly yaku?: readonly { readonly name: string; readonly han: number }[];
-};
+export type {
+  HandEndPublicWire,
+  HandEndWinPublicWire,
+  HandEndYakuLineWire,
+} from './hand-end-public-wire.js';
 
 export type KyokuPublicWire = {
   readonly round: number;
