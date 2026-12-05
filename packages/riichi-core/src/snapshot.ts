@@ -73,22 +73,25 @@ export function buildMatchSnapshot(
         displayName: player.displayName,
         score: player.score,
         riichi: player.riichi,
-        melds: player.melds.map((m) => ({
-          kind: m.kind,
-          tiles: [...m.tiles],
-          fromSeat: m.fromSeat,
+        melds: player.melds.map((meld) => ({
+          kind: meld.kind,
+          tiles: [...meld.tiles],
+          fromSeat: meld.fromSeat,
         })),
-        discards: player.discards.map((d) => ({ tile: d.tile, tsumogiri: d.tsumogiri })),
+        discards: player.discards.map((pondEntry) => ({
+          tile: pondEntry.tile,
+          tsumogiri: pondEntry.tsumogiri,
+        })),
         concealedCount: player.concealed.length,
       };
     }
   } else {
-    for (const b of seatBindings) {
-      if (!b) continue;
-      seats[b.seat] = {
-        seat: b.seat,
-        playerId: b.playerId,
-        displayName: b.displayName,
+    for (const binding of seatBindings) {
+      if (!binding) continue;
+      seats[binding.seat] = {
+        seat: binding.seat,
+        playerId: binding.playerId,
+        displayName: binding.displayName,
         score: ruleset?.startingScore ?? 25000,
         riichi: false,
         melds: [],

@@ -23,7 +23,7 @@ export function injectRedFives(wall: TileCode[], redFives: readonly TileCode[]):
   for (const red of redFives) {
     const plain = red === 51 ? 15 : red === 52 ? 25 : red === 53 ? 35 : null;
     if (plain === null) continue;
-    const swapIndex = next.findIndex((t) => t === plain);
+    const swapIndex = next.findIndex((wallTile) => wallTile === plain);
     if (swapIndex >= 0) next[swapIndex] = red;
   }
   return next;
@@ -31,9 +31,9 @@ export function injectRedFives(wall: TileCode[], redFives: readonly TileCode[]):
 
 export function shuffleWall(wall: TileCode[], random: () => number): TileCode[] {
   const next = wall.slice();
-  for (let i = next.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [next[i], next[j]] = [next[j], next[i]];
+  for (let shuffleIndex = next.length - 1; shuffleIndex > 0; shuffleIndex--) {
+    const swapIndex = Math.floor(random() * (shuffleIndex + 1));
+    [next[shuffleIndex], next[swapIndex]] = [next[swapIndex], next[shuffleIndex]];
   }
   return next;
 }

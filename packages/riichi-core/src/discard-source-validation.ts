@@ -8,10 +8,13 @@ export function canOfferTsumogiriDiscard(player: PlayerState, tile: TileCode): b
 }
 
 export function canOfferTedashiDiscard(player: PlayerState, tile: TileCode): boolean {
-  if (!player.concealed.some((t) => t === tile)) return false;
+  if (!player.concealed.some((handTile) => handTile === tile)) return false;
   if (player.lastDrawnTile === null) return true;
   if (tile !== player.lastDrawnTile) return true;
-  return player.concealed.filter((t) => normalizeTile(t) === normalizeTile(tile)).length > 1;
+  return (
+    player.concealed.filter((handTile) => normalizeTile(handTile) === normalizeTile(tile)).length >
+    1
+  );
 }
 
 export function validateDiscardSource(
@@ -19,7 +22,7 @@ export function validateDiscardSource(
   tile: TileCode,
   source: DiscardSource,
 ): string | null {
-  if (!player.concealed.some((t) => t === tile)) return 'tile not in hand';
+  if (!player.concealed.some((handTile) => handTile === tile)) return 'tile not in hand';
   if (source === DiscardSource.Tsumogiri) {
     if (!canOfferTsumogiriDiscard(player, tile)) return 'tsumogiri discard requires the drawn tile';
     return null;
@@ -38,26 +41,26 @@ export function removeDiscardedTile(
     const drawn = player.lastDrawnTile;
     let index = -1;
     if (drawn !== null) {
-      for (let i = player.concealed.length - 1; i >= 0; i--) {
-        if (player.concealed[i] === drawn) {
-          index = i;
+      for (let scanIndex = player.concealed.length - 1; scanIndex >= 0; scanIndex--) {
+        if (player.concealed[scanIndex] === drawn) {
+          index = scanIndex;
           break;
         }
       }
     }
-    if (index < 0) index = player.concealed.findIndex((t) => t === tile);
+    if (index < 0) index = player.concealed.findIndex((handTile) => handTile === tile);
     player.concealed.splice(index, 1);
     return;
   }
   if (
     player.lastDrawnTile !== null &&
     tile === player.lastDrawnTile &&
-    player.concealed.filter((t) => t === tile).length > 1
+    player.concealed.filter((handTile) => handTile === tile).length > 1
   ) {
-    const index = player.concealed.findIndex((t) => t === tile);
+    const index = player.concealed.findIndex((handTile) => handTile === tile);
     player.concealed.splice(index, 1);
     return;
   }
-  const index = player.concealed.findIndex((t) => t === tile);
+  const index = player.concealed.findIndex((handTile) => handTile === tile);
   player.concealed.splice(index, 1);
 }

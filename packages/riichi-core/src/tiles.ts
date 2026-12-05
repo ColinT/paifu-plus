@@ -21,14 +21,14 @@ export function tile(suit: Suit, rank: number, red = false): TileCode {
   return SUIT_BASE[suit] + rank;
 }
 
-export function isRedFive(t: TileCode): boolean {
-  return t === 51 || t === 52 || t === 53;
+export function isRedFive(tileCode: TileCode): boolean {
+  return tileCode === 51 || tileCode === 52 || tileCode === 53;
 }
 
-/** Strip aka markers to plain tile code (51 → 15, +100 → plain). */
-export function normalizeTile(t: TileCode): TileCode {
-  if (t >= 100) return t - 100;
-  switch (t) {
+/** Strip aka markers to plain tile code (51 to 15, +100 to plain). */
+export function normalizeTile(tileCode: TileCode): TileCode {
+  if (tileCode >= 100) return tileCode - 100;
+  switch (tileCode) {
     case 51:
       return 15;
     case 52:
@@ -36,21 +36,21 @@ export function normalizeTile(t: TileCode): TileCode {
     case 53:
       return 35;
     default:
-      return t;
+      return tileCode;
   }
 }
 
-export function compareTiles(a: TileCode, b: TileCode): number {
-  return normalizeTile(a) - normalizeTile(b) || a - b;
+export function compareTiles(first: TileCode, second: TileCode): number {
+  return normalizeTile(first) - normalizeTile(second) || first - second;
 }
 
-export function indicatorToDora(t: TileCode): TileCode {
-  const n = normalizeTile(t);
-  if (n >= 41 && n <= 44) return n === 44 ? 41 : n + 1;
-  if (n >= 45 && n <= 47) return n === 47 ? 45 : n + 1;
-  const base = Math.floor(n / 10) * 10;
-  const r = n % 10;
-  return base + (r === 9 ? 1 : r + 1);
+export function indicatorToDora(indicator: TileCode): TileCode {
+  const normalized = normalizeTile(indicator);
+  if (normalized >= 41 && normalized <= 44) return normalized === 44 ? 41 : normalized + 1;
+  if (normalized >= 45 && normalized <= 47) return normalized === 47 ? 45 : normalized + 1;
+  const base = Math.floor(normalized / 10) * 10;
+  const rank = normalized % 10;
+  return base + (rank === 9 ? 1 : rank + 1);
 }
 
 export const EAST = 41;

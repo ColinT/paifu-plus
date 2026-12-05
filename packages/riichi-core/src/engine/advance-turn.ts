@@ -9,8 +9,8 @@ export function advanceDrawPhase(state: KyokuState, ruleset: RiichiRulesetPolicy
   if (state.phase !== 'draw' || state.turnSeat === null) return state;
   if (state.wall.length === 0) {
     const summary = ruleset.scoreExhaustiveDraw(state);
-    for (let i = 0; i < 4; i++) {
-      state.players[i as SeatIndex].score += summary.scoreDeltas[i];
+    for (let seatIndex = 0; seatIndex < 4; seatIndex++) {
+      state.players[seatIndex as SeatIndex].score += summary.scoreDeltas[seatIndex];
     }
     state.handEnd = summary;
     state.phase = 'ended';

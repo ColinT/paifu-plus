@@ -25,9 +25,9 @@ export function buildWinContext(
   const player = state.players[winner];
   return {
     concealed: player.concealed.slice(),
-    melds: player.melds.map((m) => ({
-      type: m.kind,
-      tiles: [...m.tiles],
+    melds: player.melds.map((meld) => ({
+      type: meld.kind,
+      tiles: [...meld.tiles],
     })),
     winningTile,
     isTsumo,

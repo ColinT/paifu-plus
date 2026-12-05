@@ -20,16 +20,16 @@ import {
 import { RulesetId } from '../ruleset-id.js';
 
 function seededRandom(seed: string): () => number {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+  let hash = 2166136261 >>> 0;
+  for (let charIndex = 0; charIndex < seed.length; charIndex++) {
+    hash ^= seed.charCodeAt(charIndex);
+    hash = Math.imul(hash, 16777619);
   }
   return () => {
-    h += 0x6d2b79f5;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    hash += 0x6d2b79f5;
+    let mixed = Math.imul(hash ^ (hash >>> 15), 1 | hash);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 }
 
@@ -121,9 +121,9 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   }
 
   scoreExhaustiveDraw(state: KyokuState): HandEndSummary {
-    const tenpaiFlags = [0, 1, 2, 3].map((s) => {
-      const p = state.players[s as SeatIndex];
-      return isTenpai(counts(p.concealed), p.melds.length);
+    const tenpaiFlags = [0, 1, 2, 3].map((seatIndex) => {
+      const player = state.players[seatIndex as SeatIndex];
+      return isTenpai(counts(player.concealed), player.melds.length);
     });
     const deltas = ryuukyokuDeltas(tenpaiFlags);
     return { kind: 'ryuukyoku', scoreDeltas: deltas as [number, number, number, number] };

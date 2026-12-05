@@ -117,7 +117,7 @@ export function applyPlayerAction(
   if (validation) return { state, error: validation };
 
   const legal = getLegalActions(state, seat, ruleset);
-  if (!legal.some((a) => actionsEqual(a, action))) {
+  if (!legal.some((candidate) => actionsEqual(candidate, action))) {
     return { state, error: 'illegal action' };
   }
 
@@ -160,24 +160,40 @@ export function getLegalActions(
   const player = state.players[seat];
 
   if (state.phase === 'discard' && state.turnSeat === seat) {
-    for (const t of distinctDiscardCandidates(player)) {
-      if (canOfferTsumogiriDiscard(player, t)) {
-        actions.push({ kind: GameActionKind.Discard, tile: t, source: DiscardSource.Tsumogiri });
+    for (const candidateTile of distinctDiscardCandidates(player)) {
+      if (canOfferTsumogiriDiscard(player, candidateTile)) {
+        actions.push({
+          kind: GameActionKind.Discard,
+          tile: candidateTile,
+          source: DiscardSource.Tsumogiri,
+        });
       }
-      if (canOfferTedashiDiscard(player, t)) {
-        actions.push({ kind: GameActionKind.Discard, tile: t, source: DiscardSource.Tedashi });
+      if (canOfferTedashiDiscard(player, candidateTile)) {
+        actions.push({
+          kind: GameActionKind.Discard,
+          tile: candidateTile,
+          source: DiscardSource.Tedashi,
+        });
       }
       if (
         player.menzen &&
         !player.riichi &&
         player.score >= 1000 &&
-        isTenpaiAfterDiscard(player, t)
+        isTenpaiAfterDiscard(player, candidateTile)
       ) {
-        if (canOfferTsumogiriDiscard(player, t)) {
-          actions.push({ kind: GameActionKind.Riichi, tile: t, source: DiscardSource.Tsumogiri });
+        if (canOfferTsumogiriDiscard(player, candidateTile)) {
+          actions.push({
+            kind: GameActionKind.Riichi,
+            tile: candidateTile,
+            source: DiscardSource.Tsumogiri,
+          });
         }
-        if (canOfferTedashiDiscard(player, t)) {
-          actions.push({ kind: GameActionKind.Riichi, tile: t, source: DiscardSource.Tedashi });
+        if (canOfferTedashiDiscard(player, candidateTile)) {
+          actions.push({
+            kind: GameActionKind.Riichi,
+            tile: candidateTile,
+            source: DiscardSource.Tedashi,
+          });
         }
       }
     }
@@ -204,8 +220,12 @@ export function getLegalActions(
   }
 
   if (state.phase === 'discard' && state.turnSeat === seat && !player.riichi) {
-    for (const t of ankanCandidates(player)) actions.push({ kind: GameActionKind.Ankan, tile: t });
-    for (const t of kakanCandidates(player)) actions.push({ kind: GameActionKind.Kakan, tile: t });
+    for (const candidateTile of ankanCandidates(player)) {
+      actions.push({ kind: GameActionKind.Ankan, tile: candidateTile });
+    }
+    for (const candidateTile of kakanCandidates(player)) {
+      actions.push({ kind: GameActionKind.Kakan, tile: candidateTile });
+    }
   }
 
   return ruleset.refineLegalActions(state, seat, actions);
@@ -214,17 +234,17 @@ export function getLegalActions(
 function distinctDiscardCandidates(player: PlayerState): TileCode[] {
   const seen = new Set<number>();
   const out: TileCode[] = [];
-  for (const t of player.concealed) {
-    const n = normalizeTile(t);
-    if (seen.has(n)) continue;
-    seen.add(n);
-    out.push(t);
+  for (const handTile of player.concealed) {
+    const normalized = normalizeTile(handTile);
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(handTile);
   }
   return out.sort(compareTiles);
 }
 
 function isTenpaiAfterDiscard(player: PlayerState, discard: TileCode): boolean {
-  const remaining = player.concealed.filter((t) => t !== discard);
+  const remaining = player.concealed.filter((handTile) => handTile !== discard);
   if (remaining.length % 3 !== 1) return false;
   return waitingTiles(remaining, player.melds.length).length > 0;
 }
@@ -331,8 +351,8 @@ function endHand(
   state: KyokuState,
   summary: HandEndSummary,
 ): { state: KyokuState; error?: string } {
-  for (let i = 0; i < 4; i++) {
-    state.players[i as SeatIndex].score += summary.scoreDeltas[i];
+  for (let seatIndex = 0; seatIndex < 4; seatIndex++) {
+    state.players[seatIndex as SeatIndex].score += summary.scoreDeltas[seatIndex];
   }
   state.handEnd = summary;
   state.phase = 'ended';
@@ -344,17 +364,21 @@ function nextSeatFromDiscard(from: SeatIndex): SeatIndex {
 }
 
 function canPon(player: PlayerState, called: TileCode): boolean {
-  const n = normalizeTile(called);
-  let count = 0;
-  for (const t of player.concealed) if (normalizeTile(t) === n) count++;
-  return count >= 2;
+  const normalizedCalled = normalizeTile(called);
+  let matchCount = 0;
+  for (const handTile of player.concealed) {
+    if (normalizeTile(handTile) === normalizedCalled) matchCount++;
+  }
+  return matchCount >= 2;
 }
 
 function canDaiminkan(player: PlayerState, called: TileCode): boolean {
-  const n = normalizeTile(called);
-  let count = 0;
-  for (const t of player.concealed) if (normalizeTile(t) === n) count++;
-  return count === 3;
+  const normalizedCalled = normalizeTile(called);
+  let matchCount = 0;
+  for (const handTile of player.concealed) {
+    if (normalizeTile(handTile) === normalizedCalled) matchCount++;
+  }
+  return matchCount === 3;
 }
 
 function canChi(player: PlayerState, called: TileCode): boolean {
@@ -362,22 +386,18 @@ function canChi(player: PlayerState, called: TileCode): boolean {
 }
 
 function chiOptions(player: PlayerState, called: TileCode): [TileCode, TileCode][] {
-  const n = normalizeTile(called);
-  if (n >= 41) return [];
+  const normalizedCalled = normalizeTile(called);
+  if (normalizedCalled >= 41) return [];
   const options: [TileCode, TileCode][] = [];
-  const suits = [
-    player.concealed.filter((t) => Math.floor(normalizeTile(t) / 10) === Math.floor(n / 10)),
-  ][0]!;
-  const ranks = new Set(suits.map((t) => normalizeTile(t) % 10));
-  const base = Math.floor(n / 10) * 10;
-  const r = n % 10;
-  const tryPair = (a: number, b: number) => {
-    const codes = findTwoTiles(player, base + a, base + b);
+  const base = Math.floor(normalizedCalled / 10) * 10;
+  const calledRank = normalizedCalled % 10;
+  const tryRankPair = (rankLeft: number, rankRight: number) => {
+    const codes = findTwoTiles(player, base + rankLeft, base + rankRight);
     if (codes) options.push(codes);
   };
-  if (r >= 3) tryPair(r - 2, r - 1);
-  if (r >= 2 && r <= 8) tryPair(r - 1, r + 1);
-  if (r <= 7) tryPair(r + 1, r + 2);
+  if (calledRank >= 3) tryRankPair(calledRank - 2, calledRank - 1);
+  if (calledRank >= 2 && calledRank <= 8) tryRankPair(calledRank - 1, calledRank + 1);
+  if (calledRank <= 7) tryRankPair(calledRank + 1, calledRank + 2);
   return options;
 }
 
@@ -386,17 +406,21 @@ function findTwoTiles(
   rankA: number,
   rankB: number,
 ): [TileCode, TileCode] | null {
-  const a = player.concealed.find((t) => normalizeTile(t) === rankA);
-  const b = player.concealed.find((t) => normalizeTile(t) === rankB && t !== a);
-  if (a === undefined || b === undefined) return null;
-  return [a, b];
+  const firstTile = player.concealed.find((handTile) => normalizeTile(handTile) === rankA);
+  const secondTile = player.concealed.find(
+    (handTile) => normalizeTile(handTile) === rankB && handTile !== firstTile,
+  );
+  if (firstTile === undefined || secondTile === undefined) return null;
+  return [firstTile, secondTile];
 }
 
 function claimPon(state: KyokuState, seat: SeatIndex): { state: KyokuState; error?: string } {
   const called = state.lastDiscard!.tile;
   const player = state.players[seat];
-  const n = normalizeTile(called);
-  const fromHand = player.concealed.filter((t) => normalizeTile(t) === n).slice(0, 2);
+  const normalizedCalled = normalizeTile(called);
+  const fromHand = player.concealed
+    .filter((handTile) => normalizeTile(handTile) === normalizedCalled)
+    .slice(0, 2);
   removeTiles(player, fromHand);
   const meld: Meld = {
     kind: 'pon',
@@ -441,8 +465,10 @@ function claimChi(
 function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState; error?: string } {
   const called = state.lastDiscard!.tile;
   const player = state.players[seat];
-  const n = normalizeTile(called);
-  const fromHand = player.concealed.filter((t) => normalizeTile(t) === n);
+  const normalizedCalled = normalizeTile(called);
+  const fromHand = player.concealed.filter(
+    (handTile) => normalizeTile(handTile) === normalizedCalled,
+  );
   removeTiles(player, fromHand);
   const meld: Meld = {
     kind: 'daiminkan',
@@ -462,15 +488,17 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
 }
 
 function ankanCandidates(player: PlayerState): TileCode[] {
-  const counts = new Map<number, TileCode>();
-  for (const t of player.concealed) {
-    const n = normalizeTile(t);
-    counts.set(n, t);
+  const representativeByNormalized = new Map<number, TileCode>();
+  for (const handTile of player.concealed) {
+    const normalized = normalizeTile(handTile);
+    representativeByNormalized.set(normalized, handTile);
   }
   const out: TileCode[] = [];
-  for (const [n, repr] of counts) {
-    const c = player.concealed.filter((t) => normalizeTile(t) === n).length;
-    if (c === 4) out.push(repr);
+  for (const [normalized, representative] of representativeByNormalized) {
+    const tileCount = player.concealed.filter(
+      (handTile) => normalizeTile(handTile) === normalized,
+    ).length;
+    if (tileCount === 4) out.push(representative);
   }
   return out;
 }
@@ -479,8 +507,8 @@ function kakanCandidates(player: PlayerState): TileCode[] {
   const out: TileCode[] = [];
   for (const meld of player.melds) {
     if (meld.kind !== 'pon') continue;
-    const n = normalizeTile(meld.tiles[0]!);
-    const extra = player.concealed.find((t) => normalizeTile(t) === n);
+    const normalizedPon = normalizeTile(meld.tiles[0]!);
+    const extra = player.concealed.find((handTile) => normalizeTile(handTile) === normalizedPon);
     if (extra !== undefined) out.push(extra);
   }
   return out;
@@ -492,8 +520,8 @@ function claimAnkan(
   tile: TileCode,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
-  const n = normalizeTile(tile);
-  const four = player.concealed.filter((t) => normalizeTile(t) === n);
+  const normalizedTile = normalizeTile(tile);
+  const four = player.concealed.filter((handTile) => normalizeTile(handTile) === normalizedTile);
   if (four.length < 4) return { state, error: 'invalid ankan' };
   removeTiles(player, four);
   player.melds.push({ kind: 'ankan', tiles: sortHand(four) });
@@ -516,7 +544,7 @@ function claimKakan(
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const ponIndex = player.melds.findIndex(
-    (m) => m.kind === 'pon' && tileMatchesNormalized(m.tiles[0]!, tile),
+    (meld) => meld.kind === 'pon' && tileMatchesNormalized(meld.tiles[0]!, tile),
   );
   if (ponIndex < 0) return { state, error: 'no pon to upgrade' };
   removeTiles(player, [tile]);
@@ -550,9 +578,9 @@ function clearCalledDiscard(state: KyokuState, seat: SeatIndex): void {
 }
 
 function removeTiles(player: PlayerState, tiles: readonly TileCode[]): void {
-  for (const t of tiles) {
-    const i = player.concealed.indexOf(t);
-    if (i >= 0) player.concealed.splice(i, 1);
+  for (const handTile of tiles) {
+    const index = player.concealed.indexOf(handTile);
+    if (index >= 0) player.concealed.splice(index, 1);
   }
 }
 
@@ -560,7 +588,7 @@ function clonePlayer(player: PlayerState): PlayerState {
   return {
     ...player,
     concealed: player.concealed.slice(),
-    melds: player.melds.map((m) => ({ ...m, tiles: [...m.tiles] })),
+    melds: player.melds.map((meld) => ({ ...meld, tiles: [...meld.tiles] })),
     discards: player.discards.slice(),
   };
 }
@@ -583,23 +611,33 @@ function cloneState(state: KyokuState): KyokuState {
   };
 }
 
-function actionsEqual(a: PlayerAction, b: PlayerAction): boolean {
-  if (a.kind !== b.kind) return false;
-  switch (a.kind) {
+function actionsEqual(left: PlayerAction, right: PlayerAction): boolean {
+  if (left.kind !== right.kind) return false;
+  switch (left.kind) {
     case GameActionKind.Discard:
-      return b.kind === GameActionKind.Discard && a.tile === b.tile && a.source === b.source;
+      return (
+        right.kind === GameActionKind.Discard &&
+        left.tile === right.tile &&
+        left.source === right.source
+      );
     case GameActionKind.Riichi:
-      return b.kind === GameActionKind.Riichi && a.tile === b.tile && a.source === b.source;
+      return (
+        right.kind === GameActionKind.Riichi &&
+        left.tile === right.tile &&
+        left.source === right.source
+      );
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
       return (
-        (b.kind === GameActionKind.Ankan || b.kind === GameActionKind.Kakan) &&
-        a.kind === b.kind &&
-        a.tile === b.tile
+        (right.kind === GameActionKind.Ankan || right.kind === GameActionKind.Kakan) &&
+        left.kind === right.kind &&
+        left.tile === right.tile
       );
     case GameActionKind.Chi:
       return (
-        b.kind === GameActionKind.Chi && a.tiles[0] === b.tiles[0] && a.tiles[1] === b.tiles[1]
+        right.kind === GameActionKind.Chi &&
+        left.tiles[0] === right.tiles[0] &&
+        left.tiles[1] === right.tiles[1]
       );
     default:
       return true;
@@ -611,10 +649,10 @@ export function bindPlayerIds(
   bindings: readonly ({ seat: SeatIndex; playerId: string; displayName: string } | null)[],
 ): KyokuState {
   const next = cloneState(state);
-  for (const b of bindings) {
-    if (!b) continue;
-    next.players[b.seat].playerId = b.playerId;
-    next.players[b.seat].displayName = b.displayName;
+  for (const binding of bindings) {
+    if (!binding) continue;
+    next.players[binding.seat].playerId = binding.playerId;
+    next.players[binding.seat].displayName = binding.displayName;
   }
   return next;
 }
