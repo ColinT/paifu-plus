@@ -7,7 +7,7 @@ import type { KyokuState } from './kyoku-state.js';
 import type { HandEndSummary, LegalAction, PlayerAction } from './actions.js';
 import type { SeatIndex } from './seat.js';
 import type { TileCode } from './tiles.js';
-import type { Rules } from './scoring/types.js';
+import type { Rules, YakuScoringPolicy } from './scoring/types.js';
 
 export interface RiichiRulesetPolicy {
   readonly id: string;
@@ -22,6 +22,9 @@ export interface RiichiRulesetPolicy {
 
   /** Han/fu/yaku table flags (Mahjong Soul vs house rules). */
   scoringRules(): Rules;
+
+  /** Which yaku checkers run for a hand and how many han each awards. */
+  yakuScoring(): YakuScoringPolicy;
 
   createSeededRandom(seed: string): () => number;
 

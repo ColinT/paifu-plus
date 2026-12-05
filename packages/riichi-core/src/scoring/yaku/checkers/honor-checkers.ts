@@ -1,23 +1,33 @@
 import { DRAGON_TILES } from '../constants.js';
-import type { YakuCheckContext } from '../context.js';
-import type { YakuChecker } from '../yaku-checker.js';
-import type { YakuLine } from '../../types.js';
 import { Yaku } from '@paifu/game-protocol';
+import type { YakuChecker } from '../yaku-checker.js';
 
 const DRAGONS = DRAGON_TILES as readonly number[];
 
-export class YakuhaiChecker implements YakuChecker {
-  detect({ triplets, win }: YakuCheckContext): readonly YakuLine[] {
-    const lines: YakuLine[] = [];
-    for (const triplet of triplets) {
-      if (DRAGONS.includes(triplet.start)) lines.push({ yaku: Yaku.DragonTriplet, han: 1 });
-      else if (triplet.start === win.roundWind) lines.push({ yaku: Yaku.PrevalentWind, han: 1 });
-      if (triplet.start === win.seatWind && triplet.start >= 27) {
-        lines.push({ yaku: Yaku.SeatWind, han: 1 });
-      }
-    }
-    return lines;
-  }
-}
+export const dragonTripletChecker: YakuChecker = {
+  yaku: Yaku.DragonTriplet,
+  matchCount({ triplets }) {
+    return triplets.filter((triplet) => DRAGONS.includes(triplet.start)).length;
+  },
+};
 
-export const honorCheckers: readonly YakuChecker[] = [new YakuhaiChecker()];
+export const prevalentWindChecker: YakuChecker = {
+  yaku: Yaku.PrevalentWind,
+  matchCount({ triplets, win }) {
+    return triplets.filter((triplet) => triplet.start === win.roundWind).length;
+  },
+};
+
+export const seatWindChecker: YakuChecker = {
+  yaku: Yaku.SeatWind,
+  matchCount({ triplets, win }) {
+    return triplets.filter((triplet) => triplet.start === win.seatWind && triplet.start >= 27)
+      .length;
+  },
+};
+
+export const honorCheckers: readonly YakuChecker[] = [
+  dragonTripletChecker,
+  prevalentWindChecker,
+  seatWindChecker,
+];

@@ -1,47 +1,70 @@
+import { isChiitoitsu } from '../../decompose.js';
 import { WaitType } from '../../wait-type.js';
 import { DRAGON_TILES } from '../constants.js';
-import type { YakuCheckContext } from '../context.js';
-import type { YakuChecker } from '../yaku-checker.js';
-import type { YakuLine } from '../../types.js';
 import { Yaku } from '@paifu/game-protocol';
+import type { YakuChecker } from '../yaku-checker.js';
 
 const DRAGONS = DRAGON_TILES as readonly number[];
 
-export class PinfuChecker implements YakuChecker {
-  detect({ parsed, sequences, menzen, win }: YakuCheckContext): readonly YakuLine[] {
-    if (!menzen || sequences.length !== 4 || parsed.waitType !== WaitType.Ryanmen) return [];
+export const pinfuChecker: YakuChecker = {
+  yaku: Yaku.Pinfu,
+  matchCount({ parsed, sequences, menzen, win }) {
+    if (!menzen || sequences.length !== 4 || parsed.waitType !== WaitType.Ryanmen) return 0;
     const pairYakuhai =
       DRAGONS.includes(parsed.pair) ||
       parsed.pair === win.roundWind ||
       parsed.pair === win.seatWind;
-    if (pairYakuhai) return [];
-    return [{ yaku: Yaku.Pinfu, han: 1 }];
-  }
-}
+    return pairYakuhai ? 0 : 1;
+  },
+};
 
-export class PeikouChecker implements YakuChecker {
-  detect({ sequences, menzen }: YakuCheckContext): readonly YakuLine[] {
-    if (!menzen) return [];
+export const ryanpeikouChecker: YakuChecker = {
+  yaku: Yaku.Ryanpeikou,
+  matchCount({ sequences, menzen }) {
+    if (!menzen) return 0;
     const seqCounts = new Map<number, number>();
     for (const seq of sequences) {
       seqCounts.set(seq.start, (seqCounts.get(seq.start) ?? 0) + 1);
     }
     const pairsOfSeq = [...seqCounts.values()].filter((count) => count >= 2).length;
-    if (pairsOfSeq === 2) return [{ yaku: Yaku.Ryanpeikou, han: 3 }];
-    if (pairsOfSeq === 1) return [{ yaku: Yaku.Iipeikou, han: 1 }];
-    return [];
-  }
-}
+    return pairsOfSeq === 2 ? 1 : 0;
+  },
+};
 
-export class ToitoiChecker implements YakuChecker {
-  detect({ triplets }: YakuCheckContext): readonly YakuLine[] {
-    if (triplets.length === 4) return [{ yaku: Yaku.AllTriplets, han: 2 }];
-    return [];
-  }
-}
+export const iipeikouChecker: YakuChecker = {
+  yaku: Yaku.Iipeikou,
+  matchCount({ sequences, menzen }) {
+    if (!menzen) return 0;
+    const seqCounts = new Map<number, number>();
+    for (const seq of sequences) {
+      seqCounts.set(seq.start, (seqCounts.get(seq.start) ?? 0) + 1);
+    }
+    const pairsOfSeq = [...seqCounts.values()].filter((count) => count >= 2).length;
+    return pairsOfSeq === 1 ? 1 : 0;
+  },
+};
+
+export const toitoiChecker: YakuChecker = {
+  yaku: Yaku.AllTriplets,
+  matchCount({ triplets }) {
+    return triplets.length === 4 ? 1 : 0;
+  },
+};
+
+export const sevenPairsChecker: YakuChecker = {
+  yaku: Yaku.SevenPairs,
+  matchCount({ tiles, win }) {
+    if (win.melds.length > 0) return 0;
+    const tileCounts = new Array(34).fill(0);
+    for (const tileIndex of tiles) tileCounts[tileIndex]++;
+    return isChiitoitsu(tileCounts) ? 1 : 0;
+  },
+};
 
 export const shapeCheckers: readonly YakuChecker[] = [
-  new PinfuChecker(),
-  new PeikouChecker(),
-  new ToitoiChecker(),
+  pinfuChecker,
+  ryanpeikouChecker,
+  iipeikouChecker,
+  toitoiChecker,
+  sevenPairsChecker,
 ];

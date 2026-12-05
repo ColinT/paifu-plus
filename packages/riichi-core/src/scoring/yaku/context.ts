@@ -1,5 +1,8 @@
 import { SetKind } from '../set-kind.js';
 import type { FullSet, WinContext } from '../types.js';
+import { WaitType } from '../wait-type.js';
+import { toIndex } from '../hand.js';
+import type { TileCode } from '../../tiles.js';
 import { expandedTiles } from './hand-view.js';
 import type { ParsedHand } from './parsed-hand.js';
 
@@ -29,4 +32,34 @@ export function buildYakuCheckContext(
     triplets,
     open: win.melds.length > 0,
   };
+}
+
+/** Chiitoitsu / kokushi paths: yaku checkers that only need the 34-index tile list. */
+export function buildTilesOnlyYakuContext(
+  win: WinContext,
+  menzen: boolean,
+  tileIndexes: readonly number[],
+): YakuCheckContext {
+  const parsed: ParsedHand = {
+    sets: [],
+    pair: tileIndexes[0] ?? 0,
+    waitType: WaitType.Tanki,
+    winningTile: toIndex(win.winningTile),
+  };
+  return {
+    parsed,
+    win,
+    menzen,
+    tiles: [...tileIndexes],
+    sequences: [],
+    triplets: [],
+    open: win.melds.length > 0,
+  };
+}
+
+export function concealedTileIndexes(
+  concealed: readonly TileCode[],
+  winningTile: TileCode,
+): number[] {
+  return [...concealed, winningTile].map(toIndex);
 }

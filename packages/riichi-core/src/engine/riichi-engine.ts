@@ -220,7 +220,7 @@ export function getLegalActions(
     }
     if (player.concealed.length % 3 === 2) {
       const winTile = player.concealed[player.concealed.length - 1]!;
-      if (isLegalWin(state, seat, true, winTile, ruleset.scoringRules())) {
+      if (isLegalWin(state, seat, true, winTile, ruleset.scoringRules(), ruleset.yakuScoring())) {
         actions.push({ kind: GameActionKind.Tsumo });
       }
     }
@@ -232,7 +232,7 @@ export function getLegalActions(
     state.lastDiscard.seat !== seat
   ) {
     const called = state.lastDiscard.tile;
-    if (isLegalWin(state, seat, false, called, ruleset.scoringRules())) {
+    if (isLegalWin(state, seat, false, called, ruleset.scoringRules(), ruleset.yakuScoring())) {
       actions.push({ kind: GameActionKind.Ron });
     }
     if (canPon(player, called)) actions.push({ kind: GameActionKind.Pon });

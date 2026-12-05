@@ -40,4 +40,18 @@ export {
 export { agariDeltas, ryuukyokuDeltas, scoreWin, isTenpai, counts } from './scoring/index.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
 export { Yaku } from '@paifu/game-protocol';
-export type { Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';
+export type {
+  Rules,
+  ScoreResult,
+  WinContext,
+  YakuLine,
+  YakuScoringPolicy,
+} from './scoring/types.js';
+export type { YakuChecker } from './scoring/yaku/yaku-checker.js';
+export type { YakuCheckContext } from './scoring/yaku/context.js';
+export {
+  standardRiichiYakuCheckers,
+  chiitoitsuHandCheckers,
+  yakumanCheckers,
+} from './scoring/standard-riichi-yaku-checkers.js';
+export { collectYakuLines } from './scoring/yaku-scoring-policy.js';

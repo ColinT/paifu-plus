@@ -1,21 +1,69 @@
-import type { YakuLine } from '../../types.js';
 import { Yaku } from '@paifu/game-protocol';
-import type { YakuCheckContext } from '../context.js';
 import type { YakuChecker } from '../yaku-checker.js';
 
-export class RiichiSituationChecker implements YakuChecker {
-  detect({ win, menzen }: YakuCheckContext): readonly YakuLine[] {
-    const lines: YakuLine[] = [];
-    if (win.riichi && !win.doubleRiichi) lines.push({ yaku: Yaku.Riichi, han: 1 });
-    if (win.doubleRiichi) lines.push({ yaku: Yaku.DoubleRiichi, han: 2 });
-    if (win.ippatsu) lines.push({ yaku: Yaku.Ippatsu, han: 1 });
-    if (menzen && win.isTsumo) lines.push({ yaku: Yaku.ClosedTsumo, han: 1 });
-    if (win.haitei) lines.push({ yaku: win.isTsumo ? Yaku.Haitei : Yaku.Houtei, han: 1 });
-    if (win.houtei && !win.isTsumo) lines.push({ yaku: Yaku.Houtei, han: 1 });
-    if (win.rinshan) lines.push({ yaku: Yaku.Rinshan, han: 1 });
-    if (win.chankan) lines.push({ yaku: Yaku.Chankan, han: 1 });
-    return lines;
-  }
-}
+export const riichiChecker: YakuChecker = {
+  yaku: Yaku.Riichi,
+  matchCount({ win }) {
+    return win.riichi && !win.doubleRiichi ? 1 : 0;
+  },
+};
 
-export const situationCheckers: readonly YakuChecker[] = [new RiichiSituationChecker()];
+export const doubleRiichiChecker: YakuChecker = {
+  yaku: Yaku.DoubleRiichi,
+  matchCount({ win }) {
+    return win.doubleRiichi ? 1 : 0;
+  },
+};
+
+export const ippatsuChecker: YakuChecker = {
+  yaku: Yaku.Ippatsu,
+  matchCount({ win }) {
+    return win.ippatsu ? 1 : 0;
+  },
+};
+
+export const closedTsumoChecker: YakuChecker = {
+  yaku: Yaku.ClosedTsumo,
+  matchCount({ menzen, win }) {
+    return menzen && win.isTsumo ? 1 : 0;
+  },
+};
+
+export const haiteiChecker: YakuChecker = {
+  yaku: Yaku.Haitei,
+  matchCount({ win }) {
+    return win.haitei && win.isTsumo ? 1 : 0;
+  },
+};
+
+export const houteiChecker: YakuChecker = {
+  yaku: Yaku.Houtei,
+  matchCount({ win }) {
+    return (win.houtei && !win.isTsumo) || (win.haitei && !win.isTsumo) ? 1 : 0;
+  },
+};
+
+export const rinshanChecker: YakuChecker = {
+  yaku: Yaku.Rinshan,
+  matchCount({ win }) {
+    return win.rinshan ? 1 : 0;
+  },
+};
+
+export const chankanChecker: YakuChecker = {
+  yaku: Yaku.Chankan,
+  matchCount({ win }) {
+    return win.chankan ? 1 : 0;
+  },
+};
+
+export const situationCheckers: readonly YakuChecker[] = [
+  riichiChecker,
+  doubleRiichiChecker,
+  ippatsuChecker,
+  closedTsumoChecker,
+  haiteiChecker,
+  houteiChecker,
+  rinshanChecker,
+  chankanChecker,
+];

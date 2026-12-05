@@ -1,6 +1,8 @@
 import type { HandEndYakuLine, MeldKind } from '@paifu/game-protocol';
+import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 
 export type { Yaku } from '@paifu/game-protocol';
+export type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 import type { TileCode as TenhouTile } from '../tiles.js';
 import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
@@ -42,6 +44,7 @@ export interface WinContext {
   rinshan?: boolean;
   chankan?: boolean;
   rules: Rules;
+  yakuScoring: YakuScoringPolicy;
 }
 
 export type YakuLine = HandEndYakuLine;

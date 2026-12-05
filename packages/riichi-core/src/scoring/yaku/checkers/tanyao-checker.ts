@@ -1,13 +1,14 @@
 import { isTerminalOrHonor } from '../../hand.js';
-import type { YakuLine } from '../../types.js';
 import { Yaku } from '@paifu/game-protocol';
-import type { YakuCheckContext } from '../context.js';
 import type { YakuChecker } from '../yaku-checker.js';
 
-export class TanyaoChecker implements YakuChecker {
-  detect({ tiles, open, win }: YakuCheckContext): readonly YakuLine[] {
-    if (!tiles.every((tile) => !isTerminalOrHonor(tile))) return [];
-    if (open && win.rules.kuitan === false) return [];
-    return [{ yaku: Yaku.AllSimples, han: 1 }];
-  }
-}
+export const tanyaoChecker: YakuChecker = {
+  yaku: Yaku.AllSimples,
+  matchCount({ tiles, open, win }) {
+    if (!tiles.every((tile) => !isTerminalOrHonor(tile))) return 0;
+    if (open && win.rules.kuitan === false) return 0;
+    return 1;
+  },
+};
+
+export const tanyaoCheckers: readonly YakuChecker[] = [tanyaoChecker];

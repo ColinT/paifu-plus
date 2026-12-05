@@ -2,6 +2,9 @@
 
 import { counts, toIndex, akaCount, doraFromIndicator, canSequence } from './hand.js';
 import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
+import { collectYakuLines } from './yaku-scoring-policy.js';
+import { buildTilesOnlyYakuContext, concealedTileIndexes } from './yaku/context.js';
+import { chiitoitsuHandCheckers } from './standard-riichi-yaku-checkers.js';
 import { detectYaku } from './yaku.js';
 import { calcFu } from './fu.js';
 import { limitBase, scoreString } from './score.js';
@@ -59,32 +62,28 @@ export function scoreWin(ctx: WinContext): ScoreResult {
 
   // ----- special hands (concealed only) -----
   if (meldCount === 0) {
+    const scoring = ctx.yakuScoring;
     const kok = kokushiInfo(concealedCounts);
-    if (kok.ok) return finalizeYakuman([{ yaku: Yaku.ThirteenOrphans, han: 13 }], 1);
-    if (isChiitoitsu(concealedCounts)) {
-      const base = { lines: [{ yaku: Yaku.SevenPairs, han: 2 }] as YakuLine[] };
-      if (ctx.riichi)
-        base.lines.unshift({
-          yaku: ctx.doubleRiichi ? Yaku.DoubleRiichi : Yaku.Riichi,
-          han: ctx.doubleRiichi ? 2 : 1,
-        });
-      if (ctx.ippatsu) base.lines.push({ yaku: Yaku.Ippatsu, han: 1 });
-      if (menzen && ctx.isTsumo) base.lines.push({ yaku: Yaku.ClosedTsumo, han: 1 });
-      const tiles34 = concealedTiles.map(toIndex);
-      if (
-        tiles34.every((tileIndex) => tileIndex < 27 && tileIndex % 9 !== 0 && tileIndex % 9 !== 8)
-      )
-        base.lines.push({ yaku: Yaku.AllSimples, han: 1 });
-      const suitset = new Set(
-        tiles34.filter((tileIndex) => tileIndex < 27).map((tileIndex) => Math.floor(tileIndex / 9)),
+    if (kok.ok) {
+      const tileContext = buildTilesOnlyYakuContext(
+        ctx,
+        menzen,
+        concealedTileIndexes(ctx.concealed, ctx.winningTile),
       );
-      const hasHonor = tiles34.some((tileIndex) => tileIndex >= 27);
-      if (suitset.size === 1)
-        base.lines.push({
-          yaku: hasHonor ? Yaku.HalfFlush : Yaku.FullFlush,
-          han: hasHonor ? 3 : 6,
-        });
-      return finalizeStandard(base.lines, 25, dora, doraLines(dora));
+      const line = {
+        yaku: Yaku.ThirteenOrphans,
+        han: scoring.hanFor(Yaku.ThirteenOrphans, tileContext),
+      };
+      return finalizeYakuman([line], 1);
+    }
+    if (isChiitoitsu(concealedCounts)) {
+      const tileContext = buildTilesOnlyYakuContext(
+        ctx,
+        menzen,
+        concealedTileIndexes(ctx.concealed, ctx.winningTile),
+      );
+      const lines = collectYakuLines(scoring, tileContext, chiitoitsuHandCheckers);
+      return finalizeStandard(lines, 25, dora, doraLines(dora));
     }
   }
 
@@ -105,7 +104,7 @@ export function scoreWin(ctx: WinContext): ScoreResult {
         waitType: place.wait,
         winningTile: winningTileIndex,
       };
-      const { lines, yakuman } = detectYaku(parsed, ctx, menzen);
+      const { lines, yakuman } = detectYaku(parsed, ctx, menzen, ctx.yakuScoring);
       let res: ScoreResult;
       if (yakuman > 0) res = finalizeYakuman(lines, yakuman);
       else {

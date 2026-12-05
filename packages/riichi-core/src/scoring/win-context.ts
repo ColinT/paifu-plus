@@ -1,7 +1,7 @@
 import type { KyokuState } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileCode } from '../tiles.js';
-import type { Rules, WinContext } from './types.js';
+import type { Rules, WinContext, YakuScoringPolicy } from './types.js';
 
 const WIND_BASE = 27;
 
@@ -21,6 +21,7 @@ export function buildWinContext(
   isTsumo: boolean,
   winningTile: TileCode,
   rules: Rules,
+  yakuScoring: YakuScoringPolicy,
 ): WinContext {
   const player = state.players[winner];
   return {
@@ -38,5 +39,6 @@ export function buildWinContext(
     riichi: player.riichi,
     ippatsu: player.ippatsu,
     rules,
+    yakuScoring,
   };
 }

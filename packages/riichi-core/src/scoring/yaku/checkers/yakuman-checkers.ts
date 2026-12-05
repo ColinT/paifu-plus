@@ -1,87 +1,84 @@
 import { isHonor, isTerminal } from '../../hand.js';
 import { SetKind } from '../../set-kind.js';
-import type { YakuLine } from '../../types.js';
 import { Yaku } from '@paifu/game-protocol';
 import { GREEN_TILE_SET } from '../constants.js';
-import type { YakuCheckContext } from '../context.js';
-import { dragonTripletCount, isChuurenPoutou, windTripletCount } from '../patterns.js';
 import type { YakuChecker } from '../yaku-checker.js';
+import { dragonTripletCount, isChuurenPoutou, windTripletCount } from '../patterns.js';
 
-function yakumanLine(yaku: Yaku): YakuLine {
-  return { yaku, han: 13 };
-}
-
-export class SuuankouChecker implements YakuChecker {
-  detect({ triplets }: YakuCheckContext): readonly YakuLine[] {
+export const suuankouChecker: YakuChecker = {
+  yaku: Yaku.FourConcealedTriplets,
+  matchCount({ triplets }) {
     const concealed = triplets.filter((triplet) => !triplet.open);
-    if (triplets.length === 4 && concealed.length === 4)
-      return [yakumanLine(Yaku.FourConcealedTriplets)];
-    return [];
-  }
-}
+    return triplets.length === 4 && concealed.length === 4 ? 1 : 0;
+  },
+};
 
-export class DaisangenChecker implements YakuChecker {
-  detect(context: YakuCheckContext): readonly YakuLine[] {
-    if (dragonTripletCount(context.triplets) === 3) return [yakumanLine(Yaku.BigThreeDragons)];
-    return [];
-  }
-}
+export const daisangenChecker: YakuChecker = {
+  yaku: Yaku.BigThreeDragons,
+  matchCount({ triplets }) {
+    return dragonTripletCount(triplets) === 3 ? 1 : 0;
+  },
+};
 
-export class SuushihouChecker implements YakuChecker {
-  detect({ parsed, triplets }: YakuCheckContext): readonly YakuLine[] {
+export const bigFourWindsChecker: YakuChecker = {
+  yaku: Yaku.BigFourWinds,
+  matchCount({ triplets }) {
+    return windTripletCount(triplets) === 4 ? 1 : 0;
+  },
+};
+
+export const littleFourWindsChecker: YakuChecker = {
+  yaku: Yaku.LittleFourWinds,
+  matchCount({ parsed, triplets }) {
     const winds = windTripletCount(triplets);
     const windPair = parsed.pair >= 27 && parsed.pair <= 30;
-    if (winds === 4) return [yakumanLine(Yaku.BigFourWinds)];
-    if (winds === 3 && windPair) return [yakumanLine(Yaku.LittleFourWinds)];
-    return [];
-  }
-}
+    return winds === 3 && windPair ? 1 : 0;
+  },
+};
 
-export class TsuuiisouChecker implements YakuChecker {
-  detect({ tiles }: YakuCheckContext): readonly YakuLine[] {
-    if (tiles.every(isHonor)) return [yakumanLine(Yaku.AllHonors)];
-    return [];
-  }
-}
+export const tsuuiisouChecker: YakuChecker = {
+  yaku: Yaku.AllHonors,
+  matchCount({ tiles }) {
+    return tiles.every(isHonor) ? 1 : 0;
+  },
+};
 
-export class ChinroutouChecker implements YakuChecker {
-  detect({ tiles }: YakuCheckContext): readonly YakuLine[] {
-    if (tiles.every((tile) => !isHonor(tile) && isTerminal(tile)))
-      return [yakumanLine(Yaku.AllTerminals)];
-    return [];
-  }
-}
+export const chinroutouChecker: YakuChecker = {
+  yaku: Yaku.AllTerminals,
+  matchCount({ tiles }) {
+    return tiles.every((tile) => !isHonor(tile) && isTerminal(tile)) ? 1 : 0;
+  },
+};
 
-export class RyuuiisouChecker implements YakuChecker {
-  detect({ tiles }: YakuCheckContext): readonly YakuLine[] {
-    if (tiles.every((tile) => GREEN_TILE_SET.has(tile))) return [yakumanLine(Yaku.AllGreen)];
-    return [];
-  }
-}
+export const ryuuiisouChecker: YakuChecker = {
+  yaku: Yaku.AllGreen,
+  matchCount({ tiles }) {
+    return tiles.every((tile) => GREEN_TILE_SET.has(tile)) ? 1 : 0;
+  },
+};
 
-export class ChuurenPoutouChecker implements YakuChecker {
-  detect({ parsed, tiles, menzen }: YakuCheckContext): readonly YakuLine[] {
-    if (menzen && isChuurenPoutou(parsed, tiles)) return [yakumanLine(Yaku.NineGates)];
-    return [];
-  }
-}
+export const chuurenPoutouChecker: YakuChecker = {
+  yaku: Yaku.NineGates,
+  matchCount({ parsed, tiles, menzen }) {
+    return menzen && isChuurenPoutou(parsed, tiles) ? 1 : 0;
+  },
+};
 
-export class SuukantsuChecker implements YakuChecker {
-  detect({ parsed }: YakuCheckContext): readonly YakuLine[] {
-    if (parsed.sets.filter((set) => set.kind === SetKind.Kan).length === 4) {
-      return [yakumanLine(Yaku.FourQuads)];
-    }
-    return [];
-  }
-}
+export const suukantsuChecker: YakuChecker = {
+  yaku: Yaku.FourQuads,
+  matchCount({ parsed }) {
+    return parsed.sets.filter((set) => set.kind === SetKind.Kan).length === 4 ? 1 : 0;
+  },
+};
 
 export const yakumanCheckers: readonly YakuChecker[] = [
-  new SuuankouChecker(),
-  new DaisangenChecker(),
-  new SuushihouChecker(),
-  new TsuuiisouChecker(),
-  new ChinroutouChecker(),
-  new RyuuiisouChecker(),
-  new ChuurenPoutouChecker(),
-  new SuukantsuChecker(),
+  suuankouChecker,
+  daisangenChecker,
+  bigFourWindsChecker,
+  littleFourWindsChecker,
+  tsuuiisouChecker,
+  chinroutouChecker,
+  ryuuiisouChecker,
+  chuurenPoutouChecker,
+  suukantsuChecker,
 ];

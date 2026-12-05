@@ -18,6 +18,7 @@ import {
 } from '@paifu/riichi-core';
 import { ExhaustiveDrawDeclarationMode, HandEndKind } from '@paifu/game-protocol';
 import { RulesetId } from '../ruleset-id.js';
+import { mahjongSoulYakuScoring } from './mahjong-soul-yaku-scoring.js';
 
 function seededRandom(seed: string): () => number {
   let hash = 2166136261 >>> 0;
@@ -53,6 +54,10 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
     };
   }
 
+  yakuScoring() {
+    return mahjongSoulYakuScoring;
+  }
+
   createSeededRandom(seed: string): () => number {
     return seededRandom(seed);
   }
@@ -68,6 +73,7 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
   validateAction(state: KyokuState, seat: SeatIndex, action: PlayerAction): string | null {
     const player = state.players[seat];
     const rules = this.scoringRules();
+    const yakuScoring = this.yakuScoring();
     if (action.kind === GameActionKind.Riichi) {
       if (!player.menzen) return 'open hand cannot declare riichi';
       if (player.riichi) return 'already in riichi';
@@ -75,13 +81,13 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
     }
     if (action.kind === GameActionKind.Tsumo) {
       const winTile = player.concealed[player.concealed.length - 1];
-      if (winTile === undefined || !isLegalWin(state, seat, true, winTile, rules)) {
+      if (winTile === undefined || !isLegalWin(state, seat, true, winTile, rules, yakuScoring)) {
         return 'no valid tsumo';
       }
     }
     if (action.kind === GameActionKind.Ron) {
       const called = state.lastDiscard?.tile;
-      if (called === undefined || !isLegalWin(state, seat, false, called, rules)) {
+      if (called === undefined || !isLegalWin(state, seat, false, called, rules, yakuScoring)) {
         return 'no valid ron';
       }
     }
@@ -96,8 +102,9 @@ export class MahjongSoulStandardPolicy implements RiichiRulesetPolicy {
     winningTile: TileCode,
   ): HandEndSummary {
     const rules = this.scoringRules();
+    const yakuScoring = this.yakuScoring();
     const isTsumo = kind === HandEndKind.Tsumo;
-    const scored = evaluateWin(state, winner, isTsumo, winningTile, rules);
+    const scored = evaluateWin(state, winner, isTsumo, winningTile, rules, yakuScoring);
     if (!scored.valid) {
       throw new Error('scoreWin called without a valid yaku hand');
     }
