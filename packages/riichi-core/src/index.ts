@@ -52,7 +52,10 @@ export type { ConditionalYakuChecker } from './scoring/yaku/conditional-yaku-che
 export type {
   ConditionalYakuContext,
   WinMatchContext,
+  WinMatchRon,
+  WinMatchTsumo,
 } from './scoring/yaku/conditional-yaku-context.js';
+export { buildWinMatchContext } from './scoring/yaku/conditional-yaku-context.js';
 export type { YakuCheckContext } from './scoring/yaku/context.js';
 export type { OpenRiichiDealInYakumanRule } from './scoring/yaku/checkers/open-riichi-checkers.js';
 export {

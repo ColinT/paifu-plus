@@ -1,0 +1,21 @@
+---
+description: Prefer discriminated unions over nullable variant fields
+alwaysApply: true
+---
+
+# Discriminated unions over nullable fields
+
+When a type has **mutually exclusive shapes** (tsumo vs ron, ended vs in-progress, success vs error), model them as a **discriminated union** with a tag field (`kind`, `phase`, protocol enum, etc.). Do not hang `null` on optional fields to mean “this branch does not apply” (e.g. `loser: SeatIndex | null` on a win that is already tagged tsumo/ron elsewhere).
+
+**OK**
+
+- `match?: WinMatchContext` when the whole snapshot is absent (unit tests, partial callers).
+- `ConditionalYakuContext.match: WinMatchContext | null` when checkers fall back to legacy flags on `WinContext`.
+- Narrow with `if (match.kind === 'ron')` before reading `match.loser`.
+
+**Avoid**
+
+- `loser: SeatIndex | null` plus separate `isTsumo` without a single tagged union at the boundary.
+- `T | null | undefined` on the same optional unless the repo already has a documented three-state meaning.
+
+Add or extend a union member when a new variant appears; do not add more nullable fields to every variant.

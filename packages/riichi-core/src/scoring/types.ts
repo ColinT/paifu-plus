@@ -51,8 +51,8 @@ export interface WinContext {
   houtei?: boolean;
   rinshan?: boolean;
   chankan?: boolean;
-  /** Full kyoku at agari; required for ruleset conditional yaku checkers. */
-  match?: WinMatchContext | null;
+  /** Full kyoku at agari; set when scoring from the engine (conditional yaku checkers). */
+  match?: WinMatchContext;
   rules: Rules;
   yakuScoring: YakuScoringPolicy;
 }

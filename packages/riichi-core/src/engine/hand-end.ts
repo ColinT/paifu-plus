@@ -11,12 +11,30 @@ export function scoreHandEnd(
   ruleset: RiichiRuleset,
   state: KyokuState,
   winner: SeatIndex,
-  kind: HandEndKind.Tsumo | HandEndKind.Ron,
-  loser: SeatIndex | null,
+  kind: HandEndKind.Tsumo,
   winningTile: TileId,
+): HandEndSummary;
+export function scoreHandEnd(
+  ruleset: RiichiRuleset,
+  state: KyokuState,
+  winner: SeatIndex,
+  kind: HandEndKind.Ron,
+  loser: SeatIndex,
+  winningTile: TileId,
+): HandEndSummary;
+export function scoreHandEnd(
+  ruleset: RiichiRuleset,
+  state: KyokuState,
+  winner: SeatIndex,
+  kind: HandEndKind.Tsumo | HandEndKind.Ron,
+  loserOrWinningTile: SeatIndex | TileId,
+  winningTile?: TileId,
 ): HandEndSummary {
   const isTsumo = kind === HandEndKind.Tsumo;
-  const scored = evaluateWin(state, winner, isTsumo, winningTile, ruleset);
+  const resolvedWinningTile = isTsumo ? (loserOrWinningTile as TileId) : (winningTile as TileId);
+  const loser = isTsumo ? null : (loserOrWinningTile as SeatIndex);
+
+  const scored = evaluateWin(state, winner, isTsumo, resolvedWinningTile, ruleset);
   if (!scored.valid) {
     throw new Error('scoreHandEnd called without a valid yaku hand');
   }
@@ -42,7 +60,7 @@ export function scoreHandEnd(
     return {
       kind: HandEndKind.Tsumo,
       winner,
-      winningTile,
+      winningTile: resolvedWinningTile,
       scoreDeltas,
       ...scoring,
     };
@@ -51,7 +69,7 @@ export function scoreHandEnd(
     kind: HandEndKind.Ron,
     winner,
     loser: loser!,
-    winningTile,
+    winningTile: resolvedWinningTile,
     scoreDeltas,
     ...scoring,
   };

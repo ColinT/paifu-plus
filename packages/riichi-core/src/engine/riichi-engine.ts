@@ -354,7 +354,7 @@ function winByTsumo(
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const winningTile = player.concealed[player.concealed.length - 1]!;
-  const summary = scoreHandEnd(ruleset, state, seat, HandEndKind.Tsumo, null, winningTile);
+  const summary = scoreHandEnd(ruleset, state, seat, HandEndKind.Tsumo, winningTile);
   return endHand(state, summary);
 }
 

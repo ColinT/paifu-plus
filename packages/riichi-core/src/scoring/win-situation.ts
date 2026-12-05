@@ -1,13 +1,14 @@
 import { KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
 import type { SeatIndex } from '../seat.js';
-import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
+import type { PlayerState } from '../player-state.js';
+import type { WinMatchContext, WinMatchRon } from './yaku/conditional-yaku-context.js';
 
-export function winnerPlayer(match: WinMatchContext) {
+export function winnerPlayer(match: WinMatchContext): PlayerState {
   return match.kyoku.players[match.winner];
 }
 
-export function loserPlayer(match: WinMatchContext) {
-  return match.loser === null ? null : match.kyoku.players[match.loser];
+export function loserPlayer(match: WinMatchRon): PlayerState {
+  return match.kyoku.players[match.loser];
 }
 
 /** Double riichi: winner declared before any other seat discarded. */
@@ -51,7 +52,7 @@ export function isChankanWin(match: WinMatchContext, isTsumo: boolean): boolean 
 
 /** True when every tile on the loser’s discard pond would have dealt in to the winner (proof defense). */
 export function loserProvesAllDiscardsWouldDealIn(
-  _match: WinMatchContext,
+  _match: WinMatchRon,
   _winner: SeatIndex,
 ): boolean {
   void _match;

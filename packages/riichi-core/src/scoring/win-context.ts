@@ -3,6 +3,7 @@ import type { RiichiRuleset } from '../riichi-ruleset.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';
 import type { WinContext } from './types.js';
+import { buildWinMatchContext } from './yaku/conditional-yaku-context.js';
 
 const WIND_BASE = 27;
 
@@ -22,9 +23,15 @@ export function buildWinContext(
   isTsumo: boolean,
   winningTile: TileId,
   ruleset: RiichiRuleset,
-  loser: SeatIndex | null = isTsumo ? null : (state.lastDiscard?.seat ?? null),
 ): WinContext {
   const player = state.players[winner];
+  const match = isTsumo
+    ? buildWinMatchContext(state, winner, winningTile, { kind: 'tsumo' })
+    : buildWinMatchContext(state, winner, winningTile, {
+        kind: 'ron',
+        loser: ronLoserSeatOrThrow(state),
+      });
+
   return {
     tileCatalog: ruleset.tileset.catalog,
     doraScheme: ruleset.doraScheme,
@@ -41,13 +48,16 @@ export function buildWinContext(
     uraIndicators: [...state.uraIndicators],
     riichi: player.riichi,
     ippatsu: player.ippatsu,
-    match: {
-      kyoku: state,
-      winner,
-      loser,
-      winningTile,
-    },
+    match,
     rules: ruleset.scoring,
     yakuScoring: ruleset.yakuScoring,
   };
+}
+
+function ronLoserSeatOrThrow(state: KyokuState): SeatIndex {
+  const seat = state.lastDiscard?.seat;
+  if (seat === undefined) {
+    throw new Error('ron win requires lastDiscard on kyoku state');
+  }
+  return seat;
 }
