@@ -4,9 +4,8 @@ import { parseHandEndPublicWire } from '../parse-hand-end-public-wire.js';
 import { parseNumberOrThrow, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
 
-export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire | null {
-  if (raw === null) return null;
-  const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object or null');
+export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
+  const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object');
   const lastDiscardRaw = record['lastDiscard'];
   let lastDiscard: KyokuPublicWire['lastDiscard'] = null;
   if (lastDiscardRaw !== null && lastDiscardRaw !== undefined) {

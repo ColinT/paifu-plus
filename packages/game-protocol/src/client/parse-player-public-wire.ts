@@ -8,9 +8,8 @@ import {
 } from '@paifu/parse';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
 
-export function parsePlayerPublicWire(raw: unknown): PlayerPublicWire | null {
-  if (raw === null) return null;
-  const record = parseRecordOrThrow(raw, 'seat entry must be an object or null');
+export function parsePlayerPublicWire(raw: unknown): PlayerPublicWire {
+  const record = parseRecordOrThrow(raw, 'player seat must be an object');
   return {
     seat: parseNumberOrThrow(record['seat'], 'player.seat must be a number'),
     playerId: parseStringOrThrow(record['playerId'], 'player.playerId must be a string'),

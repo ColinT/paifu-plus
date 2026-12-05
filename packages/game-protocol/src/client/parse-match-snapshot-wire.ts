@@ -30,7 +30,7 @@ export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
   if (!Array.isArray(record['seats']) || record['seats'].length !== 4) {
     throw new Error('snapshot.seats must be an array of length 4');
   }
-  const seats = record['seats'].map((seat) => parsePlayerPublicWire(seat));
+  const seats = record['seats'].map((seat) => (seat === null ? null : parsePlayerPublicWire(seat)));
   const legalActionsRaw = record['legalActions'];
   if (!Array.isArray(legalActionsRaw)) {
     throw new Error('snapshot.legalActions must be an array');
@@ -45,12 +45,15 @@ export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
       ? null
       : parseNumberArrayWire(concealedRaw, 'snapshot.concealed');
 
+  const kyokuRaw = record['kyoku'] ?? null;
+  const kyoku = kyokuRaw === null ? null : parseKyokuPublicWire(kyokuRaw);
+
   return {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),
     revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
     gamePhase: parseMatchGamePhase(record['gamePhase']),
     seats,
-    kyoku: parseKyokuPublicWire(record['kyoku'] ?? null),
+    kyoku,
     selfSeat:
       record['selfSeat'] === null
         ? null
