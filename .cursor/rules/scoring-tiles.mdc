@@ -8,4 +8,4 @@ alwaysApply: false
 
 - **`TileIdentity`** (`tile-identity.ts`): canonical string enum for each scoring identity (`riichi.m.1`, `riichi.z.east`, …). Catalog `TileDefinition.identity` uses this enum; **`ScoringTile`** in scoring code is the same values (`export const ScoringTile = TileIdentity`).
 - **`TileId`**: physical/catalog tile (wire, engine, red vs plain). Convert with `scoringTileFor(catalog, tileId)` at scoring boundaries.
-- Do **not** use raw 34-index numbers in scoring / yaku code. `identity34` is for catalog sort order and dora math only (prefer `TileIdentity` / `ScoringTile` elsewhere). `MAN` / `PIN` / `HONOR` numeric constants are removed.
+- Do **not** use numeric 34-indices. Use `HONOR_TILE_IDENTITIES`, `TERMINAL_TILE_IDENTITIES`, and `fourPlayerStandardDoraSuccessor` (enum maps) on `TileIdentity` / `ScoringTile`.

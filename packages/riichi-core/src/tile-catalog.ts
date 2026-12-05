@@ -2,8 +2,8 @@ import {
   Honor,
   Suit,
   TileIdentity,
+  compareTileIdentities,
   honorIdentity,
-  identity34,
   identitiesEqual,
   suitedIdentity,
 } from './tile-identity.js';
@@ -48,8 +48,8 @@ export class TileCatalog {
     return tileId;
   }
 
-  identity34(tileId: TileId): number {
-    return identity34(this.definition(tileId).identity);
+  tileIdentity(tileId: TileId): TileIdentity {
+    return this.definition(tileId).identity;
   }
 
   sameIdentity(left: TileId, right: TileId): boolean {
@@ -66,18 +66,19 @@ export class TileCatalog {
   }
 
   /** Any catalog tile with this scoring identity (prefers standard variant). */
-  representativeForIdentity34(identityIndex: number): TileId {
+  representativeForIdentity(identity: TileIdentity): TileId {
     for (const tileId of this.wireOrder) {
-      if (identity34(this.definition(tileId).identity) === identityIndex) return tileId;
+      if (this.definition(tileId).identity === identity) return tileId;
     }
-    throw new Error(`no tile for identity index ${identityIndex}`);
+    throw new Error(`no tile for identity ${identity}`);
   }
 }
 
 function compareDefinitions(left: TileDefinition, right: TileDefinition): number {
-  const leftIndex = identity34(left.identity);
-  const rightIndex = identity34(right.identity);
-  return leftIndex - rightIndex || variantRank(left.variant) - variantRank(right.variant);
+  return (
+    compareTileIdentities(left.identity, right.identity) ||
+    variantRank(left.variant) - variantRank(right.variant)
+  );
 }
 
 function variantRank(variant: TileVariant): number {

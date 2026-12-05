@@ -29,7 +29,13 @@ import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import type { TileId } from '../tile-definition.js';
 import type { DeclaredMeld } from '../meld.js';
-import { isHonorIndex, rankOf } from '../tile-identity.js';
+import {
+  isHonorIdentity,
+  suitedIdentity,
+  suitedRankOfIdentity,
+  suitedSuitOfIdentity,
+  type TileIdentity,
+} from '../tile-identity.js';
 import { gameActionFromWire, gameActionToWire, type TileGameAction } from '../wire-game-action.js';
 import {
   applyExhaustiveDrawDeclaration,
@@ -284,10 +290,10 @@ function distinctDiscardCandidates(
   catalog: KyokuState['tileCatalog'],
   player: PlayerState,
 ): TileId[] {
-  const seen = new Set<number>();
+  const seen = new Set<TileIdentity>();
   const out: TileId[] = [];
   for (const handTile of player.concealed) {
-    const identity = catalog.identity34(handTile);
+    const identity = catalog.tileIdentity(handTile);
     if (seen.has(identity)) continue;
     seen.add(identity);
     out.push(handTile);
@@ -462,13 +468,19 @@ function chiOptions(
   player: PlayerState,
   called: TileId,
 ): [TileId, TileId][] {
-  const calledIndex = catalog.identity34(called);
-  if (isHonorIndex(calledIndex)) return [];
+  const calledIdentity = catalog.tileIdentity(called);
+  if (isHonorIdentity(calledIdentity)) return [];
+  const suit = suitedSuitOfIdentity(calledIdentity);
+  const calledRank = suitedRankOfIdentity(calledIdentity);
+  if (suit === null || calledRank === null) return [];
   const options: [TileId, TileId][] = [];
-  const calledRank = rankOf(calledIndex);
-  const suitBase = calledIndex - (calledRank - 1);
   const tryRankPair = (leftRank: number, rightRank: number) => {
-    const pair = findTwoTiles(catalog, player, suitBase + leftRank - 1, suitBase + rightRank - 1);
+    const pair = findTwoTiles(
+      catalog,
+      player,
+      suitedIdentity(suit, leftRank),
+      suitedIdentity(suit, rightRank),
+    );
     if (pair) options.push(pair);
   };
   if (calledRank >= 3) tryRankPair(calledRank - 2, calledRank - 1);
@@ -480,12 +492,14 @@ function chiOptions(
 function findTwoTiles(
   catalog: KyokuState['tileCatalog'],
   player: PlayerState,
-  indexA: number,
-  indexB: number,
+  identityA: TileIdentity,
+  identityB: TileIdentity,
 ): [TileId, TileId] | null {
-  const firstTile = player.concealed.find((handTile) => catalog.identity34(handTile) === indexA);
+  const firstTile = player.concealed.find(
+    (handTile) => catalog.tileIdentity(handTile) === identityA,
+  );
   const secondTile = player.concealed.find(
-    (handTile) => catalog.identity34(handTile) === indexB && handTile !== firstTile,
+    (handTile) => catalog.tileIdentity(handTile) === identityB && handTile !== firstTile,
   );
   if (firstTile === undefined || secondTile === undefined) return null;
   return [firstTile, secondTile];
@@ -564,14 +578,14 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
 }
 
 function ankanCandidates(catalog: KyokuState['tileCatalog'], player: PlayerState): TileId[] {
-  const representativeByIdentity = new Map<number, TileId>();
+  const representativeByIdentity = new Map<TileIdentity, TileId>();
   for (const handTile of player.concealed) {
-    representativeByIdentity.set(catalog.identity34(handTile), handTile);
+    representativeByIdentity.set(catalog.tileIdentity(handTile), handTile);
   }
   const out: TileId[] = [];
   for (const [identity, representative] of representativeByIdentity) {
     const tileCount = player.concealed.filter(
-      (handTile) => catalog.identity34(handTile) === identity,
+      (handTile) => catalog.tileIdentity(handTile) === identity,
     ).length;
     if (tileCount === 4) out.push(representative);
   }

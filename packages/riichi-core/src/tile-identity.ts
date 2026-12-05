@@ -91,15 +91,45 @@ export const TILE_IDENTITIES_ORDERED: readonly TileIdentity[] = [
   TileIdentity.Chun,
 ];
 
-const HONOR_IDENTITY_INDEX = 27;
+export const WIND_TILE_IDENTITIES: ReadonlySet<TileIdentity> = new Set([
+  TileIdentity.East,
+  TileIdentity.South,
+  TileIdentity.West,
+  TileIdentity.North,
+]);
 
-export function identity34(identity: TileIdentity): number {
-  const index = TILE_IDENTITIES_ORDERED.indexOf(identity);
-  if (index < 0) {
-    throw new Error(`unknown tile identity: ${identity}`);
-  }
-  return index;
-}
+export const DRAGON_TILE_IDENTITIES: ReadonlySet<TileIdentity> = new Set([
+  TileIdentity.Haku,
+  TileIdentity.Hatsu,
+  TileIdentity.Chun,
+]);
+
+export const HONOR_TILE_IDENTITIES: ReadonlySet<TileIdentity> = new Set([
+  ...WIND_TILE_IDENTITIES,
+  ...DRAGON_TILE_IDENTITIES,
+]);
+
+export const TERMINAL_TILE_IDENTITIES: ReadonlySet<TileIdentity> = new Set([
+  TileIdentity.M1,
+  TileIdentity.M9,
+  TileIdentity.P1,
+  TileIdentity.P9,
+  TileIdentity.S1,
+  TileIdentity.S9,
+]);
+
+const WIND_DORA_SUCCESSOR = {
+  [TileIdentity.East]: TileIdentity.South,
+  [TileIdentity.South]: TileIdentity.West,
+  [TileIdentity.West]: TileIdentity.North,
+  [TileIdentity.North]: TileIdentity.East,
+};
+
+const DRAGON_DORA_SUCCESSOR = {
+  [TileIdentity.Haku]: TileIdentity.Hatsu,
+  [TileIdentity.Hatsu]: TileIdentity.Chun,
+  [TileIdentity.Chun]: TileIdentity.Haku,
+};
 
 export function suitedIdentity(suit: Suit, rank: number): TileIdentity {
   if (rank < 1 || rank > 9) throw new Error(`${suit} rank out of range: ${rank}`);
@@ -108,6 +138,31 @@ export function suitedIdentity(suit: Suit, rank: number): TileIdentity {
     throw new Error(`invalid suited identity: ${candidate}`);
   }
   return candidate;
+}
+
+function buildSuitedDoraSuccessors(): Readonly<Record<TileIdentity, TileIdentity>> {
+  const map = {} as Record<TileIdentity, TileIdentity>;
+  for (const suit of [Suit.Man, Suit.Pin, Suit.Sou]) {
+    for (let rank = 1; rank <= 9; rank++) {
+      const current = suitedIdentity(suit, rank);
+      const nextRank = rank === 9 ? 1 : rank + 1;
+      map[current] = suitedIdentity(suit, nextRank);
+    }
+  }
+  return map;
+}
+
+const SUITED_DORA_SUCCESSOR = buildSuitedDoraSuccessors();
+
+/** Yonma standard: indicator → next identity in suit/wind/dragon cycle. */
+export function fourPlayerStandardDoraSuccessor(indicator: TileIdentity): TileIdentity {
+  if (WIND_TILE_IDENTITIES.has(indicator)) {
+    return WIND_DORA_SUCCESSOR[indicator as keyof typeof WIND_DORA_SUCCESSOR];
+  }
+  if (DRAGON_TILE_IDENTITIES.has(indicator)) {
+    return DRAGON_DORA_SUCCESSOR[indicator as keyof typeof DRAGON_DORA_SUCCESSOR];
+  }
+  return SUITED_DORA_SUCCESSOR[indicator];
 }
 
 export function honorIdentity(honor: Honor): TileIdentity {
@@ -119,44 +174,46 @@ export function honorIdentity(honor: Honor): TileIdentity {
 }
 
 export function isHonorIdentity(identity: TileIdentity): boolean {
-  return identity34(identity) >= HONOR_IDENTITY_INDEX;
+  return HONOR_TILE_IDENTITIES.has(identity);
 }
 
-export function isHonorIndex(tileIndex: number): boolean {
-  return tileIndex >= HONOR_IDENTITY_INDEX;
+export function isTerminalIdentity(identity: TileIdentity): boolean {
+  return TERMINAL_TILE_IDENTITIES.has(identity);
 }
 
-export function isTerminal(identity: TileIdentity): boolean;
-export function isTerminal(tileIndex: number): boolean;
-export function isTerminal(tileOrIndex: TileIdentity | number): boolean {
-  const index = typeof tileOrIndex === 'number' ? tileOrIndex : identity34(tileOrIndex);
-  return !isHonorIndex(index) && (index % 9 === 0 || index % 9 === 8);
+export function isTerminalOrHonorIdentity(identity: TileIdentity): boolean {
+  return isHonorIdentity(identity) || isTerminalIdentity(identity);
 }
 
-export function isTerminalOrHonor(identity: TileIdentity): boolean;
-export function isTerminalOrHonor(tileIndex: number): boolean;
-export function isTerminalOrHonor(tileOrIndex: TileIdentity | number): boolean {
-  const index = typeof tileOrIndex === 'number' ? tileOrIndex : identity34(tileOrIndex);
-  return isHonorIndex(index) || isTerminal(index);
+export function suitedSuitOfIdentity(identity: TileIdentity): Suit | null {
+  if (isHonorIdentity(identity)) return null;
+  if (identity.startsWith('riichi.m.')) return Suit.Man;
+  if (identity.startsWith('riichi.p.')) return Suit.Pin;
+  if (identity.startsWith('riichi.s.')) return Suit.Sou;
+  return null;
 }
 
-export function suitOfIndex(tileIndex: number): number {
-  return tileIndex < HONOR_IDENTITY_INDEX ? Math.floor(tileIndex / 9) : 3;
+export function suitedRankOfIdentity(identity: TileIdentity): number | null {
+  const suit = suitedSuitOfIdentity(identity);
+  if (!suit) return null;
+  return Number(identity.slice(`riichi.${suit}.`.length));
 }
 
-export function rankOf(tileIndex: number): number {
-  return tileIndex < HONOR_IDENTITY_INDEX ? (tileIndex % 9) + 1 : 0;
-}
-
-export function canSequenceAtIndex(tileIndex: number): boolean {
-  return tileIndex < HONOR_IDENTITY_INDEX && tileIndex % 9 <= 6;
+/** Lowest tile in a sequence meld (ranks 1–7 only). */
+export function canSequenceAnchorIdentity(identity: TileIdentity): boolean {
+  const rank = suitedRankOfIdentity(identity);
+  return rank !== null && rank <= 7;
 }
 
 export function identitiesEqual(left: TileIdentity, right: TileIdentity): boolean {
   return left === right;
 }
 
-/** @internal Dora math on legacy 34 indices. */
-export function honorIdentityIndexBase(): number {
-  return HONOR_IDENTITY_INDEX;
+export function compareTileIdentities(left: TileIdentity, right: TileIdentity): number {
+  const leftOrder = TILE_IDENTITIES_ORDERED.indexOf(left);
+  const rightOrder = TILE_IDENTITIES_ORDERED.indexOf(right);
+  if (leftOrder < 0 || rightOrder < 0) {
+    throw new Error(`unknown tile identity in compare: ${left} vs ${right}`);
+  }
+  return leftOrder - rightOrder;
 }

@@ -2,8 +2,12 @@ import { Wind } from '@paifu/game-protocol';
 import {
   TILE_IDENTITIES_ORDERED,
   TileIdentity,
-  identity34,
+  canSequenceAnchorIdentity,
   isHonorIdentity,
+  isTerminalIdentity,
+  isTerminalOrHonorIdentity,
+  suitedRankOfIdentity,
+  suitedSuitOfIdentity,
 } from '../tile-identity.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
@@ -115,21 +119,16 @@ export function isSuitedScoringTile(tile: ScoringTile): boolean {
 }
 
 export function suitedSuitOf(tile: ScoringTile): 'm' | 'p' | 's' | null {
-  if (tile.startsWith('riichi.m.')) return 'm';
-  if (tile.startsWith('riichi.p.')) return 'p';
-  if (tile.startsWith('riichi.s.')) return 's';
-  return null;
+  const suit = suitedSuitOfIdentity(tile);
+  return suit;
 }
 
 export function suitedRankOf(tile: ScoringTile): number | null {
-  const suit = suitedSuitOf(tile);
-  if (!suit) return null;
-  return Number(tile.slice(`riichi.${suit}.`.length));
+  return suitedRankOfIdentity(tile);
 }
 
 export function canSequenceAnchor(tile: ScoringTile): boolean {
-  const rank = suitedRankOf(tile);
-  return rank !== null && rank <= 7;
+  return canSequenceAnchorIdentity(tile);
 }
 
 export function sequenceTilesFromAnchor(anchor: ScoringTile): readonly ScoringTile[] | null {
@@ -150,12 +149,11 @@ export function sequenceContainsTile(anchor: ScoringTile, tile: ScoringTile): bo
 }
 
 export function isTerminalScoringTile(tile: ScoringTile): boolean {
-  const rank = suitedRankOf(tile);
-  return rank === 1 || rank === 9;
+  return isTerminalIdentity(tile);
 }
 
 export function isTerminalOrHonorScoringTile(tile: ScoringTile): boolean {
-  return isHonorScoringTile(tile) || isTerminalScoringTile(tile);
+  return isTerminalOrHonorIdentity(tile);
 }
 
 export function scoringTileCounts(
@@ -192,9 +190,4 @@ export function decrementScoringTileCount(counts: ScoringTileCounts, tile: Scori
 
 export function representativeTileId(scoringTile: ScoringTile): TileId {
   return scoringTile;
-}
-
-/** @internal Numeric index for sequence / terminal helpers shared with catalog dora. */
-export function scoringTileIndex(tile: ScoringTile): number {
-  return identity34(tile);
 }
