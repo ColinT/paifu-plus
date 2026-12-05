@@ -1,12 +1,11 @@
 import { ClientMessageType, type ClientMessage } from '../message-types.js';
 import { createStringSet, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
-import { parseGameActionClientMessageWire } from './parse-game-action-client-message-wire.js';
-import { parseJoinRoomClientMessageWire } from './parse-join-room-client-message-wire.js';
-import { parsePingClientMessageWire } from './parse-ping-client-message-wire.js';
+import { parseGameActionClientMessage } from './parse-game-action-client-message.js';
+import { parseJoinRoomClientMessage } from './parse-join-room-client-message.js';
+import { parsePingClientMessage } from './parse-ping-client-message.js';
 
-export type { ClientMessage as ClientMessageWire } from '../message-types.js';
-export type { JoinRoomClientMessageWire } from './parse-join-room-client-message-wire.js';
-export type { PingClientMessageWire } from './parse-ping-client-message-wire.js';
+export type { JoinRoomClientMessage } from './parse-join-room-client-message.js';
+export type { PingClientMessage } from './parse-ping-client-message.js';
 
 const CLIENT_MESSAGE_TYPE_SET = createStringSet(
   ClientMessageType.Ping,
@@ -14,7 +13,7 @@ const CLIENT_MESSAGE_TYPE_SET = createStringSet(
   ClientMessageType.GameAction,
 );
 
-export function parseClientMessageWire(raw: unknown): ClientMessage {
+export function parseClientMessage(raw: unknown): ClientMessage {
   const record = parseRecordOrThrow(raw, 'Client message must be a JSON object');
   const wireType = parseStringFromSetOrThrow(
     record['type'],
@@ -23,11 +22,11 @@ export function parseClientMessageWire(raw: unknown): ClientMessage {
   );
   switch (wireType) {
     case ClientMessageType.Ping:
-      return parsePingClientMessageWire(record);
+      return parsePingClientMessage(record);
     case ClientMessageType.JoinRoom:
-      return parseJoinRoomClientMessageWire(record);
+      return parseJoinRoomClientMessage(record);
     case ClientMessageType.GameAction:
-      return parseGameActionClientMessageWire(record);
+      return parseGameActionClientMessage(record);
     default:
       throw new Error(`Unknown client message type: ${wireType}`);
   }

@@ -16,7 +16,7 @@ export * from './kyoku-state.js';
 export * from './ruleset-policy.js';
 export * from './hand-analysis.js';
 export * from './snapshot.js';
-export { kyokuStateToPublicWire } from './kyoku-public-wire.js';
+export { kyokuStateToPublic } from './kyoku-public.js';
 export {
   createInitialKyoku,
   applyPlayerAction,

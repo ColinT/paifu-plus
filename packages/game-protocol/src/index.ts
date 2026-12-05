@@ -6,23 +6,23 @@ export {
   ClientMessageType,
   ServerMessageType,
   type ClientMessage,
-  type GameActionWire,
-  type GameActionClientMessageWire,
-  type HelloServerMessageWire,
-  type JoinRoomClientMessageWire,
-  type HandEndPublicWire,
-  type HandEndWinPublicWire,
-  type HandEndYakuLineWire,
-  type KyokuLastDiscardWire,
-  type KyokuPublicWire,
-  type PlayerPublicWire,
+  type GameAction,
+  type GameActionClientMessage,
+  type HelloServerMessage,
+  type JoinRoomClientMessage,
+  type HandEndPublic,
+  type HandEndWinPublic,
+  type HandEndYakuLine,
+  type KyokuLastDiscard,
+  type KyokuPublic,
+  type PlayerPublic,
   type MatchSnapshot,
-  type MatchSnapshotServerMessageWire,
-  type ActionRejectedServerMessageWire,
-  type ProtocolErrorServerMessageWire,
-  type PingClientMessageWire,
-  type PongServerMessageWire,
-  type RoomStateServerMessageWire,
+  type MatchSnapshotServerMessage,
+  type ActionRejectedServerMessage,
+  type ProtocolErrorServerMessage,
+  type PingClientMessage,
+  type PongServerMessage,
+  type RoomStateServerMessage,
   type ServerMessage,
 } from './message-types.js';
 
@@ -35,20 +35,14 @@ export { MeldKind } from './meld-kind.js';
 export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
-export { parseGameActionWire } from './game-action-wire.js';
-export { parseMatchSnapshot } from './client/parse-match-snapshot-wire.js';
-export { parseHandEndPublicWire } from './parse-hand-end-public-wire.js';
+export { parseGameAction } from './game-action.js';
+export { parseMatchSnapshot } from './client/parse-match-snapshot.js';
+export { parseHandEndPublic } from './parse-hand-end-public.js';
 
-export { getEncodedWire } from './wire.js';
+export { encodeJson } from './encode-json.js';
 
-export {
-  parseClientMessageWire,
-  type ClientMessageWire,
-} from './client/parse-client-message-wire.js';
-export {
-  parseServerMessageWire,
-  type ServerMessageWire,
-} from './server/parse-server-message-wire.js';
+export { parseClientMessage } from './client/parse-client-message.js';
+export { parseServerMessage } from './server/parse-server-message.js';
 
-export { parseClientMessageWire as getClientMessage } from './client/parse-client-message-wire.js';
-export { parseServerMessageWire as getServerMessage } from './server/parse-server-message-wire.js';
+export { parseClientMessage as getClientMessage } from './client/parse-client-message.js';
+export { parseServerMessage as getServerMessage } from './server/parse-server-message.js';

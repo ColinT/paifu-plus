@@ -8,7 +8,7 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 
-export type PlayerPublicWire = {
+export type PlayerPublic = {
   readonly seat: number;
   readonly playerId: string;
   readonly displayName: string;
@@ -23,7 +23,7 @@ export type PlayerPublicWire = {
   readonly concealedCount: number;
 };
 
-export function parsePlayerPublicWire(raw: unknown): PlayerPublicWire {
+export function parsePlayerPublic(raw: unknown): PlayerPublic {
   const record = parseRecordOrThrow(raw, 'player seat must be an object');
   return {
     seat: parseNumberOrThrow(record['seat'], 'player.seat must be a number'),
@@ -31,8 +31,8 @@ export function parsePlayerPublicWire(raw: unknown): PlayerPublicWire {
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
     riichi: record['riichi'] === true,
-    melds: parseMeldsWire(record['melds']),
-    discards: parseDiscardPondWire(record['discards']),
+    melds: parseMelds(record['melds']),
+    discards: parseDiscardPond(record['discards']),
     concealedCount: parseNumberOrThrow(
       record['concealedCount'],
       'player.concealedCount must be a number',
@@ -40,7 +40,7 @@ export function parsePlayerPublicWire(raw: unknown): PlayerPublicWire {
   };
 }
 
-function parseDiscardPondWire(raw: unknown): PlayerPublicWire['discards'] {
+function parseDiscardPond(raw: unknown): PlayerPublic['discards'] {
   if (!Array.isArray(raw)) throw new Error('player.discards must be an array');
   return raw.map((entry, index) => {
     const discardRecord = parseRecordOrThrow(entry, `player.discards[${index}] must be an object`);
@@ -51,7 +51,7 @@ function parseDiscardPondWire(raw: unknown): PlayerPublicWire['discards'] {
   });
 }
 
-function parseMeldsWire(raw: unknown): PlayerPublicWire['melds'] {
+function parseMelds(raw: unknown): PlayerPublic['melds'] {
   if (!Array.isArray(raw)) throw new Error('player.melds must be an array');
   return raw.map((entry, index) => {
     const meldRecord = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);

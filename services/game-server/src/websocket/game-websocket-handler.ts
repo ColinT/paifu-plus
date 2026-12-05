@@ -4,11 +4,11 @@ import type WebSocket from 'ws';
 import { WebSocketEvent } from '@paifu/http';
 import {
   ClientMessageType,
-  getEncodedWire,
-  parseClientMessageWire,
+  encodeJson,
+  parseClientMessage,
   ProtocolErrorCode,
   ServerMessageType,
-  type JoinRoomClientMessageWire,
+  type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
 import {
   playerDisplayNameFromUserRecord,
@@ -25,10 +25,10 @@ export function attachGameWebSocketHandler(
 
   webSocket.on(WebSocketEvent.Message, (data) => {
     try {
-      const clientMessage = parseClientMessageWire(JSON.parse(String(data)));
+      const clientMessage = parseClientMessage(JSON.parse(String(data)));
       switch (clientMessage.type) {
         case ClientMessageType.Ping:
-          webSocket.send(getEncodedWire({ type: ServerMessageType.Pong }));
+          webSocket.send(encodeJson({ type: ServerMessageType.Pong }));
           return;
         case ClientMessageType.JoinRoom:
           void handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
@@ -40,7 +40,7 @@ export function attachGameWebSocketHandler(
     } catch (error) {
       const message = error instanceof Error ? error.message : 'invalid message';
       webSocket.send(
-        getEncodedWire({
+        encodeJson({
           type: ServerMessageType.ProtocolError,
           code: ProtocolErrorCode.BadMessage,
           message,
@@ -58,7 +58,7 @@ async function handleJoinRoom(
   webSocket: WebSocket,
   roomManager: MatchRoomManager,
   connectionId: string,
-  clientMessage: JoinRoomClientMessageWire,
+  clientMessage: JoinRoomClientMessage,
   firebaseUser: DecodedIdToken,
 ): Promise<void> {
   const playerId = firebaseUser.uid;
@@ -71,7 +71,7 @@ async function handleJoinRoom(
         ? 'User profile not found. Sign in through the app first.'
         : 'Could not load user profile.';
     webSocket.send(
-      getEncodedWire({
+      encodeJson({
         type: ServerMessageType.ProtocolError,
         code: ProtocolErrorCode.JoinFailed,
         message,
@@ -90,7 +90,7 @@ async function handleJoinRoom(
   );
   if (error) {
     webSocket.send(
-      getEncodedWire({
+      encodeJson({
         type: ServerMessageType.ProtocolError,
         code: ProtocolErrorCode.JoinFailed,
         message: error,

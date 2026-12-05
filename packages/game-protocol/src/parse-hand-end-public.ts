@@ -7,36 +7,36 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 
-export type HandEndYakuLineWire = {
+export type HandEndYakuLine = {
   readonly name: string;
   readonly han: number;
 };
 
-export type HandEndWinPublicWire = {
+export type HandEndWinPublic = {
   readonly han: number;
   readonly fu: number;
   readonly scoreText: string;
-  readonly yaku: readonly HandEndYakuLineWire[];
+  readonly yaku: readonly HandEndYakuLine[];
 };
 
-export type HandEndPublicWire =
+export type HandEndPublic =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: number;
       readonly winningTile: number;
-    } & HandEndWinPublicWire)
+    } & HandEndWinPublic)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: number;
       readonly loser: number;
       readonly winningTile: number;
-    } & HandEndWinPublicWire)
+    } & HandEndWinPublic)
   | {
       readonly kind: HandEndKind.Ryuukyoku;
       readonly tenpaiSeats: readonly number[];
     };
 
-export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
+export function parseHandEndPublic(raw: unknown): HandEndPublic {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -55,7 +55,7 @@ export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
-        yaku: parseHandEndYakuWire(record['yaku']),
+        yaku: parseHandEndYaku(record['yaku']),
       };
     case HandEndKind.Ron:
       return {
@@ -69,7 +69,7 @@ export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
-        yaku: parseHandEndYakuWire(record['yaku']),
+        yaku: parseHandEndYaku(record['yaku']),
       };
     case HandEndKind.Ryuukyoku: {
       const tenpaiSeatsRaw = record['tenpaiSeats'];
@@ -90,7 +90,7 @@ export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
   }
 }
 
-function parseHandEndYakuWire(raw: unknown): HandEndYakuLineWire[] {
+function parseHandEndYaku(raw: unknown): HandEndYakuLine[] {
   if (!Array.isArray(raw)) {
     throw new Error('handEnd.yaku must be an array');
   }

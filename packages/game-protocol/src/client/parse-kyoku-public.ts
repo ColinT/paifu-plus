@@ -1,7 +1,7 @@
 import { ExhaustiveDrawDeclarationStatus } from '../exhaustive-draw-declaration-status.js';
 import { KyokuTurnPhase } from '../kyoku-turn-phase.js';
-import type { HandEndPublicWire } from '../parse-hand-end-public-wire.js';
-import { parseHandEndPublicWire } from '../parse-hand-end-public-wire.js';
+import type { HandEndPublic } from '../parse-hand-end-public.js';
+import { parseHandEndPublic } from '../parse-hand-end-public.js';
 import {
   parseNumberArrayOrThrow,
   parseNumberOrThrow,
@@ -10,12 +10,12 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 
-export type KyokuLastDiscardWire = {
+export type KyokuLastDiscard = {
   readonly tile: number;
   readonly seat: number;
 };
 
-type KyokuPublicWireBase = {
+type KyokuPublicBase = {
   readonly round: number;
   readonly honba: number;
   readonly riichiSticks: number;
@@ -24,15 +24,15 @@ type KyokuPublicWireBase = {
   readonly wallRemaining: number;
 };
 
-export type KyokuPublicWire =
-  | (KyokuPublicWireBase & { readonly phase: KyokuTurnPhase.Waiting })
-  | (KyokuPublicWireBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnSeat: number })
-  | (KyokuPublicWireBase & { readonly phase: KyokuTurnPhase.Discard; readonly turnSeat: number })
-  | (KyokuPublicWireBase & {
+export type KyokuPublic =
+  | (KyokuPublicBase & { readonly phase: KyokuTurnPhase.Waiting })
+  | (KyokuPublicBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnSeat: number })
+  | (KyokuPublicBase & { readonly phase: KyokuTurnPhase.Discard; readonly turnSeat: number })
+  | (KyokuPublicBase & {
       readonly phase: KyokuTurnPhase.ClaimWindow;
-      readonly lastDiscard: KyokuLastDiscardWire;
+      readonly lastDiscard: KyokuLastDiscard;
     })
-  | (KyokuPublicWireBase & {
+  | (KyokuPublicBase & {
       readonly phase: KyokuTurnPhase.ExhaustiveDraw;
       readonly declarationSeat: number;
       readonly declarationStatuses: readonly [
@@ -42,12 +42,12 @@ export type KyokuPublicWire =
         ExhaustiveDrawDeclarationStatus,
       ];
     })
-  | (KyokuPublicWireBase & {
+  | (KyokuPublicBase & {
       readonly phase: KyokuTurnPhase.Ended;
-      readonly handEnd: HandEndPublicWire;
+      readonly handEnd: HandEndPublic;
     });
 
-function parseKyokuPublicWireBase(record: Record<string, unknown>): KyokuPublicWireBase {
+function parseKyokuPublicBase(record: Record<string, unknown>): KyokuPublicBase {
   return {
     round: parseNumberOrThrow(record['round'], 'kyoku.round must be a number'),
     honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
@@ -61,7 +61,7 @@ function parseKyokuPublicWireBase(record: Record<string, unknown>): KyokuPublicW
   };
 }
 
-function parseKyokuLastDiscardWire(raw: unknown): KyokuLastDiscardWire {
+function parseKyokuLastDiscard(raw: unknown): KyokuLastDiscard {
   const discardRecord = parseRecordOrThrow(raw, 'kyoku.lastDiscard must be an object');
   return {
     tile: parseNumberOrThrow(discardRecord['tile'], 'lastDiscard.tile must be a number'),
@@ -83,9 +83,9 @@ function rejectFieldIfPresent(record: Record<string, unknown>, field: string, ph
   }
 }
 
-export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
+export function parseKyokuPublic(raw: unknown): KyokuPublic {
   const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object');
-  const base = parseKyokuPublicWireBase(record);
+  const base = parseKyokuPublicBase(record);
   const phase = parseStringFromEnumOrThrow(
     record['phase'],
     KyokuTurnPhase,
@@ -151,7 +151,7 @@ export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
       return {
         ...base,
         phase,
-        lastDiscard: parseKyokuLastDiscardWire(record['lastDiscard']),
+        lastDiscard: parseKyokuLastDiscard(record['lastDiscard']),
       };
     case KyokuTurnPhase.Ended:
       rejectFieldIfPresent(record, 'turnSeat', phase);
@@ -164,7 +164,7 @@ export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
       return {
         ...base,
         phase,
-        handEnd: parseHandEndPublicWire(record['handEnd']),
+        handEnd: parseHandEndPublic(record['handEnd']),
       };
     default: {
       const _exhaustive: never = phase;

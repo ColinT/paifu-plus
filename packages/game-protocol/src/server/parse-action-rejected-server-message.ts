@@ -1,15 +1,15 @@
 import { ServerMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
 
-export type ActionRejectedServerMessageWire = {
+export type ActionRejectedServerMessage = {
   readonly type: ServerMessageType.ActionRejected;
   readonly roomId: string;
   readonly reason: string;
 };
 
-export function parseActionRejectedServerMessageWire(
+export function parseActionRejectedServerMessage(
   record: Record<string, unknown>,
-): ActionRejectedServerMessageWire {
+): ActionRejectedServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.ActionRejected),

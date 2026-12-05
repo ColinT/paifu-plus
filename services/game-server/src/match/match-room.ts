@@ -1,6 +1,6 @@
 import type WebSocket from 'ws';
 import {
-  getEncodedWire,
+  encodeJson,
   ServerMessageType,
   KyokuTurnPhase,
   MatchGamePhase,
@@ -15,7 +15,7 @@ import {
   type RiichiRulesetPolicy,
   type SeatIndex,
 } from '@paifu/riichi-core';
-import type { GameActionWire } from '@paifu/game-protocol';
+import type { GameAction } from '@paifu/game-protocol';
 
 export interface RoomPlayer {
   readonly connectionId: string;
@@ -77,7 +77,7 @@ export class MatchRoom {
     this.broadcastSnapshots();
   }
 
-  applyGameAction(connectionId: string, action: GameActionWire): void {
+  applyGameAction(connectionId: string, action: GameAction): void {
     const player = this.players.get(connectionId);
     if (!player || player.seat === null) {
       this.sendRejected(connectionId, this.roomId, 'not seated in this room');
@@ -154,7 +154,7 @@ export class MatchRoom {
 
   private bumpRevision(): void {
     this.revision += 1;
-    const roomState = getEncodedWire({
+    const roomState = encodeJson({
       type: ServerMessageType.RoomState,
       roomId: this.roomId,
       revision: this.revision,
@@ -177,7 +177,7 @@ export class MatchRoom {
         player.seat,
         this.ruleset,
       );
-      const msg = getEncodedWire({
+      const msg = encodeJson({
         type: ServerMessageType.MatchSnapshot,
         roomId: this.roomId,
         snapshot,
@@ -192,7 +192,7 @@ export class MatchRoom {
     const player = this.players.get(connectionId);
     if (!player || player.socket.readyState !== player.socket.OPEN) return;
     player.socket.send(
-      getEncodedWire({
+      encodeJson({
         type: ServerMessageType.ActionRejected,
         roomId,
         reason,

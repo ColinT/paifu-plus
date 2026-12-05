@@ -17,48 +17,43 @@ export enum ServerMessageType {
   ProtocolError = 'protocol_error',
 }
 
-export type { GameActionWire } from './game-action-wire.js';
+export type { GameAction } from './game-action.js';
 
-export type {
-  HandEndPublicWire,
-  HandEndWinPublicWire,
-  HandEndYakuLineWire,
-} from './parse-hand-end-public-wire.js';
+export type { HandEndPublic, HandEndWinPublic, HandEndYakuLine } from './parse-hand-end-public.js';
 
-export type { PlayerPublicWire } from './client/parse-player-public-wire.js';
-export type { KyokuPublicWire, KyokuLastDiscardWire } from './client/parse-kyoku-public-wire.js';
-export type { MatchSnapshot } from './client/parse-match-snapshot-wire.js';
+export type { PlayerPublic } from './client/parse-player-public.js';
+export type { KyokuPublic, KyokuLastDiscard } from './client/parse-kyoku-public.js';
+export type { MatchSnapshot } from './client/parse-match-snapshot.js';
 
-export type { PingClientMessageWire } from './client/parse-ping-client-message-wire.js';
-export type { JoinRoomClientMessageWire } from './client/parse-join-room-client-message-wire.js';
-export type { GameActionClientMessageWire } from './client/parse-game-action-client-message-wire.js';
+export type { PingClientMessage } from './client/parse-ping-client-message.js';
+export type { JoinRoomClientMessage } from './client/parse-join-room-client-message.js';
+export type { GameActionClientMessage } from './client/parse-game-action-client-message.js';
 
-export type { PongServerMessageWire } from './server/parse-pong-server-message-wire.js';
-export type { HelloServerMessageWire } from './server/parse-hello-server-message-wire.js';
-export type { RoomStateServerMessageWire } from './server/parse-room-state-server-message-wire.js';
-export type { MatchSnapshotServerMessageWire } from './client/parse-match-snapshot-server-message-wire.js';
-export type { ActionRejectedServerMessageWire } from './server/parse-action-rejected-server-message-wire.js';
-export type { ProtocolErrorServerMessageWire } from './server/parse-protocol-error-server-message-wire.js';
+export type { PongServerMessage } from './server/parse-pong-server-message.js';
+export type { HelloServerMessage } from './server/parse-hello-server-message.js';
+export type { RoomStateServerMessage } from './server/parse-room-state-server-message.js';
+export type { MatchSnapshotServerMessage } from './client/parse-match-snapshot-server-message.js';
+export type { ActionRejectedServerMessage } from './server/parse-action-rejected-server-message.js';
+export type { ProtocolErrorServerMessage } from './server/parse-protocol-error-server-message.js';
 
-import type { GameActionClientMessageWire } from './client/parse-game-action-client-message-wire.js';
-import type { JoinRoomClientMessageWire } from './client/parse-join-room-client-message-wire.js';
-import type { MatchSnapshotServerMessageWire } from './client/parse-match-snapshot-server-message-wire.js';
-import type { PingClientMessageWire } from './client/parse-ping-client-message-wire.js';
-import type { ActionRejectedServerMessageWire } from './server/parse-action-rejected-server-message-wire.js';
-import type { HelloServerMessageWire } from './server/parse-hello-server-message-wire.js';
-import type { PongServerMessageWire } from './server/parse-pong-server-message-wire.js';
-import type { ProtocolErrorServerMessageWire } from './server/parse-protocol-error-server-message-wire.js';
-import type { RoomStateServerMessageWire } from './server/parse-room-state-server-message-wire.js';
+import type { GameActionClientMessage } from './client/parse-game-action-client-message.js';
+import type { JoinRoomClientMessage } from './client/parse-join-room-client-message.js';
+import type { MatchSnapshotServerMessage } from './client/parse-match-snapshot-server-message.js';
+import type { PingClientMessage } from './client/parse-ping-client-message.js';
+import type { ActionRejectedServerMessage } from './server/parse-action-rejected-server-message.js';
+import type { HelloServerMessage } from './server/parse-hello-server-message.js';
+import type { PongServerMessage } from './server/parse-pong-server-message.js';
+import type { ProtocolErrorServerMessage } from './server/parse-protocol-error-server-message.js';
+import type { RoomStateServerMessage } from './server/parse-room-state-server-message.js';
 
 /** JSON on the wire from client → game-server. */
-export type ClientMessage =
-  PingClientMessageWire | JoinRoomClientMessageWire | GameActionClientMessageWire;
+export type ClientMessage = PingClientMessage | JoinRoomClientMessage | GameActionClientMessage;
 
 /** JSON on the wire from game-server → client. */
 export type ServerMessage =
-  | PongServerMessageWire
-  | HelloServerMessageWire
-  | RoomStateServerMessageWire
-  | MatchSnapshotServerMessageWire
-  | ActionRejectedServerMessageWire
-  | ProtocolErrorServerMessageWire;
+  | PongServerMessage
+  | HelloServerMessage
+  | RoomStateServerMessage
+  | MatchSnapshotServerMessage
+  | ActionRejectedServerMessage
+  | ProtocolErrorServerMessage;

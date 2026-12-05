@@ -6,15 +6,15 @@ import {
   parseStringOrThrow,
 } from '@paifu/parse';
 
-export type RoomStateServerMessageWire = {
+export type RoomStateServerMessage = {
   readonly type: ServerMessageType.RoomState;
   readonly roomId: string;
   readonly revision: number;
 };
 
-export function parseRoomStateServerMessageWire(
+export function parseRoomStateServerMessage(
   record: Record<string, unknown>,
-): RoomStateServerMessageWire {
+): RoomStateServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.RoomState),

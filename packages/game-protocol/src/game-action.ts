@@ -8,7 +8,7 @@ import { DiscardSource } from './discard-source.js';
 import { GameActionKind } from './game-action-kind.js';
 
 /** Player intent on the authoritative match (JSON-friendly). */
-export type GameActionWire =
+export type GameAction =
   | { readonly kind: GameActionKind.Discard; readonly tile: number; readonly source: DiscardSource }
   | { readonly kind: GameActionKind.Riichi; readonly tile: number; readonly source: DiscardSource }
   | { readonly kind: GameActionKind.Tsumo }
@@ -30,7 +30,7 @@ function parseDiscardSource(raw: unknown, label: string): DiscardSource {
   );
 }
 
-export function parseGameActionWire(raw: unknown): GameActionWire {
+export function parseGameAction(raw: unknown): GameAction {
   const record = parseRecordOrThrow(raw, 'Game action must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],

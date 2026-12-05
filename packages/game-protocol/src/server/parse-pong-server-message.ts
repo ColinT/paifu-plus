@@ -1,9 +1,9 @@
 import { ServerMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow } from '@paifu/parse';
 
-export type PongServerMessageWire = { readonly type: ServerMessageType.Pong };
+export type PongServerMessage = { readonly type: ServerMessageType.Pong };
 
-export function parsePongServerMessageWire(record: Record<string, unknown>): PongServerMessageWire {
+export function parsePongServerMessage(record: Record<string, unknown>): PongServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.Pong),

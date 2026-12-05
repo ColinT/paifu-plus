@@ -1,17 +1,17 @@
 import { ServerMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
-import type { MatchSnapshot } from './parse-match-snapshot-wire.js';
-import { parseMatchSnapshot } from './parse-match-snapshot-wire.js';
+import type { MatchSnapshot } from './parse-match-snapshot.js';
+import { parseMatchSnapshot } from './parse-match-snapshot.js';
 
-export type MatchSnapshotServerMessageWire = {
+export type MatchSnapshotServerMessage = {
   readonly type: ServerMessageType.MatchSnapshot;
   readonly roomId: string;
   readonly snapshot: MatchSnapshot;
 };
 
-export function parseMatchSnapshotServerMessageWire(
+export function parseMatchSnapshotServerMessage(
   record: Record<string, unknown>,
-): MatchSnapshotServerMessageWire {
+): MatchSnapshotServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.MatchSnapshot),

@@ -2,11 +2,11 @@ import {
   ExhaustiveDrawDeclarationMode,
   KyokuTurnPhase,
   MatchGamePhase,
-  type GameActionWire,
+  type GameAction,
   type MatchSnapshot,
-  type PlayerPublicWire,
+  type PlayerPublic,
 } from '@paifu/game-protocol';
-import { kyokuStateToPublicWire } from './kyoku-public-wire.js';
+import { kyokuStateToPublic } from './kyoku-public.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import { getLegalActions } from './engine/riichi-engine.js';
@@ -23,7 +23,7 @@ export function buildMatchSnapshot(
   viewerSeat: SeatIndex | null,
   ruleset: RiichiRulesetPolicy | null,
 ): MatchSnapshot {
-  const seats: (PlayerPublicWire | null)[] = [null, null, null, null];
+  const seats: (PlayerPublic | null)[] = [null, null, null, null];
   if (kyoku) {
     for (const player of kyoku.players) {
       seats[player.seat] = {
@@ -60,7 +60,7 @@ export function buildMatchSnapshot(
     }
   }
 
-  let legalActions: GameActionWire[] = [];
+  let legalActions: GameAction[] = [];
   if (kyoku && ruleset && viewerSeat !== null && kyoku.phase !== KyokuTurnPhase.Ended) {
     legalActions = getLegalActions(kyoku, viewerSeat, ruleset);
   }
@@ -75,7 +75,7 @@ export function buildMatchSnapshot(
     exhaustiveDrawDeclarationMode:
       ruleset?.exhaustiveDrawDeclarationMode ?? ExhaustiveDrawDeclarationMode.Automatic,
     seats,
-    kyoku: kyoku ? kyokuStateToPublicWire(kyoku) : null,
+    kyoku: kyoku ? kyokuStateToPublic(kyoku) : null,
     selfSeat: viewerSeat,
     concealed,
     legalActions,

@@ -8,15 +8,15 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 
-export type ProtocolErrorServerMessageWire = {
+export type ProtocolErrorServerMessage = {
   readonly type: ServerMessageType.ProtocolError;
   readonly code: ProtocolErrorCode;
   readonly message: string;
 };
 
-export function parseProtocolErrorServerMessageWire(
+export function parseProtocolErrorServerMessage(
   record: Record<string, unknown>,
-): ProtocolErrorServerMessageWire {
+): ProtocolErrorServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.ProtocolError),

@@ -1,8 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import {
   ClientMessageType,
-  getEncodedWire,
-  parseServerMessageWire,
+  encodeJson,
+  parseServerMessage,
   ServerMessageType,
 } from '@paifu/game-protocol';
 import { environment } from '../../environments/environment';
@@ -31,12 +31,12 @@ export class GameServerService {
     }, 4000);
 
     webSocket.addEventListener('open', () => {
-      webSocket.send(getEncodedWire({ type: ClientMessageType.Ping }));
+      webSocket.send(encodeJson({ type: ClientMessageType.Ping }));
     });
 
     webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {
       try {
-        const serverMessage = parseServerMessageWire(JSON.parse(String(messageEvent.data)));
+        const serverMessage = parseServerMessage(JSON.parse(String(messageEvent.data)));
         this.lastServerMessageType.set(serverMessage.type);
         this.isLastServerMessageReceived.set(true);
         switch (serverMessage.type) {

@@ -1,15 +1,15 @@
 import { ClientMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
 
-export type JoinRoomClientMessageWire = {
+export type JoinRoomClientMessage = {
   readonly type: ClientMessageType.JoinRoom;
   readonly roomId: string;
   readonly rulesetId: string;
 };
 
-export function parseJoinRoomClientMessageWire(
+export function parseJoinRoomClientMessage(
   record: Record<string, unknown>,
-): JoinRoomClientMessageWire {
+): JoinRoomClientMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ClientMessageType.JoinRoom),

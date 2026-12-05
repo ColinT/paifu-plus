@@ -5,8 +5,8 @@
 
 import { ExhaustiveDrawDeclarationMode } from '../exhaustive-draw-declaration-mode.js';
 import { MatchGamePhase } from '../match-game-phase.js';
-import type { GameActionWire } from '../game-action-wire.js';
-import { parseGameActionWire } from '../game-action-wire.js';
+import type { GameAction } from '../game-action.js';
+import { parseGameAction } from '../game-action.js';
 import {
   parseNumberArrayOrThrow,
   parseNumberOrThrow,
@@ -15,20 +15,20 @@ import {
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
-import { parseKyokuPublicWire } from './parse-kyoku-public-wire.js';
-import { parsePlayerPublicWire, type PlayerPublicWire } from './parse-player-public-wire.js';
-import type { KyokuPublicWire } from './parse-kyoku-public-wire.js';
+import { parseKyokuPublic } from './parse-kyoku-public.js';
+import { parsePlayerPublic, type PlayerPublic } from './parse-player-public.js';
+import type { KyokuPublic } from './parse-kyoku-public.js';
 
 export type MatchSnapshot = {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
-  readonly seats: readonly (PlayerPublicWire | null)[];
-  readonly kyoku: KyokuPublicWire | null;
+  readonly seats: readonly (PlayerPublic | null)[];
+  readonly kyoku: KyokuPublic | null;
   readonly selfSeat: number | null;
   readonly concealed: readonly number[] | null;
-  readonly legalActions: readonly GameActionWire[];
+  readonly legalActions: readonly GameAction[];
 };
 
 function parseMatchGamePhase(raw: unknown): MatchGamePhase {
@@ -44,13 +44,13 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
   if (!Array.isArray(record['seats']) || record['seats'].length !== 4) {
     throw new Error('snapshot.seats must be an array of length 4');
   }
-  const seats = record['seats'].map((seat) => (seat === null ? null : parsePlayerPublicWire(seat)));
+  const seats = record['seats'].map((seat) => (seat === null ? null : parsePlayerPublic(seat)));
   const legalActionsRaw = record['legalActions'];
   if (!Array.isArray(legalActionsRaw)) {
     throw new Error('snapshot.legalActions must be an array');
   }
-  const legalActions: GameActionWire[] = legalActionsRaw.map((action) =>
-    parseGameActionWire(action),
+  const legalActions: GameAction[] = legalActionsRaw.map((action) =>
+    parseGameAction(action),
   );
 
   const concealedRaw = record['concealed'];
@@ -60,7 +60,7 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
       : parseNumberArrayOrThrow(concealedRaw, 'snapshot.concealed');
 
   const kyokuRaw = record['kyoku'] ?? null;
-  const kyoku = kyokuRaw === null ? null : parseKyokuPublicWire(kyokuRaw);
+  const kyoku = kyokuRaw === null ? null : parseKyokuPublic(kyokuRaw);
 
   return {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),

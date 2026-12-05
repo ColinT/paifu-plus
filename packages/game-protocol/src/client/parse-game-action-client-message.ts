@@ -1,17 +1,17 @@
-import type { GameActionWire } from '../game-action-wire.js';
-import { parseGameActionWire } from '../game-action-wire.js';
+import type { GameAction } from '../game-action.js';
+import { parseGameAction } from '../game-action.js';
 import { ClientMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
 
-export type GameActionClientMessageWire = {
+export type GameActionClientMessage = {
   readonly type: ClientMessageType.GameAction;
   readonly roomId: string;
-  readonly action: GameActionWire;
+  readonly action: GameAction;
 };
 
-export function parseGameActionClientMessageWire(
+export function parseGameActionClientMessage(
   record: Record<string, unknown>,
-): GameActionClientMessageWire {
+): GameActionClientMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ClientMessageType.GameAction),
@@ -23,6 +23,6 @@ export function parseGameActionClientMessageWire(
       record['roomId'],
       'Game action message field "roomId" must be a string',
     ),
-    action: parseGameActionWire(record['action']),
+    action: parseGameAction(record['action']),
   };
 }

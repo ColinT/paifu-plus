@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { WebSocketEvent } from '@paifu/http';
 import { WebSocketServer } from 'ws';
-import { getEncodedWire, ServerMessageType } from '@paifu/game-protocol';
+import { encodeJson, ServerMessageType } from '@paifu/game-protocol';
 import { createWebSocketVerifyClient } from './auth/create-websocket-verify-client.js';
 import { attachGameWebSocketHandler } from './websocket/game-websocket-handler.js';
 import { MatchRoomManager } from './match/match-room-manager.js';
@@ -43,7 +43,7 @@ webSocketServer.on(WebSocketEvent.Connection, (webSocket, request) => {
     webSocket.close();
     return;
   }
-  webSocket.send(getEncodedWire({ type: ServerMessageType.Hello, service: '@paifu/game-server' }));
+  webSocket.send(encodeJson({ type: ServerMessageType.Hello, service: '@paifu/game-server' }));
   attachGameWebSocketHandler(webSocket, matchRoomManager, firebaseUser);
 });
 

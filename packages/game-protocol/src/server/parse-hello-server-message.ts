@@ -1,14 +1,14 @@
 import { ServerMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
 
-export type HelloServerMessageWire = {
+export type HelloServerMessage = {
   readonly type: ServerMessageType.Hello;
   readonly service: string;
 };
 
-export function parseHelloServerMessageWire(
+export function parseHelloServerMessage(
   record: Record<string, unknown>,
-): HelloServerMessageWire {
+): HelloServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.Hello),
