@@ -1,3 +1,4 @@
+import { PROTOCOL_ERROR_CODE_VALUES, ProtocolErrorCode } from '../protocol-error-code.js';
 import {
   ServerMessageType,
   type ActionRejectedServerMessageWire,
@@ -81,7 +82,11 @@ export function parseProtocolErrorServerMessageWire(
   );
   return {
     type: wireType,
-    code: parseStringOrThrow(record['code'], 'Protocol error field "code" must be a string'),
+    code: parseStringFromSetOrThrow(
+      record['code'],
+      createStringSet(...PROTOCOL_ERROR_CODE_VALUES),
+      'Protocol error field "code" must be a known protocol error code',
+    ) as ProtocolErrorCode,
     message: parseStringOrThrow(
       record['message'],
       'Protocol error field "message" must be a string',

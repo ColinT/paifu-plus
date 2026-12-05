@@ -1,6 +1,7 @@
 import type { DiscardSource } from './discard-source.js';
 import type { GameActionKind } from './game-action-kind.js';
 import type { MatchGamePhase } from './match-game-phase.js';
+import type { ProtocolErrorCode } from './protocol-error-code.js';
 
 export { DiscardSource } from './discard-source.js';
 export { GameActionKind } from './game-action-kind.js';
@@ -91,6 +92,8 @@ export type JoinRoomClientMessageWire = {
   readonly type: ClientMessageType.JoinRoom;
   readonly roomId: string;
   readonly rulesetId: string;
+  readonly idToken: string;
+  readonly displayName?: string;
 };
 
 export type GameActionClientMessageWire = {
@@ -130,7 +133,7 @@ export type ActionRejectedServerMessageWire = {
 
 export type ProtocolErrorServerMessageWire = {
   readonly type: ServerMessageType.ProtocolError;
-  readonly code: string;
+  readonly code: ProtocolErrorCode;
   readonly message: string;
 };
 

@@ -35,7 +35,7 @@ const matchRoomManager = new MatchRoomManager();
 webSocketServer.on('connection', (webSocket) => {
   const hello = new HelloServerMessage('@paifu/game-server');
   webSocket.send(hello.getEncoded());
-  attachGameWebSocketHandler(webSocket, matchRoomManager);
+  attachGameWebSocketHandler(webSocket, matchRoomManager, { isFirebaseReady });
 });
 
 httpServer.listen(gameServerEnvironment.port, () => {

@@ -29,24 +29,24 @@ The game-server **serializes** `match_snapshot` from authoritative in-memory sta
 
 ### Client → server
 
-| `type`        | Purpose                                      |
-| ------------- | -------------------------------------------- |
-| `ping`        | Keepalive                                    |
-| `join_room`   | `{ roomId, rulesetId }` — seat up to 4 seats |
-| `game_action` | `{ roomId, action }` — riichi game intent    |
+| `type`        | Purpose                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `ping`        | Keepalive                                                                                                 |
+| `join_room`   | `{ roomId, rulesetId, idToken, displayName? }` — Firebase ID token (same as REST Bearer); seats use `uid` |
+| `game_action` | `{ roomId, action }` — riichi game intent                                                                 |
 
 `rulesetId`: `mahjong-soul-standard` or alias `riichi-default` (Mahjong Soul 四人東 baseline).
 
 ### Server → client
 
-| `type`            | Purpose                                       |
-| ----------------- | --------------------------------------------- |
-| `hello`           | Connection greeting                           |
-| `pong`            | Ping reply                                    |
-| `room_state`      | `{ roomId, revision }` — bump on room changes |
-| `match_snapshot`  | Per-player state + `legalActions`             |
-| `action_rejected` | Illegal move explanation                      |
-| `protocol_error`  | Parse / join errors                           |
+| `type`            | Purpose                                           |
+| ----------------- | ------------------------------------------------- |
+| `hello`           | Connection greeting                               |
+| `pong`            | Ping reply                                        |
+| `room_state`      | `{ roomId, revision }` — bump on room changes     |
+| `match_snapshot`  | Per-player state + `legalActions`                 |
+| `action_rejected` | Illegal move explanation                          |
+| `protocol_error`  | Parse / join errors (`code`: `ProtocolErrorCode`) |
 
 `action.kind`: `GameActionKind`. Discard and riichi require `source`: `DiscardSource` (`tsumogiri` = discard the drawn tile, `tedashi` = hand discard). Pond tiles are `{ tile, tsumogiri }`.
 

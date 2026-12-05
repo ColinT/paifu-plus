@@ -24,6 +24,11 @@ export {
 export { MatchGamePhase, MATCH_GAME_PHASE_VALUES } from './match-game-phase.js';
 export { GameActionKind, GAME_ACTION_KIND_VALUES } from './game-action-kind.js';
 export { DiscardSource, DISCARD_SOURCE_VALUES } from './discard-source.js';
+export { ProtocolErrorCode, PROTOCOL_ERROR_CODE_VALUES } from './protocol-error-code.js';
+export {
+  ClientMessageType as WebSocketClientEvent,
+  ServerMessageType as WebSocketServerEvent,
+} from './websocket-events.js';
 export { parseGameActionWire } from './game-action-wire.js';
 export { parseMatchSnapshotWire } from './client/match-snapshot-wire.js';
 
