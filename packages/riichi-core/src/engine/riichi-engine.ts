@@ -1,4 +1,7 @@
-import type { RiichiRulesetPolicy } from '../ruleset-policy.js';
+import type { RiichiRuleset } from '../riichi-ruleset.js';
+import { seededRandom } from '../seeded-random.js';
+import { scoreHandEnd } from './hand-end.js';
+import { validatePlayerAction } from './validate-player-action.js';
 import {
   DiscardSource,
   GameActionKind,
@@ -19,7 +22,7 @@ import type { PlayerState } from '../player-state.js';
 import { roundWindSeat } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
 import { nextSeat, relativeSeat } from '../seat.js';
-import { drawFromWall, shuffleWall, sortHand } from '../wall.js';
+import { buildRiichiTileset, drawFromWall, shuffleWall, sortHand } from '../wall.js';
 import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import { compareTiles, normalizeTile, type TileCode } from '../tiles.js';
@@ -30,7 +33,7 @@ import {
 } from './exhaustive-draw.js';
 
 export interface MatchContext {
-  ruleset: RiichiRulesetPolicy;
+  ruleset: RiichiRuleset;
   scores: [number, number, number, number];
   round: number;
   honba: number;
@@ -39,8 +42,10 @@ export interface MatchContext {
 }
 
 export function createInitialKyoku(context: MatchContext): KyokuState {
-  const random = context.ruleset.createSeededRandom(context.seed);
-  const wall = shuffleWall(context.ruleset.buildTileset(), random);
+  const wall = shuffleWall(
+    buildRiichiTileset(context.ruleset.redFiveTiles),
+    seededRandom(context.seed),
+  );
 
   const dealerSeat = roundWindSeat(context.round);
   const players = createPlayers(context, dealerSeat);
@@ -120,11 +125,11 @@ export function applyPlayerAction(
   state: KyokuState,
   seat: SeatIndex,
   action: PlayerAction,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   if (state.phase === KyokuTurnPhase.Ended) return { state, error: 'hand already ended' };
 
-  const validation = ruleset.validateAction?.(state, seat, action);
+  const validation = validatePlayerAction(ruleset, state, seat, action);
   if (validation) return { state, error: validation };
 
   const legal = getLegalActions(state, seat, ruleset);
@@ -167,14 +172,14 @@ export function applyPlayerAction(
 export function getLegalActions(
   state: KyokuState,
   seat: SeatIndex,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): LegalAction[] {
   if (state.phase === KyokuTurnPhase.Ended) return [];
 
   const actions: LegalAction[] = [];
   if (state.phase === KyokuTurnPhase.ExhaustiveDraw && state.turnSeat === seat) {
     actions.push({ kind: GameActionKind.DeclareTenpai }, { kind: GameActionKind.DeclareNoten });
-    return ruleset.refineLegalActions(state, seat, actions);
+    return actions;
   }
   if (state.phase === KyokuTurnPhase.ExhaustiveDraw) return [];
 
@@ -220,7 +225,7 @@ export function getLegalActions(
     }
     if (player.concealed.length % 3 === 2) {
       const winTile = player.concealed[player.concealed.length - 1]!;
-      if (isLegalWin(state, seat, true, winTile, ruleset.scoringRules(), ruleset.yakuScoring())) {
+      if (isLegalWin(state, seat, true, winTile, ruleset.scoring, ruleset.yakuScoring)) {
         actions.push({ kind: GameActionKind.Tsumo });
       }
     }
@@ -232,7 +237,7 @@ export function getLegalActions(
     state.lastDiscard.seat !== seat
   ) {
     const called = state.lastDiscard.tile;
-    if (isLegalWin(state, seat, false, called, ruleset.scoringRules(), ruleset.yakuScoring())) {
+    if (isLegalWin(state, seat, false, called, ruleset.scoring, ruleset.yakuScoring)) {
       actions.push({ kind: GameActionKind.Ron });
     }
     if (canPon(player, called)) actions.push({ kind: GameActionKind.Pon });
@@ -253,7 +258,7 @@ export function getLegalActions(
     }
   }
 
-  return ruleset.refineLegalActions(state, seat, actions);
+  return actions;
 }
 
 function distinctDiscardCandidates(player: PlayerState): TileCode[] {
@@ -279,7 +284,7 @@ function discardTile(
   seat: SeatIndex,
   tile: TileCode,
   source: DiscardSource,
-  _ruleset: RiichiRulesetPolicy,
+  _ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const validation = validateDiscardSource(player, tile, source);
@@ -303,7 +308,7 @@ function declareRiichi(
   seat: SeatIndex,
   tile: TileCode,
   source: DiscardSource,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   if (player.score < 1000) return { state, error: 'not enough points for riichi' };
@@ -317,29 +322,36 @@ function declareRiichi(
 function winByTsumo(
   state: KyokuState,
   seat: SeatIndex,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const winningTile = player.concealed[player.concealed.length - 1]!;
-  const summary = ruleset.scoreWin(state, seat, HandEndKind.Tsumo, null, winningTile);
+  const summary = scoreHandEnd(ruleset, state, seat, HandEndKind.Tsumo, null, winningTile);
   return endHand(state, summary);
 }
 
 function winByRon(
   state: KyokuState,
   seat: SeatIndex,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   if (!state.lastDiscard) return { state, error: 'no discard to ron' };
   const loser = state.lastDiscard.seat;
-  const summary = ruleset.scoreWin(state, seat, HandEndKind.Ron, loser, state.lastDiscard.tile);
+  const summary = scoreHandEnd(
+    ruleset,
+    state,
+    seat,
+    HandEndKind.Ron,
+    loser,
+    state.lastDiscard.tile,
+  );
   return endHand(state, summary);
 }
 
 function passClaimWindow(
   state: KyokuState,
   seat: SeatIndex,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   state.claimPasses.add(seat);
   if (state.claimPasses.size >= 3) {
@@ -355,7 +367,7 @@ function passClaimWindow(
 
 function drawForCurrent(
   state: KyokuState,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   if (state.wall.length === 0) {
     return { state: enterExhaustiveDrawDeclarationPhase(state) };

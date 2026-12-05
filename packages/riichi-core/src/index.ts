@@ -13,7 +13,8 @@ export {
 export * from './actions.js';
 export * from './player-state.js';
 export * from './kyoku-state.js';
-export * from './ruleset-policy.js';
+export type { RiichiRuleset } from './riichi-ruleset.js';
+export { seededRandom } from './seeded-random.js';
 export * from './hand-analysis.js';
 export * from './snapshot.js';
 export { toKyoku } from './to-kyoku.js';

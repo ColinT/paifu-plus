@@ -11,7 +11,7 @@ import { toKyoku } from './to-kyoku.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import { getLegalActions } from './engine/riichi-engine.js';
-import type { RiichiRulesetPolicy } from './ruleset-policy.js';
+import type { RiichiRuleset } from './riichi-ruleset.js';
 
 export type { MatchSnapshot } from '@paifu/game-protocol';
 
@@ -22,7 +22,7 @@ export function buildMatchSnapshot(
   seatBindings: readonly ({ seat: SeatIndex; playerId: string; displayName: string } | null)[],
   kyoku: KyokuState | null,
   viewerSeat: SeatIndex | null,
-  ruleset: RiichiRulesetPolicy | null,
+  ruleset: RiichiRuleset | null,
 ): MatchSnapshot {
   const seats: (Player | null)[] = [null, null, null, null];
   if (kyoku) {

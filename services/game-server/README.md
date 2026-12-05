@@ -23,7 +23,7 @@ Do **not** hang new HTTP handlers off raw `createServer` callbacks. Extend the v
 
 `src/index.ts` attaches `WebSocketServer` to the same HTTP server returned by Express. Real-time match traffic stays on `@paifu/game-protocol` messages, not REST.
 
-Match orchestration: `src/websocket/` + `src/match/`. Rules: `@paifu/rulesets` (`RiichiRulesetPolicy`). Engine: `@paifu/riichi-core`.
+Match orchestration: `src/websocket/` + `src/match/`. Rule presets: `@paifu/rulesets`. Engine: `@paifu/riichi-core` (`RiichiRuleset` data + match logic).
 
 The game-server builds the shared `MatchSnapshot` type from `@paifu/game-protocol` and serializes it on `match_snapshot`; it does not parse snapshots back. Clients validate inbound JSON with `parseServerMessage` / `parseMatchSnapshot` at the trust boundary.
 

@@ -1,16 +1,35 @@
-import type { RiichiRulesetPolicy, RulesetRegistry } from '@paifu/riichi-core';
-import { RulesetId } from './ruleset-id.js';
-import { ladderRulesetPolicy } from './ladder/ladder-ruleset-policy.js';
+import type { RiichiRuleset } from '@paifu/riichi-core';
+import { FourPlayerEastGameModeId } from './game-modes/four-player-east.js';
+import { ladderPresetDisplayName, ladderRuleset } from './rulesets/ladder.js';
 
-const BY_ID: Record<string, RiichiRulesetPolicy> = {
-  [RulesetId.Ladder]: ladderRulesetPolicy,
+export interface RulesetPreset {
+  readonly id: string;
+  readonly displayName: string;
+  readonly gameModeId: string;
+  readonly ruleset: RiichiRuleset;
+}
+
+const LADDER_PRESET: RulesetPreset = {
+  id: ladderRuleset.id,
+  displayName: ladderPresetDisplayName,
+  gameModeId: FourPlayerEastGameModeId,
+  ruleset: ladderRuleset,
 };
 
-export const rulesetRegistry: RulesetRegistry = {
-  get(rulesetId: string): RiichiRulesetPolicy | null {
+const BY_ID: Record<string, RiichiRuleset> = {
+  [ladderRuleset.id]: ladderRuleset,
+};
+
+export interface RulesetCatalog {
+  get(rulesetId: string): RiichiRuleset | null;
+  list(): RulesetPreset[];
+}
+
+export const rulesetRegistry: RulesetCatalog = {
+  get(rulesetId: string): RiichiRuleset | null {
     return BY_ID[rulesetId] ?? null;
   },
   list() {
-    return [{ id: RulesetId.Ladder, displayName: ladderRulesetPolicy.displayName }];
+    return [LADDER_PRESET];
   },
 };

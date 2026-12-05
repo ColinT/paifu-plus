@@ -1,7 +1,8 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import type { HandEndSummary } from '../actions.js';
 import type { ExhaustiveDrawProgress, KyokuState } from '../kyoku-state.js';
-import type { RiichiRulesetPolicy } from '../ruleset-policy.js';
+import type { RiichiRuleset } from '../riichi-ruleset.js';
+import { scoreExhaustiveDrawHandEnd } from './hand-end.js';
 import type { SeatIndex } from '../seat.js';
 import { counts, isTenpai } from '../scoring/index.js';
 
@@ -48,7 +49,7 @@ export function applyExhaustiveDrawDeclaration(
   state: KyokuState,
   seat: SeatIndex,
   declaredTenpai: boolean,
-  ruleset: RiichiRulesetPolicy,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   if (state.phase !== KyokuTurnPhase.ExhaustiveDraw || state.exhaustiveDraw === null) {
     return { state, error: 'not in exhaustive draw declaration phase' };
@@ -56,9 +57,7 @@ export function applyExhaustiveDrawDeclaration(
   if (state.turnSeat !== seat) {
     return { state, error: 'not your turn to declare tenpai or noten' };
   }
-  const validation =
-    ruleset.validateExhaustiveDrawDeclaration?.(state, seat, declaredTenpai) ??
-    validateExhaustiveDrawDeclaration(state, seat, declaredTenpai);
+  const validation = validateExhaustiveDrawDeclaration(state, seat, declaredTenpai);
   if (validation) return { state, error: validation };
 
   const declarations =
@@ -86,7 +85,7 @@ export function applyExhaustiveDrawDeclaration(
     boolean,
     boolean,
   ];
-  const summary = ruleset.scoreExhaustiveDraw(state, tenpaiFlags);
+  const summary = scoreExhaustiveDrawHandEnd(ruleset, state, tenpaiFlags);
   return finishExhaustiveDraw(state, summary, progress);
 }
 

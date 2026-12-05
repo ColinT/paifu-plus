@@ -12,7 +12,7 @@ import {
   buildMatchSnapshot,
   createInitialKyoku,
   type KyokuState,
-  type RiichiRulesetPolicy,
+  type RiichiRuleset,
   type SeatIndex,
 } from '@paifu/riichi-core';
 import type { GameAction } from '@paifu/game-protocol';
@@ -38,7 +38,7 @@ export class MatchRoom {
 
   constructor(
     readonly roomId: string,
-    readonly ruleset: RiichiRulesetPolicy,
+    readonly ruleset: RiichiRuleset,
   ) {
     this.scores = [
       ruleset.startingScore,
