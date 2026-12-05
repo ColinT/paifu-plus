@@ -1,4 +1,5 @@
-import { ServerMessageType, type HelloServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
+import type { HelloServerMessageWire } from './parse-hello-server-message-wire.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class HelloServerMessage extends ServerWireMessage {

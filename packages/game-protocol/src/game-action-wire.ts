@@ -6,7 +6,19 @@ import {
 } from '@paifu/parse';
 import { DiscardSource } from './discard-source.js';
 import { GameActionKind } from './game-action-kind.js';
-import type { GameActionWire } from './message-types.js';
+
+/** Player intent on the authoritative match (JSON-friendly). */
+export type GameActionWire =
+  | { readonly kind: GameActionKind.Discard; readonly tile: number; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Riichi; readonly tile: number; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Tsumo }
+  | { readonly kind: GameActionKind.Ron }
+  | { readonly kind: GameActionKind.Pass }
+  | { readonly kind: GameActionKind.Pon }
+  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [number, number] }
+  | { readonly kind: GameActionKind.Ankan; readonly tile: number }
+  | { readonly kind: GameActionKind.Daiminkan }
+  | { readonly kind: GameActionKind.Kakan; readonly tile: number };
 
 function parseDiscardSource(raw: unknown, label: string): DiscardSource {
   return parseStringFromEnumOrThrow(

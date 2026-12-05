@@ -1,6 +1,13 @@
-import { ClientMessageType, type GameActionClientMessageWire } from '../message-types.js';
+import type { GameActionWire } from '../game-action-wire.js';
 import { parseGameActionWire } from '../game-action-wire.js';
+import { ClientMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
+
+export type GameActionClientMessageWire = {
+  readonly type: ClientMessageType.GameAction;
+  readonly roomId: string;
+  readonly action: GameActionWire;
+};
 
 export function parseGameActionClientMessageWire(
   record: Record<string, unknown>,

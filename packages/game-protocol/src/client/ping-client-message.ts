@@ -1,4 +1,5 @@
-import { ClientMessageType, type PingClientMessageWire } from '../message-types.js';
+import { ClientMessageType } from '../message-types.js';
+import type { PingClientMessageWire } from './parse-ping-client-message-wire.js';
 import { ClientWireMessage } from './client-wire-message.js';
 
 export class PingClientMessage extends ClientWireMessage {

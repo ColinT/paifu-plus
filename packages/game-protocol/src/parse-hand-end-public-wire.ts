@@ -1,5 +1,4 @@
 import { HandEndKind } from './hand-end-kind.js';
-import type { HandEndPublicWire, HandEndYakuLineWire } from './hand-end-public-wire.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
@@ -7,6 +6,32 @@ import {
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+
+export type HandEndYakuLineWire = {
+  readonly name: string;
+  readonly han: number;
+};
+
+export type HandEndWinPublicWire = {
+  readonly han: number;
+  readonly fu: number;
+  readonly scoreText: string;
+  readonly yaku: readonly HandEndYakuLineWire[];
+};
+
+export type HandEndPublicWire =
+  | ({
+      readonly kind: HandEndKind.Tsumo;
+      readonly winner: number;
+      readonly winningTile: number;
+    } & HandEndWinPublicWire)
+  | ({
+      readonly kind: HandEndKind.Ron;
+      readonly winner: number;
+      readonly loser: number;
+      readonly winningTile: number;
+    } & HandEndWinPublicWire)
+  | { readonly kind: HandEndKind.Ryuukyoku };
 
 export function parseHandEndPublicWire(raw: unknown): HandEndPublicWire {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');

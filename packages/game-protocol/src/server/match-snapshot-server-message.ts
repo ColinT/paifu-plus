@@ -1,8 +1,6 @@
-import {
-  ServerMessageType,
-  type MatchSnapshotServerMessageWire,
-  type MatchSnapshotWire,
-} from '../message-types.js';
+import type { MatchSnapshotWire } from '../client/parse-match-snapshot-wire.js';
+import { ServerMessageType } from '../message-types.js';
+import type { MatchSnapshotServerMessageWire } from '../client/parse-match-snapshot-server-message-wire.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class MatchSnapshotServerMessage extends ServerWireMessage {

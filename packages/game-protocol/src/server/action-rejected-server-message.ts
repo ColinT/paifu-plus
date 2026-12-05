@@ -1,4 +1,5 @@
-import { ServerMessageType, type ActionRejectedServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
+import type { ActionRejectedServerMessageWire } from './parse-action-rejected-server-message-wire.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class ActionRejectedServerMessage extends ServerWireMessage {

@@ -1,8 +1,6 @@
-import {
-  ClientMessageType,
-  type GameActionClientMessageWire,
-  type GameActionWire,
-} from '../message-types.js';
+import type { GameActionWire } from '../game-action-wire.js';
+import { ClientMessageType } from '../message-types.js';
+import type { GameActionClientMessageWire } from './parse-game-action-client-message-wire.js';
 import { ClientWireMessage } from './client-wire-message.js';
 
 export class GameActionClientMessage extends ClientWireMessage {

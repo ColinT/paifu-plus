@@ -1,9 +1,3 @@
-import type { DiscardSource } from './discard-source.js';
-import type { GameActionKind } from './game-action-kind.js';
-import type { HandEndPublicWire } from './hand-end-public-wire.js';
-import type { KyokuTurnPhase } from './kyoku-turn-phase.js';
-import type { MatchGamePhase } from './match-game-phase.js';
-import type { MeldKind } from './meld-kind.js';
 export { DiscardSource } from './discard-source.js';
 export { GameActionKind } from './game-action-kind.js';
 export { MatchGamePhase } from './match-game-phase.js';
@@ -23,112 +17,44 @@ export enum ServerMessageType {
   ProtocolError = 'protocol_error',
 }
 
-/** Player intent on the authoritative match (JSON-friendly). */
-export type GameActionWire =
-  | { readonly kind: GameActionKind.Discard; readonly tile: number; readonly source: DiscardSource }
-  | { readonly kind: GameActionKind.Riichi; readonly tile: number; readonly source: DiscardSource }
-  | { readonly kind: GameActionKind.Tsumo }
-  | { readonly kind: GameActionKind.Ron }
-  | { readonly kind: GameActionKind.Pass }
-  | { readonly kind: GameActionKind.Pon }
-  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [number, number] }
-  | { readonly kind: GameActionKind.Ankan; readonly tile: number }
-  | { readonly kind: GameActionKind.Daiminkan }
-  | { readonly kind: GameActionKind.Kakan; readonly tile: number };
-
-export type PlayerPublicWire = {
-  readonly seat: number;
-  readonly playerId: string;
-  readonly displayName: string;
-  readonly score: number;
-  readonly riichi: boolean;
-  readonly melds: readonly {
-    readonly kind: MeldKind;
-    readonly tiles: readonly number[];
-    readonly fromSeat?: number;
-  }[];
-  readonly discards: readonly { readonly tile: number; readonly tsumogiri: boolean }[];
-  readonly concealedCount: number;
-};
+export type { GameActionWire } from './game-action-wire.js';
 
 export type {
   HandEndPublicWire,
   HandEndWinPublicWire,
   HandEndYakuLineWire,
-} from './hand-end-public-wire.js';
+} from './parse-hand-end-public-wire.js';
 
-export type KyokuPublicWire = {
-  readonly round: number;
-  readonly honba: number;
-  readonly riichiSticks: number;
-  readonly dealerSeat: number;
-  readonly doraIndicators: readonly number[];
-  readonly phase: KyokuTurnPhase;
-  readonly turnSeat: number | null;
-  readonly wallRemaining: number;
-  readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
-  readonly handEnd: HandEndPublicWire | null;
-};
+export type { PlayerPublicWire } from './client/parse-player-public-wire.js';
+export type { KyokuPublicWire } from './client/parse-kyoku-public-wire.js';
+export type { MatchSnapshotWire } from './client/parse-match-snapshot-wire.js';
 
-export type MatchSnapshotWire = {
-  readonly rulesetId: string;
-  readonly revision: number;
-  readonly gamePhase: MatchGamePhase;
-  readonly seats: readonly (PlayerPublicWire | null)[];
-  readonly kyoku: KyokuPublicWire | null;
-  readonly selfSeat: number | null;
-  readonly concealed: readonly number[] | null;
-  readonly legalActions: readonly GameActionWire[];
-};
+export type { PingClientMessageWire } from './client/parse-ping-client-message-wire.js';
+export type { JoinRoomClientMessageWire } from './client/parse-join-room-client-message-wire.js';
+export type { GameActionClientMessageWire } from './client/parse-game-action-client-message-wire.js';
+
+export type { PongServerMessageWire } from './server/parse-pong-server-message-wire.js';
+export type { HelloServerMessageWire } from './server/parse-hello-server-message-wire.js';
+export type { RoomStateServerMessageWire } from './server/parse-room-state-server-message-wire.js';
+export type { MatchSnapshotServerMessageWire } from './client/parse-match-snapshot-server-message-wire.js';
+export type { ActionRejectedServerMessageWire } from './server/parse-action-rejected-server-message-wire.js';
+export type { ProtocolErrorServerMessageWire } from './server/parse-protocol-error-server-message-wire.js';
+
+import type { GameActionClientMessageWire } from './client/parse-game-action-client-message-wire.js';
+import type { JoinRoomClientMessageWire } from './client/parse-join-room-client-message-wire.js';
+import type { MatchSnapshotServerMessageWire } from './client/parse-match-snapshot-server-message-wire.js';
+import type { PingClientMessageWire } from './client/parse-ping-client-message-wire.js';
+import type { ActionRejectedServerMessageWire } from './server/parse-action-rejected-server-message-wire.js';
+import type { HelloServerMessageWire } from './server/parse-hello-server-message-wire.js';
+import type { PongServerMessageWire } from './server/parse-pong-server-message-wire.js';
+import type { ProtocolErrorServerMessageWire } from './server/parse-protocol-error-server-message-wire.js';
+import type { RoomStateServerMessageWire } from './server/parse-room-state-server-message-wire.js';
 
 /** JSON on the wire from client → game-server. */
-export type PingClientMessageWire = { readonly type: ClientMessageType.Ping };
-
-export type JoinRoomClientMessageWire = {
-  readonly type: ClientMessageType.JoinRoom;
-  readonly roomId: string;
-  readonly rulesetId: string;
-};
-
-export type GameActionClientMessageWire = {
-  readonly type: ClientMessageType.GameAction;
-  readonly roomId: string;
-  readonly action: GameActionWire;
-};
-
 export type ClientMessage =
   PingClientMessageWire | JoinRoomClientMessageWire | GameActionClientMessageWire;
 
 /** JSON on the wire from game-server → client. */
-export type PongServerMessageWire = { readonly type: ServerMessageType.Pong };
-
-export type HelloServerMessageWire = {
-  readonly type: ServerMessageType.Hello;
-  readonly service: string;
-};
-
-export type RoomStateServerMessageWire = {
-  readonly type: ServerMessageType.RoomState;
-  readonly roomId: string;
-  readonly revision: number;
-};
-
-export type MatchSnapshotServerMessageWire = {
-  readonly type: ServerMessageType.MatchSnapshot;
-  readonly roomId: string;
-  readonly snapshot: MatchSnapshotWire;
-};
-
-export type ActionRejectedServerMessageWire = {
-  readonly type: ServerMessageType.ActionRejected;
-  readonly roomId: string;
-  readonly reason: string;
-};
-
-import type { ProtocolErrorServerMessageWire } from './server/parse-protocol-error-server-message-wire.js';
-
-export type { ProtocolErrorServerMessageWire };
-
 export type ServerMessage =
   | PongServerMessageWire
   | HelloServerMessageWire

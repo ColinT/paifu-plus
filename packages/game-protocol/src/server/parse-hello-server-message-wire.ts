@@ -1,5 +1,10 @@
-import { ServerMessageType, type HelloServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
+
+export type HelloServerMessageWire = {
+  readonly type: ServerMessageType.Hello;
+  readonly service: string;
+};
 
 export function parseHelloServerMessageWire(
   record: Record<string, unknown>,

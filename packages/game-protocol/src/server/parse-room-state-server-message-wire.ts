@@ -1,10 +1,16 @@
-import { ServerMessageType, type RoomStateServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
 import {
   createStringSet,
   parseNumberOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
 } from '@paifu/parse';
+
+export type RoomStateServerMessageWire = {
+  readonly type: ServerMessageType.RoomState;
+  readonly roomId: string;
+  readonly revision: number;
+};
 
 export function parseRoomStateServerMessageWire(
   record: Record<string, unknown>,

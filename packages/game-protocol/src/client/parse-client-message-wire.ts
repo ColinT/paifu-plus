@@ -5,7 +5,8 @@ import { parseJoinRoomClientMessageWire } from './parse-join-room-client-message
 import { parsePingClientMessageWire } from './parse-ping-client-message-wire.js';
 
 export type { ClientMessage as ClientMessageWire } from '../message-types.js';
-export type { JoinRoomClientMessageWire, PingClientMessageWire } from '../message-types.js';
+export type { JoinRoomClientMessageWire } from './parse-join-room-client-message-wire.js';
+export type { PingClientMessageWire } from './parse-ping-client-message-wire.js';
 
 const CLIENT_MESSAGE_TYPE_SET = createStringSet(
   ClientMessageType.Ping,

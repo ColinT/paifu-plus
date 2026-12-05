@@ -1,4 +1,5 @@
-import { ServerMessageType, type RoomStateServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
+import type { RoomStateServerMessageWire } from './parse-room-state-server-message-wire.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class RoomStateServerMessage extends ServerWireMessage {

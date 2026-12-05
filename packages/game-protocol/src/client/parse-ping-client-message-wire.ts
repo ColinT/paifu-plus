@@ -1,5 +1,7 @@
-import { ClientMessageType, type PingClientMessageWire } from '../message-types.js';
+import { ClientMessageType } from '../message-types.js';
 import { createStringSet, parseStringFromSetOrThrow } from '@paifu/parse';
+
+export type PingClientMessageWire = { readonly type: ClientMessageType.Ping };
 
 export function parsePingClientMessageWire(record: Record<string, unknown>): PingClientMessageWire {
   const wireType = parseStringFromSetOrThrow(

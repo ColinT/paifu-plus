@@ -1,5 +1,5 @@
 import { KyokuTurnPhase } from '../kyoku-turn-phase.js';
-import type { KyokuPublicWire } from '../message-types.js';
+import type { HandEndPublicWire } from '../parse-hand-end-public-wire.js';
 import { parseHandEndPublicWire } from '../parse-hand-end-public-wire.js';
 import {
   parseNumberOrThrow,
@@ -8,6 +8,19 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
+
+export type KyokuPublicWire = {
+  readonly round: number;
+  readonly honba: number;
+  readonly riichiSticks: number;
+  readonly dealerSeat: number;
+  readonly doraIndicators: readonly number[];
+  readonly phase: KyokuTurnPhase;
+  readonly turnSeat: number | null;
+  readonly wallRemaining: number;
+  readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
+  readonly handEnd: HandEndPublicWire | null;
+};
 
 export function parseKyokuPublicWire(raw: unknown): KyokuPublicWire {
   const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object');

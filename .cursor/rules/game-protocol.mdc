@@ -20,7 +20,7 @@ Use **`createStringSet`** only for subsets (e.g. a single expected `ClientMessag
 
 ## Messages
 
-- Wire types in `message-types.ts`, or in `parse-*-wire.ts` / sibling `*-wire.ts` when paired with that parser (re-export from `message-types.ts` for unions)
+- Wire contract types live in the same module as their parser (`parse-*-wire.ts` or `game-action-wire.ts`). `message-types.ts` holds `ClientMessageType` / `ServerMessageType`, unions (`ClientMessage`, `ServerMessage`), and re-exports only.
 - Classes: `client/*-client-message.ts`, `server/*-server-message.ts`
 - **One parser per file**: `parse-*-wire.ts` next to the message or wire type (e.g. `client/parse-join-room-client-message-wire.ts`, `parse-hand-end-public-wire.ts`)
 - Dispatchers: `client/parse-client-message-wire.ts`, `server/parse-server-message-wire.ts`

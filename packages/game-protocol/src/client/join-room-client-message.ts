@@ -1,4 +1,5 @@
-import { ClientMessageType, type JoinRoomClientMessageWire } from '../message-types.js';
+import { ClientMessageType } from '../message-types.js';
+import type { JoinRoomClientMessageWire } from './parse-join-room-client-message-wire.js';
 import { ClientWireMessage } from './client-wire-message.js';
 
 export class JoinRoomClientMessage extends ClientWireMessage {

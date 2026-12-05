@@ -1,4 +1,5 @@
-import { ServerMessageType, type PongServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
+import type { PongServerMessageWire } from './parse-pong-server-message-wire.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class PongServerMessage extends ServerWireMessage {

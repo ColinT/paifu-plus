@@ -1,5 +1,4 @@
 import { MeldKind } from '../meld-kind.js';
-import type { PlayerPublicWire } from '../message-types.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
@@ -8,6 +7,21 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
+
+export type PlayerPublicWire = {
+  readonly seat: number;
+  readonly playerId: string;
+  readonly displayName: string;
+  readonly score: number;
+  readonly riichi: boolean;
+  readonly melds: readonly {
+    readonly kind: MeldKind;
+    readonly tiles: readonly number[];
+    readonly fromSeat?: number;
+  }[];
+  readonly discards: readonly { readonly tile: number; readonly tsumogiri: boolean }[];
+  readonly concealedCount: number;
+};
 
 export function parsePlayerPublicWire(raw: unknown): PlayerPublicWire {
   const record = parseRecordOrThrow(raw, 'player seat must be an object');

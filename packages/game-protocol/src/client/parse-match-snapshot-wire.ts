@@ -4,7 +4,7 @@
  */
 
 import { MatchGamePhase } from '../match-game-phase.js';
-import type { GameActionWire, MatchSnapshotWire } from '../message-types.js';
+import type { GameActionWire } from '../game-action-wire.js';
 import { parseGameActionWire } from '../game-action-wire.js';
 import {
   parseNumberOrThrow,
@@ -15,7 +15,19 @@ import {
 } from '@paifu/parse';
 import { parseKyokuPublicWire } from './parse-kyoku-public-wire.js';
 import { parseNumberArrayWire } from './parse-number-array-wire.js';
-import { parsePlayerPublicWire } from './parse-player-public-wire.js';
+import { parsePlayerPublicWire, type PlayerPublicWire } from './parse-player-public-wire.js';
+import type { KyokuPublicWire } from './parse-kyoku-public-wire.js';
+
+export type MatchSnapshotWire = {
+  readonly rulesetId: string;
+  readonly revision: number;
+  readonly gamePhase: MatchGamePhase;
+  readonly seats: readonly (PlayerPublicWire | null)[];
+  readonly kyoku: KyokuPublicWire | null;
+  readonly selfSeat: number | null;
+  readonly concealed: readonly number[] | null;
+  readonly legalActions: readonly GameActionWire[];
+};
 
 function parseMatchGamePhase(raw: unknown): MatchGamePhase {
   return parseStringFromEnumOrThrow(
