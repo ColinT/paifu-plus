@@ -5,10 +5,3 @@ export enum ProtocolErrorCode {
   Unauthenticated = 'unauthenticated',
   ServiceUnavailable = 'service_unavailable',
 }
-
-export const PROTOCOL_ERROR_CODE_VALUES: readonly ProtocolErrorCode[] = [
-  ProtocolErrorCode.BadMessage,
-  ProtocolErrorCode.JoinFailed,
-  ProtocolErrorCode.Unauthenticated,
-  ProtocolErrorCode.ServiceUnavailable,
-];
