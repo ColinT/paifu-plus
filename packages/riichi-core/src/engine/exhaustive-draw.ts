@@ -10,7 +10,11 @@ import { tileFromWire } from '../wire-tile.js';
 
 export function playerTenpaiAtExhaustiveDraw(state: KyokuState, seat: SeatIndex): boolean {
   const player = state.players[seat];
-  return isTenpai(counts(state.tileCatalog, player.concealed), player.melds.length);
+  return isTenpai(
+    counts(state.tileCatalog, player.concealed),
+    player.melds.length,
+    state.chiitoitsuMode,
+  );
 }
 
 /** Wall is empty — begin per-seat tenpai/noten declarations in turn order. */
@@ -116,9 +120,10 @@ export function inferExhaustiveDrawDeclarationKind(
   catalog: TileCatalog,
   concealedWire: readonly number[],
   meldCount: number,
+  chiitoitsuMode: KyokuState['chiitoitsuMode'],
 ): GameActionKind.DeclareTenpai | GameActionKind.DeclareNoten {
   const concealed = concealedWire.map((wire) => tileFromWire(catalog, wire));
-  return isTenpai(counts(catalog, concealed), meldCount)
+  return isTenpai(counts(catalog, concealed), meldCount, chiitoitsuMode)
     ? GameActionKind.DeclareTenpai
     : GameActionKind.DeclareNoten;
 }

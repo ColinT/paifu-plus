@@ -1,4 +1,4 @@
-import { isChiitoitsu } from '../../decompose.js';
+import { defaultChiitoitsuMode, isChiitoitsu } from '../../chiitoitsu.js';
 import { WaitType } from '../../wait-type.js';
 import { DRAGON_TILES } from '../constants.js';
 import { Yaku } from '@paifu/game-protocol';
@@ -57,7 +57,8 @@ export const sevenPairsChecker: YakuChecker = {
     if (win.melds.length > 0) return 0;
     const tileCounts = new Array(34).fill(0);
     for (const tileIndex of tiles) tileCounts[tileIndex]++;
-    return isChiitoitsu(tileCounts) ? 1 : 0;
+    const mode = win.rules.chiitoitsuMode ?? defaultChiitoitsuMode();
+    return isChiitoitsu(tileCounts, mode) ? 1 : 0;
   },
 };
 

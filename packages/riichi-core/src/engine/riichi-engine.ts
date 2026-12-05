@@ -1,4 +1,5 @@
 import type { RiichiRuleset } from '../riichi-ruleset.js';
+import { defaultChiitoitsuMode } from '../scoring/chiitoitsu.js';
 import { seededRandom } from '../seeded-random.js';
 import { scoreHandEnd } from './hand-end.js';
 import { validatePlayerAction } from './validate-player-action.js';
@@ -67,6 +68,7 @@ export function createInitialKyoku(context: MatchContext): KyokuState {
 
   const state: KyokuState = {
     tileCatalog: catalog,
+    chiitoitsuMode: context.ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode(),
     round: context.round,
     honba: context.honba,
     riichiSticks: context.riichiSticks,
@@ -223,7 +225,7 @@ function getLegalTileActions(
         player.menzen &&
         !player.riichi &&
         player.score >= 1000 &&
-        isTenpaiAfterDiscard(catalog, player, candidateTile)
+        isTenpaiAfterDiscard(catalog, player, candidateTile, ruleset)
       ) {
         if (canOfferTsumogiriDiscard(player, candidateTile)) {
           actions.push({
@@ -298,10 +300,12 @@ function isTenpaiAfterDiscard(
   catalog: KyokuState['tileCatalog'],
   player: PlayerState,
   discard: TileId,
+  ruleset: RiichiRuleset,
 ): boolean {
   const remaining = player.concealed.filter((handTile) => handTile !== discard);
   if (remaining.length % 3 !== 1) return false;
-  return waitingTiles(catalog, remaining, player.melds.length).length > 0;
+  const mode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  return waitingTiles(catalog, remaining, player.melds.length, mode).length > 0;
 }
 
 function discardTile(

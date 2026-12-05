@@ -3,6 +3,7 @@ import type { PlayerAction } from '../actions.js';
 import type { KyokuState } from '../kyoku-state.js';
 import { waitingTiles } from '../hand-analysis.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
+import { defaultChiitoitsuMode } from '../scoring/chiitoitsu.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';
@@ -19,7 +20,7 @@ export function validatePlayerAction(
   if (decoded.kind === GameActionKind.Riichi) {
     if (!player.menzen) return 'open hand cannot declare riichi';
     if (player.riichi) return 'already in riichi';
-    if (!isTenpaiAfterDiscard(state, player, decoded.tile))
+    if (!isTenpaiAfterDiscard(state, player, decoded.tile, ruleset))
       return 'not tenpai after riichi discard';
   }
   if (decoded.kind === GameActionKind.Tsumo) {
@@ -41,9 +42,11 @@ function isTenpaiAfterDiscard(
   state: KyokuState,
   player: KyokuState['players'][SeatIndex],
   discard: TileId,
+  ruleset: RiichiRuleset,
 ): boolean {
   const catalog = state.tileCatalog;
   const remaining = player.concealed.filter((tile) => tile !== discard);
   if (remaining.length % 3 !== 1) return false;
-  return waitingTiles(catalog, remaining, player.melds.length).length > 0;
+  const mode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  return waitingTiles(catalog, remaining, player.melds.length, mode).length > 0;
 }

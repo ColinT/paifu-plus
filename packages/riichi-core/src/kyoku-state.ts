@@ -1,4 +1,5 @@
 import { KyokuTurnPhase } from '@paifu/game-protocol';
+import type { ChiitoitsuModeId } from './scoring/chiitoitsu.js';
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';
@@ -14,6 +15,7 @@ export type ExhaustiveDrawProgress = {
 
 export interface KyokuState {
   readonly tileCatalog: TileCatalog;
+  readonly chiitoitsuMode: ChiitoitsuModeId;
   /** Absolute round index: 0=E1, 1=E2, … 4=S1, … */
   round: number;
   honba: number;

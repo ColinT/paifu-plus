@@ -1,7 +1,20 @@
 /** Decompose a hand into set partitions; detect complete hands and tenpai. */
 
+import {
+  ChiitoitsuMode,
+  isChiitoitsu,
+  type ChiitoitsuModeId,
+  defaultChiitoitsuMode,
+} from './chiitoitsu.js';
 import { canSequence } from './hand.js';
 import { SetKind } from './set-kind.js';
+
+export {
+  ChiitoitsuMode,
+  type ChiitoitsuModeId,
+  defaultChiitoitsuMode,
+  isChiitoitsu,
+} from './chiitoitsu.js';
 
 export { SetKind } from './set-kind.js';
 
@@ -67,16 +80,6 @@ function extractSets(workingCounts: number[], need: number): HandSet[][] {
   return out;
 }
 
-/** Seven pairs (chiitoitsu): exactly 7 distinct pairs, concealed 14 tiles. */
-export function isChiitoitsu(counts: number[]): boolean {
-  let pairCount = 0;
-  for (const count of counts) {
-    if (count === 2) pairCount++;
-    else if (count !== 0) return false;
-  }
-  return pairCount === 7;
-}
-
 const KOKUSHI_INDICES = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
 
 /** Thirteen orphans (kokushi musou), concealed 14 tiles. */
@@ -97,33 +100,48 @@ export function kokushiInfo(counts: number[]): { ok: boolean; thirteenWait: bool
 }
 
 /** Is a 14-tile concealed hand (no melds) a complete winning shape? */
-export function isCompleteConcealed(counts: number[]): boolean {
-  if (isChiitoitsu(counts)) return true;
+export function isCompleteConcealed(
+  counts: number[],
+  chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
+): boolean {
+  if (isChiitoitsu(counts, chiitoitsuMode)) return true;
   if (kokushiInfo(counts).ok) return true;
   return decompose(counts, 4).length > 0;
 }
 
 /** Is a hand (concealed counts, with `meldCount` declared melds) complete? */
-export function isComplete(counts: number[], meldCount: number): boolean {
+export function isComplete(
+  counts: number[],
+  meldCount: number,
+  chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
+): boolean {
   const setsNeeded = 4 - meldCount;
   if (meldCount === 0) {
-    if (isChiitoitsu(counts) || kokushiInfo(counts).ok) return true;
+    if (isChiitoitsu(counts, chiitoitsuMode) || kokushiInfo(counts).ok) return true;
   }
   return decompose(counts, setsNeeded).length > 0;
 }
 
 /** Waiting tiles (34-indices) for a tenpai hand; empty if not tenpai. */
-export function waits(counts: number[], meldCount: number): number[] {
+export function waits(
+  counts: number[],
+  meldCount: number,
+  chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
+): number[] {
   const waitIndices: number[] = [];
   for (let tileIndex = 0; tileIndex < 34; tileIndex++) {
-    if (counts[tileIndex] >= 4) continue;
+    if (chiitoitsuMode === ChiitoitsuMode.Standard && counts[tileIndex] >= 4) continue;
     counts[tileIndex]++;
-    if (isComplete(counts, meldCount)) waitIndices.push(tileIndex);
+    if (isComplete(counts, meldCount, chiitoitsuMode)) waitIndices.push(tileIndex);
     counts[tileIndex]--;
   }
   return waitIndices;
 }
 
-export function isTenpai(counts: number[], meldCount: number): boolean {
-  return waits(counts, meldCount).length > 0;
+export function isTenpai(
+  counts: number[],
+  meldCount: number,
+  chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
+): boolean {
+  return waits(counts, meldCount, chiitoitsuMode).length > 0;
 }

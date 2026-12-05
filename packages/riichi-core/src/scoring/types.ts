@@ -6,6 +6,7 @@ export type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 import type { DoraSchemeId } from '../dora.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
+import type { ChiitoitsuModeId } from './chiitoitsu.js';
 import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
 
@@ -25,6 +26,8 @@ export interface Rules {
   kuitan?: boolean; // open tanyao allowed (default true)
   kiriageMangan?: boolean;
   doubleWindPairFu?: boolean; // 4 fu for a round==seat wind pair (default true)
+  /** Seven pairs shape check; default {@link ChiitoitsuMode.Standard}. */
+  chiitoitsuMode?: ChiitoitsuModeId;
 }
 
 export interface WinContext {

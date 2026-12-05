@@ -1,6 +1,7 @@
 /** Top-level scoring: winning-hand value and ryuukyoku payments. */
 
 import { counts, toIndex, akaCount, doraFromIndicator, canSequence } from './hand.js';
+import { defaultChiitoitsuMode } from './chiitoitsu.js';
 import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
 import { collectYakuLines } from './yaku-scoring-policy.js';
 import { buildTilesOnlyYakuContext, concealedTileIndexes } from './yaku/context.js';
@@ -88,7 +89,8 @@ export function scoreWin(ctx: WinContext): ScoreResult {
       };
       return finalizeYakuman([line], 1);
     }
-    if (isChiitoitsu(concealedCounts)) {
+    const chiitoitsuMode = ctx.rules.chiitoitsuMode ?? defaultChiitoitsuMode();
+    if (isChiitoitsu(concealedCounts, chiitoitsuMode)) {
       const tileContext = buildTilesOnlyYakuContext(
         ctx,
         menzen,
