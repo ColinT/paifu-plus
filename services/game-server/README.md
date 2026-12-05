@@ -23,6 +23,49 @@ Do **not** hang new HTTP handlers off raw `createServer` callbacks. Extend the v
 
 `src/index.ts` attaches `WebSocketServer` to the same HTTP server returned by Express. Real-time match traffic stays on `@paifu/game-protocol` messages, not REST.
 
+Match orchestration: `src/websocket/` + `src/match/`. Rule presets: `@paifu/rulesets`. Engine: `@paifu/riichi-core` (`RiichiRuleset` data + match logic).
+
+The game-server builds the shared `MatchSnapshot` type from `@paifu/game-protocol` and serializes it on `match_snapshot`; it does not parse snapshots back. Clients validate inbound JSON with `parseServerMessage` / `parseMatchSnapshot` at the trust boundary.
+
+### WebSocket authentication (HTTP upgrade)
+
+Connections are **rejected** unless the client presents the same Firebase ID token as REST (`Authorization: Bearer <token>`):
+
+- **Non-browser clients**: send `Authorization` on the WebSocket upgrade request.
+- **Browsers** (cannot set upgrade headers from JS): put the token on the URL query  
+  `wss://host/?access_token=<Firebase ID token>` (`access_token` is defined in `read-id-token-from-upgrade-request.ts`).
+
+After a successful upgrade, the socket is bound to Firebase `uid` for the lifetime of the connection. **`join_room` does not carry a token.**
+
+### Client → server
+
+| `type`        | Purpose                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ping`        | Keepalive                                                                                                                               |
+| `join_room`   | `{ roomId, rulesetId }` — seat uses Auth `uid`; display name from Firestore `users/{uid}.displayName` (defaults to `Player` at sign-up) |
+| `game_action` | `{ roomId, action }` — riichi game intent                                                                                               |
+
+`rulesetId`: preset id — built-in default is `ladder` (standard riichi options). Player-created presets will use their own ids once persistence exists.
+
+### Server → client
+
+| `type`            | Purpose                                           |
+| ----------------- | ------------------------------------------------- |
+| `hello`           | Connection greeting                               |
+| `pong`            | Ping reply                                        |
+| `room_state`      | `{ roomId, revision }` — bump on room changes     |
+| `match_snapshot`  | Per-player state + `legalActions`                 |
+| `action_rejected` | Illegal move explanation                          |
+| `protocol_error`  | Parse / join errors (`code`: `ProtocolErrorCode`) |
+
+`action.kind`: `GameActionKind`. Discard and riichi require `source`: `DiscardSource` (`tsumogiri` = discard the drawn tile, `tedashi` = hand discard). Pond tiles are `{ tile, tsumogiri }`.
+
+When the live wall is empty, `kyoku.phase` becomes `exhaustive_draw`. Each seat must send `declare_tenpai` or `declare_noten` in turn order (`kyoku.declarationSeat`). `snapshot.exhaustiveDrawDeclarationMode` is `automatic` (clients should auto-send via `inferExhaustiveDrawDeclarationKind` in `@paifu/riichi-core`) or `manual` (show declare UI, e.g. all-last dealer agariyame house rules).
+
+When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
+
+Wins require at least one yaku (scorer in `@paifu/riichi-core`). The ladder ruleset allows open tanyao (`kuitan: true`), kiriage mangan, and aka dora. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
+
 ## Local dev
 
 ```bash
