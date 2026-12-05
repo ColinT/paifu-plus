@@ -1,11 +1,8 @@
-import { HandEndKind, type HandEnd } from '@paifu/game-protocol';
+import { HandEndKind, type HandEnd, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { SeatIndex } from './seat.js';
 import type { TileCode } from './tiles.js';
 
-export type HandEndYakuLine = {
-  readonly name: string;
-  readonly han: number;
-};
+export type { HandEndYakuLine } from '@paifu/game-protocol';
 
 export type HandEndWinScoring = {
   readonly han: number;

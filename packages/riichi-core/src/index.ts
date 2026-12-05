@@ -39,4 +39,5 @@ export {
 } from '@paifu/game-protocol';
 export { agariDeltas, ryuukyokuDeltas, scoreWin, isTenpai, counts } from './scoring/index.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
+export { Yaku } from '@paifu/game-protocol';
 export type { Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';

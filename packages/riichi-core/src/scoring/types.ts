@@ -1,4 +1,6 @@
-import type { MeldKind } from '@paifu/game-protocol';
+import type { HandEndYakuLine, MeldKind } from '@paifu/game-protocol';
+
+export type { Yaku } from '@paifu/game-protocol';
 import type { TileCode as TenhouTile } from '../tiles.js';
 import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
@@ -42,11 +44,7 @@ export interface WinContext {
   rules: Rules;
 }
 
-export interface YakuLine {
-  /** English display name until i18n (see `yaku-names.ts`). */
-  name: string;
-  han: number;
-}
+export type YakuLine = HandEndYakuLine;
 
 export interface ScoreResult {
   valid: boolean; // has at least one yaku (or yakuman)

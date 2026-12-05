@@ -1,4 +1,5 @@
 import { HandEndKind } from './hand-end-kind.js';
+import { Yaku } from './yaku.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
@@ -8,7 +9,7 @@ import {
 } from '@paifu/parse';
 
 export type HandEndYakuLine = {
-  readonly name: string;
+  readonly yaku: Yaku;
   readonly han: number;
 };
 
@@ -97,7 +98,11 @@ function parseHandEndYaku(raw: unknown): HandEndYakuLine[] {
   return raw.map((line, lineIndex) => {
     const yakuLine = parseRecordOrThrow(line, `handEnd.yaku[${lineIndex}] must be an object`);
     return {
-      name: parseStringOrThrow(yakuLine['name'], `yaku[${lineIndex}].name must be a string`),
+      yaku: parseStringFromEnumOrThrow(
+        yakuLine['yaku'],
+        Yaku,
+        `yaku[${lineIndex}].yaku must be one of: ${stringEnumAllowedList(Yaku)}`,
+      ),
       han: parseNumberOrThrow(yakuLine['han'], `yaku[${lineIndex}].han must be a number`),
     };
   });

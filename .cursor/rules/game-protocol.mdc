@@ -10,7 +10,7 @@ WebSocket JSON `type` values are **`ClientMessageType`** and **`ServerMessageTyp
 
 ## String enum on the wire
 
-Copy **`game-action-kind.ts`** + **`discard-source.ts`**: string `enum` only (no per-enum `*_VALUES`).
+Copy **`game-action-kind.ts`** + **`discard-source.ts`** + **`yaku.ts`**: string `enum` only (no per-enum `*_VALUES`).
 
 Parse wire strings with **`parseStringFromEnumOrThrow(raw, Foo, message?)`** from `@paifu/parse` (see `game-action.ts`, `parse-match-snapshot.ts`).
 

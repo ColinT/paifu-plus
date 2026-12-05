@@ -34,6 +34,7 @@ export { KyokuTurnPhase } from './kyoku-turn-phase.js';
 export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
 export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 export { HandEndKind } from './hand-end-kind.js';
+export { Yaku } from './yaku.js';
 export { MeldKind } from './meld-kind.js';
 export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';

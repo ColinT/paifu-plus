@@ -20,6 +20,7 @@ export enum ServerMessageType {
 export type { GameAction } from './game-action.js';
 
 export type { HandEnd, HandEndWin, HandEndYakuLine } from './parse-hand-end.js';
+export { Yaku } from './yaku.js';
 
 export type { Meld, OpenMeld, AnkanMeld } from './meld.js';
 export type { Player } from './parse-player.js';
