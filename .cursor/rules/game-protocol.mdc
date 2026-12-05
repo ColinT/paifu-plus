@@ -14,6 +14,12 @@ Copy **`game-action-kind.ts`** + **`discard-source.ts`**: string `enum` only (no
 
 Parse wire strings with **`parseStringFromEnumOrThrow(raw, Foo, message?)`** from `@paifu/parse` (see `game-action.ts`, `parse-match-snapshot.ts`).
 
+## Discriminated unions on the wire
+
+When variant-specific fields depend on a string discriminator (`phase`, `kind`, …), model a **union of object types** — not optional fields that mean different things per variant. Examples: `KyokuPublic` (`parse-kyoku-public.ts`), `MeldPublic` (`meld-public.ts`).
+
+Parsers: `switch` on the discriminator; require fields only on the matching arm; reject forbidden fields (`rejectFieldIfPresent`) on other arms. `@paifu/riichi-core` builds the same union types (e.g. `meldToPublic`, `kyokuStateToPublic`).
+
 If a consumer needs a set or allowed list, use **`stringEnumWireValueSet`** / **`stringEnumAllowedList`** from `@paifu/parse` — do not duplicate `Object.values` on each enum.
 
 Use **`createStringSet`** only for subsets (e.g. a single expected `ClientMessageType` in a dedicated parser), not for full string enums.

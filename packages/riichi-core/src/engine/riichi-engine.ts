@@ -574,6 +574,9 @@ function claimKakan(
   if (ponIndex < 0) return { state, error: 'no pon to upgrade' };
   removeTiles(player, [tile]);
   const pon = player.melds[ponIndex]!;
+  if (pon.kind !== MeldKind.Pon) {
+    throw new Error('kyoku invariant: pon upgrade target must be a pon meld');
+  }
   player.melds[ponIndex] = {
     kind: MeldKind.Kakan,
     tiles: sortHand([...pon.tiles, tile]),

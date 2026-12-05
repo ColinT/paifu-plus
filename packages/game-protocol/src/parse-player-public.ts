@@ -1,12 +1,5 @@
-import { MeldKind } from './meld-kind.js';
-import {
-  parseNumberArrayOrThrow,
-  parseNumberOrThrow,
-  parseRecordOrThrow,
-  parseStringFromEnumOrThrow,
-  parseStringOrThrow,
-  stringEnumAllowedList,
-} from '@paifu/parse';
+import { type MeldPublic, parseMeldPublicArray } from './meld-public.js';
+import { parseNumberOrThrow, parseRecordOrThrow, parseStringOrThrow } from '@paifu/parse';
 
 export type PlayerPublic = {
   readonly seat: number;
@@ -14,11 +7,7 @@ export type PlayerPublic = {
   readonly displayName: string;
   readonly score: number;
   readonly riichi: boolean;
-  readonly melds: readonly {
-    readonly kind: MeldKind;
-    readonly tiles: readonly number[];
-    readonly fromSeat?: number;
-  }[];
+  readonly melds: readonly MeldPublic[];
   readonly discards: readonly { readonly tile: number; readonly tsumogiri: boolean }[];
   readonly concealedCount: number;
 };
@@ -31,7 +20,7 @@ export function parsePlayerPublic(raw: unknown): PlayerPublic {
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
     riichi: record['riichi'] === true,
-    melds: parseMelds(record['melds']),
+    melds: parseMeldPublicArray(record['melds'], 'player.melds'),
     discards: parseDiscardPond(record['discards']),
     concealedCount: parseNumberOrThrow(
       record['concealedCount'],
@@ -47,25 +36,6 @@ function parseDiscardPond(raw: unknown): PlayerPublic['discards'] {
     return {
       tile: parseNumberOrThrow(discardRecord['tile'], `discards[${index}].tile must be a number`),
       tsumogiri: discardRecord['tsumogiri'] === true,
-    };
-  });
-}
-
-function parseMelds(raw: unknown): PlayerPublic['melds'] {
-  if (!Array.isArray(raw)) throw new Error('player.melds must be an array');
-  return raw.map((entry, index) => {
-    const meldRecord = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);
-    return {
-      kind: parseStringFromEnumOrThrow(
-        meldRecord['kind'],
-        MeldKind,
-        `melds[${index}].kind must be one of: ${stringEnumAllowedList(MeldKind)}`,
-      ),
-      tiles: parseNumberArrayOrThrow(meldRecord['tiles'], `melds[${index}].tiles`),
-      fromSeat:
-        meldRecord['fromSeat'] === undefined
-          ? undefined
-          : parseNumberOrThrow(meldRecord['fromSeat'], `melds[${index}].fromSeat must be a number`),
     };
   });
 }

@@ -21,6 +21,7 @@ export type { GameAction } from './game-action.js';
 
 export type { HandEndPublic, HandEndWinPublic, HandEndYakuLine } from './parse-hand-end-public.js';
 
+export type { MeldPublic, OpenMeldPublic, AnkanMeldPublic } from './meld-public.js';
 export type { PlayerPublic } from './parse-player-public.js';
 export type { KyokuPublic, KyokuLastDiscard } from './parse-kyoku-public.js';
 export type { MatchSnapshot } from './parse-match-snapshot.js';

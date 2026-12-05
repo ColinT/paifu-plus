@@ -6,6 +6,7 @@ import {
   type MatchSnapshot,
   type PlayerPublic,
 } from '@paifu/game-protocol';
+import { meldToPublic } from './meld.js';
 import { kyokuStateToPublic } from './kyoku-public.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
@@ -32,11 +33,7 @@ export function buildMatchSnapshot(
         displayName: player.displayName,
         score: player.score,
         riichi: player.riichi,
-        melds: player.melds.map((meld) => ({
-          kind: meld.kind,
-          tiles: [...meld.tiles],
-          fromSeat: meld.fromSeat,
-        })),
+        melds: player.melds.map(meldToPublic),
         discards: player.discards.map((pondEntry) => ({
           tile: pondEntry.tile,
           tsumogiri: pondEntry.tsumogiri,
