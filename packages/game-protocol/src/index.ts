@@ -13,6 +13,8 @@ export {
   type HandEndPublicWire,
   type HandEndWinPublicWire,
   type HandEndYakuLineWire,
+  type KyokuLastDiscardWire,
+  type KyokuPublicWire,
   type MatchSnapshotWire,
   type MatchSnapshotServerMessageWire,
   type ActionRejectedServerMessageWire,

@@ -26,7 +26,7 @@ export type {
 } from './parse-hand-end-public-wire.js';
 
 export type { PlayerPublicWire } from './client/parse-player-public-wire.js';
-export type { KyokuPublicWire } from './client/parse-kyoku-public-wire.js';
+export type { KyokuPublicWire, KyokuLastDiscardWire } from './client/parse-kyoku-public-wire.js';
 export type { MatchSnapshotWire } from './client/parse-match-snapshot-wire.js';
 
 export type { PingClientMessageWire } from './client/parse-ping-client-message-wire.js';

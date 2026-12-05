@@ -3,8 +3,9 @@ import {
   KyokuTurnPhase,
   MatchGamePhase,
   MeldKind,
+  type KyokuPublicWire,
 } from '@paifu/game-protocol';
-import { handEndSummaryToPublic } from './hand-end-summary.js';
+import { kyokuStateToPublicWire } from './kyoku-public-wire.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import type { LegalAction } from './actions.js';
@@ -26,18 +27,7 @@ export interface PlayerPublicSnapshot {
   readonly concealedCount: number;
 }
 
-export interface KyokuPublicSnapshot {
-  readonly round: number;
-  readonly honba: number;
-  readonly riichiSticks: number;
-  readonly dealerSeat: number;
-  readonly doraIndicators: readonly number[];
-  readonly phase: KyokuTurnPhase;
-  readonly turnSeat: number | null;
-  readonly wallRemaining: number;
-  readonly lastDiscard: { readonly tile: number; readonly seat: number } | null;
-  readonly handEnd: HandEndPublicSnapshot | null;
-}
+export type KyokuPublicSnapshot = KyokuPublicWire;
 
 export type HandEndPublicSnapshot = HandEndPublicWire;
 
@@ -115,20 +105,7 @@ export function buildMatchSnapshot(
     revision,
     gamePhase,
     seats,
-    kyoku: kyoku
-      ? {
-          round: kyoku.round,
-          honba: kyoku.honba,
-          riichiSticks: kyoku.riichiSticks,
-          dealerSeat: kyoku.dealerSeat,
-          doraIndicators: kyoku.doraIndicators,
-          phase: kyoku.phase,
-          turnSeat: kyoku.turnSeat,
-          wallRemaining: kyoku.wall.length,
-          lastDiscard: kyoku.lastDiscard,
-          handEnd: kyoku.handEnd ? handEndSummaryToPublic(kyoku.handEnd) : null,
-        }
-      : null,
+    kyoku: kyoku ? kyokuStateToPublicWire(kyoku) : null,
     selfSeat: viewerSeat,
     concealed,
     legalActions,
