@@ -23,11 +23,16 @@ export {
 export { DoraScheme, type DoraSchemeId, doraIdentity34FromIndicator } from './dora.js';
 export {
   TileCatalog,
-  buildRiichiTileMultiset,
   honorDefinition,
   standardHonorId,
-  standardRiichiTileDefinitions,
   standardSuitedId,
   suitedDefinition,
 } from './tile-catalog.js';
+export type { MatchTileset } from './match-tileset.js';
+export {
+  ladderYonmaRiichiTileset,
+  yonmaRiichi136Tileset,
+  yonmaRiichiCatalogDefinitions,
+  yonmaRiichiWallMultiset,
+} from './tileset-presets/yonma-riichi.js';
 export { tileToWire, tileFromWire, wireTiles, wireTile } from './wire-tile.js';

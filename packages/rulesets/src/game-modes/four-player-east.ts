@@ -1,10 +1,9 @@
 import type { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import type {
   DoraSchemeId,
+  MatchTileset,
   RiichiRuleset,
   Rules,
-  TileCatalog,
-  TileId,
   YakuScoringPolicy,
 } from '@paifu/riichi-core';
 
@@ -16,8 +15,7 @@ export const FourPlayerEastGameModeId = 'four-player-east' as const;
 
 /** Pickable fields when building a preset under {@link FourPlayerEastGameModeId}. */
 export interface FourPlayerEastPickableOptions {
-  readonly tileCatalog: TileCatalog;
-  readonly redFiveTileIds: readonly TileId[];
+  readonly tileset: MatchTileset;
   readonly doraScheme: DoraSchemeId;
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;

@@ -25,7 +25,7 @@ export function buildMatchSnapshot(
   viewerSeat: SeatIndex | null,
   ruleset: RiichiRuleset | null,
 ): MatchSnapshot {
-  const catalog = kyoku?.tileCatalog ?? ruleset?.tileCatalog ?? null;
+  const catalog = kyoku?.tileCatalog ?? ruleset?.tileset.catalog ?? null;
   const tileCatalog = catalog ? [...catalog.definitionIds] : [];
 
   const seats: (Player | null)[] = [null, null, null, null];

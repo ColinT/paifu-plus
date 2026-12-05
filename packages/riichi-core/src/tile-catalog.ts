@@ -109,40 +109,5 @@ export function honorDefinition(honor: Honor): TileDefinition {
   };
 }
 
-export function standardRiichiTileDefinitions(redFiveIds: readonly TileId[]): TileDefinition[] {
-  const definitions: TileDefinition[] = [];
-  for (const suit of ['m', 'p', 's'] as const) {
-    for (let rank = 1; rank <= 9; rank++) {
-      definitions.push(suitedDefinition(suit, rank, false));
-      if (rank === 5 && redFiveIds.includes(standardSuitedId(suit, 5, true))) {
-        definitions.push(suitedDefinition(suit, 5, true));
-      }
-    }
-  }
-  const honors: Honor[] = ['east', 'south', 'west', 'north', 'haku', 'hatsu', 'chun'];
-  for (const honor of honors) {
-    definitions.push(honorDefinition(honor));
-  }
-  return definitions;
-}
-
-export function buildRiichiTileMultiset(
-  catalog: TileCatalog,
-  redFiveIds: readonly TileId[],
-): TileId[] {
-  const plainForRed = new Set<TileId>();
-  for (const redId of redFiveIds) {
-    if (!redId.endsWith('.red')) throw new Error(`red five id must end with .red: ${redId}`);
-    plainForRed.add(redId.slice(0, -'.red'.length));
-  }
-
-  const multiset: TileId[] = [];
-  for (const tileId of catalog.definitionIds) {
-    const copies = redFiveIds.includes(tileId) ? 1 : plainForRed.has(tileId) ? 3 : 4;
-    for (let copy = 0; copy < copies; copy++) multiset.push(tileId);
-  }
-  return multiset;
-}
-
 /** @internal scoring helpers re-export identity constants */
 export { HONOR, MAN, PIN, SOU } from './tile-identity.js';

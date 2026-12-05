@@ -25,7 +25,7 @@ export function buildWinContext(
 ): WinContext {
   const player = state.players[winner];
   return {
-    tileCatalog: ruleset.tileCatalog,
+    tileCatalog: ruleset.tileset.catalog,
     doraScheme: ruleset.doraScheme,
     concealed: player.concealed.slice(),
     melds: player.melds.map((meld) => ({

@@ -23,7 +23,7 @@ import type { PlayerState } from '../player-state.js';
 import { roundWindSeat } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
 import { nextSeat, relativeSeat } from '../seat.js';
-import { buildRiichiTileset, drawFromWall, shuffleWall, sortHand } from '../wall.js';
+import { drawFromWall, shuffleWall, sortHand } from '../wall.js';
 import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import type { TileId } from '../tile-definition.js';
@@ -45,11 +45,8 @@ export interface MatchContext {
 }
 
 export function createInitialKyoku(context: MatchContext): KyokuState {
-  const catalog = context.ruleset.tileCatalog;
-  const wall = shuffleWall(
-    buildRiichiTileset(catalog, context.ruleset.redFiveTileIds),
-    seededRandom(context.seed),
-  );
+  const catalog = context.ruleset.tileset.catalog;
+  const wall = shuffleWall([...context.ruleset.tileset.wall], seededRandom(context.seed));
 
   const dealerSeat = roundWindSeat(context.round);
   const players = createPlayers(context, dealerSeat);

@@ -1,16 +1,5 @@
-import { buildRiichiTileMultiset, type TileCatalog } from './tile-catalog.js';
+import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-definition.js';
-
-export function buildRiichiTileset(
-  catalog: TileCatalog,
-  redFiveTileIds: readonly TileId[],
-): TileId[] {
-  const tileset = buildRiichiTileMultiset(catalog, redFiveTileIds);
-  if (tileset.length !== 136) {
-    throw new Error(`expected 136 tiles in standard riichi tileset, got ${tileset.length}`);
-  }
-  return tileset;
-}
 
 export function shuffleWall(wall: readonly TileId[], random: () => number): TileId[] {
   const next = wall.slice();
