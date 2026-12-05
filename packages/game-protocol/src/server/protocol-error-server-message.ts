@@ -1,5 +1,6 @@
 import { ProtocolErrorCode } from '../protocol-error-code.js';
-import { ServerMessageType, type ProtocolErrorServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
+import type { ProtocolErrorServerMessageWire } from './parse-protocol-error-server-message-wire.js';
 import { ServerWireMessage } from './server-wire-message.js';
 
 export class ProtocolErrorServerMessage extends ServerWireMessage {

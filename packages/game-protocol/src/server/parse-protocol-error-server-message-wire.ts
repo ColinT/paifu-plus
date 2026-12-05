@@ -1,5 +1,5 @@
 import { ProtocolErrorCode } from '../protocol-error-code.js';
-import { ServerMessageType, type ProtocolErrorServerMessageWire } from '../message-types.js';
+import { ServerMessageType } from '../message-types.js';
 import {
   createStringSet,
   parseStringFromEnumOrThrow,
@@ -7,6 +7,12 @@ import {
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+
+export type ProtocolErrorServerMessageWire = {
+  readonly type: ServerMessageType.ProtocolError;
+  readonly code: ProtocolErrorCode;
+  readonly message: string;
+};
 
 export function parseProtocolErrorServerMessageWire(
   record: Record<string, unknown>,

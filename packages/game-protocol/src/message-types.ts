@@ -4,8 +4,6 @@ import type { HandEndPublicWire } from './hand-end-public-wire.js';
 import type { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { MatchGamePhase } from './match-game-phase.js';
 import type { MeldKind } from './meld-kind.js';
-import type { ProtocolErrorCode } from './protocol-error-code.js';
-
 export { DiscardSource } from './discard-source.js';
 export { GameActionKind } from './game-action-kind.js';
 export { MatchGamePhase } from './match-game-phase.js';
@@ -127,11 +125,9 @@ export type ActionRejectedServerMessageWire = {
   readonly reason: string;
 };
 
-export type ProtocolErrorServerMessageWire = {
-  readonly type: ServerMessageType.ProtocolError;
-  readonly code: ProtocolErrorCode;
-  readonly message: string;
-};
+import type { ProtocolErrorServerMessageWire } from './server/parse-protocol-error-server-message-wire.js';
+
+export type { ProtocolErrorServerMessageWire };
 
 export type ServerMessage =
   | PongServerMessageWire
