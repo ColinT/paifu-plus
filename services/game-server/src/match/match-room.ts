@@ -1,6 +1,7 @@
 import type WebSocket from 'ws';
 import {
   ActionRejectedServerMessage,
+  MatchGamePhase,
   MatchSnapshotServerMessage,
   RoomStateServerMessage,
 } from '@paifu/game-protocol';
@@ -26,14 +27,12 @@ export interface RoomPlayer {
   seat: SeatIndex | null;
 }
 
-export type MatchGamePhase = 'waiting' | 'playing' | 'hand_end';
-
 export class MatchRoom {
   revision = 0;
   readonly players = new Map<string, RoomPlayer>();
   readonly seats: (string | null)[] = [null, null, null, null];
   kyoku: KyokuState | null = null;
-  gamePhase: MatchGamePhase = 'waiting';
+  gamePhase: MatchGamePhase = MatchGamePhase.Waiting;
   round = 0;
   honba = 0;
   riichiSticks = 0;
@@ -65,7 +64,7 @@ export class MatchRoom {
     this.players.set(connectionId, { connectionId, playerId, displayName, socket, seat });
     this.bumpRevision();
     this.broadcastSnapshots();
-    if (this.occupiedSeats() === 4 && this.gamePhase === 'waiting') {
+    if (this.occupiedSeats() === 4 && this.gamePhase === MatchGamePhase.Waiting) {
       this.startMatch(`${this.roomId}:${Date.now()}`);
     }
     return null;
@@ -86,7 +85,7 @@ export class MatchRoom {
       this.sendRejected(connectionId, this.roomId, 'not seated in this room');
       return;
     }
-    if (!this.kyoku || this.gamePhase !== 'playing') {
+    if (!this.kyoku || this.gamePhase !== MatchGamePhase.Playing) {
       this.sendRejected(connectionId, this.roomId, 'no active hand');
       return;
     }
@@ -107,7 +106,7 @@ export class MatchRoom {
       this.kyoku = advanceDrawPhase(this.kyoku, this.ruleset);
     }
     if (this.kyoku.phase === 'ended') {
-      this.gamePhase = 'hand_end';
+      this.gamePhase = MatchGamePhase.HandEnd;
       for (let i = 0; i < 4; i++) {
         this.scores[i as SeatIndex] = this.kyoku.players[i as SeatIndex].score;
       }
@@ -117,7 +116,7 @@ export class MatchRoom {
   }
 
   private startMatch(seed: string): void {
-    this.gamePhase = 'playing';
+    this.gamePhase = MatchGamePhase.Playing;
     const context = {
       ruleset: this.ruleset,
       scores: this.scores,

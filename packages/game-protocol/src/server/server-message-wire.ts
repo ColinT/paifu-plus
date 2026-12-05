@@ -2,8 +2,6 @@ import {
   ServerMessageType,
   type ActionRejectedServerMessageWire,
   type HelloServerMessageWire,
-  type MatchSnapshotServerMessageWire,
-  type MatchSnapshotWire,
   type PongServerMessageWire,
   type ProtocolErrorServerMessageWire,
   type RoomStateServerMessageWire,
@@ -28,7 +26,6 @@ const SERVER_MESSAGE_TYPE_SET = createStringSet(
   ServerMessageType.Pong,
   ServerMessageType.Hello,
   ServerMessageType.RoomState,
-  ServerMessageType.MatchSnapshot,
   ServerMessageType.ActionRejected,
   ServerMessageType.ProtocolError,
 );
@@ -56,41 +53,6 @@ export function parseHelloServerMessageWire(
       record['service'],
       'Hello message field "service" must be a string',
     ),
-  };
-}
-
-export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
-  const record = parseRecordOrThrow(raw, 'Match snapshot must be an object');
-  const rulesetId = parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string');
-  const revision = parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number');
-  const gamePhase = parseStringOrThrow(record['gamePhase'], 'snapshot.gamePhase must be a string');
-  if (gamePhase !== 'waiting' && gamePhase !== 'playing' && gamePhase !== 'hand_end') {
-    throw new Error('snapshot.gamePhase must be waiting, playing, or hand_end');
-  }
-  return {
-    rulesetId,
-    revision,
-    gamePhase,
-    seats: record['seats'] as MatchSnapshotWire['seats'],
-    kyoku: (record['kyoku'] ?? null) as MatchSnapshotWire['kyoku'],
-    selfSeat: (record['selfSeat'] ?? null) as number | null,
-    concealed: (record['concealed'] ?? null) as readonly number[] | null,
-    legalActions: record['legalActions'] as MatchSnapshotWire['legalActions'],
-  };
-}
-
-export function parseMatchSnapshotServerMessageWire(
-  record: Record<string, unknown>,
-): MatchSnapshotServerMessageWire {
-  const wireType = parseStringFromSetOrThrow(
-    record['type'],
-    createStringSet(ServerMessageType.MatchSnapshot),
-    `MatchSnapshotServerMessage expects wire field "type" to be "${ServerMessageType.MatchSnapshot}"`,
-  );
-  return {
-    type: wireType,
-    roomId: parseStringOrThrow(record['roomId'], 'Match snapshot field "roomId" must be a string'),
-    snapshot: parseMatchSnapshotWire(record['snapshot']),
   };
 }
 
@@ -162,8 +124,6 @@ export function parseServerMessageWire(raw: unknown): ServerMessage {
       return parseHelloServerMessageWire(record);
     case ServerMessageType.RoomState:
       return parseRoomStateServerMessageWire(record);
-    case ServerMessageType.MatchSnapshot:
-      return parseMatchSnapshotServerMessageWire(record);
     case ServerMessageType.ActionRejected:
       return parseActionRejectedServerMessageWire(record);
     case ServerMessageType.ProtocolError:

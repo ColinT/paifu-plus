@@ -4,6 +4,10 @@ export enum ClientMessageType {
   GameAction = 'game_action',
 }
 
+import type { MatchGamePhase } from './match-game-phase.js';
+
+export { MatchGamePhase } from './match-game-phase.js';
+
 export enum ServerMessageType {
   Pong = 'pong',
   Hello = 'hello',
@@ -25,8 +29,6 @@ export type GameActionWire =
   | { readonly kind: 'ankan'; readonly tile: number }
   | { readonly kind: 'daiminkan' }
   | { readonly kind: 'kakan'; readonly tile: number };
-
-export type MatchGamePhaseWire = 'waiting' | 'playing' | 'hand_end';
 
 export type PlayerPublicWire = {
   readonly seat: number;
@@ -70,7 +72,7 @@ export type KyokuPublicWire = {
 export type MatchSnapshotWire = {
   readonly rulesetId: string;
   readonly revision: number;
-  readonly gamePhase: MatchGamePhaseWire;
+  readonly gamePhase: MatchGamePhase;
   readonly seats: readonly (PlayerPublicWire | null)[];
   readonly kyoku: KyokuPublicWire | null;
   readonly selfSeat: number | null;

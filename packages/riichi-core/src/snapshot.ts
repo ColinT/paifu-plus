@@ -1,3 +1,4 @@
+import { MatchGamePhase } from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
 import type { LegalAction } from './actions.js';
@@ -46,7 +47,7 @@ export interface HandEndPublicSnapshot {
 export interface MatchSnapshot {
   readonly rulesetId: string;
   readonly revision: number;
-  readonly gamePhase: 'waiting' | 'playing' | 'hand_end';
+  readonly gamePhase: MatchGamePhase;
   readonly seats: readonly (PlayerPublicSnapshot | null)[];
   readonly kyoku: KyokuPublicSnapshot | null;
   readonly selfSeat: number | null;

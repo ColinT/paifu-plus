@@ -21,7 +21,9 @@ export {
   type ServerMessage,
 } from './message-types.js';
 
+export { MatchGamePhase, MATCH_GAME_PHASE_VALUES } from './match-game-phase.js';
 export { parseGameActionWire } from './game-action-wire.js';
+export { parseMatchSnapshotWire } from './client/match-snapshot-wire.js';
 
 export { getEncodedWire } from './wire.js';
 

@@ -1,0 +1,198 @@
+/**
+ * Client-side parsing for server → client match snapshots.
+ * The game-server builds snapshots in memory and only serializes outbound JSON; it never parses them back.
+ */
+
+import { MATCH_GAME_PHASE_VALUES, MatchGamePhase } from '../match-game-phase.js';
+import {
+  ServerMessageType,
+  type GameActionWire,
+  type KyokuPublicWire,
+  type MatchSnapshotServerMessageWire,
+  type MatchSnapshotWire,
+  type PlayerPublicWire,
+} from '../message-types.js';
+import { parseGameActionWire } from '../game-action-wire.js';
+import {
+  createStringSet,
+  parseNumberOrThrow,
+  parseRecordOrThrow,
+  parseStringFromSetOrThrow,
+  parseStringOrThrow,
+} from '@paifu/parse';
+
+function parseMatchGamePhase(raw: unknown): MatchGamePhase {
+  const value = parseStringFromSetOrThrow(
+    raw,
+    MATCH_GAME_PHASE_VALUES,
+    `snapshot.gamePhase must be one of: ${[...MATCH_GAME_PHASE_VALUES].join(', ')}`,
+  );
+  return value as MatchGamePhase;
+}
+
+function parsePlayerPublicWire(raw: unknown): PlayerPublicWire | null {
+  if (raw === null) return null;
+  const record = parseRecordOrThrow(raw, 'seat entry must be an object or null');
+  return {
+    seat: parseNumberOrThrow(record['seat'], 'player.seat must be a number'),
+    playerId: parseStringOrThrow(record['playerId'], 'player.playerId must be a string'),
+    displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
+    score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
+    riichi: record['riichi'] === true,
+    melds: parseMelds(record['melds']),
+    discards: parseNumberArray(record['discards'], 'player.discards'),
+    concealedCount: parseNumberOrThrow(
+      record['concealedCount'],
+      'player.concealedCount must be a number',
+    ),
+  };
+}
+
+function parseMelds(raw: unknown): PlayerPublicWire['melds'] {
+  if (!Array.isArray(raw)) throw new Error('player.melds must be an array');
+  return raw.map((entry, index) => {
+    const m = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);
+    return {
+      kind: parseStringOrThrow(m['kind'], `melds[${index}].kind must be a string`),
+      tiles: parseNumberArray(m['tiles'], `melds[${index}].tiles`),
+      fromSeat:
+        m['fromSeat'] === undefined
+          ? undefined
+          : parseNumberOrThrow(m['fromSeat'], `melds[${index}].fromSeat must be a number`),
+    };
+  });
+}
+
+function parseNumberArray(raw: unknown, label: string): number[] {
+  if (!Array.isArray(raw)) throw new Error(`${label} must be an array`);
+  return raw.map((v, i) => parseNumberOrThrow(v, `${label}[${i}] must be a number`));
+}
+
+function parseKyokuPublicWire(raw: unknown): KyokuPublicWire | null {
+  if (raw === null) return null;
+  const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object or null');
+  const lastDiscardRaw = record['lastDiscard'];
+  let lastDiscard: KyokuPublicWire['lastDiscard'] = null;
+  if (lastDiscardRaw !== null && lastDiscardRaw !== undefined) {
+    const d = parseRecordOrThrow(lastDiscardRaw, 'kyoku.lastDiscard must be an object');
+    lastDiscard = {
+      tile: parseNumberOrThrow(d['tile'], 'lastDiscard.tile must be a number'),
+      seat: parseNumberOrThrow(d['seat'], 'lastDiscard.seat must be a number'),
+    };
+  }
+  const handEndRaw = record['handEnd'];
+  const handEnd =
+    handEndRaw === null || handEndRaw === undefined ? null : parseHandEndPublicWire(handEndRaw);
+
+  return {
+    round: parseNumberOrThrow(record['round'], 'kyoku.round must be a number'),
+    honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
+    riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
+    dealerSeat: parseNumberOrThrow(record['dealerSeat'], 'kyoku.dealerSeat must be a number'),
+    doraIndicators: parseNumberArray(record['doraIndicators'], 'kyoku.doraIndicators'),
+    phase: parseStringOrThrow(record['phase'], 'kyoku.phase must be a string'),
+    turnSeat:
+      record['turnSeat'] === null
+        ? null
+        : parseNumberOrThrow(record['turnSeat'], 'kyoku.turnSeat must be a number or null'),
+    wallRemaining: parseNumberOrThrow(
+      record['wallRemaining'],
+      'kyoku.wallRemaining must be a number',
+    ),
+    lastDiscard,
+    handEnd,
+  };
+}
+
+function parseHandEndPublicWire(raw: unknown): KyokuPublicWire['handEnd'] {
+  const record = parseRecordOrThrow(raw, 'handEnd must be an object');
+  const yakuRaw = record['yaku'];
+  const yaku =
+    yakuRaw === undefined || yakuRaw === null
+      ? undefined
+      : Array.isArray(yakuRaw)
+        ? yakuRaw.map((line, i) => {
+            const y = parseRecordOrThrow(line, `handEnd.yaku[${i}] must be an object`);
+            return {
+              name: parseStringOrThrow(y['name'], `yaku[${i}].name must be a string`),
+              han: parseNumberOrThrow(y['han'], `yaku[${i}].han must be a number`),
+            };
+          })
+        : undefined;
+  return {
+    kind: parseStringOrThrow(record['kind'], 'handEnd.kind must be a string'),
+    winner:
+      record['winner'] === undefined
+        ? undefined
+        : parseNumberOrThrow(record['winner'], 'handEnd.winner must be a number'),
+    loser:
+      record['loser'] === undefined
+        ? undefined
+        : parseNumberOrThrow(record['loser'], 'handEnd.loser must be a number'),
+    winningTile:
+      record['winningTile'] === undefined
+        ? undefined
+        : parseNumberOrThrow(record['winningTile'], 'handEnd.winningTile must be a number'),
+    han:
+      record['han'] === undefined
+        ? undefined
+        : parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
+    fu:
+      record['fu'] === undefined
+        ? undefined
+        : parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
+    scoreText:
+      record['scoreText'] === undefined
+        ? undefined
+        : parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
+    yaku,
+  };
+}
+
+export function parseMatchSnapshotWire(raw: unknown): MatchSnapshotWire {
+  const record = parseRecordOrThrow(raw, 'Match snapshot must be an object');
+  if (!Array.isArray(record['seats']) || record['seats'].length !== 4) {
+    throw new Error('snapshot.seats must be an array of length 4');
+  }
+  const seats = record['seats'].map((s) => parsePlayerPublicWire(s));
+  const legalActionsRaw = record['legalActions'];
+  if (!Array.isArray(legalActionsRaw)) {
+    throw new Error('snapshot.legalActions must be an array');
+  }
+  const legalActions: GameActionWire[] = legalActionsRaw.map((a) => parseGameActionWire(a));
+
+  const concealedRaw = record['concealed'];
+  const concealed =
+    concealedRaw === null || concealedRaw === undefined
+      ? null
+      : parseNumberArray(concealedRaw, 'snapshot.concealed');
+
+  return {
+    rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),
+    revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
+    gamePhase: parseMatchGamePhase(record['gamePhase']),
+    seats,
+    kyoku: parseKyokuPublicWire(record['kyoku'] ?? null),
+    selfSeat:
+      record['selfSeat'] === null
+        ? null
+        : parseNumberOrThrow(record['selfSeat'], 'snapshot.selfSeat must be a number or null'),
+    concealed,
+    legalActions,
+  };
+}
+
+export function parseMatchSnapshotServerMessageWire(
+  record: Record<string, unknown>,
+): MatchSnapshotServerMessageWire {
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ServerMessageType.MatchSnapshot),
+    `MatchSnapshotServerMessage expects wire field "type" to be "${ServerMessageType.MatchSnapshot}"`,
+  );
+  return {
+    type: wireType,
+    roomId: parseStringOrThrow(record['roomId'], 'Match snapshot field "roomId" must be a string'),
+    snapshot: parseMatchSnapshotWire(record['snapshot']),
+  };
+}
