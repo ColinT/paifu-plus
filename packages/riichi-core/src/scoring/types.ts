@@ -43,6 +43,7 @@ export interface WinContext {
 }
 
 export interface YakuLine {
+  /** English display name until i18n (see `yaku-names.ts`). */
   name: string;
   han: number;
 }

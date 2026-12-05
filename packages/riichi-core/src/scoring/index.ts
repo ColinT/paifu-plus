@@ -9,6 +9,7 @@ import { MeldKind } from '@paifu/game-protocol';
 import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
 import type { FullSet, WinContext, ScoreResult, YakuLine } from './types.js';
+import { YakuName } from './yaku-names.js';
 import type { TileCode as TenhouTile } from '../tiles.js';
 
 export { agariDeltas, ryuukyokuDeltas, limitBase } from './score.js';
@@ -52,34 +53,37 @@ export function scoreWin(ctx: WinContext): ScoreResult {
     akaCount(meldTiles) +
     (ctx.riichi ? doraHanFor(ctx.uraIndicators, allTileIndexes) : 0);
   const doraLines = (doraCount: number): YakuLine[] =>
-    doraCount > 0 ? [{ name: 'ドラ', han: doraCount }] : [];
+    doraCount > 0 ? [{ name: YakuName.Dora, han: doraCount }] : [];
 
   const meldSets = ctx.melds.map(meldToSet);
 
   // ----- special hands (concealed only) -----
   if (meldCount === 0) {
     const kok = kokushiInfo(concealedCounts);
-    if (kok.ok) return finalizeYakuman([{ name: '国士無双', han: 13 }], 1);
+    if (kok.ok) return finalizeYakuman([{ name: YakuName.ThirteenOrphans, han: 13 }], 1);
     if (isChiitoitsu(concealedCounts)) {
-      const base = { lines: [{ name: '七対子', han: 2 }] as YakuLine[] };
+      const base = { lines: [{ name: YakuName.SevenPairs, han: 2 }] as YakuLine[] };
       if (ctx.riichi)
         base.lines.unshift({
-          name: ctx.doubleRiichi ? 'ダブル立直' : '立直',
+          name: ctx.doubleRiichi ? YakuName.DoubleRiichi : YakuName.Riichi,
           han: ctx.doubleRiichi ? 2 : 1,
         });
-      if (ctx.ippatsu) base.lines.push({ name: '一発', han: 1 });
-      if (menzen && ctx.isTsumo) base.lines.push({ name: '門前清自摸和', han: 1 });
+      if (ctx.ippatsu) base.lines.push({ name: YakuName.Ippatsu, han: 1 });
+      if (menzen && ctx.isTsumo) base.lines.push({ name: YakuName.ClosedTsumo, han: 1 });
       const tiles34 = concealedTiles.map(toIndex);
       if (
         tiles34.every((tileIndex) => tileIndex < 27 && tileIndex % 9 !== 0 && tileIndex % 9 !== 8)
       )
-        base.lines.push({ name: '断幺九', han: 1 });
+        base.lines.push({ name: YakuName.AllSimples, han: 1 });
       const suitset = new Set(
         tiles34.filter((tileIndex) => tileIndex < 27).map((tileIndex) => Math.floor(tileIndex / 9)),
       );
       const hasHonor = tiles34.some((tileIndex) => tileIndex >= 27);
       if (suitset.size === 1)
-        base.lines.push({ name: hasHonor ? '混一色' : '清一色', han: hasHonor ? 3 : 6 });
+        base.lines.push({
+          name: hasHonor ? YakuName.HalfFlush : YakuName.FullFlush,
+          han: hasHonor ? 3 : 6,
+        });
       return finalizeStandard(base.lines, 25, dora, doraLines(dora));
     }
   }
@@ -129,7 +133,7 @@ export function scoreWin(ctx: WinContext): ScoreResult {
 
   function finalizeYakuman(lines: YakuLine[], yakuman: number): ScoreResult {
     const { base, name } = limitBase(0, 0, yakuman, ctx.rules);
-    const text = scoreString(base, 0, 0, name ?? '役満', dealer, ctx.isTsumo);
+    const text = scoreString(base, 0, 0, name ?? 'Yakuman', dealer, ctx.isTsumo);
     return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitName: name, text };
   }
   function finalizeStandard(

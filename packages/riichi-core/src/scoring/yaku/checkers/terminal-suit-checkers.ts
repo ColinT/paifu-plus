@@ -1,13 +1,14 @@
 import { HONOR, isHonor, isTerminalOrHonor, suitOf } from '../../hand.js';
 import { SetKind } from '../../set-kind.js';
 import type { YakuLine } from '../../types.js';
+import { YakuName } from '../../yaku-names.js';
 import type { YakuCheckContext } from '../context.js';
 import type { YakuChecker } from '../yaku-checker.js';
 
 export class HonroutouChecker implements YakuChecker {
   detect({ tiles, triplets }: YakuCheckContext): readonly YakuLine[] {
     if (tiles.every(isTerminalOrHonor) && triplets.length === 4) {
-      return [{ name: '混老頭', han: 2 }];
+      return [{ name: YakuName.AllTerminalsAndHonors, han: 2 }];
     }
     return [];
   }
@@ -25,8 +26,8 @@ export class ChantaChecker implements YakuChecker {
     const anyHonor = tiles.some(isHonor);
     const anySeq = sequences.length > 0;
     if (!everyHasTermOrHonor || !anySeq || tiles.every(isTerminalOrHonor)) return [];
-    if (anyHonor) return [{ name: '混全帯幺九', han: open ? 1 : 2 }];
-    return [{ name: '純全帯幺九', han: open ? 2 : 3 }];
+    if (anyHonor) return [{ name: YakuName.Chanta, han: open ? 1 : 2 }];
+    return [{ name: YakuName.Junchan, han: open ? 2 : 3 }];
   }
 }
 
@@ -35,8 +36,8 @@ export class FlushChecker implements YakuChecker {
     const suits = new Set(tiles.filter((tile) => tile < HONOR).map(suitOf));
     if (suits.size !== 1) return [];
     const hasHonor = tiles.some(isHonor);
-    if (!hasHonor) return [{ name: '清一色', han: open ? 5 : 6 }];
-    return [{ name: '混一色', han: open ? 2 : 3 }];
+    if (!hasHonor) return [{ name: YakuName.FullFlush, han: open ? 5 : 6 }];
+    return [{ name: YakuName.HalfFlush, han: open ? 2 : 3 }];
   }
 }
 

@@ -3,6 +3,7 @@ import { DRAGON_TILES } from '../constants.js';
 import type { YakuCheckContext } from '../context.js';
 import type { YakuChecker } from '../yaku-checker.js';
 import type { YakuLine } from '../../types.js';
+import { YakuName } from '../../yaku-names.js';
 
 const DRAGONS = DRAGON_TILES as readonly number[];
 
@@ -14,7 +15,7 @@ export class PinfuChecker implements YakuChecker {
       parsed.pair === win.roundWind ||
       parsed.pair === win.seatWind;
     if (pairYakuhai) return [];
-    return [{ name: '平和', han: 1 }];
+    return [{ name: YakuName.Pinfu, han: 1 }];
   }
 }
 
@@ -26,15 +27,15 @@ export class PeikouChecker implements YakuChecker {
       seqCounts.set(seq.start, (seqCounts.get(seq.start) ?? 0) + 1);
     }
     const pairsOfSeq = [...seqCounts.values()].filter((count) => count >= 2).length;
-    if (pairsOfSeq === 2) return [{ name: '二盃口', han: 3 }];
-    if (pairsOfSeq === 1) return [{ name: '一盃口', han: 1 }];
+    if (pairsOfSeq === 2) return [{ name: YakuName.Ryanpeikou, han: 3 }];
+    if (pairsOfSeq === 1) return [{ name: YakuName.Iipeikou, han: 1 }];
     return [];
   }
 }
 
 export class ToitoiChecker implements YakuChecker {
   detect({ triplets }: YakuCheckContext): readonly YakuLine[] {
-    if (triplets.length === 4) return [{ name: '対々和', han: 2 }];
+    if (triplets.length === 4) return [{ name: YakuName.AllTriplets, han: 2 }];
     return [];
   }
 }
