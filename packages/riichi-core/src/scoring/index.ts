@@ -5,6 +5,7 @@ import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
 import { detectYaku } from './yaku.js';
 import { calcFu } from './fu.js';
 import { limitBase, scoreString } from './score.js';
+import { SetKind } from './set-kind.js';
 import type { FullSet, WaitType, WinContext, ScoreResult, YakuLine } from './types.js';
 import type { TileCode as TenhouTile } from '../tiles.js';
 
@@ -16,11 +17,11 @@ export { counts, toIndex } from './hand.js';
 function meldToSet(m: { type: string; tiles: TenhouTile[] }): FullSet {
   const idxs = m.tiles.map(toIndex).sort((a, b) => a - b);
   const start = idxs[0];
-  if (m.type === 'chi') return { type: 'seq', start, open: true };
-  if (m.type === 'ankan') return { type: 'kan', start, open: false, kanClosed: true };
+  if (m.type === 'chi') return { kind: SetKind.Sequence, start, open: true };
+  if (m.type === 'ankan') return { kind: SetKind.Kan, start, open: false, kanClosed: true };
   if (m.type === 'daiminkan' || m.type === 'kakan' || m.type === 'minkan')
-    return { type: 'kan', start, open: true };
-  return { type: 'triplet', start, open: true }; // pon
+    return { kind: SetKind.Kan, start, open: true };
+  return { kind: SetKind.Triplet, start, open: true }; // pon
 }
 
 function doraHanFor(indicators: TenhouTile[], all34: number[]): number {
@@ -80,7 +81,7 @@ export function scoreWin(ctx: WinContext): ScoreResult {
   const decomps = decompose(cCounts, 4 - meldCount);
   for (const d of decomps) {
     for (const place of placements(
-      d.sets.map((s) => ({ type: s.type as FullSet['type'], start: s.start, open: false })),
+      d.sets.map((set) => ({ kind: set.kind, start: set.start, open: false })),
       d.pair,
       wt,
       ctx.isTsumo,
@@ -150,20 +151,22 @@ function placements(sets: FullSet[], pair: number, wt: number, isTsumo: boolean)
   const out: Placement[] = [];
   // tanki: winning tile is the pair
   if (pair === wt) out.push({ sets: sets.slice(), wait: 'tanki' });
-  sets.forEach((s, i) => {
-    if (s.type === 'seq') {
-      const inSeq = wt >= s.start && wt <= s.start + 2 && canSequence(s.start);
+  sets.forEach((set, setIndex) => {
+    if (set.kind === SetKind.Sequence) {
+      const inSeq = wt >= set.start && wt <= set.start + 2 && canSequence(set.start);
       if (!inSeq) return;
       let wait: WaitType;
       const rank = (wt % 9) + 1;
-      if (wt === s.start + 1) wait = 'kanchan';
-      else if (wt === s.start && rank === 7) wait = 'penchan';
-      else if (wt === s.start + 2 && rank === 3) wait = 'penchan';
+      if (wt === set.start + 1) wait = 'kanchan';
+      else if (wt === set.start && rank === 7) wait = 'penchan';
+      else if (wt === set.start + 2 && rank === 3) wait = 'penchan';
       else wait = 'ryanmen';
       out.push({ sets: sets.slice(), wait });
-    } else if (s.start === wt) {
+    } else if (set.start === wt) {
       // shanpon: winning tile completes this triplet; ron ⇒ minko (open)
-      const copy = sets.map((x, j) => (j === i ? { ...x, open: !isTsumo } : x));
+      const copy = sets.map((entry, index) =>
+        index === setIndex ? { ...entry, open: !isTsumo } : entry,
+      );
       out.push({ sets: copy, wait: 'shanpon' });
     }
   });

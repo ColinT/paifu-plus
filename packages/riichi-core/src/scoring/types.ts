@@ -1,10 +1,13 @@
 import type { TileCode as TenhouTile } from '../tiles.js';
+import { SetKind } from './set-kind.js';
+
+export { SetKind } from './set-kind.js';
 
 export type WaitType = 'ryanmen' | 'kanchan' | 'penchan' | 'shanpon' | 'tanki';
 
 /** A finalized set within a winning hand (34-index start). */
 export interface FullSet {
-  type: 'seq' | 'triplet' | 'kan';
+  kind: SetKind;
   start: number;
   open: boolean; // came from a call / completed by ron (for sanankou)
   kanClosed?: boolean; // ankan

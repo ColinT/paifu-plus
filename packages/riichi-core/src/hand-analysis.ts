@@ -1,5 +1,6 @@
 /** Minimal winning-shape checks (34-index space). */
 
+import { SetKind } from './scoring/set-kind.js';
 import { normalizeTile, type TileCode } from './tiles.js';
 
 export const MAN = 0;
@@ -24,7 +25,10 @@ function canSequence(i: number): boolean {
   return i < HONOR && i % 9 <= 6;
 }
 
-export type HandSet = { type: 'seq' | 'triplet' | 'pair'; start: number };
+export type HandSet = {
+  kind: SetKind.Sequence | SetKind.Triplet;
+  start: number;
+};
 
 export function countsFromTiles(tiles: readonly TileCode[]): number[] {
   const c = new Array(34).fill(0);
@@ -44,30 +48,30 @@ function decompose(counts: number[], setsNeeded: number): { sets: HandSet[]; pai
   return results;
 }
 
-function extractSets(c: number[], need: number): HandSet[][] {
-  if (need === 0) return c.every((x) => x === 0) ? [[]] : [];
-  let i = 0;
-  while (i < 34 && c[i] === 0) i++;
-  if (i === 34) return [];
+function extractSets(counts: number[], need: number): HandSet[][] {
+  if (need === 0) return counts.every((value) => value === 0) ? [[]] : [];
+  let tileIndex = 0;
+  while (tileIndex < 34 && counts[tileIndex] === 0) tileIndex++;
+  if (tileIndex === 34) return [];
   const out: HandSet[][] = [];
 
-  if (c[i] >= 3) {
-    c[i] -= 3;
-    for (const rest of extractSets(c, need - 1)) {
-      out.push([{ type: 'triplet', start: i }, ...rest]);
+  if (counts[tileIndex] >= 3) {
+    counts[tileIndex] -= 3;
+    for (const rest of extractSets(counts, need - 1)) {
+      out.push([{ kind: SetKind.Triplet, start: tileIndex }, ...rest]);
     }
-    c[i] += 3;
+    counts[tileIndex] += 3;
   }
-  if (canSequence(i) && c[i + 1] > 0 && c[i + 2] > 0) {
-    c[i]--;
-    c[i + 1]--;
-    c[i + 2]--;
-    for (const rest of extractSets(c, need - 1)) {
-      out.push([{ type: 'seq', start: i }, ...rest]);
+  if (canSequence(tileIndex) && counts[tileIndex + 1] > 0 && counts[tileIndex + 2] > 0) {
+    counts[tileIndex]--;
+    counts[tileIndex + 1]--;
+    counts[tileIndex + 2]--;
+    for (const rest of extractSets(counts, need - 1)) {
+      out.push([{ kind: SetKind.Sequence, start: tileIndex }, ...rest]);
     }
-    c[i]++;
-    c[i + 1]++;
-    c[i + 2]++;
+    counts[tileIndex]++;
+    counts[tileIndex + 1]++;
+    counts[tileIndex + 2]++;
   }
   return out;
 }

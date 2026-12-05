@@ -1,6 +1,7 @@
 /** Fu (符) calculation for a finalized hand. */
 
 import { isTerminalOrHonor } from './hand.js';
+import { SetKind } from './set-kind.js';
 import type { FullSet, WaitType, WinContext } from './types.js';
 
 const DRAGONS = [31, 32, 33];
@@ -13,7 +14,7 @@ export function isPinfuShape(
   menzen: boolean,
 ): boolean {
   if (!menzen) return false;
-  if (!sets.every((s) => s.type === 'seq')) return false;
+  if (!sets.every((set) => set.kind === SetKind.Sequence)) return false;
   if (wait !== 'ryanmen') return false;
   if (DRAGONS.includes(pair) || pair === ctx.roundWind || pair === ctx.seatWind) return false;
   return true;
@@ -34,11 +35,11 @@ export function calcFu(
   if (pair === ctx.roundWind) fu += 2;
   if (pair === ctx.seatWind) fu += 2;
 
-  for (const s of sets) {
-    if (s.type === 'seq') continue;
-    const term = isTerminalOrHonor(s.start);
-    if (s.type === 'kan') fu += s.open ? (term ? 16 : 8) : term ? 32 : 16;
-    else fu += s.open ? (term ? 4 : 2) : term ? 8 : 4;
+  for (const set of sets) {
+    if (set.kind === SetKind.Sequence) continue;
+    const term = isTerminalOrHonor(set.start);
+    if (set.kind === SetKind.Kan) fu += set.open ? (term ? 16 : 8) : term ? 32 : 16;
+    else fu += set.open ? (term ? 4 : 2) : term ? 8 : 4;
   }
 
   if (ctx.isTsumo) fu += 2;

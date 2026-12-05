@@ -1,6 +1,7 @@
 /** Yaku detection over a finalized 4-sets-plus-pair hand. */
 
 import { isHonor, isTerminal, isTerminalOrHonor, suitOf, rankOf, HONOR } from './hand.js';
+import { SetKind } from './set-kind.js';
 import type { FullSet, WaitType, WinContext, YakuLine } from './types.js';
 
 interface Parsed {
@@ -15,11 +16,11 @@ const DRAGONS = [31, 32, 33]; // haku, hatsu, chun (34-index)
 /** All 34-index tiles present in the hand (sets expanded + pair), for suit/tanyao checks. */
 function allTiles(p: Parsed): number[] {
   const out: number[] = [p.pair, p.pair];
-  for (const s of p.sets) {
-    if (s.type === 'seq') out.push(s.start, s.start + 1, s.start + 2);
+  for (const set of p.sets) {
+    if (set.kind === SetKind.Sequence) out.push(set.start, set.start + 1, set.start + 2);
     else {
-      const n = s.type === 'kan' ? 4 : 3;
-      for (let i = 0; i < n; i++) out.push(s.start);
+      const tileCount = set.kind === SetKind.Kan ? 4 : 3;
+      for (let copy = 0; copy < tileCount; copy++) out.push(set.start);
     }
   }
   return out;
@@ -33,8 +34,8 @@ export function detectYaku(
 ): { lines: YakuLine[]; yakuman: number } {
   const lines: YakuLine[] = [];
   let yakuman = 0;
-  const seqs = p.sets.filter((s) => s.type === 'seq');
-  const trips = p.sets.filter((s) => s.type !== 'seq');
+  const seqs = p.sets.filter((set) => set.kind === SetKind.Sequence);
+  const trips = p.sets.filter((set) => set.kind !== SetKind.Sequence);
   const tiles = allTiles(p);
   const open = ctx.melds.length > 0;
 
@@ -83,7 +84,7 @@ export function detectYaku(
     lines.push({ name: '九蓮宝燈', han: 13 });
   }
   // suukantsu
-  if (p.sets.filter((s) => s.type === 'kan').length === 4) {
+  if (p.sets.filter((set) => set.kind === SetKind.Kan).length === 4) {
     yakuman++;
     lines.push({ name: '四槓子', han: 13 });
   }
@@ -140,15 +141,19 @@ export function detectYaku(
   const ankouCount = trips.filter((s) => !s.open).length;
   if (ankouCount === 3) lines.push({ name: '三暗刻', han: 2 });
   // sankantsu
-  if (p.sets.filter((s) => s.type === 'kan').length === 3) lines.push({ name: '三槓子', han: 2 });
+  if (p.sets.filter((set) => set.kind === SetKind.Kan).length === 3)
+    lines.push({ name: '三槓子', han: 2 });
   // shousangen
   if (dragonTrips === 2 && DRAGONS.includes(p.pair)) lines.push({ name: '小三元', han: 2 });
   // honroutou
   if (tiles.every(isTerminalOrHonor) && trips.length === 4) lines.push({ name: '混老頭', han: 2 });
   // chanta / junchan
   const setsAndPair: number[][] = [[p.pair]];
-  for (const s of p.sets)
-    setsAndPair.push(s.type === 'seq' ? [s.start, s.start + 1, s.start + 2] : [s.start]);
+  for (const set of p.sets) {
+    setsAndPair.push(
+      set.kind === SetKind.Sequence ? [set.start, set.start + 1, set.start + 2] : [set.start],
+    );
+  }
   const everyHasTermOrHonor = setsAndPair.every((g) => g.some(isTerminalOrHonor));
   const anyHonor = tiles.some(isHonor);
   const anySeq = seqs.length > 0;
