@@ -1,10 +1,13 @@
 import type { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import type { RiichiRuleset, Rules, TileCode, YakuScoringPolicy } from '@paifu/riichi-core';
 
-/** Match shape: four seats, East round progression (engine assumes this today). */
+/**
+ * Riichi mahjong match shape: four seats, East round progression (engine assumes this today).
+ * A ruleset preset is a chosen bundle of {@link FourPlayerEastPickableOptions} (built-in or player-created).
+ */
 export const FourPlayerEastGameModeId = 'four-player-east' as const;
 
-/** Options a host may pick when composing a ruleset under this game mode. */
+/** Pickable fields when building a preset under {@link FourPlayerEastGameModeId}. */
 export interface FourPlayerEastPickableOptions {
   readonly startingScore: number;
   readonly redFiveTiles: readonly TileCode[];

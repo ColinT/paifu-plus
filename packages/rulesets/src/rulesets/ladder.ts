@@ -4,7 +4,7 @@ import { fourPlayerEastRuleset } from '../game-modes/four-player-east.js';
 import { RulesetId } from '../ruleset-id.js';
 import { ladderYakuScoring } from '../ladder/ladder-yaku-scoring.js';
 
-/** Preselected rule options for ranked ladder play. */
+/** Built-in default riichi mahjong rules (four-player East). Player-owned presets reuse the same option shape later. */
 export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladder, {
   startingScore: 25000,
   redFiveTiles: [tile('m', 5, true), tile('p', 5, true), tile('s', 5, true)],
@@ -18,4 +18,4 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
   yakuScoring: ladderYakuScoring,
 });
 
-export const ladderPresetDisplayName = 'Ladder (4p East)';
+export const ladderPresetDisplayName = 'Default riichi (ladder)';
