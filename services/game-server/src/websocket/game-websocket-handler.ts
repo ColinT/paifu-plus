@@ -10,6 +10,7 @@ import {
   ProtocolErrorCode,
   ProtocolErrorServerMessage,
 } from '@paifu/game-protocol';
+import { resolvePlayerDisplayName } from '../auth/resolve-player-display-name.js';
 import type { MatchRoomManager } from '../match/match-room-manager.js';
 
 export function attachGameWebSocketHandler(
@@ -55,10 +56,7 @@ function handleJoinRoom(
   firebaseUser: DecodedIdToken,
 ): void {
   const playerId = firebaseUser.uid;
-  const displayName =
-    clientMessage.displayName?.trim() ||
-    (typeof firebaseUser.name === 'string' ? firebaseUser.name.trim() : '') ||
-    `Player ${playerId.slice(-4)}`;
+  const displayName = resolvePlayerDisplayName(firebaseUser);
 
   const error = roomManager.joinRoom(
     connectionId,

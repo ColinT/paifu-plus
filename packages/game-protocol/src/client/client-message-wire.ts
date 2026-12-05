@@ -70,7 +70,6 @@ export function parseJoinRoomClientMessageWire(
       record['rulesetId'],
       'Join room message field "rulesetId" must be a string',
     ),
-    ...(typeof record['displayName'] === 'string' ? { displayName: record['displayName'] } : {}),
   };
 }
 
