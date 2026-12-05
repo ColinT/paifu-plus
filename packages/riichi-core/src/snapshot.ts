@@ -14,8 +14,6 @@ import { getLegalActions } from './engine/riichi-engine.js';
 import type { RiichiRuleset } from './riichi-ruleset.js';
 import { wireTiles } from './wire-tile.js';
 
-export type { MatchSnapshot } from '@paifu/game-protocol';
-
 export function buildMatchSnapshot(
   rulesetId: string,
   revision: number,

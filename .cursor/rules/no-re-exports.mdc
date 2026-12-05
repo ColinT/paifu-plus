@@ -1,0 +1,14 @@
+---
+description: Import symbols from the module that defines them
+alwaysApply: true
+---
+
+# No pass-through re-exports
+
+Do not add `export { … } from '…'` or `export type { … } from '…'` solely to re-export another module’s API.
+
+- **Inside a package:** import from the originating file (`./scoring-tile.js`, `@paifu/game-protocol`, etc.).
+- **Package entry (`index.ts`):** list exports from defining modules; do not re-export `@paifu/game-protocol` (consumers import protocol types from `@paifu/game-protocol`).
+- **Barrel files:** avoid `export * from` across internal modules; prefer explicit exports from origin files in the package entry only when needed for the public API.
+
+Deprecated alias barrels (e.g. `tiles.ts` that only forwards exports) should be deleted and call sites updated.

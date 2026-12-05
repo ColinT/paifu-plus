@@ -9,6 +9,3 @@ export interface ActionResult {
   readonly ok: boolean;
   readonly error?: string;
 }
-
-export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
-export { toHandEnd } from './hand-end-summary.js';

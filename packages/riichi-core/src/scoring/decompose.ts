@@ -27,8 +27,6 @@ export {
   isChiitoitsu,
 } from './chiitoitsu.js';
 
-export { SetKind } from './set-kind.js';
-
 export interface HandSet {
   readonly kind: SetKind.Sequence | SetKind.Triplet;
   readonly anchor: ScoringTile;

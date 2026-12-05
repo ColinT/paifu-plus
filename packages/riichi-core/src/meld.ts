@@ -1,10 +1,8 @@
-import { MeldKind, type AnkanMeld, type Meld, type OpenMeld } from '@paifu/game-protocol';
+import { MeldKind, type Meld } from '@paifu/game-protocol';
 import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';
 import type { TileCatalog } from './tile-catalog.js';
 import { wireTiles } from './wire-tile.js';
-
-export { MeldKind, type AnkanMeld, type Meld, type OpenMeld } from '@paifu/game-protocol';
 
 /** Open meld in engine state (includes which tile was called from discard). */
 export type OpenDeclaredMeld = {

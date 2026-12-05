@@ -108,6 +108,3 @@ export function honorDefinition(honor: Honor): TileDefinition {
     variant: { kind: 'standard' },
   };
 }
-
-/** @internal scoring helpers re-export identity constants */
-export { HONOR, MAN, PIN, SOU } from './tile-identity.js';

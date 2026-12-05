@@ -2,19 +2,11 @@ import type { HandEndYakuLine, MeldKind, Wind } from '@paifu/game-protocol';
 import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
 import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 import type { ScoringTile } from './scoring-tile.js';
-
-export type { Yaku } from '@paifu/game-protocol';
-export type { YakuScoringPolicy } from './yaku-scoring-policy.js';
-export type { Wind } from '@paifu/game-protocol';
 import type { DoraSchemeId } from '../dora.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
 import type { ChiitoitsuModeId } from './chiitoitsu.js';
 import { SetKind } from './set-kind.js';
-import { WaitType } from './wait-type.js';
-
-export { SetKind } from './set-kind.js';
-export { WaitType } from './wait-type.js';
 
 /** A finalized set within a winning hand. */
 export interface FullSet {

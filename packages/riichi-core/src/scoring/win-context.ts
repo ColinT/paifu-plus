@@ -6,8 +6,6 @@ import type { WinContext } from './types.js';
 import { roundWind, seatWind } from './scoring-tile.js';
 import { buildWinMatchContext } from './yaku/conditional-yaku-context.js';
 
-export { roundWind, seatWind } from './scoring-tile.js';
-
 export function buildWinContext(
   state: KyokuState,
   winner: SeatIndex,

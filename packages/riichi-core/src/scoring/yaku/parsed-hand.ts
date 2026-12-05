@@ -1,4 +1,5 @@
-import type { FullSet, WaitType } from '../types.js';
+import type { FullSet } from '../types.js';
+import type { WaitType } from '../wait-type.js';
 import type { ScoringTile } from '../scoring-tile.js';
 
 /** Four melds + pair decomposition passed into yaku detection. */

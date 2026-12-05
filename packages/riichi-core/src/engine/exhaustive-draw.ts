@@ -1,10 +1,11 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
-import type { HandEndSummary } from '../actions.js';
+import type { HandEndSummary } from '../hand-end-summary.js';
 import type { ExhaustiveDrawProgress, KyokuState } from '../kyoku-state.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
 import { scoreExhaustiveDrawHandEnd } from './hand-end.js';
 import type { SeatIndex } from '../seat.js';
-import { isTenpai, scoringTileCounts } from '../scoring/index.js';
+import { isTenpai } from '../scoring/decompose.js';
+import { scoringTileCounts } from '../scoring/scoring-tile.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import { tileFromWire } from '../wire-tile.js';
 

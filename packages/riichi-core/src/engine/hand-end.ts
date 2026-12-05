@@ -1,8 +1,8 @@
 import { HandEndKind } from '@paifu/game-protocol';
-import type { HandEndSummary } from '../actions.js';
+import type { HandEndSummary } from '../hand-end-summary.js';
 import type { KyokuState } from '../kyoku-state.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
-import { agariDeltas, ryuukyokuDeltas } from '../scoring/index.js';
+import { agariDeltas, ryuukyokuDeltas } from '../scoring/score.js';
 import { evaluateWin } from '../scoring/legal-win.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';

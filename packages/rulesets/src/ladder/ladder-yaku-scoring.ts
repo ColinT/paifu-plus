@@ -1,5 +1,5 @@
+import { Yaku } from '@paifu/game-protocol';
 import {
-  Yaku,
   standardConditionalSituationCheckers,
   standardRiichiYakuCheckers,
   yakumanCheckers,

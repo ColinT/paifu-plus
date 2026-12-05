@@ -6,21 +6,8 @@ import type { DoraSchemeId } from '../dora.js';
 import { doraScoringTileFromIndicator } from '../dora.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
-import {
-  type ScoringTile,
-  scoringTileCounts,
-  scoringTileFor,
-  type ScoringTileCounts,
-} from './scoring-tile.js';
-
-export {
-  ScoringTile,
-  type ScoringTileCounts,
-  scoringTileCounts,
-  scoringTileFor,
-  emptyScoringTileCounts,
-  getScoringTileCount,
-} from './scoring-tile.js';
+import type { ScoringTile } from './scoring-tile.js';
+import { scoringTileCounts, scoringTileFor } from './scoring-tile.js';
 
 export function akaCount(catalog: TileCatalog, tiles: readonly TileId[]): number {
   return tiles.filter((tileId) => catalog.countsAsAkaDora(tileId)).length;

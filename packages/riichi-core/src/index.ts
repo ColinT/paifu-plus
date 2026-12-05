@@ -1,15 +1,62 @@
-export * from './tiles.js';
+/**
+ * Physical tiles are {@link TileId} keys into a per-match {@link TileCatalog}.
+ * Scoring uses {@link ScoringTile} string identities via the catalog — not numeric tile indices.
+ */
+
+export type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
+export type { Honor, Suit, TileIdentity } from './tile-identity.js';
+export {
+  HONOR,
+  MAN,
+  PIN,
+  SOU,
+  canSequenceAtIndex,
+  honorIdentity,
+  identitiesEqual,
+  identity34,
+  isHonorIndex,
+  isTerminal,
+  isTerminalOrHonor,
+  suitedIdentity,
+  suitOfIndex,
+} from './tile-identity.js';
+export { DoraScheme, type DoraSchemeId, doraScoringTileFromIndicator } from './dora.js';
+export {
+  TileCatalog,
+  honorDefinition,
+  standardHonorId,
+  standardSuitedId,
+  suitedDefinition,
+} from './tile-catalog.js';
+export type { MatchTileset } from './match-tileset.js';
+export {
+  ladderYonmaRiichiTileset,
+  yonmaRiichi136Tileset,
+  yonmaRiichiCatalogDefinitions,
+  yonmaRiichiWallMultiset,
+} from './tileset-presets/yonma-riichi.js';
+export { tileToWire, tileFromWire, wireTiles, wireTile } from './wire-tile.js';
+
 export * from './seat.js';
-export * from './meld.js';
+export type { DeclaredAnkanMeld, DeclaredMeld, OpenDeclaredMeld } from './meld.js';
+export { meldTileCount, toMeld } from './meld.js';
 export { drawFromWall, shuffleWall, sortHand } from './wall.js';
-export * from './actions.js';
+export type { PlayerAction, LegalAction, ActionResult } from './actions.js';
 export * from './player-state.js';
-export * from './kyoku-state.js';
+export type { ExhaustiveDrawProgress, KyokuState } from './kyoku-state.js';
+export { roundWindSeat } from './kyoku-state.js';
 export type { RiichiRuleset } from './riichi-ruleset.js';
 export { seededRandom } from './seeded-random.js';
-export * from './hand-analysis.js';
-export * from './snapshot.js';
+export {
+  canWinWith,
+  isCompleteHand,
+  tileMatchesNormalized,
+  waitingTiles,
+} from './hand-analysis.js';
+export { buildMatchSnapshot } from './snapshot.js';
 export { toKyoku } from './to-kyoku.js';
+export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
+export { toHandEnd } from './hand-end-summary.js';
 export {
   createInitialKyoku,
   applyPlayerAction,
@@ -22,32 +69,20 @@ export {
   inferExhaustiveDrawDeclarationKind,
   playerTenpaiAtExhaustiveDraw,
 } from './engine/exhaustive-draw.js';
+export { scoreWin } from './scoring/index.js';
+export { agariDeltas, limitBase, ryuukyokuDeltas } from './scoring/score.js';
+export { isTenpai, waits } from './scoring/decompose.js';
 export {
-  DiscardSource,
-  GameActionKind,
-  HandEndKind,
-  KyokuTurnPhase,
-  MatchGamePhase,
-  MeldKind,
-} from '@paifu/game-protocol';
-export {
-  agariDeltas,
-  ryuukyokuDeltas,
-  scoreWin,
-  isTenpai,
   ScoringTile,
+  type ScoringTileCounts,
+  emptyScoringTileCounts,
+  getScoringTileCount,
   scoringTileCounts,
   scoringTileFor,
-} from './scoring/index.js';
+} from './scoring/scoring-tile.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
-export { Yaku, Wind } from '@paifu/game-protocol';
-export type {
-  Rules,
-  ScoreResult,
-  WinContext,
-  YakuLine,
-  YakuScoringPolicy,
-} from './scoring/types.js';
+export type { Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';
+export type { YakuScoringPolicy } from './scoring/yaku-scoring-policy.js';
 export type { YakuChecker } from './scoring/yaku/yaku-checker.js';
 export type { ConditionalYakuChecker } from './scoring/yaku/conditional-yaku-checker.js';
 export type {
@@ -58,6 +93,7 @@ export type {
 } from './scoring/yaku/conditional-yaku-context.js';
 export { buildWinMatchContext } from './scoring/yaku/conditional-yaku-context.js';
 export type { YakuCheckContext } from './scoring/yaku/context.js';
+export type { ParsedHand } from './scoring/yaku/parsed-hand.js';
 export type { OpenRiichiDealInYakumanRule } from './scoring/yaku/checkers/open-riichi-checkers.js';
 export {
   standardRiichiYakuCheckers,

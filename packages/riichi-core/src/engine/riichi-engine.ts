@@ -17,7 +17,8 @@ import {
   validateDiscardSource,
 } from '../discard-source-validation.js';
 import { pondDiscard } from '../discard-pond.js';
-import type { PlayerAction, LegalAction, HandEndSummary } from '../actions.js';
+import type { PlayerAction, LegalAction } from '../actions.js';
+import type { HandEndSummary } from '../hand-end-summary.js';
 import type { KyokuState } from '../kyoku-state.js';
 import type { PlayerState } from '../player-state.js';
 import { roundWindSeat } from '../kyoku-state.js';

@@ -1,12 +1,13 @@
 /** Top-level scoring: winning-hand value and ryuukyoku payments. */
 
-import { akaCount, doraHanFor, scoringTileCounts, scoringTileFor } from './hand.js';
+import { akaCount, doraHanFor } from './hand.js';
+import { scoringTileCounts, scoringTileFor } from './scoring-tile.js';
 import { defaultChiitoitsuMode } from './chiitoitsu.js';
 import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
 import { collectAllConditionalYakuLines, collectYakuLines } from './yaku-scoring-policy.js';
 import { buildTilesOnlyYakuContext, concealedScoringTiles } from './yaku/context.js';
 import { chiitoitsuHandCheckers } from './standard-riichi-yaku-checkers.js';
-import { detectYaku } from './yaku.js';
+import { detectYaku } from './yaku/collect-detected-yaku.js';
 import { calcFu, isDealerSeatWind } from './fu.js';
 import { limitBase, scoreString } from './score.js';
 import { MeldKind } from '@paifu/game-protocol';
@@ -23,11 +24,6 @@ import {
   sequenceTilesFromAnchor,
   suitedRankOf,
 } from './scoring-tile.js';
-
-export { agariDeltas, ryuukyokuDeltas, limitBase } from './score.js';
-export * from './types.js';
-export { isTenpai, waits } from './decompose.js';
-export { ScoringTile, type ScoringTileCounts, scoringTileCounts, scoringTileFor } from './hand.js';
 
 function meldToSet(catalog: TileCatalog, meld: { type: MeldKind; tiles: TileId[] }): FullSet {
   const lowestTile = meld.tiles.slice().sort((left, right) => catalog.compare(left, right))[0]!;
