@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { WebSocketEvent } from '@paifu/http';
 import { WebSocketServer } from 'ws';
 import { getEncodedWire, ServerMessageType } from '@paifu/game-protocol';
 import { createWebSocketVerifyClient } from './auth/create-websocket-verify-client.js';
@@ -36,7 +37,7 @@ const webSocketServer = new WebSocketServer({
 });
 const matchRoomManager = new MatchRoomManager();
 
-webSocketServer.on('connection', (webSocket, request) => {
+webSocketServer.on(WebSocketEvent.Connection, (webSocket, request) => {
   const firebaseUser = request.firebaseUser;
   if (!firebaseUser) {
     webSocket.close();

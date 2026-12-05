@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import type WebSocket from 'ws';
+import { WebSocketEvent } from '@paifu/http';
 import {
   ClientMessageType,
   getEncodedWire,
@@ -19,7 +20,7 @@ export function attachGameWebSocketHandler(
 ): void {
   const connectionId = randomUUID();
 
-  webSocket.on('message', (data) => {
+  webSocket.on(WebSocketEvent.Message, (data) => {
     try {
       const clientMessage = parseClientMessageWire(JSON.parse(String(data)));
       switch (clientMessage.type) {
@@ -45,7 +46,7 @@ export function attachGameWebSocketHandler(
     }
   });
 
-  webSocket.on('close', () => {
+  webSocket.on(WebSocketEvent.Close, () => {
     roomManager.leaveConnection(connectionId);
   });
 }
