@@ -29,8 +29,8 @@ export class MatchRoomManager {
     const created = this.getOrCreateRoom(roomId, rulesetId);
     if ('error' in created) return created.error;
     const room = created.room;
-    const err = room.join(connectionId, playerId, displayName, socket);
-    if (err) return err;
+    const joinError = room.join(connectionId, playerId, displayName, socket);
+    if (joinError) return joinError;
     this.connectionRooms.set(connectionId, roomId);
     return null;
   }
