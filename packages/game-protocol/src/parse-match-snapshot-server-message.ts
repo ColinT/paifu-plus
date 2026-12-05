@@ -1,4 +1,4 @@
-import { ServerMessageType } from '../message-types.js';
+import { ServerMessageType } from './message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
 import type { MatchSnapshot } from './parse-match-snapshot.js';
 import { parseMatchSnapshot } from './parse-match-snapshot.js';

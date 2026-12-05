@@ -1,7 +1,7 @@
-import { ExhaustiveDrawDeclarationStatus } from '../exhaustive-draw-declaration-status.js';
-import { KyokuTurnPhase } from '../kyoku-turn-phase.js';
-import type { HandEndPublic } from '../parse-hand-end-public.js';
-import { parseHandEndPublic } from '../parse-hand-end-public.js';
+import { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
+import { KyokuTurnPhase } from './kyoku-turn-phase.js';
+import type { HandEndPublic } from './parse-hand-end-public.js';
+import { parseHandEndPublic } from './parse-hand-end-public.js';
 import {
   parseNumberArrayOrThrow,
   parseNumberOrThrow,

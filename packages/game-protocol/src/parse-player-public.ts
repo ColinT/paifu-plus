@@ -1,4 +1,4 @@
-import { MeldKind } from '../meld-kind.js';
+import { MeldKind } from './meld-kind.js';
 import {
   parseNumberArrayOrThrow,
   parseNumberOrThrow,

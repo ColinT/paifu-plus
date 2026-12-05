@@ -1,4 +1,4 @@
-import { ServerMessageType } from '../message-types.js';
+import { ServerMessageType } from './message-types.js';
 import { createStringSet, parseStringFromSetOrThrow } from '@paifu/parse';
 
 export type PongServerMessage = { readonly type: ServerMessageType.Pong };

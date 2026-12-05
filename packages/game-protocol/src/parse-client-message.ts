@@ -1,4 +1,4 @@
-import { ClientMessageType, type ClientMessage } from '../message-types.js';
+import { ClientMessageType, type ClientMessage } from './message-types.js';
 import { createStringSet, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
 import { parseGameActionClientMessage } from './parse-game-action-client-message.js';
 import { parseJoinRoomClientMessage } from './parse-join-room-client-message.js';

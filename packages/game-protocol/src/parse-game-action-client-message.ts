@@ -1,6 +1,6 @@
-import type { GameAction } from '../game-action.js';
-import { parseGameAction } from '../game-action.js';
-import { ClientMessageType } from '../message-types.js';
+import type { GameAction } from './game-action.js';
+import { parseGameAction } from './game-action.js';
+import { ClientMessageType } from './message-types.js';
 import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
 
 export type GameActionClientMessage = {

@@ -3,10 +3,10 @@
  * clients validate inbound JSON with `parseMatchSnapshot` at the trust boundary.
  */
 
-import { ExhaustiveDrawDeclarationMode } from '../exhaustive-draw-declaration-mode.js';
-import { MatchGamePhase } from '../match-game-phase.js';
-import type { GameAction } from '../game-action.js';
-import { parseGameAction } from '../game-action.js';
+import { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
+import { MatchGamePhase } from './match-game-phase.js';
+import type { GameAction } from './game-action.js';
+import { parseGameAction } from './game-action.js';
 import {
   parseNumberArrayOrThrow,
   parseNumberOrThrow,

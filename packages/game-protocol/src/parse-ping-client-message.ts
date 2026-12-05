@@ -1,4 +1,4 @@
-import { ClientMessageType } from '../message-types.js';
+import { ClientMessageType } from './message-types.js';
 import { createStringSet, parseStringFromSetOrThrow } from '@paifu/parse';
 
 export type PingClientMessage = { readonly type: ClientMessageType.Ping };

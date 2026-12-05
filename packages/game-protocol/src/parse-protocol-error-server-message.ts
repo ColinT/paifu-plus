@@ -1,5 +1,5 @@
-import { ProtocolErrorCode } from '../protocol-error-code.js';
-import { ServerMessageType } from '../message-types.js';
+import { ProtocolErrorCode } from './protocol-error-code.js';
+import { ServerMessageType } from './message-types.js';
 import {
   createStringSet,
   parseStringFromEnumOrThrow,

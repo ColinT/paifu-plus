@@ -1,4 +1,4 @@
-import { ServerMessageType } from '../message-types.js';
+import { ServerMessageType } from './message-types.js';
 import {
   createStringSet,
   parseNumberOrThrow,
