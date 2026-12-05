@@ -5,7 +5,7 @@ import {
   TileCatalog,
   type TileDefinition,
 } from '../tile-catalog.js';
-import type { Honor } from '../tile-identity.js';
+import { Honor, Suit } from '../tile-identity.js';
 import type { MatchTileset } from '../match-tileset.js';
 import type { TileId } from '../tile-definition.js';
 
@@ -16,10 +16,10 @@ export function yonmaRiichiCatalogDefinitions(includeRedFives: {
   readonly sou: boolean;
 }): TileDefinition[] {
   const definitions: TileDefinition[] = [];
-  const redSuits: { suit: 'm' | 'p' | 's'; on: boolean }[] = [
-    { suit: 'm', on: includeRedFives.man },
-    { suit: 'p', on: includeRedFives.pin },
-    { suit: 's', on: includeRedFives.sou },
+  const redSuits: { suit: Suit; on: boolean }[] = [
+    { suit: Suit.Man, on: includeRedFives.man },
+    { suit: Suit.Pin, on: includeRedFives.pin },
+    { suit: Suit.Sou, on: includeRedFives.sou },
   ];
   for (const { suit, on } of redSuits) {
     for (let rank = 1; rank <= 9; rank++) {
@@ -29,7 +29,15 @@ export function yonmaRiichiCatalogDefinitions(includeRedFives: {
       }
     }
   }
-  const honors: Honor[] = ['east', 'south', 'west', 'north', 'haku', 'hatsu', 'chun'];
+  const honors: Honor[] = [
+    Honor.East,
+    Honor.South,
+    Honor.West,
+    Honor.North,
+    Honor.Haku,
+    Honor.Hatsu,
+    Honor.Chun,
+  ];
   for (const honor of honors) {
     definitions.push(honorDefinition(honor));
   }
@@ -71,12 +79,12 @@ export function ladderYonmaRiichiTileset(): MatchTileset {
 
 // re-export ids for tests/docs
 export const LADDER_RED_FIVE_IDS = [
-  standardSuitedId('m', 5, true),
-  standardSuitedId('p', 5, true),
-  standardSuitedId('s', 5, true),
+  standardSuitedId(Suit.Man, 5, true),
+  standardSuitedId(Suit.Pin, 5, true),
+  standardSuitedId(Suit.Sou, 5, true),
 ] as const;
 export const LADDER_PLAIN_FIVE_IDS = [
-  standardSuitedId('m', 5, false),
-  standardSuitedId('p', 5, false),
-  standardSuitedId('s', 5, false),
+  standardSuitedId(Suit.Man, 5, false),
+  standardSuitedId(Suit.Pin, 5, false),
+  standardSuitedId(Suit.Sou, 5, false),
 ] as const;

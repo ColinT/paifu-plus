@@ -1,7 +1,7 @@
 import { SCORING_TILES_ORDERED, type ScoringTile } from './scoring/scoring-tile.js';
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-definition.js';
-import { HONOR, identity34, type TileIdentity } from './tile-identity.js';
+import { honorIdentityIndexBase, identity34, type TileIdentity } from './tile-identity.js';
 
 /** How indicator → dora identity successor is computed (yonma vs sanma, house rules). */
 export const DoraScheme = {
@@ -36,10 +36,11 @@ function doraIdentity34FromIndicator(indicator: TileIdentity, scheme: DoraScheme
 }
 
 function fourPlayerStandardDoraSuccessor(indicatorIndex: number): number {
-  if (indicatorIndex >= HONOR) {
-    const honorOffset = indicatorIndex - HONOR;
-    if (honorOffset <= 3) return HONOR + ((honorOffset + 1) % 4);
-    return HONOR + 4 + ((honorOffset - 4 + 1) % 3);
+  const honorBase = honorIdentityIndexBase();
+  if (indicatorIndex >= honorBase) {
+    const honorOffset = indicatorIndex - honorBase;
+    if (honorOffset <= 3) return honorBase + ((honorOffset + 1) % 4);
+    return honorBase + 4 + ((honorOffset - 4 + 1) % 3);
   }
   const suit = Math.floor(indicatorIndex / 9);
   const rank = indicatorIndex % 9;

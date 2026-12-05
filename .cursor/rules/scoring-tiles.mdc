@@ -6,6 +6,6 @@ alwaysApply: false
 
 # Scoring tile model
 
-- **`ScoringTile`** (`scoring-tile.ts`): string enum for each scoring identity (`riichi.m.1`, `riichi.z.east`, …). Use in yaku checkers, `FullSet.anchor`, `ParsedHand`, and `WinContext` wind fields via **`Wind`** (`@paifu/game-protocol`).
+- **`TileIdentity`** (`tile-identity.ts`): canonical string enum for each scoring identity (`riichi.m.1`, `riichi.z.east`, …). Catalog `TileDefinition.identity` uses this enum; **`ScoringTile`** in scoring code is the same values (`export const ScoringTile = TileIdentity`).
 - **`TileId`**: physical/catalog tile (wire, engine, red vs plain). Convert with `scoringTileFor(catalog, tileId)` at scoring boundaries.
-- Do **not** use 34-index numbers, `toIndex`, or `HONOR = 27` in scoring / yaku code. Legacy `identity34` stays internal to catalog ordering and dora math only.
+- Do **not** use raw 34-index numbers in scoring / yaku code. `identity34` is for catalog sort order and dora math only (prefer `TileIdentity` / `ScoringTile` elsewhere). `MAN` / `PIN` / `HONOR` numeric constants are removed.

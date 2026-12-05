@@ -4,16 +4,16 @@
  */
 
 export type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
-export type { Honor, Suit, TileIdentity } from './tile-identity.js';
 export {
-  HONOR,
-  MAN,
-  PIN,
-  SOU,
+  Honor,
+  Suit,
+  TileIdentity,
+  TILE_IDENTITIES_ORDERED,
   canSequenceAtIndex,
   honorIdentity,
   identitiesEqual,
   identity34,
+  isHonorIdentity,
   isHonorIndex,
   isTerminal,
   isTerminalOrHonor,

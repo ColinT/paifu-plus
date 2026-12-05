@@ -1,10 +1,11 @@
 import {
-  HONOR,
+  Honor,
+  Suit,
+  TileIdentity,
+  honorIdentity,
   identity34,
   identitiesEqual,
-  type Honor,
-  type Suit,
-  type TileIdentity,
+  suitedIdentity,
 } from './tile-identity.js';
 import type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
 
@@ -86,7 +87,8 @@ function variantRank(variant: TileVariant): number {
 }
 
 export function standardSuitedId(suit: Suit, rank: number, red = false): TileId {
-  return red ? `riichi.${suit}.${rank}.red` : `riichi.${suit}.${rank}`;
+  const base = suitedIdentity(suit, rank);
+  return red ? `${base}.red` : base;
 }
 
 export function standardHonorId(honor: Honor): TileId {
@@ -96,7 +98,7 @@ export function standardHonorId(honor: Honor): TileId {
 export function suitedDefinition(suit: Suit, rank: number, red = false): TileDefinition {
   return {
     id: standardSuitedId(suit, rank, red),
-    identity: { kind: 'suited', suit, rank },
+    identity: suitedIdentity(suit, rank),
     variant: red ? { kind: 'red' } : { kind: 'standard' },
   };
 }
@@ -104,7 +106,7 @@ export function suitedDefinition(suit: Suit, rank: number, red = false): TileDef
 export function honorDefinition(honor: Honor): TileDefinition {
   return {
     id: standardHonorId(honor),
-    identity: { kind: 'honor', honor },
+    identity: honorIdentity(honor),
     variant: { kind: 'standard' },
   };
 }
