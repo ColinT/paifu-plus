@@ -12,7 +12,7 @@ function yakumanLine(name: string): YakuLine {
 
 export class SuuankouChecker implements YakuChecker {
   detect({ triplets }: YakuCheckContext): readonly YakuLine[] {
-    const concealed = triplets.filter((trip) => !trip.open);
+    const concealed = triplets.filter((triplet) => !triplet.open);
     if (triplets.length === 4 && concealed.length === 4) return [yakumanLine('四暗刻')];
     return [];
   }

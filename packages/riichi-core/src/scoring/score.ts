@@ -1,4 +1,4 @@
-/** Han/fu → points, limit hands, and per-seat delta construction. */
+/** Han/fu to points, limit hands, and per-seat delta construction. */
 
 import type { Rules } from './types.js';
 
@@ -23,7 +23,7 @@ export function limitBase(han: number, fu: number, yakuman: number, rules: Rules
   return { base, name: null };
 }
 
-const roundUp = (n: number) => Math.ceil(n / 100) * 100;
+const roundUp = (value: number) => Math.ceil(value / 100) * 100;
 
 /** tenhou-style score string, e.g. "30符3飜3900点", "満貫8000点",
  *  "20符4飜1300-2600点" (non-dealer tsumo), "跳満6000点∀" (dealer tsumo). */
@@ -51,8 +51,8 @@ export interface AgariPayments {
 
 /**
  * Build per-seat deltas for a win. winner/from/dealerSeat are indices into the
- * 4-array; from === winner ⇒ tsumo. Honba adds 300 (ron) / 100 each (tsumo);
- * the winner also collects `sticks`×1000 riichi deposits.
+ * 4-array; from === winner means tsumo. Honba adds 300 (ron) / 100 each (tsumo);
+ * the winner also collects sticks*1000 riichi deposits.
  */
 export function agariDeltas(opts: {
   winner: number;
@@ -71,18 +71,18 @@ export function agariDeltas(opts: {
   if (isTsumo) {
     if (isDealer) {
       const each = roundUp(base * 2) + honba * 100;
-      for (let s = 0; s < 4; s++)
-        if (s !== winner) {
-          deltas[s] -= each;
+      for (let seat = 0; seat < 4; seat++)
+        if (seat !== winner) {
+          deltas[seat] -= each;
           gain += each;
         }
     } else {
       const nonDealerPay = roundUp(base) + honba * 100;
       const dealerPay = roundUp(base * 2) + honba * 100;
-      for (let s = 0; s < 4; s++) {
-        if (s === winner) continue;
-        const pay = s === dealerSeat ? dealerPay : nonDealerPay;
-        deltas[s] -= pay;
+      for (let seat = 0; seat < 4; seat++) {
+        if (seat === winner) continue;
+        const pay = seat === dealerSeat ? dealerPay : nonDealerPay;
+        deltas[seat] -= pay;
         gain += pay;
       }
     }
@@ -98,11 +98,13 @@ export function agariDeltas(opts: {
 
 /** Ryuukyoku noten payments: 3000 total exchanged between tenpai and noten. */
 export function ryuukyokuDeltas(tenpai: boolean[]): number[] {
-  const t = tenpai.filter(Boolean).length;
+  const tenpaiCount = tenpai.filter(Boolean).length;
   const deltas = [0, 0, 0, 0];
-  if (t === 0 || t === 4) return deltas;
-  const recv = 3000 / t,
-    pay = 3000 / (4 - t);
-  for (let s = 0; s < 4; s++) deltas[s] = tenpai[s] ? recv : -pay;
+  if (tenpaiCount === 0 || tenpaiCount === 4) return deltas;
+  const recv = 3000 / tenpaiCount;
+  const pay = 3000 / (4 - tenpaiCount);
+  for (let seat = 0; seat < 4; seat++) {
+    deltas[seat] = tenpai[seat] ? recv : -pay;
+  }
   return deltas;
 }

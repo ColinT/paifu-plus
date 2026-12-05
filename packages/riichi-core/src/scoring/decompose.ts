@@ -21,42 +21,48 @@ export interface Decomposition {
  *  `setsNeeded` sets + one pair. Returns [] if impossible. */
 export function decompose(counts: number[], setsNeeded: number): Decomposition[] {
   const results: Decomposition[] = [];
-  const c = counts.slice();
+  const workingCounts = counts.slice();
   for (let pairIndex = 0; pairIndex < 34; pairIndex++) {
-    if (c[pairIndex] >= 2) {
-      c[pairIndex] -= 2;
-      for (const sets of extractSets(c, setsNeeded)) results.push({ sets, pair: pairIndex });
-      c[pairIndex] += 2;
+    if (workingCounts[pairIndex] >= 2) {
+      workingCounts[pairIndex] -= 2;
+      for (const sets of extractSets(workingCounts, setsNeeded)) {
+        results.push({ sets, pair: pairIndex });
+      }
+      workingCounts[pairIndex] += 2;
     }
   }
   return results;
 }
 
 /** All ways to extract exactly `need` sets (sequence / triplet) from counts. */
-function extractSets(c: number[], need: number): HandSet[][] {
-  if (need === 0) return c.every((value) => value === 0) ? [[]] : [];
+function extractSets(workingCounts: number[], need: number): HandSet[][] {
+  if (need === 0) return workingCounts.every((value) => value === 0) ? [[]] : [];
   let tileIndex = 0;
-  while (tileIndex < 34 && c[tileIndex] === 0) tileIndex++;
+  while (tileIndex < 34 && workingCounts[tileIndex] === 0) tileIndex++;
   if (tileIndex === 34) return [];
   const out: HandSet[][] = [];
 
-  if (c[tileIndex] >= 3) {
-    c[tileIndex] -= 3;
-    for (const rest of extractSets(c, need - 1)) {
+  if (workingCounts[tileIndex] >= 3) {
+    workingCounts[tileIndex] -= 3;
+    for (const rest of extractSets(workingCounts, need - 1)) {
       out.push([{ kind: SetKind.Triplet, start: tileIndex }, ...rest]);
     }
-    c[tileIndex] += 3;
+    workingCounts[tileIndex] += 3;
   }
-  if (canSequence(tileIndex) && c[tileIndex + 1] > 0 && c[tileIndex + 2] > 0) {
-    c[tileIndex]--;
-    c[tileIndex + 1]--;
-    c[tileIndex + 2]--;
-    for (const rest of extractSets(c, need - 1)) {
+  if (
+    canSequence(tileIndex) &&
+    workingCounts[tileIndex + 1] > 0 &&
+    workingCounts[tileIndex + 2] > 0
+  ) {
+    workingCounts[tileIndex]--;
+    workingCounts[tileIndex + 1]--;
+    workingCounts[tileIndex + 2]--;
+    for (const rest of extractSets(workingCounts, need - 1)) {
       out.push([{ kind: SetKind.Sequence, start: tileIndex }, ...rest]);
     }
-    c[tileIndex]++;
-    c[tileIndex + 1]++;
-    c[tileIndex + 2]++;
+    workingCounts[tileIndex]++;
+    workingCounts[tileIndex + 1]++;
+    workingCounts[tileIndex + 2]++;
   }
   return out;
 }

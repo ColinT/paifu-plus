@@ -17,69 +17,72 @@ export const MAN = 0,
   SOU = 18,
   HONOR = 27;
 
-/** tenhou code → 34-index (aka stripped: reds → plain five, +100 aka → plain). */
-export function toIndex(t: TenhouTile): number {
-  if (t >= 100) t -= 100;
-  if (t === 51) return MAN + 4;
-  if (t === 52) return PIN + 4;
-  if (t === 53) return SOU + 4;
-  if (t >= 41) return HONOR + (t - 41);
-  const suit = Math.floor(t / 10),
-    rank = t % 10;
+/** tenhou code to 34-index (aka stripped: reds to plain five, +100 aka to plain). */
+export function toIndex(tileCode: TenhouTile): number {
+  let code = tileCode;
+  if (code >= 100) code -= 100;
+  if (code === 51) return MAN + 4;
+  if (code === 52) return PIN + 4;
+  if (code === 53) return SOU + 4;
+  if (code >= 41) return HONOR + (code - 41);
+  const suit = Math.floor(code / 10);
+  const rank = code % 10;
   const base = suit === 1 ? MAN : suit === 2 ? PIN : SOU;
   return base + (rank - 1);
 }
 
-/** 34-index → representative tenhou code (plain, never aka). */
-export function fromIndex(i: number): TenhouTile {
-  if (i >= HONOR) return 41 + (i - HONOR);
-  const suit = Math.floor(i / 9),
-    rank = (i % 9) + 1;
+/** 34-index to representative tenhou code (plain, never aka). */
+export function fromIndex(tileIndex: number): TenhouTile {
+  if (tileIndex >= HONOR) return 41 + (tileIndex - HONOR);
+  const suit = Math.floor(tileIndex / 9);
+  const rank = (tileIndex % 9) + 1;
   return (suit === 0 ? 10 : suit === 1 ? 20 : 30) + rank;
 }
 
-export function isHonor(i: number): boolean {
-  return i >= HONOR;
+export function isHonor(tileIndex: number): boolean {
+  return tileIndex >= HONOR;
 }
-export function isTerminal(i: number): boolean {
-  return !isHonor(i) && (i % 9 === 0 || i % 9 === 8);
+export function isTerminal(tileIndex: number): boolean {
+  return !isHonor(tileIndex) && (tileIndex % 9 === 0 || tileIndex % 9 === 8);
 }
-export function isTerminalOrHonor(i: number): boolean {
-  return isHonor(i) || isTerminal(i);
+export function isTerminalOrHonor(tileIndex: number): boolean {
+  return isHonor(tileIndex) || isTerminal(tileIndex);
 }
-export function suitOf(i: number): number {
-  return i < HONOR ? Math.floor(i / 9) : 3;
+export function suitOf(tileIndex: number): number {
+  return tileIndex < HONOR ? Math.floor(tileIndex / 9) : 3;
 }
-export function rankOf(i: number): number {
-  return i < HONOR ? (i % 9) + 1 : 0;
+export function rankOf(tileIndex: number): number {
+  return tileIndex < HONOR ? (tileIndex % 9) + 1 : 0;
 }
 
-/** Can a sequence start at 34-index i (i, i+1, i+2 in the same numbered suit)? */
-export function canSequence(i: number): boolean {
-  return i < HONOR && i % 9 <= 6;
+/** Can a sequence start at 34-index tileIndex (tileIndex, tileIndex+1, tileIndex+2 in the same suit)? */
+export function canSequence(tileIndex: number): boolean {
+  return tileIndex < HONOR && tileIndex % 9 <= 6;
 }
 
 /** Build a counts[34] array from tenhou tiles. */
 export function counts(tiles: TenhouTile[]): number[] {
-  const c = new Array(34).fill(0);
-  for (const t of tiles) c[toIndex(t)]++;
-  return c;
+  const tileCounts = new Array(34).fill(0);
+  for (const tileCode of tiles) tileCounts[toIndex(tileCode)]++;
+  return tileCounts;
 }
 
 /** Count aka dora among tiles (red fives and aka-on-any-tile). */
 export function akaCount(tiles: TenhouTile[]): number {
-  return tiles.filter((t) => t === 51 || t === 52 || t === 53 || t >= 100).length;
+  return tiles.filter(
+    (tileCode) => tileCode === 51 || tileCode === 52 || tileCode === 53 || tileCode >= 100,
+  ).length;
 }
 
 /** The dora tile produced by an indicator (next in sequence, wrapping). */
 export function doraFromIndicator(indicator: TenhouTile): number {
-  const i = toIndex(indicator);
-  if (i >= HONOR) {
-    const h = i - HONOR;
-    if (h <= 3) return HONOR + ((h + 1) % 4); // winds E→S→W→N→E
-    return HONOR + 4 + ((h - 4 + 1) % 3); // dragons haku→hatsu→chun→haku
+  const tileIndex = toIndex(indicator);
+  if (tileIndex >= HONOR) {
+    const honorOffset = tileIndex - HONOR;
+    if (honorOffset <= 3) return HONOR + ((honorOffset + 1) % 4); // winds E,S,W,N cycle
+    return HONOR + 4 + ((honorOffset - 4 + 1) % 3); // dragons haku,hatsu,chun cycle
   }
-  const suit = Math.floor(i / 9),
-    rank = i % 9; // 0..8
+  const suit = Math.floor(tileIndex / 9);
+  const rank = tileIndex % 9; // 0..8
   return suit * 9 + ((rank + 1) % 9);
 }

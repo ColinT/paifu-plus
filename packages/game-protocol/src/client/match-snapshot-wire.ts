@@ -51,10 +51,10 @@ function parsePlayerPublicWire(raw: unknown): PlayerPublicWire | null {
 function parseDiscardPond(raw: unknown): PlayerPublicWire['discards'] {
   if (!Array.isArray(raw)) throw new Error('player.discards must be an array');
   return raw.map((entry, index) => {
-    const d = parseRecordOrThrow(entry, `player.discards[${index}] must be an object`);
+    const discardRecord = parseRecordOrThrow(entry, `player.discards[${index}] must be an object`);
     return {
-      tile: parseNumberOrThrow(d['tile'], `discards[${index}].tile must be a number`),
-      tsumogiri: d['tsumogiri'] === true,
+      tile: parseNumberOrThrow(discardRecord['tile'], `discards[${index}].tile must be a number`),
+      tsumogiri: discardRecord['tsumogiri'] === true,
     };
   });
 }
@@ -62,21 +62,23 @@ function parseDiscardPond(raw: unknown): PlayerPublicWire['discards'] {
 function parseMelds(raw: unknown): PlayerPublicWire['melds'] {
   if (!Array.isArray(raw)) throw new Error('player.melds must be an array');
   return raw.map((entry, index) => {
-    const m = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);
+    const meldRecord = parseRecordOrThrow(entry, `player.melds[${index}] must be an object`);
     return {
-      kind: parseStringOrThrow(m['kind'], `melds[${index}].kind must be a string`),
-      tiles: parseNumberArray(m['tiles'], `melds[${index}].tiles`),
+      kind: parseStringOrThrow(meldRecord['kind'], `melds[${index}].kind must be a string`),
+      tiles: parseNumberArray(meldRecord['tiles'], `melds[${index}].tiles`),
       fromSeat:
-        m['fromSeat'] === undefined
+        meldRecord['fromSeat'] === undefined
           ? undefined
-          : parseNumberOrThrow(m['fromSeat'], `melds[${index}].fromSeat must be a number`),
+          : parseNumberOrThrow(meldRecord['fromSeat'], `melds[${index}].fromSeat must be a number`),
     };
   });
 }
 
 function parseNumberArray(raw: unknown, label: string): number[] {
   if (!Array.isArray(raw)) throw new Error(`${label} must be an array`);
-  return raw.map((v, i) => parseNumberOrThrow(v, `${label}[${i}] must be a number`));
+  return raw.map((value, index) =>
+    parseNumberOrThrow(value, `${label}[${index}] must be a number`),
+  );
 }
 
 function parseKyokuPublicWire(raw: unknown): KyokuPublicWire | null {
@@ -85,10 +87,10 @@ function parseKyokuPublicWire(raw: unknown): KyokuPublicWire | null {
   const lastDiscardRaw = record['lastDiscard'];
   let lastDiscard: KyokuPublicWire['lastDiscard'] = null;
   if (lastDiscardRaw !== null && lastDiscardRaw !== undefined) {
-    const d = parseRecordOrThrow(lastDiscardRaw, 'kyoku.lastDiscard must be an object');
+    const discardRecord = parseRecordOrThrow(lastDiscardRaw, 'kyoku.lastDiscard must be an object');
     lastDiscard = {
-      tile: parseNumberOrThrow(d['tile'], 'lastDiscard.tile must be a number'),
-      seat: parseNumberOrThrow(d['seat'], 'lastDiscard.seat must be a number'),
+      tile: parseNumberOrThrow(discardRecord['tile'], 'lastDiscard.tile must be a number'),
+      seat: parseNumberOrThrow(discardRecord['seat'], 'lastDiscard.seat must be a number'),
     };
   }
   const handEndRaw = record['handEnd'];
@@ -122,11 +124,17 @@ function parseHandEndPublicWire(raw: unknown): KyokuPublicWire['handEnd'] {
     yakuRaw === undefined || yakuRaw === null
       ? undefined
       : Array.isArray(yakuRaw)
-        ? yakuRaw.map((line, i) => {
-            const y = parseRecordOrThrow(line, `handEnd.yaku[${i}] must be an object`);
+        ? yakuRaw.map((line, lineIndex) => {
+            const yakuLine = parseRecordOrThrow(
+              line,
+              `handEnd.yaku[${lineIndex}] must be an object`,
+            );
             return {
-              name: parseStringOrThrow(y['name'], `yaku[${i}].name must be a string`),
-              han: parseNumberOrThrow(y['han'], `yaku[${i}].han must be a number`),
+              name: parseStringOrThrow(
+                yakuLine['name'],
+                `yaku[${lineIndex}].name must be a string`,
+              ),
+              han: parseNumberOrThrow(yakuLine['han'], `yaku[${lineIndex}].han must be a number`),
             };
           })
         : undefined;

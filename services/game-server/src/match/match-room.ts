@@ -107,8 +107,8 @@ export class MatchRoom {
     }
     if (this.kyoku.phase === 'ended') {
       this.gamePhase = MatchGamePhase.HandEnd;
-      for (let i = 0; i < 4; i++) {
-        this.scores[i as SeatIndex] = this.kyoku.players[i as SeatIndex].score;
+      for (let seatIndex = 0; seatIndex < 4; seatIndex++) {
+        this.scores[seatIndex as SeatIndex] = this.kyoku.players[seatIndex as SeatIndex].score;
       }
     }
     this.bumpRevision();
@@ -135,41 +135,45 @@ export class MatchRoom {
   private seatBindings(): ({ seat: SeatIndex; playerId: string; displayName: string } | null)[] {
     return this.seats.map((connectionId, index) => {
       if (!connectionId) return null;
-      const p = this.players.get(connectionId);
-      if (!p || p.seat === null) return null;
-      return { seat: index as SeatIndex, playerId: p.playerId, displayName: p.displayName };
+      const player = this.players.get(connectionId);
+      if (!player || player.seat === null) return null;
+      return {
+        seat: index as SeatIndex,
+        playerId: player.playerId,
+        displayName: player.displayName,
+      };
     });
   }
 
   private occupiedSeats(): number {
-    return this.seats.filter((s) => s !== null).length;
+    return this.seats.filter((connectionId) => connectionId !== null).length;
   }
 
   private bumpRevision(): void {
     this.revision += 1;
     const roomState = new RoomStateServerMessage(this.roomId, this.revision);
-    for (const p of this.players.values()) {
-      if (p.socket.readyState === p.socket.OPEN) {
-        p.socket.send(roomState.getEncoded());
+    for (const player of this.players.values()) {
+      if (player.socket.readyState === player.socket.OPEN) {
+        player.socket.send(roomState.getEncoded());
       }
     }
   }
 
   broadcastSnapshots(): void {
-    for (const p of this.players.values()) {
+    for (const player of this.players.values()) {
       const snapshot = buildMatchSnapshot(
         this.ruleset.id,
         this.revision,
         this.gamePhase,
         this.seatBindings(),
         this.kyoku,
-        p.seat,
+        player.seat,
         this.ruleset,
       );
       const wire = toMatchSnapshotWire(snapshot);
       const msg = new MatchSnapshotServerMessage(this.roomId, wire);
-      if (p.socket.readyState === p.socket.OPEN) {
-        p.socket.send(msg.getEncoded());
+      if (player.socket.readyState === player.socket.OPEN) {
+        player.socket.send(msg.getEncoded());
       }
     }
   }

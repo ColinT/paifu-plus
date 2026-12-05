@@ -35,7 +35,7 @@ export class IttsuuChecker implements YakuChecker {
 
 export class SanankouChecker implements YakuChecker {
   detect({ triplets }: YakuCheckContext): readonly YakuLine[] {
-    if (triplets.filter((trip) => !trip.open).length === 3) {
+    if (triplets.filter((triplet) => !triplet.open).length === 3) {
       return [{ name: '三暗刻', han: 2 }];
     }
     return [];
