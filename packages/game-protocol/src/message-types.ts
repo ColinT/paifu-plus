@@ -92,7 +92,6 @@ export type JoinRoomClientMessageWire = {
   readonly type: ClientMessageType.JoinRoom;
   readonly roomId: string;
   readonly rulesetId: string;
-  readonly idToken: string;
   readonly displayName?: string;
 };
 

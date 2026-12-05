@@ -27,13 +27,23 @@ Match orchestration: `src/websocket/` + `src/match/`. Rules: `@paifu/rulesets` (
 
 The game-server **serializes** `match_snapshot` from authoritative in-memory state; it never parses game state from inbound JSON. Clients use `getServerMessage` / `parseMatchSnapshotWire` in `@paifu/game-protocol`.
 
+### WebSocket authentication (HTTP upgrade)
+
+Connections are **rejected** unless the client presents the same Firebase ID token as REST (`Authorization: Bearer <token>`):
+
+- **Non-browser clients**: send `Authorization` on the WebSocket upgrade request.
+- **Browsers** (cannot set upgrade headers from JS): put the token on the URL query  
+  `wss://host/?access_token=<Firebase ID token>` (`access_token` is defined in `read-id-token-from-upgrade-request.ts`).
+
+After a successful upgrade, the socket is bound to Firebase `uid` for the lifetime of the connection. **`join_room` does not carry a token.**
+
 ### Client → server
 
-| `type`        | Purpose                                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------------------------- |
-| `ping`        | Keepalive                                                                                                 |
-| `join_room`   | `{ roomId, rulesetId, idToken, displayName? }` — Firebase ID token (same as REST Bearer); seats use `uid` |
-| `game_action` | `{ roomId, action }` — riichi game intent                                                                 |
+| `type`        | Purpose                                                 |
+| ------------- | ------------------------------------------------------- |
+| `ping`        | Keepalive                                               |
+| `join_room`   | `{ roomId, rulesetId, displayName? }` — seat uses `uid` |
+| `game_action` | `{ roomId, action }` — riichi game intent               |
 
 `rulesetId`: `mahjong-soul-standard` or alias `riichi-default` (Mahjong Soul 四人東 baseline).
 

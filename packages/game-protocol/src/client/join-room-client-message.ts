@@ -7,7 +7,6 @@ export class JoinRoomClientMessage extends ClientWireMessage {
   constructor(
     readonly roomId: string,
     readonly rulesetId: string,
-    readonly idToken: string,
     readonly displayName?: string,
   ) {
     super();
@@ -17,7 +16,7 @@ export class JoinRoomClientMessage extends ClientWireMessage {
     if (wire.type !== ClientMessageType.JoinRoom) {
       throw new Error('JoinRoomClientMessage.fromWire expects type "join_room"');
     }
-    return new JoinRoomClientMessage(wire.roomId, wire.rulesetId, wire.idToken, wire.displayName);
+    return new JoinRoomClientMessage(wire.roomId, wire.rulesetId, wire.displayName);
   }
 
   toWire(): JoinRoomClientMessageWire {
@@ -25,7 +24,6 @@ export class JoinRoomClientMessage extends ClientWireMessage {
       type: ClientMessageType.JoinRoom,
       roomId: this.roomId,
       rulesetId: this.rulesetId,
-      idToken: this.idToken,
       ...(this.displayName !== undefined ? { displayName: this.displayName } : {}),
     };
   }

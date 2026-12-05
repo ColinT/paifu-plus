@@ -15,7 +15,7 @@ export class FirebaseIdTokenInvalidError extends Error {
   }
 }
 
-/** Verifies a Firebase ID token from WebSocket `join_room` (same tokens as REST Bearer auth). */
+/** Verifies a Firebase ID token (REST Bearer or WebSocket upgrade). */
 export async function verifyFirebaseIdToken(idToken: string): Promise<DecodedIdToken> {
   const auth = getFirebaseAuth();
   if (!auth) {

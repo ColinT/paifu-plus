@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { HelloServerMessage } from '@paifu/game-protocol';
+import { createWebSocketVerifyClient } from './auth/create-websocket-verify-client.js';
 import { attachGameWebSocketHandler } from './websocket/game-websocket-handler.js';
 import { MatchRoomManager } from './match/match-room-manager.js';
 import { EXCHANGE_OAUTH_SIGN_IN_PATH } from '@paifu/oauth-exchange';
@@ -29,13 +30,21 @@ const httpApplication = createHttpApplication({
 
 const httpServer = createServer(httpApplication);
 
-const webSocketServer = new WebSocketServer({ server: httpServer });
+const webSocketServer = new WebSocketServer({
+  server: httpServer,
+  verifyClient: createWebSocketVerifyClient({ isFirebaseReady }),
+});
 const matchRoomManager = new MatchRoomManager();
 
-webSocketServer.on('connection', (webSocket) => {
+webSocketServer.on('connection', (webSocket, request) => {
+  const firebaseUser = request.firebaseUser;
+  if (!firebaseUser) {
+    webSocket.close();
+    return;
+  }
   const hello = new HelloServerMessage('@paifu/game-server');
   webSocket.send(hello.getEncoded());
-  attachGameWebSocketHandler(webSocket, matchRoomManager, { isFirebaseReady });
+  attachGameWebSocketHandler(webSocket, matchRoomManager, firebaseUser);
 });
 
 httpServer.listen(gameServerEnvironment.port, () => {
