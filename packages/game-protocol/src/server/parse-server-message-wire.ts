@@ -1,3 +1,4 @@
+import { parseMatchSnapshotServerMessageWire } from '../client/parse-match-snapshot-server-message-wire.js';
 import { ServerMessageType, type ServerMessage } from '../message-types.js';
 import { createStringSet, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
 import { parseActionRejectedServerMessageWire } from './parse-action-rejected-server-message-wire.js';
@@ -17,6 +18,7 @@ const SERVER_MESSAGE_TYPE_SET = createStringSet(
   ServerMessageType.Pong,
   ServerMessageType.Hello,
   ServerMessageType.RoomState,
+  ServerMessageType.MatchSnapshot,
   ServerMessageType.ActionRejected,
   ServerMessageType.ProtocolError,
 );
@@ -35,6 +37,8 @@ export function parseServerMessageWire(raw: unknown): ServerMessage {
       return parseHelloServerMessageWire(record);
     case ServerMessageType.RoomState:
       return parseRoomStateServerMessageWire(record);
+    case ServerMessageType.MatchSnapshot:
+      return parseMatchSnapshotServerMessageWire(record);
     case ServerMessageType.ActionRejected:
       return parseActionRejectedServerMessageWire(record);
     case ServerMessageType.ProtocolError:

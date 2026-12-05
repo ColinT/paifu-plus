@@ -45,17 +45,5 @@ export {
   type ServerMessageWire,
 } from './server/parse-server-message-wire.js';
 
-export { ClientWireMessage } from './client/client-wire-message.js';
-export { PingClientMessage } from './client/ping-client-message.js';
-export { JoinRoomClientMessage } from './client/join-room-client-message.js';
-export { GameActionClientMessage } from './client/game-action-client-message.js';
-export { getClientMessage } from './client/get-client-message.js';
-
-export { ServerWireMessage } from './server/server-wire-message.js';
-export { PongServerMessage } from './server/pong-server-message.js';
-export { HelloServerMessage } from './server/hello-server-message.js';
-export { RoomStateServerMessage } from './server/room-state-server-message.js';
-export { MatchSnapshotServerMessage } from './server/match-snapshot-server-message.js';
-export { ActionRejectedServerMessage } from './server/action-rejected-server-message.js';
-export { ProtocolErrorServerMessage } from './server/protocol-error-server-message.js';
-export { getServerMessage } from './server/get-server-message.js';
+export { parseClientMessageWire as getClientMessage } from './client/parse-client-message-wire.js';
+export { parseServerMessageWire as getServerMessage } from './server/parse-server-message-wire.js';

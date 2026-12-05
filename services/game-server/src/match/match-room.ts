@@ -1,10 +1,9 @@
 import type WebSocket from 'ws';
 import {
-  ActionRejectedServerMessage,
+  getEncodedWire,
+  ServerMessageType,
   KyokuTurnPhase,
   MatchGamePhase,
-  MatchSnapshotServerMessage,
-  RoomStateServerMessage,
 } from '@paifu/game-protocol';
 import {
   advanceDrawPhase,
@@ -152,10 +151,14 @@ export class MatchRoom {
 
   private bumpRevision(): void {
     this.revision += 1;
-    const roomState = new RoomStateServerMessage(this.roomId, this.revision);
+    const roomState = getEncodedWire({
+      type: ServerMessageType.RoomState,
+      roomId: this.roomId,
+      revision: this.revision,
+    });
     for (const player of this.players.values()) {
       if (player.socket.readyState === player.socket.OPEN) {
-        player.socket.send(roomState.getEncoded());
+        player.socket.send(roomState);
       }
     }
   }
@@ -172,9 +175,13 @@ export class MatchRoom {
         this.ruleset,
       );
       const wire = toMatchSnapshotWire(snapshot);
-      const msg = new MatchSnapshotServerMessage(this.roomId, wire);
+      const msg = getEncodedWire({
+        type: ServerMessageType.MatchSnapshot,
+        roomId: this.roomId,
+        snapshot: wire,
+      });
       if (player.socket.readyState === player.socket.OPEN) {
-        player.socket.send(msg.getEncoded());
+        player.socket.send(msg);
       }
     }
   }
@@ -182,6 +189,12 @@ export class MatchRoom {
   private sendRejected(connectionId: string, roomId: string, reason: string): void {
     const player = this.players.get(connectionId);
     if (!player || player.socket.readyState !== player.socket.OPEN) return;
-    player.socket.send(new ActionRejectedServerMessage(roomId, reason).getEncoded());
+    player.socket.send(
+      getEncodedWire({
+        type: ServerMessageType.ActionRejected,
+        roomId,
+        reason,
+      }),
+    );
   }
 }

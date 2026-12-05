@@ -2,13 +2,12 @@ import { randomUUID } from 'node:crypto';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import type WebSocket from 'ws';
 import {
-  GameActionClientMessage,
-  getClientMessage,
-  JoinRoomClientMessage,
-  PingClientMessage,
-  PongServerMessage,
+  ClientMessageType,
+  getEncodedWire,
+  parseClientMessageWire,
   ProtocolErrorCode,
-  ProtocolErrorServerMessage,
+  ServerMessageType,
+  type JoinRoomClientMessageWire,
 } from '@paifu/game-protocol';
 import { resolvePlayerDisplayName } from '../auth/resolve-player-display-name.js';
 import type { MatchRoomManager } from '../match/match-room-manager.js';
@@ -22,23 +21,26 @@ export function attachGameWebSocketHandler(
 
   webSocket.on('message', (data) => {
     try {
-      const clientMessage = getClientMessage(JSON.parse(String(data)));
-      if (clientMessage instanceof PingClientMessage) {
-        webSocket.send(new PongServerMessage().getEncoded());
-        return;
-      }
-      if (clientMessage instanceof JoinRoomClientMessage) {
-        handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
-        return;
-      }
-      if (clientMessage instanceof GameActionClientMessage) {
-        roomManager.routeGameAction(connectionId, clientMessage.roomId, clientMessage.action);
-        return;
+      const clientMessage = parseClientMessageWire(JSON.parse(String(data)));
+      switch (clientMessage.type) {
+        case ClientMessageType.Ping:
+          webSocket.send(getEncodedWire({ type: ServerMessageType.Pong }));
+          return;
+        case ClientMessageType.JoinRoom:
+          handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
+          return;
+        case ClientMessageType.GameAction:
+          roomManager.routeGameAction(connectionId, clientMessage.roomId, clientMessage.action);
+          return;
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'invalid message';
       webSocket.send(
-        new ProtocolErrorServerMessage(ProtocolErrorCode.BadMessage, message).getEncoded(),
+        getEncodedWire({
+          type: ServerMessageType.ProtocolError,
+          code: ProtocolErrorCode.BadMessage,
+          message,
+        }),
       );
     }
   });
@@ -52,7 +54,7 @@ function handleJoinRoom(
   webSocket: WebSocket,
   roomManager: MatchRoomManager,
   connectionId: string,
-  clientMessage: JoinRoomClientMessage,
+  clientMessage: JoinRoomClientMessageWire,
   firebaseUser: DecodedIdToken,
 ): void {
   const playerId = firebaseUser.uid;
@@ -68,7 +70,11 @@ function handleJoinRoom(
   );
   if (error) {
     webSocket.send(
-      new ProtocolErrorServerMessage(ProtocolErrorCode.JoinFailed, error).getEncoded(),
+      getEncodedWire({
+        type: ServerMessageType.ProtocolError,
+        code: ProtocolErrorCode.JoinFailed,
+        message: error,
+      }),
     );
   }
 }

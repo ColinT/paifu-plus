@@ -25,7 +25,7 @@ Do **not** hang new HTTP handlers off raw `createServer` callbacks. Extend the v
 
 Match orchestration: `src/websocket/` + `src/match/`. Rules: `@paifu/rulesets` (`RiichiRulesetPolicy`). Engine: `@paifu/riichi-core`.
 
-The game-server **serializes** `match_snapshot` from authoritative in-memory state; it never parses game state from inbound JSON. Clients use `getServerMessage` / `parseMatchSnapshotWire` in `@paifu/game-protocol`.
+The game-server **serializes** `match_snapshot` from authoritative in-memory state; it never parses game state from inbound JSON. Clients use `parseServerMessageWire` / `parseMatchSnapshotWire` in `@paifu/game-protocol`.
 
 ### WebSocket authentication (HTTP upgrade)
 
