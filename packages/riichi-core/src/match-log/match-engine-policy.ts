@@ -30,6 +30,20 @@ export interface MatchEnginePolicy {
     seat: OriginalSeat,
     ruleset: RiichiRuleset,
   ): readonly TileGameAction[];
+  /** Seats that must send a message before this beat can commit. */
+  requiredResponders(record: MatchRecord, ruleset: RiichiRuleset): readonly OriginalSeat[];
+  /** True when every {@link requiredResponders} seat has an entry in `partial`. */
+  isBeatReady(
+    record: MatchRecord,
+    partial: ReadonlyMap<OriginalSeat, TileGameAction>,
+    ruleset: RiichiRuleset,
+  ): boolean;
+  /** Add implicit pass for pass-only seats; validate required responses. */
+  completeBeatResponses(
+    record: MatchRecord,
+    partial: ReadonlyMap<OriginalSeat, TileGameAction>,
+    ruleset: RiichiRuleset,
+  ): ReadonlyMap<OriginalSeat, TileGameAction> | { readonly error: string };
   resolveRound(
     record: MatchRecord,
     responses: ReadonlyMap<OriginalSeat, TileGameAction>,

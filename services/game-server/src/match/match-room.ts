@@ -9,11 +9,13 @@ import {
   buildMatchSnapshotFromRecord,
   gameActionFromWire,
   originalSeatFromWireSeat,
+  tileGameActionsEqual,
   type KyokuState,
   type MatchRecord,
   type OriginalSeat,
   type RiichiRuleset,
   type SeatIndex,
+  type TileGameAction,
 } from '@paifu/riichi-core';
 import type { GameAction } from '@paifu/game-protocol';
 
@@ -31,6 +33,8 @@ export class MatchRoom {
   readonly seats: (string | null)[] = [null, null, null, null];
   record: MatchRecord | null = null;
   gamePhase: MatchGamePhase = MatchGamePhase.Waiting;
+  /** Responses collected for the open action beat (cleared after log commit). */
+  readonly pendingBeatResponses = new Map<OriginalSeat, TileGameAction>();
 
   constructor(
     readonly roomId: string,
@@ -84,15 +88,33 @@ export class MatchRoom {
 
     const originalSeat = originalSeatFromWireSeat(player.seat);
     const decoded = gameActionFromWire(this.record.tileCatalog, action);
-    const responses = new Map<OriginalSeat, import('@paifu/riichi-core').TileGameAction>([
-      [originalSeat, decoded],
-    ]);
+    const legal = engine.legalTileActions(this.record, originalSeat, this.ruleset);
+    if (legal.length === 0) {
+      this.sendRejected(connectionId, this.roomId, 'no action for this seat this beat');
+      return;
+    }
+    if (!legal.some((candidate) => tileGameActionsEqual(candidate, decoded))) {
+      this.sendRejected(connectionId, this.roomId, 'action not legal for seat');
+      return;
+    }
 
-    const resolved = engine.resolveRound(this.record, responses, this.ruleset);
+    if (engine.requiredResponders(this.record, this.ruleset).includes(originalSeat)) {
+      this.pendingBeatResponses.set(originalSeat, decoded);
+    }
+
+    if (!engine.isBeatReady(this.record, this.pendingBeatResponses, this.ruleset)) {
+      this.bumpRevision();
+      this.broadcastSnapshots();
+      return;
+    }
+
+    const resolved = engine.resolveRound(this.record, this.pendingBeatResponses, this.ruleset);
     if ('error' in resolved) {
       this.sendRejected(connectionId, this.roomId, resolved.error);
       return;
     }
+
+    this.pendingBeatResponses.clear();
 
     this.record = {
       ...this.record,
@@ -143,6 +165,7 @@ export class MatchRoom {
     }
 
     const started = engine.startMatch({ seed, startingScores }, this.ruleset);
+    this.pendingBeatResponses.clear();
     this.record = {
       ...started.record,
       kyokuLog: [...started.events],
