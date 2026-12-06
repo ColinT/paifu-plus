@@ -1,6 +1,7 @@
 /** Scoring primitives; full win pipeline is ruleset-owned via {@link WinScoringPolicy}. */
 
-export { calcFu, isDealerSeatWind, isPinfuShape } from './fu.js';
+export { isDealerSeatWind } from './dealer-seat.js';
+export type { FuCalcContext, FuScoringPolicy } from './fu-scoring-policy.js';
 export {
   buildTilesOnlyYakuContext,
   buildYakuCheckContext,

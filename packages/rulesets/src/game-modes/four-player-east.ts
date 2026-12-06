@@ -9,6 +9,7 @@ import type {
   ScoringShapePolicy,
   WinScoringPolicy,
   YakuScoringPolicy,
+  FuScoringPolicy,
 } from '@paifu/riichi-core';
 
 /**
@@ -24,6 +25,7 @@ export interface FourPlayerEastPickableOptions {
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly chiitoitsuMode?: ChiitoitsuModeId;
   readonly yakuScoring: YakuScoringPolicy;
+  readonly fuScoring: FuScoringPolicy;
   readonly meldRules: MeldRulesPolicy;
   readonly scoringShape: ScoringShapePolicy;
   readonly winScoring: WinScoringPolicy;

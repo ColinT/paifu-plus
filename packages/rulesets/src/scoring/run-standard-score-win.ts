@@ -1,6 +1,5 @@
 import { MeldKind, Yaku } from '@paifu/game-protocol';
 import {
-  calcFu,
   concealedScoringTiles,
   decompose,
   detectYaku,
@@ -80,12 +79,13 @@ function placements(
 
 export function runStandardScoreWin(
   request: AgariScoreRequest,
-  policies: Pick<RiichiRuleset, 'scoringShape' | 'yakuScoring'>,
+  policies: Pick<RiichiRuleset, 'scoringShape' | 'yakuScoring' | 'fuScoring'>,
   winScoring: Pick<WinScoringPolicy, 'limitBase' | 'formatScoreText'>,
 ): AgariComposition {
   const hand = buildAgariHandView(request);
   const shape = policies.scoringShape;
   const yakuScoring = policies.yakuScoring;
+  const fuScoring = policies.fuScoring;
   const catalog = hand.tileCatalog;
   const concealedTiles = [...hand.concealed, hand.winningTile];
   const meldTiles = hand.melds.flatMap((meld) => meld.tiles);
@@ -130,7 +130,12 @@ export function runStandardScoreWin(
       const { lines } = detectYakuFromContext(tileContext, hand, yakuScoring, shape, {
         standardDetectors: yakuScoring.chiitoitsuDetectors,
       });
-      return finalizeStandard(lines, 25, dora, doraLines(dora));
+      return finalizeStandard(
+        lines,
+        fuScoring.fuForChiitoitsu({ hand, menzen }),
+        dora,
+        doraLines(dora),
+      );
     }
   }
 
@@ -161,7 +166,13 @@ export function runStandardScoreWin(
       else {
         const baseHan = lines.reduce((sum, line) => sum + line.han, 0);
         if (baseHan === 0) continue;
-        const fu = calcFu(full, decomposition.pair, place.wait, hand, menzen);
+        const fu = fuScoring.fuForStandardHand({
+          sets: full,
+          pair: decomposition.pair,
+          wait: place.wait,
+          hand,
+          menzen,
+        });
         res = finalizeStandard(lines, fu, dora, doraLines(dora));
       }
       if (!best || res.base > best.base || (res.base === best.base && res.han > best.han)) {

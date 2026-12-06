@@ -7,6 +7,7 @@ import type { WinScoringPolicy } from './scoring/win-scoring-policy.js';
 import type { YakuScoringPolicy } from './scoring/yaku-scoring-policy.js';
 import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchPaymentsPolicy } from './scoring/match-payments-policy.js';
+import type { FuScoringPolicy } from './scoring/fu-scoring-policy.js';
 
 /** Selected preset for one match (metadata + policy hooks — behavior lives in `@paifu/rulesets`). */
 export interface RiichiRuleset {
@@ -17,6 +18,7 @@ export interface RiichiRuleset {
   /** Used when initializing {@link KyokuState.chiitoitsuMode}. */
   readonly chiitoitsuMode?: ChiitoitsuModeId;
   readonly yakuScoring: YakuScoringPolicy;
+  readonly fuScoring: FuScoringPolicy;
   readonly winScoring: WinScoringPolicy;
   readonly meldRules: MeldRulesPolicy;
   readonly scoringShape: ScoringShapePolicy;

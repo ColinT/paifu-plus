@@ -6,6 +6,8 @@ export interface LadderScoringOptions {
   readonly kiriageMangan: boolean;
   readonly countAkaDora: boolean;
   readonly doraScheme: DoraSchemeId;
+  /** Fu when the pair is both seat and round wind (same tile). Stacked +2+2 = 4; some tables use 2 once. */
+  readonly doubleWindPairFu: 2 | 4;
 }
 
 export const ladderScoringOptions: LadderScoringOptions = {
@@ -13,4 +15,5 @@ export const ladderScoringOptions: LadderScoringOptions = {
   kiriageMangan: true,
   countAkaDora: true,
   doraScheme: DoraScheme.FourPlayerStandard,
+  doubleWindPairFu: 4,
 };

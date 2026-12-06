@@ -122,7 +122,8 @@ export {
   type ChiitoitsuModeId,
 } from './scoring/chiitoitsu.js';
 export { standardFormatScoreText } from './scoring/payment-text.js';
-export { calcFu, isDealerSeatWind } from './scoring/fu.js';
+export { isDealerSeatWind } from './scoring/dealer-seat.js';
+export type { FuCalcContext, FuScoringPolicy } from './scoring/fu-scoring-policy.js';
 export { decompose, isTenpai, kokushiInfo, waits } from './scoring/decompose.js';
 export { buildTilesOnlyYakuContext, concealedScoringTiles } from './scoring/yaku/context.js';
 export type { AgariScoreRequest } from './scoring/agari-score-request.js';

@@ -10,6 +10,7 @@ import { standardRiichiScoringShape } from '../riichi/standard-riichi-scoring-sh
 import { runStandardScoreWin } from '../scoring/run-standard-score-win.js';
 import { ladderScoringOptions } from './ladder-scoring-options.js';
 import { ladderYakuScoring } from './ladder-yaku-scoring.js';
+import { ladderFuScoring } from './ladder-fu-scoring.js';
 
 function yakumanLimitKind(yakumanCount: number): ScoreLimitKind {
   if (yakumanCount === 2) return ScoreLimitKind.DoubleYakuman;
@@ -44,7 +45,11 @@ export const ladderWinScoring: WinScoringPolicy = {
   scoreWin(request: AgariScoreRequest): AgariComposition {
     return runStandardScoreWin(
       request,
-      { scoringShape: standardRiichiScoringShape, yakuScoring: ladderYakuScoring },
+      {
+        scoringShape: standardRiichiScoringShape,
+        yakuScoring: ladderYakuScoring,
+        fuScoring: ladderFuScoring,
+      },
       this,
     );
   },
