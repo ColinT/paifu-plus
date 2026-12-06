@@ -1,13 +1,17 @@
 import { Yaku } from '@paifu/game-protocol';
+import type { YakuCheckContext, YakuScoringPolicy } from '@paifu/riichi-core';
 import {
-  standardConditionalSituationCheckers,
-  standardRiichiYakuCheckers,
-  yakumanCheckers,
-  conditionalOpenRiichiChecker,
-  openRiichiDealInYakumanChecker,
-  type YakuCheckContext,
-  type YakuScoringPolicy,
-} from '@paifu/riichi-core';
+  ladderChiitoitsuDetectors,
+  ladderConditionalDetectors,
+  ladderStandardDetectors,
+  ladderYakumanDetectors,
+  openRiichiDealInYakumanDetector,
+} from './ladder-yaku-detectors.js';
+import {
+  ladderComposeConditionalLines,
+  ladderComposeStandardLines,
+  ladderComposeYakuman,
+} from './ladder-yaku-composition.js';
 
 const YAKUMAN_YAKU = new Set<Yaku>([
   Yaku.ThirteenOrphans,
@@ -76,17 +80,28 @@ export function ladderHanFor(yaku: Yaku, context: YakuCheckContext): number {
   }
 }
 
-/** Ladder: open-riichi deal-in yakuman unless loser proves every discard was furiten deal-in. */
-const ladderOpenRiichiDealInYakuman = openRiichiDealInYakumanChecker({
+const ladderOpenRiichiDealInYakuman = openRiichiDealInYakumanDetector({
   enabled: true,
   allowProofDefense: true,
 });
 
 export const ladderYakuScoring: YakuScoringPolicy = {
-  standardCheckers: standardRiichiYakuCheckers,
-  yakumanCheckers,
-  conditionalCheckers: [...standardConditionalSituationCheckers, conditionalOpenRiichiChecker],
-  conditionalYakumanCheckers: [ladderOpenRiichiDealInYakuman],
+  standardDetectors: ladderStandardDetectors,
+  yakumanDetectors: ladderYakumanDetectors,
+  conditionalDetectors: ladderConditionalDetectors,
+  conditionalYakumanDetectors: [ladderOpenRiichiDealInYakuman],
+  chiitoitsuDetectors: ladderChiitoitsuDetectors,
+
+  composeStandardLines(matched, ctx) {
+    return ladderComposeStandardLines(ladderYakuScoring, matched, ctx);
+  },
+  composeYakuman(matched, ctx, conditionalMatched) {
+    return ladderComposeYakuman(ladderYakuScoring, matched, ctx, conditionalMatched);
+  },
+  composeConditionalLines(conditionalMatched, ctx) {
+    return ladderComposeConditionalLines(ladderYakuScoring, conditionalMatched, ctx);
+  },
+
   hanFor: ladderHanFor,
   countsAsYakuman: (yaku) => YAKUMAN_YAKU.has(yaku),
 };

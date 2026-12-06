@@ -5,10 +5,8 @@ import { akaCount, doraHanFor } from './hand.js';
 import { scoringTileCounts, scoringTileFor } from './scoring-tile.js';
 import { defaultChiitoitsuMode } from './chiitoitsu.js';
 import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
-import { collectAllConditionalYakuLines, collectYakuLines } from './yaku-scoring-policy.js';
 import { buildTilesOnlyYakuContext, concealedScoringTiles } from './yaku/context.js';
-import { chiitoitsuHandCheckers } from './standard-riichi-yaku-checkers.js';
-import { detectYaku } from './yaku/collect-detected-yaku.js';
+import { detectYaku, detectYakuFromContext } from './yaku/collect-detected-yaku.js';
 import { calcFu, isDealerSeatWind } from './fu.js';
 import { SetKind } from './set-kind.js';
 import { WaitType } from './wait-type.js';
@@ -117,9 +115,10 @@ export function runStandardScoreWin(
         menzen,
         concealedScoringTiles(catalog, winContext.concealed, winContext.winningTile),
       );
-      const shapeLines = collectYakuLines(scoring, tileContext, chiitoitsuHandCheckers);
-      const situationalLines = collectAllConditionalYakuLines(scoring, tileContext, winContext);
-      return finalizeStandard([...situationalLines, ...shapeLines], 25, dora, doraLines(dora));
+      const { lines } = detectYakuFromContext(tileContext, winContext, scoring, {
+        standardDetectors: scoring.chiitoitsuDetectors,
+      });
+      return finalizeStandard(lines, 25, dora, doraLines(dora));
     }
   }
 

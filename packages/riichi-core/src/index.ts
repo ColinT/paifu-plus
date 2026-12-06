@@ -84,6 +84,8 @@ export {
   playerTenpaiAtExhaustiveDraw,
 } from './engine/exhaustive-draw.js';
 export { WaitType } from './scoring/wait-type.js';
+export { SetKind } from './scoring/set-kind.js';
+export { defaultChiitoitsuMode, isChiitoitsu } from './scoring/chiitoitsu.js';
 export { runStandardScoreWin } from './scoring/standard-score-win.js';
 export { standardFormatScoreText } from './scoring/payment-text.js';
 export type { ScoreLimit, WinScoringPolicy } from './scoring/win-scoring-policy.js';
@@ -91,17 +93,30 @@ export { agariDeltas, ryuukyokuDeltas } from './scoring/score.js';
 export { isTenpai, waits } from './scoring/decompose.js';
 export {
   ScoringTile,
+  DRAGON_SCORING_TILES,
+  GREEN_SCORING_TILE_SET,
+  WIND_SCORING_TILES,
   type ScoringTileCounts,
   emptyScoringTileCounts,
   getScoringTileCount,
+  incrementScoringTileCount,
+  isHonorScoringTile,
+  isSuitedScoringTile,
+  isTerminalOrHonorScoringTile,
+  isTerminalScoringTile,
   scoringTileCounts,
   scoringTileFor,
+  scoringTileToWind,
+  windToScoringTile,
 } from './scoring/scoring-tile.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
-export type { Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';
+export type { FullSet, Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';
 export type { YakuScoringPolicy } from './scoring/yaku-scoring-policy.js';
-export type { YakuChecker } from './scoring/yaku/yaku-checker.js';
-export type { ConditionalYakuChecker } from './scoring/yaku/conditional-yaku-checker.js';
+export type {
+  ConditionalYakuDetector,
+  YakuDetector,
+  YakuDetectorId,
+} from './scoring/yaku/yaku-detector.js';
 export type {
   ConditionalYakuContext,
   WinMatchContext,
@@ -111,17 +126,16 @@ export type {
 export { buildWinMatchContext } from './scoring/yaku/conditional-yaku-context.js';
 export type { YakuCheckContext } from './scoring/yaku/context.js';
 export type { ParsedHand } from './scoring/yaku/parsed-hand.js';
-export type { OpenRiichiDealInYakumanRule } from './scoring/yaku/checkers/open-riichi-checkers.js';
+export { detectYaku, detectYakuFromContext } from './scoring/yaku/collect-detected-yaku.js';
 export {
-  standardRiichiYakuCheckers,
-  standardConditionalSituationCheckers,
-  chiitoitsuHandCheckers,
-  yakumanCheckers,
-} from './scoring/standard-riichi-yaku-checkers.js';
-export {
-  conditionalOpenRiichiChecker,
-  openRiichiDealInYakumanChecker,
-} from './scoring/yaku/checkers/open-riichi-checkers.js';
-export { collectYakuLines } from './scoring/yaku-scoring-policy.js';
+  isChankanWin,
+  isDoubleRiichi,
+  isHaitei,
+  isHoutei,
+  isRinshanWin,
+  loserPlayer,
+  loserProvesAllDiscardsWouldDealIn,
+  winnerPlayer,
+} from './scoring/win-situation.js';
 export { gameActionFromWire, gameActionToWire } from './wire-game-action.js';
 export type { TileGameAction } from './wire-game-action.js';

@@ -8,12 +8,15 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@paifu/game-protocol": "*"
   },
   "devDependencies": {
-    "typescript": "^5.7.2"
+    "@paifu/rulesets": "*",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
 }
