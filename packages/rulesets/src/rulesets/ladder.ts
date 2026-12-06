@@ -7,6 +7,7 @@ import { ladderWinScoring } from '../ladder/ladder-win-scoring.js';
 import { ladderYakuScoring } from '../ladder/ladder-yaku-scoring.js';
 import { standardRiichiMeldRules } from '../riichi/standard-meld-rules.js';
 import { standardRiichiScoringShape } from '../riichi/standard-riichi-scoring-shape.js';
+import { standardMatchPayments } from '../riichi/standard-match-payments.js';
 
 const LADDER_TILESET = ladderYonmaRiichiTileset();
 
@@ -19,6 +20,7 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
   meldRules: standardRiichiMeldRules,
   scoringShape: standardRiichiScoringShape,
   winScoring: ladderWinScoring,
+  matchPayments: standardMatchPayments,
   matchEngine: ladderMatchEngine,
 });
 

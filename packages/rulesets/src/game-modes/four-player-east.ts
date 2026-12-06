@@ -2,6 +2,7 @@ import type { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import type {
   ChiitoitsuModeId,
   MatchEnginePolicy,
+  MatchPaymentsPolicy,
   MatchTileset,
   MeldRulesPolicy,
   RiichiRuleset,
@@ -26,6 +27,7 @@ export interface FourPlayerEastPickableOptions {
   readonly meldRules: MeldRulesPolicy;
   readonly scoringShape: ScoringShapePolicy;
   readonly winScoring: WinScoringPolicy;
+  readonly matchPayments: MatchPaymentsPolicy;
   readonly matchEngine?: MatchEnginePolicy;
 }
 

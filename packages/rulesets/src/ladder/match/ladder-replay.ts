@@ -1,4 +1,4 @@
-import { KyokuTurnPhase } from '@paifu/game-protocol';
+import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
   OriginalSeat,
   advanceDrawPhase,
@@ -18,6 +18,7 @@ import {
   type SeatIndex,
   type TileGameAction,
 } from '@paifu/riichi-core';
+import { applyClaimWindowResponse } from './ladder-claim-window.js';
 
 function makePlayer(
   seat: SeatIndex,
@@ -85,6 +86,7 @@ function kyokuStateFromDeal(
     phase: dealerHand.length % 3 === 2 ? KyokuTurnPhase.Discard : KyokuTurnPhase.Draw,
     lastDiscard: null,
     claimPasses: new Set(),
+    claimWindowCalls: new Map(),
     pendingClaims: [],
     handEnd: null,
     exhaustiveDraw: null,
@@ -105,11 +107,17 @@ export function applyActionLikeMatchRoom(
     }
   }
 
-  const wire = gameActionToWire(current.tileCatalog, action);
-  const result = applyPlayerAction(current, seat, wire, ruleset);
-  if (result.error) return result;
+  if (current.phase === KyokuTurnPhase.ClaimWindow && action.kind !== GameActionKind.Kyuushu) {
+    const claimResult = applyClaimWindowResponse(current, seat, action, ruleset);
+    if (claimResult.error) return claimResult;
+    current = claimResult.state;
+  } else {
+    const wire = gameActionToWire(current.tileCatalog, action);
+    const result = applyPlayerAction(current, seat, wire, ruleset);
+    if (result.error) return result;
+    current = result.state;
+  }
 
-  current = result.state;
   if (current.phase === KyokuTurnPhase.Draw && current.turnSeat !== null) {
     current = advanceDrawPhase(current, ruleset);
   }

@@ -127,7 +127,16 @@ export { decompose, isTenpai, kokushiInfo, waits } from './scoring/decompose.js'
 export { buildTilesOnlyYakuContext, concealedScoringTiles } from './scoring/yaku/context.js';
 export type { AgariScoreRequest } from './scoring/agari-score-request.js';
 export type { ScoreLimit, WinScoringPolicy } from './scoring/win-scoring-policy.js';
-export { agariDeltas, ryuukyokuDeltas } from './scoring/score.js';
+export {
+  agariDeltas,
+  agariDeltasWithPolicy,
+  ryuukyokuDeltas,
+  ryuukyokuDeltasWithPolicy,
+} from './scoring/score.js';
+export {
+  createStandardMatchPayments,
+  type MatchPaymentsPolicy,
+} from './scoring/match-payments-policy.js';
 export {
   ScoringTile,
   DRAGON_SCORING_TILES,

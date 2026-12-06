@@ -1,11 +1,11 @@
 import { HandEndKind } from '@paifu/game-protocol';
 import {
   OriginalSeat,
-  agariDeltas,
+  agariDeltasWithPolicy,
   latestDealEvent,
   originalSeatToKyokuSeat,
   originalSeatToSeatIndex,
-  ryuukyokuDeltas,
+  ryuukyokuDeltasWithPolicy,
   seatIndexToOriginalSeat,
   type AgariComposition,
   type AgariOutcome,
@@ -60,7 +60,7 @@ export function settleSingleAgari(params: {
       : seatIndexToOriginalSeat(params.loserSeatIndex, deal.dealerOriginalSeat);
 
   const from = params.isTsumo ? params.winnerSeatIndex : params.loserSeatIndex!;
-  const { deltas } = agariDeltas({
+  const { deltas } = agariDeltasWithPolicy(params.ruleset.matchPayments, {
     winner: params.winnerSeatIndex,
     from,
     dealerSeat: params.state.dealerSeat,
@@ -97,6 +97,7 @@ export function settleSingleAgari(params: {
 
 export function settleExhaustiveDraw(params: {
   readonly record: MatchRecord;
+  readonly ruleset: RiichiRuleset;
   readonly tenpaiBySeatIndex: readonly [boolean, boolean, boolean, boolean];
 }): ScoreResult {
   const deal = latestDealEvent(params.record.kyokuLog);
@@ -110,7 +111,7 @@ export function settleExhaustiveDraw(params: {
       scoreText: '',
     };
   }
-  const deltas = ryuukyokuDeltas([...params.tenpaiBySeatIndex]);
+  const deltas = ryuukyokuDeltasWithPolicy(params.ruleset.matchPayments, params.tenpaiBySeatIndex);
   return {
     valid: true,
     kind: 'exhaustiveDraw',
@@ -139,7 +140,38 @@ export function settledScoreFromHandEnd(
       flags[2] === true,
       flags[3] === true,
     ];
-    return settleExhaustiveDraw({ record, tenpaiBySeatIndex: tenpai });
+    return settleExhaustiveDraw({ record, ruleset, tenpaiBySeatIndex: tenpai });
+  }
+
+  if (
+    summary.kind === HandEndKind.Ron &&
+    summary.additionalRonWinners &&
+    summary.additionalRonWinners.length > 0
+  ) {
+    const winningTile = summary.winningTile;
+    const compositions = [
+      {
+        winnerSeatIndex: summary.winner,
+        winningTile,
+        composition: ruleset.winScoring.scoreWin({
+          state,
+          winner: summary.winner,
+          isTsumo: false,
+          winningTile,
+        }),
+      },
+      ...summary.additionalRonWinners.map((extra) => ({
+        winnerSeatIndex: extra.winner,
+        winningTile: extra.winningTile,
+        composition: ruleset.winScoring.scoreWin({
+          state,
+          winner: extra.winner,
+          isTsumo: false,
+          winningTile: extra.winningTile,
+        }),
+      })),
+    ];
+    return settleMultiRonAgari({ record, state, ruleset, compositions });
   }
 
   const isTsumo = summary.kind === HandEndKind.Tsumo;
@@ -167,6 +199,7 @@ export function settledScoreFromHandEnd(
 export function settleMultiRonAgari(params: {
   readonly record: MatchRecord;
   readonly state: KyokuState;
+  readonly ruleset: RiichiRuleset;
   readonly compositions: readonly {
     readonly winnerSeatIndex: SeatIndex;
     readonly composition: AgariComposition;
@@ -190,16 +223,18 @@ export function settleMultiRonAgari(params: {
   const winsByKyokuSeat: Partial<Record<import('@paifu/riichi-core').KyokuSeat, AgariOutcome>> = {};
   const texts: string[] = [];
 
-  for (const win of params.compositions) {
+  for (let index = 0; index < params.compositions.length; index += 1) {
+    const win = params.compositions[index]!;
     if (!win.composition.valid) continue;
-    const { deltas } = agariDeltas({
+    const sticks = index === 0 ? params.state.riichiSticks : 0;
+    const { deltas } = agariDeltasWithPolicy(params.ruleset.matchPayments, {
       winner: win.winnerSeatIndex,
       from: discarderSeat,
       dealerSeat: params.state.dealerSeat,
       isTsumo: false,
       base: win.composition.base,
       honba: params.state.honba,
-      sticks: 0,
+      sticks,
     });
     for (let seatIndex = 0; seatIndex < 4; seatIndex += 1) {
       const original = seatIndexToOriginalSeat(seatIndex as SeatIndex, deal.dealerOriginalSeat);

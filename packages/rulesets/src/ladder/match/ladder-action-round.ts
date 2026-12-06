@@ -17,6 +17,7 @@ import {
   type SeatIndex,
   type TileGameAction,
 } from '@paifu/riichi-core';
+import { claimWindowResponded } from './ladder-claim-window.js';
 import { isRonFuriten } from './ladder-furiten.js';
 import { replayKyokuFromRecord } from './ladder-replay.js';
 
@@ -30,7 +31,12 @@ function filterLadderLegalActions(
 ): TileGameAction[] {
   const player = state.players[seatIndex];
   return actions.filter((action) => {
-    if (action.kind === GameActionKind.Riichi && player.score < 1000) return false;
+    if (
+      action.kind === GameActionKind.Riichi &&
+      player.score < ruleset.matchPayments.riichiDeposit
+    ) {
+      return false;
+    }
     if (action.kind === GameActionKind.Ron && isRonFuriten(state, seatIndex, ruleset)) {
       return false;
     }
@@ -47,6 +53,7 @@ export function ladderLegalTileActions(
   if (!deal) return [];
   const state = replayKyokuFromRecord(record, ruleset);
   const seatIndex = originalSeatToSeatIndex(seat, deal.dealerOriginalSeat);
+  if (claimWindowResponded(state, seatIndex)) return [];
   const legal = getLegalTileActions(state, seatIndex, ruleset);
   return filterLadderLegalActions(state, seatIndex, ruleset, legal);
 }
@@ -117,7 +124,7 @@ export function nextImplicitPassAction(
     if (actionRoundParticipation(record, seat, ruleset) !== 'pass-only') continue;
     const seatIndex = originalSeatToSeatIndex(seat, deal.dealerOriginalSeat);
     if (seatIndex === discarder) continue;
-    if (state.claimPasses.has(seatIndex)) continue;
+    if (claimWindowResponded(state, seatIndex)) continue;
     return playerActionEvent(record, seat, { kind: GameActionKind.Pass });
   }
   return null;

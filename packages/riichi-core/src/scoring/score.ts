@@ -1,3 +1,6 @@
+import type { MatchPaymentsPolicy } from './match-payments-policy.js';
+import { createStandardMatchPayments } from './match-payments-policy.js';
+
 /** Per-seat payment deltas for agari and ryuukyoku (standard four-player math). */
 
 export interface AgariPayments {
@@ -6,13 +9,15 @@ export interface AgariPayments {
   winnerGain: number;
 }
 
-/**
- * Build per-seat deltas for a win. winner/from/dealerSeat are indices into the
- * 4-array; from === winner means tsumo. Honba adds 300 (ron) / 100 each (tsumo);
- * the winner also collects sticks*1000 riichi deposits.
- */
-const roundUp = (value: number) => Math.ceil(value / 100) * 100;
+const defaultPayments = createStandardMatchPayments({
+  riichiDeposit: 1000,
+  riichiStickPayout: 1000,
+  honbaTsumoPerPayer: 100,
+  honbaRonFromLoser: 300,
+  exhaustiveDrawPool: 3000,
+});
 
+/** @deprecated Prefer {@link RiichiRuleset.matchPayments}. */
 export function agariDeltas(opts: {
   winner: number;
   from: number;
@@ -22,48 +27,24 @@ export function agariDeltas(opts: {
   honba: number;
   sticks: number;
 }): AgariPayments {
-  const { winner, from, dealerSeat, isTsumo, base, honba, sticks } = opts;
-  const isDealer = winner === dealerSeat;
-  const deltas = [0, 0, 0, 0];
-  let gain = 0;
-
-  if (isTsumo) {
-    if (isDealer) {
-      const each = roundUp(base * 2) + honba * 100;
-      for (let seat = 0; seat < 4; seat++)
-        if (seat !== winner) {
-          deltas[seat] -= each;
-          gain += each;
-        }
-    } else {
-      const nonDealerPay = roundUp(base) + honba * 100;
-      const dealerPay = roundUp(base * 2) + honba * 100;
-      for (let seat = 0; seat < 4; seat++) {
-        if (seat === winner) continue;
-        const pay = seat === dealerSeat ? dealerPay : nonDealerPay;
-        deltas[seat] -= pay;
-        gain += pay;
-      }
-    }
-  } else {
-    const total = roundUp(base * (isDealer ? 6 : 4)) + honba * 300;
-    deltas[from] -= total;
-    gain += total;
-  }
-  gain += sticks * 1000;
-  deltas[winner] += gain;
-  return { deltas, winnerGain: gain };
+  return defaultPayments.agariDeltas(opts);
 }
 
-/** Ryuukyoku noten payments: 3000 total exchanged between tenpai and noten. */
+/** @deprecated Prefer {@link RiichiRuleset.matchPayments}. */
 export function ryuukyokuDeltas(tenpai: boolean[]): number[] {
-  const tenpaiCount = tenpai.filter(Boolean).length;
-  const deltas = [0, 0, 0, 0];
-  if (tenpaiCount === 0 || tenpaiCount === 4) return deltas;
-  const recv = 3000 / tenpaiCount;
-  const pay = 3000 / (4 - tenpaiCount);
-  for (let seat = 0; seat < 4; seat++) {
-    deltas[seat] = tenpai[seat] ? recv : -pay;
-  }
-  return deltas;
+  return [...defaultPayments.exhaustiveDrawDeltas(tenpai)];
+}
+
+export function agariDeltasWithPolicy(
+  payments: MatchPaymentsPolicy,
+  opts: Parameters<MatchPaymentsPolicy['agariDeltas']>[0],
+): AgariPayments {
+  return payments.agariDeltas(opts);
+}
+
+export function ryuukyokuDeltasWithPolicy(
+  payments: MatchPaymentsPolicy,
+  tenpai: readonly boolean[],
+): readonly number[] {
+  return payments.exhaustiveDrawDeltas(tenpai);
 }

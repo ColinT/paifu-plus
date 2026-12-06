@@ -13,6 +13,12 @@ export type HandEndWinScoring = {
   readonly yaku: readonly HandEndYakuLine[];
 };
 
+export type HandEndRonWinnerSummary = {
+  readonly winner: SeatIndex;
+  readonly loser: SeatIndex;
+  readonly winningTile: TileId;
+} & HandEndWinScoring;
+
 export type HandEndSummary =
   | ({
       readonly kind: HandEndKind.Tsumo;
@@ -26,6 +32,7 @@ export type HandEndSummary =
       readonly loser: SeatIndex;
       readonly winningTile: TileId;
       readonly scoreDeltas: readonly [number, number, number, number];
+      readonly additionalRonWinners?: readonly HandEndRonWinnerSummary[];
     } & HandEndWinScoring)
   | {
       readonly kind: HandEndKind.Ryuukyoku;
@@ -55,6 +62,15 @@ export function toHandEnd(catalog: TileCatalog, handEnd: HandEndSummary): HandEn
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
         yaku: handEnd.yaku,
+        additionalRonWinners: handEnd.additionalRonWinners?.map((extra) => ({
+          winner: extra.winner,
+          losingSeat: extra.loser,
+          winningTile: tileToWire(catalog, extra.winningTile),
+          han: extra.han,
+          fu: extra.fu,
+          scoreText: extra.scoreText,
+          yaku: extra.yaku,
+        })),
       };
     case HandEndKind.Ryuukyoku:
       return { kind: HandEndKind.Ryuukyoku, tenpaiSeats: [...handEnd.tenpaiSeats] };

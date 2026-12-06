@@ -85,6 +85,7 @@ export function createInitialKyoku(context: KyokuInitContext): KyokuState {
       dealerSeat === roundWindSeat(context.round) ? KyokuTurnPhase.Discard : KyokuTurnPhase.Draw,
     lastDiscard: null,
     claimPasses: new Set(),
+    claimWindowCalls: new Map(),
     pendingClaims: [],
     handEnd: null,
     exhaustiveDraw: null,
@@ -232,7 +233,7 @@ export function getLegalTileActions(
       if (
         player.menzen &&
         !player.riichi &&
-        player.score >= 1000 &&
+        player.score >= ruleset.matchPayments.riichiDeposit &&
         isTenpaiAfterDiscard(catalog, player, candidateTile, ruleset)
       ) {
         if (canOfferTsumogiriDiscard(player, candidateTile)) {
@@ -347,6 +348,7 @@ function discardTile(
   state.turnSeat = null;
   state.phase = KyokuTurnPhase.ClaimWindow;
   state.claimPasses = new Set();
+  state.claimWindowCalls = new Map();
   state.pendingClaims = [];
   player.riichiDeclaredThisTurn = false;
   if (player.riichi && player.ippatsu) player.ippatsu = false;
@@ -361,8 +363,9 @@ function declareRiichi(
   ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
-  if (player.score < 1000) return { state, error: 'not enough points for riichi' };
-  player.score -= 1000;
+  const deposit = ruleset.matchPayments.riichiDeposit;
+  if (player.score < deposit) return { state, error: 'not enough points for riichi' };
+  player.score -= deposit;
   state.riichiSticks += 1;
   player.riichi = true;
   player.ippatsu = true;
@@ -615,6 +618,7 @@ function claimKakan(
   state.phase = KyokuTurnPhase.ClaimWindow;
   state.lastDiscard = { tile, seat };
   state.claimPasses = new Set();
+  state.claimWindowCalls = new Map();
   return { state };
 }
 
@@ -664,6 +668,7 @@ function cloneState(state: KyokuState): KyokuState {
     doraIndicators: state.doraIndicators.slice(),
     uraIndicators: state.uraIndicators.slice(),
     claimPasses: new Set(state.claimPasses),
+    claimWindowCalls: new Map(state.claimWindowCalls),
     pendingClaims: state.pendingClaims.slice(),
     exhaustiveDraw: state.exhaustiveDraw
       ? {

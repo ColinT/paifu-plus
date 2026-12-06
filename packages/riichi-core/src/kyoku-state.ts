@@ -29,6 +29,8 @@ export interface KyokuState {
   lastDiscard: { tile: TileId; seat: SeatIndex } | null;
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<SeatIndex>;
+  /** Non-pass responses on the current claim window (ron / open meld), before resolution. */
+  claimWindowCalls: Map<SeatIndex, import('./wire-game-action.js').TileGameAction>;
   pendingClaims: SeatIndex[];
   handEnd: HandEndSummary | null;
   /** Set when `phase` is `exhaustive_draw` until the hand ends. */

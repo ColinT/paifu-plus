@@ -100,6 +100,7 @@ export function kyokuForAgari(options: AgariFixtureOptions): KyokuState {
     phase: KyokuTurnPhase.Discard,
     lastDiscard,
     claimPasses: new Set(),
+    claimWindowCalls: new Map(),
     pendingClaims: [],
     handEnd: null,
     exhaustiveDraw: null,

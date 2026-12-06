@@ -2,7 +2,7 @@ import { HandEndKind } from '@paifu/game-protocol';
 import type { HandEndSummary } from '../hand-end-summary.js';
 import type { KyokuState } from '../kyoku-state.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
-import { agariDeltas, ryuukyokuDeltas } from '../scoring/score.js';
+import { agariDeltasWithPolicy, ryuukyokuDeltasWithPolicy } from '../scoring/score.js';
 import { evaluateWin } from '../scoring/legal-win.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';
@@ -39,7 +39,7 @@ export function scoreHandEnd(
     throw new Error('scoreHandEnd called without a valid yaku hand');
   }
   const from = isTsumo ? winner : loser!;
-  const { deltas } = agariDeltas({
+  const { deltas } = agariDeltasWithPolicy(ruleset.matchPayments, {
     winner,
     from,
     dealerSeat: state.dealerSeat,
@@ -80,7 +80,7 @@ export function scoreExhaustiveDrawHandEnd(
   _state: KyokuState,
   tenpaiFlags: readonly [boolean, boolean, boolean, boolean],
 ): HandEndSummary {
-  const deltas = ryuukyokuDeltas([...tenpaiFlags]);
+  const deltas = ryuukyokuDeltasWithPolicy(_ruleset.matchPayments, tenpaiFlags);
   const tenpaiSeats = ([0, 1, 2, 3] as const).filter((seat) => tenpaiFlags[seat]);
   return {
     kind: HandEndKind.Ryuukyoku,
