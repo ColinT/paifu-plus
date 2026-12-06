@@ -154,6 +154,19 @@ function buildSuitedDoraSuccessors(): Readonly<Record<TileIdentity, TileIdentity
 
 const SUITED_DORA_SUCCESSOR = buildSuitedDoraSuccessors();
 
+const SUITED_IDENTITY_META: ReadonlyMap<
+  TileIdentity,
+  { readonly suit: Suit; readonly rank: number }
+> = (() => {
+  const map = new Map<TileIdentity, { suit: Suit; rank: number }>();
+  for (const suit of [Suit.Man, Suit.Pin, Suit.Sou]) {
+    for (let rank = 1; rank <= 9; rank++) {
+      map.set(suitedIdentity(suit, rank), { suit, rank });
+    }
+  }
+  return map;
+})();
+
 /** Yonma standard: indicator → next identity in suit/wind/dragon cycle. */
 export function fourPlayerStandardDoraSuccessor(indicator: TileIdentity): TileIdentity {
   if (WIND_TILE_IDENTITIES.has(indicator)) {
@@ -185,18 +198,14 @@ export function isTerminalOrHonorIdentity(identity: TileIdentity): boolean {
   return isHonorIdentity(identity) || isTerminalIdentity(identity);
 }
 
+/** Suited man/pin/sou of a scoring identity; `null` for honors (and any non-suited identity). */
 export function suitedSuitOfIdentity(identity: TileIdentity): Suit | null {
-  if (isHonorIdentity(identity)) return null;
-  if (identity.startsWith('riichi.m.')) return Suit.Man;
-  if (identity.startsWith('riichi.p.')) return Suit.Pin;
-  if (identity.startsWith('riichi.s.')) return Suit.Sou;
-  return null;
+  return SUITED_IDENTITY_META.get(identity)?.suit ?? null;
 }
 
+/** Rank 1–9 for a suited scoring identity; `null` for honors. */
 export function suitedRankOfIdentity(identity: TileIdentity): number | null {
-  const suit = suitedSuitOfIdentity(identity);
-  if (!suit) return null;
-  return Number(identity.slice(`riichi.${suit}.`.length));
+  return SUITED_IDENTITY_META.get(identity)?.rank ?? null;
 }
 
 /** Lowest tile in a sequence meld (ranks 1–7 only). */
