@@ -19,7 +19,7 @@ Then open `http://localhost:4200/`.
 
 Optional WebSocket ping (dev configuration only) talks to `services/game-server`:
 
-Home → **Ping** sends `PingClientMessage` and expects `HelloServerMessage` / `PongServerMessage` from `@paifu/game-protocol`.
+Home → **Ping** sends a `ClientMessageType.Ping` wire object and expects `hello` / `pong` server messages from `@paifu/game-protocol`.
 
 ## Firebase
 

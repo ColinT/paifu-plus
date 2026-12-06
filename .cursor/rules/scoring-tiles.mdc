@@ -1,0 +1,11 @@
+---
+description: Scoring uses ScoringTile string enum, not numeric tile indices
+globs: packages/riichi-core/src/scoring/**
+alwaysApply: false
+---
+
+# Scoring tile model
+
+- **`TileIdentity`** (`tile-identity.ts`): canonical string enum for each scoring identity (`riichi.m.1`, `riichi.z.east`, …). Catalog `TileDefinition.identity` uses this enum; **`ScoringTile`** in scoring code is the same values (`export const ScoringTile = TileIdentity`).
+- **`TileId`**: physical/catalog tile (wire, engine, red vs plain). Convert with `scoringTileFor(catalog, tileId)` at scoring boundaries.
+- Do **not** use numeric 34-indices. Use `HONOR_TILE_IDENTITIES`, `TERMINAL_TILE_IDENTITIES`, and `fourPlayerStandardDoraSuccessor` (enum maps) on `TileIdentity` / `ScoringTile`.

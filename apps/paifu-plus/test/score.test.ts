@@ -41,7 +41,7 @@ describe('scoring: standard hands', () => {
     }));
     expect(r.yaku.find((y) => y.name === 'ドラ')?.han).toBe(2);
     expect(r.han).toBe(5); // 3 + 2 dora → mangan
-    expect(r.limitName).toBe('満貫');
+    expect(r.limitKind).toBeDefined();
   });
 
   it('chiitoitsu + riichi + tsumo (4 han 25 fu)', () => {

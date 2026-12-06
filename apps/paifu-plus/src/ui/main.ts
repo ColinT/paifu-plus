@@ -89,7 +89,9 @@ const replay = mountReplay(replayEl, {
       state.activeKyoku = Math.max(0, state.game.kyokus.length - 1);
       refreshActiveRoundView();  // textarea shows just the active round
       if (mode === 'editor') renderAll();
-    } catch (err) { console.warn('Could not import replay log into editor:', err); }
+    } catch (error) {
+      console.warn('Could not import replay log into editor:', error);
+    }
   },
 });
 replayEl.style.display = 'none';
@@ -524,7 +526,9 @@ function quickSave() {
     writeSave(rec);
     currentSaveId = rec.id;
     flash(`Saved “${rec.title}”`);
-  } catch (err) { alert('Save failed: ' + (err as Error).message); }
+  } catch (error) {
+    alert('Save failed: ' + (error as Error).message);
+  }
 }
 
 /** Restore a saved record: the model is authoritative, the stream reproduces the
@@ -733,7 +737,9 @@ function openImportDialog() {
       } else {
         importJsonText(new TextDecoder().decode(buf));
       }
-    } catch (err) { alert('Import failed: ' + (err as Error).message); }
+    } catch (error) {
+      alert('Import failed: ' + (error as Error).message);
+    }
   }
 
   function importJsonText(text: string) {
@@ -789,7 +795,9 @@ async function exportPdf(lang: 'en' | 'ja', scope: Scope = 'game') {
     const suffix = scope === 'round' ? `_${roundLabel(state.game.kyokus[state.activeKyoku])}` : '';
     downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${baseName()}${suffix}_${lang}.pdf`);
     flash('Downloaded PDF');
-  } catch (err) { alert('PDF export failed: ' + (err as Error).message); }
+  } catch (error) {
+    alert('PDF export failed: ' + (error as Error).message);
+  }
 }
 
 const jsonText = (scope: Scope = 'game') => JSON.stringify(buildLog(scope));

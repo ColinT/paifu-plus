@@ -1,11 +1,11 @@
 import { createServer } from 'node:http';
+import { WebSocketEvent } from '@paifu/http';
 import { WebSocketServer } from 'ws';
-import {
-  HelloServerMessage,
-  PingClientMessage,
-  PongServerMessage,
-  getClientMessage,
-} from '@paifu/game-protocol';
+import { encodeJson, ServerMessageType } from '@paifu/game-protocol';
+import { createWebSocketVerifyClient } from './auth/create-websocket-verify-client.js';
+import { firebaseUserForRequest } from './auth/firebase-user-for-request.js';
+import { attachGameWebSocketHandler } from './websocket/game-websocket-handler.js';
+import { MatchRoomManager } from './match/match-room-manager.js';
 import { EXCHANGE_OAUTH_SIGN_IN_PATH } from '@paifu/oauth-exchange';
 import { createHttpApplication } from './http/create-http-application.js';
 import {
@@ -32,21 +32,20 @@ const httpApplication = createHttpApplication({
 
 const httpServer = createServer(httpApplication);
 
-const webSocketServer = new WebSocketServer({ server: httpServer });
+const webSocketServer = new WebSocketServer({
+  server: httpServer,
+  verifyClient: createWebSocketVerifyClient({ isFirebaseReady }),
+});
+const matchRoomManager = new MatchRoomManager();
 
-webSocketServer.on('connection', (webSocket) => {
-  const hello = new HelloServerMessage('@paifu/game-server');
-  webSocket.send(hello.getEncoded());
-  webSocket.on('message', (data) => {
-    try {
-      const clientMessage = getClientMessage(JSON.parse(String(data)));
-      if (clientMessage instanceof PingClientMessage) {
-        webSocket.send(new PongServerMessage().getEncoded());
-      }
-    } catch {
-      // ignore malformed frames in skeleton
-    }
-  });
+webSocketServer.on(WebSocketEvent.Connection, (webSocket, request) => {
+  const firebaseUser = firebaseUserForRequest(request);
+  if (!firebaseUser) {
+    webSocket.close();
+    return;
+  }
+  webSocket.send(encodeJson({ type: ServerMessageType.Hello, service: '@paifu/game-server' }));
+  attachGameWebSocketHandler(webSocket, matchRoomManager, firebaseUser);
 });
 
 httpServer.listen(gameServerEnvironment.port, () => {

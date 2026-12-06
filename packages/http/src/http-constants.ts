@@ -58,3 +58,12 @@ export const HttpCorsAllowedHeaders = [HttpHeader.Authorization, HttpHeader.Cont
 export const HttpOAuthExchangeAllowedMethods = [HttpMethod.Options, HttpMethod.Post].join(', ');
 
 export const HttpOAuthExchangeAllowedHeaders = HttpHeader.ContentType;
+
+/** Event names for browser `WebSocket` and Node `ws` sockets / `WebSocketServer`. */
+export const WebSocketEvent = {
+  Close: 'close',
+  Connection: 'connection',
+  Error: 'error',
+  Message: 'message',
+  Open: 'open',
+} as const;

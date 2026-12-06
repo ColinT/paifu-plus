@@ -1,0 +1,29 @@
+import type { DecodedIdToken } from 'firebase-admin/auth';
+import { getFirebaseAuth } from '../firebase-admin.js';
+
+export class FirebaseAuthUnavailableError extends Error {
+  constructor() {
+    super('Firebase Admin is not configured');
+    this.name = 'FirebaseAuthUnavailableError';
+  }
+}
+
+export class FirebaseIdTokenInvalidError extends Error {
+  constructor() {
+    super('Firebase ID token verification failed');
+    this.name = 'FirebaseIdTokenInvalidError';
+  }
+}
+
+/** Verifies a Firebase ID token (REST Bearer or WebSocket upgrade). */
+export async function verifyFirebaseIdToken(idToken: string): Promise<DecodedIdToken> {
+  const auth = getFirebaseAuth();
+  if (!auth) {
+    throw new FirebaseAuthUnavailableError();
+  }
+  try {
+    return await auth.verifyIdToken(idToken);
+  } catch {
+    throw new FirebaseIdTokenInvalidError();
+  }
+}

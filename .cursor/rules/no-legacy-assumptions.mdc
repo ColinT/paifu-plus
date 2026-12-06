@@ -1,0 +1,23 @@
+---
+description: Greenfield wire and data—no backward-compat shims unless the user says so
+alwaysApply: true
+---
+
+# No legacy assumptions
+
+Treat **paifu-plus** (especially game-server, `game-protocol`, `riichi-core`, `rulesets`) as **greenfield** unless the user explicitly names a compatibility requirement (specific deployment, migration window, or external caller).
+
+## Do not
+
+- Register **duplicate wire ids**, alias tables, or deprecated enum values “for old clients.”
+- Keep **dual parsers**, optional fields only to accept unmigrated JSON, or mappers between “old” and “new” shapes.
+- Add **fallback chains** that invent missing data (e.g. defaulting away required fields that were removed).
+- Preserve dead compatibility code “just in case” when you are already editing that area.
+
+## Do
+
+- **One canonical contract** per concern; document it in README or package rules.
+- **Parse strictly** with `@paifu/parse`; reject unknown `rulesetId`, message types, and missing required fields.
+- **Rename and break** when simplifying—update all call sites in this monorepo, not parallel legacy entry points.
+
+If compatibility is truly required, the user will say so; implement the smallest explicit bridge they describe, not a general legacy layer.
