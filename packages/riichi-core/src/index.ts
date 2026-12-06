@@ -33,7 +33,6 @@ export {
   suitedIdentity,
 } from './tile-identity.js';
 export type { ScoringShapePolicy } from './scoring-shape-policy.js';
-export { DoraScheme, type DoraSchemeId, doraScoringTileFromIndicator } from './dora.js';
 export {
   TileCatalog,
   honorDefinition,
@@ -85,12 +84,19 @@ export {
 } from './engine/exhaustive-draw.js';
 export { WaitType } from './scoring/wait-type.js';
 export { SetKind } from './scoring/set-kind.js';
-export { defaultChiitoitsuMode, isChiitoitsu } from './scoring/chiitoitsu.js';
-export { runStandardScoreWin } from './scoring/standard-score-win.js';
+export {
+  ChiitoitsuMode,
+  defaultChiitoitsuMode,
+  isChiitoitsu,
+  type ChiitoitsuModeId,
+} from './scoring/chiitoitsu.js';
 export { standardFormatScoreText } from './scoring/payment-text.js';
+export { calcFu, isDealerSeatWind } from './scoring/fu.js';
+export { decompose, isTenpai, kokushiInfo, waits } from './scoring/decompose.js';
+export { buildTilesOnlyYakuContext, concealedScoringTiles } from './scoring/yaku/context.js';
+export type { AgariScoreRequest } from './scoring/agari-score-request.js';
 export type { ScoreLimit, WinScoringPolicy } from './scoring/win-scoring-policy.js';
 export { agariDeltas, ryuukyokuDeltas } from './scoring/score.js';
-export { isTenpai, waits } from './scoring/decompose.js';
 export {
   ScoringTile,
   DRAGON_SCORING_TILES,
@@ -104,13 +110,15 @@ export {
   isSuitedScoringTile,
   isTerminalOrHonorScoringTile,
   isTerminalScoringTile,
+  roundWind,
+  seatWind,
   scoringTileCounts,
   scoringTileFor,
   scoringTileToWind,
   windToScoringTile,
 } from './scoring/scoring-tile.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
-export type { FullSet, Rules, ScoreResult, WinContext, YakuLine } from './scoring/types.js';
+export type { AgariHandView, FullSet, ScoreResult, YakuLine } from './scoring/types.js';
 export type { YakuScoringPolicy } from './scoring/yaku-scoring-policy.js';
 export type {
   ConditionalYakuDetector,

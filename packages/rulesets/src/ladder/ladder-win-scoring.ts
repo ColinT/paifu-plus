@@ -1,11 +1,14 @@
 import {
-  runStandardScoreWin,
   standardFormatScoreText,
+  type AgariScoreRequest,
   type ScoreLimit,
   type ScoreResult,
-  type WinContext,
   type WinScoringPolicy,
 } from '@paifu/riichi-core';
+import { standardRiichiScoringShape } from '../riichi/standard-riichi-scoring-shape.js';
+import { runStandardScoreWin } from '../scoring/run-standard-score-win.js';
+import { ladderScoringOptions } from './ladder-scoring-options.js';
+import { ladderYakuScoring } from './ladder-yaku-scoring.js';
 
 function yakumanLimitName(yakumanCount: number): string {
   if (yakumanCount === 1) return 'Yakuman';
@@ -15,12 +18,7 @@ function yakumanLimitName(yakumanCount: number): string {
 }
 
 /** Ladder limit table: double+ yakuman, counted yakuman, mangan steps, kiriage mangan. */
-export function ladderLimitBase(
-  han: number,
-  fu: number,
-  yakumanCount: number,
-  ctx: WinContext,
-): ScoreLimit {
+export function ladderLimitBase(han: number, fu: number, yakumanCount: number): ScoreLimit {
   if (yakumanCount > 0) {
     return { base: 8000 * yakumanCount, name: yakumanLimitName(yakumanCount) };
   }
@@ -30,7 +28,10 @@ export function ladderLimitBase(
   if (han >= 6) return { base: 3000, name: 'Half Mangan' };
   if (han >= 5) return { base: 2000, name: 'Mangan' };
   const base = fu * Math.pow(2, 2 + han);
-  if (ctx.rules.kiriageMangan && ((han === 4 && fu === 30) || (han === 3 && fu === 60))) {
+  if (
+    ladderScoringOptions.kiriageMangan &&
+    ((han === 4 && fu === 30) || (han === 3 && fu === 60))
+  ) {
     return { base: 2000, name: 'Mangan' };
   }
   if (base >= 2000) return { base: 2000, name: 'Mangan' };
@@ -40,7 +41,11 @@ export function ladderLimitBase(
 export const ladderWinScoring: WinScoringPolicy = {
   limitBase: ladderLimitBase,
   formatScoreText: standardFormatScoreText,
-  scoreWin(ctx: WinContext): ScoreResult {
-    return runStandardScoreWin(ctx, this);
+  scoreWin(request: AgariScoreRequest): ScoreResult {
+    return runStandardScoreWin(
+      request,
+      { scoringShape: standardRiichiScoringShape, yakuScoring: ladderYakuScoring },
+      this,
+    );
   },
 };

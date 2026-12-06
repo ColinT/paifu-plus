@@ -3,7 +3,6 @@ import type { RiichiRuleset } from '../riichi-ruleset.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';
 import type { ScoreResult } from './types.js';
-import { buildWinContext } from './win-context.js';
 
 export function evaluateWin(
   state: KyokuState,
@@ -12,8 +11,7 @@ export function evaluateWin(
   winningTile: TileId,
   ruleset: RiichiRuleset,
 ): ScoreResult {
-  const ctx = buildWinContext(state, winner, isTsumo, winningTile, ruleset);
-  return ruleset.winScoring.scoreWin(ctx);
+  return ruleset.winScoring.scoreWin({ state, winner, isTsumo, winningTile });
 }
 
 export function isLegalWin(

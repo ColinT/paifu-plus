@@ -33,6 +33,7 @@ import {
 } from '@paifu/riichi-core';
 import { Yaku } from '@paifu/game-protocol';
 import { LadderDetectorId } from './ladder-yaku-detector-ids.js';
+import { ladderScoringOptions } from './ladder-scoring-options.js';
 
 function dragonTripletCount(triplets: readonly FullSet[]): number {
   return triplets.filter((triplet) => DRAGON_SCORING_TILES.includes(triplet.anchor)).length;
@@ -132,16 +133,16 @@ const yakuhaiChun: YakuDetector = {
 const yakuhaiSeatWind: YakuDetector = {
   id: LadderDetectorId.YakuhaiSeatWind,
   yaku: Yaku.SeatWind,
-  matches({ triplets, win }) {
-    return hasTripletAnchor(triplets, windToScoringTile(win.seatWind));
+  matches({ triplets, hand }) {
+    return hasTripletAnchor(triplets, windToScoringTile(hand.seatWind));
   },
 };
 
 const yakuhaiRoundWind: YakuDetector = {
   id: LadderDetectorId.YakuhaiRoundWind,
   yaku: Yaku.PrevalentWind,
-  matches({ triplets, win }) {
-    return hasTripletAnchor(triplets, windToScoringTile(win.roundWind));
+  matches({ triplets, hand }) {
+    return hasTripletAnchor(triplets, windToScoringTile(hand.roundWind));
   },
 };
 
@@ -156,9 +157,9 @@ const littleThreeDragons: YakuDetector = {
 const tanyao: YakuDetector = {
   id: LadderDetectorId.Tanyao,
   yaku: Yaku.AllSimples,
-  matches({ tiles, open, win }) {
+  matches({ tiles, open }) {
     if (!tiles.every((tile) => !isTerminalOrHonorScoringTile(tile))) return false;
-    if (open && win.rules.kuitan === false) return false;
+    if (open && !ladderScoringOptions.kuitan) return false;
     return true;
   },
 };
@@ -166,12 +167,12 @@ const tanyao: YakuDetector = {
 const pinfu: YakuDetector = {
   id: LadderDetectorId.Pinfu,
   yaku: Yaku.Pinfu,
-  matches({ parsed, sequences, menzen, win }) {
+  matches({ parsed, sequences, menzen, hand }) {
     if (!menzen || sequences.length !== 4 || parsed.waitType !== WaitType.Ryanmen) return false;
     const pairYakuhai =
       DRAGON_SCORING_TILES.includes(parsed.pair) ||
-      parsed.pair === windToScoringTile(win.roundWind) ||
-      parsed.pair === windToScoringTile(win.seatWind);
+      parsed.pair === windToScoringTile(hand.roundWind) ||
+      parsed.pair === windToScoringTile(hand.seatWind);
     return !pairYakuhai;
   },
 };
@@ -211,11 +212,11 @@ const toitoi: YakuDetector = {
 const sevenPairs: YakuDetector = {
   id: LadderDetectorId.SevenPairs,
   yaku: Yaku.SevenPairs,
-  matches({ tiles, win }) {
-    if (win.melds.length > 0) return false;
+  matches({ tiles, hand }) {
+    if (hand.melds.length > 0) return false;
     const counts = emptyScoringTileCounts();
     for (const tile of tiles) incrementScoringTileCount(counts, tile);
-    const mode = win.rules.chiitoitsuMode ?? defaultChiitoitsuMode();
+    const mode = hand.kyoku.chiitoitsuMode ?? defaultChiitoitsuMode();
     return isChiitoitsu(counts, mode);
   },
 };
@@ -435,14 +436,14 @@ const conditionalRiichi: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalRiichi,
   yaku: Yaku.Riichi,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
       (match) => {
         const player = winnerPlayer(match);
         return Boolean(player.riichi && !player.openRiichi && !isDoubleRiichi(match));
       },
-      () => Boolean(winContext.riichi && !winContext.doubleRiichi),
+      () => Boolean(hand.riichi && !hand.doubleRiichi),
     );
   },
 };
@@ -451,11 +452,11 @@ const conditionalDoubleRiichi: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalDoubleRiichi,
   yaku: Yaku.DoubleRiichi,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
       (match) => isDoubleRiichi(match),
-      () => Boolean(winContext.doubleRiichi),
+      () => Boolean(hand.doubleRiichi),
     );
   },
 };
@@ -464,11 +465,11 @@ const conditionalIppatsu: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalIppatsu,
   yaku: Yaku.Ippatsu,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
       (match) => winnerPlayer(match).ippatsu,
-      () => Boolean(winContext.ippatsu),
+      () => Boolean(hand.ippatsu),
     );
   },
 };
@@ -476,8 +477,8 @@ const conditionalIppatsu: ConditionalYakuDetector = {
 const conditionalClosedTsumo: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalClosedTsumo,
   yaku: Yaku.ClosedTsumo,
-  matches({ winContext, yakuCheckContext }) {
-    return yakuCheckContext.menzen && winContext.isTsumo;
+  matches({ hand, yakuCheckContext }) {
+    return yakuCheckContext.menzen && hand.isTsumo;
   },
 };
 
@@ -485,11 +486,11 @@ const conditionalHaitei: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalHaitei,
   yaku: Yaku.Haitei,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
-      (match) => isHaitei(match, winContext.isTsumo) && winContext.isTsumo,
-      () => Boolean(winContext.haitei && winContext.isTsumo),
+      (match) => isHaitei(match, hand.isTsumo) && hand.isTsumo,
+      () => Boolean(hand.haitei && hand.isTsumo),
     );
   },
 };
@@ -498,14 +499,11 @@ const conditionalHoutei: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalHoutei,
   yaku: Yaku.Houtei,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
-      (match) => isHoutei(match, winContext.isTsumo) && !winContext.isTsumo,
-      () =>
-        Boolean(
-          (winContext.houtei && !winContext.isTsumo) || (winContext.haitei && !winContext.isTsumo),
-        ),
+      (match) => isHoutei(match, hand.isTsumo) && !hand.isTsumo,
+      () => Boolean((hand.houtei && !hand.isTsumo) || (hand.haitei && !hand.isTsumo)),
     );
   },
 };
@@ -514,11 +512,11 @@ const conditionalRinshan: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalRinshan,
   yaku: Yaku.Rinshan,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
       (match) => isRinshanWin(match),
-      () => Boolean(winContext.rinshan),
+      () => Boolean(hand.rinshan),
     );
   },
 };
@@ -527,11 +525,11 @@ const conditionalChankan: ConditionalYakuDetector = {
   id: LadderDetectorId.ConditionalChankan,
   yaku: Yaku.Chankan,
   matches(conditionalContext) {
-    const { winContext } = conditionalContext;
+    const { hand } = conditionalContext;
     return withMatch(
       conditionalContext,
-      (match) => isChankanWin(match, winContext.isTsumo),
-      () => Boolean(winContext.chankan),
+      (match) => isChankanWin(match, hand.isTsumo),
+      () => Boolean(hand.chankan),
     );
   },
 };
@@ -581,6 +579,6 @@ export function isYakuhaiDragonDetectorId(id: string): boolean {
   return YAKUHAI_DRAGON_IDS.has(id);
 }
 
-export function windsAreDoubleYakuhai(win: YakuCheckContext['win']): boolean {
-  return win.seatWind === win.roundWind;
+export function windsAreDoubleYakuhai(hand: YakuCheckContext['hand']): boolean {
+  return hand.seatWind === hand.roundWind;
 }

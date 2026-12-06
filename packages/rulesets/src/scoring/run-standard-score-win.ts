@@ -1,23 +1,36 @@
-/** Standard riichi score search (decompositions / waits); limits come from {@link WinScoringPolicy}. */
-
 import { MeldKind, Yaku } from '@paifu/game-protocol';
-import { akaCount, doraHanFor } from './hand.js';
-import { scoringTileCounts, scoringTileFor } from './scoring-tile.js';
-import { defaultChiitoitsuMode } from './chiitoitsu.js';
-import { decompose, isChiitoitsu, kokushiInfo } from './decompose.js';
-import { buildTilesOnlyYakuContext, concealedScoringTiles } from './yaku/context.js';
-import { detectYaku, detectYakuFromContext } from './yaku/collect-detected-yaku.js';
-import { calcFu, isDealerSeatWind } from './fu.js';
-import { SetKind } from './set-kind.js';
-import { WaitType } from './wait-type.js';
-import type { FullSet, WinContext, ScoreResult, YakuLine } from './types.js';
-import type { TileCatalog } from '../tile-catalog.js';
-import type { TileId } from '../tile-definition.js';
-import type { ScoringShapePolicy } from '../scoring-shape-policy.js';
-import type { ScoringTile } from './scoring-tile.js';
-import type { WinScoringPolicy } from './win-scoring-policy.js';
+import {
+  calcFu,
+  concealedScoringTiles,
+  decompose,
+  detectYaku,
+  detectYakuFromContext,
+  buildTilesOnlyYakuContext,
+  defaultChiitoitsuMode,
+  isChiitoitsu,
+  isDealerSeatWind,
+  kokushiInfo,
+  scoringTileCounts,
+  scoringTileFor,
+  SetKind,
+  WaitType,
+  type AgariHandView,
+  type AgariScoreRequest,
+  type FullSet,
+  type RiichiRuleset,
+  type ScoreResult,
+  type ScoringShapePolicy,
+  type ScoringTile,
+  type WinScoringPolicy,
+  type YakuLine,
+} from '@paifu/riichi-core';
+import { ladderDoraBonusHan } from '../ladder/ladder-dora-scoring.js';
+import { buildAgariHandView } from './build-agari-hand-view.js';
 
-function meldToSet(catalog: TileCatalog, meld: { type: MeldKind; tiles: TileId[] }): FullSet {
+function meldToSet(
+  catalog: AgariHandView['tileCatalog'],
+  meld: { type: MeldKind; tiles: import('@paifu/riichi-core').TileId[] },
+): FullSet {
   const lowestTile = meld.tiles.slice().sort((left, right) => catalog.compare(left, right))[0]!;
   const anchor = scoringTileFor(catalog, lowestTile);
   if (meld.type === MeldKind.Chi) return { kind: SetKind.Sequence, anchor, open: true };
@@ -66,64 +79,62 @@ function placements(
 }
 
 export function runStandardScoreWin(
-  winContext: WinContext,
+  request: AgariScoreRequest,
+  policies: Pick<RiichiRuleset, 'scoringShape' | 'yakuScoring'>,
   winScoring: Pick<WinScoringPolicy, 'limitBase' | 'formatScoreText'>,
 ): ScoreResult {
-  const catalog = winContext.tileCatalog;
-  const concealedTiles = [...winContext.concealed, winContext.winningTile];
-  const meldTiles = winContext.melds.flatMap((meld) => meld.tiles);
+  const hand = buildAgariHandView(request);
+  const shape = policies.scoringShape;
+  const yakuScoring = policies.yakuScoring;
+  const catalog = hand.tileCatalog;
+  const concealedTiles = [...hand.concealed, hand.winningTile];
+  const meldTiles = hand.melds.flatMap((meld) => meld.tiles);
   const allScoringTiles = [...concealedTiles, ...meldTiles].map((tileId) =>
     scoringTileFor(catalog, tileId),
   );
   const concealedCounts = scoringTileCounts(catalog, concealedTiles);
-  const meldCount = winContext.melds.length;
-  const menzen = winContext.melds.every((meld) => meld.type === MeldKind.Ankan);
-  const dealer = isDealerSeatWind(winContext.seatWind);
-  const winningScoringTile = scoringTileFor(catalog, winContext.winningTile);
+  const meldCount = hand.melds.length;
+  const menzen = hand.melds.every((meld) => meld.type === MeldKind.Ankan);
+  const dealer = isDealerSeatWind(hand.seatWind);
+  const winningScoringTile = scoringTileFor(catalog, hand.winningTile);
 
-  const dora =
-    doraHanFor(catalog, winContext.doraScheme, winContext.doraIndicators, allScoringTiles) +
-    akaCount(catalog, concealedTiles) +
-    akaCount(catalog, meldTiles) +
-    (winContext.riichi
-      ? doraHanFor(catalog, winContext.doraScheme, winContext.uraIndicators, allScoringTiles)
-      : 0);
+  const dora = ladderDoraBonusHan(hand, concealedTiles, meldTiles, allScoringTiles);
   const doraLines = (doraCount: number): YakuLine[] =>
     doraCount > 0 ? [{ yaku: Yaku.Dora, han: doraCount }] : [];
 
-  const meldSets = winContext.melds.map((meld) => meldToSet(catalog, meld));
+  const meldSets = hand.melds.map((meld) => meldToSet(catalog, meld));
 
   if (meldCount === 0) {
-    const scoring = winContext.yakuScoring;
     const kok = kokushiInfo(concealedCounts);
     if (kok.ok) {
       const tileContext = buildTilesOnlyYakuContext(
-        winContext,
+        hand,
         menzen,
-        concealedScoringTiles(catalog, winContext.concealed, winContext.winningTile),
+        concealedScoringTiles(catalog, hand.concealed, hand.winningTile),
+        shape,
       );
       const line = {
         yaku: Yaku.ThirteenOrphans,
-        han: scoring.hanFor(Yaku.ThirteenOrphans, tileContext),
+        han: yakuScoring.hanFor(Yaku.ThirteenOrphans, tileContext),
       };
       return finalizeYakuman([line], 1);
     }
-    const chiitoitsuMode = winContext.rules.chiitoitsuMode ?? defaultChiitoitsuMode();
+    const chiitoitsuMode = hand.kyoku.chiitoitsuMode ?? defaultChiitoitsuMode();
     if (isChiitoitsu(concealedCounts, chiitoitsuMode)) {
       const tileContext = buildTilesOnlyYakuContext(
-        winContext,
+        hand,
         menzen,
-        concealedScoringTiles(catalog, winContext.concealed, winContext.winningTile),
+        concealedScoringTiles(catalog, hand.concealed, hand.winningTile),
+        shape,
       );
-      const { lines } = detectYakuFromContext(tileContext, winContext, scoring, {
-        standardDetectors: scoring.chiitoitsuDetectors,
+      const { lines } = detectYakuFromContext(tileContext, hand, yakuScoring, shape, {
+        standardDetectors: yakuScoring.chiitoitsuDetectors,
       });
       return finalizeStandard(lines, 25, dora, doraLines(dora));
     }
   }
 
   let best: ScoreResult | null = null;
-  const shape = winContext.scoringShape;
   const decomps = decompose(concealedCounts, 4 - meldCount, shape);
   for (const decomposition of decomps) {
     for (const place of placements(
@@ -135,7 +146,7 @@ export function runStandardScoreWin(
       })),
       decomposition.pair,
       winningScoringTile,
-      winContext.isTsumo,
+      hand.isTsumo,
     )) {
       const full: FullSet[] = [...place.sets, ...meldSets];
       const parsed = {
@@ -144,13 +155,13 @@ export function runStandardScoreWin(
         waitType: place.wait,
         winningTile: winningScoringTile,
       };
-      const { lines, yakuman } = detectYaku(parsed, winContext, menzen, winContext.yakuScoring);
+      const { lines, yakuman } = detectYaku(parsed, hand, menzen, yakuScoring, shape);
       let res: ScoreResult;
       if (yakuman > 0) res = finalizeYakuman(lines, yakuman);
       else {
         const baseHan = lines.reduce((sum, line) => sum + line.han, 0);
         if (baseHan === 0) continue;
-        const fu = calcFu(full, decomposition.pair, place.wait, winContext, menzen);
+        const fu = calcFu(full, decomposition.pair, place.wait, hand, menzen);
         res = finalizeStandard(lines, fu, dora, doraLines(dora));
       }
       if (!best || res.base > best.base || (res.base === best.base && res.han > best.han)) {
@@ -172,14 +183,14 @@ export function runStandardScoreWin(
   );
 
   function finalizeYakuman(lines: YakuLine[], yakuman: number): ScoreResult {
-    const { base, name } = winScoring.limitBase(0, 0, yakuman, winContext);
+    const { base, name } = winScoring.limitBase(0, 0, yakuman);
     const text = winScoring.formatScoreText(
       base,
       0,
       0,
       name ?? 'Yakuman',
       dealer,
-      winContext.isTsumo,
+      hand.isTsumo,
     );
     return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitName: name, text };
   }
@@ -190,8 +201,8 @@ export function runStandardScoreWin(
     dLines: YakuLine[],
   ): ScoreResult {
     const han = lines.reduce((sum, line) => sum + line.han, 0) + doraN;
-    const { base, name } = winScoring.limitBase(han, fu, 0, winContext);
-    const text = winScoring.formatScoreText(base, fu, han, name, dealer, winContext.isTsumo);
+    const { base, name } = winScoring.limitBase(han, fu, 0);
+    const text = winScoring.formatScoreText(base, fu, han, name, dealer, hand.isTsumo);
     return {
       valid: true,
       yaku: [...lines, ...dLines],

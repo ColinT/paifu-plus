@@ -1,6 +1,6 @@
+import type { ScoringShapePolicy } from '../../scoring-shape-policy.js';
 import type { YakuScoringPolicy } from '../yaku-scoring-policy.js';
-import type { YakuLine } from '../types.js';
-import type { WinContext } from '../types.js';
+import type { AgariHandView, YakuLine } from '../types.js';
 import { buildConditionalYakuContext } from './conditional-yaku-context.js';
 import { buildYakuCheckContext } from './context.js';
 import { matchedConditionalDetectorIds, matchedDetectorIds } from './yaku-detector.js';
@@ -9,21 +9,23 @@ import type { YakuDetector } from './yaku-detector.js';
 
 export function detectYaku(
   parsed: ParsedHand,
-  winContext: WinContext,
+  hand: AgariHandView,
   menzen: boolean,
   scoring: YakuScoringPolicy,
+  shape: ScoringShapePolicy,
 ): { lines: YakuLine[]; yakuman: number } {
-  const yakuCheckContext = buildYakuCheckContext(parsed, winContext, menzen);
-  return detectYakuFromContext(yakuCheckContext, winContext, scoring);
+  const yakuCheckContext = buildYakuCheckContext(parsed, hand, menzen, shape);
+  return detectYakuFromContext(yakuCheckContext, hand, scoring, shape);
 }
 
 export function detectYakuFromContext(
   yakuCheckContext: ReturnType<typeof buildYakuCheckContext>,
-  winContext: WinContext,
+  hand: AgariHandView,
   scoring: YakuScoringPolicy,
+  shape: ScoringShapePolicy,
   options?: { readonly standardDetectors?: readonly YakuDetector[] },
 ): { lines: YakuLine[]; yakuman: number } {
-  const match = winContext.match ?? null;
+  const match = hand.match ?? null;
   const conditionalContext = buildConditionalYakuContext(yakuCheckContext, match);
 
   const yakumanMatched = matchedDetectorIds(scoring.yakumanDetectors, yakuCheckContext);

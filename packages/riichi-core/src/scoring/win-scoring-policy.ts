@@ -1,4 +1,5 @@
-import type { ScoreResult, WinContext } from './types.js';
+import type { AgariScoreRequest } from './agari-score-request.js';
+import type { ScoreResult } from './types.js';
 
 /** Base points `a` and optional limit hand label. */
 export interface ScoreLimit {
@@ -7,11 +8,10 @@ export interface ScoreLimit {
 }
 
 /**
- * Ruleset-owned win valuation: limits (kiriage, yakuman multiples), display text, and full {@link scoreWin}.
- * Engine calls `ruleset.winScoring.scoreWin` only — not a core default.
+ * Ruleset-owned win valuation and full score pipeline from {@link AgariScoreRequest}.
  */
 export interface WinScoringPolicy {
-  limitBase(han: number, fu: number, yakumanCount: number, ctx: WinContext): ScoreLimit;
+  limitBase(han: number, fu: number, yakumanCount: number): ScoreLimit;
 
   formatScoreText(
     base: number,
@@ -22,5 +22,5 @@ export interface WinScoringPolicy {
     isTsumo: boolean,
   ): string;
 
-  scoreWin(ctx: WinContext): ScoreResult;
+  scoreWin(request: AgariScoreRequest): ScoreResult;
 }

@@ -1,3 +1,8 @@
-/** Scoring entrypoints; win valuation is ruleset-owned via {@link WinScoringPolicy}. */
+/** Scoring primitives; full win pipeline is ruleset-owned via {@link WinScoringPolicy}. */
 
-export { runStandardScoreWin } from './standard-score-win.js';
+export { calcFu, isDealerSeatWind, isPinfuShape } from './fu.js';
+export {
+  buildTilesOnlyYakuContext,
+  buildYakuCheckContext,
+  concealedScoringTiles,
+} from './yaku/context.js';

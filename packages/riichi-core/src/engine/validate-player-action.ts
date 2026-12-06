@@ -47,7 +47,7 @@ function isTenpaiAfterDiscard(
   const catalog = state.tileCatalog;
   const remaining = player.concealed.filter((tile) => tile !== discard);
   if (remaining.length % 3 !== 1) return false;
-  const mode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  const mode = ruleset.chiitoitsuMode ?? defaultChiitoitsuMode();
   return (
     waitingTiles(catalog, remaining, player.melds.length, ruleset.scoringShape, mode).length > 0
   );

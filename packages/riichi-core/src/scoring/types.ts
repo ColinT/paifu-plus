@@ -1,44 +1,34 @@
 import type { HandEndYakuLine, MeldKind, Wind } from '@paifu/game-protocol';
+import type { KyokuState } from '../kyoku-state.js';
+import type { SeatIndex } from '../seat.js';
 import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
-import type { ScoringShapePolicy } from '../scoring-shape-policy.js';
-import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
-import type { ScoringTile } from './scoring-tile.js';
-import type { DoraSchemeId } from '../dora.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
-import type { ChiitoitsuModeId } from './chiitoitsu.js';
+import type { ScoringTile } from './scoring-tile.js';
 import { SetKind } from './set-kind.js';
 
 /** A finalized set within a winning hand. */
 export interface FullSet {
   kind: SetKind;
   anchor: ScoringTile;
-  open: boolean; // came from a call / completed by ron (for sanankou)
-  kanClosed?: boolean; // ankan
+  open: boolean;
+  kanClosed?: boolean;
 }
 
-export interface Rules {
-  aka?: number; // number of red fives in the wall (0 = none)
-  kuitan?: boolean; // open tanyao allowed (default true)
-  kiriageMangan?: boolean;
-  doubleWindPairFu?: boolean; // 4 fu for a round==seat wind pair (default true)
-  /** Seven pairs shape check; default {@link ChiitoitsuMode.Standard}. */
-  chiitoitsuMode?: ChiitoitsuModeId;
-}
-
-export interface WinContext {
+/**
+ * Hand + table slice at agari for yaku/fu helpers. Built by the ruleset from {@link AgariScoreRequest}.
+ * Includes {@link kyoku} so preset logic reads the full in-hand record (dora, modes, etc.).
+ */
+export interface AgariHandView {
+  readonly kyoku: KyokuState;
+  readonly winner: SeatIndex;
   readonly tileCatalog: TileCatalog;
-  readonly doraScheme: DoraSchemeId;
-  /** Concealed tiles held at the win, EXCLUDING the winning tile. */
   concealed: TileId[];
-  /** Declared melds (chi/pon/kan). */
   melds: { type: MeldKind; tiles: TileId[] }[];
   winningTile: TileId;
   isTsumo: boolean;
   seatWind: Wind;
   roundWind: Wind;
-  doraIndicators: TileId[];
-  uraIndicators: TileId[];
   riichi?: boolean;
   doubleRiichi?: boolean;
   ippatsu?: boolean;
@@ -46,23 +36,18 @@ export interface WinContext {
   houtei?: boolean;
   rinshan?: boolean;
   chankan?: boolean;
-  /** Full kyoku at agari; set when scoring from the engine (conditional yaku checkers). */
   match?: WinMatchContext;
-  rules: Rules;
-  yakuScoring: YakuScoringPolicy;
-  scoringShape: ScoringShapePolicy;
 }
 
 export type YakuLine = HandEndYakuLine;
 
 export interface ScoreResult {
-  valid: boolean; // has at least one yaku (or yakuman)
+  valid: boolean;
   yaku: YakuLine[];
   yakuman: number;
-  han: number; // total han (incl. dora), 0 for yakuman
+  han: number;
   fu: number;
-  base: number; // base points `a` (payments are multiples of this)
+  base: number;
   limitName: string | null;
-  /** English payment summary for UI (until i18n). */
   text: string;
 }

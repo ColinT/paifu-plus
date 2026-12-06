@@ -1,25 +1,15 @@
-import type { ScoringTile } from './scoring/scoring-tile.js';
-import { fourPlayerStandardDoraSuccessor, type TileIdentity } from './tile-identity.js';
-import type { TileCatalog } from './tile-catalog.js';
-import type { TileId } from './tile-definition.js';
+import { fourPlayerStandardDoraSuccessor, type TileIdentity } from '@paifu/riichi-core';
+import type { ScoringTile } from '@paifu/riichi-core';
+import type { TileCatalog } from '@paifu/riichi-core';
+import type { TileId } from '@paifu/riichi-core';
 
 /** How indicator → dora identity successor is computed (yonma vs sanma, house rules). */
 export const DoraScheme = {
   FourPlayerStandard: 'four-player-standard',
-  /** Sanma uses a different wall and indicator semantics — not interchangeable with yonma. */
   ThreePlayerSanma: 'three-player-sanma',
 } as const;
 
 export type DoraSchemeId = (typeof DoraScheme)[keyof typeof DoraScheme];
-
-export function doraScoringTileFromIndicator(
-  catalog: TileCatalog,
-  indicator: TileId,
-  scheme: DoraSchemeId,
-): ScoringTile {
-  const identity = catalog.definition(indicator).identity;
-  return doraIdentityFromIndicator(identity, scheme);
-}
 
 export function doraIdentityFromIndicator(
   indicator: TileIdentity,
@@ -35,4 +25,13 @@ export function doraIdentityFromIndicator(
       return _exhaustive;
     }
   }
+}
+
+export function doraScoringTileFromIndicator(
+  catalog: TileCatalog,
+  indicator: TileId,
+  scheme: DoraSchemeId,
+): ScoringTile {
+  const identity = catalog.definition(indicator).identity;
+  return doraIdentityFromIndicator(identity, scheme);
 }

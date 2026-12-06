@@ -108,7 +108,7 @@ export function ladderComposeStandardLines(
 
   const seatWind = remaining.has(LadderDetectorId.YakuhaiSeatWind);
   const roundWind = remaining.has(LadderDetectorId.YakuhaiRoundWind);
-  if (seatWind && roundWind && windsAreDoubleYakuhai(ctx.win)) {
+  if (seatWind && roundWind && windsAreDoubleYakuhai(ctx.hand)) {
     pushLine(scoring, ctx, LadderDetectorId.YakuhaiSeatWind, lines);
     pushLine(scoring, ctx, LadderDetectorId.YakuhaiRoundWind, lines);
     remaining.delete(LadderDetectorId.YakuhaiSeatWind);

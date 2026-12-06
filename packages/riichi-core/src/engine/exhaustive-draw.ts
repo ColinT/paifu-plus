@@ -16,7 +16,7 @@ export function playerTenpaiAtExhaustiveDraw(
   ruleset: RiichiRuleset,
 ): boolean {
   const player = state.players[seat];
-  const chiitoitsuMode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  const chiitoitsuMode = ruleset.chiitoitsuMode ?? defaultChiitoitsuMode();
   return isTenpai(
     scoringTileCounts(state.tileCatalog, player.concealed),
     player.melds.length,
@@ -132,7 +132,7 @@ export function inferExhaustiveDrawDeclarationKind(
   ruleset: RiichiRuleset,
 ): GameActionKind.DeclareTenpai | GameActionKind.DeclareNoten {
   const concealed = concealedWire.map((wire) => tileFromWire(catalog, wire));
-  const chiitoitsuMode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  const chiitoitsuMode = ruleset.chiitoitsuMode ?? defaultChiitoitsuMode();
   return isTenpai(
     scoringTileCounts(catalog, concealed),
     meldCount,

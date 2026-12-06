@@ -67,7 +67,7 @@ export function createInitialKyoku(context: MatchContext): KyokuState {
 
   const state: KyokuState = {
     tileCatalog: catalog,
-    chiitoitsuMode: context.ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode(),
+    chiitoitsuMode: context.ruleset.chiitoitsuMode ?? defaultChiitoitsuMode(),
     round: context.round,
     honba: context.honba,
     riichiSticks: context.riichiSticks,
@@ -315,7 +315,7 @@ function isTenpaiAfterDiscard(
 ): boolean {
   const remaining = player.concealed.filter((handTile) => handTile !== discard);
   if (remaining.length % 3 !== 1) return false;
-  const mode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  const mode = ruleset.chiitoitsuMode ?? defaultChiitoitsuMode();
   return (
     waitingTiles(catalog, remaining, player.melds.length, ruleset.scoringShape, mode).length > 0
   );

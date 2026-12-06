@@ -1,10 +1,9 @@
 import type { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import type {
-  DoraSchemeId,
+  ChiitoitsuModeId,
   MatchTileset,
   MeldRulesPolicy,
   RiichiRuleset,
-  Rules,
   ScoringShapePolicy,
   WinScoringPolicy,
   YakuScoringPolicy,
@@ -19,10 +18,9 @@ export const FourPlayerEastGameModeId = 'four-player-east' as const;
 /** Pickable fields when building a preset under {@link FourPlayerEastGameModeId}. */
 export interface FourPlayerEastPickableOptions {
   readonly tileset: MatchTileset;
-  readonly doraScheme: DoraSchemeId;
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
-  readonly scoring: Rules;
+  readonly chiitoitsuMode?: ChiitoitsuModeId;
   readonly yakuScoring: YakuScoringPolicy;
   readonly meldRules: MeldRulesPolicy;
   readonly scoringShape: ScoringShapePolicy;
