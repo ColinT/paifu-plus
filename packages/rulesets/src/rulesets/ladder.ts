@@ -1,4 +1,5 @@
 import { ladderYonmaRiichiTileset, type RiichiRuleset } from '@paifu/riichi-core';
+import { ladderMatchEngine } from '../ladder/match/ladder-match-engine.js';
 import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import { fourPlayerEastRuleset } from '../game-modes/four-player-east.js';
 import { RulesetId } from '../ruleset-id.js';
@@ -18,6 +19,7 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
   meldRules: standardRiichiMeldRules,
   scoringShape: standardRiichiScoringShape,
   winScoring: ladderWinScoring,
+  matchEngine: ladderMatchEngine,
 });
 
 export const ladderPresetDisplayName = 'Default riichi (ladder)';

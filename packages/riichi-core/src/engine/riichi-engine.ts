@@ -37,7 +37,7 @@ import {
   enterExhaustiveDrawDeclarationPhase,
 } from './exhaustive-draw.js';
 
-export interface MatchContext {
+export interface KyokuInitContext {
   ruleset: RiichiRuleset;
   scores: [number, number, number, number];
   round: number;
@@ -46,7 +46,10 @@ export interface MatchContext {
   seed: string;
 }
 
-export function createInitialKyoku(context: MatchContext): KyokuState {
+/** @deprecated Prefer {@link KyokuInitContext} for kyoku bootstrap. */
+export type MatchContext = KyokuInitContext;
+
+export function createInitialKyoku(context: KyokuInitContext): KyokuState {
   const catalog = context.ruleset.tileset.catalog;
   const wall = shuffleWall([...context.ruleset.tileset.wall], seededRandom(context.seed));
 
@@ -93,7 +96,7 @@ export function createInitialKyoku(context: MatchContext): KyokuState {
   return state;
 }
 
-function createPlayers(context: MatchContext, dealerSeat: SeatIndex): KyokuState['players'] {
+function createPlayers(context: KyokuInitContext, dealerSeat: SeatIndex): KyokuState['players'] {
   const ids = ['p0', 'p1', 'p2', 'p3'];
   const names = ['East', 'South', 'West', 'North'];
   return [
@@ -141,7 +144,7 @@ export function applyPlayerAction(
   const catalog = state.tileCatalog;
   const decoded = gameActionFromWire(catalog, action);
   const legal = getLegalTileActions(state, seat, ruleset);
-  if (!legal.some((candidate) => tileActionsEqual(candidate, decoded))) {
+  if (!legal.some((candidate) => tileGameActionsEqual(candidate, decoded))) {
     return { state, error: 'illegal action' };
   }
 
@@ -172,8 +175,12 @@ export function applyPlayerAction(
       return applyExhaustiveDrawDeclaration(next, seat, true, ruleset);
     case GameActionKind.DeclareNoten:
       return applyExhaustiveDrawDeclaration(next, seat, false, ruleset);
-    default:
-      return { state, error: 'unknown action' };
+    case GameActionKind.Kyuushu:
+      return { state, error: 'kyuushu handled by ruleset match engine' };
+    default: {
+      const _exhaustive: never = decoded;
+      return { state, error: `unknown action: ${String(_exhaustive)}` };
+    }
   }
 }
 
@@ -188,7 +195,7 @@ export function getLegalActions(
   );
 }
 
-function getLegalTileActions(
+export function getLegalTileActions(
   state: KyokuState,
   seat: SeatIndex,
   ruleset: RiichiRuleset,
@@ -672,7 +679,7 @@ function cloneState(state: KyokuState): KyokuState {
   };
 }
 
-function tileActionsEqual(left: TileGameAction, right: TileGameAction): boolean {
+export function tileGameActionsEqual(left: TileGameAction, right: TileGameAction): boolean {
   if (left.kind !== right.kind) return false;
   switch (left.kind) {
     case GameActionKind.Discard:

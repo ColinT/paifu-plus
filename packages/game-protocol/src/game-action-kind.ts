@@ -12,4 +12,6 @@ export enum GameActionKind {
   Kakan = 'kakan',
   DeclareTenpai = 'declare_tenpai',
   DeclareNoten = 'declare_noten',
+  /** Nine-terminal abortive draw (first turn after first draw). */
+  Kyuushu = 'kyuushu',
 }

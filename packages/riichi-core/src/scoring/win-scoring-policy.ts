@@ -1,5 +1,5 @@
 import type { AgariScoreRequest } from './agari-score-request.js';
-import type { ScoreResult } from './types.js';
+import type { AgariComposition } from './types.js';
 
 /** Base points `a` and optional limit hand label. */
 export interface ScoreLimit {
@@ -22,5 +22,5 @@ export interface WinScoringPolicy {
     isTsumo: boolean,
   ): string;
 
-  scoreWin(request: AgariScoreRequest): ScoreResult;
+  scoreWin(request: AgariScoreRequest): AgariComposition;
 }

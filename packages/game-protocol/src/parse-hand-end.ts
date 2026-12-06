@@ -20,6 +20,12 @@ export type HandEndWin = {
   readonly yaku: readonly HandEndYakuLine[];
 };
 
+export type HandEndRonWinner = HandEndWin & {
+  readonly winner: number;
+  readonly losingSeat: number;
+  readonly winningTile: number;
+};
+
 export type HandEnd =
   | ({
       readonly kind: HandEndKind.Tsumo;
@@ -31,6 +37,8 @@ export type HandEnd =
       readonly winner: number;
       readonly loser: number;
       readonly winningTile: number;
+      /** Additional simultaneous ron winners on the same discard. */
+      readonly additionalRonWinners?: readonly HandEndRonWinner[];
     } & HandEndWin)
   | {
       readonly kind: HandEndKind.Ryuukyoku;

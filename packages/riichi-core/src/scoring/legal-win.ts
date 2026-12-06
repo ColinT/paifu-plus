@@ -2,7 +2,7 @@ import type { KyokuState } from '../kyoku-state.js';
 import type { RiichiRuleset } from '../riichi-ruleset.js';
 import type { SeatIndex } from '../seat.js';
 import type { TileId } from '../tile-definition.js';
-import type { ScoreResult } from './types.js';
+import type { AgariComposition } from './types.js';
 
 export function evaluateWin(
   state: KyokuState,
@@ -10,7 +10,7 @@ export function evaluateWin(
   isTsumo: boolean,
   winningTile: TileId,
   ruleset: RiichiRuleset,
-): ScoreResult {
+): AgariComposition {
   return ruleset.winScoring.scoreWin({ state, winner, isTsumo, winningTile });
 }
 

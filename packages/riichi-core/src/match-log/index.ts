@@ -1,0 +1,19 @@
+export type { MatchContext } from './match-context.js';
+// Log authority MatchContext (scores by OriginalSeat). Engine bootstrap uses KyokuInitContext.
+export type { MatchRecord } from './match-record.js';
+export type {
+  AbortiveDrawKyokuEvent,
+  DealKyokuEvent,
+  DoraRevealedKyokuEvent,
+  HandEndKyokuEvent,
+  KyokuEvent,
+  PlayerActionKyokuEvent,
+  UraRevealedKyokuEvent,
+} from './kyoku-event.js';
+export { isDealEvent, latestDealEvent } from './kyoku-event.js';
+export type {
+  EndKyokuResult,
+  MatchEnginePolicy,
+  StartMatchParams,
+  StartMatchResult,
+} from './match-engine-policy.js';

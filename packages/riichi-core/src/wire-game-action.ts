@@ -16,7 +16,8 @@ export type TileGameAction =
   | { readonly kind: GameActionKind.Daiminkan }
   | { readonly kind: GameActionKind.Kakan; readonly tile: TileId }
   | { readonly kind: GameActionKind.DeclareTenpai }
-  | { readonly kind: GameActionKind.DeclareNoten };
+  | { readonly kind: GameActionKind.DeclareNoten }
+  | { readonly kind: GameActionKind.Kyuushu };
 
 export function gameActionFromWire(catalog: TileCatalog, action: GameAction): TileGameAction {
   switch (action.kind) {
@@ -35,8 +36,15 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
         kind: action.kind,
         tiles: [tileFromWire(catalog, action.tiles[0]), tileFromWire(catalog, action.tiles[1])],
       };
-    default:
-      return action;
+    case GameActionKind.Tsumo:
+    case GameActionKind.Ron:
+    case GameActionKind.Pass:
+    case GameActionKind.Pon:
+    case GameActionKind.Daiminkan:
+    case GameActionKind.DeclareTenpai:
+    case GameActionKind.DeclareNoten:
+    case GameActionKind.Kyuushu:
+      return { kind: action.kind };
   }
 }
 
@@ -57,7 +65,14 @@ export function gameActionToWire(catalog: TileCatalog, action: TileGameAction): 
         kind: action.kind,
         tiles: [tileToWire(catalog, action.tiles[0]), tileToWire(catalog, action.tiles[1])],
       };
-    default:
-      return action;
+    case GameActionKind.Tsumo:
+    case GameActionKind.Ron:
+    case GameActionKind.Pass:
+    case GameActionKind.Pon:
+    case GameActionKind.Daiminkan:
+    case GameActionKind.DeclareTenpai:
+    case GameActionKind.DeclareNoten:
+    case GameActionKind.Kyuushu:
+      return { kind: action.kind };
   }
 }

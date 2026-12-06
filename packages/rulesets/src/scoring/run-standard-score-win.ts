@@ -18,7 +18,7 @@ import {
   type AgariScoreRequest,
   type FullSet,
   type RiichiRuleset,
-  type ScoreResult,
+  type AgariComposition,
   type ScoringShapePolicy,
   type ScoringTile,
   type WinScoringPolicy,
@@ -82,7 +82,7 @@ export function runStandardScoreWin(
   request: AgariScoreRequest,
   policies: Pick<RiichiRuleset, 'scoringShape' | 'yakuScoring'>,
   winScoring: Pick<WinScoringPolicy, 'limitBase' | 'formatScoreText'>,
-): ScoreResult {
+): AgariComposition {
   const hand = buildAgariHandView(request);
   const shape = policies.scoringShape;
   const yakuScoring = policies.yakuScoring;
@@ -134,7 +134,7 @@ export function runStandardScoreWin(
     }
   }
 
-  let best: ScoreResult | null = null;
+  let best: AgariComposition | null = null;
   const decomps = decompose(concealedCounts, 4 - meldCount, shape);
   for (const decomposition of decomps) {
     for (const place of placements(
@@ -156,7 +156,7 @@ export function runStandardScoreWin(
         winningTile: winningScoringTile,
       };
       const { lines, yakuman } = detectYaku(parsed, hand, menzen, yakuScoring, shape);
-      let res: ScoreResult;
+      let res: AgariComposition;
       if (yakuman > 0) res = finalizeYakuman(lines, yakuman);
       else {
         const baseHan = lines.reduce((sum, line) => sum + line.han, 0);
@@ -182,16 +182,9 @@ export function runStandardScoreWin(
     }
   );
 
-  function finalizeYakuman(lines: YakuLine[], yakuman: number): ScoreResult {
+  function finalizeYakuman(lines: YakuLine[], yakuman: number): AgariComposition {
     const { base, name } = winScoring.limitBase(0, 0, yakuman);
-    const text = winScoring.formatScoreText(
-      base,
-      0,
-      0,
-      name ?? 'Yakuman',
-      dealer,
-      hand.isTsumo,
-    );
+    const text = winScoring.formatScoreText(base, 0, 0, name ?? 'Yakuman', dealer, hand.isTsumo);
     return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitName: name, text };
   }
   function finalizeStandard(
@@ -199,7 +192,7 @@ export function runStandardScoreWin(
     fu: number,
     doraN: number,
     dLines: YakuLine[],
-  ): ScoreResult {
+  ): AgariComposition {
     const han = lines.reduce((sum, line) => sum + line.han, 0) + doraN;
     const { base, name } = winScoring.limitBase(han, fu, 0);
     const text = winScoring.formatScoreText(base, fu, han, name, dealer, hand.isTsumo);

@@ -2,7 +2,7 @@ import {
   standardFormatScoreText,
   type AgariScoreRequest,
   type ScoreLimit,
-  type ScoreResult,
+  type AgariComposition,
   type WinScoringPolicy,
 } from '@paifu/riichi-core';
 import { standardRiichiScoringShape } from '../riichi/standard-riichi-scoring-shape.js';
@@ -41,7 +41,7 @@ export function ladderLimitBase(han: number, fu: number, yakumanCount: number): 
 export const ladderWinScoring: WinScoringPolicy = {
   limitBase: ladderLimitBase,
   formatScoreText: standardFormatScoreText,
-  scoreWin(request: AgariScoreRequest): ScoreResult {
+  scoreWin(request: AgariScoreRequest): AgariComposition {
     return runStandardScoreWin(
       request,
       { scoringShape: standardRiichiScoringShape, yakuScoring: ladderYakuScoring },

@@ -1,5 +1,7 @@
 import type { HandEndYakuLine, MeldKind, Wind } from '@paifu/game-protocol';
 import type { KyokuState } from '../kyoku-state.js';
+import type { OriginalSeat } from '../seats/original-seat.js';
+import type { KyokuSeat } from '../seats/kyoku-seat.js';
 import type { SeatIndex } from '../seat.js';
 import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
 import type { TileCatalog } from '../tile-catalog.js';
@@ -41,7 +43,8 @@ export interface AgariHandView {
 
 export type YakuLine = HandEndYakuLine;
 
-export interface ScoreResult {
+/** Han/fu/yaku composition from {@link WinScoringPolicy.scoreWin} (not point ledger). */
+export interface AgariComposition {
   valid: boolean;
   yaku: YakuLine[];
   yakuman: number;
@@ -50,4 +53,34 @@ export interface ScoreResult {
   base: number;
   limitName: string | null;
   text: string;
+}
+
+/** @deprecated Use {@link AgariComposition} for yaku/fu pipeline. */
+export type LegacyScoreResult = AgariComposition;
+
+export interface AgariOutcome {
+  readonly winnerOriginalSeat: OriginalSeat;
+  readonly kyokuSeat: KyokuSeat;
+  readonly isTsumo: boolean;
+  readonly losingOriginalSeat: OriginalSeat | null;
+  readonly winningTile: TileId;
+  readonly han: number;
+  readonly fu: number;
+  readonly yaku: readonly YakuLine[];
+  readonly text: string;
+  readonly base: number;
+}
+
+export type WinsByKyokuSeat = Readonly<Partial<Record<KyokuSeat, AgariOutcome>>>;
+
+export type HandScoreKind = 'agari' | 'exhaustiveDraw' | 'abortiveDraw';
+
+/** Ruleset settlement blob (points + multi-winner metadata). */
+export interface ScoreResult {
+  readonly valid: boolean;
+  readonly kind: HandScoreKind;
+  readonly winsByKyokuSeat: WinsByKyokuSeat;
+  readonly limitName: string | null;
+  readonly deltasByOriginalSeat: ReadonlyMap<OriginalSeat, number>;
+  readonly scoreText: string;
 }

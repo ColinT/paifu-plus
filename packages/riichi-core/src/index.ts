@@ -66,7 +66,11 @@ export {
   tileMatchesNormalized,
   waitingTiles,
 } from './hand-analysis.js';
-export { buildMatchSnapshot } from './snapshot.js';
+export {
+  buildMatchSnapshot,
+  buildMatchSnapshotFromRecord,
+  originalSeatFromWireSeat,
+} from './snapshot.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';
@@ -74,9 +78,35 @@ export {
   createInitialKyoku,
   applyPlayerAction,
   getLegalActions,
+  getLegalTileActions,
+  tileGameActionsEqual,
   bindPlayerIds,
-  type MatchContext,
+  type KyokuInitContext,
 } from './engine/riichi-engine.js';
+export {
+  OriginalSeat,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  originalSeatOrdinal,
+  KyokuSeat,
+  KYOKU_SEATS_TURN_ORDER,
+  kyokuSeatToOriginalSeat,
+  originalSeatToKyokuSeat,
+  originalSeatToSeatIndex,
+  seatIndexToOriginalSeat,
+} from './seats/index.js';
+export type {
+  MatchContext,
+  MatchRecord,
+  KyokuEvent,
+  DealKyokuEvent,
+  PlayerActionKyokuEvent,
+  HandEndKyokuEvent,
+  MatchEnginePolicy,
+  StartMatchParams,
+  StartMatchResult,
+  EndKyokuResult,
+} from './match-log/index.js';
+export { isDealEvent, latestDealEvent } from './match-log/index.js';
 export { advanceDrawPhase } from './engine/advance-turn.js';
 export {
   inferExhaustiveDrawDeclarationKind,
@@ -118,7 +148,16 @@ export {
   windToScoringTile,
 } from './scoring/scoring-tile.js';
 export { evaluateWin, isLegalWin } from './scoring/legal-win.js';
-export type { AgariHandView, FullSet, ScoreResult, YakuLine } from './scoring/types.js';
+export type {
+  AgariComposition,
+  AgariHandView,
+  AgariOutcome,
+  FullSet,
+  HandScoreKind,
+  ScoreResult,
+  WinsByKyokuSeat,
+  YakuLine,
+} from './scoring/types.js';
 export type { YakuScoringPolicy } from './scoring/yaku-scoring-policy.js';
 export type {
   ConditionalYakuDetector,

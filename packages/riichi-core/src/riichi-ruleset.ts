@@ -5,6 +5,7 @@ import type { MeldRulesPolicy } from './meld-rules-policy.js';
 import type { ScoringShapePolicy } from './scoring-shape-policy.js';
 import type { WinScoringPolicy } from './scoring/win-scoring-policy.js';
 import type { YakuScoringPolicy } from './scoring/yaku-scoring-policy.js';
+import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 
 /** Selected preset for one match (metadata + policy hooks — behavior lives in `@paifu/rulesets`). */
 export interface RiichiRuleset {
@@ -18,4 +19,5 @@ export interface RiichiRuleset {
   readonly winScoring: WinScoringPolicy;
   readonly meldRules: MeldRulesPolicy;
   readonly scoringShape: ScoringShapePolicy;
+  readonly matchEngine?: MatchEnginePolicy;
 }
