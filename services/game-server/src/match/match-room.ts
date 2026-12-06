@@ -184,27 +184,17 @@ export class MatchRoom {
   }
 
   broadcastSnapshots(): void {
+    const seatBindings = this.seatBindings();
     for (const player of this.players.values()) {
-      const snapshot =
-        this.record && this.ruleset.matchEngine
-          ? buildMatchSnapshotFromRecord(
-              this.ruleset.id,
-              this.revision,
-              this.gamePhase,
-              this.seatBindings(),
-              this.record,
-              player.seat,
-              this.ruleset,
-            )
-          : buildMatchSnapshotFromRecord(
-              this.ruleset.id,
-              this.revision,
-              this.gamePhase,
-              this.seatBindings(),
-              null,
-              player.seat,
-              this.ruleset,
-            );
+      const snapshot = buildMatchSnapshotFromRecord(
+        this.ruleset.id,
+        this.revision,
+        this.gamePhase,
+        seatBindings,
+        this.record,
+        player.seat,
+        this.ruleset,
+      );
       const msg = encodeJson({
         type: ServerMessageType.MatchSnapshot,
         roomId: this.roomId,

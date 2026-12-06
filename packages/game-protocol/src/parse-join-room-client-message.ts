@@ -7,9 +7,7 @@ export type JoinRoomClientMessage = {
   readonly rulesetId: string;
 };
 
-export function parseJoinRoomClientMessage(
-  record: Record<string, unknown>,
-): JoinRoomClientMessage {
+export function parseJoinRoomClientMessage(record: Record<string, unknown>): JoinRoomClientMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ClientMessageType.JoinRoom),

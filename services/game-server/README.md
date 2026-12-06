@@ -23,9 +23,9 @@ Do **not** hang new HTTP handlers off raw `createServer` callbacks. Extend the v
 
 `src/index.ts` attaches `WebSocketServer` to the same HTTP server returned by Express. Real-time match traffic stays on `@paifu/game-protocol` messages, not REST.
 
-Match orchestration: `src/websocket/` + `src/match/`. Rule presets: `@paifu/rulesets`. Engine: `@paifu/riichi-core` (`RiichiRuleset` data + match logic).
+Match orchestration: `src/websocket/` + `src/match/`. Rule presets: `@paifu/rulesets` (`ladderRuleset.matchEngine`). Per-match **source of truth** is `MatchRecord.kyokuLog`; `KyokuState` on snapshots is **ruleset replay** (`matchEngine.project`), not a separate engine-owned blob.
 
-The game-server builds the shared `MatchSnapshot` type from `@paifu/game-protocol` and serializes it on `match_snapshot`; it does not parse snapshots back. Clients validate inbound JSON with `parseServerMessage` / `parseMatchSnapshot` at the trust boundary.
+The game-server builds `MatchSnapshot` via `buildMatchSnapshotFromRecord` and serializes it on `match_snapshot`; it does not parse snapshots back. **Legal actions** come from `matchEngine.legalTileActions(record, OriginalSeat)` (wire seats map to compass `OriginalSeat` in core). Clients validate inbound JSON with `parseServerMessage` / `parseMatchSnapshot` at the trust boundary.
 
 ### WebSocket authentication (HTTP upgrade)
 
@@ -62,9 +62,9 @@ After a successful upgrade, the socket is bound to Firebase `uid` for the lifeti
 
 When the live wall is empty, `kyoku.phase` becomes `exhaustive_draw`. Each seat must send `declare_tenpai` or `declare_noten` in turn order (`kyoku.declarationSeat`). `snapshot.exhaustiveDrawDeclarationMode` is `automatic` (clients should auto-send via `inferExhaustiveDrawDeclarationKind` in `@paifu/riichi-core`) or `manual` (show declare UI, e.g. all-last dealer agariyame house rules).
 
-When four players join a room, the server deals (136 tiles, three aka dora) and sends concealed tiles only to that seat.
+When four players join a room, `matchEngine.startMatch` appends a ruleset-generated `deal` event; replay deals hands from the log.
 
-Wins require at least one yaku via `ruleset.winScoring.scoreWin({ state, winner, isTsumo, winningTile })` — full `KyokuState` is passed to the ruleset, which owns decomposition, yaku/dora han, fu, and limits (`@paifu/rulesets`). Core `evaluateWin` only forwards to the ruleset. `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win.
+Wins require yaku via ruleset scoring (`AgariComposition` from `winScoring.scoreWin`; settlement uses `OriginalSeat` maps in `@paifu/rulesets`). `match_snapshot.kyoku.handEnd` includes `han`, `fu`, `scoreText`, and `yaku` after a win (ron may include optional `additionalRonWinners` for multi-ron).
 
 ## Local dev
 

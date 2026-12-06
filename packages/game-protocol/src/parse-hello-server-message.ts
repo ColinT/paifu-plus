@@ -6,9 +6,7 @@ export type HelloServerMessage = {
   readonly service: string;
 };
 
-export function parseHelloServerMessage(
-  record: Record<string, unknown>,
-): HelloServerMessage {
+export function parseHelloServerMessage(record: Record<string, unknown>): HelloServerMessage {
   const wireType = parseStringFromSetOrThrow(
     record['type'],
     createStringSet(ServerMessageType.Hello),
