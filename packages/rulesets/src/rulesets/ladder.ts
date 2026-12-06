@@ -2,6 +2,7 @@ import { DoraScheme, ladderYonmaRiichiTileset, type RiichiRuleset } from '@paifu
 import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import { fourPlayerEastRuleset } from '../game-modes/four-player-east.js';
 import { RulesetId } from '../ruleset-id.js';
+import { ladderWinScoring } from '../ladder/ladder-win-scoring.js';
 import { ladderYakuScoring } from '../ladder/ladder-yaku-scoring.js';
 import { standardRiichiMeldRules } from '../riichi/standard-meld-rules.js';
 import { standardRiichiScoringShape } from '../riichi/standard-riichi-scoring-shape.js';
@@ -23,6 +24,7 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
   yakuScoring: ladderYakuScoring,
   meldRules: standardRiichiMeldRules,
   scoringShape: standardRiichiScoringShape,
+  winScoring: ladderWinScoring,
 });
 
 export const ladderPresetDisplayName = 'Default riichi (ladder)';

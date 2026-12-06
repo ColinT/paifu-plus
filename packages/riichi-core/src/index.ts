@@ -84,8 +84,10 @@ export {
   playerTenpaiAtExhaustiveDraw,
 } from './engine/exhaustive-draw.js';
 export { WaitType } from './scoring/wait-type.js';
-export { scoreWin } from './scoring/index.js';
-export { agariDeltas, limitBase, ryuukyokuDeltas } from './scoring/score.js';
+export { runStandardScoreWin } from './scoring/standard-score-win.js';
+export { standardFormatScoreText } from './scoring/payment-text.js';
+export type { ScoreLimit, WinScoringPolicy } from './scoring/win-scoring-policy.js';
+export { agariDeltas, ryuukyokuDeltas } from './scoring/score.js';
 export { isTenpai, waits } from './scoring/decompose.js';
 export {
   ScoringTile,
