@@ -12,6 +12,7 @@ export type {
 } from './kyoku-event.js';
 export { isDealEvent, latestDealEvent } from './kyoku-event.js';
 export type {
+  ApplyPlayerActionResult,
   EndKyokuResult,
   MatchEnginePolicy,
   StartMatchParams,

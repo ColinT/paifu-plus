@@ -3,7 +3,6 @@ import {
   OriginalSeat,
   latestDealEvent,
   seatIndexToOriginalSeat,
-  type EndKyokuResult,
   type KyokuEvent,
   type KyokuState,
   type MatchContext,
@@ -13,14 +12,11 @@ import {
   type SeatIndex,
   type StartMatchParams,
   type StartMatchResult,
-  type TileGameAction,
 } from '@paifu/riichi-core';
 import {
-  completeBeatResponses,
-  isBeatReady,
-  ladderLegalTileActions,
-  requiredResponders,
-  resolveBeatToEvents,
+  applyPlayerActionToLog,
+  legalTileActionsBySeat,
+  nextImplicitPassAction,
 } from './ladder-action-round.js';
 import { settledScoreFromHandEnd } from './ladder-hand-settlement.js';
 import { replayKyokuFromRecord } from './ladder-replay.js';
@@ -70,26 +66,20 @@ export const ladderMatchEngine: MatchEnginePolicy = {
     return replayKyokuFromRecord(record, ruleset);
   },
 
+  legalTileActionsBySeat(record, ruleset) {
+    return legalTileActionsBySeat(record, ruleset);
+  },
+
   legalTileActions(record, seat, ruleset) {
-    return ladderLegalTileActions(record, seat, ruleset);
+    return legalTileActionsBySeat(record, ruleset).get(seat) ?? [];
   },
 
-  requiredResponders(record, ruleset) {
-    return requiredResponders(record, ruleset);
+  applyPlayerAction(record, seat, action, ruleset) {
+    return applyPlayerActionToLog(record, seat, action, ruleset);
   },
 
-  isBeatReady(record, partial, ruleset) {
-    return isBeatReady(record, partial, ruleset);
-  },
-
-  completeBeatResponses(record, partial, ruleset) {
-    return completeBeatResponses(record, partial, ruleset);
-  },
-
-  resolveRound(record, responses, ruleset) {
-    const complete = completeBeatResponses(record, responses, ruleset);
-    if ('error' in complete) return complete;
-    return resolveBeatToEvents(record, complete, ruleset);
+  nextImplicitAction(record, ruleset) {
+    return nextImplicitPassAction(record, ruleset);
   },
 
   startMatch(params, ruleset) {

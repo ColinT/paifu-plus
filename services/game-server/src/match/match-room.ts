@@ -9,13 +9,10 @@ import {
   buildMatchSnapshotFromRecord,
   gameActionFromWire,
   originalSeatFromWireSeat,
-  tileGameActionsEqual,
-  type KyokuState,
   type MatchRecord,
   type OriginalSeat,
   type RiichiRuleset,
   type SeatIndex,
-  type TileGameAction,
 } from '@paifu/riichi-core';
 import type { GameAction } from '@paifu/game-protocol';
 
@@ -33,8 +30,6 @@ export class MatchRoom {
   readonly seats: (string | null)[] = [null, null, null, null];
   record: MatchRecord | null = null;
   gamePhase: MatchGamePhase = MatchGamePhase.Waiting;
-  /** Responses collected for the open action beat (cleared after log commit). */
-  readonly pendingBeatResponses = new Map<OriginalSeat, TileGameAction>();
 
   constructor(
     readonly roomId: string,
@@ -88,66 +83,64 @@ export class MatchRoom {
 
     const originalSeat = originalSeatFromWireSeat(player.seat);
     const decoded = gameActionFromWire(this.record.tileCatalog, action);
-    const legal = engine.legalTileActions(this.record, originalSeat, this.ruleset);
-    if (legal.length === 0) {
-      this.sendRejected(connectionId, this.roomId, 'no action for this seat this beat');
-      return;
-    }
-    if (!legal.some((candidate) => tileGameActionsEqual(candidate, decoded))) {
-      this.sendRejected(connectionId, this.roomId, 'action not legal for seat');
+    const applied = engine.applyPlayerAction(this.record, originalSeat, decoded, this.ruleset);
+    if (!applied.ok) {
+      this.sendRejected(connectionId, this.roomId, applied.error);
       return;
     }
 
-    if (engine.requiredResponders(this.record, this.ruleset).includes(originalSeat)) {
-      this.pendingBeatResponses.set(originalSeat, decoded);
-    }
-
-    if (!engine.isBeatReady(this.record, this.pendingBeatResponses, this.ruleset)) {
-      this.bumpRevision();
-      this.broadcastSnapshots();
-      return;
-    }
-
-    const resolved = engine.resolveRound(this.record, this.pendingBeatResponses, this.ruleset);
-    if ('error' in resolved) {
-      this.sendRejected(connectionId, this.roomId, resolved.error);
-      return;
-    }
-
-    this.pendingBeatResponses.clear();
-
-    this.record = {
-      ...this.record,
-      kyokuLog: [...this.record.kyokuLog, ...resolved],
-    };
-
-    let kyoku: KyokuState | null = null;
     try {
-      kyoku = engine.project(this.record, this.ruleset);
+      this.appendLogEvents([...applied.events]);
+      this.drainImplicitActions(engine);
     } catch {
       this.sendRejected(connectionId, this.roomId, 'replay failed after action');
       return;
     }
 
-    if (kyoku.phase === KyokuTurnPhase.Ended) {
-      const ended = engine.endKyoku(this.record, this.ruleset);
-      if ('error' in ended) {
-        this.sendRejected(connectionId, this.roomId, ended.error);
-        return;
-      }
-      this.record = {
-        ...this.record,
-        match: ended.match,
-        kyokuLog:
-          ended.matchContinues && ended.nextKyokuEvents.length > 0
-            ? [...ended.handEndEvents, ...ended.nextKyokuEvents]
-            : [...this.record.kyokuLog, ...ended.handEndEvents],
-      };
-      this.gamePhase = ended.matchContinues ? MatchGamePhase.Playing : MatchGamePhase.HandEnd;
-    }
-
+    this.finishHandIfNeeded(engine);
     this.bumpRevision();
     this.broadcastSnapshots();
+  }
+
+  private appendLogEvents(events: readonly import('@paifu/riichi-core').KyokuEvent[]): void {
+    if (!this.record || events.length === 0) return;
+    this.record = {
+      ...this.record,
+      kyokuLog: [...this.record.kyokuLog, ...events],
+    };
+  }
+
+  private drainImplicitActions(engine: NonNullable<RiichiRuleset['matchEngine']>): void {
+    if (!this.record) return;
+    for (;;) {
+      const implicit = engine.nextImplicitAction(this.record, this.ruleset);
+      if (!implicit) break;
+      this.appendLogEvents([implicit]);
+      engine.project(this.record, this.ruleset);
+    }
+  }
+
+  private finishHandIfNeeded(engine: NonNullable<RiichiRuleset['matchEngine']>): void {
+    if (!this.record) return;
+    const kyoku = engine.project(this.record, this.ruleset);
+    if (kyoku.phase !== KyokuTurnPhase.Ended) return;
+
+    const ended = engine.endKyoku(this.record, this.ruleset);
+    if ('error' in ended) {
+      throw new Error(ended.error);
+    }
+    this.record = {
+      ...this.record,
+      match: ended.match,
+      kyokuLog:
+        ended.matchContinues && ended.nextKyokuEvents.length > 0
+          ? [...ended.handEndEvents, ...ended.nextKyokuEvents]
+          : [...this.record.kyokuLog, ...ended.handEndEvents],
+    };
+    this.gamePhase = ended.matchContinues ? MatchGamePhase.Playing : MatchGamePhase.HandEnd;
+    if (ended.matchContinues) {
+      this.drainImplicitActions(engine);
+    }
   }
 
   private startMatch(seed: string): void {
@@ -165,12 +158,12 @@ export class MatchRoom {
     }
 
     const started = engine.startMatch({ seed, startingScores }, this.ruleset);
-    this.pendingBeatResponses.clear();
     this.record = {
       ...started.record,
       kyokuLog: [...started.events],
     };
     this.gamePhase = MatchGamePhase.Playing;
+    this.drainImplicitActions(engine);
     this.bumpRevision();
     this.broadcastSnapshots();
   }

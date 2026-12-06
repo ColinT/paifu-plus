@@ -102,6 +102,7 @@ export type {
   PlayerActionKyokuEvent,
   HandEndKyokuEvent,
   MatchEnginePolicy,
+  ApplyPlayerActionResult,
   StartMatchParams,
   StartMatchResult,
   EndKyokuResult,

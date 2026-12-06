@@ -23,32 +23,35 @@ export interface EndKyokuResult {
   readonly handEndEvents: readonly KyokuEvent[];
 }
 
+export type ApplyPlayerActionResult =
+  | { readonly ok: true; readonly events: readonly KyokuEvent[] }
+  | { readonly ok: false; readonly error: string };
+
+/** Ruleset-owned match beat: discovery, per-action log append, projection. */
 export interface MatchEnginePolicy {
   project(record: MatchRecord, ruleset: RiichiRuleset): KyokuState;
+  /** Authoritative legal sets for every seat that may act (omit empty and pass-only auto seats). */
+  legalTileActionsBySeat(
+    record: MatchRecord,
+    ruleset: RiichiRuleset,
+  ): ReadonlyMap<OriginalSeat, readonly TileGameAction[]>;
   legalTileActions(
     record: MatchRecord,
     seat: OriginalSeat,
     ruleset: RiichiRuleset,
   ): readonly TileGameAction[];
-  /** Seats that must send a message before this beat can commit. */
-  requiredResponders(record: MatchRecord, ruleset: RiichiRuleset): readonly OriginalSeat[];
-  /** True when every {@link requiredResponders} seat has an entry in `partial`. */
-  isBeatReady(
+  /** Validate one player message and return log event(s) to append (does not mutate `record`). */
+  applyPlayerAction(
     record: MatchRecord,
-    partial: ReadonlyMap<OriginalSeat, TileGameAction>,
+    seat: OriginalSeat,
+    action: TileGameAction,
     ruleset: RiichiRuleset,
-  ): boolean;
-  /** Add implicit pass for pass-only seats; validate required responses. */
-  completeBeatResponses(
-    record: MatchRecord,
-    partial: ReadonlyMap<OriginalSeat, TileGameAction>,
-    ruleset: RiichiRuleset,
-  ): ReadonlyMap<OriginalSeat, TileGameAction> | { readonly error: string };
-  resolveRound(
-    record: MatchRecord,
-    responses: ReadonlyMap<OriginalSeat, TileGameAction>,
-    ruleset: RiichiRuleset,
-  ): readonly KyokuEvent[] | { readonly error: string };
+  ): ApplyPlayerActionResult;
+  /**
+   * Pass-only seats that need not message the server (e.g. claim window pass).
+   * Returns at most one synthetic pass per call; caller loops until null.
+   */
+  nextImplicitAction(record: MatchRecord, ruleset: RiichiRuleset): KyokuEvent | null;
   startMatch(params: StartMatchParams, ruleset: RiichiRuleset): StartMatchResult;
   endKyoku(
     record: MatchRecord,

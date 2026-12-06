@@ -39,11 +39,11 @@ After a successful upgrade, the socket is bound to Firebase `uid` for the lifeti
 
 ### Client → server
 
-| `type`        | Purpose                                                                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ping`        | Keepalive                                                                                                                                                                       |
-| `join_room`   | `{ roomId, rulesetId }` — seat uses Auth `uid`; display name from Firestore `users/{uid}.displayName` (defaults to `Player` at sign-up)                                         |
-| `game_action` | `{ roomId, action }` — riichi game intent; server **buffers** until every **required** seat for the current beat has answered (pass-only seats auto-pass when the beat commits) |
+| `type`        | Purpose                                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ping`        | Keepalive                                                                                                                                                                                                           |
+| `join_room`   | `{ roomId, rulesetId }` — seat uses Auth `uid`; display name from Firestore `users/{uid}.displayName` (defaults to `Player` at sign-up)                                                                             |
+| `game_action` | `{ roomId, action }` — one player intent; ruleset validates, server **appends** `playerAction` to the log, then applies ruleset **implicit passes** (pass-only claim seats) and **replays** for the new table state |
 
 `rulesetId`: preset id — built-in default is `ladder` (standard riichi options). Player-created presets will use their own ids once persistence exists.
 
