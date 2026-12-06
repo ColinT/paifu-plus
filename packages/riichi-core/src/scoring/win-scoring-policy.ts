@@ -1,10 +1,11 @@
 import type { AgariScoreRequest } from './agari-score-request.js';
+import type { ScoreLimitKind } from './score-limit-kind.js';
 import type { AgariComposition } from './types.js';
 
-/** Base points `a` and optional limit hand label. */
+/** Base points `a` and optional limit band. */
 export interface ScoreLimit {
   readonly base: number;
-  readonly name: string | null;
+  readonly kind: ScoreLimitKind | null;
 }
 
 /**
@@ -17,7 +18,8 @@ export interface WinScoringPolicy {
     base: number,
     fu: number,
     han: number,
-    limitName: string | null,
+    limitKind: ScoreLimitKind | null,
+    yakumanCount: number,
     isDealer: boolean,
     isTsumo: boolean,
   ): string;

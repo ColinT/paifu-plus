@@ -126,6 +126,8 @@ export { calcFu, isDealerSeatWind } from './scoring/fu.js';
 export { decompose, isTenpai, kokushiInfo, waits } from './scoring/decompose.js';
 export { buildTilesOnlyYakuContext, concealedScoringTiles } from './scoring/yaku/context.js';
 export type { AgariScoreRequest } from './scoring/agari-score-request.js';
+export { ScoreLimitKind } from './scoring/score-limit-kind.js';
+export { formatScoreLimitKind } from './scoring/format-score-limit.js';
 export type { ScoreLimit, WinScoringPolicy } from './scoring/win-scoring-policy.js';
 export {
   agariDeltas,

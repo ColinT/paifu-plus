@@ -1,29 +1,49 @@
 /** Han/fu → points, limit hands, and per-seat delta construction. */
 
+import { formatScoreLimitKindJa, ScoreLimitKind } from './score-limit-kind.js';
 import type { Rules } from './types.js';
 
-export interface Limit { base: number; name: string | null; }
+export interface Limit {
+  base: number;
+  kind: ScoreLimitKind | null;
+}
 
-/** Base points `a` (payments are multiples of this), plus any limit name. */
+function yakumanLimitKind(yakumanCount: number): ScoreLimitKind {
+  if (yakumanCount >= 3) return ScoreLimitKind.TripleYakuman;
+  if (yakumanCount === 2) return ScoreLimitKind.DoubleYakuman;
+  return ScoreLimitKind.Yakuman;
+}
+
+/** Base points `a` (payments are multiples of this), plus any limit band. */
 export function limitBase(han: number, fu: number, yakuman: number, rules: Rules): Limit {
-  if (yakuman > 0) return { base: 8000 * yakuman, name: yakuman === 1 ? '役満' : `${yakuman}倍役満` };
-  if (han >= 13) return { base: 8000, name: '数え役満' };
-  if (han >= 11) return { base: 6000, name: '三倍満' };
-  if (han >= 8) return { base: 4000, name: '倍満' };
-  if (han >= 6) return { base: 3000, name: '跳満' };
-  if (han >= 5) return { base: 2000, name: '満貫' };
+  if (yakuman > 0) return { base: 8000 * yakuman, kind: yakumanLimitKind(yakuman) };
+  if (han >= 13) return { base: 8000, kind: ScoreLimitKind.CountedYakuman };
+  if (han >= 11) return { base: 6000, kind: ScoreLimitKind.TripleMangan };
+  if (han >= 8) return { base: 4000, kind: ScoreLimitKind.DoubleMangan };
+  if (han >= 6) return { base: 3000, kind: ScoreLimitKind.HalfMangan };
+  if (han >= 5) return { base: 2000, kind: ScoreLimitKind.Mangan };
   const base = fu * Math.pow(2, 2 + han);
-  if (rules.kiriageMangan && ((han === 4 && fu === 30) || (han === 3 && fu === 60))) return { base: 2000, name: '満貫' };
-  if (base >= 2000) return { base: 2000, name: '満貫' }; // 3han70+/4han40+ cap
-  return { base, name: null };
+  if (rules.kiriageMangan && ((han === 4 && fu === 30) || (han === 3 && fu === 60))) {
+    return { base: 2000, kind: ScoreLimitKind.Mangan };
+  }
+  if (base >= 2000) return { base: 2000, kind: ScoreLimitKind.Mangan };
+  return { base, kind: null };
 }
 
 const roundUp = (n: number) => Math.ceil(n / 100) * 100;
 
-/** tenhou-style score string, e.g. "30符3飜3900点", "満貫8000点",
- *  "20符4飜1300-2600点" (non-dealer tsumo), "跳満6000点∀" (dealer tsumo). */
-export function scoreString(base: number, fu: number, han: number, limitName: string | null, isDealer: boolean, isTsumo: boolean): string {
-  const prefix = limitName ?? `${fu}符${han}飜`;
+/** tenhou-style score string, e.g. "30符3飜3900点", "満貫8000点". */
+export function scoreString(
+  base: number,
+  fu: number,
+  han: number,
+  limitKind: ScoreLimitKind | null,
+  yakumanCount: number,
+  isDealer: boolean,
+  isTsumo: boolean,
+): string {
+  const prefix =
+    limitKind !== null ? formatScoreLimitKindJa(limitKind, yakumanCount) : `${fu}符${han}飜`;
   if (isTsumo) {
     if (isDealer) return `${prefix}${roundUp(base * 2)}点∀`;
     return `${prefix}${roundUp(base)}-${roundUp(base * 2)}点`;
@@ -43,8 +63,13 @@ export interface AgariPayments {
  * the winner also collects `sticks`×1000 riichi deposits.
  */
 export function agariDeltas(opts: {
-  winner: number; from: number; dealerSeat: number; isTsumo: boolean;
-  base: number; honba: number; sticks: number;
+  winner: number;
+  from: number;
+  dealerSeat: number;
+  isTsumo: boolean;
+  base: number;
+  honba: number;
+  sticks: number;
 }): AgariPayments {
   const { winner, from, dealerSeat, isTsumo, base, honba, sticks } = opts;
   const isDealer = winner === dealerSeat;
@@ -78,7 +103,8 @@ export function ryuukyokuDeltas(tenpai: boolean[]): number[] {
   const t = tenpai.filter(Boolean).length;
   const deltas = [0, 0, 0, 0];
   if (t === 0 || t === 4) return deltas;
-  const recv = 3000 / t, pay = 3000 / (4 - t);
+  const recv = 3000 / t;
+  const pay = 3000 / (4 - t);
   for (let s = 0; s < 4; s++) deltas[s] = tenpai[s] ? recv : -pay;
   return deltas;
 }

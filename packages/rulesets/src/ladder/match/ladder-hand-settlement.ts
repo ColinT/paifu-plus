@@ -46,7 +46,7 @@ export function settleSingleAgari(params: {
       valid: false,
       kind: 'agari',
       winsByKyokuSeat: {},
-      limitName: null,
+      limitKind: null,
       deltasByOriginalSeat: new Map(),
       scoreText: '',
     };
@@ -89,7 +89,7 @@ export function settleSingleAgari(params: {
     valid: true,
     kind: 'agari',
     winsByKyokuSeat,
-    limitName: params.composition.limitName,
+    limitKind: params.composition.limitKind,
     deltasByOriginalSeat: deltasToOriginalSeatMap(deal.dealerOriginalSeat, deltas),
     scoreText: params.composition.text,
   };
@@ -106,7 +106,7 @@ export function settleExhaustiveDraw(params: {
       valid: true,
       kind: 'exhaustiveDraw',
       winsByKyokuSeat: {},
-      limitName: null,
+      limitKind: null,
       deltasByOriginalSeat: new Map(),
       scoreText: '',
     };
@@ -116,7 +116,7 @@ export function settleExhaustiveDraw(params: {
     valid: true,
     kind: 'exhaustiveDraw',
     winsByKyokuSeat: {},
-    limitName: null,
+    limitKind: null,
     deltasByOriginalSeat: deltasToOriginalSeatMap(deal.dealerOriginalSeat, deltas),
     scoreText: '',
   };
@@ -212,7 +212,7 @@ export function settleMultiRonAgari(params: {
       valid: false,
       kind: 'agari',
       winsByKyokuSeat: {},
-      limitName: null,
+      limitKind: null,
       deltasByOriginalSeat: new Map(),
       scoreText: '',
     };
@@ -262,7 +262,7 @@ export function settleMultiRonAgari(params: {
     valid: true,
     kind: 'agari',
     winsByKyokuSeat,
-    limitName: first.limitName,
+    limitKind: first.limitKind,
     deltasByOriginalSeat: combined,
     scoreText: texts.join(' / '),
   };

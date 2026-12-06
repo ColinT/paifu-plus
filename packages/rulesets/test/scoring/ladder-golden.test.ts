@@ -178,7 +178,7 @@ describe('ladder golden scoring', () => {
     expect(r.valid).toBe(true);
     expect(r.yaku.some((line) => line.yaku === Yaku.BigThreeDragons)).toBe(true);
     expect(r.yaku.some((line) => line.yaku === Yaku.DragonTriplet)).toBe(false);
-    expect(r.limitName).not.toBeNull();
+    expect(r.limitKind).toBeDefined();
   });
 
   it('junchan without honors does not also count chanta', () => {

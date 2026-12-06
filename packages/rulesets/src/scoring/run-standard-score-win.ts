@@ -177,15 +177,15 @@ export function runStandardScoreWin(
       han: 0,
       fu: 0,
       base: 0,
-      limitName: null,
+      limitKind: null,
       text: 'no yaku',
     }
   );
 
   function finalizeYakuman(lines: YakuLine[], yakuman: number): AgariComposition {
-    const { base, name } = winScoring.limitBase(0, 0, yakuman);
-    const text = winScoring.formatScoreText(base, 0, 0, name ?? 'Yakuman', dealer, hand.isTsumo);
-    return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitName: name, text };
+    const { base, kind } = winScoring.limitBase(0, 0, yakuman);
+    const text = winScoring.formatScoreText(base, 0, 0, kind, yakuman, dealer, hand.isTsumo);
+    return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitKind: kind, text };
   }
   function finalizeStandard(
     lines: YakuLine[],
@@ -194,8 +194,8 @@ export function runStandardScoreWin(
     dLines: YakuLine[],
   ): AgariComposition {
     const han = lines.reduce((sum, line) => sum + line.han, 0) + doraN;
-    const { base, name } = winScoring.limitBase(han, fu, 0);
-    const text = winScoring.formatScoreText(base, fu, han, name, dealer, hand.isTsumo);
+    const { base, kind } = winScoring.limitBase(han, fu, 0);
+    const text = winScoring.formatScoreText(base, fu, han, kind, 0, dealer, hand.isTsumo);
     return {
       valid: true,
       yaku: [...lines, ...dLines],
@@ -203,7 +203,7 @@ export function runStandardScoreWin(
       han,
       fu,
       base,
-      limitName: name,
+      limitKind: kind,
       text,
     };
   }

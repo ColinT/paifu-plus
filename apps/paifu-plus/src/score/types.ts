@@ -47,7 +47,7 @@ export interface ScoreResult {
   han: number;        // total han (incl. dora), 0 for yakuman
   fu: number;
   base: number;       // base points `a` (payments are multiples of this)
-  limitName: string | null; // 満貫/跳満/…/役満, or null
+  limitKind: import('./score-limit-kind.js').ScoreLimitKind | null;
   /** tenhou-style scoring string, e.g. "30符3飜" or "跳満". */
   text: string;
 }

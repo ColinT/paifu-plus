@@ -7,6 +7,7 @@ import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
 import type { ScoringTile } from './scoring-tile.js';
+import type { ScoreLimitKind } from './score-limit-kind.js';
 import { SetKind } from './set-kind.js';
 
 /** A finalized set within a winning hand. */
@@ -51,7 +52,7 @@ export interface AgariComposition {
   han: number;
   fu: number;
   base: number;
-  limitName: string | null;
+  limitKind: ScoreLimitKind | null;
   text: string;
 }
 
@@ -80,7 +81,7 @@ export interface ScoreResult {
   readonly valid: boolean;
   readonly kind: HandScoreKind;
   readonly winsByKyokuSeat: WinsByKyokuSeat;
-  readonly limitName: string | null;
+  readonly limitKind: ScoreLimitKind | null;
   readonly deltasByOriginalSeat: ReadonlyMap<OriginalSeat, number>;
   readonly scoreText: string;
 }

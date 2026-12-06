@@ -82,18 +82,18 @@ export function scoreWin(ctx: WinContext): ScoreResult {
       if (!best || res.base > best.base || (res.base === best.base && res.han > best.han)) best = res;
     }
   }
-  return best ?? { valid: false, yaku: [], yakuman: 0, han: 0, fu: 0, base: 0, limitName: null, text: 'no yaku' };
+  return best ?? { valid: false, yaku: [], yakuman: 0, han: 0, fu: 0, base: 0, limitKind: null, text: 'no yaku' };
 
   function finalizeYakuman(lines: YakuLine[], yakuman: number): ScoreResult {
-    const { base, name } = limitBase(0, 0, yakuman, ctx.rules);
-    const text = scoreString(base, 0, 0, name ?? '役満', dealer, ctx.isTsumo);
-    return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitName: name, text };
+    const { base, kind } = limitBase(0, 0, yakuman, ctx.rules);
+    const text = scoreString(base, 0, 0, kind, yakuman, dealer, ctx.isTsumo);
+    return { valid: true, yaku: lines, yakuman, han: 0, fu: 0, base, limitKind: kind, text };
   }
   function finalizeStandard(lines: YakuLine[], fu: number, doraN: number, dLines: YakuLine[]): ScoreResult {
     const han = lines.reduce((s, l) => s + l.han, 0) + doraN;
-    const { base, name } = limitBase(han, fu, 0, ctx.rules);
-    const text = scoreString(base, fu, han, name, dealer, ctx.isTsumo);
-    return { valid: true, yaku: [...lines, ...dLines], yakuman: 0, han, fu, base, limitName: name, text };
+    const { base, kind } = limitBase(han, fu, 0, ctx.rules);
+    const text = scoreString(base, fu, han, kind, 0, dealer, ctx.isTsumo);
+    return { valid: true, yaku: [...lines, ...dLines], yakuman: 0, han, fu, base, limitKind: kind, text };
   }
 }
 
