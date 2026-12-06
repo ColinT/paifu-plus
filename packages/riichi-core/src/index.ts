@@ -189,6 +189,7 @@ export { detectYaku, detectYakuFromContext } from './scoring/yaku/collect-detect
 export {
   isChankanWin,
   isDoubleRiichi,
+  tableHasCalls,
   isHaitei,
   isHoutei,
   isRinshanWin,

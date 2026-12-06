@@ -1,4 +1,5 @@
 import { KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
+import type { KyokuState } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
 import type { PlayerState } from '../player-state.js';
 import type { WinMatchContext, WinMatchRon } from './yaku/conditional-yaku-context.js';
@@ -11,16 +12,25 @@ export function loserPlayer(match: WinMatchRon): PlayerState {
   return match.kyoku.players[match.loser];
 }
 
-/** Double riichi: winner declared before any other seat discarded. */
+/**
+ * True when the table has any call (open meld or kan). Kita is not modeled on {@link KyokuState} yet.
+ */
+export function tableHasCalls(kyoku: KyokuState): boolean {
+  for (const player of kyoku.players) {
+    if (player.melds.length > 0) return true;
+  }
+  return false;
+}
+
+/**
+ * Double riichi: winner declared riichi on their first discard (first turn to discard),
+ * with no chi/pon/kan (any form) on the table yet. Other seats may have discarded.
+ */
 export function isDoubleRiichi(match: WinMatchContext): boolean {
   const winner = winnerPlayer(match);
-  if (!winner.riichi) return false;
-  for (let seat = 0; seat < 4; seat++) {
-    const discards = match.kyoku.players[seat as SeatIndex].discards.length;
-    if (seat === match.winner) {
-      if (discards > 1) return false;
-    } else if (discards > 0) return false;
-  }
+  if (!winner.riichi || winner.openRiichi) return false;
+  if (winner.discards.length !== 1) return false;
+  if (tableHasCalls(match.kyoku)) return false;
   return true;
 }
 
