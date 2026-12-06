@@ -25,17 +25,12 @@ import { roundWindSeat } from '../kyoku-state.js';
 import type { SeatIndex } from '../seat.js';
 import { nextSeat, relativeSeat } from '../seat.js';
 import { drawFromWall, shuffleWall, sortHand } from '../wall.js';
-import { tileMatchesNormalized, waitingTiles } from '../hand-analysis.js';
+import { waitingTiles } from '../hand-analysis.js';
 import { isLegalWin } from '../scoring/legal-win.js';
 import type { TileId } from '../tile-definition.js';
 import type { DeclaredMeld } from '../meld.js';
-import {
-  isHonorIdentity,
-  suitedIdentity,
-  suitedRankOfIdentity,
-  suitedSuitOfIdentity,
-  type TileIdentity,
-} from '../tile-identity.js';
+import type { OpenMeldClaimContext } from '../meld-rules-policy.js';
+import type { TileIdentity } from '../tile-identity.js';
 import { gameActionFromWire, gameActionToWire, type TileGameAction } from '../wire-game-action.js';
 import {
   applyExhaustiveDrawDeclaration,
@@ -164,15 +159,15 @@ export function applyPlayerAction(
     case GameActionKind.Pass:
       return passClaimWindow(next, seat, ruleset);
     case GameActionKind.Pon:
-      return claimPon(next, seat);
+      return claimPon(next, seat, ruleset);
     case GameActionKind.Chi:
-      return claimChi(next, seat, decoded.tiles);
+      return claimChi(next, seat, decoded.tiles, ruleset);
     case GameActionKind.Ankan:
-      return claimAnkan(next, seat, decoded.tile);
+      return claimAnkan(next, seat, decoded.tile, ruleset);
     case GameActionKind.Daiminkan:
-      return claimDaiminkan(next, seat);
+      return claimDaiminkan(next, seat, ruleset);
     case GameActionKind.Kakan:
-      return claimKakan(next, seat, decoded.tile);
+      return claimKakan(next, seat, decoded.tile, ruleset);
     case GameActionKind.DeclareTenpai:
       return applyExhaustiveDrawDeclaration(next, seat, true, ruleset);
     case GameActionKind.DeclareNoten:
@@ -209,6 +204,7 @@ function getLegalTileActions(
   if (state.phase === KyokuTurnPhase.ExhaustiveDraw) return [];
 
   const player = state.players[seat];
+  const meldRules = ruleset.meldRules;
 
   if (state.phase === KyokuTurnPhase.Discard && state.turnSeat === seat) {
     for (const candidateTile of distinctDiscardCandidates(catalog, player)) {
@@ -262,23 +258,33 @@ function getLegalTileActions(
     state.lastDiscard.seat !== seat
   ) {
     const called = state.lastDiscard.tile;
+    const openClaim: OpenMeldClaimContext = {
+      catalog,
+      concealed: player.concealed,
+      called,
+    };
     if (isLegalWin(state, seat, false, called, ruleset)) {
       actions.push({ kind: GameActionKind.Ron });
     }
-    if (canPon(catalog, player, called)) actions.push({ kind: GameActionKind.Pon });
-    if (canDaiminkan(catalog, player, called)) actions.push({ kind: GameActionKind.Daiminkan });
-    if (relativeSeat(seat, state.lastDiscard.seat) === 1 && canChi(catalog, player, called)) {
-      const chis = chiOptions(catalog, player, called);
-      for (const tiles of chis) actions.push({ kind: GameActionKind.Chi, tiles });
+    if (meldRules.canPon(openClaim)) actions.push({ kind: GameActionKind.Pon });
+    if (meldRules.canDaiminkan(openClaim)) actions.push({ kind: GameActionKind.Daiminkan });
+    if (relativeSeat(seat, state.lastDiscard.seat) === 1) {
+      for (const tiles of meldRules.chiPairs(openClaim)) {
+        actions.push({ kind: GameActionKind.Chi, tiles });
+      }
     }
     actions.push({ kind: GameActionKind.Pass });
   }
 
   if (state.phase === KyokuTurnPhase.Discard && state.turnSeat === seat && !player.riichi) {
-    for (const candidateTile of ankanCandidates(catalog, player)) {
+    for (const candidateTile of meldRules.ankanCandidateTiles(catalog, player.concealed)) {
       actions.push({ kind: GameActionKind.Ankan, tile: candidateTile });
     }
-    for (const candidateTile of kakanCandidates(catalog, player)) {
+    for (const candidateTile of meldRules.kakanCandidateTiles(
+      catalog,
+      player.concealed,
+      player.melds,
+    )) {
       actions.push({ kind: GameActionKind.Kakan, tile: candidateTile });
     }
   }
@@ -435,82 +441,23 @@ function nextSeatFromDiscard(from: SeatIndex): SeatIndex {
   return nextSeat(from);
 }
 
-function countSameIdentity(
-  catalog: KyokuState['tileCatalog'],
-  tiles: readonly TileId[],
-  target: TileId,
-): number {
-  let matchCount = 0;
-  for (const handTile of tiles) {
-    if (catalog.sameIdentity(handTile, target)) matchCount++;
-  }
-  return matchCount;
-}
-
-function canPon(catalog: KyokuState['tileCatalog'], player: PlayerState, called: TileId): boolean {
-  return countSameIdentity(catalog, player.concealed, called) >= 2;
-}
-
-function canDaiminkan(
-  catalog: KyokuState['tileCatalog'],
-  player: PlayerState,
-  called: TileId,
-): boolean {
-  return countSameIdentity(catalog, player.concealed, called) === 3;
-}
-
-function canChi(catalog: KyokuState['tileCatalog'], player: PlayerState, called: TileId): boolean {
-  return chiOptions(catalog, player, called).length > 0;
-}
-
-function chiOptions(
-  catalog: KyokuState['tileCatalog'],
-  player: PlayerState,
-  called: TileId,
-): [TileId, TileId][] {
-  const calledIdentity = catalog.tileIdentity(called);
-  if (isHonorIdentity(calledIdentity)) return [];
-  const suit = suitedSuitOfIdentity(calledIdentity);
-  const calledRank = suitedRankOfIdentity(calledIdentity);
-  if (suit === null || calledRank === null) return [];
-  const options: [TileId, TileId][] = [];
-  const tryRankPair = (leftRank: number, rightRank: number) => {
-    const pair = findTwoTiles(
-      catalog,
-      player,
-      suitedIdentity(suit, leftRank),
-      suitedIdentity(suit, rightRank),
-    );
-    if (pair) options.push(pair);
-  };
-  if (calledRank >= 3) tryRankPair(calledRank - 2, calledRank - 1);
-  if (calledRank >= 2 && calledRank <= 8) tryRankPair(calledRank - 1, calledRank + 1);
-  if (calledRank <= 7) tryRankPair(calledRank + 1, calledRank + 2);
-  return options;
-}
-
-function findTwoTiles(
-  catalog: KyokuState['tileCatalog'],
-  player: PlayerState,
-  identityA: TileIdentity,
-  identityB: TileIdentity,
-): [TileId, TileId] | null {
-  const firstTile = player.concealed.find(
-    (handTile) => catalog.tileIdentity(handTile) === identityA,
-  );
-  const secondTile = player.concealed.find(
-    (handTile) => catalog.tileIdentity(handTile) === identityB && handTile !== firstTile,
-  );
-  if (firstTile === undefined || secondTile === undefined) return null;
-  return [firstTile, secondTile];
-}
-
-function claimPon(state: KyokuState, seat: SeatIndex): { state: KyokuState; error?: string } {
+function claimPon(
+  state: KyokuState,
+  seat: SeatIndex,
+  ruleset: RiichiRuleset,
+): { state: KyokuState; error?: string } {
   const called = state.lastDiscard!.tile;
   const player = state.players[seat];
   const catalog = state.tileCatalog;
+  const meldRules = ruleset.meldRules;
+  const openClaim: OpenMeldClaimContext = {
+    catalog,
+    concealed: player.concealed,
+    called,
+  };
+  if (!meldRules.canPon(openClaim)) return { state, error: 'invalid pon' };
   const fromHand = player.concealed
-    .filter((handTile) => catalog.sameIdentity(handTile, called))
+    .filter((handTile) => meldRules.openMeldTilesMatch(catalog, handTile, called))
     .slice(0, 2);
   removeTiles(player, fromHand);
   const meld: DeclaredMeld = {
@@ -534,9 +481,17 @@ function claimChi(
   state: KyokuState,
   seat: SeatIndex,
   tiles: readonly [TileId, TileId],
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const called = state.lastDiscard!.tile;
   const catalog = state.tileCatalog;
+  const player = state.players[seat];
+  const openClaim: OpenMeldClaimContext = {
+    catalog,
+    concealed: player.concealed,
+    called,
+  };
+  if (!ruleset.meldRules.isChi(openClaim, tiles)) return { state, error: 'invalid chi' };
   removeTiles(state.players[seat], [...tiles]);
   const meld: DeclaredMeld = {
     kind: MeldKind.Chi,
@@ -554,11 +509,24 @@ function claimChi(
   return { state };
 }
 
-function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState; error?: string } {
+function claimDaiminkan(
+  state: KyokuState,
+  seat: SeatIndex,
+  ruleset: RiichiRuleset,
+): { state: KyokuState; error?: string } {
   const called = state.lastDiscard!.tile;
   const player = state.players[seat];
   const catalog = state.tileCatalog;
-  const fromHand = player.concealed.filter((handTile) => catalog.sameIdentity(handTile, called));
+  const meldRules = ruleset.meldRules;
+  const openClaim: OpenMeldClaimContext = {
+    catalog,
+    concealed: player.concealed,
+    called,
+  };
+  if (!meldRules.canDaiminkan(openClaim)) return { state, error: 'invalid daiminkan' };
+  const fromHand = player.concealed.filter((handTile) =>
+    meldRules.openMeldTilesMatch(catalog, handTile, called),
+  );
   removeTiles(player, fromHand);
   const meld: DeclaredMeld = {
     kind: MeldKind.Daiminkan,
@@ -577,40 +545,21 @@ function claimDaiminkan(state: KyokuState, seat: SeatIndex): { state: KyokuState
   return { state };
 }
 
-function ankanCandidates(catalog: KyokuState['tileCatalog'], player: PlayerState): TileId[] {
-  const representativeByIdentity = new Map<TileIdentity, TileId>();
-  for (const handTile of player.concealed) {
-    representativeByIdentity.set(catalog.tileIdentity(handTile), handTile);
-  }
-  const out: TileId[] = [];
-  for (const [identity, representative] of representativeByIdentity) {
-    const tileCount = player.concealed.filter(
-      (handTile) => catalog.tileIdentity(handTile) === identity,
-    ).length;
-    if (tileCount === 4) out.push(representative);
-  }
-  return out;
-}
-
-function kakanCandidates(catalog: KyokuState['tileCatalog'], player: PlayerState): TileId[] {
-  const out: TileId[] = [];
-  for (const meld of player.melds) {
-    if (meld.kind !== MeldKind.Pon) continue;
-    const ponTile = meld.tiles[0]!;
-    const extra = player.concealed.find((handTile) => catalog.sameIdentity(handTile, ponTile));
-    if (extra !== undefined) out.push(extra);
-  }
-  return out;
-}
-
 function claimAnkan(
   state: KyokuState,
   seat: SeatIndex,
   tile: TileId,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const catalog = state.tileCatalog;
-  const four = player.concealed.filter((handTile) => catalog.sameIdentity(handTile, tile));
+  const meldRules = ruleset.meldRules;
+  if (!meldRules.canAnkan(catalog, player.concealed, tile)) {
+    return { state, error: 'invalid ankan' };
+  }
+  const four = player.concealed.filter((handTile) =>
+    meldRules.openMeldTilesMatch(catalog, handTile, tile),
+  );
   if (four.length < 4) return { state, error: 'invalid ankan' };
   removeTiles(player, four);
   player.melds.push({ kind: MeldKind.Ankan, tiles: sortHand(catalog, four) });
@@ -630,11 +579,16 @@ function claimKakan(
   state: KyokuState,
   seat: SeatIndex,
   tile: TileId,
+  ruleset: RiichiRuleset,
 ): { state: KyokuState; error?: string } {
   const player = state.players[seat];
   const catalog = state.tileCatalog;
+  const meldRules = ruleset.meldRules;
+  const allowed = meldRules.kakanCandidateTiles(catalog, player.concealed, player.melds);
+  if (!allowed.includes(tile)) return { state, error: 'invalid kakan' };
   const ponIndex = player.melds.findIndex(
-    (meld) => meld.kind === MeldKind.Pon && tileMatchesNormalized(catalog, meld.tiles[0]!, tile),
+    (meld) =>
+      meld.kind === MeldKind.Pon && meldRules.openMeldTilesMatch(catalog, meld.tiles[0]!, tile),
   );
   if (ponIndex < 0) return { state, error: 'no pon to upgrade' };
   removeTiles(player, [tile]);

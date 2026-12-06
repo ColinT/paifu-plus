@@ -3,6 +3,7 @@ import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import { fourPlayerEastRuleset } from '../game-modes/four-player-east.js';
 import { RulesetId } from '../ruleset-id.js';
 import { ladderYakuScoring } from '../ladder/ladder-yaku-scoring.js';
+import { standardRiichiMeldRules } from '../riichi/standard-meld-rules.js';
 
 const LADDER_TILESET = ladderYonmaRiichiTileset();
 
@@ -19,6 +20,7 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
     doubleWindPairFu: true,
   },
   yakuScoring: ladderYakuScoring,
+  meldRules: standardRiichiMeldRules,
 });
 
 export const ladderPresetDisplayName = 'Default riichi (ladder)';

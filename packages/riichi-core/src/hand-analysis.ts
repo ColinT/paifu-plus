@@ -29,7 +29,7 @@ export function waitingTiles(
 ): TileId[] {
   const baseCounts = scoringTileCounts(catalog, concealed);
   return waits(baseCounts, meldCount, chiitoitsuMode).map((scoringTile) =>
-    representativeTileId(scoringTile),
+    representativeTileId(catalog, scoringTile),
   );
 }
 

@@ -1,9 +1,19 @@
 /**
- * Physical tiles are {@link TileId} keys into a per-match {@link TileCatalog}.
- * Scoring uses {@link ScoringTile} string identities via the catalog — not numeric tile indices.
+ * Physical tiles are {@link Tile} tokens in a per-match {@link TileCatalog}.
+ * Scoring uses {@link TileIdentity} / {@link ScoringTile} projections — not the raw deck token alone.
  */
 
 export type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
+export {
+  Tile,
+  STANDARD_RIICHI_34_TILES,
+  akaFiveTile,
+  honorTile,
+  isAkaTile,
+  isTile,
+  parseTile,
+  suitedTile,
+} from './tile.js';
 export {
   Honor,
   Suit,
@@ -51,6 +61,7 @@ export * from './player-state.js';
 export type { ExhaustiveDrawProgress, KyokuState } from './kyoku-state.js';
 export { roundWindSeat } from './kyoku-state.js';
 export type { RiichiRuleset } from './riichi-ruleset.js';
+export type { MeldRulesPolicy, OpenMeldClaimContext } from './meld-rules-policy.js';
 export { seededRandom } from './seeded-random.js';
 export {
   canWinWith,

@@ -2,6 +2,7 @@ import type { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import type {
   DoraSchemeId,
   MatchTileset,
+  MeldRulesPolicy,
   RiichiRuleset,
   Rules,
   YakuScoringPolicy,
@@ -21,6 +22,7 @@ export interface FourPlayerEastPickableOptions {
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly scoring: Rules;
   readonly yakuScoring: YakuScoringPolicy;
+  readonly meldRules: MeldRulesPolicy;
 }
 
 export function fourPlayerEastRuleset(

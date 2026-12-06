@@ -8,6 +8,7 @@ import {
   suitedIdentity,
 } from './tile-identity.js';
 import type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
+import { akaFiveTile, honorTile, isAkaTile, suitedTile, type Tile } from './tile.js';
 
 export type { TileDefinition, TileId, TileVariant };
 
@@ -57,7 +58,7 @@ export class TileCatalog {
   }
 
   countsAsAkaDora(tileId: TileId): boolean {
-    return this.definition(tileId).variant.kind === 'red';
+    return isAkaTile(tileId);
   }
 
   compare(left: TileId, right: TileId): number {
@@ -87,13 +88,16 @@ function variantRank(variant: TileVariant): number {
   return 2;
 }
 
-export function standardSuitedId(suit: Suit, rank: number, red = false): TileId {
-  const base = suitedIdentity(suit, rank);
-  return red ? `${base}.red` : base;
+export function standardSuitedId(suit: Suit, rank: number, red = false): Tile {
+  if (red) {
+    if (rank !== 5) throw new Error('red suited tile is only defined for rank 5');
+    return akaFiveTile(suit);
+  }
+  return suitedTile(suit, rank);
 }
 
-export function standardHonorId(honor: Honor): TileId {
-  return `riichi.z.${honor}`;
+export function standardHonorId(honor: Honor): Tile {
+  return honorTile(honor);
 }
 
 export function suitedDefinition(suit: Suit, rank: number, red = false): TileDefinition {

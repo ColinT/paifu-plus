@@ -188,6 +188,6 @@ export function decrementScoringTileCount(counts: ScoringTileCounts, tile: Scori
   counts.set(tile, getScoringTileCount(counts, tile) - 1);
 }
 
-export function representativeTileId(scoringTile: ScoringTile): TileId {
-  return scoringTile;
+export function representativeTileId(catalog: TileCatalog, scoringTile: ScoringTile): TileId {
+  return catalog.representativeForIdentity(scoringTile);
 }

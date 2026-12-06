@@ -8,6 +8,7 @@ import {
 import { Honor, Suit } from '../tile-identity.js';
 import type { MatchTileset } from '../match-tileset.js';
 import type { TileId } from '../tile-definition.js';
+import { isAkaTile, Tile } from '../tile.js';
 
 /** 34-type yonma catalog: plain tiles plus optional `.red` suited fives (separate definitions). */
 export function yonmaRiichiCatalogDefinitions(includeRedFives: {
@@ -48,13 +49,13 @@ export function yonmaRiichiCatalogDefinitions(includeRedFives: {
 export function yonmaRiichiWallMultiset(catalog: TileCatalog): TileId[] {
   const redFivePlainIds = new Set<TileId>();
   for (const tileId of catalog.definitionIds) {
-    if (!tileId.endsWith('.red')) continue;
-    redFivePlainIds.add(tileId.slice(0, -'.red'.length));
+    if (!isAkaTile(tileId)) continue;
+    redFivePlainIds.add(tileId.replace(/\.red$/, '') as TileId);
   }
 
   const multiset: TileId[] = [];
   for (const tileId of catalog.definitionIds) {
-    const copies = tileId.endsWith('.red') ? 1 : redFivePlainIds.has(tileId) ? 3 : 4;
+    const copies = isAkaTile(tileId) ? 1 : redFivePlainIds.has(tileId) ? 3 : 4;
     for (let copy = 0; copy < copies; copy++) multiset.push(tileId);
   }
   return multiset;
@@ -78,13 +79,5 @@ export function ladderYonmaRiichiTileset(): MatchTileset {
 }
 
 // re-export ids for tests/docs
-export const LADDER_RED_FIVE_IDS = [
-  standardSuitedId(Suit.Man, 5, true),
-  standardSuitedId(Suit.Pin, 5, true),
-  standardSuitedId(Suit.Sou, 5, true),
-] as const;
-export const LADDER_PLAIN_FIVE_IDS = [
-  standardSuitedId(Suit.Man, 5, false),
-  standardSuitedId(Suit.Pin, 5, false),
-  standardSuitedId(Suit.Sou, 5, false),
-] as const;
+export const LADDER_RED_FIVE_IDS = [Tile.Man5Red, Tile.Pin5Red, Tile.Sou5Red] as const;
+export const LADDER_PLAIN_FIVE_IDS = [Tile.Man5, Tile.Pin5, Tile.Sou5] as const;
