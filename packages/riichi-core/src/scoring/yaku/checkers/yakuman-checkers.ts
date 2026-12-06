@@ -8,7 +8,7 @@ import {
   scoringTileToWind,
 } from '../../scoring-tile.js';
 import type { YakuChecker } from '../yaku-checker.js';
-import { dragonTripletCount, isChuurenPoutou, windTripletCount } from '../patterns.js';
+import { dragonTripletCount, windTripletCount } from '../patterns.js';
 
 export const suuankouChecker: YakuChecker = {
   yaku: Yaku.FourConcealedTriplets,
@@ -64,8 +64,8 @@ export const ryuuiisouChecker: YakuChecker = {
 
 export const chuurenPoutouChecker: YakuChecker = {
   yaku: Yaku.NineGates,
-  matchCount({ parsed, tiles, menzen }) {
-    return menzen && isChuurenPoutou(parsed, tiles) ? 1 : 0;
+  matchCount({ tiles, menzen, shape }) {
+    return menzen && shape.isChuurenPoutou(tiles) ? 1 : 0;
   },
 };
 

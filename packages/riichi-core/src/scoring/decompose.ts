@@ -1,5 +1,6 @@
 /** Decompose a hand into set partitions; detect complete hands and tenpai. */
 
+import type { ScoringShapePolicy } from '../scoring-shape-policy.js';
 import {
   ChiitoitsuMode,
   isChiitoitsu,
@@ -7,7 +8,6 @@ import {
   defaultChiitoitsuMode,
 } from './chiitoitsu.js';
 import {
-  canSequenceAnchor,
   decrementScoringTileCount,
   emptyScoringTileCounts,
   getScoringTileCount,
@@ -16,7 +16,6 @@ import {
   type ScoringTile,
   SCORING_TILES_ORDERED,
   type ScoringTileCounts,
-  sequenceTilesFromAnchor,
 } from './scoring-tile.js';
 import { SetKind } from './set-kind.js';
 
@@ -37,7 +36,11 @@ export interface Decomposition {
   readonly pair: ScoringTile;
 }
 
-export function decompose(counts: ScoringTileCounts, setsNeeded: number): Decomposition[] {
+export function decompose(
+  counts: ScoringTileCounts,
+  setsNeeded: number,
+  shape: ScoringShapePolicy,
+): Decomposition[] {
   const results: Decomposition[] = [];
   const working = emptyScoringTileCounts();
   for (const tile of SCORING_TILES_ORDERED) {
@@ -48,7 +51,7 @@ export function decompose(counts: ScoringTileCounts, setsNeeded: number): Decomp
     if (getScoringTileCount(working, pairTile) >= 2) {
       decrementScoringTileCount(working, pairTile);
       decrementScoringTileCount(working, pairTile);
-      for (const sets of extractSets(working, setsNeeded)) {
+      for (const sets of extractSets(working, setsNeeded, shape)) {
         results.push({ sets, pair: pairTile });
       }
       incrementScoringTileCount(working, pairTile);
@@ -58,7 +61,11 @@ export function decompose(counts: ScoringTileCounts, setsNeeded: number): Decomp
   return results;
 }
 
-function extractSets(working: ScoringTileCounts, need: number): HandSet[][] {
+function extractSets(
+  working: ScoringTileCounts,
+  need: number,
+  shape: ScoringShapePolicy,
+): HandSet[][] {
   if (need === 0) {
     return SCORING_TILES_ORDERED.every((tile) => getScoringTileCount(working, tile) === 0)
       ? [[]]
@@ -73,7 +80,7 @@ function extractSets(working: ScoringTileCounts, need: number): HandSet[][] {
     decrementScoringTileCount(working, tile);
     decrementScoringTileCount(working, tile);
     decrementScoringTileCount(working, tile);
-    for (const rest of extractSets(working, need - 1)) {
+    for (const rest of extractSets(working, need - 1, shape)) {
       out.push([{ kind: SetKind.Triplet, anchor: tile }, ...rest]);
     }
     incrementScoringTileCount(working, tile);
@@ -81,15 +88,15 @@ function extractSets(working: ScoringTileCounts, need: number): HandSet[][] {
     incrementScoringTileCount(working, tile);
   }
 
-  const sequence = sequenceTilesFromAnchor(tile);
+  const sequence = shape.sequenceFromAnchor(tile);
   if (
     sequence &&
-    canSequenceAnchor(tile) &&
+    shape.canSequenceAnchor(tile) &&
     getScoringTileCount(working, sequence[1]!) > 0 &&
     getScoringTileCount(working, sequence[2]!) > 0
   ) {
     for (const member of sequence) decrementScoringTileCount(working, member);
-    for (const rest of extractSets(working, need - 1)) {
+    for (const rest of extractSets(working, need - 1, shape)) {
       out.push([{ kind: SetKind.Sequence, anchor: tile }, ...rest]);
     }
     for (const member of sequence) incrementScoringTileCount(working, member);
@@ -117,28 +124,31 @@ export function kokushiInfo(counts: ScoringTileCounts): { ok: boolean; thirteenW
 
 export function isCompleteConcealed(
   counts: ScoringTileCounts,
+  shape: ScoringShapePolicy,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
   if (isChiitoitsu(counts, chiitoitsuMode)) return true;
   if (kokushiInfo(counts).ok) return true;
-  return decompose(counts, 4).length > 0;
+  return decompose(counts, 4, shape).length > 0;
 }
 
 export function isComplete(
   counts: ScoringTileCounts,
   meldCount: number,
+  shape: ScoringShapePolicy,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
   const setsNeeded = 4 - meldCount;
   if (meldCount === 0) {
     if (isChiitoitsu(counts, chiitoitsuMode) || kokushiInfo(counts).ok) return true;
   }
-  return decompose(counts, setsNeeded).length > 0;
+  return decompose(counts, setsNeeded, shape).length > 0;
 }
 
 export function waits(
   counts: ScoringTileCounts,
   meldCount: number,
+  shape: ScoringShapePolicy,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): ScoringTile[] {
   const waitTiles: ScoringTile[] = [];
@@ -147,7 +157,7 @@ export function waits(
       continue;
     }
     incrementScoringTileCount(counts, candidate);
-    if (isComplete(counts, meldCount, chiitoitsuMode)) waitTiles.push(candidate);
+    if (isComplete(counts, meldCount, shape, chiitoitsuMode)) waitTiles.push(candidate);
     decrementScoringTileCount(counts, candidate);
   }
   return waitTiles;
@@ -156,7 +166,8 @@ export function waits(
 export function isTenpai(
   counts: ScoringTileCounts,
   meldCount: number,
+  shape: ScoringShapePolicy,
   chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): boolean {
-  return waits(counts, meldCount, chiitoitsuMode).length > 0;
+  return waits(counts, meldCount, shape, chiitoitsuMode).length > 0;
 }

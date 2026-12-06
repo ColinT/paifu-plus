@@ -1,5 +1,6 @@
 import type { HandEndYakuLine, MeldKind, Wind } from '@paifu/game-protocol';
 import type { WinMatchContext } from './yaku/conditional-yaku-context.js';
+import type { ScoringShapePolicy } from '../scoring-shape-policy.js';
 import type { YakuScoringPolicy } from './yaku-scoring-policy.js';
 import type { ScoringTile } from './scoring-tile.js';
 import type { DoraSchemeId } from '../dora.js';
@@ -49,6 +50,7 @@ export interface WinContext {
   match?: WinMatchContext;
   rules: Rules;
   yakuScoring: YakuScoringPolicy;
+  scoringShape: ScoringShapePolicy;
 }
 
 export type YakuLine = HandEndYakuLine;

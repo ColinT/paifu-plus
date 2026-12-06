@@ -23,7 +23,6 @@ export {
   HONOR_TILE_IDENTITIES,
   TERMINAL_TILE_IDENTITIES,
   WIND_TILE_IDENTITIES,
-  canSequenceAnchorIdentity,
   compareTileIdentities,
   fourPlayerStandardDoraSuccessor,
   honorIdentity,
@@ -32,9 +31,8 @@ export {
   isTerminalIdentity,
   isTerminalOrHonorIdentity,
   suitedIdentity,
-  suitedRankOfIdentity,
-  suitedSuitOfIdentity,
 } from './tile-identity.js';
+export type { ScoringShapePolicy } from './scoring-shape-policy.js';
 export { DoraScheme, type DoraSchemeId, doraScoringTileFromIndicator } from './dora.js';
 export {
   TileCatalog,
@@ -85,6 +83,7 @@ export {
   inferExhaustiveDrawDeclarationKind,
   playerTenpaiAtExhaustiveDraw,
 } from './engine/exhaustive-draw.js';
+export { WaitType } from './scoring/wait-type.js';
 export { scoreWin } from './scoring/index.js';
 export { agariDeltas, limitBase, ryuukyokuDeltas } from './scoring/score.js';
 export { isTenpai, waits } from './scoring/decompose.js';

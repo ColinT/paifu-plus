@@ -2,14 +2,9 @@ import { Wind } from '@paifu/game-protocol';
 import {
   TILE_IDENTITIES_ORDERED,
   TileIdentity,
-  type Suit,
-  canSequenceAnchorIdentity,
   isHonorIdentity,
   isTerminalIdentity,
   isTerminalOrHonorIdentity,
-  suitedIdentity,
-  suitedRankOfIdentity,
-  suitedSuitOfIdentity,
 } from '../tile-identity.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
@@ -118,32 +113,6 @@ export function isHonorScoringTile(tile: ScoringTile): boolean {
 
 export function isSuitedScoringTile(tile: ScoringTile): boolean {
   return !isHonorScoringTile(tile);
-}
-
-export function suitedSuitOf(tile: ScoringTile): Suit | null {
-  return suitedSuitOfIdentity(tile);
-}
-
-export function suitedRankOf(tile: ScoringTile): number | null {
-  return suitedRankOfIdentity(tile);
-}
-
-export function canSequenceAnchor(tile: ScoringTile): boolean {
-  return canSequenceAnchorIdentity(tile);
-}
-
-export function sequenceTilesFromAnchor(anchor: ScoringTile): readonly ScoringTile[] | null {
-  if (!canSequenceAnchor(anchor)) return null;
-  const suit = suitedSuitOfIdentity(anchor);
-  const rank = suitedRankOfIdentity(anchor);
-  if (suit === null || rank === null) return null;
-  return [anchor, suitedIdentity(suit, rank + 1), suitedIdentity(suit, rank + 2)];
-}
-
-export function sequenceContainsTile(anchor: ScoringTile, tile: ScoringTile): boolean {
-  const members = sequenceTilesFromAnchor(anchor);
-  if (!members) return anchor === tile;
-  return members.includes(tile);
 }
 
 export function isTerminalScoringTile(tile: ScoringTile): boolean {

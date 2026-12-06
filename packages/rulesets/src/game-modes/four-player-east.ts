@@ -5,6 +5,7 @@ import type {
   MeldRulesPolicy,
   RiichiRuleset,
   Rules,
+  ScoringShapePolicy,
   YakuScoringPolicy,
 } from '@paifu/riichi-core';
 
@@ -23,6 +24,7 @@ export interface FourPlayerEastPickableOptions {
   readonly scoring: Rules;
   readonly yakuScoring: YakuScoringPolicy;
   readonly meldRules: MeldRulesPolicy;
+  readonly scoringShape: ScoringShapePolicy;
 }
 
 export function fourPlayerEastRuleset(

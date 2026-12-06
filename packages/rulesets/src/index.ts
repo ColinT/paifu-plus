@@ -12,6 +12,7 @@ export {
 export { ladderPresetDisplayName, ladderRuleset } from './rulesets/ladder.js';
 export { ladderYakuScoring } from './ladder/ladder-yaku-scoring.js';
 export { standardRiichiMeldRules } from './riichi/standard-meld-rules.js';
+export { standardRiichiScoringShape } from './riichi/standard-riichi-scoring-shape.js';
 
 import { rulesetRegistry } from './registry.js';
 import type { RulesetPresetOrigin } from './registry.js';

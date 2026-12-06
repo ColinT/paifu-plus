@@ -40,6 +40,7 @@ export function buildWinContext(
     match,
     rules: ruleset.scoring,
     yakuScoring: ruleset.yakuScoring,
+    scoringShape: ruleset.scoringShape,
   };
 }
 

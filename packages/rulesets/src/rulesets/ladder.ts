@@ -4,6 +4,7 @@ import { fourPlayerEastRuleset } from '../game-modes/four-player-east.js';
 import { RulesetId } from '../ruleset-id.js';
 import { ladderYakuScoring } from '../ladder/ladder-yaku-scoring.js';
 import { standardRiichiMeldRules } from '../riichi/standard-meld-rules.js';
+import { standardRiichiScoringShape } from '../riichi/standard-riichi-scoring-shape.js';
 
 const LADDER_TILESET = ladderYonmaRiichiTileset();
 
@@ -21,6 +22,7 @@ export const ladderRuleset: RiichiRuleset = fourPlayerEastRuleset(RulesetId.Ladd
   },
   yakuScoring: ladderYakuScoring,
   meldRules: standardRiichiMeldRules,
+  scoringShape: standardRiichiScoringShape,
 });
 
 export const ladderPresetDisplayName = 'Default riichi (ladder)';

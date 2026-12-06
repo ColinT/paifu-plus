@@ -17,13 +17,8 @@ import type { FullSet, WinContext, ScoreResult, YakuLine } from './types.js';
 import { Yaku } from '@paifu/game-protocol';
 import type { TileCatalog } from '../tile-catalog.js';
 import type { TileId } from '../tile-definition.js';
-import {
-  canSequenceAnchor,
-  type ScoringTile,
-  sequenceContainsTile,
-  sequenceTilesFromAnchor,
-  suitedRankOf,
-} from './scoring-tile.js';
+import type { ScoringShapePolicy } from '../scoring-shape-policy.js';
+import type { ScoringTile } from './scoring-tile.js';
 
 function meldToSet(catalog: TileCatalog, meld: { type: MeldKind; tiles: TileId[] }): FullSet {
   const lowestTile = meld.tiles.slice().sort((left, right) => catalog.compare(left, right))[0]!;
@@ -90,9 +85,11 @@ export function scoreWin(winContext: WinContext): ScoreResult {
   }
 
   let best: ScoreResult | null = null;
-  const decomps = decompose(concealedCounts, 4 - meldCount);
+  const shape = winContext.scoringShape;
+  const decomps = decompose(concealedCounts, 4 - meldCount, shape);
   for (const decomposition of decomps) {
     for (const place of placements(
+      shape,
       decomposition.sets.map((set) => ({
         kind: set.kind,
         anchor: set.anchor,
@@ -169,6 +166,7 @@ interface Placement {
 }
 
 function placements(
+  shape: ScoringShapePolicy,
   sets: FullSet[],
   pair: ScoringTile,
   winningTile: ScoringTile,
@@ -178,20 +176,15 @@ function placements(
   if (pair === winningTile) out.push({ sets: sets.slice(), wait: WaitType.Tanki });
   sets.forEach((set, setIndex) => {
     if (set.kind === SetKind.Sequence) {
-      if (!sequenceContainsTile(set.anchor, winningTile) || !canSequenceAnchor(set.anchor)) {
+      if (
+        !shape.sequenceContainsTile(set.anchor, winningTile) ||
+        !shape.canSequenceAnchor(set.anchor)
+      ) {
         return;
       }
-      const sequence = sequenceTilesFromAnchor(set.anchor);
+      const sequence = shape.sequenceFromAnchor(set.anchor);
       if (!sequence) return;
-      let wait: WaitType;
-      const middle = sequence[1]!;
-      const last = sequence[2]!;
-      if (winningTile === middle) wait = WaitType.Kanchan;
-      else if (winningTile === set.anchor && suitedRankOf(set.anchor) === 7) {
-        wait = WaitType.Penchan;
-      } else if (winningTile === last && suitedRankOf(last) === 3) {
-        wait = WaitType.Penchan;
-      } else wait = WaitType.Ryanmen;
+      const wait = shape.classifySequenceWait(set.anchor, winningTile, sequence);
       out.push({ sets: sets.slice(), wait });
     } else if (set.anchor === winningTile) {
       const copy = sets.map((entry, index) =>

@@ -316,7 +316,9 @@ function isTenpaiAfterDiscard(
   const remaining = player.concealed.filter((handTile) => handTile !== discard);
   if (remaining.length % 3 !== 1) return false;
   const mode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
-  return waitingTiles(catalog, remaining, player.melds.length, mode).length > 0;
+  return (
+    waitingTiles(catalog, remaining, player.melds.length, ruleset.scoringShape, mode).length > 0
+  );
 }
 
 function discardTile(

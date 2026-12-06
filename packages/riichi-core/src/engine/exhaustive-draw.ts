@@ -5,16 +5,23 @@ import type { RiichiRuleset } from '../riichi-ruleset.js';
 import { scoreExhaustiveDrawHandEnd } from './hand-end.js';
 import type { SeatIndex } from '../seat.js';
 import { isTenpai } from '../scoring/decompose.js';
+import { defaultChiitoitsuMode } from '../scoring/chiitoitsu.js';
 import { scoringTileCounts } from '../scoring/scoring-tile.js';
 import type { TileCatalog } from '../tile-catalog.js';
 import { tileFromWire } from '../wire-tile.js';
 
-export function playerTenpaiAtExhaustiveDraw(state: KyokuState, seat: SeatIndex): boolean {
+export function playerTenpaiAtExhaustiveDraw(
+  state: KyokuState,
+  seat: SeatIndex,
+  ruleset: RiichiRuleset,
+): boolean {
   const player = state.players[seat];
+  const chiitoitsuMode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
   return isTenpai(
     scoringTileCounts(state.tileCatalog, player.concealed),
     player.melds.length,
-    state.chiitoitsuMode,
+    ruleset.scoringShape,
+    chiitoitsuMode,
   );
 }
 
@@ -45,8 +52,9 @@ export function validateExhaustiveDrawDeclaration(
   state: KyokuState,
   seat: SeatIndex,
   declaredTenpai: boolean,
+  ruleset: RiichiRuleset,
 ): string | null {
-  const actualTenpai = playerTenpaiAtExhaustiveDraw(state, seat);
+  const actualTenpai = playerTenpaiAtExhaustiveDraw(state, seat, ruleset);
   if (declaredTenpai && !actualTenpai) return 'hand is not tenpai';
   if (!declaredTenpai && actualTenpai) return 'hand is tenpai';
   return null;
@@ -64,7 +72,7 @@ export function applyExhaustiveDrawDeclaration(
   if (state.turnSeat !== seat) {
     return { state, error: 'not your turn to declare tenpai or noten' };
   }
-  const validation = validateExhaustiveDrawDeclaration(state, seat, declaredTenpai);
+  const validation = validateExhaustiveDrawDeclaration(state, seat, declaredTenpai, ruleset);
   if (validation) return { state, error: validation };
 
   const declarations =
@@ -121,10 +129,16 @@ export function inferExhaustiveDrawDeclarationKind(
   catalog: TileCatalog,
   concealedWire: readonly number[],
   meldCount: number,
-  chiitoitsuMode: KyokuState['chiitoitsuMode'],
+  ruleset: RiichiRuleset,
 ): GameActionKind.DeclareTenpai | GameActionKind.DeclareNoten {
   const concealed = concealedWire.map((wire) => tileFromWire(catalog, wire));
-  return isTenpai(scoringTileCounts(catalog, concealed), meldCount, chiitoitsuMode)
+  const chiitoitsuMode = ruleset.scoring.chiitoitsuMode ?? defaultChiitoitsuMode();
+  return isTenpai(
+    scoringTileCounts(catalog, concealed),
+    meldCount,
+    ruleset.scoringShape,
+    chiitoitsuMode,
+  )
     ? GameActionKind.DeclareTenpai
     : GameActionKind.DeclareNoten;
 }

@@ -6,12 +6,7 @@ import type {
   TileId,
   TileIdentity,
 } from '@paifu/riichi-core';
-import {
-  isHonorIdentity,
-  suitedIdentity,
-  suitedRankOfIdentity,
-  suitedSuitOfIdentity,
-} from '@paifu/riichi-core';
+import { standardRiichiScoringShape } from './standard-riichi-scoring-shape.js';
 
 function countOpenMeldMatches(
   policy: MeldRulesPolicy,
@@ -43,24 +38,11 @@ function findTwoTilesForIdentities(
 function chiPairsStandard(context: OpenMeldClaimContext): readonly (readonly [TileId, TileId])[] {
   const { catalog, concealed, called } = context;
   const calledIdentity = catalog.tileIdentity(called);
-  if (isHonorIdentity(calledIdentity)) return [];
-  const suit = suitedSuitOfIdentity(calledIdentity);
-  const calledRank = suitedRankOfIdentity(calledIdentity);
-  if (suit === null || calledRank === null) return [];
-
   const options: [TileId, TileId][] = [];
-  const tryRankPair = (leftRank: number, rightRank: number) => {
-    const pair = findTwoTilesForIdentities(
-      catalog,
-      concealed,
-      suitedIdentity(suit, leftRank),
-      suitedIdentity(suit, rightRank),
-    );
-    if (pair) options.push(pair);
-  };
-  if (calledRank >= 3) tryRankPair(calledRank - 2, calledRank - 1);
-  if (calledRank >= 2 && calledRank <= 8) tryRankPair(calledRank - 1, calledRank + 1);
-  if (calledRank <= 7) tryRankPair(calledRank + 1, calledRank + 2);
+  for (const pair of standardRiichiScoringShape.chiHandIdentityPairs(calledIdentity)) {
+    const tiles = findTwoTilesForIdentities(catalog, concealed, pair[0], pair[1]);
+    if (tiles) options.push(tiles);
+  }
   return options;
 }
 
