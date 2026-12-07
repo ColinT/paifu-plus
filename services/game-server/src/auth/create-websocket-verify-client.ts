@@ -1,7 +1,7 @@
 import { HttpStatus } from '@paifu/http';
 import type { IncomingMessage } from 'node:http';
 import { setFirebaseUserForRequest } from './firebase-user-for-request.js';
-import { readIdTokenFromUpgradeRequest } from './read-id-token-from-upgrade-request.js';
+import { getIdTokenFromUpgradeRequest } from './get-id-token-from-upgrade-request.js';
 import { verifyFirebaseIdToken } from './verify-firebase-id-token.js';
 
 export interface CreateWebSocketVerifyClientOptions {
@@ -35,7 +35,7 @@ async function verifyClient(
       message: 'Service Unavailable',
     };
   }
-  const idToken = readIdTokenFromUpgradeRequest(request);
+  const idToken = getIdTokenFromUpgradeRequest(request);
   if (!idToken) {
     return { ok: false, code: HttpStatus.Unauthorized, message: 'Unauthorized' };
   }

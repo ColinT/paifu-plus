@@ -9,7 +9,7 @@ Do not use **single-character** variable, parameter, or callback argument names 
 
 Do not abbreviate **`error`** as `err`.
 
-**Pure queries** — methods or functions that **return a value** and do not mutate state should use a **`get`** prefix (e.g. `getSeatSnapshots()`, `getRoomStatePayload()`).
+**Pure queries** — methods or functions that **return a value** and do not mutate state should use a **`get`** prefix (e.g. `getSeatSnapshots()`, `getIdTokenFromUpgradeRequest()`). Prefer `get` over `read` / `fetch` for extractors.
 
 **Booleans** — properties, methods, and functions that return `boolean` should use an **`is`** prefix (e.g. `isReadyToStart`, `isAllOccupiedAndReady()`). Wire JSON field names follow the same rule when they are booleans.
 

@@ -8,7 +8,7 @@ export const GAME_SERVER_WEBSOCKET_ACCESS_TOKEN_QUERY = 'access_token';
  * Firebase ID token from the HTTP upgrade request: `Authorization: Bearer` first, then
  * `?access_token=` on the WebSocket URL.
  */
-export function readIdTokenFromUpgradeRequest(request: IncomingMessage): string | null {
+export function getIdTokenFromUpgradeRequest(request: IncomingMessage): string | null {
   const authorization = request.headers[HttpHeader.Authorization.toLowerCase()];
   const authorizationValue = Array.isArray(authorization) ? authorization[0] : authorization;
   if (typeof authorizationValue === 'string' && authorizationValue.startsWith('Bearer ')) {
