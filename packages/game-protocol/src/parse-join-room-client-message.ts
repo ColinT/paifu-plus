@@ -16,9 +16,6 @@ export function parseJoinRoomClientMessage(record: Record<string, unknown>): Joi
     record['roomId'],
     'Join room message field "roomId" must be a string',
   );
-  if (!/^\d{5}$/.test(roomId)) {
-    throw new Error('Join room message field "roomId" must be a five-digit string');
-  }
   return {
     type: wireType,
     roomId,

@@ -12,6 +12,7 @@ Do **not** assume clients are running an older version of the protocol or UI. Do
 - Parse the **current** message shape: read the fields the server or client uses now; build the typed result from those only.
 - **Ignore** other properties on the same object. Do not throw because an unused field is present.
 - **Do not** add checks like `if (record['roomId'] !== undefined) throw …` when `roomId` is simply no longer read on that message type.
+- **Do not** enforce lexical or display formats on string fields at the parser (no regex on ids, codes, etc.). Parse `string`; room-not-found or other domain outcomes belong in handlers.
 
 ## Still validate real schema rules
 
@@ -21,7 +22,7 @@ Reject wire data when the **current** schema says a combination is invalid — n
 |--------------|-------------------|
 | Empty seat object includes `playerId` / `displayName` (discriminated `occupied: false`) | `create_room` includes `roomId` while the server assigns it |
 | Required field missing or wrong type | Extra unknown top-level fields on an otherwise valid message |
-| Value fails domain rules (e.g. join `roomId` not five digits) | Field existed on a previous protocol version |
+| Value fails domain rules in the handler (e.g. unknown `roomId`) | Regex format checks on wire strings; field existed on a previous protocol version |
 
 ## API and UI
 
