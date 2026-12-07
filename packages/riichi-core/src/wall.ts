@@ -1,5 +1,5 @@
 import type { TileCatalog } from './tile-catalog.js';
-import type { TileId } from './tile-definition.js';
+import type { TileId } from './tile-id.js';
 
 export function shuffleWall(wall: readonly TileId[], random: () => number): TileId[] {
   const next = wall.slice();

@@ -1,4 +1,4 @@
-import type { TileId } from './tile-definition.js';
+import type { TileId } from './tile-id.js';
 
 export interface PondDiscard {
   tile: TileId;

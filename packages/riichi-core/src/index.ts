@@ -6,8 +6,7 @@
  */
 
 export { TileId } from './tile-id.js';
-export type { TileDefinition } from './tile-definition.js';
-export { TileCatalog, getTileCatalogWireLabels } from './tile-catalog.js';
+export { TileCatalog } from './tile-catalog.js';
 export type { MatchTileset } from './match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';

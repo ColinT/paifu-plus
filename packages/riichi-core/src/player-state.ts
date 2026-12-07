@@ -1,4 +1,4 @@
-import type { TileId } from './tile-definition.js';
+import type { TileId } from './tile-id.js';
 import type { SeatIndex } from './seat.js';
 import type { PondDiscard } from './discard-pond.js';
 

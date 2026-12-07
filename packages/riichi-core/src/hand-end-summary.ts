@@ -1,6 +1,6 @@
 import { HandEndKind, type HandEnd, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { SeatIndex } from './seat.js';
-import type { TileId } from './tile-definition.js';
+import type { TileId } from './tile-id.js';
 import type { TileCatalog } from './tile-catalog.js';
 import { tileToWire } from './wire-tile.js';
 

@@ -23,8 +23,6 @@ export type MatchSnapshot = {
   readonly gamePhase: MatchGamePhase;
   /** Ordered tile definition ids for decoding wire tile indices in this snapshot. */
   readonly tileCatalog: readonly string[];
-  /** UI labels aligned with {@link tileCatalog} wire order (server-built; clients index by wire). */
-  readonly tileLabels: readonly string[];
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly seats: readonly SnapshotSeatState[];
   readonly hand: MatchSnapshotHand;
@@ -50,17 +48,6 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
     parseStringOrThrow(entry, `snapshot.tileCatalog[${index}] must be a string`),
   );
 
-  const tileLabelsRaw = record['tileLabels'];
-  if (!Array.isArray(tileLabelsRaw)) {
-    throw new Error('snapshot.tileLabels must be an array');
-  }
-  if (tileLabelsRaw.length !== tileCatalog.length) {
-    throw new Error('snapshot.tileLabels length must match snapshot.tileCatalog');
-  }
-  const tileLabels = tileLabelsRaw.map((entry, index) =>
-    parseStringOrThrow(entry, `snapshot.tileLabels[${index}] must be a string`),
-  );
-
   const hand = parseMatchSnapshotHand(record);
 
   return {
@@ -68,7 +55,6 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
     revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
     gamePhase: parseMatchGamePhase(record['gamePhase']),
     tileCatalog,
-    tileLabels,
     exhaustiveDrawDeclarationMode: parseStringFromEnumOrThrow(
       record['exhaustiveDrawDeclarationMode'],
       ExhaustiveDrawDeclarationMode,

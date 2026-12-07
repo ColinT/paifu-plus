@@ -52,9 +52,9 @@ export class TablePageComponent {
     );
   });
 
-  readonly tileLabels = computed(() => {
+  readonly tileCatalog = computed(() => {
     const link = this.handView();
-    return link.kind === HandViewKind.Shown ? link.snapshot.tileLabels : [];
+    return link.kind === HandViewKind.Shown ? link.snapshot.tileCatalog : [];
   });
 
   protected readonly HandViewKind = HandViewKind;
@@ -73,8 +73,8 @@ export class TablePageComponent {
   }
 
   tileLabel(wireIndex: number): string {
-    const label = this.tileLabels()[wireIndex];
-    return label ?? `#${wireIndex}`;
+    const catalogId = this.tileCatalog()[wireIndex];
+    return catalogId ?? `#${wireIndex}`;
   }
 
   canDiscard(tileIndex: number): boolean {

@@ -1,6 +1,6 @@
 import { DiscardSource } from '@paifu/game-protocol';
 import type { PlayerState } from './player-state.js';
-import type { TileId } from './tile-definition.js';
+import type { TileId } from './tile-id.js';
 
 export function canOfferTsumogiriDiscard(player: PlayerState, tile: TileId): boolean {
   return player.lastDrawnTile !== null && player.lastDrawnTile === tile;

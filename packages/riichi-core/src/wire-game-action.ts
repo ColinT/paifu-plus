@@ -1,6 +1,6 @@
 import { DiscardSource, GameActionKind, type GameAction } from '@paifu/game-protocol';
 import type { TileCatalog } from './tile-catalog.js';
-import type { TileId } from './tile-definition.js';
+import type { TileId } from './tile-id.js';
 import { tileFromWire, tileToWire } from './wire-tile.js';
 
 /** Engine actions use catalog tile ids; wire protocol uses numeric indices. */
