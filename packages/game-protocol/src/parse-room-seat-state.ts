@@ -14,30 +14,39 @@ export type OccupiedRoomSeatState = {
 
 export type RoomSeatState = EmptyRoomSeatState | OccupiedRoomSeatState;
 
-export function parseRoomSeatState(raw: unknown, fieldPath: string): RoomSeatState {
-  const record = parseRecordOrThrow(raw, `${fieldPath} must be an object`);
+function roomStateSeatFieldMessage(seatPath: string, fieldName: string, typeName: string): string {
+  return `Room state seat ${seatPath} field "${fieldName}" must be a ${typeName}`;
+}
+
+export function parseRoomSeatState(raw: unknown, seatPath: string): RoomSeatState {
+  const record = parseRecordOrThrow(raw, `Room state seat ${seatPath} must be an object`);
   const occupied = parseBooleanOrThrow(
     record['occupied'],
-    `${fieldPath}.occupied must be a boolean`,
+    roomStateSeatFieldMessage(seatPath, 'occupied', 'boolean'),
   );
   if (!occupied) {
     return { occupied: false, ready: false };
   }
-  const ready = parseBooleanOrThrow(record['ready'], `${fieldPath}.ready must be a boolean`);
   return {
     occupied: true,
-    playerId: parseStringOrThrow(record['playerId'], `${fieldPath}.playerId must be a string`),
+    playerId: parseStringOrThrow(
+      record['playerId'],
+      roomStateSeatFieldMessage(seatPath, 'playerId', 'string'),
+    ),
     displayName: parseStringOrThrow(
       record['displayName'],
-      `${fieldPath}.displayName must be a string`,
+      roomStateSeatFieldMessage(seatPath, 'displayName', 'string'),
     ),
-    ready,
+    ready: parseBooleanOrThrow(
+      record['ready'],
+      roomStateSeatFieldMessage(seatPath, 'ready', 'boolean'),
+    ),
   };
 }
 
 export function parseRoomSeatStates(raw: unknown, seatCount: number): readonly RoomSeatState[] {
   if (!Array.isArray(raw) || raw.length !== seatCount) {
-    throw new Error(`Room state seats must be an array of length ${seatCount}`);
+    throw new Error(`Room state message field "seats" must be an array of length ${seatCount}`);
   }
   return raw.map((entry, index) => parseRoomSeatState(entry, `seats[${index}]`));
 }
