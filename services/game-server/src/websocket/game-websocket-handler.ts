@@ -137,10 +137,15 @@ async function handleAuthenticate(
   }
 }
 
-const userRecordStore = new UserRecordStore();
+let userRecordStore: UserRecordStore | undefined;
+
+function getUserRecordStore(): UserRecordStore {
+  userRecordStore ??= new UserRecordStore();
+  return userRecordStore;
+}
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
-  const userRecord = await userRecordStore.get(firebaseUser.uid);
+  const userRecord = await getUserRecordStore().get(firebaseUser.uid);
   return userRecord.displayName;
 }
 
