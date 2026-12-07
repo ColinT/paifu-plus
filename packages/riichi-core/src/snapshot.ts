@@ -9,7 +9,6 @@ import {
   type SnapshotSeatState,
 } from '@paifu/game-protocol';
 import { bindPlayerIds } from './bind-player-ids.js';
-import { toMeld } from './meld.js';
 import { toKyoku } from './to-kyoku.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { SeatIndex } from './seat.js';
@@ -81,7 +80,7 @@ export function buildMatchSnapshotFromRecord(
         displayName: player.displayName,
         score: player.score,
         riichi: player.riichi,
-        melds: player.melds.map((meld) => toMeld(catalog, meld)),
+        melds: [],
         discards: player.discards.map((pondEntry) => ({
           tile: wireTiles(catalog, [pondEntry.tile])[0]!,
           tsumogiri: pondEntry.tsumogiri,

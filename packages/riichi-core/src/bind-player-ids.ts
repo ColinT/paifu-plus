@@ -6,7 +6,6 @@ function clonePlayer(player: PlayerState): PlayerState {
   return {
     ...player,
     concealed: player.concealed.slice(),
-    melds: player.melds.map((meld) => ({ ...meld, tiles: [...meld.tiles] })),
     discards: player.discards.slice(),
   };
 }

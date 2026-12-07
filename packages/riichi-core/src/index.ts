@@ -13,8 +13,6 @@ export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
 
 export * from './seat.js';
-export type { DeclaredAnkanMeld, DeclaredMeld, OpenDeclaredMeld } from './meld.js';
-export { meldTileCount, toMeld } from './meld.js';
 export { drawFromWall, shuffleWall, sortHand } from './wall.js';
 export {
   canOfferTedashiDiscard,

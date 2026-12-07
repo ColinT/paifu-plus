@@ -1,6 +1,5 @@
 import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';
-import type { DeclaredMeld } from './meld.js';
 import type { PondDiscard } from './discard-pond.js';
 
 export interface PlayerState {
@@ -9,7 +8,6 @@ export interface PlayerState {
   displayName: string;
   score: number;
   concealed: TileId[];
-  melds: DeclaredMeld[];
   discards: PondDiscard[];
   /** Tile just drawn (or rinshan); cleared after discard. */
   lastDrawnTile: TileId | null;

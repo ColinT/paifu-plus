@@ -26,7 +26,6 @@ function emptyPlayer(seat: SeatIndex, score: number): PlayerState {
     displayName: '',
     score,
     concealed: [],
-    melds: [],
     discards: [],
     lastDrawnTile: null,
     riichi: false,
