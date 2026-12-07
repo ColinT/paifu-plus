@@ -1,10 +1,14 @@
 import { Component, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatchGamePhase, RoomSeatKind, type RoomSeatState } from '@paifu/game-protocol';
+import {
+  MatchGamePhase,
+  RoomSeatKind,
+  getWindDisplayLabel,
+  getWindForCompassSeatIndex,
+  type RoomSeatState,
+} from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { RoomLinkKind, UnlinkedOutcomeKind } from '../core/game-room-link-state';
-
-const COMPASS = ['East', 'South', 'West', 'North'] as const;
 
 @Component({
   imports: [RouterLink],
@@ -57,14 +61,15 @@ export class RoomPageComponent {
   }
 
   seatLabel(seat: RoomSeatState, index: number): string {
-    const wind = COMPASS[index] ?? `Seat ${index}`;
+    const wind = getWindForCompassSeatIndex(index);
+    const chair = wind === undefined ? `Seat ${index}` : getWindDisplayLabel(wind);
     if (!seat.occupied) {
-      return `${wind}: empty`;
+      return `${chair}: empty`;
     }
     if (seat.kind === RoomSeatKind.Cpu) {
-      return `${wind}: CPU`;
+      return `${chair}: CPU`;
     }
-    return `${wind}: ${seat.displayName}`;
+    return `${chair}: ${seat.displayName}`;
   }
 
   ready(): void {

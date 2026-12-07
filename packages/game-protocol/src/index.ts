@@ -49,6 +49,12 @@ export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-s
 export { HandEndKind } from './hand-end-kind.js';
 export { Yaku } from './yaku.js';
 export { Wind } from './wind.js';
+export {
+  WINDS_IN_COMPASS_SEAT_ORDER,
+  getWindDisplayLabel,
+  getWindDisplayLabelForCompassSeatIndex,
+  getWindForCompassSeatIndex,
+} from './compass-wind.js';
 export { MeldKind } from './meld-kind.js';
 export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';

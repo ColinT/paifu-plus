@@ -2,6 +2,7 @@ import type WebSocket from 'ws';
 import type { GameAction } from '@paifu/game-protocol';
 import {
   encodeJson,
+  getWindDisplayLabelForCompassSeatIndex,
   KyokuTurnPhase,
   MatchGamePhase,
   RoomSeatKind,
@@ -37,8 +38,6 @@ import {
   type SeatBindingState,
   toSnapshotSeatBindings,
 } from './seat-binding-state.js';
-
-const COMPASS = ['East', 'South', 'West', 'North'] as const;
 
 export interface RoomPlayer {
   readonly connectionId: string;
@@ -467,7 +466,7 @@ export class LobbyRoom {
           kind: SeatBindingKind.Bound,
           seat,
           playerId: `cpu-${seat}`,
-          displayName: `CPU ${COMPASS[seat]}`,
+          displayName: `CPU ${getWindDisplayLabelForCompassSeatIndex(seat)}`,
         };
       }
       if (slot.kind === LobbySlotKind.Human) {
