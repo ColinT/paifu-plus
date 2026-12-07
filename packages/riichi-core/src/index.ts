@@ -66,6 +66,7 @@ export type {
   StartMatchParams,
   StartMatchResult,
 } from './match-log/match-engine-policy.js';
+export { AbortiveDrawKind, KyokuEventKind } from './match-log/kyoku-event-kind.js';
 export { type DealKyokuEvent, type KyokuEvent, latestDealEvent } from './match-log/kyoku-event.js';
 export {
   OriginalSeat,

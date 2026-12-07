@@ -5,6 +5,7 @@ import {
   gameActionToWire,
   originalSeatFromWireSeat,
   type ApplyPlayerActionResult,
+  KyokuEventKind,
   type KyokuEvent,
   type KyokuState,
   type MatchEnginePolicy,
@@ -69,7 +70,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       ok: true,
       events: [
         {
-          kind: 'playerAction',
+          kind: KyokuEventKind.PlayerAction,
           seat,
           action: gameActionToWire(record.tileCatalog, action),
         },
@@ -106,7 +107,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     if (state.phase !== KyokuTurnPhase.Ended) {
       return { error: 'hand has not ended' };
     }
-    const handEndEvents: KyokuEvent[] = [{ kind: 'handEnd' }];
+    const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
     return {
       match: record.match,
       matchContinues: false,

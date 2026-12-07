@@ -10,6 +10,7 @@ export type {
   PlayerActionKyokuEvent,
   UraRevealedKyokuEvent,
 } from './kyoku-event.js';
+export { AbortiveDrawKind, KyokuEventKind } from './kyoku-event-kind.js';
 export { isDealEvent, latestDealEvent } from './kyoku-event.js';
 export type {
   ApplyPlayerActionResult,

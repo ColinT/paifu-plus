@@ -10,6 +10,7 @@ import {
   sortHand,
   type DealKyokuEvent,
   type KyokuState,
+  KyokuEventKind,
   type MatchRecord,
   type PlayerState,
   type MatchRuleset,
@@ -129,7 +130,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
   let state = stateFromDeal(deal, ruleset);
 
   for (const event of record.kyokuLog) {
-    if (event.kind === 'playerAction') {
+    if (event.kind === KyokuEventKind.PlayerAction) {
       const seat = originalSeatToSeatIndex(event.seat, deal.dealerOriginalSeat);
       const decoded = gameActionFromWire(state.tileCatalog, event.action);
       if (decoded.kind !== GameActionKind.Discard) {
@@ -138,7 +139,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
       applyDiscard(state, seat, decoded.tile, decoded.source);
       if (state.phase === KyokuTurnPhase.Ended) break;
     }
-    if (event.kind === 'handEnd') {
+    if (event.kind === KyokuEventKind.HandEnd) {
       state.phase = KyokuTurnPhase.Ended;
     }
   }

@@ -7,6 +7,7 @@ import {
   seededRandom,
   shuffleWall,
   sortHand,
+  KyokuEventKind,
   type DealKyokuEvent,
   type KyokuSeat,
   type MatchTileset,
@@ -52,7 +53,7 @@ export function generateDrawDiscardDeal(params: {
   }
 
   return {
-    kind: 'deal',
+    kind: KyokuEventKind.Deal,
     dealerOriginalSeat,
     seatMap: identitySeatMap(dealerOriginalSeat),
     roundIndex: 0,
