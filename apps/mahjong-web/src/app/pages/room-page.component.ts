@@ -28,7 +28,7 @@ export class RoomPageComponent implements OnInit {
 
   isSelfReady(): boolean {
     const state = this.room.roomState();
-    if (!state || state.selfSeat === null) return false;
+    if (!state || state.selfSeat === undefined) return false;
     return state.seats[state.selfSeat]?.ready ?? false;
   }
 

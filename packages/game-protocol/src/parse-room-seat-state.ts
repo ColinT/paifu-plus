@@ -1,22 +1,24 @@
 import { parseRecordOrThrow, parseStringOrThrow } from '@paifu/parse';
 
-export type RoomSeatState = {
-  readonly occupied: boolean;
-  readonly playerId: string | null;
-  readonly displayName: string | null;
+export type EmptyRoomSeatState = {
+  readonly occupied: false;
+  readonly ready: false;
+};
+
+export type OccupiedRoomSeatState = {
+  readonly occupied: true;
+  readonly playerId: string;
+  readonly displayName: string;
   readonly ready: boolean;
 };
+
+export type RoomSeatState = EmptyRoomSeatState | OccupiedRoomSeatState;
 
 function parseBooleanField(value: unknown, fieldPath: string): boolean {
   if (typeof value !== 'boolean') {
     throw new Error(`${fieldPath} must be a boolean`);
   }
   return value;
-}
-
-function parseOptionalString(value: unknown, fieldPath: string): string | null {
-  if (value === null || value === undefined) return null;
-  return parseStringOrThrow(value, `${fieldPath} must be a string when present`);
 }
 
 export function parseRoomSeatState(raw: unknown, fieldPath: string): RoomSeatState {
@@ -27,10 +29,10 @@ export function parseRoomSeatState(raw: unknown, fieldPath: string): RoomSeatSta
     if (ready) {
       throw new Error(`${fieldPath}.ready must be false when seat is empty`);
     }
-    if (record['playerId'] != null || record['displayName'] != null) {
-      throw new Error(`${fieldPath} player fields must be null when seat is empty`);
+    if (record['playerId'] !== undefined || record['displayName'] !== undefined) {
+      throw new Error(`${fieldPath} must not include player fields when seat is empty`);
     }
-    return { occupied: false, playerId: null, displayName: null, ready: false };
+    return { occupied: false, ready: false };
   }
   return {
     occupied: true,

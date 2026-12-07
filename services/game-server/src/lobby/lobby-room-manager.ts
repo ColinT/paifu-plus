@@ -13,7 +13,7 @@ export class LobbyRoomManager {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | null {
+  ): string | undefined {
     if (this.rooms.has(roomId)) return 'room already exists';
     const ruleset = rulesetRegistry.get(rulesetId);
     if (!ruleset) return `unknown ruleset: ${rulesetId}`;
@@ -22,7 +22,7 @@ export class LobbyRoomManager {
     if (error) return error;
     this.rooms.set(roomId, room);
     this.connectionRooms.set(connectionId, roomId);
-    return null;
+    return undefined;
   }
 
   joinRoom(
@@ -31,16 +31,16 @@ export class LobbyRoomManager {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | null {
+  ): string | undefined {
     const room = this.rooms.get(roomId);
     if (!room) return 'room not found';
     const joinError = room.join(connectionId, playerId, displayName, socket);
     if (joinError) return joinError;
     this.connectionRooms.set(connectionId, roomId);
-    return null;
+    return undefined;
   }
 
-  leaveRoom(connectionId: string, roomId: string): string | null {
+  leaveRoom(connectionId: string, roomId: string): string | undefined {
     const room = this.rooms.get(roomId);
     if (!room) return 'room not found';
     if (!room.players.has(connectionId)) return 'not in this room';
@@ -49,10 +49,10 @@ export class LobbyRoomManager {
     if (outcome === 'empty') {
       this.rooms.delete(roomId);
     }
-    return null;
+    return undefined;
   }
 
-  setReady(connectionId: string, roomId: string, ready: boolean): string | null {
+  setReady(connectionId: string, roomId: string, ready: boolean): string | undefined {
     const room = this.rooms.get(roomId);
     if (!room) return 'room not found';
     const error = room.setReady(connectionId, ready);

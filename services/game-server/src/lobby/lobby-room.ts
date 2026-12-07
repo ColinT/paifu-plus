@@ -12,7 +12,7 @@ export interface RoomPlayer {
   readonly playerId: string;
   readonly displayName: string;
   readonly socket: WebSocket;
-  seat: number | null;
+  readonly seat: number;
   ready: boolean;
 }
 
@@ -26,13 +26,13 @@ type SlotOccupant = {
 export class LobbyRoom {
   revision = 0;
   readonly players = new Map<string, RoomPlayer>();
-  private readonly slots: (SlotOccupant | null)[];
+  private readonly slots: (SlotOccupant | undefined)[];
 
   constructor(
     readonly roomId: string,
     readonly ruleset: LobbyRuleset,
   ) {
-    this.slots = Array.from({ length: ruleset.seatCount }, () => null);
+    this.slots = Array.from({ length: ruleset.seatCount }, () => undefined);
   }
 
   createAsHost(
@@ -40,8 +40,8 @@ export class LobbyRoom {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | null {
-    if (this.slots[0] !== null) return 'room already initialized';
+  ): string | undefined {
+    if (this.slots[0] !== undefined) return 'room already initialized';
     return this.seatHuman(0, connectionId, playerId, displayName, socket);
   }
 
@@ -50,9 +50,9 @@ export class LobbyRoom {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | null {
+  ): string | undefined {
     if (this.players.has(connectionId)) return 'already in room';
-    const openSeat = this.slots.findIndex((slot) => slot === null);
+    const openSeat = this.slots.findIndex((slot) => slot === undefined);
     if (openSeat < 0) return 'room is full';
     return this.seatHuman(openSeat, connectionId, playerId, displayName, socket);
   }
@@ -61,9 +61,7 @@ export class LobbyRoom {
   leave(connectionId: string): 'updated' | 'empty' | 'absent' {
     const player = this.players.get(connectionId);
     if (!player) return 'absent';
-    if (player.seat !== null) {
-      this.slots[player.seat] = null;
-    }
+    this.slots[player.seat] = undefined;
     this.players.delete(connectionId);
     if (this.players.size === 0) {
       return 'empty';
@@ -73,17 +71,18 @@ export class LobbyRoom {
     return 'updated';
   }
 
-  setReady(connectionId: string, ready: boolean): string | null {
+  setReady(connectionId: string, ready: boolean): string | undefined {
     const player = this.players.get(connectionId);
-    if (!player || player.seat === null) return 'not seated';
+    if (!player) return 'not seated';
     player.ready = ready;
     const slot = this.slots[player.seat];
-    if (slot) {
-      this.slots[player.seat] = { ...slot, ready };
+    if (!slot) {
+      throw new Error('invariant: seated player missing slot occupant');
     }
+    this.slots[player.seat] = { ...slot, ready };
     this.bumpRevision();
     this.broadcastRoomState();
-    return null;
+    return undefined;
   }
 
   rejectAction(connectionId: string, reason: string): void {
@@ -104,7 +103,7 @@ export class LobbyRoom {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | null {
+  ): string | undefined {
     this.slots[seat] = { connectionId, playerId, displayName, ready: false };
     this.players.set(connectionId, {
       connectionId,
@@ -116,7 +115,7 @@ export class LobbyRoom {
     });
     this.bumpRevision();
     this.broadcastRoomState();
-    return null;
+    return undefined;
   }
 
   private seatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
@@ -129,8 +128,11 @@ export class LobbyRoom {
     this.revision += 1;
   }
 
-  private roomStatePayload(viewerConnectionId: string | null): RoomStateServerMessage {
-    const viewer = viewerConnectionId ? this.players.get(viewerConnectionId) : null;
+  private roomStatePayload(viewerConnectionId: string): RoomStateServerMessage {
+    const viewer = this.players.get(viewerConnectionId);
+    if (!viewer) {
+      throw new Error('room state broadcast for unknown connection');
+    }
     const seats: RoomSeatState[] = this.slots.map((slot) =>
       slot
         ? {
@@ -139,7 +141,7 @@ export class LobbyRoom {
             displayName: slot.displayName,
             ready: slot.ready,
           }
-        : { occupied: false, playerId: null, displayName: null, ready: false },
+        : { occupied: false, ready: false },
     );
     return {
       type: ServerMessageType.RoomState as const,
@@ -149,7 +151,7 @@ export class LobbyRoom {
       seatCount: this.ruleset.seatCount,
       seats,
       hostSeat: 0,
-      selfSeat: viewer?.seat ?? null,
+      selfSeat: viewer.seat,
       canStart: this.ruleset.canStart(this.seatSnapshots()),
     };
   }

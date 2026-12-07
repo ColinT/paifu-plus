@@ -27,7 +27,11 @@ export { encodeJson } from './encode-json.js';
 
 export { parseClientMessage } from './parse-client-message.js';
 export { parseServerMessage } from './parse-server-message.js';
-export { parseRoomSeatState } from './parse-room-seat-state.js';
+export {
+  parseRoomSeatState,
+  type EmptyRoomSeatState,
+  type OccupiedRoomSeatState,
+} from './parse-room-seat-state.js';
 
 export { parseClientMessage as getClientMessage } from './parse-client-message.js';
 export { parseServerMessage as getServerMessage } from './parse-server-message.js';
