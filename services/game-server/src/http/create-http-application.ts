@@ -18,7 +18,7 @@ export function createHttpApplication(context: GameServerContext): express.Appli
   v1Router.use(corsForBrowserClient(context.corsOriginsAllowlist));
   v1Router.use(createPublicV1Router(context));
 
-  v1Router.use(createAuthenticatedV1Router(context));
+  v1Router.use(createAuthenticatedV1Router());
 
   app.use('/v1', v1Router);
 

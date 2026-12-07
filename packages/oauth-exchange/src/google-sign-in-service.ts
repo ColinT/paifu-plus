@@ -13,6 +13,7 @@ import {
   AuthProviderLinkStore,
 } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
+import { DEFAULT_DISPLAY_NAME } from './user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 export interface GoogleSignInServiceConfiguration {
   clientId: string;
@@ -36,6 +37,7 @@ export class GoogleSignInService {
       const existingLink = await this.authProviderLinkStore.get(slug);
       return await getCustomTokenForAuthProviderLink(
         this.authProviderLinkStore,
+        this.userRecordStore,
         slug,
         existingLink,
         signInInProgressMessage,
@@ -54,6 +56,7 @@ export class GoogleSignInService {
           const racedLink = await this.authProviderLinkStore.get(slug);
           return await getCustomTokenForAuthProviderLink(
             this.authProviderLinkStore,
+            this.userRecordStore,
             slug,
             racedLink,
             signInInProgressMessage,
@@ -87,7 +90,7 @@ export class GoogleSignInService {
   }
 
   private async createFirebaseUser(): Promise<string> {
-    const createdUser = await getAuth().createUser({});
+    const createdUser = await getAuth().createUser({ displayName: DEFAULT_DISPLAY_NAME });
     await this.userRecordStore.upsert(createdUser.uid);
     return createdUser.uid;
   }
