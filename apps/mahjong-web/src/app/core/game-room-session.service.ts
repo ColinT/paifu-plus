@@ -29,11 +29,13 @@ export class GameRoomSessionService {
         rulesetId: this.defaultRulesetId,
       }),
     );
+    await this.waitForRoomState(socket, roomId);
   }
 
   async connectJoinRoom(roomId: string): Promise<void> {
     const socket = await this.getOpenWebSocket();
     socket.send(encodeJson({ type: ClientMessageType.JoinRoom, roomId }));
+    await this.waitForRoomState(socket, roomId);
   }
 
   setReady(): void {
@@ -101,6 +103,46 @@ export class GameRoomSessionService {
     });
 
     return socket;
+  }
+
+  private waitForRoomState(socket: WebSocket, roomId: string): Promise<RoomStateServerMessage> {
+    const existing = this.roomState();
+    if (existing?.roomId === roomId) {
+      return Promise.resolve(existing);
+    }
+    return new Promise<RoomStateServerMessage>((resolve, reject) => {
+      const onMessage = (event: MessageEvent) => {
+        try {
+          const message = parseServerMessage(JSON.parse(String(event.data)));
+          if (message.type === ServerMessageType.RoomState && message.roomId === roomId) {
+            cleanup();
+            this.roomState.set(message);
+            resolve(message);
+            return;
+          }
+          if (message.type === ServerMessageType.ProtocolError) {
+            cleanup();
+            const errorMessage = message.message;
+            this.connectionError.set(errorMessage);
+            reject(new Error(errorMessage));
+          }
+        } catch {
+          cleanup();
+          this.connectionError.set('Bad server message');
+          reject(new Error('Bad server message'));
+        }
+      };
+      const onClose = () => {
+        cleanup();
+        reject(new Error('WebSocket closed before room state'));
+      };
+      const cleanup = () => {
+        socket.removeEventListener('message', onMessage);
+        socket.removeEventListener('close', onClose);
+      };
+      socket.addEventListener('message', onMessage);
+      socket.addEventListener('close', onClose);
+    });
   }
 
   private sendRoomMessage(message: {

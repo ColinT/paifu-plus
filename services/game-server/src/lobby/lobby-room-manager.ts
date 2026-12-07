@@ -47,6 +47,12 @@ export class LobbyRoomManager {
     if (!room) {
       return createLobbyRoomFail('room not found');
     }
+    for (const seatedPlayer of room.players.values()) {
+      if (seatedPlayer.playerId === playerId && seatedPlayer.connectionId !== connectionId) {
+        room.leave(seatedPlayer.connectionId);
+        this.connectionRooms.delete(seatedPlayer.connectionId);
+      }
+    }
     const result = room.join(connectionId, playerId, displayName, socket);
     if (!result.ok) {
       return result;

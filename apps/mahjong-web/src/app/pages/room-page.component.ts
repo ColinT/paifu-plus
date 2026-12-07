@@ -15,7 +15,11 @@ export class RoomPageComponent implements OnInit {
   readonly roomId = this.route.snapshot.paramMap.get('roomId') ?? '';
 
   ngOnInit(): void {
-    if (!this.room.roomState() && this.roomId) {
+    const state = this.room.roomState();
+    if (state?.roomId === this.roomId) {
+      return;
+    }
+    if (this.roomId) {
       void this.room.connectJoinRoom(this.roomId).catch(() => undefined);
     }
   }
