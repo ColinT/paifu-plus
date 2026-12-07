@@ -6,6 +6,7 @@ import {
   type RoomStateServerMessage,
   ServerMessageType,
 } from '@paifu/game-protocol';
+import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
 import { authenticateGameServerWebSocket } from './authenticate-game-server-web-socket';
@@ -89,8 +90,8 @@ export class GameRoomSessionService {
     this.socket = socket;
 
     await new Promise<void>((resolve, reject) => {
-      socket.addEventListener('open', () => resolve());
-      socket.addEventListener('error', () => reject(new Error('WebSocket failed')));
+      socket.addEventListener(WebSocketEvent.Open, () => resolve());
+      socket.addEventListener(WebSocketEvent.Error, () => reject(new Error('WebSocket failed')));
     });
 
     try {
@@ -106,7 +107,7 @@ export class GameRoomSessionService {
       throw new Error(message);
     }
 
-    socket.addEventListener('message', (event) => {
+    socket.addEventListener(WebSocketEvent.Message, (event) => {
       try {
         const message = parseServerMessage(JSON.parse(String(event.data)));
         if (message.type === ServerMessageType.RoomState) {
@@ -152,11 +153,11 @@ export class GameRoomSessionService {
         reject(new Error('WebSocket closed before room state'));
       };
       const cleanup = () => {
-        socket.removeEventListener('message', onMessage);
-        socket.removeEventListener('close', onClose);
+        socket.removeEventListener(WebSocketEvent.Message, onMessage);
+        socket.removeEventListener(WebSocketEvent.Close, onClose);
       };
-      socket.addEventListener('message', onMessage);
-      socket.addEventListener('close', onClose);
+      socket.addEventListener(WebSocketEvent.Message, onMessage);
+      socket.addEventListener(WebSocketEvent.Close, onClose);
     });
   }
 
@@ -192,11 +193,11 @@ export class GameRoomSessionService {
         reject(new Error('WebSocket closed before room state'));
       };
       const cleanup = () => {
-        socket.removeEventListener('message', onMessage);
-        socket.removeEventListener('close', onClose);
+        socket.removeEventListener(WebSocketEvent.Message, onMessage);
+        socket.removeEventListener(WebSocketEvent.Close, onClose);
       };
-      socket.addEventListener('message', onMessage);
-      socket.addEventListener('close', onClose);
+      socket.addEventListener(WebSocketEvent.Message, onMessage);
+      socket.addEventListener(WebSocketEvent.Close, onClose);
     });
   }
 
