@@ -1,6 +1,6 @@
 import { parseRecordOrThrow, parseStringOrThrow } from '@paifu/parse';
 
-export async function fetchUserRecordDisplayName(
+export async function getUserRecordDisplayName(
   authExchangeBaseUrl: string,
   idToken: string,
 ): Promise<string> {

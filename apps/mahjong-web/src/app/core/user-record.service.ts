@@ -4,7 +4,7 @@ import type { User } from '@angular/fire/auth';
 import { catchError, from, of, switchMap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
-import { fetchUserRecordDisplayName } from './fetch-user-record-display-name';
+import { getUserRecordDisplayName } from './get-user-record-display-name';
 
 /** Firestore `users` profile fields for the signed-in Firebase user. */
 @Injectable({ providedIn: 'root' })
@@ -28,5 +28,5 @@ export class UserRecordService {
 
 async function loadUserRecordDisplayName(signedInUser: User): Promise<string> {
   const idToken = await signedInUser.getIdToken();
-  return fetchUserRecordDisplayName(environment.authExchangeBaseUrl, idToken);
+  return getUserRecordDisplayName(environment.authExchangeBaseUrl, idToken);
 }
