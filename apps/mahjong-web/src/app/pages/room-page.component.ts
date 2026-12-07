@@ -9,6 +9,7 @@ import {
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { RoomLinkKind, UnlinkedOutcomeKind } from '../core/game-room-link-state';
+import { isLinkedRoomHost, isSelfReadyInLinkedRoom } from '../core/linked-room-queries';
 
 @Component({
   imports: [RouterLink],
@@ -27,6 +28,8 @@ export class RoomPageComponent {
   protected readonly RoomSeatKind = RoomSeatKind;
   protected readonly RoomLinkKind = RoomLinkKind;
   protected readonly UnlinkedOutcomeKind = UnlinkedOutcomeKind;
+  protected readonly isLinkedRoomHost = isLinkedRoomHost;
+  protected readonly isSelfReadyInLinkedRoom = isSelfReadyInLinkedRoom;
 
   constructor() {
     effect(() => {
@@ -45,19 +48,6 @@ export class RoomPageComponent {
         void this.router.navigate(['/room', this.roomId, 'table']);
       }
     });
-  }
-
-  isHost(): boolean {
-    const link = this.room.roomLink();
-    if (link.kind !== RoomLinkKind.Linked) return false;
-    return link.room.selfSeat === link.room.hostSeat;
-  }
-
-  isSelfReady(): boolean {
-    const link = this.room.roomLink();
-    if (link.kind !== RoomLinkKind.Linked) return false;
-    const seat = link.room.seats[link.room.selfSeat];
-    return seat.occupied && seat.kind === RoomSeatKind.Human ? seat.ready : false;
   }
 
   seatLabel(seat: RoomSeatState, index: number): string {

@@ -25,7 +25,7 @@
         @if (state.selfSeat === $index) {
           <span> — you</span>
         }
-        @if (isHost() && state.gamePhase === MatchGamePhase.Waiting) {
+        @if (isLinkedRoomHost(state) && state.gamePhase === MatchGamePhase.Waiting) {
           @if (!seat.occupied) {
             <button type="button" (click)="assignCpu($index)">Add CPU</button>
           }
@@ -41,13 +41,15 @@
   </ul>
 
   <div class="actions">
-    @if (!isSelfReady()) {
+    @if (!isSelfReadyInLinkedRoom(state)) {
       <button type="button" (click)="ready()">Ready</button>
     }
-    @if (isSelfReady()) {
+    @if (isSelfReadyInLinkedRoom(state)) {
       <button type="button" (click)="cancelReady()">Cancel ready</button>
     }
-    @if (isHost() && state.isReadyToStart && state.gamePhase === MatchGamePhase.Waiting) {
+    @if (
+      isLinkedRoomHost(state) && state.isReadyToStart && state.gamePhase === MatchGamePhase.Waiting
+    ) {
       <button type="button" (click)="start()">Start hand</button>
     }
     <button type="button" (click)="leave()">Leave room</button>
