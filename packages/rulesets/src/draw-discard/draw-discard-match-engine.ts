@@ -9,7 +9,7 @@ import {
   type KyokuState,
   type MatchEnginePolicy,
   type MatchRecord,
-  type RiichiRuleset,
+  type MatchRuleset,
   type SeatIndex,
   type StartMatchResult,
   type TileGameAction,

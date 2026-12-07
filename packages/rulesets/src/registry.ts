@@ -1,4 +1,4 @@
-import type { RiichiRuleset } from '@paifu/riichi-core';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import {
   drawDiscardDemoDisplayName,
   drawDiscardDemoRuleset,
@@ -10,7 +10,7 @@ export type GameRulesetRegistration = {
   readonly id: string;
   readonly displayName: string;
   readonly seatCount: number;
-  readonly matchRuleset: RiichiRuleset;
+  readonly matchRuleset: MatchRuleset;
   isReadyToStart(seats: readonly LobbySeatSnapshot[]): boolean;
 };
 

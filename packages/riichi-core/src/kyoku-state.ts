@@ -1,5 +1,5 @@
 import { KyokuTurnPhase } from '@paifu/game-protocol';
-import type { ChiitoitsuModeId } from './scoring/chiitoitsu.js';
+import type { ChiitoitsuModeId } from './chiitoitsu-mode.js';
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-definition.js';
 import type { SeatIndex } from './seat.js';

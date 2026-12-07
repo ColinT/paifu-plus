@@ -12,7 +12,7 @@ import {
   type KyokuState,
   type MatchRecord,
   type PlayerState,
-  type RiichiRuleset,
+  type MatchRuleset,
   type SeatIndex,
   type TileGameAction,
   type TileId,
@@ -36,7 +36,7 @@ function emptyPlayer(seat: SeatIndex, score: number): PlayerState {
   };
 }
 
-function stateFromDeal(deal: DealKyokuEvent, ruleset: RiichiRuleset): KyokuState {
+function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState {
   const catalog = ruleset.tileset.catalog;
   const dealerSeat = 0 as SeatIndex;
   const players = [0, 1, 2, 3].map((seat) =>
@@ -121,7 +121,7 @@ function applyDiscard(
   if (!drawForSeat(state, next)) return;
 }
 
-export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: RiichiRuleset): KyokuState {
+export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRuleset): KyokuState {
   const deal = latestDealEvent(record.kyokuLog);
   if (!deal) {
     throw new Error('kyoku log missing deal');
