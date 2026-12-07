@@ -1,0 +1,16 @@
+---
+description: Display name lives in Firestore users.displayName only — not Firebase Auth
+alwaysApply: true
+---
+
+# User display name
+
+**Source of truth:** Firestore `users/{firebaseUserId}.displayName` via `UserRecordStore` / `UserRecord` (`DEFAULT_DISPLAY_NAME` on `upsert`).
+
+**Firebase Auth** is identity only (uid, custom token, ID token). Do **not**:
+
+- Pass `displayName` to `getAuth().createUser()` or `updateUser()`
+- Sync Auth profile fields from Firestore
+- Show `User.displayName`, `User.email`, or `User.uid` as the player label in the web UI
+
+**Do** load the label from the user record (e.g. authenticated `GET /v1/user-record`) or from lobby `room_state` seat fields after the server reads `UserRecordStore`.
