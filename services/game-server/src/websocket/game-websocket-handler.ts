@@ -189,7 +189,6 @@ async function handleCreateRoom(
 
   const result = roomManager.createRoom(
     connectionId,
-    clientMessage.roomId,
     clientMessage.rulesetId,
     firebaseUser.uid,
     displayName,

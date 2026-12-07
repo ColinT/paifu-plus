@@ -3,7 +3,6 @@ import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '
 
 export type CreateRoomClientMessage = {
   readonly type: ClientMessageType.CreateRoom;
-  readonly roomId: string;
   readonly rulesetId: string;
 };
 
@@ -15,12 +14,11 @@ export function parseCreateRoomClientMessage(
     createStringSet(ClientMessageType.CreateRoom),
     `CreateRoomClientMessage expects wire field "type" to be "${ClientMessageType.CreateRoom}"`,
   );
+  if (record['roomId'] !== undefined) {
+    throw new Error('Create room message must not include roomId; the server assigns it');
+  }
   return {
     type: wireType,
-    roomId: parseStringOrThrow(
-      record['roomId'],
-      'Create room message field "roomId" must be a string',
-    ),
     rulesetId: parseStringOrThrow(
       record['rulesetId'],
       'Create room message field "rulesetId" must be a string',

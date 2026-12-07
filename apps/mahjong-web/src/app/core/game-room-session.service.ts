@@ -20,16 +20,16 @@ export class GameRoomSessionService {
 
   readonly defaultRulesetId = 'lobby-four';
 
-  async connectCreateRoom(roomId: string): Promise<void> {
+  async connectCreateRoom(): Promise<string> {
     const socket = await this.getOpenWebSocket();
     socket.send(
       encodeJson({
         type: ClientMessageType.CreateRoom,
-        roomId,
         rulesetId: this.defaultRulesetId,
       }),
     );
-    await this.waitForRoomState(socket, roomId);
+    const state = await this.waitForFirstRoomState(socket);
+    return state.roomId;
   }
 
   async connectJoinRoom(roomId: string): Promise<void> {
@@ -118,6 +118,46 @@ export class GameRoomSessionService {
     });
 
     return socket;
+  }
+
+  private waitForFirstRoomState(socket: WebSocket): Promise<RoomStateServerMessage> {
+    const existing = this.roomState();
+    if (existing) {
+      return Promise.resolve(existing);
+    }
+    return new Promise<RoomStateServerMessage>((resolve, reject) => {
+      const onMessage = (event: MessageEvent) => {
+        try {
+          const message = parseServerMessage(JSON.parse(String(event.data)));
+          if (message.type === ServerMessageType.RoomState) {
+            cleanup();
+            this.roomState.set(message);
+            resolve(message);
+            return;
+          }
+          if (message.type === ServerMessageType.ProtocolError) {
+            cleanup();
+            const errorMessage = message.message;
+            this.connectionError.set(errorMessage);
+            reject(new Error(errorMessage));
+          }
+        } catch {
+          cleanup();
+          this.connectionError.set('Bad server message');
+          reject(new Error('Bad server message'));
+        }
+      };
+      const onClose = () => {
+        cleanup();
+        reject(new Error('WebSocket closed before room state'));
+      };
+      const cleanup = () => {
+        socket.removeEventListener('message', onMessage);
+        socket.removeEventListener('close', onClose);
+      };
+      socket.addEventListener('message', onMessage);
+      socket.addEventListener('close', onClose);
+    });
   }
 
   private waitForRoomState(socket: WebSocket, roomId: string): Promise<RoomStateServerMessage> {

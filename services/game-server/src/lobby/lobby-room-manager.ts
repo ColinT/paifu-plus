@@ -5,7 +5,10 @@ import {
   type LeaveLobbyResult,
   type LobbyRoomResult,
 } from './lobby-room-result.js';
+import { createRandomLobbyRoomId } from './create-random-lobby-room-id.js';
 import { LobbyRoom } from './lobby-room.js';
+
+const MAX_ROOM_ID_ALLOCATION_ATTEMPTS = 64;
 
 export class LobbyRoomManager {
   private readonly rooms = new Map<string, LobbyRoom>();
@@ -13,18 +16,25 @@ export class LobbyRoomManager {
 
   createRoom(
     connectionId: string,
-    roomId: string,
     rulesetId: string,
     playerId: string,
     displayName: string,
     socket: WebSocket,
   ): LobbyRoomResult {
-    if (this.rooms.has(roomId)) {
-      return createLobbyRoomFail('room already exists');
-    }
     const ruleset = rulesetRegistry.get(rulesetId);
     if (!ruleset) {
       return createLobbyRoomFail(`unknown ruleset: ${rulesetId}`);
+    }
+    let roomId: string | undefined;
+    for (let attempt = 0; attempt < MAX_ROOM_ID_ALLOCATION_ATTEMPTS; attempt += 1) {
+      const candidateRoomId = createRandomLobbyRoomId();
+      if (!this.rooms.has(candidateRoomId)) {
+        roomId = candidateRoomId;
+        break;
+      }
+    }
+    if (roomId === undefined) {
+      return createLobbyRoomFail('could not allocate a room id');
     }
     const room = new LobbyRoom(roomId, ruleset);
     const result = room.createAsHost(connectionId, playerId, displayName, socket);

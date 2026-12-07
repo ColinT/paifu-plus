@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { effect, Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   Auth as FirebaseAuthentication,
@@ -7,7 +7,9 @@ import {
   signOut as firebaseSignOut,
   user,
 } from '@angular/fire/auth';
+import { environment } from '../../environments/environment';
 import { isFirebaseConfigured } from '../../environments/firebase';
+import { getPlayerProfileDisplayName } from './get-player-profile-display-name';
 import { AuthenticationProviderId } from './authentication/authentication-provider-id';
 import type { AuthenticationProvider } from './authentication/authentication-provider';
 import { AUTHENTICATION_PROVIDERS } from './authentication/authentication-providers.token';
@@ -33,6 +35,21 @@ export class AuthenticationService {
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
     : signal<User | null>(null);
   readonly userId = computed(() => this.user()?.uid ?? null);
+  private readonly profileDisplayName = signal<string | null>(null);
+
+  /** Firestore `users.displayName`, then Firebase Auth fields (same priority as home page). */
+  readonly signedInLabel = computed(() => {
+    const signedInUser = this.user();
+    if (!signedInUser) {
+      return null;
+    }
+    return (
+      this.profileDisplayName() ??
+      signedInUser.displayName ??
+      signedInUser.email ??
+      signedInUser.uid
+    );
+  });
 
   constructor() {
     const configuredProviders = inject(AUTHENTICATION_PROVIDERS, { optional: true }) ?? [
@@ -40,6 +57,15 @@ export class AuthenticationService {
       inject(GoogleAuthenticationProvider),
     ];
     this.providersById = new Map(configuredProviders.map((provider) => [provider.id, provider]));
+
+    effect(() => {
+      const signedInUser = this.user();
+      if (!signedInUser) {
+        this.profileDisplayName.set(null);
+        return;
+      }
+      void this.loadProfileDisplayName(signedInUser);
+    });
   }
 
   beginSignIn(providerId: AuthenticationProviderId): void {
@@ -121,6 +147,26 @@ export class AuthenticationService {
       throw new Error(`Unknown authentication provider: ${providerId}`);
     }
     return provider;
+  }
+
+  private async loadProfileDisplayName(signedInUser: User): Promise<void> {
+    if (!environment.authExchangeBaseUrl) {
+      return;
+    }
+    try {
+      const idToken = await signedInUser.getIdToken();
+      const displayName = await getPlayerProfileDisplayName(
+        environment.authExchangeBaseUrl,
+        idToken,
+      );
+      if (this.user()?.uid === signedInUser.uid) {
+        this.profileDisplayName.set(displayName);
+      }
+    } catch {
+      if (this.user()?.uid === signedInUser.uid) {
+        this.profileDisplayName.set(null);
+      }
+    }
   }
 
   private getErrorMessage(caughtError: unknown): string {

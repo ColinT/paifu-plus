@@ -1,9 +1,9 @@
 <section class="page">
   <h1>Home</h1>
-  @if (authentication.user(); as signedInUser) {
+  @if (authentication.signedInLabel(); as label) {
     <p>
       Signed in as
-      <strong>{{ signedInUser.displayName || signedInUser.email || signedInUser.uid }}</strong>.
+      <strong>{{ label }}</strong>.
     </p>
     <p><a routerLink="/lobby">Open lobby</a></p>
   } @else {

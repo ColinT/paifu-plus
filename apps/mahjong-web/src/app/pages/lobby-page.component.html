@@ -1,13 +1,23 @@
 <h1>Lobby</h1>
 <p>Create or join a room. Ready up when seated; the ruleset decides when the match can start.</p>
 
+<div class="actions">
+  <button type="button" [disabled]="busy()" (click)="createRoom()">Create room</button>
+</div>
+<p class="hint">The server assigns a random five-digit room number when you create.</p>
+
 <label>
-  Room id
-  <input type="text" [ngModel]="roomId()" (ngModelChange)="roomId.set($event)" />
+  Room number (5 digits)
+  <input
+    type="text"
+    inputmode="numeric"
+    maxlength="5"
+    [ngModel]="joinRoomId()"
+    (ngModelChange)="joinRoomId.set($event)"
+  />
 </label>
 
 <div class="actions">
-  <button type="button" [disabled]="busy()" (click)="createRoom()">Create room</button>
   <button type="button" [disabled]="busy()" (click)="joinRoom()">Join room</button>
 </div>
 
