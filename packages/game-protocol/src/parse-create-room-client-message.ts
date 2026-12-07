@@ -14,9 +14,6 @@ export function parseCreateRoomClientMessage(
     createStringSet(ClientMessageType.CreateRoom),
     `CreateRoomClientMessage expects wire field "type" to be "${ClientMessageType.CreateRoom}"`,
   );
-  if (record['roomId'] !== undefined) {
-    throw new Error('Create room message must not include roomId; the server assigns it');
-  }
   return {
     type: wireType,
     rulesetId: parseStringOrThrow(
