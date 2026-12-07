@@ -21,18 +21,53 @@ export class GameRoomSessionService {
 
   readonly defaultRulesetId = 'lobby-four';
 
-  async connect(roomId: string, mode: 'create' | 'join'): Promise<void> {
+  async connectCreateRoom(roomId: string): Promise<void> {
+    const socket = await this.openSocket();
+    socket.send(
+      encodeJson({
+        type: ClientMessageType.CreateRoom,
+        roomId,
+        rulesetId: this.defaultRulesetId,
+      }),
+    );
+  }
+
+  async connectJoinRoom(roomId: string): Promise<void> {
+    const socket = await this.openSocket();
+    socket.send(encodeJson({ type: ClientMessageType.JoinRoom, roomId }));
+  }
+
+  setReady(): void {
+    this.sendRoomMessage({ type: ClientMessageType.SetReady });
+  }
+
+  cancelReady(): void {
+    this.sendRoomMessage({ type: ClientMessageType.CancelReady });
+  }
+
+  leaveRoom(): void {
+    this.sendRoomMessage({ type: ClientMessageType.LeaveRoom });
+    this.roomState.set(null);
+  }
+
+  disconnect(): void {
+    this.socket?.close();
+    this.socket = null;
+    this.roomState.set(null);
+  }
+
+  private async openSocket(): Promise<WebSocket> {
     this.disconnect();
     const user = this.auth.user();
     if (!user) {
       this.connectionError.set('Sign in required');
-      return;
+      throw new Error('Sign in required');
     }
     const token = await user.getIdToken();
     const base = environment.gameServerUrl;
     if (!base) {
       this.connectionError.set('gameServerUrl not configured');
-      return;
+      throw new Error('gameServerUrl not configured');
     }
     const url = `${base}?${ACCESS_TOKEN_QUERY}=${encodeURIComponent(token)}`;
     const socket = new WebSocket(url);
@@ -54,36 +89,7 @@ export class GameRoomSessionService {
       }
     });
 
-    if (mode === 'create') {
-      socket.send(
-        encodeJson({
-          type: ClientMessageType.CreateRoom,
-          roomId,
-          rulesetId: this.defaultRulesetId,
-        }),
-      );
-    } else {
-      socket.send(encodeJson({ type: ClientMessageType.JoinRoom, roomId }));
-    }
-  }
-
-  setReady(): void {
-    this.sendRoomMessage({ type: ClientMessageType.SetReady });
-  }
-
-  cancelReady(): void {
-    this.sendRoomMessage({ type: ClientMessageType.CancelReady });
-  }
-
-  leaveRoom(): void {
-    this.sendRoomMessage({ type: ClientMessageType.LeaveRoom });
-    this.roomState.set(null);
-  }
-
-  disconnect(): void {
-    this.socket?.close();
-    this.socket = null;
-    this.roomState.set(null);
+    return socket;
   }
 
   private sendRoomMessage(message: {

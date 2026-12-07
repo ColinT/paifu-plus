@@ -16,7 +16,7 @@ export class RoomPageComponent implements OnInit {
 
   ngOnInit(): void {
     if (!this.room.roomState() && this.roomId) {
-      void this.room.connect(this.roomId, 'join').catch(() => undefined);
+      void this.room.connectJoinRoom(this.roomId).catch(() => undefined);
     }
   }
 

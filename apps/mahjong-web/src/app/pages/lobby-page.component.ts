@@ -18,14 +18,14 @@ export class LobbyPageComponent {
   readonly error = signal<string | null>(null);
 
   async createRoom(): Promise<void> {
-    await this.openRoom('create');
+    await this.enterRoom((id) => this.room.connectCreateRoom(id));
   }
 
   async joinRoom(): Promise<void> {
-    await this.openRoom('join');
+    await this.enterRoom((id) => this.room.connectJoinRoom(id));
   }
 
-  private async openRoom(mode: 'create' | 'join'): Promise<void> {
+  private async enterRoom(connect: (roomId: string) => Promise<void>): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
     const id = this.roomId().trim();
@@ -35,7 +35,7 @@ export class LobbyPageComponent {
       return;
     }
     try {
-      await this.room.connect(id, mode);
+      await connect(id);
       await this.router.navigate(['/room', id]);
     } catch {
       this.error.set(this.room.connectionError() ?? 'Could not connect');
