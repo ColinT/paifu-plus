@@ -1,14 +1,7 @@
 <section class="page">
   <h1>Home</h1>
   @if (authentication.user()) {
-    @if (userRecord.displayName(); as displayName) {
-      <p>
-        Signed in as
-        <strong>{{ displayName }}</strong>.
-      </p>
-    } @else {
-      <p>Signed in. Loading your profile…</p>
-    }
+    <p>Signed in.</p>
     <p><a routerLink="/lobby">Open lobby</a></p>
   } @else {
     <p>Sign in with Twitch to reach the lobby.</p>
