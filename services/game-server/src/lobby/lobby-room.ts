@@ -20,14 +20,23 @@ import {
   type OriginalSeat,
   type SeatIndex,
 } from '@paifu/riichi-core';
+import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
+import { LobbySlotKind } from './lobby-slot-kind.js';
 import {
+  createKickPlayerOk,
   createLeaveLobbyOk,
   createLobbyRoomFail,
   createLobbyRoomOk,
+  type KickPlayerResult,
   type LeaveLobbyResult,
   type LobbyRoomResult,
 } from './lobby-room-result.js';
 import { getLobbyRoomStateRevision } from './lobby-room-state-digest.js';
+import {
+  SeatBindingKind,
+  type SeatBindingState,
+  toSnapshotSeatBindings,
+} from './seat-binding-state.js';
 
 const COMPASS = ['East', 'South', 'West', 'North'] as const;
 
@@ -41,28 +50,28 @@ export interface RoomPlayer {
 }
 
 type SlotState =
-  | { readonly kind: 'empty' }
+  | { readonly kind: LobbySlotKind.Empty }
   | {
-      readonly kind: 'human';
+      readonly kind: LobbySlotKind.Human;
       readonly connectionId: string;
       readonly playerId: string;
       readonly displayName: string;
       readonly ready: boolean;
     }
-  | { readonly kind: 'cpu' };
+  | { readonly kind: LobbySlotKind.Cpu };
 
 export class LobbyRoom {
   readonly players = new Map<string, RoomPlayer>();
   private readonly slots: SlotState[];
   private gamePhase: MatchGamePhase = MatchGamePhase.Waiting;
-  private record: MatchRecord | null = null;
+  private activeHand: ActiveHandState = { kind: ActiveHandKind.Absent };
   private matchRevision = 0;
 
   constructor(
     readonly roomId: string,
     readonly ruleset: GameRulesetRegistration,
   ) {
-    this.slots = Array.from({ length: ruleset.seatCount }, () => ({ kind: 'empty' }));
+    this.slots = Array.from({ length: ruleset.seatCount }, () => ({ kind: LobbySlotKind.Empty }));
   }
 
   createAsHost(
@@ -71,7 +80,7 @@ export class LobbyRoom {
     displayName: string,
     socket: WebSocket,
   ): LobbyRoomResult {
-    if (this.slots[0]!.kind !== 'empty') {
+    if (this.slots[0]!.kind !== LobbySlotKind.Empty) {
       return createLobbyRoomFail('room already initialized');
     }
     return this.seatHuman(0, connectionId, playerId, displayName, socket);
@@ -86,7 +95,7 @@ export class LobbyRoom {
     if (this.players.has(connectionId)) {
       return createLobbyRoomFail('already in room');
     }
-    const openSeat = this.slots.findIndex((slot) => slot.kind === 'empty');
+    const openSeat = this.slots.findIndex((slot) => slot.kind === LobbySlotKind.Empty);
     if (openSeat < 0) {
       return createLobbyRoomFail('room is full');
     }
@@ -117,7 +126,7 @@ export class LobbyRoom {
     }
     player.ready = ready;
     const slot = this.slots[player.seat];
-    if (slot.kind !== 'human') {
+    if (slot.kind !== LobbySlotKind.Human) {
       throw new Error('invariant: seated player missing human slot');
     }
     this.slots[player.seat] = { ...slot, ready };
@@ -131,10 +140,10 @@ export class LobbyRoom {
     if (!this.isValidSeatIndex(seat)) {
       return createLobbyRoomFail('invalid seat');
     }
-    if (this.slots[seat]!.kind !== 'empty') {
+    if (this.slots[seat]!.kind !== LobbySlotKind.Empty) {
       return createLobbyRoomFail('seat is not empty');
     }
-    this.slots[seat] = { kind: 'cpu' };
+    this.slots[seat] = { kind: LobbySlotKind.Cpu };
     this.broadcastRoomState();
     return createLobbyRoomOk();
   }
@@ -145,18 +154,15 @@ export class LobbyRoom {
     if (!this.isValidSeatIndex(seat)) {
       return createLobbyRoomFail('invalid seat');
     }
-    if (this.slots[seat]!.kind !== 'cpu') {
+    if (this.slots[seat]!.kind !== LobbySlotKind.Cpu) {
       return createLobbyRoomFail('seat is not a CPU');
     }
-    this.slots[seat] = { kind: 'empty' };
+    this.slots[seat] = { kind: LobbySlotKind.Empty };
     this.broadcastRoomState();
     return createLobbyRoomOk();
   }
 
-  kickPlayer(
-    requesterConnectionId: string,
-    seat: number,
-  ): LobbyRoomResult & { kickedConnectionId?: string } {
+  kickPlayer(requesterConnectionId: string, seat: number): KickPlayerResult {
     const lobby = this.requireLobbyHost(requesterConnectionId);
     if (!lobby.ok) return lobby;
     if (!this.isValidSeatIndex(seat)) {
@@ -167,7 +173,7 @@ export class LobbyRoom {
       return createLobbyRoomFail('cannot kick yourself');
     }
     const slot = this.slots[seat]!;
-    if (slot.kind !== 'human') {
+    if (slot.kind !== LobbySlotKind.Human) {
       return createLobbyRoomFail('seat is not a human player');
     }
     const kicked = this.players.get(slot.connectionId);
@@ -181,9 +187,9 @@ export class LobbyRoom {
       );
       this.players.delete(slot.connectionId);
     }
-    this.slots[seat] = { kind: 'empty' };
+    this.slots[seat] = { kind: LobbySlotKind.Empty };
     this.broadcastRoomState();
-    return { ...createLobbyRoomOk(), kickedConnectionId: slot.connectionId };
+    return createKickPlayerOk(slot.connectionId);
   }
 
   startMatch(requesterConnectionId: string): LobbyRoomResult {
@@ -202,15 +208,19 @@ export class LobbyRoom {
       this.rejectAction(connectionId, 'not seated');
       return;
     }
-    if (!this.record || this.gamePhase !== MatchGamePhase.Playing) {
+    if (
+      this.activeHand.kind !== ActiveHandKind.Present ||
+      this.gamePhase !== MatchGamePhase.Playing
+    ) {
       this.rejectAction(connectionId, 'no active hand');
       return;
     }
+    const record = this.activeHand.record;
     const matchRuleset = this.ruleset.matchRuleset;
     const engine = matchRuleset.matchEngine;
     const originalSeat = originalSeatFromWireSeat(player.seat as SeatIndex);
-    const decoded = gameActionFromWire(this.record.tileCatalog, action);
-    const applied = engine.applyPlayerAction(this.record, originalSeat, decoded, matchRuleset);
+    const decoded = gameActionFromWire(record.tileCatalog, action);
+    const applied = engine.applyPlayerAction(record, originalSeat, decoded, matchRuleset);
     if (!applied.ok) {
       this.rejectAction(connectionId, applied.error);
       return;
@@ -257,7 +267,7 @@ export class LobbyRoom {
     socket: WebSocket,
   ): LobbyRoomResult {
     this.slots[seat] = {
-      kind: 'human',
+      kind: LobbySlotKind.Human,
       connectionId,
       playerId,
       displayName,
@@ -277,8 +287,8 @@ export class LobbyRoom {
 
   private clearHumanSeat(seat: number): void {
     const slot = this.slots[seat]!;
-    if (slot.kind === 'human') {
-      this.slots[seat] = { kind: 'empty' };
+    if (slot.kind === LobbySlotKind.Human) {
+      this.slots[seat] = { kind: LobbySlotKind.Empty };
     }
   }
 
@@ -293,9 +303,12 @@ export class LobbyRoom {
       { seed: `${this.roomId}:${Date.now()}`, startingScores },
       matchRuleset,
     );
-    this.record = {
-      ...started.record,
-      kyokuLog: [...started.events],
+    this.activeHand = {
+      kind: ActiveHandKind.Present,
+      record: {
+        ...started.record,
+        kyokuLog: [...started.events],
+      },
     };
     this.gamePhase = MatchGamePhase.Playing;
     this.matchRevision += 1;
@@ -305,38 +318,46 @@ export class LobbyRoom {
   }
 
   private appendLogEvents(events: readonly KyokuEvent[]): void {
-    if (!this.record || events.length === 0) return;
-    this.record = {
-      ...this.record,
-      kyokuLog: [...this.record.kyokuLog, ...events],
+    if (this.activeHand.kind !== ActiveHandKind.Present || events.length === 0) return;
+    const record = this.activeHand.record;
+    this.activeHand = {
+      kind: ActiveHandKind.Present,
+      record: {
+        ...record,
+        kyokuLog: [...record.kyokuLog, ...events],
+      },
     };
   }
 
   private finishHandIfNeeded(): void {
-    if (!this.record) return;
+    if (this.activeHand.kind !== ActiveHandKind.Present) return;
     const matchRuleset = this.ruleset.matchRuleset;
     const engine = matchRuleset.matchEngine;
-    const kyoku = engine.project(this.record, matchRuleset);
+    const record = this.activeHand.record;
+    const kyoku = engine.project(record, matchRuleset);
     if (kyoku.phase !== KyokuTurnPhase.Ended) return;
 
-    const ended = engine.endKyoku(this.record, matchRuleset);
+    const ended = engine.endKyoku(record, matchRuleset);
     if ('error' in ended) {
       throw new Error(ended.error);
     }
-    this.record = {
-      ...this.record,
-      match: ended.match,
-      kyokuLog: [...this.record.kyokuLog, ...ended.handEndEvents],
+    this.activeHand = {
+      kind: ActiveHandKind.Present,
+      record: {
+        ...record,
+        match: ended.match,
+        kyokuLog: [...record.kyokuLog, ...ended.handEndEvents],
+      },
     };
     this.gamePhase = MatchGamePhase.HandEnd;
     this.matchRevision += 1;
     this.broadcastSnapshots();
 
-    this.record = null;
+    this.activeHand = { kind: ActiveHandKind.Absent };
     this.gamePhase = MatchGamePhase.Waiting;
     for (let index = 0; index < this.slots.length; index += 1) {
       const slot = this.slots[index]!;
-      if (slot.kind === 'human') {
+      if (slot.kind === LobbySlotKind.Human) {
         const updated = { ...slot, ready: false };
         this.slots[index] = updated;
         const player = this.players.get(slot.connectionId);
@@ -349,19 +370,26 @@ export class LobbyRoom {
   }
 
   private runCpuTurns(): void {
-    if (!this.record || this.gamePhase !== MatchGamePhase.Playing) return;
+    if (
+      this.activeHand.kind !== ActiveHandKind.Present ||
+      this.gamePhase !== MatchGamePhase.Playing
+    ) {
+      return;
+    }
     const matchRuleset = this.ruleset.matchRuleset;
     const engine = matchRuleset.matchEngine;
     for (let guard = 0; guard < 200; guard += 1) {
-      const kyoku: KyokuState = engine.project(this.record, matchRuleset);
+      if (this.activeHand.kind !== ActiveHandKind.Present) break;
+      const record = this.activeHand.record;
+      const kyoku: KyokuState = engine.project(record, matchRuleset);
       if (kyoku.phase === KyokuTurnPhase.Ended || kyoku.turnSeat === null) break;
       const seat = kyoku.turnSeat;
-      if (this.slots[seat]!.kind !== 'cpu') break;
+      if (this.slots[seat]!.kind !== LobbySlotKind.Cpu) break;
       const original = originalSeatFromWireSeat(seat);
-      const legal = engine.legalTileActions(this.record, original, matchRuleset);
+      const legal = engine.legalTileActions(record, original, matchRuleset);
       if (legal.length === 0) break;
       const action = pickRandom(legal);
-      const applied = engine.applyPlayerAction(this.record, original, action, matchRuleset);
+      const applied = engine.applyPlayerAction(record, original, action, matchRuleset);
       if (!applied.ok) break;
       this.appendLogEvents([...applied.events]);
     }
@@ -369,10 +397,10 @@ export class LobbyRoom {
 
   private getSeatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
     return this.slots.map((slot) => {
-      if (slot.kind === 'empty') {
+      if (slot.kind === LobbySlotKind.Empty) {
         return { occupied: false, ready: false };
       }
-      if (slot.kind === 'cpu') {
+      if (slot.kind === LobbySlotKind.Cpu) {
         return { occupied: true, ready: true };
       }
       return { occupied: true, ready: slot.ready };
@@ -381,10 +409,10 @@ export class LobbyRoom {
 
   private getSeatsForWire(): RoomSeatState[] {
     return this.slots.map((slot) => {
-      if (slot.kind === 'empty') {
+      if (slot.kind === LobbySlotKind.Empty) {
         return { occupied: false };
       }
-      if (slot.kind === 'cpu') {
+      if (slot.kind === LobbySlotKind.Cpu) {
         return { occupied: true, kind: RoomSeatKind.Cpu, ready: true };
       }
       return {
@@ -431,29 +459,37 @@ export class LobbyRoom {
     };
   }
 
-  private seatBindings(): ({ seat: SeatIndex; playerId: string; displayName: string } | null)[] {
+  private seatBindings(): SeatBindingState[] {
     return this.slots.map((slot, index) => {
       const seat = index as SeatIndex;
-      if (slot.kind === 'cpu') {
-        return { seat, playerId: `cpu-${seat}`, displayName: `CPU ${COMPASS[seat]}` };
-      }
-      if (slot.kind === 'human') {
-        const player = this.players.get(slot.connectionId);
-        if (!player) return null;
+      if (slot.kind === LobbySlotKind.Cpu) {
         return {
+          kind: SeatBindingKind.Bound,
+          seat,
+          playerId: `cpu-${seat}`,
+          displayName: `CPU ${COMPASS[seat]}`,
+        };
+      }
+      if (slot.kind === LobbySlotKind.Human) {
+        const player = this.players.get(slot.connectionId);
+        if (!player) {
+          return { kind: SeatBindingKind.Vacant };
+        }
+        return {
+          kind: SeatBindingKind.Bound,
           seat: player.seat as SeatIndex,
           playerId: player.playerId,
           displayName: player.displayName,
         };
       }
-      return null;
+      return { kind: SeatBindingKind.Vacant };
     });
   }
 
   private broadcastAll(): void {
     this.broadcastRoomState();
     if (
-      this.record &&
+      this.activeHand.kind === ActiveHandKind.Present &&
       (this.gamePhase === MatchGamePhase.Playing || this.gamePhase === MatchGamePhase.HandEnd)
     ) {
       this.broadcastSnapshots();
@@ -470,16 +506,17 @@ export class LobbyRoom {
   }
 
   private broadcastSnapshots(): void {
-    if (!this.record) return;
+    if (this.activeHand.kind !== ActiveHandKind.Present) return;
     const matchRuleset = this.ruleset.matchRuleset;
-    const seatBindings = this.seatBindings();
+    const record = this.activeHand.record;
+    const seatBindings = toSnapshotSeatBindings(this.seatBindings());
     for (const player of this.players.values()) {
       const snapshot = buildMatchSnapshotFromRecord(
         this.ruleset.id,
         this.matchRevision,
         this.gamePhase,
         seatBindings,
-        this.record,
+        record,
         player.seat as SeatIndex,
         matchRuleset,
       );

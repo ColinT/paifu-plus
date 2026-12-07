@@ -2,6 +2,7 @@ import { Component, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatchGamePhase, RoomSeatKind, type RoomSeatState } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
+import { RoomLinkKind, UnlinkedOutcomeKind } from '../core/game-room-link-state';
 
 const COMPASS = ['East', 'South', 'West', 'North'] as const;
 
@@ -20,32 +21,38 @@ export class RoomPageComponent {
 
   protected readonly MatchGamePhase = MatchGamePhase;
   protected readonly RoomSeatKind = RoomSeatKind;
+  protected readonly RoomLinkKind = RoomLinkKind;
+  protected readonly UnlinkedOutcomeKind = UnlinkedOutcomeKind;
 
   constructor() {
     effect(() => {
-      const kicked = this.room.kickedMessage();
-      if (kicked) {
-        void this.router.navigate(['/lobby'], { state: { kicked } });
+      const link = this.room.roomLink();
+      if (link.kind === RoomLinkKind.Kicked) {
+        void this.router.navigate(['/lobby'], { state: { kicked: link.reason } });
       }
     });
     effect(() => {
-      const state = this.room.roomState();
-      if (state?.roomId === this.roomId && state.gamePhase === MatchGamePhase.Playing) {
+      const link = this.room.roomLink();
+      if (
+        link.kind === RoomLinkKind.Linked &&
+        link.room.roomId === this.roomId &&
+        link.room.gamePhase === MatchGamePhase.Playing
+      ) {
         void this.router.navigate(['/room', this.roomId, 'table']);
       }
     });
   }
 
   isHost(): boolean {
-    const state = this.room.roomState();
-    if (!state) return false;
-    return state.selfSeat === state.hostSeat;
+    const link = this.room.roomLink();
+    if (link.kind !== RoomLinkKind.Linked) return false;
+    return link.room.selfSeat === link.room.hostSeat;
   }
 
   isSelfReady(): boolean {
-    const state = this.room.roomState();
-    if (!state) return false;
-    const seat = state.seats[state.selfSeat];
+    const link = this.room.roomLink();
+    if (link.kind !== RoomLinkKind.Linked) return false;
+    const seat = link.room.seats[link.room.selfSeat];
     return seat.occupied && seat.kind === RoomSeatKind.Human ? seat.ready : false;
   }
 

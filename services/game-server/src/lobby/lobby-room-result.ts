@@ -4,6 +4,10 @@ export type LobbyRoomFail = { readonly ok: false; readonly message: string };
 
 export type LobbyRoomResult = LobbyRoomOk | LobbyRoomFail;
 
+export type KickPlayerOk = { readonly ok: true; readonly kickedConnectionId: string };
+
+export type KickPlayerResult = KickPlayerOk | LobbyRoomFail;
+
 export type LeaveLobbyOk = { readonly ok: true; readonly roomEmpty: boolean };
 
 export type LeaveLobbyResult = LeaveLobbyOk | LobbyRoomFail;
@@ -14,6 +18,10 @@ export function createLobbyRoomOk(): LobbyRoomOk {
 
 export function createLobbyRoomFail(message: string): LobbyRoomFail {
   return { ok: false, message };
+}
+
+export function createKickPlayerOk(kickedConnectionId: string): KickPlayerOk {
+  return { ok: true, kickedConnectionId };
 }
 
 export function createLeaveLobbyOk(roomEmpty: boolean): LeaveLobbyOk {

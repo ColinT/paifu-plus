@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { GameActionKind, MatchGamePhase } from '@paifu/game-protocol';
+import { GameActionKind, MatchGamePhase, type GameAction } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
+import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 
 @Component({
   selector: 'app-table',
@@ -15,23 +16,49 @@ export class TablePageComponent {
   readonly room = inject(GameRoomSessionService);
 
   readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
-  readonly snapshot = this.room.snapshot;
 
-  readonly concealed = computed(() => this.snapshot()?.concealed ?? []);
-
-  readonly legalDiscards = computed(() => {
-    const snap = this.snapshot();
-    if (!snap) return [];
-    return snap.legalActions.filter((action) => action.kind === GameActionKind.Discard);
+  readonly handView = computed(() => {
+    const link = this.room.roomLink();
+    if (link.kind !== RoomLinkKind.Linked) {
+      return { kind: HandViewKind.Hidden as const };
+    }
+    return link.hand;
   });
 
-  readonly catalog = computed(() => this.snapshot()?.tileCatalog ?? []);
+  readonly concealed = computed(() => {
+    const hand = this.handView();
+    return hand.kind === HandViewKind.Shown ? (hand.snapshot.concealed ?? []) : [];
+  });
+
+  readonly legalDiscards = computed(() => {
+    const hand = this.handView();
+    if (hand.kind !== HandViewKind.Shown) return [];
+    return hand.snapshot.legalActions.filter(
+      (action: GameAction) => action.kind === GameActionKind.Discard,
+    );
+  });
+
+  readonly catalog = computed(() => {
+    const hand = this.handView();
+    return hand.kind === HandViewKind.Shown ? hand.snapshot.tileCatalog : [];
+  });
+
+  readonly shownSnapshot = computed(() => {
+    const hand = this.handView();
+    return hand.kind === HandViewKind.Shown ? hand.snapshot : undefined;
+  });
+
+  protected readonly HandViewKind = HandViewKind;
 
   constructor() {
     effect(() => {
-      const state = this.room.roomState();
-      if (state?.gamePhase === MatchGamePhase.Waiting && state.roomId === this.roomId()) {
-        void this.router.navigate(['/room', state.roomId]);
+      const link = this.room.roomLink();
+      if (
+        link.kind === RoomLinkKind.Linked &&
+        link.room.gamePhase === MatchGamePhase.Waiting &&
+        link.room.roomId === this.roomId()
+      ) {
+        void this.router.navigate(['/room', link.room.roomId]);
       }
     });
   }
@@ -42,7 +69,9 @@ export class TablePageComponent {
   }
 
   canDiscard(tileIndex: number): boolean {
-    return this.legalDiscards().some((action) => action.tile === tileIndex);
+    return this.legalDiscards().some(
+      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileIndex,
+    );
   }
 
   discard(tileIndex: number): void {

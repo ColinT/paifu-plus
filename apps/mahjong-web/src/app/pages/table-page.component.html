@@ -1,6 +1,6 @@
 <p><a [routerLink]="['/room', roomId()]">← Room</a> — Table {{ roomId() }}</p>
 
-@if (snapshot(); as snap) {
+@if (shownSnapshot(); as snap) {
   <section>
     <h2>Your hand (seat {{ snap.selfSeat }})</h2>
     <div class="hand">

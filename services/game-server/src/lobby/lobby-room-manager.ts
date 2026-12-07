@@ -3,6 +3,7 @@ import type { GameAction } from '@paifu/game-protocol';
 import { rulesetRegistry } from '@paifu/rulesets';
 import {
   createLobbyRoomFail,
+  type KickPlayerResult,
   type LeaveLobbyResult,
   type LobbyRoomResult,
 } from './lobby-room-result.js';
@@ -124,7 +125,7 @@ export class LobbyRoomManager {
     return result;
   }
 
-  kickPlayer(connectionId: string, roomId: string, seat: number): LobbyRoomResult {
+  kickPlayer(connectionId: string, roomId: string, seat: number): KickPlayerResult {
     const room = this.getRoom(roomId);
     if (!room) {
       return createLobbyRoomFail('room not found');
@@ -134,9 +135,7 @@ export class LobbyRoomManager {
       room.rejectAction(connectionId, result.message);
       return result;
     }
-    if (result.kickedConnectionId) {
-      this.connectionRooms.delete(result.kickedConnectionId);
-    }
+    this.connectionRooms.delete(result.kickedConnectionId);
     return result;
   }
 

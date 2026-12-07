@@ -15,6 +15,7 @@
   <button type="button" [disabled]="busy()" (click)="joinRoom()">Join room</button>
 </div>
 
-@if (error()) {
-  <p class="error">{{ error() }}</p>
+@let formStatus = status();
+@if (formStatus.kind === LobbyFormStatusKind.Error) {
+  <p class="error">{{ formStatus.message }}</p>
 }
