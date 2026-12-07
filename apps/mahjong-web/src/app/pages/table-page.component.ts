@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameActionKind, MatchGamePhase, type GameAction } from '@paifu/game-protocol';
+import { formatTileIdLabel } from '@paifu/riichi-core';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 
@@ -63,9 +64,12 @@ export class TablePageComponent {
     });
   }
 
-  tileLabel(index: number): string {
-    const id = this.catalog()[index];
-    return id ?? `#${index}`;
+  tileLabel(wireIndex: number): string {
+    const tileId = this.catalog()[wireIndex];
+    if (tileId === undefined) {
+      return `#${wireIndex}`;
+    }
+    return formatTileIdLabel(tileId);
   }
 
   canDiscard(tileIndex: number): boolean {

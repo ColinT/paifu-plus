@@ -48,6 +48,7 @@ export {
   yonmaRiichiWallMultiset,
 } from './tileset-presets/yonma-riichi.js';
 export { tileToWire, tileFromWire, wireTiles, wireTile } from './wire-tile.js';
+export { formatTileIdLabel } from './format-tile-id-label.js';
 
 export * from './seat.js';
 export type { DeclaredAnkanMeld, DeclaredMeld, OpenDeclaredMeld } from './meld.js';

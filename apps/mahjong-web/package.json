@@ -24,6 +24,7 @@
     "@paifu/game-protocol": "*",
     "@paifu/http": "*",
     "@paifu/parse": "*",
+    "@paifu/riichi-core": "*",
     "@paifu/local-development": "*",
     "@paifu/rulesets": "*",
     "firebase": "^12.18.0",
