@@ -17,7 +17,7 @@ import type { MatchRecord } from './match-log/match-record.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/original-seat.js';
 import type { MatchRuleset } from './match-ruleset.js';
 import { gameActionToWire } from './wire-game-action.js';
-import { getTileCatalogWireLabels } from './tile-definition-label.js';
+import { getTileCatalogWireLabels } from './tile-catalog.js';
 import type { TileCatalog } from './tile-catalog.js';
 import { wireTiles } from './wire-tile.js';
 

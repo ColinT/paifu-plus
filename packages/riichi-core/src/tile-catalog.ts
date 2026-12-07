@@ -1,24 +1,13 @@
-import {
-  Honor,
-  Suit,
-  TileIdentity,
-  compareTileIdentities,
-  honorIdentity,
-  identitiesEqual,
-  suitedIdentity,
-} from './tile-identity.js';
-import type { TileDefinition, TileId, TileVariant } from './tile-definition.js';
-import { akaFiveTile, honorTile, isAkaTile, suitedTile, type Tile } from './tile.js';
+import type { TileDefinition, TileId } from './tile-definition.js';
 
-export type { TileDefinition, TileId, TileVariant };
+export type { TileDefinition, TileId };
 
 export class TileCatalog {
   private readonly byId = new Map<TileId, TileDefinition>();
   private readonly wireOrder: TileId[] = [];
 
   constructor(definitions: readonly TileDefinition[]) {
-    const sorted = definitions.slice().sort((left, right) => compareDefinitions(left, right));
-    for (const definition of sorted) {
+    for (const definition of definitions) {
       if (this.byId.has(definition.id)) {
         throw new Error(`duplicate tile definition id: ${definition.id}`);
       }
@@ -49,69 +38,11 @@ export class TileCatalog {
     return tileId;
   }
 
-  tileIdentity(tileId: TileId): TileIdentity {
-    return this.definition(tileId).identity;
-  }
-
-  sameIdentity(left: TileId, right: TileId): boolean {
-    return identitiesEqual(this.definition(left).identity, this.definition(right).identity);
-  }
-
-  countsAsAkaDora(tileId: TileId): boolean {
-    return isAkaTile(tileId);
-  }
-
   compare(left: TileId, right: TileId): number {
-    const definitionCmp = compareDefinitions(this.definition(left), this.definition(right));
-    return definitionCmp !== 0 ? definitionCmp : left.localeCompare(right);
-  }
-
-  /** Any catalog tile with this scoring identity (prefers standard variant). */
-  representativeForIdentity(identity: TileIdentity): TileId {
-    for (const tileId of this.wireOrder) {
-      if (this.definition(tileId).identity === identity) return tileId;
-    }
-    throw new Error(`no tile for identity ${identity}`);
+    return this.wireIndex(left) - this.wireIndex(right);
   }
 }
 
-function compareDefinitions(left: TileDefinition, right: TileDefinition): number {
-  return (
-    compareTileIdentities(left.identity, right.identity) ||
-    variantRank(left.variant) - variantRank(right.variant)
-  );
-}
-
-function variantRank(variant: TileVariant): number {
-  if (variant.kind === 'standard') return 0;
-  if (variant.kind === 'red') return 1;
-  return 2;
-}
-
-export function standardSuitedId(suit: Suit, rank: number, red = false): Tile {
-  if (red) {
-    if (rank !== 5) throw new Error('red suited tile is only defined for rank 5');
-    return akaFiveTile(suit);
-  }
-  return suitedTile(suit, rank);
-}
-
-export function standardHonorId(honor: Honor): Tile {
-  return honorTile(honor);
-}
-
-export function suitedDefinition(suit: Suit, rank: number, red = false): TileDefinition {
-  return {
-    id: standardSuitedId(suit, rank, red),
-    identity: suitedIdentity(suit, rank),
-    variant: red ? { kind: 'red' } : { kind: 'standard' },
-  };
-}
-
-export function honorDefinition(honor: Honor): TileDefinition {
-  return {
-    id: standardHonorId(honor),
-    identity: honorIdentity(honor),
-    variant: { kind: 'standard' },
-  };
+export function getTileCatalogWireLabels(catalog: TileCatalog): string[] {
+  return catalog.definitionIds.map((tileId) => catalog.definition(tileId).label);
 }
