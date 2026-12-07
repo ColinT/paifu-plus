@@ -38,6 +38,20 @@ export class GameRoomSessionService {
     await this.waitForRoomState(socket, roomId);
   }
 
+  /** Idempotent: lobby create/join already set `roomState`; deep links call `connectJoinRoom`. */
+  async ensureInRoom(roomId: string): Promise<void> {
+    if (this.roomState()?.roomId === roomId) {
+      return;
+    }
+    this.connectionError.set(null);
+    try {
+      await this.connectJoinRoom(roomId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not join room';
+      this.connectionError.set(message);
+    }
+  }
+
   setReady(): void {
     this.sendRoomMessage({ type: ClientMessageType.SetReady });
   }
@@ -59,6 +73,7 @@ export class GameRoomSessionService {
 
   private async getOpenWebSocket(): Promise<WebSocket> {
     this.disconnect();
+    this.connectionError.set(null);
     const user = this.auth.user();
     if (!user) {
       this.connectionError.set('Sign in required');

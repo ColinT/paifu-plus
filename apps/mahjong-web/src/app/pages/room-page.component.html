@@ -1,7 +1,11 @@
 <h1>Room {{ roomId }}</h1>
 
 @let state = room.roomState();
-@if (!state) {
+@let connectionError = room.connectionError();
+@if (connectionError) {
+  <p class="error">{{ connectionError }}</p>
+  <p><a routerLink="/lobby">Back to lobby</a></p>
+} @else if (!state) {
   <p>Connecting…</p>
 } @else {
   <p>Ruleset: {{ state.rulesetId }} · revision {{ state.revision }}</p>

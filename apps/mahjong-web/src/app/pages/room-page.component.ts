@@ -1,28 +1,19 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-room',
   styleUrl: './room-page.component.scss',
   templateUrl: './room-page.component.html',
 })
-export class RoomPageComponent implements OnInit {
+export class RoomPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly room = inject(GameRoomSessionService);
 
   readonly roomId = this.route.snapshot.paramMap.get('roomId') ?? '';
-
-  ngOnInit(): void {
-    const state = this.room.roomState();
-    if (state?.roomId === this.roomId) {
-      return;
-    }
-    if (this.roomId) {
-      void this.room.connectJoinRoom(this.roomId).catch(() => undefined);
-    }
-  }
 
   isHost(): boolean {
     const state = this.room.roomState();
