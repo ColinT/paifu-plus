@@ -11,7 +11,8 @@ import { parseRoomSeatStates, type RoomSeatState } from './parse-room-seat-state
 export type RoomStateServerMessage = {
   readonly type: ServerMessageType.RoomState;
   readonly roomId: string;
-  readonly revision: number;
+  /** SHA-256 hex digest of shared lobby fields (same for every viewer). */
+  readonly revision: string;
   readonly rulesetId: string;
   readonly seatCount: number;
   readonly seats: readonly RoomSeatState[];
@@ -44,9 +45,9 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
       record['roomId'],
       'Room state message field "roomId" must be a string',
     ),
-    revision: parseNumberOrThrow(
+    revision: parseStringOrThrow(
       record['revision'],
-      'Room state message field "revision" must be a number',
+      'Room state message field "revision" must be a string',
     ),
     rulesetId: parseStringOrThrow(
       record['rulesetId'],
