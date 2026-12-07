@@ -1,5 +1,6 @@
 import { ServerMessageType, type ServerMessage } from './message-types.js';
 import { createStringSet, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
+import { parseAuthenticatedServerMessage } from './parse-authenticated-server-message.js';
 import { parseActionRejectedServerMessage } from './parse-action-rejected-server-message.js';
 import { parseHelloServerMessage } from './parse-hello-server-message.js';
 import { parsePongServerMessage } from './parse-pong-server-message.js';
@@ -16,6 +17,7 @@ export type {
 const SERVER_MESSAGE_TYPE_SET = createStringSet(
   ServerMessageType.Pong,
   ServerMessageType.Hello,
+  ServerMessageType.Authenticated,
   ServerMessageType.RoomState,
   ServerMessageType.ActionRejected,
   ServerMessageType.ProtocolError,
@@ -33,6 +35,8 @@ export function parseServerMessage(raw: unknown): ServerMessage {
       return parsePongServerMessage(record);
     case ServerMessageType.Hello:
       return parseHelloServerMessage(record);
+    case ServerMessageType.Authenticated:
+      return parseAuthenticatedServerMessage(record);
     case ServerMessageType.RoomState:
       return parseRoomStateServerMessage(raw);
     case ServerMessageType.ActionRejected:

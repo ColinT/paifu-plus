@@ -8,8 +8,7 @@ import {
 } from '@paifu/game-protocol';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
-
-const ACCESS_TOKEN_QUERY = 'access_token';
+import { authenticateGameServerWebSocket } from './authenticate-game-server-web-socket';
 
 @Injectable({ providedIn: 'root' })
 export class GameRoomSessionService {
@@ -69,14 +68,26 @@ export class GameRoomSessionService {
       this.connectionError.set('gameServerUrl not configured');
       throw new Error('gameServerUrl not configured');
     }
-    const url = `${base}?${ACCESS_TOKEN_QUERY}=${encodeURIComponent(token)}`;
-    const socket = new WebSocket(url);
+    const socket = new WebSocket(base);
     this.socket = socket;
 
     await new Promise<void>((resolve, reject) => {
       socket.addEventListener('open', () => resolve());
       socket.addEventListener('error', () => reject(new Error('WebSocket failed')));
     });
+
+    try {
+      await authenticateGameServerWebSocket(socket, token);
+    } catch (authenticationError) {
+      const message =
+        authenticationError instanceof Error
+          ? authenticationError.message
+          : 'Authentication failed';
+      this.connectionError.set(message);
+      socket.close();
+      this.socket = null;
+      throw new Error(message);
+    }
 
     socket.addEventListener('message', (event) => {
       try {

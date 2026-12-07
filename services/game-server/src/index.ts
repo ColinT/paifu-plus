@@ -3,7 +3,6 @@ import { WebSocketEvent } from '@paifu/http';
 import { WebSocketServer } from 'ws';
 import { encodeJson, ServerMessageType } from '@paifu/game-protocol';
 import { createWebSocketVerifyClient } from './auth/create-websocket-verify-client.js';
-import { getFirebaseUserForRequest } from './auth/get-firebase-user-for-request.js';
 import { attachGameWebSocketHandler } from './websocket/game-websocket-handler.js';
 import { LobbyRoomManager } from './lobby/lobby-room-manager.js';
 import { EXCHANGE_OAUTH_SIGN_IN_PATH } from '@paifu/oauth-exchange';
@@ -38,14 +37,9 @@ const webSocketServer = new WebSocketServer({
 });
 const lobbyRoomManager = new LobbyRoomManager();
 
-webSocketServer.on(WebSocketEvent.Connection, (webSocket, request) => {
-  const firebaseUser = getFirebaseUserForRequest(request);
-  if (!firebaseUser) {
-    webSocket.close();
-    return;
-  }
+webSocketServer.on(WebSocketEvent.Connection, (webSocket) => {
   webSocket.send(encodeJson({ type: ServerMessageType.Hello, service: '@paifu/game-server' }));
-  attachGameWebSocketHandler(webSocket, lobbyRoomManager, firebaseUser);
+  attachGameWebSocketHandler(webSocket, lobbyRoomManager);
 });
 
 httpServer.listen(gameServerEnvironment.port, () => {

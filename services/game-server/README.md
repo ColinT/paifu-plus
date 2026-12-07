@@ -4,7 +4,7 @@ Authoritative WebSocket lobby for mahjong-web (Cloud Run target).
 
 ## WebSocket auth
 
-Clients connect with a Firebase ID token in the query string (`access_token`). The server verifies the token before accepting the socket.
+The HTTP upgrade is anonymous. After `hello`, the client must send `authenticate` with a Firebase `idToken`. The server replies with `authenticated` before room messages are accepted. Dev `ping` works without authentication.
 
 ## Lobby protocol
 

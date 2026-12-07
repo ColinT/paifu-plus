@@ -8,6 +8,7 @@ import {
   parseClientMessage,
   ProtocolErrorCode,
   ServerMessageType,
+  type AuthenticateClientMessage,
   type CreateRoomClientMessage,
   type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
@@ -15,55 +16,98 @@ import {
   getPlayerDisplayNameFromUserRecord,
   UserRecordNotFoundError,
 } from '../auth/get-player-display-name-from-user-record.js';
+import { verifyFirebaseIdToken } from '../auth/verify-firebase-id-token.js';
 import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
+import { WebSocketAuthenticationState } from './web-socket-authentication-state.js';
 
 export function attachGameWebSocketHandler(
   webSocket: WebSocket,
   roomManager: LobbyRoomManager,
-  firebaseUser: DecodedIdToken,
 ): void {
   const connectionId = randomUUID();
+  let firebaseUser: DecodedIdToken | null = null;
+  let authenticationState = WebSocketAuthenticationState.None;
 
   webSocket.on(WebSocketEvent.Message, (data) => {
     try {
       const clientMessage = parseClientMessage(JSON.parse(String(data)));
       switch (clientMessage.type) {
+        case ClientMessageType.Authenticate:
+          if (authenticationState !== WebSocketAuthenticationState.None) {
+            sendProtocolError(
+              webSocket,
+              ProtocolErrorCode.BadMessage,
+              authenticationState === WebSocketAuthenticationState.Done
+                ? 'Already authenticated'
+                : 'Authentication in progress',
+            );
+            return;
+          }
+          authenticationState = WebSocketAuthenticationState.Pending;
+          void handleAuthenticate(
+            webSocket,
+            clientMessage,
+            (user) => {
+              authenticationState = WebSocketAuthenticationState.Done;
+              firebaseUser = user;
+            },
+            () => {
+              if (authenticationState === WebSocketAuthenticationState.Pending) {
+                authenticationState = WebSocketAuthenticationState.None;
+              }
+            },
+          );
+          return;
         case ClientMessageType.Ping:
           webSocket.send(encodeJson({ type: ServerMessageType.Pong }));
           return;
         case ClientMessageType.CreateRoom:
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
           void handleCreateRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
           return;
         case ClientMessageType.JoinRoom:
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
           void handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
           return;
         case ClientMessageType.LeaveRoom:
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
           handleLeaveRoom(webSocket, roomManager, connectionId, clientMessage.roomId);
           return;
         case ClientMessageType.SetReady: {
-          const result = roomManager.setReady(connectionId, clientMessage.roomId, true);
-          if (!result.ok) {
-            sendRoomActionError(webSocket, result.message);
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          const setReadyResult = roomManager.setReady(connectionId, clientMessage.roomId, true);
+          if (!setReadyResult.ok) {
+            sendRoomActionError(webSocket, setReadyResult.message);
           }
           return;
         }
         case ClientMessageType.CancelReady: {
-          const result = roomManager.setReady(connectionId, clientMessage.roomId, false);
-          if (!result.ok) {
-            sendRoomActionError(webSocket, result.message);
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          const cancelReadyResult = roomManager.setReady(connectionId, clientMessage.roomId, false);
+          if (!cancelReadyResult.ok) {
+            sendRoomActionError(webSocket, cancelReadyResult.message);
           }
           return;
         }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'invalid message';
-      webSocket.send(
-        encodeJson({
-          type: ServerMessageType.ProtocolError,
-          code: ProtocolErrorCode.BadMessage,
-          message,
-        }),
-      );
+      sendProtocolError(webSocket, ProtocolErrorCode.BadMessage, message);
     }
   });
 
@@ -72,14 +116,28 @@ export function attachGameWebSocketHandler(
   });
 }
 
+function sendProtocolError(webSocket: WebSocket, code: ProtocolErrorCode, message: string): void {
+  webSocket.send(encodeJson({ type: ServerMessageType.ProtocolError, code, message }));
+}
+
 function sendRoomActionError(webSocket: WebSocket, message: string): void {
-  webSocket.send(
-    encodeJson({
-      type: ServerMessageType.ProtocolError,
-      code: ProtocolErrorCode.BadMessage,
-      message,
-    }),
-  );
+  sendProtocolError(webSocket, ProtocolErrorCode.BadMessage, message);
+}
+
+async function handleAuthenticate(
+  webSocket: WebSocket,
+  clientMessage: AuthenticateClientMessage,
+  onSuccess: (user: DecodedIdToken) => void,
+  onFailure: () => void,
+): Promise<void> {
+  try {
+    const user = await verifyFirebaseIdToken(clientMessage.idToken);
+    onSuccess(user);
+    webSocket.send(encodeJson({ type: ServerMessageType.Authenticated }));
+  } catch {
+    onFailure();
+    sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Invalid or expired ID token');
+  }
 }
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
