@@ -17,7 +17,8 @@ export type RoomStateServerMessage = {
   readonly seatCount: number;
   readonly seats: readonly RoomSeatState[];
   readonly hostSeat: number;
-  readonly selfSeat?: number;
+  /** Seat index for the connection that received this message (always seated in lobby). */
+  readonly selfSeat: number;
   readonly isReadyToStart: boolean;
 };
 
@@ -59,10 +60,10 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
       record['hostSeat'],
       'Room state message field "hostSeat" must be a number',
     ),
-    selfSeat:
-      record['selfSeat'] === undefined || record['selfSeat'] === null
-        ? undefined
-        : parseNumberOrThrow(record['selfSeat'], 'Room state selfSeat must be a number'),
+    selfSeat: parseNumberOrThrow(
+      record['selfSeat'],
+      'Room state message field "selfSeat" must be a number',
+    ),
     isReadyToStart: parseBooleanField(record['isReadyToStart'], 'isReadyToStart'),
   };
 }

@@ -33,7 +33,7 @@
   </ul>
 
   <div class="actions">
-    @if (state.selfSeat !== undefined && !isSelfReady()) {
+    @if (!isSelfReady()) {
       <button type="button" (click)="ready()">Ready</button>
     }
     @if (isSelfReady()) {
