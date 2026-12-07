@@ -12,8 +12,7 @@ import {
   type CreateRoomClientMessage,
   type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
-import { UserRecordNotFoundError } from '@paifu/oauth-exchange';
-import { getUserRecordStore } from '../get-user-record-store.js';
+import { UserRecordNotFoundError, UserRecordStore } from '@paifu/oauth-exchange';
 import {
   FirebaseAuthUnavailableError,
   verifyFirebaseIdToken,
@@ -152,7 +151,7 @@ function getJoinProfileErrorMessage(error: unknown): string {
 }
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
-  const userRecord = await getUserRecordStore().get(firebaseUser.uid);
+  const userRecord = await UserRecordStore.getShared().get(firebaseUser.uid);
   return userRecord.displayName;
 }
 

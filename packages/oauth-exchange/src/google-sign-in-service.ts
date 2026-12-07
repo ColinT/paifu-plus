@@ -23,7 +23,7 @@ export class GoogleSignInService {
   constructor(
     private readonly configuration: GoogleSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    private readonly userRecordStore = new UserRecordStore(),
+    private readonly userRecordStore = UserRecordStore.getShared(),
   ) {}
 
   async getCustomFirebaseTokenFromGoogleIdToken(idToken: string): Promise<string> {

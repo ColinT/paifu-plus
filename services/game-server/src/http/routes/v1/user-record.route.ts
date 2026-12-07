@@ -1,10 +1,9 @@
 import type { RequestHandler } from 'express';
 import { HttpStatus } from '@paifu/http';
-import { UserRecordNotFoundError } from '@paifu/oauth-exchange';
+import { UserRecordNotFoundError, UserRecordStore } from '@paifu/oauth-exchange';
 import { getFirebaseUserForExpressRequest } from '../../../auth/get-firebase-user-for-request.js';
 import { FirebaseAuthUnavailableError } from '../../../auth/verify-firebase-id-token.js';
 import { GameServerEnvironmentVariable } from '../../../environment/game-server-environment.js';
-import { getUserRecordStore } from '../../../get-user-record-store.js';
 
 export function createUserRecordHandler(): RequestHandler {
   return async (request, response) => {
@@ -18,7 +17,7 @@ export function createUserRecordHandler(): RequestHandler {
     }
 
     try {
-      const userRecord = await getUserRecordStore().get(firebaseUser.uid);
+      const userRecord = await UserRecordStore.getShared().get(firebaseUser.uid);
       response.json({ displayName: userRecord.displayName });
     } catch (error: unknown) {
       if (error instanceof FirebaseAuthUnavailableError) {

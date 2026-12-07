@@ -14,3 +14,7 @@ Compose them in domain parsers (`parseJoinRoomClientMessage`, `UserRecordPayload
 **Do not** add file-local coercions (`getBooleanField`, `parseBooleanField`, `parseXxxWire`) that repeat what `@paifu/parse` already does. If a primitive is missing, **add it once** in `packages/parse` (name it `parse…OrThrow`), export it, then import it.
 
 `get*` / `is*` naming applies to domain queries and flags, not to JSON type checks — those are **`parse*`**.
+
+## Store singletons
+
+Firestore stores (`UserRecordStore`, etc.) expose their own shared instance (e.g. `UserRecordStore.getShared()`). Do not add separate `get-…-store.ts` wrappers in services.
