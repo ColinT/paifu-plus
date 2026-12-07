@@ -10,9 +10,9 @@ export { isRedirectUriAllowed } from './redirect-uri.js';
 export {
   exchangeOAuthSignIn,
   ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
   type ExchangeOAuthSignInConfiguration,
 } from './exchange-oauth-sign-in.js';
+export { HttpApiErrorCode } from '@paifu/http';
 export {
   EXCHANGE_OAUTH_SIGN_IN_PATH,
   handleExchangeOAuthSignInHttpRequest,

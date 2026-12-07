@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { Router } from 'express';
-import { HttpStatus } from '@paifu/http';
+import { HttpApiErrorCode, HttpStatus } from '@paifu/http';
 import {
   EXCHANGE_OAUTH_SIGN_IN_PATH,
   handleExchangeOAuthSignInHttpRequest,
@@ -20,7 +20,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
   const oauthExchangeHandler: RequestHandler = (request, response) => {
     if (!context.isFirebaseReady || !context.oauthExchangeConfiguration) {
       response.status(HttpStatus.ServiceUnavailable).json({
-        error: 'failed-precondition',
+        error: HttpApiErrorCode.FailedPrecondition,
         message: `OAuth exchange is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}, ${GameServerEnvironmentVariable.TwitchOauthClientId}, ${GameServerEnvironmentVariable.TwitchOauthClientSecret}, ${GameServerEnvironmentVariable.OauthRedirectUriAllowlist}, and ${GameServerEnvironmentVariable.TwitchOauthUserAllowlist}.`,
       });
       return;
@@ -32,7 +32,10 @@ export function createPublicV1Router(context: GameServerContext): Router {
     ).catch((error: unknown) => {
       if (!response.headersSent) {
         const message = error instanceof Error ? error.message : 'OAuth token exchange failed.';
-        response.status(HttpStatus.InternalServerError).json({ error: 'internal', message });
+        response.status(HttpStatus.InternalServerError).json({
+          error: HttpApiErrorCode.Internal,
+          message,
+        });
       }
     });
   };
