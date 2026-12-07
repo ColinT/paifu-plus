@@ -1,4 +1,4 @@
-import { parseRecordOrThrow, parseStringOrThrow } from '@paifu/parse';
+import { parseBooleanOrThrow, parseRecordOrThrow, parseStringOrThrow } from '@paifu/parse';
 
 export type EmptyRoomSeatState = {
   readonly occupied: false;
@@ -14,20 +14,16 @@ export type OccupiedRoomSeatState = {
 
 export type RoomSeatState = EmptyRoomSeatState | OccupiedRoomSeatState;
 
-function getBooleanField(value: unknown, fieldPath: string): boolean {
-  if (typeof value !== 'boolean') {
-    throw new Error(`${fieldPath} must be a boolean`);
-  }
-  return value;
-}
-
 export function parseRoomSeatState(raw: unknown, fieldPath: string): RoomSeatState {
   const record = parseRecordOrThrow(raw, `${fieldPath} must be an object`);
-  const occupied = getBooleanField(record['occupied'], `${fieldPath}.occupied`);
+  const occupied = parseBooleanOrThrow(
+    record['occupied'],
+    `${fieldPath}.occupied must be a boolean`,
+  );
   if (!occupied) {
     return { occupied: false, ready: false };
   }
-  const ready = getBooleanField(record['ready'], `${fieldPath}.ready`);
+  const ready = parseBooleanOrThrow(record['ready'], `${fieldPath}.ready must be a boolean`);
   return {
     occupied: true,
     playerId: parseStringOrThrow(record['playerId'], `${fieldPath}.playerId must be a string`),
