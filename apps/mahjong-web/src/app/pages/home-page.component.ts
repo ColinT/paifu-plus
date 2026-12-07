@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthenticationService } from '../core/authentication.service';
 import { GameServerService } from '../core/game-server.service';
+import { UserRecordService } from '../core/user-record.service';
 
 @Component({
   imports: [RouterLink],
@@ -11,5 +12,6 @@ import { GameServerService } from '../core/game-server.service';
 })
 export class HomePageComponent {
   readonly authentication = inject(AuthenticationService);
+  readonly userRecord = inject(UserRecordService);
   readonly gameServer = inject(GameServerService);
 }

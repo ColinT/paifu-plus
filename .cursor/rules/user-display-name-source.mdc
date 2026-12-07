@@ -13,4 +13,4 @@ alwaysApply: true
 - Sync Auth profile fields from Firestore
 - Show `User.displayName`, `User.email`, or `User.uid` as the player label in the web UI
 
-**Do** load the label from the user record (e.g. authenticated `GET /v1/user-record`) or from lobby `room_state` seat fields after the server reads `UserRecordStore`.
+**Do** load the label from the user record (mahjong-web: `UserRecordService` + `GET /v1/user-record`) or from lobby `room_state` seat fields after the server reads `UserRecordStore`. Keep `AuthenticationService` limited to Firebase session state.

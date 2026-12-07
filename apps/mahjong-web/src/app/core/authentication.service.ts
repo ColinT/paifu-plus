@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   Auth as FirebaseAuthentication,
   type User,
@@ -7,9 +7,7 @@ import {
   signOut as firebaseSignOut,
   user,
 } from '@angular/fire/auth';
-import { environment } from '../../environments/environment';
 import { isFirebaseConfigured } from '../../environments/firebase';
-import { catchError, from, of, switchMap } from 'rxjs';
 import { AuthenticationProviderId } from './authentication/authentication-provider-id';
 import type { AuthenticationProvider } from './authentication/authentication-provider';
 import { AUTHENTICATION_PROVIDERS } from './authentication/authentication-providers.token';
@@ -21,7 +19,6 @@ import {
 } from './authentication/oauth-callback-state';
 import { SignInPhase } from './authentication/sign-in-phase';
 import { TwitchAuthenticationProvider } from './authentication/twitch-authentication.provider';
-import { fetchUserRecordDisplayName } from './fetch-user-record-display-name';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
@@ -36,20 +33,6 @@ export class AuthenticationService {
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
     : signal<User | null>(null);
   readonly userId = computed(() => this.user()?.uid ?? null);
-  /** Firestore `users.displayName` (not Firebase Auth). */
-  readonly userRecordDisplayName = toSignal(
-    toObservable(this.user).pipe(
-      switchMap((signedInUser) => {
-        if (!signedInUser) {
-          return of(null as string | null);
-        }
-        return from(loadUserRecordDisplayName(signedInUser)).pipe(
-          catchError(() => of(null as string | null)),
-        );
-      }),
-    ),
-    { initialValue: null as string | null },
-  );
 
   constructor() {
     const configuredProviders = inject(AUTHENTICATION_PROVIDERS, { optional: true }) ?? [
@@ -146,9 +129,4 @@ export class AuthenticationService {
     }
     return 'Sign-in failed.';
   }
-}
-
-async function loadUserRecordDisplayName(signedInUser: User): Promise<string> {
-  const idToken = await signedInUser.getIdToken();
-  return fetchUserRecordDisplayName(environment.authExchangeBaseUrl, idToken);
 }
