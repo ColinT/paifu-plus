@@ -8,8 +8,10 @@ import {
 } from './exchange-oauth-sign-in-error.js';
 import { GoogleOAuthIdTokenClaimsPayload } from './google-oauth-id-token-claims-payload.js';
 import { getCustomTokenForAuthProviderLink } from './auth-provider-link-sign-in-helpers.js';
-import { AuthProviderLinkNotFoundError } from './firestore/auth-provider-link-not-found-error.js';
-import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
+import {
+  AuthProviderLinkNotFoundError,
+  AuthProviderLinkStore,
+} from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 export interface GoogleSignInServiceConfiguration {

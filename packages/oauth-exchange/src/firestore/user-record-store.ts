@@ -2,9 +2,15 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { PublicUserIdService } from '../public-user-id-service.js';
 import { DEFAULT_DISPLAY_NAME, UserRecordPayload, type UserRecord } from '../user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
-import { UserRecordNotFoundError } from './user-record-not-found-error.js';
 
 const USERS_COLLECTION = 'users';
+
+export class UserRecordNotFoundError extends Error {
+  constructor(readonly firebaseUserId: string) {
+    super(`Firestore user record not found for uid ${firebaseUserId}`);
+    this.name = 'UserRecordNotFoundError';
+  }
+}
 
 /** Sole access point for Firestore `users` reads and writes. */
 export class UserRecordStore {

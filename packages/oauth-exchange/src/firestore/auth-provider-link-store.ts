@@ -5,9 +5,15 @@ import {
   type AuthProviderLinkProvisioningCreate,
   type AuthProviderLinkRecord,
 } from '../auth-provider-link-record.js';
-import { AuthProviderLinkNotFoundError } from './auth-provider-link-not-found-error.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
+
+export class AuthProviderLinkNotFoundError extends Error {
+  constructor(readonly slug: string) {
+    super(`Firestore auth provider link not found for slug ${slug}`);
+    this.name = 'AuthProviderLinkNotFoundError';
+  }
+}
 
 /** Firestore CRUD for `authProviderLinks` (no sign-in orchestration). */
 export class AuthProviderLinkStore {

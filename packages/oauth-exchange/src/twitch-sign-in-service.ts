@@ -6,8 +6,10 @@ import {
   ExchangeOAuthSignInErrorCode,
 } from './exchange-oauth-sign-in-error.js';
 import { getCustomTokenForAuthProviderLink } from './auth-provider-link-sign-in-helpers.js';
-import { AuthProviderLinkNotFoundError } from './firestore/auth-provider-link-not-found-error.js';
-import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
+import {
+  AuthProviderLinkNotFoundError,
+  AuthProviderLinkStore,
+} from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 import { TwitchOAuthValidateResponsePayload } from './twitch-oauth-validate-response-payload.js';
