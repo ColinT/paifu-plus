@@ -1,6 +1,5 @@
 export { rulesetRegistry } from './registry.js';
 export { RulesetId } from './ruleset-id.js';
-export {
-  drawDiscardDemoRuleset,
-  drawDiscardDemoDisplayName,
-} from './draw-discard/draw-discard-ruleset.js';
+export { lobbyFourRuleset } from './lobby-four-ruleset.js';
+export type { LobbyRuleset, LobbySeatSnapshot } from './lobby-ruleset.js';
+export { allOccupiedAndReady } from './lobby-ruleset.js';

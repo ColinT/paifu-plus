@@ -10,17 +10,16 @@ import {
   ServerMessageType,
   type CreateRoomClientMessage,
   type JoinRoomClientMessage,
-  type AssignCpuClientMessage,
 } from '@paifu/game-protocol';
 import {
   playerDisplayNameFromUserRecord,
   UserRecordNotFoundError,
 } from '../auth/player-display-name-from-user-record.js';
-import type { MatchRoomManager } from '../match/match-room-manager.js';
+import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
 
 export function attachGameWebSocketHandler(
   webSocket: WebSocket,
-  roomManager: MatchRoomManager,
+  roomManager: LobbyRoomManager,
   firebaseUser: DecodedIdToken,
 ): void {
   const connectionId = randomUUID();
@@ -38,12 +37,30 @@ export function attachGameWebSocketHandler(
         case ClientMessageType.JoinRoom:
           void handleJoinRoom(webSocket, roomManager, connectionId, clientMessage, firebaseUser);
           return;
-        case ClientMessageType.AssignCpu:
-          void handleAssignCpu(webSocket, roomManager, connectionId, clientMessage);
+        case ClientMessageType.LeaveRoom:
+          handleLeaveRoom(webSocket, roomManager, connectionId, clientMessage.roomId);
           return;
-        case ClientMessageType.GameAction:
-          roomManager.routeGameAction(connectionId, clientMessage.roomId, clientMessage.action);
+        case ClientMessageType.DisbandRoom: {
+          const error = roomManager.disbandRoomByHost(connectionId, clientMessage.roomId);
+          if (error) {
+            sendRoomActionError(webSocket, error);
+          }
           return;
+        }
+        case ClientMessageType.SetReady: {
+          const error = roomManager.setReady(connectionId, clientMessage.roomId, true);
+          if (error) {
+            sendRoomActionError(webSocket, error);
+          }
+          return;
+        }
+        case ClientMessageType.CancelReady: {
+          const error = roomManager.setReady(connectionId, clientMessage.roomId, false);
+          if (error) {
+            sendRoomActionError(webSocket, error);
+          }
+          return;
+        }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'invalid message';
@@ -62,13 +79,23 @@ export function attachGameWebSocketHandler(
   });
 }
 
+function sendRoomActionError(webSocket: WebSocket, message: string): void {
+  webSocket.send(
+    encodeJson({
+      type: ServerMessageType.ProtocolError,
+      code: ProtocolErrorCode.BadMessage,
+      message,
+    }),
+  );
+}
+
 async function resolveDisplayName(firebaseUser: DecodedIdToken): Promise<string> {
   return playerDisplayNameFromUserRecord(firebaseUser.uid);
 }
 
 async function handleCreateRoom(
   webSocket: WebSocket,
-  roomManager: MatchRoomManager,
+  roomManager: LobbyRoomManager,
   connectionId: string,
   clientMessage: CreateRoomClientMessage,
   firebaseUser: DecodedIdToken,
@@ -112,7 +139,7 @@ async function handleCreateRoom(
 
 async function handleJoinRoom(
   webSocket: WebSocket,
-  roomManager: MatchRoomManager,
+  roomManager: LobbyRoomManager,
   connectionId: string,
   clientMessage: JoinRoomClientMessage,
   firebaseUser: DecodedIdToken,
@@ -153,20 +180,14 @@ async function handleJoinRoom(
   }
 }
 
-function handleAssignCpu(
+function handleLeaveRoom(
   webSocket: WebSocket,
-  roomManager: MatchRoomManager,
+  roomManager: LobbyRoomManager,
   connectionId: string,
-  clientMessage: AssignCpuClientMessage,
+  roomId: string,
 ): void {
-  const error = roomManager.assignCpu(connectionId, clientMessage.roomId, clientMessage.seat);
+  const error = roomManager.leaveRoom(connectionId, roomId);
   if (error) {
-    webSocket.send(
-      encodeJson({
-        type: ServerMessageType.ProtocolError,
-        code: ProtocolErrorCode.BadMessage,
-        message: error,
-      }),
-    );
+    sendRoomActionError(webSocket, error);
   }
 }

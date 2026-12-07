@@ -1,16 +1,16 @@
-import type { RiichiRuleset } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from './draw-discard/draw-discard-ruleset.js';
+import { lobbyFourRuleset } from './lobby-four-ruleset.js';
+import type { LobbyRuleset } from './lobby-ruleset.js';
 import { RulesetId } from './ruleset-id.js';
 
-const BUILT_IN_BY_ID: Record<string, RiichiRuleset> = {
-  [RulesetId.DrawDiscardDemo]: drawDiscardDemoRuleset,
+const RULESETS: Record<string, LobbyRuleset> = {
+  [RulesetId.LobbyFour]: lobbyFourRuleset,
 };
 
 export const rulesetRegistry = {
-  get(rulesetId: string): RiichiRuleset | null {
-    return BUILT_IN_BY_ID[rulesetId] ?? null;
+  get(id: string): LobbyRuleset | undefined {
+    return RULESETS[id];
   },
-  list(): readonly string[] {
-    return Object.keys(BUILT_IN_BY_ID);
+  list(): readonly LobbyRuleset[] {
+    return Object.values(RULESETS);
   },
 };

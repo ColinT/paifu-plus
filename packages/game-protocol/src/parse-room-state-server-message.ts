@@ -1,45 +1,30 @@
-import { MatchGamePhase } from './match-game-phase.js';
 import { ServerMessageType } from './message-types.js';
-import { RoomLobbySeatKind } from './room-lobby-seat-kind.js';
 import {
   createStringSet,
   parseNumberOrThrow,
   parseRecordOrThrow,
-  parseStringFromEnumOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
-  stringEnumAllowedList,
 } from '@paifu/parse';
+import { parseRoomSeatStates, type RoomSeatState } from './parse-room-seat-state.js';
 
 export type RoomStateServerMessage = {
   readonly type: ServerMessageType.RoomState;
   readonly roomId: string;
   readonly revision: number;
   readonly rulesetId: string;
-  readonly gamePhase: MatchGamePhase;
+  readonly seatCount: number;
+  readonly seats: readonly RoomSeatState[];
   readonly hostSeat: number;
-  readonly seatKinds: readonly [
-    RoomLobbySeatKind,
-    RoomLobbySeatKind,
-    RoomLobbySeatKind,
-    RoomLobbySeatKind,
-  ];
   readonly selfSeat: number | null;
-  readonly allSeatsFilled: boolean;
+  readonly canStart: boolean;
 };
 
-function parseSeatKinds(raw: unknown): RoomStateServerMessage['seatKinds'] {
-  if (!Array.isArray(raw) || raw.length !== 4) {
-    throw new Error('Room state message field "seatKinds" must be an array of length 4');
+function parseBooleanField(value: unknown, fieldPath: string): boolean {
+  if (typeof value !== 'boolean') {
+    throw new Error(`${fieldPath} must be a boolean`);
   }
-  const kinds = raw.map((entry, index) =>
-    parseStringFromEnumOrThrow(
-      entry,
-      RoomLobbySeatKind,
-      `Room state seatKinds[${index}] must be one of: ${stringEnumAllowedList(RoomLobbySeatKind)}`,
-    ),
-  );
-  return [kinds[0]!, kinds[1]!, kinds[2]!, kinds[3]!];
+  return value;
 }
 
 export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessage {
@@ -48,6 +33,10 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
     record['type'],
     createStringSet(ServerMessageType.RoomState),
     `RoomStateServerMessage expects wire field "type" to be "${ServerMessageType.RoomState}"`,
+  );
+  const seatCount = parseNumberOrThrow(
+    record['seatCount'],
+    'Room state message field "seatCount" must be a number',
   );
   return {
     type: wireType,
@@ -63,20 +52,16 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
       record['rulesetId'],
       'Room state message field "rulesetId" must be a string',
     ),
-    gamePhase: parseStringFromEnumOrThrow(
-      record['gamePhase'],
-      MatchGamePhase,
-      `Room state gamePhase must be one of: ${stringEnumAllowedList(MatchGamePhase)}`,
-    ),
+    seatCount,
+    seats: parseRoomSeatStates(record['seats'], seatCount),
     hostSeat: parseNumberOrThrow(
       record['hostSeat'],
       'Room state message field "hostSeat" must be a number',
     ),
-    seatKinds: parseSeatKinds(record['seatKinds']),
     selfSeat:
       record['selfSeat'] === null || record['selfSeat'] === undefined
         ? null
         : parseNumberOrThrow(record['selfSeat'], 'Room state selfSeat must be a number'),
-    allSeatsFilled: Boolean(record['allSeatsFilled']),
+    canStart: parseBooleanField(record['canStart'], 'canStart'),
   };
 }

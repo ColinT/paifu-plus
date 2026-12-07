@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MatchRoomSessionService } from '../core/match-room-session.service';
+import { GameRoomSessionService } from '../core/game-room-session.service';
 
 @Component({
   selector: 'app-lobby',
@@ -11,7 +11,7 @@ import { MatchRoomSessionService } from '../core/match-room-session.service';
 })
 export class LobbyPageComponent {
   private readonly router = inject(Router);
-  private readonly match = inject(MatchRoomSessionService);
+  private readonly room = inject(GameRoomSessionService);
 
   readonly roomId = signal('demo');
   readonly busy = signal(false);
@@ -28,11 +28,17 @@ export class LobbyPageComponent {
   private async openRoom(mode: 'create' | 'join'): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
+    const id = this.roomId().trim();
+    if (!id) {
+      this.error.set('Enter a room id');
+      this.busy.set(false);
+      return;
+    }
     try {
-      await this.match.connect(this.roomId(), mode);
-      await this.router.navigate(['/table', this.roomId()]);
+      await this.room.connect(id, mode);
+      await this.router.navigate(['/room', id]);
     } catch {
-      this.error.set(this.match.connectionError() ?? 'Could not connect');
+      this.error.set(this.room.connectionError() ?? 'Could not connect');
     } finally {
       this.busy.set(false);
     }

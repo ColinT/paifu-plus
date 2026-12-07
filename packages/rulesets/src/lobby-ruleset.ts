@@ -1,0 +1,17 @@
+export type LobbySeatSnapshot = {
+  readonly occupied: boolean;
+  readonly ready: boolean;
+};
+
+/** Pre-match lobby configuration: seat layout and start conditions. */
+export interface LobbyRuleset {
+  readonly id: string;
+  readonly displayName: string;
+  readonly seatCount: number;
+  canStart(seats: readonly LobbySeatSnapshot[]): boolean;
+}
+
+export function allOccupiedAndReady(seats: readonly LobbySeatSnapshot[]): boolean {
+  if (seats.length === 0) return false;
+  return seats.every((seat) => seat.occupied && seat.ready);
+}
