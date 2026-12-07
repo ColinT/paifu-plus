@@ -7,9 +7,9 @@ import {
 } from '@paifu/game-protocol';
 import type { LobbyRuleset } from '@paifu/rulesets';
 import {
-  leaveLobbyOk,
-  lobbyRoomFail,
-  lobbyRoomOk,
+  createLeaveLobbyOk,
+  createLobbyRoomFail,
+  createLobbyRoomOk,
   type LeaveLobbyResult,
   type LobbyRoomResult,
 } from './lobby-room-result.js';
@@ -49,7 +49,7 @@ export class LobbyRoom {
     socket: WebSocket,
   ): LobbyRoomResult {
     if (this.slots[0] !== undefined) {
-      return lobbyRoomFail('room already initialized');
+      return createLobbyRoomFail('room already initialized');
     }
     return this.seatHuman(0, connectionId, playerId, displayName, socket);
   }
@@ -61,11 +61,11 @@ export class LobbyRoom {
     socket: WebSocket,
   ): LobbyRoomResult {
     if (this.players.has(connectionId)) {
-      return lobbyRoomFail('already in room');
+      return createLobbyRoomFail('already in room');
     }
     const openSeat = this.slots.findIndex((slot) => slot === undefined);
     if (openSeat < 0) {
-      return lobbyRoomFail('room is full');
+      return createLobbyRoomFail('room is full');
     }
     return this.seatHuman(openSeat, connectionId, playerId, displayName, socket);
   }
@@ -73,21 +73,21 @@ export class LobbyRoom {
   leave(connectionId: string): LeaveLobbyResult {
     const player = this.players.get(connectionId);
     if (!player) {
-      return lobbyRoomFail('not in room');
+      return createLobbyRoomFail('not in room');
     }
     this.slots[player.seat] = undefined;
     this.players.delete(connectionId);
     if (this.players.size === 0) {
-      return leaveLobbyOk(true);
+      return createLeaveLobbyOk(true);
     }
     this.broadcastRoomState();
-    return leaveLobbyOk(false);
+    return createLeaveLobbyOk(false);
   }
 
   setReady(connectionId: string, ready: boolean): LobbyRoomResult {
     const player = this.players.get(connectionId);
     if (!player) {
-      return lobbyRoomFail('not seated');
+      return createLobbyRoomFail('not seated');
     }
     player.ready = ready;
     const slot = this.slots[player.seat];
@@ -96,7 +96,7 @@ export class LobbyRoom {
     }
     this.slots[player.seat] = { ...slot, ready };
     this.broadcastRoomState();
-    return lobbyRoomOk();
+    return createLobbyRoomOk();
   }
 
   rejectAction(connectionId: string, reason: string): void {
@@ -128,7 +128,7 @@ export class LobbyRoom {
       ready: false,
     });
     this.broadcastRoomState();
-    return lobbyRoomOk();
+    return createLobbyRoomOk();
   }
 
   private getSeatsForWire(): RoomSeatState[] {

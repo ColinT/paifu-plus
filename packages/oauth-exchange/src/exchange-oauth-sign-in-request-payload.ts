@@ -22,7 +22,7 @@ export class ExchangeOAuthSignInRequestPayload {
     return ExchangeOAuthSignInRequestPayload.parse(fields);
   }
 
-  /** Untrusted JSON from `readJsonBody` or an HTTP client. */
+  /** Untrusted JSON from `getJsonBody` or an HTTP client. */
   static parse(raw: unknown): ExchangeOAuthSignInRequest {
     const record = parseRecordOrThrow(raw, 'Exchange OAuth sign-in body must be a JSON object');
     return {

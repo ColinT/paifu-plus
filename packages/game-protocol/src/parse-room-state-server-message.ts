@@ -22,7 +22,7 @@ export type RoomStateServerMessage = {
   readonly isReadyToStart: boolean;
 };
 
-function parseBooleanField(value: unknown, fieldPath: string): boolean {
+function getBooleanField(value: unknown, fieldPath: string): boolean {
   if (typeof value !== 'boolean') {
     throw new Error(`${fieldPath} must be a boolean`);
   }
@@ -64,6 +64,6 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
       record['selfSeat'],
       'Room state message field "selfSeat" must be a number',
     ),
-    isReadyToStart: parseBooleanField(record['isReadyToStart'], 'isReadyToStart'),
+    isReadyToStart: getBooleanField(record['isReadyToStart'], 'isReadyToStart'),
   };
 }

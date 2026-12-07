@@ -1,6 +1,10 @@
 import type WebSocket from 'ws';
 import { rulesetRegistry } from '@paifu/rulesets';
-import { lobbyRoomFail, type LeaveLobbyResult, type LobbyRoomResult } from './lobby-room-result.js';
+import {
+  createLobbyRoomFail,
+  type LeaveLobbyResult,
+  type LobbyRoomResult,
+} from './lobby-room-result.js';
 import { LobbyRoom } from './lobby-room.js';
 
 export class LobbyRoomManager {
@@ -16,11 +20,11 @@ export class LobbyRoomManager {
     socket: WebSocket,
   ): LobbyRoomResult {
     if (this.rooms.has(roomId)) {
-      return lobbyRoomFail('room already exists');
+      return createLobbyRoomFail('room already exists');
     }
     const ruleset = rulesetRegistry.get(rulesetId);
     if (!ruleset) {
-      return lobbyRoomFail(`unknown ruleset: ${rulesetId}`);
+      return createLobbyRoomFail(`unknown ruleset: ${rulesetId}`);
     }
     const room = new LobbyRoom(roomId, ruleset);
     const result = room.createAsHost(connectionId, playerId, displayName, socket);
@@ -41,7 +45,7 @@ export class LobbyRoomManager {
   ): LobbyRoomResult {
     const room = this.rooms.get(roomId);
     if (!room) {
-      return lobbyRoomFail('room not found');
+      return createLobbyRoomFail('room not found');
     }
     const result = room.join(connectionId, playerId, displayName, socket);
     if (!result.ok) {
@@ -54,7 +58,7 @@ export class LobbyRoomManager {
   leaveRoom(connectionId: string, roomId: string): LeaveLobbyResult {
     const room = this.rooms.get(roomId);
     if (!room) {
-      return lobbyRoomFail('room not found');
+      return createLobbyRoomFail('room not found');
     }
     const result = room.leave(connectionId);
     if (!result.ok) {
@@ -70,7 +74,7 @@ export class LobbyRoomManager {
   setReady(connectionId: string, roomId: string, ready: boolean): LobbyRoomResult {
     const room = this.rooms.get(roomId);
     if (!room) {
-      return lobbyRoomFail('room not found');
+      return createLobbyRoomFail('room not found');
     }
     const result = room.setReady(connectionId, ready);
     if (!result.ok) {

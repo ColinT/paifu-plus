@@ -10,7 +10,7 @@ export const rulesetRegistry = {
   get(id: string): LobbyRuleset | undefined {
     return RULESETS[id];
   },
-  list(): readonly LobbyRuleset[] {
+  getRulesets(): readonly LobbyRuleset[] {
     return Object.values(RULESETS);
   },
 };

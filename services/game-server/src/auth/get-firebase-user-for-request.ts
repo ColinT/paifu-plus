@@ -12,11 +12,11 @@ export function setFirebaseUserForRequest(
   firebaseUserByRequest.set(request, firebaseUser);
 }
 
-export function firebaseUserForRequest(request: IncomingMessage): DecodedIdToken | undefined {
+export function getFirebaseUserForRequest(request: IncomingMessage): DecodedIdToken | undefined {
   return firebaseUserByRequest.get(request);
 }
 
 /** Express `Request` extends `IncomingMessage`; use after `requireFirebaseIdToken`. */
-export function firebaseUserForExpressRequest(request: Request): DecodedIdToken | undefined {
+export function getFirebaseUserForExpressRequest(request: Request): DecodedIdToken | undefined {
   return firebaseUserByRequest.get(request);
 }

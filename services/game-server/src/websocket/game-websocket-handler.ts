@@ -12,9 +12,9 @@ import {
   type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
 import {
-  playerDisplayNameFromUserRecord,
+  getPlayerDisplayNameFromUserRecord,
   UserRecordNotFoundError,
-} from '../auth/player-display-name-from-user-record.js';
+} from '../auth/get-player-display-name-from-user-record.js';
 import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
 
 export function attachGameWebSocketHandler(
@@ -82,8 +82,8 @@ function sendRoomActionError(webSocket: WebSocket, message: string): void {
   );
 }
 
-async function resolveDisplayName(firebaseUser: DecodedIdToken): Promise<string> {
-  return playerDisplayNameFromUserRecord(firebaseUser.uid);
+async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
+  return getPlayerDisplayNameFromUserRecord(firebaseUser.uid);
 }
 
 async function handleCreateRoom(
@@ -95,7 +95,7 @@ async function handleCreateRoom(
 ): Promise<void> {
   let displayName: string;
   try {
-    displayName = await resolveDisplayName(firebaseUser);
+    displayName = await getDisplayNameForFirebaseUser(firebaseUser);
   } catch (error) {
     const message =
       error instanceof UserRecordNotFoundError
@@ -139,7 +139,7 @@ async function handleJoinRoom(
 ): Promise<void> {
   let displayName: string;
   try {
-    displayName = await resolveDisplayName(firebaseUser);
+    displayName = await getDisplayNameForFirebaseUser(firebaseUser);
   } catch (error) {
     const message =
       error instanceof UserRecordNotFoundError

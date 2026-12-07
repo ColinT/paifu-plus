@@ -22,7 +22,7 @@ export class GameRoomSessionService {
   readonly defaultRulesetId = 'lobby-four';
 
   async connectCreateRoom(roomId: string): Promise<void> {
-    const socket = await this.openSocket();
+    const socket = await this.getOpenWebSocket();
     socket.send(
       encodeJson({
         type: ClientMessageType.CreateRoom,
@@ -33,7 +33,7 @@ export class GameRoomSessionService {
   }
 
   async connectJoinRoom(roomId: string): Promise<void> {
-    const socket = await this.openSocket();
+    const socket = await this.getOpenWebSocket();
     socket.send(encodeJson({ type: ClientMessageType.JoinRoom, roomId }));
   }
 
@@ -56,7 +56,7 @@ export class GameRoomSessionService {
     this.roomState.set(null);
   }
 
-  private async openSocket(): Promise<WebSocket> {
+  private async getOpenWebSocket(): Promise<WebSocket> {
     this.disconnect();
     const user = this.auth.user();
     if (!user) {

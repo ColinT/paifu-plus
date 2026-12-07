@@ -8,7 +8,7 @@ export class UserRecordNotFoundError extends Error {
 }
 
 /** Table display name from `users/{firebaseUserId}` (not ID token claims). */
-export async function playerDisplayNameFromUserRecord(firebaseUserId: string): Promise<string> {
+export async function getPlayerDisplayNameFromUserRecord(firebaseUserId: string): Promise<string> {
   const userRecord = await new UserRecordStore().get(firebaseUserId);
   if (!userRecord) {
     throw new UserRecordNotFoundError(firebaseUserId);

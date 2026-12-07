@@ -14,7 +14,7 @@ export type OccupiedRoomSeatState = {
 
 export type RoomSeatState = EmptyRoomSeatState | OccupiedRoomSeatState;
 
-function parseBooleanField(value: unknown, fieldPath: string): boolean {
+function getBooleanField(value: unknown, fieldPath: string): boolean {
   if (typeof value !== 'boolean') {
     throw new Error(`${fieldPath} must be a boolean`);
   }
@@ -23,8 +23,8 @@ function parseBooleanField(value: unknown, fieldPath: string): boolean {
 
 export function parseRoomSeatState(raw: unknown, fieldPath: string): RoomSeatState {
   const record = parseRecordOrThrow(raw, `${fieldPath} must be an object`);
-  const occupied = parseBooleanField(record['occupied'], `${fieldPath}.occupied`);
-  const ready = parseBooleanField(record['ready'], `${fieldPath}.ready`);
+  const occupied = getBooleanField(record['occupied'], `${fieldPath}.occupied`);
+  const ready = getBooleanField(record['ready'], `${fieldPath}.ready`);
   if (!occupied) {
     if (ready) {
       throw new Error(`${fieldPath}.ready must be false when seat is empty`);

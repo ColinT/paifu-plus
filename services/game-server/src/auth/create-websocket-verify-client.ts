@@ -1,6 +1,6 @@
 import { HttpStatus } from '@paifu/http';
 import type { IncomingMessage } from 'node:http';
-import { setFirebaseUserForRequest } from './firebase-user-for-request.js';
+import { setFirebaseUserForRequest } from './get-firebase-user-for-request.js';
 import { getIdTokenFromUpgradeRequest } from './get-id-token-from-upgrade-request.js';
 import { verifyFirebaseIdToken } from './verify-firebase-id-token.js';
 

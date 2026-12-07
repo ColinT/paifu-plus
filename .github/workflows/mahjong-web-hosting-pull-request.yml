@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci && npm run format:check && npm run check:editorconfig && npm run check:no-string-unions && npm run build:game-server && npm run test -w @paifu/mahjong-web -- --watch=false && npm run build -w @paifu/mahjong-web
+      - run: npm ci && npm run format:check && npm run check:editorconfig && npm run check:naming && npm run check:no-string-unions && npm run build:game-server && npm run test -w @paifu/mahjong-web -- --watch=false && npm run build -w @paifu/mahjong-web

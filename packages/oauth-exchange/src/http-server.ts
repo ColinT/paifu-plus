@@ -19,7 +19,7 @@ import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,
 } from './exchange-oauth-sign-in-error.js';
-import { readJsonBody } from './read-json-body.js';
+import { getJsonBody } from './get-json-body.js';
 
 export const EXCHANGE_OAUTH_SIGN_IN_PATH = '/v1/exchange-oauth-sign-in';
 
@@ -72,7 +72,7 @@ export async function handleExchangeOAuthSignInHttpRequest(
   }
 
   try {
-    const rawBody = await readJsonBody(request);
+    const rawBody = await getJsonBody(request);
     let signInRequest: ExchangeOAuthSignInRequest;
     try {
       signInRequest = ExchangeOAuthSignInRequestPayload.parse(rawBody);

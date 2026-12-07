@@ -12,7 +12,7 @@ const OAUTH_EXCHANGE_SUFFIX = EXCHANGE_OAUTH_SIGN_IN_PATH.replace(/^\/v1/, '');
 
 /**
  * Browser-facing v1 routes (no Firebase ID token).
- * Keep body parsing off this router — OAuth uses `readJsonBody` on the raw stream.
+ * Keep body parsing off this router — OAuth uses `getJsonBody` on the raw stream.
  */
 export function createPublicV1Router(context: GameServerContext): Router {
   const router = Router();
