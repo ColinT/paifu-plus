@@ -17,4 +17,4 @@ Compose them in domain parsers (`parseJoinRoomClientMessage`, `UserRecordPayload
 
 ## Store singletons
 
-Firestore stores (`UserRecordStore`, etc.) expose their own shared instance (e.g. `UserRecordStore.getShared()`). Do not add separate `get-…-store.ts` wrappers in services.
+Firestore stores (`UserRecordStore`, etc.) use a private constructor and `getInstance()`. Do not add separate `get-…-store.ts` wrappers in services.

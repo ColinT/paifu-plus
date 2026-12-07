@@ -17,7 +17,7 @@ export function createUserRecordHandler(): RequestHandler {
     }
 
     try {
-      const userRecord = await UserRecordStore.getShared().get(firebaseUser.uid);
+      const userRecord = await UserRecordStore.getInstance().get(firebaseUser.uid);
       response.json({ displayName: userRecord.displayName });
     } catch (error: unknown) {
       if (error instanceof FirebaseAuthUnavailableError) {

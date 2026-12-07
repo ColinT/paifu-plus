@@ -26,7 +26,7 @@ export class TwitchSignInService {
   constructor(
     private readonly configuration: TwitchSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    private readonly userRecordStore = UserRecordStore.getShared(),
+    private readonly userRecordStore = UserRecordStore.getInstance(),
   ) {}
 
   async getCustomFirebaseTokenFromTwitchAccessToken(twitchAccessToken: string): Promise<string> {

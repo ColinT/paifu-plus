@@ -151,7 +151,7 @@ function getJoinProfileErrorMessage(error: unknown): string {
 }
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
-  const userRecord = await UserRecordStore.getShared().get(firebaseUser.uid);
+  const userRecord = await UserRecordStore.getInstance().get(firebaseUser.uid);
   return userRecord.displayName;
 }
 
