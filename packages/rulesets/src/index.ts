@@ -1,11 +1,5 @@
-/** Ruleset catalog (data-driven config will live here). */
-
-export interface RulesetMeta {
-  id: string;
-  displayName: string;
-}
-
-/** Placeholder entries until server-side validation is wired. */
-export const RULESETS: RulesetMeta[] = [
-  { id: 'riichi-default', displayName: 'Japanese riichi (default)' },
-];
+export { rulesetRegistry } from './registry.js';
+export { RulesetId } from './ruleset-id.js';
+export { lobbyFourRuleset } from './lobby-four-ruleset.js';
+export type { LobbyRuleset, LobbySeatSnapshot } from './lobby-ruleset.js';
+export { isAllOccupiedAndReady } from './lobby-ruleset.js';

@@ -1,0 +1,106 @@
+import type WebSocket from 'ws';
+import { rulesetRegistry } from '@paifu/rulesets';
+import {
+  createLobbyRoomFail,
+  type LeaveLobbyResult,
+  type LobbyRoomResult,
+} from './lobby-room-result.js';
+import { LobbyRoom } from './lobby-room.js';
+
+export class LobbyRoomManager {
+  private readonly rooms = new Map<string, LobbyRoom>();
+  private readonly connectionRooms = new Map<string, string>();
+
+  createRoom(
+    connectionId: string,
+    roomId: string,
+    rulesetId: string,
+    playerId: string,
+    displayName: string,
+    socket: WebSocket,
+  ): LobbyRoomResult {
+    if (this.rooms.has(roomId)) {
+      return createLobbyRoomFail('room already exists');
+    }
+    const ruleset = rulesetRegistry.get(rulesetId);
+    if (!ruleset) {
+      return createLobbyRoomFail(`unknown ruleset: ${rulesetId}`);
+    }
+    const room = new LobbyRoom(roomId, ruleset);
+    const result = room.createAsHost(connectionId, playerId, displayName, socket);
+    if (!result.ok) {
+      return result;
+    }
+    this.rooms.set(roomId, room);
+    this.connectionRooms.set(connectionId, roomId);
+    return result;
+  }
+
+  joinRoom(
+    connectionId: string,
+    roomId: string,
+    playerId: string,
+    displayName: string,
+    socket: WebSocket,
+  ): LobbyRoomResult {
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    for (const seatedPlayer of room.players.values()) {
+      if (seatedPlayer.playerId === playerId && seatedPlayer.connectionId !== connectionId) {
+        room.leave(seatedPlayer.connectionId);
+        this.connectionRooms.delete(seatedPlayer.connectionId);
+      }
+    }
+    const result = room.join(connectionId, playerId, displayName, socket);
+    if (!result.ok) {
+      return result;
+    }
+    this.connectionRooms.set(connectionId, roomId);
+    return result;
+  }
+
+  leaveRoom(connectionId: string, roomId: string): LeaveLobbyResult {
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    const result = room.leave(connectionId);
+    if (!result.ok) {
+      return result;
+    }
+    this.connectionRooms.delete(connectionId);
+    if (result.roomEmpty) {
+      this.rooms.delete(roomId);
+    }
+    return result;
+  }
+
+  setReady(connectionId: string, roomId: string, ready: boolean): LobbyRoomResult {
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    const result = room.setReady(connectionId, ready);
+    if (!result.ok) {
+      room.rejectAction(connectionId, result.message);
+    }
+    return result;
+  }
+
+  leaveConnection(connectionId: string): void {
+    const roomId = this.connectionRooms.get(connectionId);
+    if (!roomId) return;
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      this.connectionRooms.delete(connectionId);
+      return;
+    }
+    const result = room.leave(connectionId);
+    this.connectionRooms.delete(connectionId);
+    if (result.ok && result.roomEmpty) {
+      this.rooms.delete(roomId);
+    }
+  }
+}

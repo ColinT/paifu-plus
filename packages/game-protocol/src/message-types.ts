@@ -1,38 +1,67 @@
 export enum ClientMessageType {
+  Authenticate = 'authenticate',
   Ping = 'ping',
+  CreateRoom = 'create_room',
   JoinRoom = 'join_room',
+  LeaveRoom = 'leave_room',
+  SetReady = 'set_ready',
+  CancelReady = 'cancel_ready',
 }
 
 export enum ServerMessageType {
   Pong = 'pong',
   Hello = 'hello',
+  Authenticated = 'authenticated',
   RoomState = 'room_state',
+  ActionRejected = 'action_rejected',
+  ProtocolError = 'protocol_error',
 }
 
+export type { AuthenticateClientMessage } from './parse-authenticate-client-message.js';
+export type { PingClientMessage } from './parse-ping-client-message.js';
+export type { CreateRoomClientMessage } from './parse-create-room-client-message.js';
+export type { JoinRoomClientMessage } from './parse-join-room-client-message.js';
+export type { LeaveRoomClientMessage } from './parse-leave-room-client-message.js';
+export type { SetReadyClientMessage } from './parse-set-ready-client-message.js';
+export type { CancelReadyClientMessage } from './parse-cancel-ready-client-message.js';
+
+export type { PongServerMessage } from './parse-pong-server-message.js';
+export type { HelloServerMessage } from './parse-hello-server-message.js';
+export type { AuthenticatedServerMessage } from './parse-authenticated-server-message.js';
+export type { RoomStateServerMessage } from './parse-room-state-server-message.js';
+export type { ActionRejectedServerMessage } from './parse-action-rejected-server-message.js';
+export type { ProtocolErrorServerMessage } from './parse-protocol-error-server-message.js';
+export type { RoomSeatState } from './parse-room-seat-state.js';
+
+import type { AuthenticateClientMessage } from './parse-authenticate-client-message.js';
+import type { CancelReadyClientMessage } from './parse-cancel-ready-client-message.js';
+import type { CreateRoomClientMessage } from './parse-create-room-client-message.js';
+import type { JoinRoomClientMessage } from './parse-join-room-client-message.js';
+import type { LeaveRoomClientMessage } from './parse-leave-room-client-message.js';
+import type { PingClientMessage } from './parse-ping-client-message.js';
+import type { SetReadyClientMessage } from './parse-set-ready-client-message.js';
+import type { ActionRejectedServerMessage } from './parse-action-rejected-server-message.js';
+import type { AuthenticatedServerMessage } from './parse-authenticated-server-message.js';
+import type { HelloServerMessage } from './parse-hello-server-message.js';
+import type { PongServerMessage } from './parse-pong-server-message.js';
+import type { ProtocolErrorServerMessage } from './parse-protocol-error-server-message.js';
+import type { RoomStateServerMessage } from './parse-room-state-server-message.js';
+
 /** JSON on the wire from client → game-server. */
-export type PingClientMessageWire = { readonly type: ClientMessageType.Ping };
-
-export type JoinRoomClientMessageWire = {
-  readonly type: ClientMessageType.JoinRoom;
-  readonly roomId: string;
-  readonly rulesetId: string;
-};
-
-export type ClientMessage = PingClientMessageWire | JoinRoomClientMessageWire;
+export type ClientMessage =
+  | AuthenticateClientMessage
+  | PingClientMessage
+  | CreateRoomClientMessage
+  | JoinRoomClientMessage
+  | LeaveRoomClientMessage
+  | SetReadyClientMessage
+  | CancelReadyClientMessage;
 
 /** JSON on the wire from game-server → client. */
-export type PongServerMessageWire = { readonly type: ServerMessageType.Pong };
-
-export type HelloServerMessageWire = {
-  readonly type: ServerMessageType.Hello;
-  readonly service: string;
-};
-
-export type RoomStateServerMessageWire = {
-  readonly type: ServerMessageType.RoomState;
-  readonly roomId: string;
-  readonly revision: number;
-};
-
 export type ServerMessage =
-  PongServerMessageWire | HelloServerMessageWire | RoomStateServerMessageWire;
+  | PongServerMessage
+  | HelloServerMessage
+  | AuthenticatedServerMessage
+  | RoomStateServerMessage
+  | ActionRejectedServerMessage
+  | ProtocolErrorServerMessage;

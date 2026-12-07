@@ -1,11 +1,15 @@
 import type { RequestHandler } from 'express';
 import { HttpStatus } from '@paifu/http';
+import { setFirebaseUserForRequest } from '../../auth/get-firebase-user-for-request.js';
+import {
+  FirebaseAuthUnavailableError,
+  verifyFirebaseIdToken,
+} from '../../auth/verify-firebase-id-token.js';
 import { GameServerEnvironmentVariable } from '../../environment/game-server-environment.js';
-import { getFirebaseAuth } from '../../firebase-admin.js';
 
 /**
  * Requires `Authorization: Bearer <Firebase ID token>`.
- * Sets `request.firebaseUser` on success. Use on authenticated v1 routes only.
+ * Stores the verified user for this request (see `getFirebaseUserForExpressRequest`). Use on authenticated v1 routes only.
  */
 export const requireFirebaseIdToken: RequestHandler = async (request, response, next) => {
   const authorization = request.headers.authorization;
@@ -17,20 +21,18 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
     return;
   }
 
-  const auth = getFirebaseAuth();
-  if (!auth) {
-    response.status(HttpStatus.ServiceUnavailable).json({
-      error: 'failed-precondition',
-      message: `Firebase Admin is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}.`,
-    });
-    return;
-  }
-
   try {
-    const idToken = authorization.slice('Bearer '.length).trim();
-    request.firebaseUser = await auth.verifyIdToken(idToken);
+    const idToken = authorization.slice('Bearer '.length);
+    setFirebaseUserForRequest(request, await verifyFirebaseIdToken(idToken));
     next();
-  } catch {
+  } catch (error) {
+    if (error instanceof FirebaseAuthUnavailableError) {
+      response.status(HttpStatus.ServiceUnavailable).json({
+        error: 'failed-precondition',
+        message: `Firebase Admin is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}.`,
+      });
+      return;
+    }
     response.status(HttpStatus.Unauthorized).json({
       error: 'unauthenticated',
       message: 'Firebase ID token verification failed.',

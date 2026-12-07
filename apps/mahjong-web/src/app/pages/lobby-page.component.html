@@ -1,4 +1,16 @@
-<section>
-  <h1>Lobby</h1>
-  <p>Coming soon — matchmaking and tables are not in this phase.</p>
-</section>
+<h1>Lobby</h1>
+<p>Create or join a room. Ready up when seated; the ruleset decides when the match can start.</p>
+
+<label>
+  Room id
+  <input type="text" [ngModel]="roomId()" (ngModelChange)="roomId.set($event)" />
+</label>
+
+<div class="actions">
+  <button type="button" [disabled]="busy()" (click)="createRoom()">Create room</button>
+  <button type="button" [disabled]="busy()" (click)="joinRoom()">Join room</button>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}

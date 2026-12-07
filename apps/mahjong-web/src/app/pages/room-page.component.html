@@ -1,0 +1,48 @@
+<h1>Room {{ roomId }}</h1>
+
+@let state = room.roomState();
+@let connectionError = room.connectionError();
+@if (connectionError) {
+  <p class="error">{{ connectionError }}</p>
+  <p><a routerLink="/lobby">Back to lobby</a></p>
+} @else if (!state) {
+  <p>Connecting…</p>
+} @else {
+  <p>Ruleset: {{ state.rulesetId }} · revision {{ state.revision }}</p>
+  @if (state.isReadyToStart) {
+    <p class="ready-banner">
+      All players are ready — match can start (gameplay not in this build).
+    </p>
+  }
+
+  <ul class="seats">
+    @for (seat of state.seats; track $index) {
+      <li>
+        <strong>Seat {{ $index }}</strong>
+        @if (seat.occupied) {
+          — {{ seat.displayName }}
+          @if (seat.ready) {
+            (ready)
+          } @else {
+            (not ready)
+          }
+          @if (state.selfSeat === $index) {
+            <span> — you</span>
+          }
+        } @else {
+          — empty
+        }
+      </li>
+    }
+  </ul>
+
+  <div class="actions">
+    @if (!isSelfReady()) {
+      <button type="button" (click)="ready()">Ready</button>
+    }
+    @if (isSelfReady()) {
+      <button type="button" (click)="cancelReady()">Cancel ready</button>
+    }
+    <button type="button" (click)="leave()">Leave room</button>
+  </div>
+}

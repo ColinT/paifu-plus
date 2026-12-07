@@ -1,9 +1,16 @@
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { PublicUserIdService } from '../public-user-id-service.js';
-import { UserRecordPayload, type UserRecord } from '../user-record.js';
+import { DEFAULT_DISPLAY_NAME, UserRecordPayload, type UserRecord } from '../user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
 
 const USERS_COLLECTION = 'users';
+
+export class UserRecordNotFoundError extends Error {
+  constructor(readonly firebaseUserId: string) {
+    super(`Firestore user record not found for uid ${firebaseUserId}`);
+    this.name = 'UserRecordNotFoundError';
+  }
+}
 
 /** Sole access point for Firestore `users` reads and writes. */
 export class UserRecordStore {
@@ -16,10 +23,10 @@ export class UserRecordStore {
     return this.firestore.collection(USERS_COLLECTION).doc(firebaseUserId);
   }
 
-  async get(firebaseUserId: string): Promise<UserRecord | null> {
+  async get(firebaseUserId: string): Promise<UserRecord> {
     const snapshot = await this.userDocumentReference(firebaseUserId).get();
     if (!snapshot.exists) {
-      return null;
+      throw new UserRecordNotFoundError(firebaseUserId);
     }
     return UserRecordPayload.parseFirestore(snapshot.data(), this.publicUserIdService);
   }
@@ -30,6 +37,7 @@ export class UserRecordStore {
     const now = Date.now();
     const document = {
       publicUserId: this.publicUserIdService.createPublicUserId(),
+      displayName: DEFAULT_DISPLAY_NAME,
       createdAt: now,
       updatedAt: now,
     };

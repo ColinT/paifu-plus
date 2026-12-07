@@ -1,71 +1,13 @@
-# `@paifu/game-server`
+# @paifu/game-server
 
-Single Node process for **mahjong-online**: **Express REST** (queries and server-only HTTP) + **WebSocket** (live play) on one `http.Server` (Cloud Run target).
+Authoritative WebSocket lobby for mahjong-web (Cloud Run target).
 
-## HTTP layout
+## WebSocket auth
 
-| Layer            | Path                                            | Auth                                        |
-| ---------------- | ----------------------------------------------- | ------------------------------------------- |
-| Health           | `GET /health`                                   | None                                        |
-| Public v1        | `POST /v1/exchange-oauth-sign-in` (+ `OPTIONS`) | None (browser OAuth callback)               |
-| Authenticated v1 | `GET/POST /v1/...` (match logs, rankings, etc.) | `Authorization: Bearer <Firebase ID token>` |
+The HTTP upgrade is anonymous. After `hello`, the client must send `authenticate` with a Firebase `idToken`. The server replies with `authenticated` before room messages are accepted. Dev `ping` works without authentication.
 
-Implementation lives under `src/http/`:
+## Lobby protocol
 
-- `create-http-application.ts` — builds the Express app (add new routers here).
-- `middleware/` — shared CORS, JSON body, Firebase ID token verification, error JSON.
-- `routes/v1/public.routes.ts` — unauthenticated browser-facing routes.
-- `routes/v1/authenticated.routes.ts` — **authenticated REST**; add query/search endpoints here.
+Room lifecycle messages (`create_room`, `join_room`, `leave_room`, `set_ready`, `cancel_ready`) and `room_state` pushes are defined in `@paifu/game-protocol`. Seat count and `isReadyToStart` on `room_state` come from the selected `@paifu/rulesets` lobby ruleset. Field `revision` is a SHA-256 hex hash of the shared seat snapshot (not a counter). The server removes a room from memory when no human WebSocket clients remain (explicit `leave_room` or disconnect).
 
-Do **not** hang new HTTP handlers off raw `createServer` callbacks. Extend the v1 routers.
-
-## WebSocket
-
-`src/index.ts` attaches `WebSocketServer` to the same HTTP server returned by Express. Real-time match traffic stays on `@paifu/game-protocol` messages, not REST.
-
-## Local dev
-
-```bash
-# from repo root
-npm run dev:game-server
-```
-
-Configuration is loaded via `loadGameServerEnvironment()` in `src/environment/` (reads `services/game-server/.env` through dotenv once). Env var **names** are in `GameServerEnvironmentVariable`; unset fallbacks use `GameServerEnvironmentDefault` (values from `@paifu/local-development`). Application code should not read `process.env` directly.
-
-See `.env.example` for OAuth exchange and Firebase Admin:
-
-- **`FIREBASE_SERVICE_ACCOUNT_PATH`** — local file (`secrets/…`, gitignored).
-- **`FIREBASE_SERVICE_ACCOUNT_JSON`** — full JSON string in `.env` or container env (Suga Sensitive). **Do not put keys in the Docker image.**
-- **`TWITCH_OAUTH_CLIENT_ID`** / **`TWITCH_OAUTH_CLIENT_SECRET`** — Twitch app credentials for authorization-code exchange.
-- **`TWITCH_OAUTH_USER_ALLOWLIST`** — comma-separated Twitch numeric user IDs allowed to sign in (empty = deny all).
-- **`OAUTH_REDIRECT_URI_ALLOWLIST`** — comma-separated OAuth callback URLs (e.g. `…/auth/callback/twitch`).
-- **`AUTH_EXCHANGE_CORS_ORIGINS`** — comma-separated mahjong-web origins; the game server reflects `Access-Control-Allow-Origin` only when the request `Origin` matches an entry exactly.
-
-If both Firebase path and JSON are set, **JSON wins**. Regenerate `.env.example` with `npm run sync-env-example -w @paifu/game-server`.
-
-## Docker / Suga (production)
-
-**`master`** is the main branch and deployment source of truth (Firebase Hosting for `mahjong-web`, Suga container builds for `@paifu/game-server`).
-
-| Suga build setting | Value                                                             |
-| ------------------ | ----------------------------------------------------------------- |
-| Branch             | `master`                                                          |
-| Root directory     | **empty** / monorepo root (not `services/game-server` or `…/src`) |
-| Build context      | `.` (repository root)                                             |
-| Dockerfile path    | `services/game-server/Dockerfile`                                 |
-| Container port     | `8080` (`PORT` env; must match the exposed port)                  |
-
-See [SUGA.md](./SUGA.md) if the build log shows context `services/game-server/src`.
-
-Set runtime env vars in Suga (see `.env.example`). Use **`FIREBASE_SERVICE_ACCOUNT_JSON`**; leave **`FIREBASE_SERVICE_ACCOUNT_PATH`** unset in containers.
-
-Local image smoke test from the **repo root**:
-
-```bash
-docker build -f services/game-server/Dockerfile -t paifu-game-server .
-docker run --rm -p 8080:8080 \
-  -e PORT=8080 \
-  -e FIREBASE_SERVICE_ACCOUNT_JSON="$(cat path/to/service-account.json)" \
-  paifu-game-server
-# curl http://127.0.0.1:8080/health
-```
+Match gameplay is not implemented in this service yet; `isReadyToStart` only reports that lobby start conditions are met.

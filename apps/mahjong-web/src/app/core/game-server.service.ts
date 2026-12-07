@@ -1,10 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import {
-  HelloServerMessage,
-  PingClientMessage,
-  PongServerMessage,
+  ClientMessageType,
+  encodeJson,
+  parseServerMessage,
   ServerMessageType,
-  getServerMessage,
 } from '@paifu/game-protocol';
 import { environment } from '../../environments/environment';
 import { GameServerPingStatus } from './game-server-ping-status';
@@ -26,26 +25,25 @@ export class GameServerService {
     this.isLastServerMessageReceived.set(false);
 
     const webSocket = new WebSocket(environment.gameServerUrl);
-    const ping = new PingClientMessage();
     const timer = window.setTimeout(() => {
       this.status.set(GameServerPingStatus.Timeout);
       webSocket.close();
     }, 4000);
 
     webSocket.addEventListener('open', () => {
-      webSocket.send(ping.getEncoded());
+      webSocket.send(encodeJson({ type: ClientMessageType.Ping }));
     });
 
     webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {
       try {
-        const serverMessage = getServerMessage(JSON.parse(String(messageEvent.data)));
+        const serverMessage = parseServerMessage(JSON.parse(String(messageEvent.data)));
         this.lastServerMessageType.set(serverMessage.type);
         this.isLastServerMessageReceived.set(true);
-        if (serverMessage instanceof PongServerMessage) {
+        if (serverMessage.type === ServerMessageType.Pong) {
           window.clearTimeout(timer);
           this.status.set(GameServerPingStatus.Ok);
           webSocket.close();
-        } else if (serverMessage instanceof HelloServerMessage) {
+        } else if (serverMessage.type === ServerMessageType.Hello) {
           this.status.set(GameServerPingStatus.Connected);
         }
       } catch {

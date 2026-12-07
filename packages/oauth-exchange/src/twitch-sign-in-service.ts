@@ -1,14 +1,15 @@
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
-import {
-  AuthProviderLinkRecordPayload,
-  AuthProviderLinkState,
-} from './auth-provider-link-record.js';
+import { AuthProviderLinkRecordPayload } from './auth-provider-link-record.js';
 import {
   ExchangeOAuthSignInError,
   ExchangeOAuthSignInErrorCode,
 } from './exchange-oauth-sign-in-error.js';
-import { AuthProviderLinkStore } from './firestore/auth-provider-link-store.js';
+import { getCustomTokenForAuthProviderLink } from './auth-provider-link-sign-in-helpers.js';
+import {
+  AuthProviderLinkNotFoundError,
+  AuthProviderLinkStore,
+} from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 import { TwitchOAuthValidateResponsePayload } from './twitch-oauth-validate-response-payload.js';
@@ -39,33 +40,42 @@ export class TwitchSignInService {
 
     const provider = AuthenticationProviderId.Twitch;
     const slug = AuthProviderLinkRecordPayload.slug(provider, externalSubjectId);
-    const existingLink = await this.authProviderLinkStore.get(slug);
-
-    if (existingLink?.state === AuthProviderLinkState.Active) {
-      await this.authProviderLinkStore.touchUpdatedAt(slug);
-      return getAuth().createCustomToken(existingLink.firebaseUserId);
-    }
-
-    if (existingLink?.state === AuthProviderLinkState.Provisioning) {
-      throw new ExchangeOAuthSignInError(
-        ExchangeOAuthSignInErrorCode.Conflict,
-        'Sign-in is already in progress for this Twitch account.',
+    const signInInProgressMessage = 'Sign-in is already in progress for this Twitch account.';
+    try {
+      const existingLink = await this.authProviderLinkStore.get(slug);
+      return await getCustomTokenForAuthProviderLink(
+        this.authProviderLinkStore,
+        slug,
+        existingLink,
+        signInInProgressMessage,
       );
+    } catch (error: unknown) {
+      if (!(error instanceof AuthProviderLinkNotFoundError)) {
+        throw error;
+      }
     }
 
     try {
       await this.authProviderLinkStore.createProvisioning({ provider, externalSubjectId });
     } catch (error: unknown) {
       if (isFirestoreAlreadyExistsError(error)) {
-        const racedLink = await this.authProviderLinkStore.get(slug);
-        if (racedLink?.state === AuthProviderLinkState.Active) {
-          await this.authProviderLinkStore.touchUpdatedAt(slug);
-          return getAuth().createCustomToken(racedLink.firebaseUserId);
+        try {
+          const racedLink = await this.authProviderLinkStore.get(slug);
+          return await getCustomTokenForAuthProviderLink(
+            this.authProviderLinkStore,
+            slug,
+            racedLink,
+            signInInProgressMessage,
+          );
+        } catch (raceError: unknown) {
+          if (raceError instanceof AuthProviderLinkNotFoundError) {
+            throw new ExchangeOAuthSignInError(
+              ExchangeOAuthSignInErrorCode.Conflict,
+              signInInProgressMessage,
+            );
+          }
+          throw raceError;
         }
-        throw new ExchangeOAuthSignInError(
-          ExchangeOAuthSignInErrorCode.Conflict,
-          'Sign-in is already in progress for this Twitch account.',
-        );
       }
       throw error;
     }

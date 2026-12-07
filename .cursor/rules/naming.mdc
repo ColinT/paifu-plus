@@ -1,0 +1,38 @@
+---
+description: Readable names; get/is prefixes for pure queries and booleans
+alwaysApply: true
+---
+
+# Naming
+
+Do not use **single-character** variable, parameter, or callback argument names except conventional `index` in small loops.
+
+Do not abbreviate **`error`** as `err`.
+
+## Pure queries (`get*`)
+
+Functions and methods that **return a value** without mutating meaningful state use a **`get`** prefix:
+
+- `getFirebaseUserForRequest`
+- `getSeatSnapshots`, `getRoomStatePayload`, `getOpenWebSocket`, `getTrimmedEnvironmentVariable`
+
+Prefer **`get`** over **`read`**, **`fetch`**, or **`resolve`** for extractors. Files should match (`get-json-body.ts`).
+
+## Booleans (`is*`)
+
+Properties, methods, and functions returning `boolean` use **`is`** (`isReadyToStart`, `isAllOccupiedAndReady`, `isCorsOriginAllowlisted`). Wire JSON boolean fields follow the same rule.
+
+## Allowed non-`get` verbs
+
+| Prefix | Use |
+|--------|-----|
+| `parse*` | Trust-boundary JSON / wire decoding (`parseServerMessage`) |
+| `create*` | Constructors and result objects (`createLobbyRoomOk`) |
+| `set*` | Mutating attachment (`setFirebaseUserForRequest`) |
+| `verify*` / `attach*` / `handle*` / `send*` | Auth, wiring, I/O handlers |
+| `load*` / `initialize*` / `encode*` | Bootstrap and serialization |
+| `exchange*` / `build*` / `to*` | OAuth and mapping helpers |
+
+Command methods on services (`join`, `leave`, `setReady`) are fine when they mutate room state.
+
+CI: `npm run check:naming` and `npm run check:no-string-unions` on `packages/`, `services/`, `apps/mahjong-web/`.

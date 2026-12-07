@@ -7,5 +7,6 @@ export {
   HttpOAuthExchangeAllowedHeaders,
   HttpOAuthExchangeAllowedMethods,
   HttpStatus,
+  WebSocketEvent,
   type HttpMethodValue,
 } from './http-constants.js';

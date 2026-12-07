@@ -22,22 +22,22 @@ export interface GameServerEnvironment {
   oauthExchange: GameServerOAuthExchangeEnvironment | null;
 }
 
-function readTrimmedEnvironmentVariable(name: GameServerEnvironmentVariable): string | null {
+function getTrimmedEnvironmentVariable(name: GameServerEnvironmentVariable): string | null {
   const value = process.env[name]?.trim();
   return value ? value : null;
 }
 
-function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | null {
-  const twitchOauthClientId = readTrimmedEnvironmentVariable(
+function getOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | null {
+  const twitchOauthClientId = getTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.TwitchOauthClientId,
   );
-  const twitchOauthClientSecret = readTrimmedEnvironmentVariable(
+  const twitchOauthClientSecret = getTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.TwitchOauthClientSecret,
   );
-  const oauthRedirectUriAllowlist = readTrimmedEnvironmentVariable(
+  const oauthRedirectUriAllowlist = getTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.OauthRedirectUriAllowlist,
   );
-  const twitchOauthUserAllowlist = readTrimmedEnvironmentVariable(
+  const twitchOauthUserAllowlist = getTrimmedEnvironmentVariable(
     GameServerEnvironmentVariable.TwitchOauthUserAllowlist,
   );
   if (
@@ -61,21 +61,21 @@ function readOAuthExchangeEnvironment(): GameServerOAuthExchangeEnvironment | nu
 export function loadGameServerEnvironment(): GameServerEnvironment {
   loadGameServerDotenv();
 
-  const portRaw = readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.Port);
+  const portRaw = getTrimmedEnvironmentVariable(GameServerEnvironmentVariable.Port);
   const port = portRaw ? Number(portRaw) : GameServerEnvironmentDefault.port;
 
   return {
     port: Number.isFinite(port) ? port : GameServerEnvironmentDefault.port,
     authExchangeCorsOrigins:
-      readTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigins) ??
+      getTrimmedEnvironmentVariable(GameServerEnvironmentVariable.AuthExchangeCorsOrigins) ??
       GameServerEnvironmentDefault.authExchangeCorsOrigins,
-    firebaseServiceAccountJson: readTrimmedEnvironmentVariable(
+    firebaseServiceAccountJson: getTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountJson,
     ),
-    firebaseServiceAccountPath: readTrimmedEnvironmentVariable(
+    firebaseServiceAccountPath: getTrimmedEnvironmentVariable(
       GameServerEnvironmentVariable.FirebaseServiceAccountPath,
     ),
-    oauthExchange: readOAuthExchangeEnvironment(),
+    oauthExchange: getOAuthExchangeEnvironment(),
   };
 }
 

@@ -1,0 +1,22 @@
+import { ClientMessageType } from './message-types.js';
+import { createStringSet, parseStringFromSetOrThrow, parseStringOrThrow } from '@paifu/parse';
+
+export type JoinRoomClientMessage = {
+  readonly type: ClientMessageType.JoinRoom;
+  readonly roomId: string;
+};
+
+export function parseJoinRoomClientMessage(record: Record<string, unknown>): JoinRoomClientMessage {
+  const wireType = parseStringFromSetOrThrow(
+    record['type'],
+    createStringSet(ClientMessageType.JoinRoom),
+    `JoinRoomClientMessage expects wire field "type" to be "${ClientMessageType.JoinRoom}"`,
+  );
+  return {
+    type: wireType,
+    roomId: parseStringOrThrow(
+      record['roomId'],
+      'Join room message field "roomId" must be a string',
+    ),
+  };
+}

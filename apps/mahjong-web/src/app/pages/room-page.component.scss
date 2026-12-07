@@ -1,0 +1,15 @@
+.seats {
+  list-style: none;
+  padding: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.ready-banner {
+  font-weight: 600;
+}

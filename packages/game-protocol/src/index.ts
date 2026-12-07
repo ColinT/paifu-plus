@@ -6,26 +6,34 @@ export {
   ClientMessageType,
   ServerMessageType,
   type ClientMessage,
-  type HelloServerMessageWire,
-  type JoinRoomClientMessageWire,
-  type PingClientMessageWire,
-  type PongServerMessageWire,
-  type RoomStateServerMessageWire,
+  type AuthenticateClientMessage,
+  type CancelReadyClientMessage,
+  type CreateRoomClientMessage,
+  type AuthenticatedServerMessage,
+  type HelloServerMessage,
+  type JoinRoomClientMessage,
+  type LeaveRoomClientMessage,
+  type SetReadyClientMessage,
+  type PingClientMessage,
+  type PongServerMessage,
+  type RoomSeatState,
+  type RoomStateServerMessage,
+  type ActionRejectedServerMessage,
+  type ProtocolErrorServerMessage,
   type ServerMessage,
 } from './message-types.js';
 
-export { getEncodedWire } from './wire.js';
+export { ProtocolErrorCode } from './protocol-error-code.js';
 
-export { parseClientMessageWire, type ClientMessageWire } from './client/client-message-wire.js';
-export { parseServerMessageWire, type ServerMessageWire } from './server/server-message-wire.js';
+export { encodeJson } from './encode-json.js';
 
-export { ClientWireMessage } from './client/client-wire-message.js';
-export { PingClientMessage } from './client/ping-client-message.js';
-export { JoinRoomClientMessage } from './client/join-room-client-message.js';
-export { getClientMessage } from './client/get-client-message.js';
+export { parseClientMessage } from './parse-client-message.js';
+export { parseServerMessage } from './parse-server-message.js';
+export {
+  parseRoomSeatState,
+  type EmptyRoomSeatState,
+  type OccupiedRoomSeatState,
+} from './parse-room-seat-state.js';
 
-export { ServerWireMessage } from './server/server-wire-message.js';
-export { PongServerMessage } from './server/pong-server-message.js';
-export { HelloServerMessage } from './server/hello-server-message.js';
-export { RoomStateServerMessage } from './server/room-state-server-message.js';
-export { getServerMessage } from './server/get-server-message.js';
+export { parseClientMessage as getClientMessage } from './parse-client-message.js';
+export { parseServerMessage as getServerMessage } from './parse-server-message.js';

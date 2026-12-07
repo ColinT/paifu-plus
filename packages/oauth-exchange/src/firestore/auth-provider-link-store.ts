@@ -8,6 +8,13 @@ import {
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
 
+export class AuthProviderLinkNotFoundError extends Error {
+  constructor(readonly slug: string) {
+    super(`Firestore auth provider link not found for slug ${slug}`);
+    this.name = 'AuthProviderLinkNotFoundError';
+  }
+}
+
 /** Firestore CRUD for `authProviderLinks` (no sign-in orchestration). */
 export class AuthProviderLinkStore {
   constructor(private readonly firestore: Firestore = getFirestore()) {}
@@ -16,10 +23,10 @@ export class AuthProviderLinkStore {
     return this.firestore.collection(AUTH_PROVIDER_LINKS_COLLECTION).doc(slug);
   }
 
-  async get(slug: string): Promise<AuthProviderLinkRecord | null> {
+  async get(slug: string): Promise<AuthProviderLinkRecord> {
     const snapshot = await this.documentReference(slug).get();
     if (!snapshot.exists) {
-      return null;
+      throw new AuthProviderLinkNotFoundError(slug);
     }
     return AuthProviderLinkRecordPayload.parseFirestore(snapshot.data());
   }
