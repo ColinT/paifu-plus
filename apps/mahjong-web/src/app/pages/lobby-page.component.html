@@ -4,17 +4,11 @@
 <div class="actions">
   <button type="button" [disabled]="busy()" (click)="createRoom()">Create room</button>
 </div>
-<p class="hint">The server assigns a random five-digit room number when you create.</p>
+<p class="hint">The server assigns a room number when you create.</p>
 
 <label>
-  Room number (5 digits)
-  <input
-    type="text"
-    inputmode="numeric"
-    maxlength="5"
-    [ngModel]="joinRoomId()"
-    (ngModelChange)="joinRoomId.set($event)"
-  />
+  Room number
+  <input type="text" [ngModel]="joinRoomId()" (ngModelChange)="joinRoomId.set($event)" />
 </label>
 
 <div class="actions">

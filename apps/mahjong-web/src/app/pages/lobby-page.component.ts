@@ -35,12 +35,7 @@ export class LobbyPageComponent {
     this.error.set(null);
     const roomId = this.joinRoomId().trim();
     if (!roomId) {
-      this.error.set('Enter a five-digit room number');
-      this.busy.set(false);
-      return;
-    }
-    if (!/^\d{5}$/.test(roomId)) {
-      this.error.set('Room number must be exactly five digits');
+      this.error.set('Enter a room number');
       this.busy.set(false);
       return;
     }

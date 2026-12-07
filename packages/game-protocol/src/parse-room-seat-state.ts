@@ -24,16 +24,10 @@ function getBooleanField(value: unknown, fieldPath: string): boolean {
 export function parseRoomSeatState(raw: unknown, fieldPath: string): RoomSeatState {
   const record = parseRecordOrThrow(raw, `${fieldPath} must be an object`);
   const occupied = getBooleanField(record['occupied'], `${fieldPath}.occupied`);
-  const ready = getBooleanField(record['ready'], `${fieldPath}.ready`);
   if (!occupied) {
-    if (ready) {
-      throw new Error(`${fieldPath}.ready must be false when seat is empty`);
-    }
-    if (record['playerId'] !== undefined || record['displayName'] !== undefined) {
-      throw new Error(`${fieldPath} must not include player fields when seat is empty`);
-    }
     return { occupied: false, ready: false };
   }
+  const ready = getBooleanField(record['ready'], `${fieldPath}.ready`);
   return {
     occupied: true,
     playerId: parseStringOrThrow(record['playerId'], `${fieldPath}.playerId must be a string`),
