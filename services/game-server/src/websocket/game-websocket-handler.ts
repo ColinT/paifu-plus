@@ -40,13 +40,6 @@ export function attachGameWebSocketHandler(
         case ClientMessageType.LeaveRoom:
           handleLeaveRoom(webSocket, roomManager, connectionId, clientMessage.roomId);
           return;
-        case ClientMessageType.DisbandRoom: {
-          const error = roomManager.disbandRoomByHost(connectionId, clientMessage.roomId);
-          if (error) {
-            sendRoomActionError(webSocket, error);
-          }
-          return;
-        }
         case ClientMessageType.SetReady: {
           const error = roomManager.setReady(connectionId, clientMessage.roomId, true);
           if (error) {

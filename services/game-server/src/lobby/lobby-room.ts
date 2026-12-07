@@ -27,7 +27,6 @@ export class LobbyRoom {
   revision = 0;
   readonly players = new Map<string, RoomPlayer>();
   private readonly slots: (SlotOccupant | null)[];
-  hostConnectionId: string | null = null;
 
   constructor(
     readonly roomId: string,
@@ -42,8 +41,7 @@ export class LobbyRoom {
     displayName: string,
     socket: WebSocket,
   ): string | null {
-    if (this.hostConnectionId !== null) return 'room already initialized';
-    this.hostConnectionId = connectionId;
+    if (this.slots[0] !== null) return 'room already initialized';
     return this.seatHuman(0, connectionId, playerId, displayName, socket);
   }
 
@@ -59,28 +57,20 @@ export class LobbyRoom {
     return this.seatHuman(openSeat, connectionId, playerId, displayName, socket);
   }
 
-  leave(connectionId: string): 'disbanded' | 'updated' | 'absent' {
+  /** @returns whether any human connections remain in the room */
+  leave(connectionId: string): 'updated' | 'empty' | 'absent' {
     const player = this.players.get(connectionId);
     if (!player) return 'absent';
     if (player.seat !== null) {
       this.slots[player.seat] = null;
     }
     this.players.delete(connectionId);
-    const wasHost = this.hostConnectionId === connectionId;
-    if (wasHost) {
-      this.hostConnectionId = null;
-      return 'disbanded';
+    if (this.players.size === 0) {
+      return 'empty';
     }
     this.bumpRevision();
     this.broadcastRoomState();
     return 'updated';
-  }
-
-  disband(requesterConnectionId: string): string | null {
-    if (this.hostConnectionId !== requesterConnectionId) {
-      return 'only the host may disband the room';
-    }
-    return null;
   }
 
   setReady(connectionId: string, ready: boolean): string | null {
@@ -94,29 +84,6 @@ export class LobbyRoom {
     this.bumpRevision();
     this.broadcastRoomState();
     return null;
-  }
-
-  notifyDisbanded(reason: string): void {
-    const message = encodeJson({
-      type: ServerMessageType.RoomDisbanded,
-      roomId: this.roomId,
-      reason,
-    });
-    for (const player of this.players.values()) {
-      if (player.socket.readyState === player.socket.OPEN) {
-        player.socket.send(message);
-      }
-    }
-  }
-
-  closeAllConnections(): void {
-    for (const player of this.players.values()) {
-      player.socket.close();
-    }
-    this.players.clear();
-    for (let index = 0; index < this.slots.length; index += 1) {
-      this.slots[index] = null;
-    }
   }
 
   rejectAction(connectionId: string, reason: string): void {

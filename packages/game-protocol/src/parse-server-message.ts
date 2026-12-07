@@ -4,7 +4,6 @@ import { parseActionRejectedServerMessage } from './parse-action-rejected-server
 import { parseHelloServerMessage } from './parse-hello-server-message.js';
 import { parsePongServerMessage } from './parse-pong-server-message.js';
 import { parseProtocolErrorServerMessage } from './parse-protocol-error-server-message.js';
-import { parseRoomDisbandedServerMessage } from './parse-room-disbanded-server-message.js';
 import { parseRoomStateServerMessage } from './parse-room-state-server-message.js';
 
 export type {
@@ -18,7 +17,6 @@ const SERVER_MESSAGE_TYPE_SET = createStringSet(
   ServerMessageType.Pong,
   ServerMessageType.Hello,
   ServerMessageType.RoomState,
-  ServerMessageType.RoomDisbanded,
   ServerMessageType.ActionRejected,
   ServerMessageType.ProtocolError,
 );
@@ -37,8 +35,6 @@ export function parseServerMessage(raw: unknown): ServerMessage {
       return parseHelloServerMessage(record);
     case ServerMessageType.RoomState:
       return parseRoomStateServerMessage(raw);
-    case ServerMessageType.RoomDisbanded:
-      return parseRoomDisbandedServerMessage(record);
     case ServerMessageType.ActionRejected:
       return parseActionRejectedServerMessage(record);
     case ServerMessageType.ProtocolError:

@@ -8,6 +8,6 @@ Clients connect with a Firebase ID token in the query string (`access_token`). T
 
 ## Lobby protocol
 
-Room lifecycle messages (`create_room`, `join_room`, `leave_room`, `disband_room`, `set_ready`, `cancel_ready`) and `room_state` / `room_disbanded` server pushes are defined in `@paifu/game-protocol`. Seat count and `canStart` on `room_state` come from the selected `@paifu/rulesets` lobby ruleset.
+Room lifecycle messages (`create_room`, `join_room`, `leave_room`, `set_ready`, `cancel_ready`) and `room_state` pushes are defined in `@paifu/game-protocol`. Seat count and `canStart` on `room_state` come from the selected `@paifu/rulesets` lobby ruleset. The server removes a room from memory when no human WebSocket clients remain (explicit `leave_room` or disconnect).
 
 Match gameplay is not implemented in this service yet; `canStart` only reports that lobby start conditions are met.

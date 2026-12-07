@@ -46,22 +46,9 @@ export class LobbyRoomManager {
     if (!room.players.has(connectionId)) return 'not in this room';
     const outcome = room.leave(connectionId);
     this.connectionRooms.delete(connectionId);
-    if (outcome === 'disbanded') {
-      this.disbandRoom(room, 'Host left the room');
-      return null;
-    }
-    if (room.players.size === 0) {
+    if (outcome === 'empty') {
       this.rooms.delete(roomId);
     }
-    return null;
-  }
-
-  disbandRoomByHost(connectionId: string, roomId: string): string | null {
-    const room = this.rooms.get(roomId);
-    if (!room) return 'room not found';
-    const error = room.disband(connectionId);
-    if (error) return error;
-    this.disbandRoom(room, 'Host disbanded the room');
     return null;
   }
 
@@ -85,21 +72,8 @@ export class LobbyRoomManager {
     }
     const outcome = room.leave(connectionId);
     this.connectionRooms.delete(connectionId);
-    if (outcome === 'disbanded') {
-      this.disbandRoom(room, 'Host disconnected');
-      return;
-    }
-    if (room.players.size === 0) {
+    if (outcome === 'empty') {
       this.rooms.delete(roomId);
     }
-  }
-
-  private disbandRoom(room: LobbyRoom, reason: string): void {
-    for (const player of [...room.players.keys()]) {
-      this.connectionRooms.delete(player);
-    }
-    room.notifyDisbanded(reason);
-    room.closeAllConnections();
-    this.rooms.delete(room.roomId);
   }
 }

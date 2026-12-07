@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 
@@ -11,14 +11,6 @@ export class RoomPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly room = inject(GameRoomSessionService);
-
-  constructor() {
-    effect(() => {
-      if (this.room.roomDisbandedReason()) {
-        void this.router.navigate(['/lobby']);
-      }
-    });
-  }
 
   readonly roomId = this.route.snapshot.paramMap.get('roomId') ?? '';
 
@@ -50,11 +42,6 @@ export class RoomPageComponent implements OnInit {
 
   leave(): void {
     this.room.leaveRoom();
-    void this.router.navigate(['/lobby']);
-  }
-
-  disband(): void {
-    this.room.disbandRoom();
     void this.router.navigate(['/lobby']);
   }
 }

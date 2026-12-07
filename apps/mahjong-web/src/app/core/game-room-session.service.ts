@@ -18,13 +18,11 @@ export class GameRoomSessionService {
 
   readonly roomState = signal<RoomStateServerMessage | null>(null);
   readonly connectionError = signal<string | null>(null);
-  readonly roomDisbandedReason = signal<string | null>(null);
 
   readonly defaultRulesetId = 'lobby-four';
 
   async connect(roomId: string, mode: 'create' | 'join'): Promise<void> {
     this.disconnect();
-    this.roomDisbandedReason.set(null);
     const user = this.auth.user();
     if (!user) {
       this.connectionError.set('Sign in required');
@@ -50,10 +48,6 @@ export class GameRoomSessionService {
         const message = parseServerMessage(JSON.parse(String(event.data)));
         if (message.type === ServerMessageType.RoomState) {
           this.roomState.set(message);
-        }
-        if (message.type === ServerMessageType.RoomDisbanded) {
-          this.roomDisbandedReason.set(message.reason);
-          this.roomState.set(null);
         }
       } catch {
         this.connectionError.set('Bad server message');
@@ -86,11 +80,6 @@ export class GameRoomSessionService {
     this.roomState.set(null);
   }
 
-  disbandRoom(): void {
-    this.sendRoomMessage({ type: ClientMessageType.DisbandRoom });
-    this.roomState.set(null);
-  }
-
   disconnect(): void {
     this.socket?.close();
     this.socket = null;
@@ -98,11 +87,7 @@ export class GameRoomSessionService {
   }
 
   private sendRoomMessage(message: {
-    type:
-      | ClientMessageType.LeaveRoom
-      | ClientMessageType.DisbandRoom
-      | ClientMessageType.SetReady
-      | ClientMessageType.CancelReady;
+    type: ClientMessageType.LeaveRoom | ClientMessageType.SetReady | ClientMessageType.CancelReady;
   }): void {
     const roomId = this.roomState()?.roomId;
     if (!this.socket || roomId === undefined) return;
