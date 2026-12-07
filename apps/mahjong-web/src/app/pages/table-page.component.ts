@@ -1,7 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameActionKind, MatchGamePhase, type GameAction } from '@paifu/game-protocol';
-import { formatTileIdLabel } from '@paifu/riichi-core';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 
@@ -39,9 +38,9 @@ export class TablePageComponent {
     );
   });
 
-  readonly catalog = computed(() => {
+  readonly tileLabels = computed(() => {
     const hand = this.handView();
-    return hand.kind === HandViewKind.Shown ? hand.snapshot.tileCatalog : [];
+    return hand.kind === HandViewKind.Shown ? hand.snapshot.tileLabels : [];
   });
 
   readonly shownSnapshot = computed(() => {
@@ -65,11 +64,8 @@ export class TablePageComponent {
   }
 
   tileLabel(wireIndex: number): string {
-    const tileId = this.catalog()[wireIndex];
-    if (tileId === undefined) {
-      return `#${wireIndex}`;
-    }
-    return formatTileIdLabel(tileId);
+    const label = this.tileLabels()[wireIndex];
+    return label ?? `#${wireIndex}`;
   }
 
   canDiscard(tileIndex: number): boolean {

@@ -15,6 +15,7 @@ import type { MatchRecord } from './match-log/match-record.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/original-seat.js';
 import type { RiichiRuleset } from './riichi-ruleset.js';
 import { gameActionToWire } from './wire-game-action.js';
+import { getTileCatalogWireLabels } from './tile-definition-label.js';
 import { wireTiles } from './wire-tile.js';
 
 export function originalSeatFromWireSeat(seat: SeatIndex): OriginalSeat {
@@ -32,6 +33,7 @@ export function buildMatchSnapshot(
 ): MatchSnapshot {
   const catalog = kyoku?.tileCatalog ?? ruleset?.tileset.catalog ?? null;
   const tileCatalog = catalog ? [...catalog.definitionIds] : [];
+  const tileLabels = catalog ? getTileCatalogWireLabels(catalog) : [];
 
   const seats: (Player | null)[] = [null, null, null, null];
   if (kyoku && catalog) {
@@ -81,6 +83,7 @@ export function buildMatchSnapshot(
     revision,
     gamePhase,
     tileCatalog,
+    tileLabels,
     exhaustiveDrawDeclarationMode:
       ruleset?.exhaustiveDrawDeclarationMode ?? ExhaustiveDrawDeclarationMode.Automatic,
     seats,
@@ -104,6 +107,7 @@ export function buildMatchSnapshotFromRecord(
   const engine = ruleset.matchEngine;
   const catalog = record?.tileCatalog ?? ruleset.tileset.catalog;
   const tileCatalog = [...catalog.definitionIds];
+  const tileLabels = getTileCatalogWireLabels(catalog);
 
   let kyoku: KyokuState | null = null;
   if (record && engine && record.kyokuLog.length > 0) {
@@ -160,6 +164,7 @@ export function buildMatchSnapshotFromRecord(
     revision,
     gamePhase,
     tileCatalog,
+    tileLabels,
     exhaustiveDrawDeclarationMode: ruleset.exhaustiveDrawDeclarationMode,
     seats,
     kyoku: kyoku ? toKyoku(kyoku) : null,

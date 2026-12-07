@@ -13,4 +13,6 @@ alwaysApply: true
 - Per-snapshot **`tileCatalog`**: ordered definition ids (`MatchSnapshot.tileCatalog`)
 - **Wire indices**: integers into that catalog for `concealed`, discards, and `GameAction` tile fields — via `tileToWire` / `tileFromWire`, not tenhou codes
 
-Do not add `tenhou-tile-codec`, `TenhouTile`, or tenhou-style integers to `@paifu/riichi-core`, `@paifu/game-protocol`, `services/game-server`, or `apps/mahjong-web`. UI labels use `formatTileIdLabel` on catalog strings.
+Do not add `tenhou-tile-codec`, `TenhouTile`, or tenhou-style integers to `@paifu/riichi-core`, `@paifu/game-protocol`, `services/game-server`, or `apps/mahjong-web`.
+
+**Mahjong-web** shows tiles via `MatchSnapshot.tileLabels[wireIndex]` only. Do not split or parse `tileCatalog` / `riichi.*` strings in the client; the server builds labels from `TileDefinition` when emitting snapshots.
