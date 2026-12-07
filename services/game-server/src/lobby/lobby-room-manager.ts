@@ -1,5 +1,6 @@
 import type WebSocket from 'ws';
 import { rulesetRegistry } from '@paifu/rulesets';
+import { lobbyRoomFail, type LeaveLobbyResult, type LobbyRoomResult } from './lobby-room-result.js';
 import { LobbyRoom } from './lobby-room.js';
 
 export class LobbyRoomManager {
@@ -13,16 +14,22 @@ export class LobbyRoomManager {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | undefined {
-    if (this.rooms.has(roomId)) return 'room already exists';
+  ): LobbyRoomResult {
+    if (this.rooms.has(roomId)) {
+      return lobbyRoomFail('room already exists');
+    }
     const ruleset = rulesetRegistry.get(rulesetId);
-    if (!ruleset) return `unknown ruleset: ${rulesetId}`;
+    if (!ruleset) {
+      return lobbyRoomFail(`unknown ruleset: ${rulesetId}`);
+    }
     const room = new LobbyRoom(roomId, ruleset);
-    const error = room.createAsHost(connectionId, playerId, displayName, socket);
-    if (error) return error;
+    const result = room.createAsHost(connectionId, playerId, displayName, socket);
+    if (!result.ok) {
+      return result;
+    }
     this.rooms.set(roomId, room);
     this.connectionRooms.set(connectionId, roomId);
-    return undefined;
+    return result;
   }
 
   joinRoom(
@@ -31,35 +38,45 @@ export class LobbyRoomManager {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | undefined {
+  ): LobbyRoomResult {
     const room = this.rooms.get(roomId);
-    if (!room) return 'room not found';
-    const joinError = room.join(connectionId, playerId, displayName, socket);
-    if (joinError) return joinError;
+    if (!room) {
+      return lobbyRoomFail('room not found');
+    }
+    const result = room.join(connectionId, playerId, displayName, socket);
+    if (!result.ok) {
+      return result;
+    }
     this.connectionRooms.set(connectionId, roomId);
-    return undefined;
+    return result;
   }
 
-  leaveRoom(connectionId: string, roomId: string): string | undefined {
+  leaveRoom(connectionId: string, roomId: string): LeaveLobbyResult {
     const room = this.rooms.get(roomId);
-    if (!room) return 'room not found';
-    if (!room.players.has(connectionId)) return 'not in this room';
-    const outcome = room.leave(connectionId);
+    if (!room) {
+      return lobbyRoomFail('room not found');
+    }
+    const result = room.leave(connectionId);
+    if (!result.ok) {
+      return result;
+    }
     this.connectionRooms.delete(connectionId);
-    if (outcome === 'empty') {
+    if (result.roomEmpty) {
       this.rooms.delete(roomId);
     }
-    return undefined;
+    return result;
   }
 
-  setReady(connectionId: string, roomId: string, ready: boolean): string | undefined {
+  setReady(connectionId: string, roomId: string, ready: boolean): LobbyRoomResult {
     const room = this.rooms.get(roomId);
-    if (!room) return 'room not found';
-    const error = room.setReady(connectionId, ready);
-    if (error) {
-      room.rejectAction(connectionId, error);
+    if (!room) {
+      return lobbyRoomFail('room not found');
     }
-    return error;
+    const result = room.setReady(connectionId, ready);
+    if (!result.ok) {
+      room.rejectAction(connectionId, result.message);
+    }
+    return result;
   }
 
   leaveConnection(connectionId: string): void {
@@ -70,9 +87,9 @@ export class LobbyRoomManager {
       this.connectionRooms.delete(connectionId);
       return;
     }
-    const outcome = room.leave(connectionId);
+    const result = room.leave(connectionId);
     this.connectionRooms.delete(connectionId);
-    if (outcome === 'empty') {
+    if (result.ok && result.roomEmpty) {
       this.rooms.delete(roomId);
     }
   }

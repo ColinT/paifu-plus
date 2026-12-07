@@ -41,16 +41,16 @@ export function attachGameWebSocketHandler(
           handleLeaveRoom(webSocket, roomManager, connectionId, clientMessage.roomId);
           return;
         case ClientMessageType.SetReady: {
-          const error = roomManager.setReady(connectionId, clientMessage.roomId, true);
-          if (error) {
-            sendRoomActionError(webSocket, error);
+          const result = roomManager.setReady(connectionId, clientMessage.roomId, true);
+          if (!result.ok) {
+            sendRoomActionError(webSocket, result.message);
           }
           return;
         }
         case ClientMessageType.CancelReady: {
-          const error = roomManager.setReady(connectionId, clientMessage.roomId, false);
-          if (error) {
-            sendRoomActionError(webSocket, error);
+          const result = roomManager.setReady(connectionId, clientMessage.roomId, false);
+          if (!result.ok) {
+            sendRoomActionError(webSocket, result.message);
           }
           return;
         }
@@ -111,7 +111,7 @@ async function handleCreateRoom(
     return;
   }
 
-  const error = roomManager.createRoom(
+  const result = roomManager.createRoom(
     connectionId,
     clientMessage.roomId,
     clientMessage.rulesetId,
@@ -119,12 +119,12 @@ async function handleCreateRoom(
     displayName,
     webSocket,
   );
-  if (error) {
+  if (!result.ok) {
     webSocket.send(
       encodeJson({
         type: ServerMessageType.ProtocolError,
         code: ProtocolErrorCode.JoinFailed,
-        message: error,
+        message: result.message,
       }),
     );
   }
@@ -155,19 +155,19 @@ async function handleJoinRoom(
     return;
   }
 
-  const error = roomManager.joinRoom(
+  const result = roomManager.joinRoom(
     connectionId,
     clientMessage.roomId,
     firebaseUser.uid,
     displayName,
     webSocket,
   );
-  if (error) {
+  if (!result.ok) {
     webSocket.send(
       encodeJson({
         type: ServerMessageType.ProtocolError,
         code: ProtocolErrorCode.JoinFailed,
-        message: error,
+        message: result.message,
       }),
     );
   }
@@ -179,8 +179,8 @@ function handleLeaveRoom(
   connectionId: string,
   roomId: string,
 ): void {
-  const error = roomManager.leaveRoom(connectionId, roomId);
-  if (error) {
-    sendRoomActionError(webSocket, error);
+  const result = roomManager.leaveRoom(connectionId, roomId);
+  if (!result.ok) {
+    sendRoomActionError(webSocket, result.message);
   }
 }

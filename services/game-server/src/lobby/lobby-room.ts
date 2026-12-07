@@ -6,6 +6,13 @@ import {
   type RoomStateServerMessage,
 } from '@paifu/game-protocol';
 import type { LobbyRuleset } from '@paifu/rulesets';
+import {
+  leaveLobbyOk,
+  lobbyRoomFail,
+  lobbyRoomOk,
+  type LeaveLobbyResult,
+  type LobbyRoomResult,
+} from './lobby-room-result.js';
 
 export interface RoomPlayer {
   readonly connectionId: string;
@@ -40,8 +47,10 @@ export class LobbyRoom {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | undefined {
-    if (this.slots[0] !== undefined) return 'room already initialized';
+  ): LobbyRoomResult {
+    if (this.slots[0] !== undefined) {
+      return lobbyRoomFail('room already initialized');
+    }
     return this.seatHuman(0, connectionId, playerId, displayName, socket);
   }
 
@@ -50,30 +59,37 @@ export class LobbyRoom {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | undefined {
-    if (this.players.has(connectionId)) return 'already in room';
+  ): LobbyRoomResult {
+    if (this.players.has(connectionId)) {
+      return lobbyRoomFail('already in room');
+    }
     const openSeat = this.slots.findIndex((slot) => slot === undefined);
-    if (openSeat < 0) return 'room is full';
+    if (openSeat < 0) {
+      return lobbyRoomFail('room is full');
+    }
     return this.seatHuman(openSeat, connectionId, playerId, displayName, socket);
   }
 
-  /** @returns whether any human connections remain in the room */
-  leave(connectionId: string): 'updated' | 'empty' | 'absent' {
+  leave(connectionId: string): LeaveLobbyResult {
     const player = this.players.get(connectionId);
-    if (!player) return 'absent';
+    if (!player) {
+      return lobbyRoomFail('not in room');
+    }
     this.slots[player.seat] = undefined;
     this.players.delete(connectionId);
     if (this.players.size === 0) {
-      return 'empty';
+      return leaveLobbyOk(true);
     }
     this.bumpRevision();
     this.broadcastRoomState();
-    return 'updated';
+    return leaveLobbyOk(false);
   }
 
-  setReady(connectionId: string, ready: boolean): string | undefined {
+  setReady(connectionId: string, ready: boolean): LobbyRoomResult {
     const player = this.players.get(connectionId);
-    if (!player) return 'not seated';
+    if (!player) {
+      return lobbyRoomFail('not seated');
+    }
     player.ready = ready;
     const slot = this.slots[player.seat];
     if (!slot) {
@@ -82,7 +98,7 @@ export class LobbyRoom {
     this.slots[player.seat] = { ...slot, ready };
     this.bumpRevision();
     this.broadcastRoomState();
-    return undefined;
+    return lobbyRoomOk();
   }
 
   rejectAction(connectionId: string, reason: string): void {
@@ -103,7 +119,7 @@ export class LobbyRoom {
     playerId: string,
     displayName: string,
     socket: WebSocket,
-  ): string | undefined {
+  ): LobbyRoomResult {
     this.slots[seat] = { connectionId, playerId, displayName, ready: false };
     this.players.set(connectionId, {
       connectionId,
@@ -115,7 +131,7 @@ export class LobbyRoom {
     });
     this.bumpRevision();
     this.broadcastRoomState();
-    return undefined;
+    return lobbyRoomOk();
   }
 
   private seatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
