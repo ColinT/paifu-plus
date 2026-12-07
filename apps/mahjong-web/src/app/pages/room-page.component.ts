@@ -1,6 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  MatchGamePhase,
+  RoomSeatKind,
+  getWindDisplayLabel,
+  getWindForCompassSeatIndex,
+  type RoomSeatState,
+} from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
+import { RoomLinkKind, UnlinkedOutcomeKind } from '../core/game-room-link-state';
+import { isLinkedRoomHost, isSelfReadyInLinkedRoom } from '../core/linked-room-queries';
 
 @Component({
   imports: [RouterLink],
@@ -15,17 +24,42 @@ export class RoomPageComponent {
 
   readonly roomId = this.route.snapshot.paramMap.get('roomId') ?? '';
 
-  isHost(): boolean {
-    const state = this.room.roomState();
-    if (!state) return false;
-    return state.selfSeat === state.hostSeat;
+  protected readonly MatchGamePhase = MatchGamePhase;
+  protected readonly RoomSeatKind = RoomSeatKind;
+  protected readonly RoomLinkKind = RoomLinkKind;
+  protected readonly UnlinkedOutcomeKind = UnlinkedOutcomeKind;
+  protected readonly isLinkedRoomHost = isLinkedRoomHost;
+  protected readonly isSelfReadyInLinkedRoom = isSelfReadyInLinkedRoom;
+
+  constructor() {
+    effect(() => {
+      const link = this.room.roomLink();
+      if (link.kind === RoomLinkKind.Kicked) {
+        void this.router.navigate(['/lobby'], { state: { kicked: link.reason } });
+      }
+    });
+    effect(() => {
+      const link = this.room.roomLink();
+      if (
+        link.kind === RoomLinkKind.Linked &&
+        link.room.roomId === this.roomId &&
+        link.room.gamePhase === MatchGamePhase.Playing
+      ) {
+        void this.router.navigate(['/room', this.roomId, 'table']);
+      }
+    });
   }
 
-  isSelfReady(): boolean {
-    const state = this.room.roomState();
-    if (!state) return false;
-    const seat = state.seats[state.selfSeat];
-    return seat.occupied ? seat.ready : false;
+  seatLabel(seat: RoomSeatState, index: number): string {
+    const wind = getWindForCompassSeatIndex(index);
+    const chair = wind === undefined ? `Seat ${index}` : getWindDisplayLabel(wind);
+    if (!seat.occupied) {
+      return `${chair}: empty`;
+    }
+    if (seat.kind === RoomSeatKind.Cpu) {
+      return `${chair}: CPU`;
+    }
+    return `${chair}: ${seat.displayName}`;
   }
 
   ready(): void {
@@ -39,5 +73,21 @@ export class RoomPageComponent {
   leave(): void {
     this.room.leaveRoom();
     void this.router.navigate(['/lobby']);
+  }
+
+  assignCpu(seat: number): void {
+    this.room.assignCpu(seat);
+  }
+
+  unassignCpu(seat: number): void {
+    this.room.unassignCpu(seat);
+  }
+
+  kick(seat: number): void {
+    this.room.kickPlayer(seat);
+  }
+
+  start(): void {
+    this.room.startMatch();
   }
 }

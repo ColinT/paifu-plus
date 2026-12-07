@@ -5,35 +5,79 @@
 export {
   ClientMessageType,
   ServerMessageType,
+  RoomSeatKind,
   type ClientMessage,
-  type AuthenticateClientMessage,
-  type CancelReadyClientMessage,
-  type CreateRoomClientMessage,
-  type AuthenticatedServerMessage,
+  type GameAction,
+  type GameActionClientMessage,
   type HelloServerMessage,
+  type AuthenticateClientMessage,
+  type AuthenticatedServerMessage,
+  type CreateRoomClientMessage,
+  type AssignCpuClientMessage,
+  type UnassignCpuClientMessage,
+  type KickPlayerClientMessage,
+  type StartMatchClientMessage,
   type JoinRoomClientMessage,
   type LeaveRoomClientMessage,
   type SetReadyClientMessage,
-  type PingClientMessage,
-  type PongServerMessage,
-  type RoomSeatState,
-  type RoomStateServerMessage,
+  type CancelReadyClientMessage,
+  type HandEnd,
+  type HandEndWin,
+  type HandEndYakuLine,
+  type KyokuLastDiscard,
+  type Kyoku,
+  type Meld,
+  type OpenMeld,
+  type AnkanMeld,
+  type Player,
+  type MatchSnapshot,
+  type MatchSnapshotServerMessage,
+  type RoomKickedServerMessage,
   type ActionRejectedServerMessage,
   type ProtocolErrorServerMessage,
+  type PingClientMessage,
+  type PongServerMessage,
+  type RoomStateServerMessage,
+  type RoomSeatState,
   type ServerMessage,
 } from './message-types.js';
 
+export { MatchGamePhase } from './match-game-phase.js';
+export { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
+export type {
+  MatchSnapshotHand,
+  MatchSnapshotHandAbsent,
+  MatchSnapshotHandShown,
+} from './parse-match-snapshot-hand.js';
+export type {
+  EmptySnapshotSeatState,
+  OccupiedSnapshotSeatState,
+  SnapshotSeatState,
+} from './parse-match-snapshot-seat-state.js';
+export { KyokuTurnPhase } from './kyoku-turn-phase.js';
+export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
+export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
+export { HandEndKind } from './hand-end-kind.js';
+export { Yaku } from './yaku.js';
+export { Wind } from './wind.js';
+export {
+  WINDS_IN_COMPASS_SEAT_ORDER,
+  getWindDisplayLabel,
+  getWindDisplayLabelForCompassSeatIndex,
+  getWindForCompassSeatIndex,
+} from './compass-wind.js';
+export { MeldKind } from './meld-kind.js';
+export { GameActionKind } from './game-action-kind.js';
+export { DiscardSource } from './discard-source.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
+export { parseGameAction } from './game-action.js';
+export { parseMatchSnapshot } from './parse-match-snapshot.js';
+export { parseHandEnd } from './parse-hand-end.js';
+export { parseMeld, parseMelds } from './meld.js';
+export { parseKyoku } from './parse-kyoku.js';
+export { parsePlayer } from './parse-player.js';
 
 export { encodeJson } from './encode-json.js';
 
 export { parseClientMessage } from './parse-client-message.js';
 export { parseServerMessage } from './parse-server-message.js';
-export {
-  parseRoomSeatState,
-  type EmptyRoomSeatState,
-  type OccupiedRoomSeatState,
-} from './parse-room-seat-state.js';
-
-export { parseClientMessage as getClientMessage } from './parse-client-message.js';
-export { parseServerMessage as getServerMessage } from './parse-server-message.js';

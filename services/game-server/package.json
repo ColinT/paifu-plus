@@ -15,6 +15,7 @@
     "@paifu/http": "*",
     "@paifu/local-development": "*",
     "@paifu/game-protocol": "*",
+    "@paifu/riichi-core": "*",
     "@paifu/rulesets": "*",
     "@paifu/oauth-exchange": "*",
     "dotenv": "^17.2.3",

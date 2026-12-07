@@ -1,0 +1,18 @@
+---
+description: Match stack uses TileId + catalog wire indices, not tenhou numeric codes
+alwaysApply: true
+---
+
+# No tenhou tile codec in match / mahjong-web
+
+**Tenhou numeric tile codes** (11–19 man, 41–47 honors, 51–53 red, etc.) belong to **paifu-plus** log import/export and `tools/video-transcribe` only.
+
+**Mahjong-web and the match wire path use:**
+
+- Physical tokens: `Tile` / `TileId` strings (`riichi.m.5`, `riichi.m.5.red`, `riichi.z.east`, …)
+- Per-snapshot **`tileCatalog`**: ordered definition ids (`MatchSnapshot.tileCatalog`)
+- **Wire indices**: integers into that catalog for `concealed`, discards, and `GameAction` tile fields — via `tileToWire` / `tileFromWire`, not tenhou codes
+
+Do not add `tenhou-tile-codec`, `TenhouTile`, or tenhou-style integers to `@paifu/riichi-core`, `@paifu/game-protocol`, `services/game-server`, or `apps/mahjong-web`.
+
+**Mahjong-web** shows tiles via `MatchSnapshot.tileLabels[wireIndex]` only. Do not split or parse `tileCatalog` / `riichi.*` strings in the client; the server builds labels from `TileDefinition` when emitting snapshots.

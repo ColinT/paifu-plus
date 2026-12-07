@@ -12,12 +12,11 @@ export function parseJoinRoomClientMessage(record: Record<string, unknown>): Joi
     createStringSet(ClientMessageType.JoinRoom),
     `JoinRoomClientMessage expects wire field "type" to be "${ClientMessageType.JoinRoom}"`,
   );
-  const roomId = parseStringOrThrow(
-    record['roomId'],
-    'Join room message field "roomId" must be a string',
-  );
   return {
     type: wireType,
-    roomId,
+    roomId: parseStringOrThrow(
+      record['roomId'],
+      'Join room message field "roomId" must be a string',
+    ),
   };
 }

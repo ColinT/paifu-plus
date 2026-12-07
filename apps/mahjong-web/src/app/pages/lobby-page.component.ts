@@ -2,6 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GameRoomSessionService } from '../core/game-room-session.service';
+import { getUnlinkedErrorMessage } from '../core/game-room-link-state';
+import {
+  idleLobbyFormStatus,
+  LobbyFormStatusKind,
+  type LobbyFormStatus,
+} from '../core/lobby-form-status';
 
 @Component({
   selector: 'app-lobby',
@@ -15,16 +21,19 @@ export class LobbyPageComponent {
 
   readonly joinRoomId = signal('');
   readonly busy = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly status = signal<LobbyFormStatus>(idleLobbyFormStatus());
+
+  protected readonly LobbyFormStatusKind = LobbyFormStatusKind;
 
   async createRoom(): Promise<void> {
     this.busy.set(true);
-    this.error.set(null);
+    this.status.set(idleLobbyFormStatus());
     try {
       const assignedRoomId = await this.room.connectCreateRoom();
       await this.router.navigate(['/room', assignedRoomId]);
     } catch {
-      this.error.set(this.room.connectionError() ?? 'Could not create room');
+      const message = getUnlinkedErrorMessage(this.room.roomLink()) ?? 'Could not create room';
+      this.status.set({ kind: LobbyFormStatusKind.Error, message });
     } finally {
       this.busy.set(false);
     }
@@ -32,10 +41,10 @@ export class LobbyPageComponent {
 
   async joinRoom(): Promise<void> {
     this.busy.set(true);
-    this.error.set(null);
+    this.status.set(idleLobbyFormStatus());
     const roomId = this.joinRoomId().trim();
     if (!roomId) {
-      this.error.set('Enter a room number');
+      this.status.set({ kind: LobbyFormStatusKind.Error, message: 'Enter a room number' });
       this.busy.set(false);
       return;
     }
@@ -43,7 +52,8 @@ export class LobbyPageComponent {
       await this.room.connectJoinRoom(roomId);
       await this.router.navigate(['/room', roomId]);
     } catch {
-      this.error.set(this.room.connectionError() ?? 'Could not join room');
+      const message = getUnlinkedErrorMessage(this.room.roomLink()) ?? 'Could not join room';
+      this.status.set({ kind: LobbyFormStatusKind.Error, message });
     } finally {
       this.busy.set(false);
     }

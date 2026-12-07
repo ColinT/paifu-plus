@@ -1,25 +1,39 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   ClientMessageType,
+  GameActionKind,
+  MatchGamePhase,
+  MatchSnapshotHandKind,
   encodeJson,
   parseServerMessage,
+  type GameAction,
+  type MatchSnapshot,
   type RoomStateServerMessage,
   ServerMessageType,
 } from '@paifu/game-protocol';
+import { RulesetId } from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
 import { authenticateGameServerWebSocket } from './authenticate-game-server-web-socket';
+import {
+  HandViewKind,
+  RoomLinkKind,
+  UnlinkedOutcomeKind,
+  type HandViewState,
+  type RoomLinkState,
+  unlinkedRoomLink,
+  getLinkedRoomId,
+} from './game-room-link-state.js';
 
 @Injectable({ providedIn: 'root' })
 export class GameRoomSessionService {
   private readonly auth = inject(AuthenticationService);
   private socket: WebSocket | null = null;
 
-  readonly roomState = signal<RoomStateServerMessage | null>(null);
-  readonly connectionError = signal<string | null>(null);
+  readonly roomLink = signal<RoomLinkState>(unlinkedRoomLink());
 
-  readonly defaultRulesetId = 'lobby-four';
+  readonly defaultRulesetId = RulesetId.DrawDiscardDemo;
 
   async connectCreateRoom(): Promise<string> {
     const socket = await this.getOpenWebSocket();
@@ -39,17 +53,20 @@ export class GameRoomSessionService {
     await this.waitForRoomState(socket, roomId);
   }
 
-  /** Idempotent: lobby create/join already set `roomState`; deep links call `connectJoinRoom`. */
   async ensureInRoom(roomId: string): Promise<void> {
-    if (this.roomState()?.roomId === roomId) {
+    const link = this.roomLink();
+    if (link.kind === RoomLinkKind.Linked && link.room.roomId === roomId) {
       return;
     }
-    this.connectionError.set(null);
+    this.roomLink.set(unlinkedRoomLink());
     try {
       await this.connectJoinRoom(roomId);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not join room';
-      this.connectionError.set(message);
+      this.roomLink.set({
+        kind: RoomLinkKind.Unlinked,
+        outcome: { kind: UnlinkedOutcomeKind.Error, message },
+      });
     }
   }
 
@@ -63,27 +80,75 @@ export class GameRoomSessionService {
 
   leaveRoom(): void {
     this.sendRoomMessage({ type: ClientMessageType.LeaveRoom });
-    this.roomState.set(null);
+    this.roomLink.set(unlinkedRoomLink());
+  }
+
+  assignCpu(seat: number): void {
+    this.sendRoomMessage({ type: ClientMessageType.AssignCpu, seat });
+  }
+
+  unassignCpu(seat: number): void {
+    this.sendRoomMessage({ type: ClientMessageType.UnassignCpu, seat });
+  }
+
+  kickPlayer(seat: number): void {
+    this.sendRoomMessage({ type: ClientMessageType.KickPlayer, seat });
+  }
+
+  startMatch(): void {
+    this.sendRoomMessage({ type: ClientMessageType.StartMatch });
+  }
+
+  discardTile(tileIndex: number): void {
+    const link = this.roomLink();
+    if (
+      !this.socket ||
+      link.kind !== RoomLinkKind.Linked ||
+      link.hand.kind !== HandViewKind.Shown
+    ) {
+      return;
+    }
+    const snap = link.hand.snapshot;
+    if (snap.hand.kind !== MatchSnapshotHandKind.Shown) {
+      return;
+    }
+    const legal = snap.hand.legalActions.find(
+      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileIndex,
+    );
+    if (!legal || legal.kind !== GameActionKind.Discard) return;
+    this.socket.send(
+      encodeJson({
+        type: ClientMessageType.GameAction,
+        roomId: link.room.roomId,
+        action: legal,
+      }),
+    );
   }
 
   disconnect(): void {
     this.socket?.close();
     this.socket = null;
-    this.roomState.set(null);
+    this.roomLink.set(unlinkedRoomLink());
   }
 
   private async getOpenWebSocket(): Promise<WebSocket> {
     this.disconnect();
-    this.connectionError.set(null);
+    this.roomLink.set(unlinkedRoomLink());
     const user = this.auth.user();
     if (!user) {
-      this.connectionError.set('Sign in required');
+      this.roomLink.set({
+        kind: RoomLinkKind.Unlinked,
+        outcome: { kind: UnlinkedOutcomeKind.Error, message: 'Sign in required' },
+      });
       throw new Error('Sign in required');
     }
     const token = await user.getIdToken();
     const base = environment.gameServerUrl;
     if (!base) {
-      this.connectionError.set('gameServerUrl not configured');
+      this.roomLink.set({
+        kind: RoomLinkKind.Unlinked,
+        outcome: { kind: UnlinkedOutcomeKind.Error, message: 'gameServerUrl not configured' },
+      });
       throw new Error('gameServerUrl not configured');
     }
     const socket = new WebSocket(base);
@@ -101,7 +166,10 @@ export class GameRoomSessionService {
         authenticationError instanceof Error
           ? authenticationError.message
           : 'Authentication failed';
-      this.connectionError.set(message);
+      this.roomLink.set({
+        kind: RoomLinkKind.Unlinked,
+        outcome: { kind: UnlinkedOutcomeKind.Error, message },
+      });
       socket.close();
       this.socket = null;
       throw new Error(message);
@@ -111,40 +179,105 @@ export class GameRoomSessionService {
       try {
         const message = parseServerMessage(JSON.parse(String(event.data)));
         if (message.type === ServerMessageType.RoomState) {
-          this.roomState.set(message);
+          this.applyRoomState(message);
+        }
+        if (message.type === ServerMessageType.MatchSnapshot) {
+          this.applyMatchSnapshot(message.snapshot);
+        }
+        if (message.type === ServerMessageType.RoomKicked) {
+          this.roomLink.set({ kind: RoomLinkKind.Kicked, reason: message.reason });
         }
       } catch {
-        this.connectionError.set('Bad server message');
+        this.roomLink.set({
+          kind: RoomLinkKind.Unlinked,
+          outcome: { kind: UnlinkedOutcomeKind.Error, message: 'Bad server message' },
+        });
       }
     });
 
     return socket;
   }
 
-  private waitForFirstRoomState(socket: WebSocket): Promise<RoomStateServerMessage> {
-    const existing = this.roomState();
-    if (existing) {
-      return Promise.resolve(existing);
+  private applyRoomState(message: RoomStateServerMessage): void {
+    const prior = this.roomLink();
+    const hand = this.handViewAfterRoomState(message, prior);
+    this.roomLink.set({ kind: RoomLinkKind.Linked, room: message, hand });
+  }
+
+  private handViewAfterRoomState(
+    message: RoomStateServerMessage,
+    prior: RoomLinkState,
+  ): HandViewState {
+    if (message.gamePhase === MatchGamePhase.Waiting) {
+      return { kind: HandViewKind.Hidden };
     }
+    if (prior.kind === RoomLinkKind.Linked) {
+      return prior.hand;
+    }
+    return { kind: HandViewKind.Hidden };
+  }
+
+  private applyMatchSnapshot(snapshot: MatchSnapshot): void {
+    this.roomLink.update((current) => {
+      if (current.kind !== RoomLinkKind.Linked) {
+        return current;
+      }
+      return {
+        kind: RoomLinkKind.Linked,
+        room: current.room,
+        hand: { kind: HandViewKind.Shown, snapshot },
+      };
+    });
+  }
+
+  private waitForFirstRoomState(socket: WebSocket): Promise<RoomStateServerMessage> {
+    const link = this.roomLink();
+    if (link.kind === RoomLinkKind.Linked) {
+      return Promise.resolve(link.room);
+    }
+    return this.waitForRoomStateOnSocket(socket, undefined);
+  }
+
+  private waitForRoomState(socket: WebSocket, roomId: string): Promise<RoomStateServerMessage> {
+    const link = this.roomLink();
+    if (link.kind === RoomLinkKind.Linked && link.room.roomId === roomId) {
+      return Promise.resolve(link.room);
+    }
+    return this.waitForRoomStateOnSocket(socket, roomId);
+  }
+
+  private waitForRoomStateOnSocket(
+    socket: WebSocket,
+    roomId: string | undefined,
+  ): Promise<RoomStateServerMessage> {
     return new Promise<RoomStateServerMessage>((resolve, reject) => {
       const onMessage = (event: MessageEvent) => {
         try {
           const message = parseServerMessage(JSON.parse(String(event.data)));
           if (message.type === ServerMessageType.RoomState) {
+            if (roomId !== undefined && message.roomId !== roomId) {
+              return;
+            }
             cleanup();
-            this.roomState.set(message);
+            this.applyRoomState(message);
             resolve(message);
             return;
           }
           if (message.type === ServerMessageType.ProtocolError) {
             cleanup();
             const errorMessage = message.message;
-            this.connectionError.set(errorMessage);
+            this.roomLink.set({
+              kind: RoomLinkKind.Unlinked,
+              outcome: { kind: UnlinkedOutcomeKind.Error, message: errorMessage },
+            });
             reject(new Error(errorMessage));
           }
         } catch {
           cleanup();
-          this.connectionError.set('Bad server message');
+          this.roomLink.set({
+            kind: RoomLinkKind.Unlinked,
+            outcome: { kind: UnlinkedOutcomeKind.Error, message: 'Bad server message' },
+          });
           reject(new Error('Bad server message'));
         }
       };
@@ -161,50 +294,17 @@ export class GameRoomSessionService {
     });
   }
 
-  private waitForRoomState(socket: WebSocket, roomId: string): Promise<RoomStateServerMessage> {
-    const existing = this.roomState();
-    if (existing?.roomId === roomId) {
-      return Promise.resolve(existing);
-    }
-    return new Promise<RoomStateServerMessage>((resolve, reject) => {
-      const onMessage = (event: MessageEvent) => {
-        try {
-          const message = parseServerMessage(JSON.parse(String(event.data)));
-          if (message.type === ServerMessageType.RoomState && message.roomId === roomId) {
-            cleanup();
-            this.roomState.set(message);
-            resolve(message);
-            return;
-          }
-          if (message.type === ServerMessageType.ProtocolError) {
-            cleanup();
-            const errorMessage = message.message;
-            this.connectionError.set(errorMessage);
-            reject(new Error(errorMessage));
-          }
-        } catch {
-          cleanup();
-          this.connectionError.set('Bad server message');
-          reject(new Error('Bad server message'));
-        }
-      };
-      const onClose = () => {
-        cleanup();
-        reject(new Error('WebSocket closed before room state'));
-      };
-      const cleanup = () => {
-        socket.removeEventListener(WebSocketEvent.Message, onMessage);
-        socket.removeEventListener(WebSocketEvent.Close, onClose);
-      };
-      socket.addEventListener(WebSocketEvent.Message, onMessage);
-      socket.addEventListener(WebSocketEvent.Close, onClose);
-    });
-  }
-
-  private sendRoomMessage(message: {
-    type: ClientMessageType.LeaveRoom | ClientMessageType.SetReady | ClientMessageType.CancelReady;
-  }): void {
-    const roomId = this.roomState()?.roomId;
+  private sendRoomMessage(
+    message:
+      | { type: ClientMessageType.LeaveRoom }
+      | { type: ClientMessageType.SetReady }
+      | { type: ClientMessageType.CancelReady }
+      | { type: ClientMessageType.AssignCpu; seat: number }
+      | { type: ClientMessageType.UnassignCpu; seat: number }
+      | { type: ClientMessageType.KickPlayer; seat: number }
+      | { type: ClientMessageType.StartMatch },
+  ): void {
+    const roomId = getLinkedRoomId(this.roomLink());
     if (!this.socket || roomId === undefined) return;
     this.socket.send(encodeJson({ ...message, roomId }));
   }

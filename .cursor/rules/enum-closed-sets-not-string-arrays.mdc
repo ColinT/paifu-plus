@@ -1,0 +1,25 @@
+---
+description: Model fixed domains with string enums, not string arrays or tuples
+alwaysApply: true
+---
+
+# Closed sets use enums, not string arrays
+
+When a value is one of a **fixed, known set** (compass winds, message kinds, seat kinds), do not model the set as:
+
+- `const LABELS = ['East', 'South', …] as const` indexed by seat, or
+- parallel `string[]` / `readonly string[]` arrays used as pseudo-enums.
+
+**Use instead**
+
+- A **`string enum`** for wire/domain identity (`Wind`, `RoomSeatKind`, `ClientMessageType`).
+- An ordered **`readonly Enum[]`** when index order matters (`WINDS_IN_COMPASS_SEAT_ORDER` for seat `0`–`3`).
+- **`get*`** helpers to map index → enum (`getWindForCompassSeatIndex`).
+- **`Record<Enum, string>`** (or a `get*DisplayLabel(enum)`) for UI copy — presentation stays separate from identity.
+
+**Example (compass chairs)**
+
+- Identity: `Wind` + `WINDS_IN_COMPASS_SEAT_ORDER`
+- Label: `getWindDisplayLabel(wind)` — not `COMPASS[index]`
+
+Complements `no-string-unions.mdc`. Legacy `apps/paifu-plus` may still use string lists; do not add new string-array closed sets in `packages/`, `services/`, or `apps/mahjong-web/`.

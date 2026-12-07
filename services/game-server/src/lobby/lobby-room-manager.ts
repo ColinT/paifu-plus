@@ -1,7 +1,9 @@
 import type WebSocket from 'ws';
+import type { GameAction } from '@paifu/game-protocol';
 import { rulesetRegistry } from '@paifu/rulesets';
 import {
   createLobbyRoomFail,
+  type KickPlayerResult,
   type LeaveLobbyResult,
   type LobbyRoomResult,
 } from './lobby-room-result.js';
@@ -88,7 +90,7 @@ export class LobbyRoomManager {
   }
 
   setReady(connectionId: string, roomId: string, ready: boolean): LobbyRoomResult {
-    const room = this.rooms.get(roomId);
+    const room = this.getRoom(roomId);
     if (!room) {
       return createLobbyRoomFail('room not found');
     }
@@ -97,6 +99,64 @@ export class LobbyRoomManager {
       room.rejectAction(connectionId, result.message);
     }
     return result;
+  }
+
+  assignCpu(connectionId: string, roomId: string, seat: number): LobbyRoomResult {
+    const room = this.getRoom(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    const result = room.assignCpu(connectionId, seat);
+    if (!result.ok) {
+      room.rejectAction(connectionId, result.message);
+    }
+    return result;
+  }
+
+  unassignCpu(connectionId: string, roomId: string, seat: number): LobbyRoomResult {
+    const room = this.getRoom(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    const result = room.unassignCpu(connectionId, seat);
+    if (!result.ok) {
+      room.rejectAction(connectionId, result.message);
+    }
+    return result;
+  }
+
+  kickPlayer(connectionId: string, roomId: string, seat: number): KickPlayerResult {
+    const room = this.getRoom(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    const result = room.kickPlayer(connectionId, seat);
+    if (!result.ok) {
+      room.rejectAction(connectionId, result.message);
+      return result;
+    }
+    this.connectionRooms.delete(result.kickedConnectionId);
+    return result;
+  }
+
+  startMatch(connectionId: string, roomId: string): LobbyRoomResult {
+    const room = this.getRoom(roomId);
+    if (!room) {
+      return createLobbyRoomFail('room not found');
+    }
+    const result = room.startMatch(connectionId);
+    if (!result.ok) {
+      room.rejectAction(connectionId, result.message);
+    }
+    return result;
+  }
+
+  applyGameAction(connectionId: string, roomId: string, action: GameAction): void {
+    const room = this.getRoom(roomId);
+    if (!room) {
+      return;
+    }
+    room.applyGameAction(connectionId, action);
   }
 
   leaveConnection(connectionId: string): void {
@@ -112,5 +172,9 @@ export class LobbyRoomManager {
     if (result.ok && result.roomEmpty) {
       this.rooms.delete(roomId);
     }
+  }
+
+  private getRoom(roomId: string): LobbyRoom | undefined {
+    return this.rooms.get(roomId);
   }
 }

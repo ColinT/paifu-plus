@@ -1,0 +1,34 @@
+---
+description: Prefer discriminated unions over nullable state for closed modes
+alwaysApply: true
+---
+
+# Discriminated unions over nullable
+
+When a value can be in one of several **known modes** (lobby vs in-hand, linked vs kicked, empty vs occupied), model it with a **discriminated union** and a **`string enum` tag** — not parallel booleans and not `T | null` meaning “mode inactive.”
+
+**Use**
+
+- One union type per concern, tag field named `kind` (or an existing domain enum such as `occupied`).
+- Separate variants carry only the fields valid for that mode (`{ kind: HandViewKind.Shown; snapshot: MatchSnapshot }`).
+- Update all variants in **one place** when wire events arrive (e.g. WebSocket handler sets `RoomLinkState` atomically).
+
+**Avoid**
+
+- `signal<MatchSnapshot | null>` alongside `signal<RoomState | null>` when `null` means “no hand view” — use `{ kind: HandViewKind.Hidden } | { kind: HandViewKind.Shown; snapshot }` instead.
+- Optional chaining through nullable signals in templates when `@switch` on `kind` is clearer.
+
+**Still fine**
+
+- `null` for **genuine absence** (JSON `null`, unset Firestore fields, `selfSeat` when not applicable on wire).
+- `socket: WebSocket | null` for an uninitialized handle (not a domain mode).
+- `readonly failureMessage?: string` on a single **Unlinked** variant when the variant tag already says “not in a room.”
+
+**`MatchSnapshot`**
+
+- `seats`: `SnapshotSeatState` (`occupied: false` | `occupied: true` + `player`) — not `Player | null`.
+- `hand`: `MatchSnapshotHand` (`Absent` | `Shown` with `kyoku`, `selfSeat`, `concealed`, `legalActions`) — not nullable top-level kyoku / concealed / selfSeat.
+
+Wire parser may normalize legacy `null` seats and flat kyoku fields at the trust boundary; new snapshots emit `hand` and `occupied` only.
+
+Complements `no-string-unions.mdc` (enum tags) and lobby seat shapes in `@paifu/game-protocol`.

@@ -104,6 +104,70 @@ export function attachGameWebSocketHandler(
           }
           return;
         }
+        case ClientMessageType.AssignCpu: {
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          const assignCpuResult = roomManager.assignCpu(
+            connectionId,
+            clientMessage.roomId,
+            clientMessage.seat,
+          );
+          if (!assignCpuResult.ok) {
+            sendRoomActionError(webSocket, assignCpuResult.message);
+          }
+          return;
+        }
+        case ClientMessageType.UnassignCpu: {
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          const unassignCpuResult = roomManager.unassignCpu(
+            connectionId,
+            clientMessage.roomId,
+            clientMessage.seat,
+          );
+          if (!unassignCpuResult.ok) {
+            sendRoomActionError(webSocket, unassignCpuResult.message);
+          }
+          return;
+        }
+        case ClientMessageType.KickPlayer: {
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          const kickResult = roomManager.kickPlayer(
+            connectionId,
+            clientMessage.roomId,
+            clientMessage.seat,
+          );
+          if (!kickResult.ok) {
+            sendRoomActionError(webSocket, kickResult.message);
+          }
+          return;
+        }
+        case ClientMessageType.StartMatch: {
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          const startResult = roomManager.startMatch(connectionId, clientMessage.roomId);
+          if (!startResult.ok) {
+            sendRoomActionError(webSocket, startResult.message);
+          }
+          return;
+        }
+        case ClientMessageType.GameAction: {
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          roomManager.applyGameAction(connectionId, clientMessage.roomId, clientMessage.action);
+          return;
+        }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'invalid message';
