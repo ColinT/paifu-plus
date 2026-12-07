@@ -2,10 +2,11 @@
  * Minimal match kernel for draw/discard demo. Scoring, yaku, and full riichi engine:
  * branch `feat/riichi-core-scoring-restore`.
  *
- * Tiles are opaque {@link TileId} strings; rulesets own catalog contents and semantics.
+ * Tiles are opaque {@link TileId} enum members; rulesets own catalog contents and semantics.
  */
 
-export type { TileDefinition, TileId } from './tile-definition.js';
+export { TileId } from './tile-id.js';
+export type { TileDefinition } from './tile-definition.js';
 export { TileCatalog, getTileCatalogWireLabels } from './tile-catalog.js';
 export type { MatchTileset } from './match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';

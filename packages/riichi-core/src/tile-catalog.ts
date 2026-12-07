@@ -1,6 +1,8 @@
-import type { TileDefinition, TileId } from './tile-definition.js';
+import type { TileDefinition } from './tile-definition.js';
+import { TileId } from './tile-id.js';
 
-export type { TileDefinition, TileId };
+export type { TileDefinition };
+export { TileId };
 
 export class TileCatalog {
   private readonly byId = new Map<TileId, TileDefinition>();

@@ -1,5 +1,6 @@
-/** Opaque catalog token for one physical tile type in a match. */
-export type TileId = string;
+import { TileId } from './tile-id.js';
+
+export { TileId };
 
 export interface TileDefinition {
   readonly id: TileId;
