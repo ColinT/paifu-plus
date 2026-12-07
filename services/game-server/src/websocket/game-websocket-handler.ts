@@ -140,7 +140,7 @@ async function handleAuthenticate(
 const userRecordStore = new UserRecordStore();
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
-  const userRecord = await userRecordStore.getRequired(firebaseUser.uid);
+  const userRecord = await userRecordStore.get(firebaseUser.uid);
   return userRecord.displayName;
 }
 

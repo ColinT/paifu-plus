@@ -5,6 +5,8 @@ import {
   type AuthProviderLinkProvisioningCreate,
   type AuthProviderLinkRecord,
 } from '../auth-provider-link-record.js';
+import { AuthProviderLinkNotFoundError } from './auth-provider-link-not-found-error.js';
+import type { AuthProviderLinkLookupResult } from './auth-provider-link-lookup-result.js';
 
 const AUTH_PROVIDER_LINKS_COLLECTION = 'authProviderLinks';
 
@@ -16,12 +18,24 @@ export class AuthProviderLinkStore {
     return this.firestore.collection(AUTH_PROVIDER_LINKS_COLLECTION).doc(slug);
   }
 
-  async get(slug: string): Promise<AuthProviderLinkRecord | null> {
+  /** Missing documents are normal before first sign-in for a provider subject. */
+  async lookup(slug: string): Promise<AuthProviderLinkLookupResult> {
     const snapshot = await this.documentReference(slug).get();
     if (!snapshot.exists) {
-      return null;
+      return { ok: false };
     }
-    return AuthProviderLinkRecordPayload.parseFirestore(snapshot.data());
+    return {
+      ok: true,
+      record: AuthProviderLinkRecordPayload.parseFirestore(snapshot.data()),
+    };
+  }
+
+  async get(slug: string): Promise<AuthProviderLinkRecord> {
+    const lookup = await this.lookup(slug);
+    if (!lookup.ok) {
+      throw new AuthProviderLinkNotFoundError(slug);
+    }
+    return lookup.record;
   }
 
   async createProvisioning(fields: AuthProviderLinkProvisioningCreate): Promise<void> {

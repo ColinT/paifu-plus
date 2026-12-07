@@ -30,28 +30,29 @@ export class GoogleSignInService {
 
     const provider = AuthenticationProviderId.Google;
     const slug = AuthProviderLinkRecordPayload.slug(provider, externalSubjectId);
-    const existingLink = await this.authProviderLinkStore.get(slug);
-
-    if (existingLink?.state === AuthProviderLinkState.Active) {
-      await this.authProviderLinkStore.touchUpdatedAt(slug);
-      return getAuth().createCustomToken(existingLink.firebaseUserId);
-    }
-
-    if (existingLink?.state === AuthProviderLinkState.Provisioning) {
-      throw new ExchangeOAuthSignInError(
-        ExchangeOAuthSignInErrorCode.Conflict,
-        'Sign-in is already in progress for this Google account.',
-      );
+    const linkLookup = await this.authProviderLinkStore.lookup(slug);
+    if (linkLookup.ok) {
+      const existingLink = linkLookup.record;
+      if (existingLink.state === AuthProviderLinkState.Active) {
+        await this.authProviderLinkStore.touchUpdatedAt(slug);
+        return getAuth().createCustomToken(existingLink.firebaseUserId);
+      }
+      if (existingLink.state === AuthProviderLinkState.Provisioning) {
+        throw new ExchangeOAuthSignInError(
+          ExchangeOAuthSignInErrorCode.Conflict,
+          'Sign-in is already in progress for this Google account.',
+        );
+      }
     }
 
     try {
       await this.authProviderLinkStore.createProvisioning({ provider, externalSubjectId });
     } catch (error: unknown) {
       if (isFirestoreAlreadyExistsError(error)) {
-        const racedLink = await this.authProviderLinkStore.get(slug);
-        if (racedLink?.state === AuthProviderLinkState.Active) {
+        const racedLookup = await this.authProviderLinkStore.lookup(slug);
+        if (racedLookup.ok && racedLookup.record.state === AuthProviderLinkState.Active) {
           await this.authProviderLinkStore.touchUpdatedAt(slug);
-          return getAuth().createCustomToken(racedLink.firebaseUserId);
+          return getAuth().createCustomToken(racedLookup.record.firebaseUserId);
         }
         throw new ExchangeOAuthSignInError(
           ExchangeOAuthSignInErrorCode.Conflict,

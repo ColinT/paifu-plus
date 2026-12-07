@@ -17,20 +17,12 @@ export class UserRecordStore {
     return this.firestore.collection(USERS_COLLECTION).doc(firebaseUserId);
   }
 
-  async get(firebaseUserId: string): Promise<UserRecord | null> {
+  async get(firebaseUserId: string): Promise<UserRecord> {
     const snapshot = await this.userDocumentReference(firebaseUserId).get();
     if (!snapshot.exists) {
-      return null;
-    }
-    return UserRecordPayload.parseFirestore(snapshot.data(), this.publicUserIdService);
-  }
-
-  async getRequired(firebaseUserId: string): Promise<UserRecord> {
-    const userRecord = await this.get(firebaseUserId);
-    if (!userRecord) {
       throw new UserRecordNotFoundError(firebaseUserId);
     }
-    return userRecord;
+    return UserRecordPayload.parseFirestore(snapshot.data(), this.publicUserIdService);
   }
 
   /** Creates `users/{firebaseUserId}` (no-op if the document already exists). */
