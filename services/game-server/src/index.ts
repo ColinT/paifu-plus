@@ -3,7 +3,6 @@ import { WebSocketEvent } from '@paifu/http';
 import { WebSocketServer } from 'ws';
 import { encodeJson, ServerMessageType } from '@paifu/game-protocol';
 import { createWebSocketVerifyClient } from './auth/create-websocket-verify-client.js';
-import { attachGameWebSocketHandler } from './websocket/game-websocket-handler.js';
 import { LobbyRoomManager } from './lobby/lobby-room-manager.js';
 import { EXCHANGE_OAUTH_SIGN_IN_PATH } from '@paifu/oauth-exchange';
 import { createHttpApplication } from './http/create-http-application.js';
@@ -22,6 +21,8 @@ const isFirebaseReady = initializeFirebaseAdmin({
 const oauthExchangeConfiguration = gameServerEnvironment.oauthExchange
   ? toExchangeOAuthSignInConfiguration(gameServerEnvironment.oauthExchange)
   : null;
+
+const { attachGameWebSocketHandler } = await import('./websocket/game-websocket-handler.js');
 
 const httpApplication = createHttpApplication({
   corsOriginsAllowlist: gameServerEnvironment.authExchangeCorsOrigins,

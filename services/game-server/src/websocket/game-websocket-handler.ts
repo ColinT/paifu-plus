@@ -13,7 +13,11 @@ import {
   type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
 import { UserRecordNotFoundError, UserRecordStore } from '@paifu/oauth-exchange';
-import { verifyFirebaseIdToken } from '../auth/verify-firebase-id-token.js';
+import {
+  FirebaseAuthUnavailableError,
+  verifyFirebaseIdToken,
+} from '../auth/verify-firebase-id-token.js';
+import { getFirebaseAuth } from '../firebase-admin.js';
 import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
 import { WebSocketAuthenticationState } from './web-socket-authentication-state.js';
 
@@ -140,8 +144,21 @@ async function handleAuthenticate(
 let userRecordStore: UserRecordStore | undefined;
 
 function getUserRecordStore(): UserRecordStore {
+  if (getFirebaseAuth() === null) {
+    throw new FirebaseAuthUnavailableError();
+  }
   userRecordStore ??= new UserRecordStore();
   return userRecordStore;
+}
+
+function getJoinProfileErrorMessage(error: unknown): string {
+  if (error instanceof UserRecordNotFoundError) {
+    return 'User profile not found. Sign in through the app first.';
+  }
+  if (error instanceof FirebaseAuthUnavailableError) {
+    return 'Firebase Admin is not configured on the game server.';
+  }
+  return 'Could not load user profile.';
 }
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
@@ -160,15 +177,11 @@ async function handleCreateRoom(
   try {
     displayName = await getDisplayNameForFirebaseUser(firebaseUser);
   } catch (error) {
-    const message =
-      error instanceof UserRecordNotFoundError
-        ? 'User profile not found. Sign in through the app first.'
-        : 'Could not load user profile.';
     webSocket.send(
       encodeJson({
         type: ServerMessageType.ProtocolError,
         code: ProtocolErrorCode.JoinFailed,
-        message,
+        message: getJoinProfileErrorMessage(error),
       }),
     );
     return;
@@ -204,15 +217,11 @@ async function handleJoinRoom(
   try {
     displayName = await getDisplayNameForFirebaseUser(firebaseUser);
   } catch (error) {
-    const message =
-      error instanceof UserRecordNotFoundError
-        ? 'User profile not found. Sign in through the app first.'
-        : 'Could not load user profile.';
     webSocket.send(
       encodeJson({
         type: ServerMessageType.ProtocolError,
         code: ProtocolErrorCode.JoinFailed,
-        message,
+        message: getJoinProfileErrorMessage(error),
       }),
     );
     return;
