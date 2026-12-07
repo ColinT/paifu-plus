@@ -47,6 +47,7 @@ export {
   KyokuSeat,
   kyokuSeatToOriginalSeat,
   originalSeatOrdinal,
+  getOriginalToKyokuSeatMap,
   originalSeatToKyokuSeat,
   originalSeatToSeatIndex,
   seatIndexToOriginalSeat,

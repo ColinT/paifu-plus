@@ -1,37 +1,19 @@
 import {
   drawFromWall,
+  getOriginalToKyokuSeatMap,
   OriginalSeat,
-  ORIGINAL_SEATS_COMPASS_ORDER,
-  KYOKU_SEATS_TURN_ORDER,
   seatIndexToOriginalSeat,
   seededRandom,
   shuffleWall,
   sortHand,
   KyokuEventKind,
   type DealKyokuEvent,
-  type KyokuSeat,
   type MatchTileset,
   type SeatIndex,
   type TileId,
 } from '@paifu/riichi-core';
 
-function identitySeatMap(
-  dealerOriginalSeat: OriginalSeat,
-): Readonly<Record<OriginalSeat, KyokuSeat>> {
-  const seatMap = {} as Record<OriginalSeat, KyokuSeat>;
-  for (const original of ORIGINAL_SEATS_COMPASS_ORDER) {
-    const seatIndex = ((originalSeatOrdinal(original) -
-      originalSeatOrdinal(dealerOriginalSeat) +
-      4) %
-      4) as SeatIndex;
-    seatMap[original] = KYOKU_SEATS_TURN_ORDER[seatIndex]!;
-  }
-  return seatMap;
-}
-
-function originalSeatOrdinal(seat: OriginalSeat): number {
-  return ORIGINAL_SEATS_COMPASS_ORDER.indexOf(seat);
-}
+const YONMA_SEAT_COUNT = 4;
 
 /** One live wall only (no dead wall / dora) for the draw-discard demo. */
 export function generateDrawDiscardDeal(params: {
@@ -44,7 +26,7 @@ export function generateDrawDiscardDeal(params: {
   let liveWall = shuffled;
   const concealed: Partial<Record<OriginalSeat, TileId[]>> = {};
 
-  for (let seatIndex = 0; seatIndex < 4; seatIndex += 1) {
+  for (let seatIndex = 0; seatIndex < YONMA_SEAT_COUNT; seatIndex += 1) {
     const original = seatIndexToOriginalSeat(seatIndex as SeatIndex, dealerOriginalSeat);
     const tileCount = seatIndex === 0 ? 14 : 13;
     const draw = drawFromWall(liveWall, tileCount);
@@ -55,7 +37,7 @@ export function generateDrawDiscardDeal(params: {
   return {
     kind: KyokuEventKind.Deal,
     dealerOriginalSeat,
-    seatMap: identitySeatMap(dealerOriginalSeat),
+    seatMap: getOriginalToKyokuSeatMap(dealerOriginalSeat),
     roundIndex: 0,
     honba: 0,
     riichiSticks: 0,

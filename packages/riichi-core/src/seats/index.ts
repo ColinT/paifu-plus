@@ -5,6 +5,7 @@ export {
 } from './original-seat.js';
 export { KyokuSeat, KYOKU_SEATS_TURN_ORDER } from './kyoku-seat.js';
 export {
+  getOriginalToKyokuSeatMap,
   kyokuSeatToOriginalSeat,
   originalSeatToKyokuSeat,
   originalSeatToSeatIndex,

@@ -6,20 +6,22 @@ import {
   originalSeatOrdinal,
 } from './original-seat.js';
 
+const YONMA_PLAYER_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length;
+
 export function originalSeatToSeatIndex(
   seat: OriginalSeat,
   dealerOriginalSeat: OriginalSeat,
 ): SeatIndex {
   const delta = originalSeatOrdinal(seat) - originalSeatOrdinal(dealerOriginalSeat);
-  return ((delta + 4) % 4) as SeatIndex;
+  return ((delta + YONMA_PLAYER_COUNT) % YONMA_PLAYER_COUNT) as SeatIndex;
 }
 
 export function seatIndexToOriginalSeat(
   seatIndex: SeatIndex,
   dealerOriginalSeat: OriginalSeat,
 ): OriginalSeat {
-  const dealerOrd = originalSeatOrdinal(dealerOriginalSeat);
-  return ORIGINAL_SEATS_COMPASS_ORDER[(dealerOrd + seatIndex) % 4]!;
+  const dealerOrdinal = originalSeatOrdinal(dealerOriginalSeat);
+  return ORIGINAL_SEATS_COMPASS_ORDER[(dealerOrdinal + seatIndex) % YONMA_PLAYER_COUNT]!;
 }
 
 export function originalSeatToKyokuSeat(
@@ -35,4 +37,14 @@ export function kyokuSeatToOriginalSeat(
 ): OriginalSeat {
   const index = KYOKU_SEATS_TURN_ORDER.indexOf(kyokuSeat);
   return seatIndexToOriginalSeat(index as SeatIndex, dealerOriginalSeat);
+}
+
+export function getOriginalToKyokuSeatMap(
+  dealerOriginalSeat: OriginalSeat,
+): Readonly<Record<OriginalSeat, KyokuSeat>> {
+  const seatMap = {} as Record<OriginalSeat, KyokuSeat>;
+  for (const original of ORIGINAL_SEATS_COMPASS_ORDER) {
+    seatMap[original] = originalSeatToKyokuSeat(original, dealerOriginalSeat);
+  }
+  return seatMap;
 }
