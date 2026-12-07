@@ -12,10 +12,7 @@ import {
   type CreateRoomClientMessage,
   type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
-import {
-  getPlayerDisplayNameFromUserRecord,
-  UserRecordNotFoundError,
-} from '../auth/get-player-display-name-from-user-record.js';
+import { UserRecordNotFoundError, UserRecordStore } from '@paifu/oauth-exchange';
 import { verifyFirebaseIdToken } from '../auth/verify-firebase-id-token.js';
 import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
 import { WebSocketAuthenticationState } from './web-socket-authentication-state.js';
@@ -140,8 +137,11 @@ async function handleAuthenticate(
   }
 }
 
+const userRecordStore = new UserRecordStore();
+
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
-  return getPlayerDisplayNameFromUserRecord(firebaseUser.uid);
+  const userRecord = await userRecordStore.getRequired(firebaseUser.uid);
+  return userRecord.displayName;
 }
 
 async function handleCreateRoom(

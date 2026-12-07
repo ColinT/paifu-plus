@@ -2,6 +2,7 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { PublicUserIdService } from '../public-user-id-service.js';
 import { DEFAULT_DISPLAY_NAME, UserRecordPayload, type UserRecord } from '../user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore-error.js';
+import { UserRecordNotFoundError } from './user-record-not-found-error.js';
 
 const USERS_COLLECTION = 'users';
 
@@ -22,6 +23,14 @@ export class UserRecordStore {
       return null;
     }
     return UserRecordPayload.parseFirestore(snapshot.data(), this.publicUserIdService);
+  }
+
+  async getRequired(firebaseUserId: string): Promise<UserRecord> {
+    const userRecord = await this.get(firebaseUserId);
+    if (!userRecord) {
+      throw new UserRecordNotFoundError(firebaseUserId);
+    }
+    return userRecord;
   }
 
   /** Creates `users/{firebaseUserId}` (no-op if the document already exists). */
