@@ -1,5 +1,6 @@
 import express, { Router } from 'express';
 import { requireFirebaseIdToken } from '../../middleware/require-firebase-id-token.js';
+import { createUserRecordHandler } from './user-record.route.js';
 
 /**
  * Authenticated REST under `/v1` (match history, rankings, profiles, invites, etc.).
@@ -10,8 +11,7 @@ export function createAuthenticatedV1Router(): Router {
   router.use(express.json({ limit: '1mb' }));
   router.use(requireFirebaseIdToken);
 
-  // Example for future agents:
-  // router.get('/matches', listMatchesHandler);
+  router.get('/user-record', createUserRecordHandler());
 
   return router;
 }

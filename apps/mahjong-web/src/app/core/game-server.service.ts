@@ -5,6 +5,7 @@ import {
   parseServerMessage,
   ServerMessageType,
 } from '@paifu/game-protocol';
+import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { GameServerPingStatus } from './game-server-ping-status';
 
@@ -30,11 +31,11 @@ export class GameServerService {
       webSocket.close();
     }, 4000);
 
-    webSocket.addEventListener('open', () => {
+    webSocket.addEventListener(WebSocketEvent.Open, () => {
       webSocket.send(encodeJson({ type: ClientMessageType.Ping }));
     });
 
-    webSocket.addEventListener('message', (messageEvent: MessageEvent<string>) => {
+    webSocket.addEventListener(WebSocketEvent.Message, (messageEvent: MessageEvent<string>) => {
       try {
         const serverMessage = parseServerMessage(JSON.parse(String(messageEvent.data)));
         this.lastServerMessageType.set(serverMessage.type);
@@ -53,7 +54,7 @@ export class GameServerService {
       }
     });
 
-    webSocket.addEventListener('error', () => {
+    webSocket.addEventListener(WebSocketEvent.Error, () => {
       window.clearTimeout(timer);
       this.status.set(GameServerPingStatus.Error);
     });

@@ -1,0 +1,26 @@
+---
+description: Skip redundant validation — parse types, normalize, enforce outcomes in handlers
+alwaysApply: true
+---
+
+# Avoid useless checks
+
+Do not add validation that does not change behavior, security, or meaningful error surfaces.
+
+## Wire parsers
+
+- Read **types** and **required fields** for the variant in use; **ignore** unrelated properties.
+- **No regex** or display formats on string ids at parse time (e.g. room id length).
+- **No throws** for extra or inconsistent optional fields when you can **normalize** (empty seat → `{ occupied: false, ready: false }` without rejecting stray `playerId`).
+- **No** “deprecated field present” or “outdated client” guards.
+
+## Clients and APIs
+
+- Do not duplicate server format rules in the UI when the server already returns a clear failure (e.g. join failed).
+- Minimal client guards: e.g. empty required input before submit — not the same regex the protocol used to encode.
+
+## Keep checks that matter
+
+- Wrong JSON shape (not an object), wrong primitive type, missing required field for an **occupied** seat.
+- Unknown message `type`.
+- Handler/domain results: room missing, auth failure, ruleset not found.

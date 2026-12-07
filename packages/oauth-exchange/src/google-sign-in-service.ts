@@ -2,10 +2,8 @@ import { OAuth2Client } from 'google-auth-library';
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkRecordPayload } from './auth-provider-link-record.js';
-import {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from './exchange-oauth-sign-in-error.js';
+import { HttpApiErrorCode } from '@paifu/http';
+import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
 import { GoogleOAuthIdTokenClaimsPayload } from './google-oauth-id-token-claims-payload.js';
 import { getCustomTokenForAuthProviderLink } from './auth-provider-link-sign-in-helpers.js';
 import {
@@ -23,7 +21,7 @@ export class GoogleSignInService {
   constructor(
     private readonly configuration: GoogleSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    private readonly userRecordStore = new UserRecordStore(),
+    private readonly userRecordStore = UserRecordStore.getInstance(),
   ) {}
 
   async getCustomFirebaseTokenFromGoogleIdToken(idToken: string): Promise<string> {
@@ -60,10 +58,7 @@ export class GoogleSignInService {
           );
         } catch (raceError: unknown) {
           if (raceError instanceof AuthProviderLinkNotFoundError) {
-            throw new ExchangeOAuthSignInError(
-              ExchangeOAuthSignInErrorCode.Conflict,
-              signInInProgressMessage,
-            );
+            throw new ExchangeOAuthSignInError(HttpApiErrorCode.Conflict, signInInProgressMessage);
           }
           throw raceError;
         }

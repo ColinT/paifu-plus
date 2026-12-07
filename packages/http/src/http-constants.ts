@@ -1,4 +1,4 @@
-/** Shared HTTP constants for game-server and oauth-exchange (and future REST handlers). */
+/** Shared HTTP constants for game-server and oauth-exchange (and future REST handlers). JSON error bodies use `HttpApiErrorCode` on the `error` field. */
 
 export const HttpMethod = {
   Connect: 'CONNECT',

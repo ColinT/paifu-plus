@@ -17,7 +17,6 @@ import {
   FirebaseAuthUnavailableError,
   verifyFirebaseIdToken,
 } from '../auth/verify-firebase-id-token.js';
-import { getFirebaseAuth } from '../firebase-admin.js';
 import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
 import { WebSocketAuthenticationState } from './web-socket-authentication-state.js';
 
@@ -141,16 +140,6 @@ async function handleAuthenticate(
   }
 }
 
-let userRecordStore: UserRecordStore | undefined;
-
-function getUserRecordStore(): UserRecordStore {
-  if (getFirebaseAuth() === null) {
-    throw new FirebaseAuthUnavailableError();
-  }
-  userRecordStore ??= new UserRecordStore();
-  return userRecordStore;
-}
-
 function getJoinProfileErrorMessage(error: unknown): string {
   if (error instanceof UserRecordNotFoundError) {
     return 'User profile not found. Sign in through the app first.';
@@ -162,7 +151,7 @@ function getJoinProfileErrorMessage(error: unknown): string {
 }
 
 async function getDisplayNameForFirebaseUser(firebaseUser: DecodedIdToken): Promise<string> {
-  const userRecord = await getUserRecordStore().get(firebaseUser.uid);
+  const userRecord = await UserRecordStore.getInstance().get(firebaseUser.uid);
   return userRecord.displayName;
 }
 
@@ -189,7 +178,6 @@ async function handleCreateRoom(
 
   const result = roomManager.createRoom(
     connectionId,
-    clientMessage.roomId,
     clientMessage.rulesetId,
     firebaseUser.uid,
     displayName,

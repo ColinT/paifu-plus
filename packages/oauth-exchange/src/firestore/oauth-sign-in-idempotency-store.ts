@@ -1,9 +1,7 @@
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { HttpApiErrorCode } from '@paifu/http';
 import { AuthenticationProviderId } from '../authentication-provider-id.js';
-import {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from '../exchange-oauth-sign-in-error.js';
+import { ExchangeOAuthSignInError } from '../exchange-oauth-sign-in-error.js';
 import {
   OAuthSignInIdempotencyRecordPayload,
   OAuthSignInIdempotencyState,
@@ -39,7 +37,7 @@ export class OAuthSignInIdempotencyStore {
     }
     if (begin.status === 'duplicate') {
       throw new ExchangeOAuthSignInError(
-        ExchangeOAuthSignInErrorCode.Conflict,
+        HttpApiErrorCode.Conflict,
         'Sign-in is already in progress for this session.',
       );
     }

@@ -1,17 +1,12 @@
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import type { ExchangeOAuthSignInRequest } from './exchange-oauth-sign-in-request-payload.js';
-import {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from './exchange-oauth-sign-in-error.js';
+import { HttpApiErrorCode } from '@paifu/http';
+import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
 import { OAuthSignInIdempotencyStore } from './firestore/oauth-sign-in-idempotency-store.js';
 import { isRedirectUriAllowed } from './redirect-uri.js';
 import { exchangeTwitchAuthorizationCodeForCustomToken } from './twitch-oauth.js';
 
-export {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from './exchange-oauth-sign-in-error.js';
+export { ExchangeOAuthSignInError, HttpApiErrorCode } from './exchange-oauth-sign-in-error.js';
 
 export interface ExchangeOAuthSignInConfiguration {
   twitchOauthClientId: string;
@@ -28,14 +23,14 @@ export async function exchangeOAuthSignIn(
 
   if (!isRedirectUriAllowed(redirectUri, configuration.oauthRedirectUriAllowlist)) {
     throw new ExchangeOAuthSignInError(
-      ExchangeOAuthSignInErrorCode.InvalidArgument,
+      HttpApiErrorCode.InvalidArgument,
       'redirectUri is not allowlisted.',
     );
   }
 
   if (provider === AuthenticationProviderId.Google) {
     throw new ExchangeOAuthSignInError(
-      ExchangeOAuthSignInErrorCode.FailedPrecondition,
+      HttpApiErrorCode.FailedPrecondition,
       'Google sign-in is not available.',
     );
   }
@@ -44,7 +39,7 @@ export async function exchangeOAuthSignIn(
   const clientSecret = configuration.twitchOauthClientSecret;
   if (!clientId || !clientSecret) {
     throw new ExchangeOAuthSignInError(
-      ExchangeOAuthSignInErrorCode.FailedPrecondition,
+      HttpApiErrorCode.FailedPrecondition,
       'Twitch OAuth client credentials are not configured.',
     );
   }
@@ -65,7 +60,7 @@ export async function exchangeOAuthSignIn(
       return { customToken };
     }
     throw new ExchangeOAuthSignInError(
-      ExchangeOAuthSignInErrorCode.InvalidArgument,
+      HttpApiErrorCode.InvalidArgument,
       `Unsupported provider: ${provider}`,
     );
   } catch (caughtError: unknown) {
@@ -74,6 +69,6 @@ export async function exchangeOAuthSignIn(
     }
     const message =
       caughtError instanceof Error ? caughtError.message : 'OAuth token exchange failed.';
-    throw new ExchangeOAuthSignInError(ExchangeOAuthSignInErrorCode.Internal, message);
+    throw new ExchangeOAuthSignInError(HttpApiErrorCode.Internal, message);
   }
 }

@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { HttpStatus } from '@paifu/http';
+import { HttpApiErrorCode, HttpStatus } from '@paifu/http';
 import { setFirebaseUserForRequest } from '../../auth/get-firebase-user-for-request.js';
 import {
   FirebaseAuthUnavailableError,
@@ -15,7 +15,7 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
   const authorization = request.headers.authorization;
   if (!authorization?.startsWith('Bearer ')) {
     response.status(HttpStatus.Unauthorized).json({
-      error: 'unauthenticated',
+      error: HttpApiErrorCode.Unauthenticated,
       message: 'Missing or invalid Authorization header. Expected Bearer <Firebase ID token>.',
     });
     return;
@@ -28,13 +28,13 @@ export const requireFirebaseIdToken: RequestHandler = async (request, response, 
   } catch (error) {
     if (error instanceof FirebaseAuthUnavailableError) {
       response.status(HttpStatus.ServiceUnavailable).json({
-        error: 'failed-precondition',
+        error: HttpApiErrorCode.FailedPrecondition,
         message: `Firebase Admin is not configured. Set ${GameServerEnvironmentVariable.FirebaseServiceAccountPath}.`,
       });
       return;
     }
     response.status(HttpStatus.Unauthorized).json({
-      error: 'unauthenticated',
+      error: HttpApiErrorCode.Unauthenticated,
       message: 'Firebase ID token verification failed.',
     });
   }

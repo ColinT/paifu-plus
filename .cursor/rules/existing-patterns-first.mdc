@@ -1,0 +1,20 @@
+---
+description: Wire and Firestore decoding uses @paifu/parse *OrThrow; no local coercions
+alwaysApply: true
+---
+
+# Existing patterns first
+
+At trust boundaries (WebSocket JSON, HTTP bodies, Firestore fields), validate with **`@paifu/parse`** helpers:
+
+`parseRecordOrThrow`, `parseStringOrThrow`, `parseBooleanOrThrow`, `parseNumberOrThrow`, `parseNumberArrayOrThrow`, `parseNonEmptyTrimmedStringOrThrow`, `parseStringFromEnumOrThrow`, …
+
+Compose them in domain parsers (`parseJoinRoomClientMessage`, `UserRecordPayload.parseFirestore`, …). Error text follows existing messages, e.g. `Join room message field "roomId" must be a string`.
+
+**Do not** add file-local coercions (`getBooleanField`, `parseBooleanField`, `parseXxxWire`) that repeat what `@paifu/parse` already does. If a primitive is missing, **add it once** in `packages/parse` (name it `parse…OrThrow`), export it, then import it.
+
+`get*` / `is*` naming applies to domain queries and flags, not to JSON type checks — those are **`parse*`**.
+
+## Store singletons
+
+Firestore stores (`UserRecordStore`, etc.) use a private constructor and `getInstance()`. Do not add separate `get-…-store.ts` wrappers in services.

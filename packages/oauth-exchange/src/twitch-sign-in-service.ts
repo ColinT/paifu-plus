@@ -1,10 +1,8 @@
 import { getAuth } from 'firebase-admin/auth';
 import { AuthenticationProviderId } from './authentication-provider-id.js';
 import { AuthProviderLinkRecordPayload } from './auth-provider-link-record.js';
-import {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from './exchange-oauth-sign-in-error.js';
+import { HttpApiErrorCode } from '@paifu/http';
+import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
 import { getCustomTokenForAuthProviderLink } from './auth-provider-link-sign-in-helpers.js';
 import {
   AuthProviderLinkNotFoundError,
@@ -26,14 +24,14 @@ export class TwitchSignInService {
   constructor(
     private readonly configuration: TwitchSignInServiceConfiguration,
     private readonly authProviderLinkStore = new AuthProviderLinkStore(),
-    private readonly userRecordStore = new UserRecordStore(),
+    private readonly userRecordStore = UserRecordStore.getInstance(),
   ) {}
 
   async getCustomFirebaseTokenFromTwitchAccessToken(twitchAccessToken: string): Promise<string> {
     const externalSubjectId = await this.getTwitchUserId(twitchAccessToken);
     if (!isTwitchUserAllowlisted(externalSubjectId, this.configuration.twitchOauthUserAllowlist)) {
       throw new ExchangeOAuthSignInError(
-        ExchangeOAuthSignInErrorCode.PermissionDenied,
+        HttpApiErrorCode.PermissionDenied,
         'Sign-in is limited to invited users.',
       );
     }
@@ -69,10 +67,7 @@ export class TwitchSignInService {
           );
         } catch (raceError: unknown) {
           if (raceError instanceof AuthProviderLinkNotFoundError) {
-            throw new ExchangeOAuthSignInError(
-              ExchangeOAuthSignInErrorCode.Conflict,
-              signInInProgressMessage,
-            );
+            throw new ExchangeOAuthSignInError(HttpApiErrorCode.Conflict, signInInProgressMessage);
           }
           throw raceError;
         }

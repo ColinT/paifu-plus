@@ -1,15 +1,11 @@
-export enum ExchangeOAuthSignInErrorCode {
-  InvalidArgument = 'invalid-argument',
-  FailedPrecondition = 'failed-precondition',
-  PermissionDenied = 'permission-denied',
-  Conflict = 'conflict',
-  Internal = 'internal',
-}
+import { HttpApiErrorCode } from '@paifu/http';
+
+export { HttpApiErrorCode } from '@paifu/http';
 
 export class ExchangeOAuthSignInError extends Error {
-  readonly code: ExchangeOAuthSignInErrorCode;
+  readonly code: HttpApiErrorCode;
 
-  constructor(code: ExchangeOAuthSignInErrorCode, message: string) {
+  constructor(code: HttpApiErrorCode, message: string) {
     super(message);
     this.code = code;
   }

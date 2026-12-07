@@ -14,7 +14,14 @@ export class UserRecordNotFoundError extends Error {
 
 /** Sole access point for Firestore `users` reads and writes. */
 export class UserRecordStore {
-  constructor(
+  private static instance: UserRecordStore | undefined;
+
+  static getInstance(): UserRecordStore {
+    UserRecordStore.instance ??= new UserRecordStore();
+    return UserRecordStore.instance;
+  }
+
+  private constructor(
     private readonly publicUserIdService = new PublicUserIdService(),
     private readonly firestore: Firestore = getFirestore(),
   ) {}

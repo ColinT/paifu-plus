@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
+  HttpApiErrorCode,
   HttpContentType,
   HttpHeader,
   HttpMethod,
@@ -15,10 +16,7 @@ import {
   exchangeOAuthSignIn,
   type ExchangeOAuthSignInConfiguration,
 } from './exchange-oauth-sign-in.js';
-import {
-  ExchangeOAuthSignInError,
-  ExchangeOAuthSignInErrorCode,
-} from './exchange-oauth-sign-in-error.js';
+import { ExchangeOAuthSignInError } from './exchange-oauth-sign-in-error.js';
 import { getJsonBody } from './get-json-body.js';
 
 export const EXCHANGE_OAUTH_SIGN_IN_PATH = '/v1/exchange-oauth-sign-in';
@@ -35,17 +33,17 @@ function sendJson(response: ServerResponse, statusCode: number, body: unknown): 
   response.end(JSON.stringify(body));
 }
 
-function toHttpStatus(code: ExchangeOAuthSignInErrorCode): number {
+function toHttpStatus(code: HttpApiErrorCode): number {
   switch (code) {
-    case ExchangeOAuthSignInErrorCode.InvalidArgument:
+    case HttpApiErrorCode.InvalidArgument:
       return HttpStatus.BadRequest;
-    case ExchangeOAuthSignInErrorCode.PermissionDenied:
+    case HttpApiErrorCode.PermissionDenied:
       return HttpStatus.Forbidden;
-    case ExchangeOAuthSignInErrorCode.Conflict:
+    case HttpApiErrorCode.Conflict:
       return HttpStatus.Conflict;
-    case ExchangeOAuthSignInErrorCode.FailedPrecondition:
+    case HttpApiErrorCode.FailedPrecondition:
       return HttpStatus.ServiceUnavailable;
-    case ExchangeOAuthSignInErrorCode.Internal:
+    case HttpApiErrorCode.Internal:
       return HttpStatus.InternalServerError;
     default:
       return HttpStatus.InternalServerError;
@@ -65,7 +63,7 @@ export async function handleExchangeOAuthSignInHttpRequest(
 
   if (request.method !== HttpMethod.Post) {
     sendJson(response, HttpStatus.MethodNotAllowed, {
-      error: 'method-not-allowed',
+      error: HttpApiErrorCode.MethodNotAllowed,
       message: 'Method not allowed',
     });
     return;
@@ -81,7 +79,7 @@ export async function handleExchangeOAuthSignInHttpRequest(
         parseError instanceof Error
           ? parseError.message
           : 'Exchange OAuth sign-in body is invalid.';
-      throw new ExchangeOAuthSignInError(ExchangeOAuthSignInErrorCode.InvalidArgument, message);
+      throw new ExchangeOAuthSignInError(HttpApiErrorCode.InvalidArgument, message);
     }
     const result = await exchangeOAuthSignIn(signInRequest, configuration);
     sendJson(response, HttpStatus.Ok, result);
@@ -95,6 +93,9 @@ export async function handleExchangeOAuthSignInHttpRequest(
     }
     const message =
       caughtError instanceof Error ? caughtError.message : 'OAuth token exchange failed.';
-    sendJson(response, HttpStatus.InternalServerError, { error: 'internal', message });
+    sendJson(response, HttpStatus.InternalServerError, {
+      error: HttpApiErrorCode.Internal,
+      message,
+    });
   }
 }

@@ -18,6 +18,13 @@ export function parseStringOrThrow(value: unknown, errorMessage = 'Expected a st
   return value;
 }
 
+export function parseBooleanOrThrow(value: unknown, errorMessage = 'Expected a boolean'): boolean {
+  if (typeof value !== 'boolean') {
+    throw new Error(errorMessage);
+  }
+  return value;
+}
+
 export function parseNonEmptyTrimmedStringOrThrow(value: unknown, errorMessage: string): string {
   const stringValue = parseStringOrThrow(value, errorMessage);
   const trimmed = stringValue.trim();

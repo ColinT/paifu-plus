@@ -5,6 +5,7 @@ import {
   ProtocolErrorCode,
   ServerMessageType,
 } from '@paifu/game-protocol';
+import { WebSocketEvent } from '@paifu/http';
 
 /** Sends `authenticate` and resolves when the server responds with `authenticated`. */
 export function authenticateGameServerWebSocket(
@@ -36,12 +37,12 @@ export function authenticateGameServerWebSocket(
       reject(new Error('WebSocket closed before authentication'));
     };
     const cleanup = () => {
-      webSocket.removeEventListener('message', onMessage);
-      webSocket.removeEventListener('close', onClose);
+      webSocket.removeEventListener(WebSocketEvent.Message, onMessage);
+      webSocket.removeEventListener(WebSocketEvent.Close, onClose);
     };
 
-    webSocket.addEventListener('message', onMessage);
-    webSocket.addEventListener('close', onClose);
+    webSocket.addEventListener(WebSocketEvent.Message, onMessage);
+    webSocket.addEventListener(WebSocketEvent.Close, onClose);
     webSocket.send(encodeJson({ type: ClientMessageType.Authenticate, idToken }));
   });
 }

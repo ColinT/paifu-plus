@@ -1,6 +1,7 @@
 import { ServerMessageType } from './message-types.js';
 import {
   createStringSet,
+  parseBooleanOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromSetOrThrow,
@@ -21,13 +22,6 @@ export type RoomStateServerMessage = {
   readonly selfSeat: number;
   readonly isReadyToStart: boolean;
 };
-
-function getBooleanField(value: unknown, fieldPath: string): boolean {
-  if (typeof value !== 'boolean') {
-    throw new Error(`${fieldPath} must be a boolean`);
-  }
-  return value;
-}
 
 export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessage {
   const record = parseRecordOrThrow(raw, 'Room state message must be an object');
@@ -64,6 +58,9 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
       record['selfSeat'],
       'Room state message field "selfSeat" must be a number',
     ),
-    isReadyToStart: getBooleanField(record['isReadyToStart'], 'isReadyToStart'),
+    isReadyToStart: parseBooleanOrThrow(
+      record['isReadyToStart'],
+      'Room state message field "isReadyToStart" must be a boolean',
+    ),
   };
 }

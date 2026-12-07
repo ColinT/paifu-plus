@@ -1,3 +1,4 @@
+export { HttpApiErrorCode } from './http-api-error-code.js';
 export {
   HttpContentType,
   HttpCorsAllowedHeaders,
