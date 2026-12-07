@@ -1,0 +1,24 @@
+---
+description: Do not use string literal union types
+alwaysApply: true
+---
+
+# No string literal unions
+
+Do not write TypeScript types that union **string literals**, e.g. `'create' | 'join'`, `type Mode = 'on' | 'off'`, or `Pick<T, 'a' | 'b'>` when the intent is a closed set of modes.
+
+**Use instead**
+
+- **`string enum`** (or `const` object + enum) for wire values and domain tags — same pattern as `ClientMessageType` in `@paifu/game-protocol`.
+- **Separate functions or methods** when behavior differs (`connectCreateRoom` / `connectJoinRoom`, not `connect(mode)`).
+- **Object discriminated unions** with a **boolean or enum** tag (`{ ok: true } | { ok: false; message: string }`, `RoomSeatState` with `occupied: true | false`).
+- **`parseStringFromEnumOrThrow` / `createStringSet`** at JSON boundaries; do not invent ad-hoc string unions for parsed wire data.
+
+**Not string unions**
+
+- Unions of object types, enums, numbers, or branded types.
+- Generic `const T extends string` on parsers (closed sets come from enums).
+
+`apps/paifu-plus` still contains legacy string unions; do not add new ones there when touching files, and migrate touched types to enums when practical.
+
+CI runs `npm run check:no-string-unions` on `packages/`, `services/`, and `apps/mahjong-web/`.

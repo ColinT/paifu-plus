@@ -25,6 +25,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:editorconfig": "editorconfig-checker",
+    "check:no-string-unions": "node scripts/check-no-string-literal-unions.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
