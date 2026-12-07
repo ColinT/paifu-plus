@@ -5,20 +5,38 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 
-const RED_FIVE_SUFFIX = '.red';
-
-function suitedDefinitions(suit: 'man' | 'pin' | 'sou', withRedFive: boolean): TileDefinition[] {
-  const definitions: TileDefinition[] = [];
-  for (let rank = 1; rank <= 9; rank++) {
-    definitions.push({ id: `${suit}.${rank}`, label: `${rank}${suit[0]}` });
-    if (rank === 5 && withRedFive) {
-      definitions.push({ id: `${suit}.5${RED_FIVE_SUFFIX}`, label: `${rank}${suit[0]}*` });
-    }
-  }
-  return definitions;
-}
-
-const HONOR_DEFINITIONS: readonly TileDefinition[] = [
+/** Ladder yonma: 37 catalog types, 136 wall tiles (three red fives). */
+export const LADDER_YONMA_TILE_DEFINITIONS: readonly TileDefinition[] = [
+  { id: 'man.1', label: '1m' },
+  { id: 'man.2', label: '2m' },
+  { id: 'man.3', label: '3m' },
+  { id: 'man.4', label: '4m' },
+  { id: 'man.5', label: '5m' },
+  { id: 'man.5.red', label: '5m*' },
+  { id: 'man.6', label: '6m' },
+  { id: 'man.7', label: '7m' },
+  { id: 'man.8', label: '8m' },
+  { id: 'man.9', label: '9m' },
+  { id: 'pin.1', label: '1p' },
+  { id: 'pin.2', label: '2p' },
+  { id: 'pin.3', label: '3p' },
+  { id: 'pin.4', label: '4p' },
+  { id: 'pin.5', label: '5p' },
+  { id: 'pin.5.red', label: '5p*' },
+  { id: 'pin.6', label: '6p' },
+  { id: 'pin.7', label: '7p' },
+  { id: 'pin.8', label: '8p' },
+  { id: 'pin.9', label: '9p' },
+  { id: 'sou.1', label: '1s' },
+  { id: 'sou.2', label: '2s' },
+  { id: 'sou.3', label: '3s' },
+  { id: 'sou.4', label: '4s' },
+  { id: 'sou.5', label: '5s' },
+  { id: 'sou.5.red', label: '5s*' },
+  { id: 'sou.6', label: '6s' },
+  { id: 'sou.7', label: '7s' },
+  { id: 'sou.8', label: '8s' },
+  { id: 'sou.9', label: '9s' },
   { id: 'honor.east', label: 'E' },
   { id: 'honor.south', label: 'S' },
   { id: 'honor.west', label: 'W' },
@@ -28,36 +46,151 @@ const HONOR_DEFINITIONS: readonly TileDefinition[] = [
   { id: 'honor.chun', label: 'C' },
 ];
 
-export const LADDER_YONMA_TILE_DEFINITIONS: readonly TileDefinition[] = [
-  ...suitedDefinitions('man', true),
-  ...suitedDefinitions('pin', true),
-  ...suitedDefinitions('sou', true),
-  ...HONOR_DEFINITIONS,
+export const LADDER_YONMA_WALL_TILE_IDS: readonly TileId[] = [
+  'man.1',
+  'man.1',
+  'man.1',
+  'man.1',
+  'man.2',
+  'man.2',
+  'man.2',
+  'man.2',
+  'man.3',
+  'man.3',
+  'man.3',
+  'man.3',
+  'man.4',
+  'man.4',
+  'man.4',
+  'man.4',
+  'man.5',
+  'man.5',
+  'man.5',
+  'man.5.red',
+  'man.6',
+  'man.6',
+  'man.6',
+  'man.6',
+  'man.7',
+  'man.7',
+  'man.7',
+  'man.7',
+  'man.8',
+  'man.8',
+  'man.8',
+  'man.8',
+  'man.9',
+  'man.9',
+  'man.9',
+  'man.9',
+  'pin.1',
+  'pin.1',
+  'pin.1',
+  'pin.1',
+  'pin.2',
+  'pin.2',
+  'pin.2',
+  'pin.2',
+  'pin.3',
+  'pin.3',
+  'pin.3',
+  'pin.3',
+  'pin.4',
+  'pin.4',
+  'pin.4',
+  'pin.4',
+  'pin.5',
+  'pin.5',
+  'pin.5',
+  'pin.5.red',
+  'pin.6',
+  'pin.6',
+  'pin.6',
+  'pin.6',
+  'pin.7',
+  'pin.7',
+  'pin.7',
+  'pin.7',
+  'pin.8',
+  'pin.8',
+  'pin.8',
+  'pin.8',
+  'pin.9',
+  'pin.9',
+  'pin.9',
+  'pin.9',
+  'sou.1',
+  'sou.1',
+  'sou.1',
+  'sou.1',
+  'sou.2',
+  'sou.2',
+  'sou.2',
+  'sou.2',
+  'sou.3',
+  'sou.3',
+  'sou.3',
+  'sou.3',
+  'sou.4',
+  'sou.4',
+  'sou.4',
+  'sou.4',
+  'sou.5',
+  'sou.5',
+  'sou.5',
+  'sou.5.red',
+  'sou.6',
+  'sou.6',
+  'sou.6',
+  'sou.6',
+  'sou.7',
+  'sou.7',
+  'sou.7',
+  'sou.7',
+  'sou.8',
+  'sou.8',
+  'sou.8',
+  'sou.8',
+  'sou.9',
+  'sou.9',
+  'sou.9',
+  'sou.9',
+  'honor.east',
+  'honor.east',
+  'honor.east',
+  'honor.east',
+  'honor.south',
+  'honor.south',
+  'honor.south',
+  'honor.south',
+  'honor.west',
+  'honor.west',
+  'honor.west',
+  'honor.west',
+  'honor.north',
+  'honor.north',
+  'honor.north',
+  'honor.north',
+  'honor.haku',
+  'honor.haku',
+  'honor.haku',
+  'honor.haku',
+  'honor.hatsu',
+  'honor.hatsu',
+  'honor.hatsu',
+  'honor.hatsu',
+  'honor.chun',
+  'honor.chun',
+  'honor.chun',
+  'honor.chun',
 ];
 
-function buildYonmaWallMultiset(catalog: TileCatalog): TileId[] {
-  const redSiblingPlainIds = new Set<TileId>();
-  for (const tileId of catalog.definitionIds) {
-    if (tileId.endsWith(RED_FIVE_SUFFIX)) {
-      redSiblingPlainIds.add(tileId.slice(0, -RED_FIVE_SUFFIX.length));
-    }
-  }
-
-  const multiset: TileId[] = [];
-  for (const tileId of catalog.definitionIds) {
-    const isRed = tileId.endsWith(RED_FIVE_SUFFIX);
-    const copies = isRed ? 1 : redSiblingPlainIds.has(tileId) ? 3 : 4;
-    for (let copy = 0; copy < copies; copy++) multiset.push(tileId);
-  }
-  return multiset;
-}
-
-/** Ladder / Mahjong Soul–style yonma: three red fives, 136 tiles. */
 export function ladderYonmaDrawDiscardTileset(): MatchTileset {
-  const catalog = new TileCatalog(LADDER_YONMA_TILE_DEFINITIONS);
-  const wall = buildYonmaWallMultiset(catalog);
-  if (wall.length !== 136) {
-    throw new Error(`expected 136 wall tiles, got ${wall.length}`);
+  if (LADDER_YONMA_WALL_TILE_IDS.length !== 136) {
+    throw new Error(`expected 136 wall tiles, got ${LADDER_YONMA_WALL_TILE_IDS.length}`);
   }
-  return { catalog, wall };
+  return {
+    catalog: new TileCatalog(LADDER_YONMA_TILE_DEFINITIONS),
+    wall: [...LADDER_YONMA_WALL_TILE_IDS],
+  };
 }
