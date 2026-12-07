@@ -11,7 +11,6 @@ import {
   AuthProviderLinkStore,
 } from './firestore/auth-provider-link-store.js';
 import { UserRecordStore } from './firestore/user-record-store.js';
-import { DEFAULT_DISPLAY_NAME } from './user-record.js';
 import { isFirestoreAlreadyExistsError } from './firestore/firestore-error.js';
 import { TwitchOAuthValidateResponsePayload } from './twitch-oauth-validate-response-payload.js';
 import { isTwitchUserAllowlisted } from './twitch-user-allowlist.js';
@@ -46,7 +45,6 @@ export class TwitchSignInService {
       const existingLink = await this.authProviderLinkStore.get(slug);
       return await getCustomTokenForAuthProviderLink(
         this.authProviderLinkStore,
-        this.userRecordStore,
         slug,
         existingLink,
         signInInProgressMessage,
@@ -65,7 +63,6 @@ export class TwitchSignInService {
           const racedLink = await this.authProviderLinkStore.get(slug);
           return await getCustomTokenForAuthProviderLink(
             this.authProviderLinkStore,
-            this.userRecordStore,
             slug,
             racedLink,
             signInInProgressMessage,
@@ -101,7 +98,7 @@ export class TwitchSignInService {
   }
 
   private async createFirebaseUser(): Promise<string> {
-    const createdUser = await getAuth().createUser({ displayName: DEFAULT_DISPLAY_NAME });
+    const createdUser = await getAuth().createUser({});
     await this.userRecordStore.upsert(createdUser.uid);
     return createdUser.uid;
   }

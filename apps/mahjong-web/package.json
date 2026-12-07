@@ -22,6 +22,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@paifu/game-protocol": "*",
+    "@paifu/parse": "*",
     "@paifu/local-development": "*",
     "firebase": "^12.18.0",
     "rxjs": "~7.8.0",

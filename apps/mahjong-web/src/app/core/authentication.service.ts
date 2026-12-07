@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   Auth as FirebaseAuthentication,
@@ -7,6 +7,7 @@ import {
   signOut as firebaseSignOut,
   user,
 } from '@angular/fire/auth';
+import { environment } from '../../environments/environment';
 import { isFirebaseConfigured } from '../../environments/firebase';
 import { AuthenticationProviderId } from './authentication/authentication-provider-id';
 import type { AuthenticationProvider } from './authentication/authentication-provider';
@@ -19,6 +20,7 @@ import {
 } from './authentication/oauth-callback-state';
 import { SignInPhase } from './authentication/sign-in-phase';
 import { TwitchAuthenticationProvider } from './authentication/twitch-authentication.provider';
+import { fetchUserRecordDisplayName } from './fetch-user-record-display-name';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
@@ -33,6 +35,9 @@ export class AuthenticationService {
     ? toSignal(user(this.firebaseAuthentication), { initialValue: null as User | null })
     : signal<User | null>(null);
   readonly userId = computed(() => this.user()?.uid ?? null);
+  /** Firestore `users.displayName` (not Firebase Auth). */
+  readonly userRecordDisplayName = signal<string | null>(null);
+  readonly signedInDisplayName = computed(() => this.userRecordDisplayName());
 
   constructor() {
     const configuredProviders = inject(AUTHENTICATION_PROVIDERS, { optional: true }) ?? [
@@ -40,6 +45,15 @@ export class AuthenticationService {
       inject(GoogleAuthenticationProvider),
     ];
     this.providersById = new Map(configuredProviders.map((provider) => [provider.id, provider]));
+
+    effect(() => {
+      const signedInUser = this.user();
+      if (!signedInUser) {
+        this.userRecordDisplayName.set(null);
+        return;
+      }
+      void this.refreshUserRecordDisplayName(signedInUser);
+    });
   }
 
   beginSignIn(providerId: AuthenticationProviderId): void {
@@ -109,10 +123,29 @@ export class AuthenticationService {
 
   async signOut(): Promise<void> {
     this.error.set(null);
+    this.userRecordDisplayName.set(null);
     if (!this.firebaseAuthentication) {
       return;
     }
     await firebaseSignOut(this.firebaseAuthentication);
+  }
+
+  private async refreshUserRecordDisplayName(signedInUser: User): Promise<void> {
+    const userUid = signedInUser.uid;
+    try {
+      const idToken = await signedInUser.getIdToken();
+      const displayName = await fetchUserRecordDisplayName(
+        environment.authExchangeBaseUrl,
+        idToken,
+      );
+      if (this.user()?.uid === userUid) {
+        this.userRecordDisplayName.set(displayName);
+      }
+    } catch {
+      if (this.user()?.uid === userUid) {
+        this.userRecordDisplayName.set(null);
+      }
+    }
   }
 
   private getProvider(providerId: AuthenticationProviderId): AuthenticationProvider {

@@ -6,10 +6,10 @@
         >Home</a
       >
       <a routerLink="/lobby" routerLinkActive="active">Lobby</a>
-      @if (authentication.user(); as signedInUser) {
-        <span class="signed-in-user">{{
-          signedInUser.displayName || signedInUser.email || signedInUser.uid
-        }}</span>
+      @if (authentication.user()) {
+        @if (authentication.signedInDisplayName(); as displayName) {
+          <span class="signed-in-user">{{ displayName }}</span>
+        }
         <button type="button" (click)="authentication.signOut()">Sign out</button>
       } @else {
         <a routerLink="/login" routerLinkActive="active">Sign in</a>

@@ -12,12 +12,12 @@ import {
   type CreateRoomClientMessage,
   type JoinRoomClientMessage,
 } from '@paifu/game-protocol';
-import { UserRecordNotFoundError, UserRecordStore } from '@paifu/oauth-exchange';
+import { UserRecordNotFoundError } from '@paifu/oauth-exchange';
+import { getUserRecordStore } from '../get-user-record-store.js';
 import {
   FirebaseAuthUnavailableError,
   verifyFirebaseIdToken,
 } from '../auth/verify-firebase-id-token.js';
-import { getFirebaseAuth } from '../firebase-admin.js';
 import type { LobbyRoomManager } from '../lobby/lobby-room-manager.js';
 import { WebSocketAuthenticationState } from './web-socket-authentication-state.js';
 
@@ -139,16 +139,6 @@ async function handleAuthenticate(
     onFailure();
     sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Invalid or expired ID token');
   }
-}
-
-let userRecordStore: UserRecordStore | undefined;
-
-function getUserRecordStore(): UserRecordStore {
-  if (getFirebaseAuth() === null) {
-    throw new FirebaseAuthUnavailableError();
-  }
-  userRecordStore ??= new UserRecordStore();
-  return userRecordStore;
 }
 
 function getJoinProfileErrorMessage(error: unknown): string {
