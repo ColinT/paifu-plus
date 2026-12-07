@@ -3,6 +3,7 @@ import {
   ClientMessageType,
   GameActionKind,
   MatchGamePhase,
+  MatchSnapshotHandKind,
   encodeJson,
   parseServerMessage,
   type GameAction,
@@ -108,7 +109,10 @@ export class GameRoomSessionService {
       return;
     }
     const snap = link.hand.snapshot;
-    const legal = snap.legalActions.find(
+    if (snap.hand.kind !== MatchSnapshotHandKind.Shown) {
+      return;
+    }
+    const legal = snap.hand.legalActions.find(
       (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileIndex,
     );
     if (!legal || legal.kind !== GameActionKind.Discard) return;

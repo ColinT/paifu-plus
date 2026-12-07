@@ -1,6 +1,12 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { GameActionKind, MatchGamePhase, type GameAction } from '@paifu/game-protocol';
+import {
+  GameActionKind,
+  MatchGamePhase,
+  MatchSnapshotHandKind,
+  type GameAction,
+  type MatchSnapshotHandShown,
+} from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 
@@ -25,27 +31,30 @@ export class TablePageComponent {
     return link.hand;
   });
 
-  readonly concealed = computed(() => {
-    const hand = this.handView();
-    return hand.kind === HandViewKind.Shown ? (hand.snapshot.concealed ?? []) : [];
+  readonly shownMatchHand = computed((): MatchSnapshotHandShown | undefined => {
+    const link = this.handView();
+    if (link.kind !== HandViewKind.Shown) {
+      return undefined;
+    }
+    const matchHand = link.snapshot.hand;
+    return matchHand.kind === MatchSnapshotHandKind.Shown ? matchHand : undefined;
   });
 
+  readonly concealed = computed(() => this.shownMatchHand()?.concealed ?? []);
+
   readonly legalDiscards = computed(() => {
-    const hand = this.handView();
-    if (hand.kind !== HandViewKind.Shown) return [];
-    return hand.snapshot.legalActions.filter(
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined) {
+      return [];
+    }
+    return matchHand.legalActions.filter(
       (action: GameAction) => action.kind === GameActionKind.Discard,
     );
   });
 
   readonly tileLabels = computed(() => {
-    const hand = this.handView();
-    return hand.kind === HandViewKind.Shown ? hand.snapshot.tileLabels : [];
-  });
-
-  readonly shownSnapshot = computed(() => {
-    const hand = this.handView();
-    return hand.kind === HandViewKind.Shown ? hand.snapshot : undefined;
+    const link = this.handView();
+    return link.kind === HandViewKind.Shown ? link.snapshot.tileLabels : [];
   });
 
   protected readonly HandViewKind = HandViewKind;

@@ -2,9 +2,12 @@ import {
   ExhaustiveDrawDeclarationMode,
   KyokuTurnPhase,
   MatchGamePhase,
+  MatchSnapshotHandKind,
   type GameAction,
   type MatchSnapshot,
+  type MatchSnapshotHand,
   type Player,
+  type SnapshotSeatState,
 } from '@paifu/game-protocol';
 import { toMeld } from './meld.js';
 import { toKyoku } from './to-kyoku.js';
@@ -16,10 +19,38 @@ import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/origina
 import type { RiichiRuleset } from './riichi-ruleset.js';
 import { gameActionToWire } from './wire-game-action.js';
 import { getTileCatalogWireLabels } from './tile-definition-label.js';
+import type { TileCatalog } from './tile-catalog.js';
 import { wireTiles } from './wire-tile.js';
 
 export function originalSeatFromWireSeat(seat: SeatIndex): OriginalSeat {
   return ORIGINAL_SEATS_COMPASS_ORDER[seat]!;
+}
+
+function createEmptySnapshotSeats(): SnapshotSeatState[] {
+  return [{ occupied: false }, { occupied: false }, { occupied: false }, { occupied: false }];
+}
+
+function setSnapshotSeatPlayer(seats: SnapshotSeatState[], player: Player): void {
+  seats[player.seat] = { occupied: true, player };
+}
+
+function buildMatchSnapshotHand(
+  kyoku: KyokuState | null,
+  catalog: TileCatalog | null,
+  viewerSeat: SeatIndex | null,
+  legalActions: GameAction[],
+): MatchSnapshotHand {
+  if (!kyoku || viewerSeat === null) {
+    return { kind: MatchSnapshotHandKind.Absent };
+  }
+  const concealed = catalog === null ? [] : wireTiles(catalog, kyoku.players[viewerSeat].concealed);
+  return {
+    kind: MatchSnapshotHandKind.Shown,
+    kyoku: toKyoku(kyoku),
+    selfSeat: viewerSeat,
+    concealed,
+    legalActions,
+  };
 }
 
 export function buildMatchSnapshot(
@@ -35,10 +66,10 @@ export function buildMatchSnapshot(
   const tileCatalog = catalog ? [...catalog.definitionIds] : [];
   const tileLabels = catalog ? getTileCatalogWireLabels(catalog) : [];
 
-  const seats: (Player | null)[] = [null, null, null, null];
+  const seats = createEmptySnapshotSeats();
   if (kyoku && catalog) {
     for (const player of kyoku.players) {
-      seats[player.seat] = {
+      setSnapshotSeatPlayer(seats, {
         seat: player.seat,
         playerId: player.playerId,
         displayName: player.displayName,
@@ -50,12 +81,12 @@ export function buildMatchSnapshot(
           tsumogiri: pondEntry.tsumogiri,
         })),
         concealedCount: player.concealed.length,
-      };
+      });
     }
   } else {
     for (const binding of seatBindings) {
       if (!binding) continue;
-      seats[binding.seat] = {
+      setSnapshotSeatPlayer(seats, {
         seat: binding.seat,
         playerId: binding.playerId,
         displayName: binding.displayName,
@@ -64,7 +95,7 @@ export function buildMatchSnapshot(
         melds: [],
         discards: [],
         concealedCount: 0,
-      };
+      });
     }
   }
 
@@ -73,10 +104,7 @@ export function buildMatchSnapshot(
     legalActions = getLegalActions(kyoku, viewerSeat, ruleset);
   }
 
-  const concealed =
-    kyoku && catalog && viewerSeat !== null
-      ? wireTiles(catalog, kyoku.players[viewerSeat].concealed)
-      : null;
+  const hand = buildMatchSnapshotHand(kyoku, catalog, viewerSeat, legalActions);
 
   return {
     rulesetId,
@@ -87,10 +115,7 @@ export function buildMatchSnapshot(
     exhaustiveDrawDeclarationMode:
       ruleset?.exhaustiveDrawDeclarationMode ?? ExhaustiveDrawDeclarationMode.Automatic,
     seats,
-    kyoku: kyoku ? toKyoku(kyoku) : null,
-    selfSeat: viewerSeat,
-    concealed,
-    legalActions,
+    hand,
   };
 }
 
@@ -114,10 +139,10 @@ export function buildMatchSnapshotFromRecord(
     kyoku = bindPlayerIds(engine.project(record, ruleset), seatBindings);
   }
 
-  const seats: (Player | null)[] = [null, null, null, null];
+  const seats = createEmptySnapshotSeats();
   if (kyoku) {
     for (const player of kyoku.players) {
-      seats[player.seat] = {
+      setSnapshotSeatPlayer(seats, {
         seat: player.seat,
         playerId: player.playerId,
         displayName: player.displayName,
@@ -129,14 +154,14 @@ export function buildMatchSnapshotFromRecord(
           tsumogiri: pondEntry.tsumogiri,
         })),
         concealedCount: player.concealed.length,
-      };
+      });
     }
   } else {
     for (const binding of seatBindings) {
       if (!binding) continue;
       const original = originalSeatFromWireSeat(binding.seat);
       const score = record?.match.scores.get(original) ?? ruleset.startingScore;
-      seats[binding.seat] = {
+      setSnapshotSeatPlayer(seats, {
         seat: binding.seat,
         playerId: binding.playerId,
         displayName: binding.displayName,
@@ -145,7 +170,7 @@ export function buildMatchSnapshotFromRecord(
         melds: [],
         discards: [],
         concealedCount: 0,
-      };
+      });
     }
   }
 
@@ -156,8 +181,7 @@ export function buildMatchSnapshotFromRecord(
     legalActions = tileActions.map((action) => gameActionToWire(catalog, action));
   }
 
-  const concealed =
-    kyoku && viewerSeat !== null ? wireTiles(catalog, kyoku.players[viewerSeat].concealed) : null;
+  const hand = buildMatchSnapshotHand(kyoku, catalog, viewerSeat, legalActions);
 
   return {
     rulesetId,
@@ -167,9 +191,6 @@ export function buildMatchSnapshotFromRecord(
     tileLabels,
     exhaustiveDrawDeclarationMode: ruleset.exhaustiveDrawDeclarationMode,
     seats,
-    kyoku: kyoku ? toKyoku(kyoku) : null,
-    selfSeat: viewerSeat,
-    concealed,
-    legalActions,
+    hand,
   };
 }

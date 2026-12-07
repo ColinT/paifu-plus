@@ -24,4 +24,11 @@ When a value can be in one of several **known modes** (lobby vs in-hand, linked 
 - `socket: WebSocket | null` for an uninitialized handle (not a domain mode).
 - `readonly failureMessage?: string` on a single **Unlinked** variant when the variant tag already says “not in a room.”
 
+**`MatchSnapshot`**
+
+- `seats`: `SnapshotSeatState` (`occupied: false` | `occupied: true` + `player`) — not `Player | null`.
+- `hand`: `MatchSnapshotHand` (`Absent` | `Shown` with `kyoku`, `selfSeat`, `concealed`, `legalActions`) — not nullable top-level kyoku / concealed / selfSeat.
+
+Wire parser may normalize legacy `null` seats and flat kyoku fields at the trust boundary; new snapshots emit `hand` and `occupied` only.
+
 Complements `no-string-unions.mdc` (enum tags) and lobby seat shapes in `@paifu/game-protocol`.

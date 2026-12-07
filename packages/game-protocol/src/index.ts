@@ -43,6 +43,17 @@ export {
 } from './message-types.js';
 
 export { MatchGamePhase } from './match-game-phase.js';
+export { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
+export type {
+  MatchSnapshotHand,
+  MatchSnapshotHandAbsent,
+  MatchSnapshotHandShown,
+} from './parse-match-snapshot-hand.js';
+export type {
+  EmptySnapshotSeatState,
+  OccupiedSnapshotSeatState,
+  SnapshotSeatState,
+} from './parse-match-snapshot-seat-state.js';
 export { KyokuTurnPhase } from './kyoku-turn-phase.js';
 export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
 export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
