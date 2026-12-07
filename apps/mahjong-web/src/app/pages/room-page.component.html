@@ -5,7 +5,7 @@
   <p>Connecting…</p>
 } @else {
   <p>Ruleset: {{ state.rulesetId }} · revision {{ state.revision }}</p>
-  @if (state.canStart) {
+  @if (state.isReadyToStart) {
     <p class="ready-banner">
       All players are ready — match can start (gameplay not in this build).
     </p>

@@ -17,7 +17,7 @@ export type RoomStateServerMessage = {
   readonly seats: readonly RoomSeatState[];
   readonly hostSeat: number;
   readonly selfSeat?: number;
-  readonly canStart: boolean;
+  readonly isReadyToStart: boolean;
 };
 
 function parseBooleanField(value: unknown, fieldPath: string): boolean {
@@ -62,6 +62,6 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
       record['selfSeat'] === undefined || record['selfSeat'] === null
         ? undefined
         : parseNumberOrThrow(record['selfSeat'], 'Room state selfSeat must be a number'),
-    canStart: parseBooleanField(record['canStart'], 'canStart'),
+    isReadyToStart: parseBooleanField(record['isReadyToStart'], 'isReadyToStart'),
   };
 }

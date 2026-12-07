@@ -31,6 +31,7 @@ type SlotOccupant = {
 };
 
 export class LobbyRoom {
+  /** Increments on every lobby mutation; clients use it to ignore stale `room_state`. */
   revision = 0;
   readonly players = new Map<string, RoomPlayer>();
   private readonly slots: (SlotOccupant | undefined)[];
@@ -80,7 +81,7 @@ export class LobbyRoom {
     if (this.players.size === 0) {
       return leaveLobbyOk(true);
     }
-    this.bumpRevision();
+    this.incrementRevision();
     this.broadcastRoomState();
     return leaveLobbyOk(false);
   }
@@ -96,7 +97,7 @@ export class LobbyRoom {
       throw new Error('invariant: seated player missing slot occupant');
     }
     this.slots[player.seat] = { ...slot, ready };
-    this.bumpRevision();
+    this.incrementRevision();
     this.broadcastRoomState();
     return lobbyRoomOk();
   }
@@ -129,22 +130,22 @@ export class LobbyRoom {
       seat,
       ready: false,
     });
-    this.bumpRevision();
+    this.incrementRevision();
     this.broadcastRoomState();
     return lobbyRoomOk();
   }
 
-  private seatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
+  private getSeatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
     return this.slots.map((slot) =>
       slot ? { occupied: true, ready: slot.ready } : { occupied: false, ready: false },
     );
   }
 
-  private bumpRevision(): void {
+  private incrementRevision(): void {
     this.revision += 1;
   }
 
-  private roomStatePayload(viewerConnectionId: string): RoomStateServerMessage {
+  private getRoomStatePayload(viewerConnectionId: string): RoomStateServerMessage {
     const viewer = this.players.get(viewerConnectionId);
     if (!viewer) {
       throw new Error('room state broadcast for unknown connection');
@@ -168,13 +169,13 @@ export class LobbyRoom {
       seats,
       hostSeat: 0,
       selfSeat: viewer.seat,
-      canStart: this.ruleset.canStart(this.seatSnapshots()),
+      isReadyToStart: this.ruleset.isReadyToStart(this.getSeatSnapshots()),
     };
   }
 
   private broadcastRoomState(): void {
     for (const player of this.players.values()) {
-      const msg = encodeJson(this.roomStatePayload(player.connectionId));
+      const msg = encodeJson(this.getRoomStatePayload(player.connectionId));
       if (player.socket.readyState === player.socket.OPEN) {
         player.socket.send(msg);
       }

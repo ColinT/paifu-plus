@@ -8,10 +8,10 @@ export interface LobbyRuleset {
   readonly id: string;
   readonly displayName: string;
   readonly seatCount: number;
-  canStart(seats: readonly LobbySeatSnapshot[]): boolean;
+  isReadyToStart(seats: readonly LobbySeatSnapshot[]): boolean;
 }
 
-export function allOccupiedAndReady(seats: readonly LobbySeatSnapshot[]): boolean {
+export function isAllOccupiedAndReady(seats: readonly LobbySeatSnapshot[]): boolean {
   if (seats.length === 0) return false;
   return seats.every((seat) => seat.occupied && seat.ready);
 }

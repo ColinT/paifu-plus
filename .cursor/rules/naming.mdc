@@ -1,0 +1,16 @@
+---
+description: Readable names; get/is prefixes for pure queries and booleans
+alwaysApply: true
+---
+
+# Naming
+
+Do not use **single-character** variable, parameter, or callback argument names except conventional `index` in small loops.
+
+Do not abbreviate **`error`** as `err`.
+
+**Pure queries** — methods or functions that **return a value** and do not mutate state should use a **`get`** prefix (e.g. `getSeatSnapshots()`, `getRoomStatePayload()`).
+
+**Booleans** — properties, methods, and functions that return `boolean` should use an **`is`** prefix (e.g. `isReadyToStart`, `isAllOccupiedAndReady()`). Wire JSON field names follow the same rule when they are booleans.
+
+Exception: protocol or domain names already frozen in external specs should stay as documented.

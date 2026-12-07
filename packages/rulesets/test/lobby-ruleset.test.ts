@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allOccupiedAndReady } from '../src/lobby-ruleset.js';
+import { isAllOccupiedAndReady } from '../src/lobby-ruleset.js';
 import { lobbyFourRuleset } from '../src/lobby-four-ruleset.js';
 
 describe('lobby rulesets', () => {
@@ -10,10 +10,10 @@ describe('lobby rulesets', () => {
       { occupied: false, ready: false },
       { occupied: false, ready: false },
     ];
-    expect(lobbyFourRuleset.canStart(partial)).toBe(false);
+    expect(lobbyFourRuleset.isReadyToStart(partial)).toBe(false);
 
     const ready = partial.map(() => ({ occupied: true, ready: true }));
-    expect(lobbyFourRuleset.canStart(ready)).toBe(true);
-    expect(allOccupiedAndReady(ready)).toBe(true);
+    expect(lobbyFourRuleset.isReadyToStart(ready)).toBe(true);
+    expect(isAllOccupiedAndReady(ready)).toBe(true);
   });
 });
