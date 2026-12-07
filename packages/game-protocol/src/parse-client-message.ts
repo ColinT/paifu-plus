@@ -1,12 +1,17 @@
 import { ClientMessageType, type ClientMessage } from './message-types.js';
 import { createStringSet, parseRecordOrThrow, parseStringFromSetOrThrow } from '@paifu/parse';
+import { parseAssignCpuClientMessage } from './parse-assign-cpu-client-message.js';
 import { parseAuthenticateClientMessage } from './parse-authenticate-client-message.js';
 import { parseCancelReadyClientMessage } from './parse-cancel-ready-client-message.js';
 import { parseCreateRoomClientMessage } from './parse-create-room-client-message.js';
+import { parseGameActionClientMessage } from './parse-game-action-client-message.js';
 import { parseJoinRoomClientMessage } from './parse-join-room-client-message.js';
+import { parseKickPlayerClientMessage } from './parse-kick-player-client-message.js';
 import { parseLeaveRoomClientMessage } from './parse-leave-room-client-message.js';
 import { parsePingClientMessage } from './parse-ping-client-message.js';
 import { parseSetReadyClientMessage } from './parse-set-ready-client-message.js';
+import { parseStartMatchClientMessage } from './parse-start-match-client-message.js';
+import { parseUnassignCpuClientMessage } from './parse-unassign-cpu-client-message.js';
 
 const CLIENT_MESSAGE_TYPE_SET = createStringSet(
   ClientMessageType.Authenticate,
@@ -16,6 +21,11 @@ const CLIENT_MESSAGE_TYPE_SET = createStringSet(
   ClientMessageType.LeaveRoom,
   ClientMessageType.SetReady,
   ClientMessageType.CancelReady,
+  ClientMessageType.AssignCpu,
+  ClientMessageType.UnassignCpu,
+  ClientMessageType.KickPlayer,
+  ClientMessageType.StartMatch,
+  ClientMessageType.GameAction,
 );
 
 export function parseClientMessage(raw: unknown): ClientMessage {
@@ -40,6 +50,16 @@ export function parseClientMessage(raw: unknown): ClientMessage {
       return parseSetReadyClientMessage(record);
     case ClientMessageType.CancelReady:
       return parseCancelReadyClientMessage(record);
+    case ClientMessageType.AssignCpu:
+      return parseAssignCpuClientMessage(record);
+    case ClientMessageType.UnassignCpu:
+      return parseUnassignCpuClientMessage(record);
+    case ClientMessageType.KickPlayer:
+      return parseKickPlayerClientMessage(record);
+    case ClientMessageType.StartMatch:
+      return parseStartMatchClientMessage(record);
+    case ClientMessageType.GameAction:
+      return parseGameActionClientMessage(record);
     default:
       throw new Error(`Unknown client message type: ${wireType}`);
   }

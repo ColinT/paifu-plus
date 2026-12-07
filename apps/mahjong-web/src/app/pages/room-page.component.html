@@ -8,29 +8,35 @@
 } @else if (!state) {
   <p>Connecting…</p>
 } @else {
-  <p>Ruleset: {{ state.rulesetId }} · revision {{ state.revision }}</p>
-  @if (state.isReadyToStart) {
-    <p class="ready-banner">
-      All players are ready — match can start (gameplay not in this build).
-    </p>
+  <p>Ruleset: {{ state.rulesetId }} · phase {{ state.gamePhase }}</p>
+  @if (state.isReadyToStart && state.gamePhase === MatchGamePhase.Waiting) {
+    <p class="ready-banner">Everyone is ready — host can start the hand.</p>
   }
 
   <ul class="seats">
     @for (seat of state.seats; track $index) {
       <li>
-        <strong>Seat {{ $index }}</strong>
-        @if (seat.occupied) {
-          — {{ seat.displayName }}
+        <strong>{{ seatLabel(seat, $index) }}</strong>
+        @if (seat.occupied && seat.kind === RoomSeatKind.Human) {
           @if (seat.ready) {
             (ready)
           } @else {
             (not ready)
           }
-          @if (state.selfSeat === $index) {
-            <span> — you</span>
+        }
+        @if (state.selfSeat === $index) {
+          <span> — you</span>
+        }
+        @if (isHost() && state.gamePhase === MatchGamePhase.Waiting) {
+          @if (!seat.occupied) {
+            <button type="button" (click)="assignCpu($index)">Add CPU</button>
           }
-        } @else {
-          — empty
+          @if (seat.occupied && seat.kind === RoomSeatKind.Cpu) {
+            <button type="button" (click)="unassignCpu($index)">Remove CPU</button>
+          }
+          @if (seat.occupied && seat.kind === RoomSeatKind.Human && $index !== state.selfSeat) {
+            <button type="button" (click)="kick($index)">Remove player</button>
+          }
         }
       </li>
     }
@@ -42,6 +48,9 @@
     }
     @if (isSelfReady()) {
       <button type="button" (click)="cancelReady()">Cancel ready</button>
+    }
+    @if (isHost() && state.isReadyToStart && state.gamePhase === MatchGamePhase.Waiting) {
+      <button type="button" (click)="start()">Start hand</button>
     }
     <button type="button" (click)="leave()">Leave room</button>
   </div>

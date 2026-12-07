@@ -3,13 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Lobby and match ruleset presets.",
+  "description": "Riichi ruleset presets and match engines.",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@paifu/game-protocol": "*",
+    "@paifu/riichi-core": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

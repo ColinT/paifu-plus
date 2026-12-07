@@ -1,0 +1,17 @@
+<p><a [routerLink]="['/room', roomId()]">← Room</a> — Table {{ roomId() }}</p>
+
+@if (snapshot(); as snap) {
+  <section>
+    <h2>Your hand (seat {{ snap.selfSeat }})</h2>
+    <div class="hand">
+      @for (tile of concealed(); track $index) {
+        <button type="button" [disabled]="!canDiscard(tile)" (click)="discard(tile)">
+          {{ tileLabel(tile) }}
+        </button>
+      }
+    </div>
+    <p>Phase: {{ snap.kyoku?.phase }} · Legal discards: {{ legalDiscards().length }}</p>
+  </section>
+} @else {
+  <p>Waiting for match state…</p>
+}
