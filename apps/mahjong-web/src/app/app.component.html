@@ -7,7 +7,7 @@
       >
       <a routerLink="/lobby" routerLinkActive="active">Lobby</a>
       @if (authentication.user()) {
-        @if (authentication.signedInDisplayName(); as displayName) {
+        @if (authentication.userRecordDisplayName(); as displayName) {
           <span class="signed-in-user">{{ displayName }}</span>
         }
         <button type="button" (click)="authentication.signOut()">Sign out</button>
