@@ -239,3 +239,165 @@ export function createRoundedPrismBandedWallMeshes(
     topFaceMesh: buildProfileCapMesh(height, true),
   };
 }
+
+function appendQuad(
+  positions: number[],
+  uvs: number[],
+  indices: number[],
+  bottomY: number,
+  topY: number,
+  aX: number,
+  aZ: number,
+  bX: number,
+  bZ: number,
+  cX: number,
+  cZ: number,
+  dX: number,
+  dZ: number,
+): void {
+  const baseIndex = positions.length / 3;
+  const pushVertex = (x: number, y: number, z: number, u: number, v: number): void => {
+    positions.push(x, y, z);
+    uvs.push(u, v);
+  };
+  pushVertex(aX, bottomY, aZ, 0, 0);
+  pushVertex(bX, bottomY, bZ, 1, 0);
+  pushVertex(cX, topY, cZ, 1, 1);
+  pushVertex(dX, topY, dZ, 0, 1);
+  indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
+  indices.push(baseIndex, baseIndex + 2, baseIndex + 3);
+}
+
+function buildRectWallBandMesh(
+  device: GraphicsDevice,
+  halfWidth: number,
+  halfDepth: number,
+  bottomY: number,
+  topY: number,
+): Mesh {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const halfWidthValue = halfWidth;
+  const halfDepthValue = halfDepth;
+  appendQuad(
+    positions,
+    uvs,
+    indices,
+    bottomY,
+    topY,
+    -halfWidthValue,
+    halfDepthValue,
+    halfWidthValue,
+    halfDepthValue,
+    halfWidthValue,
+    halfDepthValue,
+    -halfWidthValue,
+    halfDepthValue,
+  );
+  appendQuad(
+    positions,
+    uvs,
+    indices,
+    bottomY,
+    topY,
+    halfWidthValue,
+    -halfDepthValue,
+    -halfWidthValue,
+    -halfDepthValue,
+    -halfWidthValue,
+    -halfDepthValue,
+    halfWidthValue,
+    -halfDepthValue,
+  );
+  appendQuad(
+    positions,
+    uvs,
+    indices,
+    bottomY,
+    topY,
+    halfWidthValue,
+    -halfDepthValue,
+    halfWidthValue,
+    halfDepthValue,
+    halfWidthValue,
+    halfDepthValue,
+    halfWidthValue,
+    -halfDepthValue,
+  );
+  appendQuad(
+    positions,
+    uvs,
+    indices,
+    bottomY,
+    topY,
+    -halfWidthValue,
+    halfDepthValue,
+    -halfWidthValue,
+    -halfDepthValue,
+    -halfWidthValue,
+    -halfDepthValue,
+    -halfWidthValue,
+    halfDepthValue,
+  );
+
+  const mesh = new Mesh(device);
+  mesh.setPositions(positions, 3);
+  mesh.setNormals(calculateNormals(positions, indices));
+  mesh.setUvs(0, uvs, 2);
+  mesh.setIndices(indices);
+  mesh.update();
+  return mesh;
+}
+
+function buildFlatRectTopMesh(
+  device: GraphicsDevice,
+  halfWidth: number,
+  halfDepth: number,
+  topY: number,
+): Mesh {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const pushTopVertex = (x: number, z: number, u: number, v: number): void => {
+    positions.push(x, topY, z);
+    uvs.push(u, v);
+  };
+
+  pushTopVertex(-halfWidth, -halfDepth, 0, 0);
+  pushTopVertex(halfWidth, -halfDepth, 1, 0);
+  pushTopVertex(halfWidth, halfDepth, 1, 1);
+  pushTopVertex(-halfWidth, halfDepth, 0, 1);
+  indices.push(0, 2, 1, 0, 3, 2);
+
+  const mesh = new Mesh(device);
+  mesh.setPositions(positions, 3);
+  mesh.setNormals(calculateNormals(positions, indices));
+  mesh.setUvs(0, uvs, 2);
+  mesh.setIndices(indices);
+  mesh.update();
+  return mesh;
+}
+
+/**
+ * Axis-aligned rectangular prism (no rounded footprint). Top cap is a flat rectangle so the
+ * face texture (with its own rounded alpha) is not pinched on a curved mesh.
+ */
+export function createBandedRectangularPrismMeshes(
+  device: GraphicsDevice,
+  width: number,
+  depth: number,
+  height: number,
+  bottomBandHeightFraction: number = ROUNDED_TILE_SIDE_CARAMEL_HEIGHT_FRACTION,
+): RoundedPrismBandedWallMeshes {
+  const halfWidth = width * 0.5;
+  const halfDepth = depth * 0.5;
+  const splitY = height * bottomBandHeightFraction;
+  return {
+    lowerMesh: buildRectWallBandMesh(device, halfWidth, halfDepth, 0, splitY),
+    upperMesh: buildRectWallBandMesh(device, halfWidth, halfDepth, splitY, height),
+    topFaceMesh: buildFlatRectTopMesh(device, halfWidth, halfDepth, height),
+  };
+}
