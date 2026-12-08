@@ -16,6 +16,9 @@ export { TABLE_FELT_TOP_Y };
 export const TABLE_CAMERA_POSITION = new Vec3(0, 5.6, 4.35);
 export const TABLE_CAMERA_FOV = 36;
 
+/** Half edge length of the square table compass widget on the felt (world units). */
+export const TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT = 0.62;
+
 /** Compass seats: East, South, West, North (matches {@link ORIGINAL_SEATS_COMPASS_ORDER} index). */
 export const COMPASS_SEAT_WORLD_POSITIONS: readonly Vec3[] = [
   new Vec3(0, 0.2, -3.15),
@@ -38,11 +41,7 @@ const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH * 1.02;
 
 const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH * 1.06;
 
-/**
- * How far from each compass marker toward table center (0,0) the discard pond center sits, as a
- * fraction of marker distance (higher = closer to center).
- */
-const DISCARD_POND_CENTER_FRACTION_FROM_SEAT = 0.68;
+const DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.14;
 
 type DiscardPondLayout = {
   readonly rowStep: Vec3;
@@ -86,7 +85,12 @@ export function getDiscardPondLayoutForSeat(seatPosition: Vec3): DiscardPondLayo
   const rowSpan = (DISCARD_POND_TILES_PER_ROW - 1) * DISCARD_TILE_PITCH_ALONG_ROW;
   const halfRowSpan = rowSpan * 0.5;
   const distanceFromCenter = Math.hypot(seatPosition.x, seatPosition.z);
-  const pondCenterDistance = distanceFromCenter * DISCARD_POND_CENTER_FRACTION_FROM_SEAT;
+  const pondNearEdgeFromCenter =
+    TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT + DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET;
+  const pondCenterDistance = Math.max(
+    0.32,
+    distanceFromCenter - pondNearEdgeFromCenter - DISCARD_TILE_WORLD_DEPTH * 0.5,
+  );
   scratchPondCenter.copy(towardCenter).mulScalar(pondCenterDistance);
   scratchFirstTile.copy(scratchPondCenter);
   scratchRowTangent.copy(rowTangent).mulScalar(-halfRowSpan);

@@ -4,6 +4,7 @@ import {
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
+  getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
   getTileDisplayLabel,
@@ -48,24 +49,26 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   }
 
   const kyoku = matchHand.kyoku;
-  const roundWindLabel = getWindDisplayLabel(getRoundWindForRoundIndex(kyoku.round));
+  const roundWind = getRoundWindForRoundIndex(kyoku.round);
+  const roundWindLabel = getWindDisplayLabel(roundWind);
+  const handInRound = getRoundHandDisplayNumber(kyoku.round, kyoku.dealerOriginalSeat);
   const compassCenter = {
-    roundWindLine: `${roundWindLabel} · honba ${kyoku.honba}`,
+    roundTitle: `${roundWindLabel} ${handInRound}`,
     riichiSticks: kyoku.riichiSticks,
     wallRemaining: kyoku.wallRemaining,
   };
 
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
     const seatState = snapshot.seats[seatIndex];
-    const seatWindLabel = getWindDisplayLabel(
-      getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat),
-    );
+    const seatWind = getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat);
+    const seatWindLabel = getWindDisplayLabel(seatWind);
     const isDealer = originalSeat === kyoku.dealerOriginalSeat;
     if (!seatState?.occupied) {
       return {
         originalSeat,
         displayName: '',
         score: 0,
+        seatWind,
         seatWindLabel,
         isDealer,
         isRiichi: false,
@@ -82,6 +85,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       originalSeat,
       displayName: seatState.player.displayName,
       score: seatState.player.score,
+      seatWind,
       seatWindLabel,
       isDealer,
       isRiichi: seatState.player.riichi,

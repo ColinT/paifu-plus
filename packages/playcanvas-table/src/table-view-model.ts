@@ -1,4 +1,4 @@
-import type { OriginalSeat, TileId } from '@paifu/game-protocol';
+import type { OriginalSeat, TileId, Wind } from '@paifu/game-protocol';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 
 export type TableHandTile = {
@@ -20,6 +20,7 @@ export type TableSeatView = {
   readonly originalSeat: OriginalSeat;
   readonly displayName: string;
   readonly score: number;
+  readonly seatWind: Wind;
   readonly seatWindLabel: string;
   readonly isDealer: boolean;
   readonly isRiichi: boolean;
@@ -28,7 +29,8 @@ export type TableSeatView = {
 };
 
 export type TableCompassCenter = {
-  readonly roundWindLine: string;
+  /** Center title, e.g. round wind and hand index within the round. */
+  readonly roundTitle: string;
   readonly riichiSticks: number;
   readonly wallRemaining: number;
 };

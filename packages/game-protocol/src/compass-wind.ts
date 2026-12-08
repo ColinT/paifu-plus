@@ -18,12 +18,23 @@ const WIND_DISPLAY_LABEL: Readonly<Record<Wind, string>> = {
   [Wind.North]: 'North',
 };
 
+const WIND_COMPASS_LETTER: Readonly<Record<Wind, string>> = {
+  [Wind.East]: 'E',
+  [Wind.South]: 'S',
+  [Wind.West]: 'W',
+  [Wind.North]: 'N',
+};
+
 export function getWindForCompassSeatIndex(seatIndex: number): Wind | undefined {
   return WINDS_IN_COMPASS_SEAT_ORDER[seatIndex];
 }
 
 export function getWindDisplayLabel(wind: Wind): string {
   return WIND_DISPLAY_LABEL[wind];
+}
+
+export function getWindCompassLetter(wind: Wind): string {
+  return WIND_COMPASS_LETTER[wind];
 }
 
 export function getWindDisplayLabelForCompassSeatIndex(seatIndex: number): string {
@@ -59,4 +70,14 @@ export function getSeatWindForOriginalSeat(
   const turnOrderIndex =
     (seatOrdinal - dealerOrdinal + YONMA_COMPASS_SEAT_COUNT) % YONMA_COMPASS_SEAT_COUNT;
   return WINDS_IN_COMPASS_SEAT_ORDER[turnOrderIndex]!;
+}
+
+/** Dealer hand index within the current round wind (1–4), for table compass titles. */
+export function getRoundHandDisplayNumber(round: number, dealerOriginalSeat: OriginalSeat): number {
+  const roundWindOrdinal =
+    ((round % YONMA_COMPASS_SEAT_COUNT) + YONMA_COMPASS_SEAT_COUNT) % YONMA_COMPASS_SEAT_COUNT;
+  const dealerOrdinal = getOriginalSeatOrdinal(dealerOriginalSeat);
+  return (
+    ((dealerOrdinal - roundWindOrdinal + YONMA_COMPASS_SEAT_COUNT) % YONMA_COMPASS_SEAT_COUNT) + 1
+  );
 }

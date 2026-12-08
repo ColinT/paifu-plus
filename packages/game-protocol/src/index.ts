@@ -69,8 +69,10 @@ export { Yaku } from './yaku.js';
 export { Wind } from './wind.js';
 export {
   WINDS_IN_COMPASS_SEAT_ORDER,
+  getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
+  getWindCompassLetter,
   getWindDisplayLabel,
   getWindDisplayLabelForCompassSeatIndex,
   getWindForCompassSeatIndex,
