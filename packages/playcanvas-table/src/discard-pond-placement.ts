@@ -1,4 +1,5 @@
 import { Vec3 } from 'playcanvas';
+import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import {
   DISCARD_TILE_FELT_SURFACE_CLEARANCE,
   TABLE_FELT_TOP_Y,
@@ -32,7 +33,7 @@ export const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH;
 /** Face-up tile: row step matches face depth toward the seat. */
 export const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH;
 
-export const DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.14;
+export { DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET as DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET } from './table-discard-alignment-tuning.js';
 
 export type SeatViewBasisXZ = {
   readonly towardCenter: Readonly<{ readonly x: number; readonly z: number }>;
@@ -118,10 +119,11 @@ export function getDiscardPondAnchorWorldXZ(seatIndex: number): {
   const cornerSign =
     DISCARD_POND_ANCHOR_CORNER_SIGN[seatIndex] ?? DISCARD_POND_ANCHOR_CORNER_SIGN[0]!;
   const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
-  const gap = DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET;
+  const alignment = getTableDiscardAlignmentTuningValues();
+  const gap = alignment.gapBeyondCompassWidget;
   return {
-    x: chamfer.x + cornerSign.signX * gap,
-    z: chamfer.z + cornerSign.signZ * gap,
+    x: chamfer.x + cornerSign.signX * gap + alignment.anchorOffsetWorldX,
+    z: chamfer.z + cornerSign.signZ * gap + alignment.anchorOffsetWorldZ,
   };
 }
 

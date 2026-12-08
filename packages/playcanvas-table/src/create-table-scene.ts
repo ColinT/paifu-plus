@@ -36,9 +36,16 @@ import {
   createDefaultTableLightingTuning,
   createTableLightingTuningController,
 } from './table-lighting-tuning.js';
+import { applyTableCameraViewKind, createTableCameraViewController } from './table-camera-view.js';
+import {
+  bindTableDiscardAlignmentTuningController,
+  createDefaultTableDiscardAlignmentTuning,
+  createTableDiscardAlignmentTuningController,
+} from './table-discard-alignment-tuning.js';
 import {
   TABLE_CAMERA_FOV,
   TABLE_CAMERA_POSITION,
+  TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT,
   TABLE_WORLD_EXTENT,
 } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
@@ -71,6 +78,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const lightingTuning = createTableLightingTuningController(createDefaultTableLightingTuning());
   bindTableLightingTuningController(lightingTuning);
+  const discardAlignmentTuning = createTableDiscardAlignmentTuningController(
+    createDefaultTableDiscardAlignmentTuning(),
+  );
+  bindTableDiscardAlignmentTuningController(discardAlignmentTuning);
+  const cameraViewController = createTableCameraViewController();
   applyTableLightingToPlayCanvasScene(app, lightingTuning.getValues());
 
   const tableCamera = createCamera(app, lightingTuning.getValues());
@@ -133,13 +145,27 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     handScreenUi.retuneHandUiAppearance();
   };
 
+  let lastViewModel: TableViewModel | undefined;
+
   const lightingDebugPanel = createTableLightingDebugPanel(
     lightingTuning,
     canvas.parentElement ?? document.body,
     PAIFU_TABLE_SCENE_BUILD_STAMP,
+    {
+      alignmentController: discardAlignmentTuning,
+      cameraViewController,
+    },
   );
   const unsubscribeLightingTuning = lightingTuning.subscribe(() => {
     applyLightingTuning();
+  });
+  const unsubscribeDiscardAlignment = discardAlignmentTuning.subscribe(() => {
+    if (lastViewModel !== undefined) {
+      discardPonds.setSeatDiscards(lastViewModel.seats);
+    }
+  });
+  const unsubscribeCameraView = cameraViewController.subscribe(() => {
+    applyTableCameraViewKind(tableCamera, cameraViewController.getKind());
   });
 
   const resizeCanvasToElement = (): void => {
@@ -154,6 +180,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeObserver.observe(canvas);
 
   const syncViewModel = (viewModel: TableViewModel): void => {
+    lastViewModel = viewModel;
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
@@ -227,6 +254,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       __paifuTableDebug?: {
         readonly getBuildStamp: () => string;
         readonly getLightingTuning: () => unknown;
+        readonly getDiscardAlignmentTuning: () => unknown;
         readonly dumpDiscardWorldPositions: () => unknown;
         readonly dumpDiscardAlignmentCheck: () => unknown;
       };
@@ -234,9 +262,10 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     debugGlobal.__paifuTableDebug = {
       getBuildStamp: () => PAIFU_TABLE_SCENE_BUILD_STAMP,
       getLightingTuning: () => lightingTuning.getValues(),
+      getDiscardAlignmentTuning: () => discardAlignmentTuning.getValues(),
       dumpDiscardWorldPositions: dumpDiscardEntityWorldPositions,
       dumpDiscardAlignmentCheck: () => {
-        const half = 0.62;
+        const half = TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT;
         const rows = dumpDiscardEntityWorldPositions().map((row) => {
           const nameMatch = /^discard-(\d+)-(\d+)$/.exec(row.name);
           const seatIndex = nameMatch !== null ? Number(nameMatch[1]) : -1;
@@ -261,6 +290,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         delete debugGlobal.__paifuTableDebug;
       }
       unsubscribeLightingTuning();
+      unsubscribeDiscardAlignment();
+      unsubscribeCameraView();
       lightingDebugPanel.destroy();
       resizeObserver.disconnect();
       tileTextureCache.destroy();

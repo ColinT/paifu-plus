@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
+import { DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET } from '../src/table-discard-alignment-tuning.js';
 import {
   COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION,
-  DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
   DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_PITCH_BETWEEN_ROWS,
   DISCARD_TILE_WORLD_DEPTH,
@@ -65,8 +65,14 @@ describe('discard pond anchor and grid', () => {
       const cornerSign = cornerSigns[seatIndex]!;
       const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
       const anchor = getDiscardPondAnchorWorldXZ(seatIndex);
-      expectNear(anchor.x, chamfer.x + cornerSign.signX * DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
-      expectNear(anchor.z, chamfer.z + cornerSign.signZ * DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
+      expectNear(
+        anchor.x,
+        chamfer.x + cornerSign.signX * DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
+      );
+      expectNear(
+        anchor.z,
+        chamfer.z + cornerSign.signZ * DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
+      );
     });
 
     it(`seat ${seatIndex} index 1 is one playerRight pitch from index 0`, () => {
@@ -95,8 +101,8 @@ describe('East seat reference numbers', () => {
 
   it('anchor at SW chamfer minus gap in X and plus gap in Z', () => {
     const anchor = getDiscardPondAnchorWorldXZ(0);
-    expectNear(anchor.x, -inset - DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
-    expectNear(anchor.z, inset + DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
+    expectNear(anchor.x, -inset - DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
+    expectNear(anchor.z, inset + DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
   });
 
   it('tile 0 center offset from top-left matches playerRight and towardCenter half extents', () => {
