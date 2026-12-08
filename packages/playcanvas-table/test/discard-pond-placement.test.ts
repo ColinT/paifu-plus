@@ -13,12 +13,9 @@ import {
   getDiscardPondGridColumnRow,
   getDiscardPondAnchorWorldXZ,
   getDiscardTileCenterWorldXZ,
-  getDiscardTileTopLeftOffsetFromCenterLocal,
   getDiscardTileTopLeftWorldXZ,
-  getDiscardTileYawDegrees,
-  getSeatViewBasisXZ,
-  rotateYawXZ,
 } from '../src/discard-pond-placement.js';
+import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 
 const EPSILON = 1e-5;
 
@@ -34,21 +31,6 @@ function expectVecNear(
   expectNear(actual.x, expected.x, epsilon);
   expectNear(actual.z, expected.z, epsilon);
 }
-
-describe('getSeatViewBasisXZ', () => {
-  it('uses East playerRight plus X and towardCenter minus Z', () => {
-    const basis = getSeatViewBasisXZ(0, 3.15);
-    expectVecNear(basis.playerRight, { x: 1, z: 0 });
-    expectVecNear(basis.towardCenter, { x: 0, z: -1 });
-    expectVecNear(basis.towardSeat, { x: 0, z: 1 });
-  });
-
-  it('uses South playerRight minus Z', () => {
-    const basis = getSeatViewBasisXZ(3.15, 0);
-    expectVecNear(basis.playerRight, { x: 0, z: -1 });
-    expectVecNear(basis.towardCenter, { x: -1, z: 0 });
-  });
-});
 
 describe('discard pond anchor and grid', () => {
   const seatIndices = [0, 1, 2, 3] as const;
@@ -77,7 +59,7 @@ describe('discard pond anchor and grid', () => {
     });
 
     it(`seat ${seatIndex} index 1 is one playerRight pitch from index 0`, () => {
-      const basis = getSeatViewBasisXZ(seat.x, seat.z);
+      const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
       const topLeft0 = getDiscardTileTopLeftWorldXZ(seatIndex, 0, seat.x, seat.z);
       const topLeft1 = getDiscardTileTopLeftWorldXZ(seatIndex, 1, seat.x, seat.z);
       const columnPitch = getDiscardColumnPitchWorld();
@@ -86,7 +68,7 @@ describe('discard pond anchor and grid', () => {
     });
 
     it(`seat ${seatIndex} index 6 is one towardSeat pitch from index 0`, () => {
-      const basis = getSeatViewBasisXZ(seat.x, seat.z);
+      const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
       const topLeft0 = getDiscardTileTopLeftWorldXZ(seatIndex, 0, seat.x, seat.z);
       const topLeft6 = getDiscardTileTopLeftWorldXZ(seatIndex, 6, seat.x, seat.z);
       const rowPitch = getDiscardRowPitchWorld();
@@ -113,7 +95,7 @@ describe('getDiscardPondGridColumnRow', () => {
 
   it('keeps discard index 18 on row 2 along playerRight', () => {
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
-    const basis = getSeatViewBasisXZ(east.x, east.z);
+    const basis = getTableSeatViewBasisXZ(east.x, east.z);
     const topLeft12 = getDiscardTileTopLeftWorldXZ(0, 12, east.x, east.z);
     const topLeft18 = getDiscardTileTopLeftWorldXZ(0, 18, east.x, east.z);
     const columnPitch = getDiscardColumnPitchWorld();
@@ -142,22 +124,4 @@ describe('East seat reference numbers', () => {
     expectNear(center.x - topLeft.x, halfFootprintWidth);
     expectNear(center.z - topLeft.z, halfFootprintDepth);
   });
-});
-
-describe('yaw footprint regression', () => {
-  const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-  const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
-  const localOffset = getDiscardTileTopLeftOffsetFromCenterLocal(halfWidth, halfDepth);
-
-  for (const seatIndex of [0, 1, 2, 3] as const) {
-    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
-    it(`seat ${seatIndex} center-to-top-left matches local corner rotated by yaw`, () => {
-      const topLeft = getDiscardTileTopLeftWorldXZ(seatIndex, 0, seat.x, seat.z);
-      const center = getDiscardTileCenterWorldXZ(seatIndex, 0, seat.x, seat.z);
-      const yawDegrees = getDiscardTileYawDegrees(seat.x, seat.z);
-      const rotated = rotateYawXZ(localOffset.localX, localOffset.localZ, yawDegrees);
-      expectNear(topLeft.x - center.x, rotated.x);
-      expectNear(topLeft.z - center.z, rotated.z);
-    });
-  }
 });

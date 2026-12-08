@@ -1,0 +1,23 @@
+---
+description: Felt-plane seat axes, yaw, and XZ rotation live in table-seat-planar-geometry
+globs: packages/playcanvas-table/**/*
+alwaysApply: false
+---
+
+# Table seat planar geometry
+
+Compass-seat math on the felt **XZ plane** (unit basis from seat position, yaw toward origin, rotating local footprint offsets) belongs in `table-seat-planar-geometry.ts`.
+
+## Use
+
+- `getTableSeatViewBasisXZ`, `getPlanarWorldOffsetFromSeatBasis`
+- `getPlanarYawDegreesFromDirection`, `getTableSeatYawDegreesFacingOrigin`
+- `rotatePlanarXzByYawDegrees`
+
+## Do not
+
+- Hand-roll `atan2`, `cos`/`sin` yaw rotation, or towardSeat × worldUp basis construction in placement or layout modules — import the helper instead.
+
+`discard-pond-placement.ts` may re-export legacy aliases (`getSeatViewBasisXZ`, `rotateYawXZ`) for tests; prefer the `getTableSeat*` / `rotatePlanar*` names in new code.
+
+Mesh builders (`create-rounded-prism-mesh.ts`, bevel normals) keep their own arc/trigonometry; only **seat-relative world layout** uses this module.

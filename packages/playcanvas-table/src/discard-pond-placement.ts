@@ -4,6 +4,11 @@ import {
   getTableDiscardAlignmentTuningValues,
   TableDiscardAlignmentSeatOffsetKey,
 } from './table-discard-alignment-tuning.js';
+import {
+  getPlanarWorldOffsetFromSeatBasis,
+  getTableSeatViewBasisXZ,
+  getTableSeatYawDegreesFacingOrigin,
+} from './table-seat-planar-geometry.js';
 import { COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION } from './compass-widget-texture-dimensions.js';
 import {
   DISCARD_TILE_FELT_SURFACE_CLEARANCE,
@@ -72,12 +77,12 @@ export function getDiscardRowPitchWorld(): number {
 
 export { DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET as DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET } from './table-discard-alignment-tuning.js';
 
-export type SeatViewBasisXZ = {
-  readonly towardCenter: Readonly<{ readonly x: number; readonly z: number }>;
-  readonly towardSeat: Readonly<{ readonly x: number; readonly z: number }>;
-  readonly playerRight: Readonly<{ readonly x: number; readonly z: number }>;
-  readonly playerLeft: Readonly<{ readonly x: number; readonly z: number }>;
-};
+export type { TableSeatViewBasisXZ as SeatViewBasisXZ } from './table-seat-planar-geometry.js';
+export {
+  getTableSeatViewBasisXZ as getSeatViewBasisXZ,
+  getTableSeatYawDegreesFacingOrigin as getDiscardTileYawDegrees,
+  rotatePlanarXzByYawDegrees as rotateYawXZ,
+} from './table-seat-planar-geometry.js';
 
 /**
  * Compass chamfer corner on the seat's bottom-left (max towardSeat and max playerLeft). See plan
@@ -92,52 +97,6 @@ const DISCARD_POND_ANCHOR_CORNER_SIGN: readonly {
   { signX: 1, signZ: -1 },
   { signX: -1, signZ: -1 },
 ];
-
-/**
- * playerRight = towardCenter × worldUp (XZ). East → +X; discard column index grows along this axis.
- */
-export function getSeatViewBasisXZ(seatPositionX: number, seatPositionZ: number): SeatViewBasisXZ {
-  const seatAxisLength = Math.hypot(seatPositionX, seatPositionZ);
-  if (seatAxisLength < 1e-6) {
-    const towardSeat = { x: 0, z: 1 };
-    const towardCenter = { x: 0, z: -1 };
-    const playerRight = { x: 1, z: 0 };
-    return {
-      towardSeat,
-      towardCenter,
-      playerRight,
-      playerLeft: { x: -1, z: 0 },
-    };
-  }
-  const towardSeatX = seatPositionX / seatAxisLength;
-  const towardSeatZ = seatPositionZ / seatAxisLength;
-  const towardCenterX = -towardSeatX;
-  const towardCenterZ = -towardSeatZ;
-  const playerRightX = -towardCenterZ;
-  const playerRightZ = towardCenterX;
-  const playerRightLength = Math.hypot(playerRightX, playerRightZ);
-  const playerRight = {
-    x: playerRightX / playerRightLength,
-    z: playerRightZ / playerRightLength,
-  };
-  return {
-    towardSeat: { x: towardSeatX, z: towardSeatZ },
-    towardCenter: { x: towardCenterX, z: towardCenterZ },
-    playerRight,
-    playerLeft: { x: -playerRight.x, z: -playerRight.z },
-  };
-}
-
-export function getDiscardTileYawDegrees(seatPositionX: number, seatPositionZ: number): number {
-  const toCenterX = -seatPositionX;
-  const toCenterZ = -seatPositionZ;
-  const toCenterLength = Math.hypot(toCenterX, toCenterZ);
-  if (toCenterLength < 1e-6) {
-    return 0;
-  }
-  const yawRadians = Math.atan2(toCenterX, toCenterZ);
-  return (yawRadians * 180) / Math.PI + 180;
-}
 
 export function getCompassChamferedCornerWorldXZ(
   cornerSignX: number,
@@ -162,16 +121,15 @@ export function getDiscardPondAnchorWorldXZ(
   const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
   const alignment = getTableDiscardAlignmentTuningValues();
   const seatOffsets = getTableDiscardAlignmentSeatOffsetsForSeat(seatIndex);
-  const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const seatOffsetX =
-    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongPlayerRight] * basis.playerRight.x +
-    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongTowardSeat] * basis.towardSeat.x;
-  const seatOffsetZ =
-    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongPlayerRight] * basis.playerRight.z +
-    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongTowardSeat] * basis.towardSeat.z;
+  const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
+  const seatOffset = getPlanarWorldOffsetFromSeatBasis(
+    basis,
+    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongPlayerRight],
+    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongTowardSeat],
+  );
   return {
-    x: chamfer.x + cornerSign.signX * alignment.gapAlongCornerSignX + seatOffsetX,
-    z: chamfer.z + cornerSign.signZ * alignment.gapAlongCornerSignZ + seatOffsetZ,
+    x: chamfer.x + cornerSign.signX * alignment.gapAlongCornerSignX + seatOffset.x,
+    z: chamfer.z + cornerSign.signZ * alignment.gapAlongCornerSignZ + seatOffset.z,
   };
 }
 
@@ -181,22 +139,19 @@ export function getDiscardTileTopLeftWorldXZ(
   seatPositionX: number,
   seatPositionZ: number,
 ): { readonly x: number; readonly z: number } {
-  const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
+  const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const anchor = getDiscardPondAnchorWorldXZ(seatIndex, seatPositionX, seatPositionZ);
   const gridCell = getDiscardPondGridColumnRow(discardIndex);
-  const column = gridCell.column;
-  const row = gridCell.row;
   const columnPitch = getDiscardColumnPitchWorld();
   const rowPitch = getDiscardRowPitchWorld();
+  const gridOffset = getPlanarWorldOffsetFromSeatBasis(
+    basis,
+    gridCell.column * columnPitch,
+    gridCell.row * rowPitch,
+  );
   return {
-    x:
-      anchor.x +
-      basis.playerRight.x * (column * columnPitch) +
-      basis.towardSeat.x * (row * rowPitch),
-    z:
-      anchor.z +
-      basis.playerRight.z * (column * columnPitch) +
-      basis.towardSeat.z * (row * rowPitch),
+    x: anchor.x + gridOffset.x,
+    z: anchor.z + gridOffset.z,
   };
 }
 
@@ -206,24 +161,21 @@ export function getDiscardTileCenterWorldXZ(
   seatPositionX: number,
   seatPositionZ: number,
 ): { readonly x: number; readonly z: number } {
-  const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
+  const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const topLeft = getDiscardTileTopLeftWorldXZ(
     seatIndex,
     discardIndex,
     seatPositionX,
     seatPositionZ,
   );
-  const halfFootprintWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-  const halfFootprintDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
+  const centerOffset = getPlanarWorldOffsetFromSeatBasis(
+    basis,
+    DISCARD_TILE_WORLD_WIDTH * 0.5,
+    DISCARD_TILE_WORLD_DEPTH * 0.5,
+  );
   return {
-    x:
-      topLeft.x +
-      basis.playerRight.x * halfFootprintWidth +
-      basis.towardSeat.x * halfFootprintDepth,
-    z:
-      topLeft.z +
-      basis.playerRight.z * halfFootprintWidth +
-      basis.towardSeat.z * halfFootprintDepth,
+    x: topLeft.x + centerOffset.x,
+    z: topLeft.z + centerOffset.z,
   };
 }
 
@@ -236,23 +188,6 @@ export function getDiscardTileTopLeftOffsetFromCenterLocal(
   halfDepth: number,
 ): { readonly localX: number; readonly localZ: number } {
   return { localX: -halfWidth, localZ: -halfDepth };
-}
-
-export function rotateYawXZ(
-  localX: number,
-  localZ: number,
-  yawDegrees: number,
-): {
-  readonly x: number;
-  readonly z: number;
-} {
-  const yawRadians = (yawDegrees * Math.PI) / 180;
-  const cosine = Math.cos(yawRadians);
-  const sine = Math.sin(yawRadians);
-  return {
-    x: cosine * localX + sine * localZ,
-    z: -sine * localX + cosine * localZ,
-  };
 }
 
 export function getDiscardPondTileLocalPosition(
@@ -275,6 +210,6 @@ export function getDiscardPondTileLocalPosition(
 
 /** Face-up on the felt; yaw rotates the footprint so the face front points toward center. */
 export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
-  const yawDegrees = getDiscardTileYawDegrees(seatPosition.x, seatPosition.z);
+  const yawDegrees = getTableSeatYawDegreesFacingOrigin(seatPosition.x, seatPosition.z);
   return new Vec3(0, yawDegrees, 0);
 }
