@@ -28,8 +28,8 @@ export const DISCARD_TILE_WORLD_THICKNESS =
 /** Top-left to top-left step; matches tile footprint so discards nearly touch. */
 export const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH;
 
-/** Standing tile: narrow thickness on felt is the row step. */
-export const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_THICKNESS;
+/** Face-up tile: row step matches face depth toward the seat. */
+export const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH;
 
 export const DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.14;
 
@@ -160,7 +160,7 @@ export function getDiscardTileCenterWorldXZ(
     seatPositionZ,
   );
   const halfFootprintWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-  const halfFootprintDepth = DISCARD_TILE_WORLD_THICKNESS * 0.5;
+  const halfFootprintDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
   return {
     x:
       topLeft.x +
@@ -219,10 +219,8 @@ export function getDiscardPondTileLocalPosition(
   );
 }
 
-/** Pitch stands the tile on its bottom edge; yaw faces the textured side toward center. */
-const DISCARD_TILE_STAND_PITCH_DEGREES = -90;
-
+/** Face-up on the felt; yaw rotates the footprint so the face front points toward center. */
 export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
   const yawDegrees = getDiscardTileYawDegrees(seatPosition.x, seatPosition.z);
-  return new Vec3(DISCARD_TILE_STAND_PITCH_DEGREES, yawDegrees, 0);
+  return new Vec3(0, yawDegrees, 0);
 }

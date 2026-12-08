@@ -103,7 +103,7 @@ describe('East seat reference numbers', () => {
     const topLeft = getDiscardTileTopLeftWorldXZ(0, 0, east.x, east.z);
     const center = getDiscardTileCenterWorldXZ(0, 0, east.x, east.z);
     const halfFootprintWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-    const halfFootprintDepth = DISCARD_TILE_WORLD_THICKNESS * 0.5;
+    const halfFootprintDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
     expectNear(center.x - topLeft.x, halfFootprintWidth);
     expectNear(center.z - topLeft.z, halfFootprintDepth);
   });
@@ -111,7 +111,7 @@ describe('East seat reference numbers', () => {
 
 describe('yaw footprint regression', () => {
   const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-  const halfDepth = DISCARD_TILE_WORLD_THICKNESS * 0.5;
+  const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
   const localOffset = getDiscardTileTopLeftOffsetFromCenterLocal(halfWidth, halfDepth);
 
   for (const seatIndex of [0, 1, 2, 3] as const) {
