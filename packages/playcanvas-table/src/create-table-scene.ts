@@ -42,7 +42,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.setCanvasResolution(RESOLUTION_AUTO);
   app.start();
 
-  createSceneLighting(app);
+  configureSceneAppearance(app);
   const camera = createCamera(app);
   createTableSurface(app);
   const seatRoot = new Entity('seat-markers');
@@ -95,32 +95,19 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   };
 }
 
-function createSceneLighting(app: AppBase): void {
-  const ambient = new Entity('ambient-light');
-  ambient.addComponent('light', {
-    type: 'directional',
-    color: new Color(1, 0.98, 0.94),
-    intensity: 1.1,
-    castShadows: false,
-  });
-  ambient.setEulerAngles(52, 35, 0);
-  app.root.addChild(ambient);
+function configureSceneAppearance(app: AppBase): void {
+  app.scene.ambientLight = new Color(0.45, 0.48, 0.52);
+  app.scene.exposure = 1.35;
+}
 
-  const fill = new Entity('fill-light');
-  fill.addComponent('light', {
-    type: 'directional',
-    color: new Color(0.75, 0.85, 1),
-    intensity: 0.35,
-    castShadows: false,
-  });
-  fill.setEulerAngles(18, -120, 0);
-  app.root.addChild(fill);
+function applyUnlitMaterial(material: StandardMaterial): void {
+  material.useLighting = false;
 }
 
 function createCamera(app: AppBase): Entity {
   const camera = new Entity('camera');
   camera.addComponent('camera', {
-    clearColor: new Color(0.12, 0.14, 0.18),
+    clearColor: new Color(0.2, 0.22, 0.26),
     fov: 45,
     nearClip: 0.1,
     farClip: 100,
@@ -136,8 +123,10 @@ function createTableSurface(app: AppBase): Entity {
   table.addComponent('render', { type: 'box' });
   table.setLocalScale(6, 0.15, 6);
   const material = new StandardMaterial();
-  material.diffuse = new Color(0.1, 0.42, 0.26);
-  material.emissive = new Color(0.04, 0.14, 0.08);
+  applyUnlitMaterial(material);
+  const feltGreen = new Color(0.16, 0.55, 0.34);
+  material.diffuse = feltGreen;
+  material.emissive = feltGreen;
   material.update();
   table.render!.material = material;
   app.root.addChild(table);
@@ -158,13 +147,17 @@ function updateSeatMarkers(root: Entity, viewModel: TableViewModel): void {
     marker.setLocalScale(0.6, 0.08, 0.6);
     marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
     const material = new StandardMaterial();
+    applyUnlitMaterial(material);
+    let markerColor: Color;
     if (!seat.isOccupied) {
-      material.diffuse = new Color(0.25, 0.25, 0.25);
+      markerColor = new Color(0.32, 0.34, 0.38);
     } else if (seat.originalSeat === viewModel.selfOriginalSeat) {
-      material.diffuse = new Color(0.85, 0.7, 0.2);
+      markerColor = new Color(0.92, 0.76, 0.28);
     } else {
-      material.diffuse = new Color(0.35, 0.45, 0.75);
+      markerColor = new Color(0.42, 0.55, 0.88);
     }
+    material.diffuse = markerColor;
+    material.emissive = markerColor;
     material.update();
     marker.render!.material = material;
     root.addChild(marker);
@@ -200,18 +193,17 @@ function applyHandTileMaterial(
   handTile: TableHandTile,
   isHovered: boolean,
 ): void {
+  applyUnlitMaterial(material);
+  let tileColor: Color;
   if (!handTile.isDiscardable) {
-    material.diffuse = new Color(0.42, 0.45, 0.5);
-    material.emissive = new Color(0, 0, 0);
-    return;
+    tileColor = new Color(0.52, 0.55, 0.6);
+  } else if (isHovered) {
+    tileColor = new Color(0.72, 0.98, 0.78);
+  } else {
+    tileColor = new Color(0.98, 0.95, 0.88);
   }
-  if (isHovered) {
-    material.diffuse = new Color(1, 0.98, 0.92);
-    material.emissive = new Color(0.35, 0.72, 0.45);
-    return;
-  }
-  material.diffuse = new Color(0.94, 0.91, 0.84);
-  material.emissive = new Color(0.08, 0.1, 0.06);
+  material.diffuse = tileColor;
+  material.emissive = tileColor;
 }
 
 function updateHandTileMaterials(
