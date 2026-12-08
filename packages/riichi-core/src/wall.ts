@@ -10,20 +10,16 @@ export function shuffleWall(wall: readonly TileId[], random: () => number): Tile
   return next;
 }
 
-export function sortHand(catalog: TileCatalog, tiles: TileId[]): TileId[] {
-  return tiles.slice().sort((left, right) => catalog.compare(left, right));
-}
-
 /**
- * Sorts concealed tiles for display; the draw (tsumo) tile stays last and is not merged into sort
- * order. When {@link separatedDrawTile} is omitted, the whole hand is sorted.
+ * Sorts concealed tiles by catalog order. With {@link separatedDrawTile}, only `concealedBody` is
+ * sorted and the draw (tsumo) tile is placed after — the usual full-hand layout.
  */
-export function orderConcealedHand(
+export function sortHand(
   catalog: TileCatalog,
   concealedBody: readonly TileId[],
   separatedDrawTile?: TileId,
 ): TileId[] {
-  const sortedBody = sortHand(catalog, [...concealedBody]);
+  const sortedBody = concealedBody.slice().sort((left, right) => catalog.compare(left, right));
   if (separatedDrawTile === undefined) {
     return sortedBody;
   }
