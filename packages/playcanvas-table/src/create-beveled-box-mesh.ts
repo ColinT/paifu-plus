@@ -106,7 +106,7 @@ type ShadedVertex = {
   readonly nz: number;
 };
 
-function readShadedVertex(positions: number[], normals: number[], offset: number): ShadedVertex {
+function getShadedVertex(positions: number[], normals: number[], offset: number): ShadedVertex {
   return {
     x: positions[offset]!,
     y: positions[offset + 1]!,
@@ -206,9 +206,9 @@ function appendTriangle(
     targetPositions,
     targetNormals,
     targetUvs,
-    readShadedVertex(sourcePositions, sourceNormals, triangleStart),
-    readShadedVertex(sourcePositions, sourceNormals, triangleStart + 3),
-    readShadedVertex(sourcePositions, sourceNormals, triangleStart + 6),
+    getShadedVertex(sourcePositions, sourceNormals, triangleStart),
+    getShadedVertex(sourcePositions, sourceNormals, triangleStart + 3),
+    getShadedVertex(sourcePositions, sourceNormals, triangleStart + 6),
     halfWidth,
     halfDepth,
     width,
@@ -314,9 +314,9 @@ export function createBeveledDiscardTileMeshes(
   const topUvs: number[] = [];
 
   for (let triangleStart = 0; triangleStart < soup.positions.length; triangleStart += 9) {
-    const first = readShadedVertex(soup.positions, soup.normals, triangleStart);
-    const second = readShadedVertex(soup.positions, soup.normals, triangleStart + 3);
-    const third = readShadedVertex(soup.positions, soup.normals, triangleStart + 6);
+    const first = getShadedVertex(soup.positions, soup.normals, triangleStart);
+    const second = getShadedVertex(soup.positions, soup.normals, triangleStart + 3);
+    const third = getShadedVertex(soup.positions, soup.normals, triangleStart + 6);
     const averageNormalY = (first.ny + second.ny + third.ny) / 3;
 
     if (averageNormalY >= TOP_FACE_NORMAL_Y_THRESHOLD) {
