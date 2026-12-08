@@ -19,8 +19,18 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
+import {
+  AMOS_HAND_TILE_HOVER_LIFT_UNITS,
+  AMOS_HAND_TILE_SPACING_UNITS,
+  AMOS_TILE_FACE_HEIGHT_UNITS,
+  AMOS_TILE_FACE_WIDTH_UNITS,
+  AMOS_TILE_THICKNESS_UNITS,
+  TABLE_FELT_TOP_Y,
+} from './amos-tile-product-dimensions.js';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
 import type { TableHandTile, TableViewModel } from './table-view-model.js';
+
+const HAND_ROW_CENTER_Z = 2.55;
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -34,9 +44,11 @@ export type TableSceneHandle = {
 
 type TileEntityRecord = {
   readonly entity: Entity;
+  readonly handTileIndex: number;
   readonly tileId: TileId;
   readonly displayLabel: string;
   readonly isDiscardable: boolean;
+  readonly basePosition: Vec3;
 };
 
 export function createTableScene(options: TableSceneOptions): TableSceneHandle {
@@ -60,7 +72,15 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   let tileRecords: TileEntityRecord[] = [];
   let handTileLabelTextures: Texture[] = [];
-  let hoveredTileId: TileId | undefined;
+  let hoveredHandTileIndex: number | undefined;
+
+  const orientHandTilesTowardCamera = (): void => {
+    const cameraPosition = camera.getPosition();
+    for (const record of tileRecords) {
+      record.entity.lookAt(cameraPosition, Vec3.UP);
+    }
+  };
+  const sceneUpdateHandle = app.on('update', orientHandTilesTowardCamera);
 
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));
@@ -71,33 +91,41 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const resizeObserver = new ResizeObserver(() => resizeCanvasToElement());
   resizeObserver.observe(canvas);
 
-  const pickTileAtPointer = (pointerX: number, pointerY: number): TileId | undefined =>
-    pickDiscardableTileFromPointer(camera, tileRecords, pointerX, pointerY);
+  const pickHandTileIndexAtPointer = (pointerX: number, pointerY: number): number | undefined =>
+    pickDiscardableHandTileIndexFromPointer(camera, tileRecords, pointerX, pointerY);
 
   const unsubscribeTilePicking = attachTilePicking(
     app,
-    pickTileAtPointer,
+    pickHandTileIndexAtPointer,
     (pointerX, pointerY) => {
-      const nextHovered = pickTileAtPointer(pointerX, pointerY);
-      if (nextHovered === hoveredTileId) {
+      const nextHoveredIndex = pickHandTileIndexAtPointer(pointerX, pointerY);
+      if (nextHoveredIndex === hoveredHandTileIndex) {
         return;
       }
-      hoveredTileId = nextHovered;
-      updateHandTileMaterials(tileRecords, hoveredTileId);
+      hoveredHandTileIndex = nextHoveredIndex;
+      updateHandTileHoverLift(tileRecords, hoveredHandTileIndex);
     },
-    options.onDiscardTile,
+    (handTileIndex) => {
+      const record = tileRecords[handTileIndex];
+      if (record === undefined || !record.isDiscardable) {
+        return;
+      }
+      options.onDiscardTile?.(record.tileId);
+    },
   );
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
-    hoveredTileId = undefined;
+    hoveredHandTileIndex = undefined;
     destroyHandTileLabelTextures(handTileLabelTextures);
     tileRecords = rebuildHandTiles(app, handRoot, viewModel.handTiles, handTileLabelTextures);
+    orientHandTilesTowardCamera();
   };
 
   return {
     setViewModel: syncViewModel,
     destroy: () => {
+      sceneUpdateHandle.off();
       resizeObserver.disconnect();
       unsubscribeTilePicking();
       destroyHandTileLabelTextures(handTileLabelTextures);
@@ -226,9 +254,9 @@ function attachTileLabelFace(
     labelMesh,
     createLabelFaceMaterial(labelTexture),
   );
-  labelEntity.setLocalPosition(0, 0.502, 0);
-  labelEntity.setLocalEulerAngles(-90, 0, 0);
-  labelEntity.setLocalScale(0.88, 1, 0.92);
+  labelEntity.setLocalPosition(0, 0, 0.502);
+  labelEntity.setLocalEulerAngles(90, 0, 0);
+  labelEntity.setLocalScale(0.9, 0.94, 1);
   tileEntity.addChild(labelEntity);
 }
 
@@ -240,11 +268,12 @@ function rebuildHandTiles(
 ): TileEntityRecord[] {
   root.children.forEach((child) => child.destroy());
   const records: TileEntityRecord[] = [];
-  const spacing = 0.95;
+  const spacing = AMOS_HAND_TILE_SPACING_UNITS;
   const startX = (-(handTiles.length - 1) * spacing) / 2;
+  const tileCenterY = TABLE_FELT_TOP_Y + AMOS_TILE_FACE_HEIGHT_UNITS * 0.5;
   handTiles.forEach((handTile, index) => {
     const material = new StandardMaterial();
-    applyHandTileMaterial(material, handTile, false);
+    applyHandTileMaterial(material, handTile);
     material.update();
     const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new BoxGeometry());
     const tileEntity = createMeshEntity(
@@ -253,81 +282,73 @@ function rebuildHandTiles(
       tileMesh,
       material,
     );
-    tileEntity.setLocalScale(0.75, 0.12, 1);
-    tileEntity.setPosition(startX + index * spacing, 0.35, 2.6);
+    tileEntity.setLocalScale(
+      AMOS_TILE_FACE_WIDTH_UNITS,
+      AMOS_TILE_FACE_HEIGHT_UNITS,
+      AMOS_TILE_THICKNESS_UNITS,
+    );
+    const basePosition = new Vec3(startX + index * spacing, tileCenterY, HAND_ROW_CENTER_Z);
+    tileEntity.setPosition(basePosition);
     attachTileLabelFace(application, tileEntity, handTile, labelTextures);
     root.addChild(tileEntity);
     records.push({
       entity: tileEntity,
+      handTileIndex: index,
       tileId: handTile.tileId,
       displayLabel: handTile.displayLabel,
       isDiscardable: handTile.isDiscardable,
+      basePosition,
     });
   });
   return records;
 }
 
-function getEntityStandardMaterial(entity: Entity): StandardMaterial | undefined {
-  const render = entity.render;
-  if (!render) {
-    return undefined;
-  }
-  const instanceMaterial = render.meshInstances[0]?.material;
-  if (instanceMaterial instanceof StandardMaterial) {
-    return instanceMaterial;
-  }
-  if (render.material instanceof StandardMaterial) {
-    return render.material;
-  }
-  return undefined;
-}
-
-function applyHandTileMaterial(
-  material: StandardMaterial,
-  handTile: TableHandTile,
-  isHovered: boolean,
-): void {
+function applyHandTileMaterial(material: StandardMaterial, handTile: TableHandTile): void {
   applyUnlitMaterial(material);
-  let tileColor: Color;
-  if (!handTile.isDiscardable) {
-    tileColor = new Color(0.52, 0.55, 0.6);
-  } else if (isHovered) {
-    tileColor = new Color(0.72, 0.98, 0.78);
-  } else {
-    tileColor = new Color(0.98, 0.95, 0.88);
-  }
+  const tileColor = handTile.isDiscardable
+    ? new Color(0.98, 0.95, 0.88)
+    : new Color(0.52, 0.55, 0.6);
   material.diffuse = tileColor;
   material.emissive = tileColor;
 }
 
-function updateHandTileMaterials(
+function updateHandTileHoverLift(
   tileRecords: readonly TileEntityRecord[],
-  hoveredTileId: TileId | undefined,
+  hoveredHandTileIndex: number | undefined,
 ): void {
   for (const record of tileRecords) {
-    const material = getEntityStandardMaterial(record.entity);
-    if (material === undefined) {
-      continue;
-    }
-    applyHandTileMaterial(
-      material,
-      {
-        tileId: record.tileId,
-        displayLabel: record.displayLabel,
-        isDiscardable: record.isDiscardable,
-      },
-      record.tileId === hoveredTileId,
+    const lift =
+      record.isDiscardable && record.handTileIndex === hoveredHandTileIndex
+        ? AMOS_HAND_TILE_HOVER_LIFT_UNITS
+        : 0;
+    record.entity.setPosition(
+      record.basePosition.x,
+      record.basePosition.y + lift,
+      record.basePosition.z,
     );
-    material.update();
   }
 }
 
-function pickDiscardableTileFromPointer(
+function getEntityWorldAxisAlignedBoundingBox(
+  entity: Entity,
+): { readonly center: Vec3; readonly halfExtents: Vec3 } | undefined {
+  const render = entity.render;
+  const meshInstance = render?.meshInstances[0];
+  if (meshInstance === undefined) {
+    return undefined;
+  }
+  return {
+    center: meshInstance.aabb.center,
+    halfExtents: meshInstance.aabb.halfExtents,
+  };
+}
+
+function pickDiscardableHandTileIndexFromPointer(
   cameraEntity: Entity,
   tileRecords: readonly TileEntityRecord[],
   pointerX: number,
   pointerY: number,
-): TileId | undefined {
+): number | undefined {
   const cameraComponent = cameraEntity.camera;
   if (!cameraComponent) {
     return undefined;
@@ -336,32 +357,34 @@ function pickDiscardableTileFromPointer(
   const rayFarWorld = cameraComponent.screenToWorld(pointerX, pointerY, cameraComponent.farClip);
   const rayDirection = rayFarWorld.clone().sub(rayOrigin).normalize();
   let closestDistance = Number.POSITIVE_INFINITY;
-  let pickedTile: TileId | undefined;
+  let pickedHandTileIndex: number | undefined;
   for (const record of tileRecords) {
     if (!record.isDiscardable) {
       continue;
     }
-    const boxCenter = record.entity.getPosition();
-    const boxHalfExtents = new Vec3(0.4, 0.08, 0.55);
+    const worldBounds = getEntityWorldAxisAlignedBoundingBox(record.entity);
+    if (worldBounds === undefined) {
+      continue;
+    }
     const intersectionDistance = intersectRayAxisAlignedBoundingBox(
       rayOrigin,
       rayDirection,
-      boxCenter,
-      boxHalfExtents,
+      worldBounds.center,
+      worldBounds.halfExtents,
     );
     if (intersectionDistance !== null && intersectionDistance < closestDistance) {
       closestDistance = intersectionDistance;
-      pickedTile = record.tileId;
+      pickedHandTileIndex = record.handTileIndex;
     }
   }
-  return pickedTile;
+  return pickedHandTileIndex;
 }
 
 function attachTilePicking(
   app: AppBase,
-  pickTileAtPointer: (pointerX: number, pointerY: number) => TileId | undefined,
+  pickHandTileIndexAtPointer: (pointerX: number, pointerY: number) => number | undefined,
   onPointerMove: (pointerX: number, pointerY: number) => void,
-  onDiscardTile: ((tileId: TileId) => void) | undefined,
+  onHandTileIndexClicked: (handTileIndex: number) => void,
 ): () => void {
   const mouse = app.mouse;
   if (!mouse) {
@@ -371,12 +394,12 @@ function attachTilePicking(
     onPointerMove(event.x, event.y);
   });
   const mouseDownHandle = mouse.on('mousedown', (event: MouseEvent) => {
-    if (event.button !== MOUSEBUTTON_LEFT || !onDiscardTile) {
+    if (event.button !== MOUSEBUTTON_LEFT) {
       return;
     }
-    const pickedTile = pickTileAtPointer(event.x, event.y);
-    if (pickedTile !== undefined) {
-      onDiscardTile(pickedTile);
+    const pickedHandTileIndex = pickHandTileIndexAtPointer(event.x, event.y);
+    if (pickedHandTileIndex !== undefined) {
+      onHandTileIndexClicked(pickedHandTileIndex);
     }
   });
   return () => {
