@@ -1,19 +1,16 @@
 import {
   drawFromWall,
   getOriginalToKyokuSeatMap,
+  ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
-  seatIndexToOriginalSeat,
   seededRandom,
   shuffleWall,
   sortHand,
   KyokuEventKind,
   type DealKyokuEvent,
   type MatchTileset,
-  type SeatIndex,
   type TileId,
 } from '@paifu/riichi-core';
-
-const YONMA_SEAT_COUNT = 4;
 
 /** One live wall only (no dead wall / dora) for the draw-discard demo. */
 export function generateDrawDiscardDeal(params: {
@@ -26,12 +23,11 @@ export function generateDrawDiscardDeal(params: {
   let liveWall = shuffled;
   const concealed: Partial<Record<OriginalSeat, TileId[]>> = {};
 
-  for (let seatIndex = 0; seatIndex < YONMA_SEAT_COUNT; seatIndex += 1) {
-    const original = seatIndexToOriginalSeat(seatIndex as SeatIndex, dealerOriginalSeat);
-    const tileCount = seatIndex === 0 ? 14 : 13;
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const tileCount = originalSeat === dealerOriginalSeat ? 14 : 13;
     const draw = drawFromWall(liveWall, tileCount);
     liveWall = draw.remaining;
-    concealed[original] = sortHand(catalog, draw.drawn);
+    concealed[originalSeat] = sortHand(catalog, draw.drawn);
   }
 
   return {

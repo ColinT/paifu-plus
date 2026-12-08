@@ -2,13 +2,14 @@ import { KyokuTurnPhase } from '@paifu/game-protocol';
 import type { ChiitoitsuModeId } from './chiitoitsu-mode.js';
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-id.js';
-import type { SeatIndex } from './seat.js';
-import type { PlayerState } from './player-state.js';
+import type { KyokuPlayers } from './kyoku-players.js';
+import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/original-seat.js';
 import type { HandEndSummary } from './hand-end-summary.js';
+import type { GameAction } from '@paifu/game-protocol';
 
 export type ExhaustiveDrawProgress = {
-  readonly orderStartSeat: SeatIndex;
-  readonly declarations: [boolean | null, boolean | null, boolean | null, boolean | null];
+  readonly orderStartOriginalSeat: OriginalSeat;
+  readonly declarations: Readonly<Record<OriginalSeat, boolean | null>>;
 };
 
 export interface KyokuState {
@@ -18,25 +19,25 @@ export interface KyokuState {
   round: number;
   honba: number;
   riichiSticks: number;
-  dealerSeat: SeatIndex;
-  players: [PlayerState, PlayerState, PlayerState, PlayerState];
+  dealerOriginalSeat: OriginalSeat;
+  players: KyokuPlayers;
   wall: TileId[];
   deadWall: TileId[];
   doraIndicators: TileId[];
   uraIndicators: TileId[];
-  turnSeat: SeatIndex | null;
+  turnOriginalSeat: OriginalSeat | null;
   phase: KyokuTurnPhase;
-  lastDiscard: { tile: TileId; seat: SeatIndex } | null;
+  lastDiscard: { tile: TileId; seat: OriginalSeat } | null;
   /** Seats that passed on the current claim window (reset after resolution). */
-  claimPasses: Set<SeatIndex>;
+  claimPasses: Set<OriginalSeat>;
   /** Non-pass responses on the current claim window (ron / open meld), before resolution. */
-  claimWindowCalls: Map<SeatIndex, import('./wire-game-action.js').TileGameAction>;
-  pendingClaims: SeatIndex[];
+  claimWindowCalls: Map<OriginalSeat, GameAction>;
+  pendingClaims: OriginalSeat[];
   handEnd: HandEndSummary | null;
   /** Set when `phase` is `exhaustive_draw` until the hand ends. */
   exhaustiveDraw: ExhaustiveDrawProgress | null;
 }
 
-export function roundWindSeat(round: number): SeatIndex {
-  return (round % 4) as SeatIndex;
+export function roundWindSeat(round: number): OriginalSeat {
+  return ORIGINAL_SEATS_COMPASS_ORDER[round % ORIGINAL_SEATS_COMPASS_ORDER.length]!;
 }

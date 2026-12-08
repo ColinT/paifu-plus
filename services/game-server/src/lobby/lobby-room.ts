@@ -14,12 +14,12 @@ import type { GameRulesetRegistration } from '@paifu/rulesets';
 import {
   buildMatchSnapshotFromRecord,
   gameActionFromWire,
-  originalSeatFromWireSeat,
+  originalSeatFromCompassIndex,
+  originalSeatOrdinal,
   type KyokuEvent,
   type KyokuState,
   type MatchRecord,
   type OriginalSeat,
-  type SeatIndex,
 } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
@@ -217,7 +217,7 @@ export class LobbyRoom {
     const record = this.activeHand.record;
     const matchRuleset = this.ruleset.matchRuleset;
     const engine = matchRuleset.matchEngine;
-    const originalSeat = originalSeatFromWireSeat(player.seat as SeatIndex);
+    const originalSeat = originalSeatFromCompassIndex(player.seat);
     const decoded = gameActionFromWire(record.tileCatalog, action);
     const applied = engine.applyPlayerAction(record, originalSeat, decoded, matchRuleset);
     if (!applied.ok) {
@@ -296,7 +296,7 @@ export class LobbyRoom {
     const engine = matchRuleset.matchEngine;
     const startingScores = new Map<OriginalSeat, number>();
     for (let seat = 0; seat < this.ruleset.seatCount; seat += 1) {
-      startingScores.set(originalSeatFromWireSeat(seat as SeatIndex), matchRuleset.startingScore);
+      startingScores.set(originalSeatFromCompassIndex(seat), matchRuleset.startingScore);
     }
     const started = engine.startMatch(
       { seed: `${this.roomId}:${Date.now()}`, startingScores },
@@ -381,14 +381,14 @@ export class LobbyRoom {
       if (this.activeHand.kind !== ActiveHandKind.Present) break;
       const record = this.activeHand.record;
       const kyoku: KyokuState = engine.project(record, matchRuleset);
-      if (kyoku.phase === KyokuTurnPhase.Ended || kyoku.turnSeat === null) break;
-      const seat = kyoku.turnSeat;
-      if (this.slots[seat]!.kind !== LobbySlotKind.Cpu) break;
-      const original = originalSeatFromWireSeat(seat);
-      const legal = engine.legalTileActions(record, original, matchRuleset);
+      if (kyoku.phase === KyokuTurnPhase.Ended || kyoku.turnOriginalSeat === null) break;
+      const turnOriginalSeat = kyoku.turnOriginalSeat;
+      const chairIndex = originalSeatOrdinal(turnOriginalSeat);
+      if (this.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) break;
+      const legal = engine.legalTileActions(record, turnOriginalSeat, matchRuleset);
       if (legal.length === 0) break;
       const action = pickRandom(legal);
-      const applied = engine.applyPlayerAction(record, original, action, matchRuleset);
+      const applied = engine.applyPlayerAction(record, turnOriginalSeat, action, matchRuleset);
       if (!applied.ok) break;
       this.appendLogEvents([...applied.events]);
     }
@@ -459,14 +459,14 @@ export class LobbyRoom {
   }
 
   private seatBindings(): SeatBindingState[] {
-    return this.slots.map((slot, index) => {
-      const seat = index as SeatIndex;
+    return this.slots.map((slot, chairIndex) => {
+      const originalSeat = originalSeatFromCompassIndex(chairIndex);
       if (slot.kind === LobbySlotKind.Cpu) {
         return {
           kind: SeatBindingKind.Bound,
-          seat,
-          playerId: `cpu-${seat}`,
-          displayName: `CPU ${getWindDisplayLabelForCompassSeatIndex(seat)}`,
+          originalSeat,
+          playerId: `cpu-${chairIndex}`,
+          displayName: `CPU ${getWindDisplayLabelForCompassSeatIndex(chairIndex)}`,
         };
       }
       if (slot.kind === LobbySlotKind.Human) {
@@ -476,7 +476,7 @@ export class LobbyRoom {
         }
         return {
           kind: SeatBindingKind.Bound,
-          seat: player.seat as SeatIndex,
+          originalSeat,
           playerId: player.playerId,
           displayName: player.displayName,
         };
@@ -516,7 +516,7 @@ export class LobbyRoom {
         this.gamePhase,
         seatBindings,
         record,
-        player.seat as SeatIndex,
+        originalSeatFromCompassIndex(player.seat),
         matchRuleset,
       );
       const message = encodeJson({

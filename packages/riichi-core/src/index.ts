@@ -25,12 +25,16 @@ export * from './player-state.js';
 export type { ExhaustiveDrawProgress, KyokuState } from './kyoku-state.js';
 export { roundWindSeat } from './kyoku-state.js';
 export { seededRandom } from './seeded-random.js';
-export { buildMatchSnapshotFromRecord, originalSeatFromWireSeat } from './snapshot.js';
+export { buildMatchSnapshotFromRecord } from './snapshot.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';
-export { gameActionFromWire, gameActionToWire, type TileGameAction } from './wire-game-action.js';
-export { tileToWire, tileFromWire, wireTiles, wireTile } from './wire-tile.js';
+export {
+  gameActionFromWire,
+  tileGameActionToGameAction,
+  type TileGameAction,
+} from './wire-game-action.js';
+export { createKyokuPlayers, mapKyokuPlayers, type KyokuPlayers } from './kyoku-players.js';
 export type { MatchRecord } from './match-log/match-record.js';
 export type {
   ApplyPlayerActionResult,
@@ -47,6 +51,8 @@ export {
   KyokuSeat,
   kyokuSeatToOriginalSeat,
   originalSeatOrdinal,
+  originalSeatFromCompassIndex,
+  nextOriginalSeat,
   getOriginalToKyokuSeatMap,
   originalSeatToKyokuSeat,
   originalSeatToSeatIndex,

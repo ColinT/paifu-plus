@@ -3,38 +3,43 @@ import { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { HandEnd } from './parse-hand-end.js';
 import { parseHandEnd } from './parse-hand-end.js';
 import {
-  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { parseOriginalSeat } from './parse-original-seat.js';
+import { OriginalSeat } from './original-seat.js';
+import { parseWireTileId, parseWireTileIdArray } from './parse-tile-id.js';
 
 export type KyokuLastDiscard = {
-  readonly tile: number;
-  readonly seat: number;
+  readonly tile: string;
+  readonly seat: OriginalSeat;
 };
 
 type KyokuBase = {
   readonly round: number;
   readonly honba: number;
   readonly riichiSticks: number;
-  readonly dealerSeat: number;
-  readonly doraIndicators: readonly number[];
+  readonly dealerOriginalSeat: OriginalSeat;
+  readonly doraIndicators: readonly string[];
   readonly wallRemaining: number;
 };
 
 export type Kyoku =
   | (KyokuBase & { readonly phase: KyokuTurnPhase.Waiting })
-  | (KyokuBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnSeat: number })
-  | (KyokuBase & { readonly phase: KyokuTurnPhase.Discard; readonly turnSeat: number })
+  | (KyokuBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnOriginalSeat: OriginalSeat })
+  | (KyokuBase & {
+      readonly phase: KyokuTurnPhase.Discard;
+      readonly turnOriginalSeat: OriginalSeat;
+    })
   | (KyokuBase & {
       readonly phase: KyokuTurnPhase.ClaimWindow;
       readonly lastDiscard: KyokuLastDiscard;
     })
   | (KyokuBase & {
       readonly phase: KyokuTurnPhase.ExhaustiveDraw;
-      readonly declarationSeat: number;
+      readonly declarationOriginalSeat: OriginalSeat;
       readonly declarationStatuses: readonly [
         ExhaustiveDrawDeclarationStatus,
         ExhaustiveDrawDeclarationStatus,
@@ -52,8 +57,8 @@ function parseKyokuBase(record: Record<string, unknown>): KyokuBase {
     round: parseNumberOrThrow(record['round'], 'kyoku.round must be a number'),
     honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
     riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
-    dealerSeat: parseNumberOrThrow(record['dealerSeat'], 'kyoku.dealerSeat must be a number'),
-    doraIndicators: parseNumberArrayOrThrow(record['doraIndicators'], 'kyoku.doraIndicators'),
+    dealerOriginalSeat: parseOriginalSeat(record['dealerOriginalSeat'], 'kyoku.dealerOriginalSeat'),
+    doraIndicators: parseWireTileIdArray(record['doraIndicators'], 'kyoku.doraIndicators'),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
@@ -64,17 +69,17 @@ function parseKyokuBase(record: Record<string, unknown>): KyokuBase {
 function parseKyokuLastDiscard(raw: unknown): KyokuLastDiscard {
   const discardRecord = parseRecordOrThrow(raw, 'kyoku.lastDiscard must be an object');
   return {
-    tile: parseNumberOrThrow(discardRecord['tile'], 'lastDiscard.tile must be a number'),
-    seat: parseNumberOrThrow(discardRecord['seat'], 'lastDiscard.seat must be a number'),
+    tile: parseWireTileId(discardRecord['tile'], 'lastDiscard.tile'),
+    seat: parseOriginalSeat(discardRecord['seat'], 'lastDiscard.seat'),
   };
 }
 
-function requireTurnSeat(record: Record<string, unknown>, phase: string): number {
-  const turnSeat = record['turnSeat'];
-  if (turnSeat === undefined || turnSeat === null) {
-    throw new Error(`kyoku.turnSeat is required when phase is "${phase}"`);
+function requireTurnOriginalSeat(record: Record<string, unknown>, phase: string): OriginalSeat {
+  const turnOriginalSeat = record['turnOriginalSeat'];
+  if (turnOriginalSeat === undefined || turnOriginalSeat === null) {
+    throw new Error(`kyoku.turnOriginalSeat is required when phase is "${phase}"`);
   }
-  return parseNumberOrThrow(turnSeat, 'kyoku.turnSeat must be a number');
+  return parseOriginalSeat(turnOriginalSeat, 'kyoku.turnOriginalSeat');
 }
 
 function rejectFieldIfPresent(record: Record<string, unknown>, field: string, phase: string): void {
@@ -94,31 +99,31 @@ export function parseKyoku(raw: unknown): Kyoku {
 
   switch (phase) {
     case KyokuTurnPhase.Waiting:
-      rejectFieldIfPresent(record, 'turnSeat', phase);
+      rejectFieldIfPresent(record, 'turnOriginalSeat', phase);
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
-      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
       return { ...base, phase };
     case KyokuTurnPhase.Draw:
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
-      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
-      return { ...base, phase, turnSeat: requireTurnSeat(record, phase) };
+      return { ...base, phase, turnOriginalSeat: requireTurnOriginalSeat(record, phase) };
     case KyokuTurnPhase.Discard:
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
-      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
-      return { ...base, phase, turnSeat: requireTurnSeat(record, phase) };
+      return { ...base, phase, turnOriginalSeat: requireTurnOriginalSeat(record, phase) };
     case KyokuTurnPhase.ExhaustiveDraw: {
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
-      rejectFieldIfPresent(record, 'turnSeat', phase);
-      const declarationSeat = parseNumberOrThrow(
-        record['declarationSeat'],
-        'kyoku.declarationSeat must be a number',
+      rejectFieldIfPresent(record, 'turnOriginalSeat', phase);
+      const declarationOriginalSeat = parseOriginalSeat(
+        record['declarationOriginalSeat'],
+        'kyoku.declarationOriginalSeat',
       );
       const statusesRaw = record['declarationStatuses'];
       if (!Array.isArray(statusesRaw) || statusesRaw.length !== 4) {
@@ -139,14 +144,14 @@ export function parseKyoku(raw: unknown): Kyoku {
       return {
         ...base,
         phase,
-        declarationSeat,
+        declarationOriginalSeat,
         declarationStatuses,
       };
     }
     case KyokuTurnPhase.ClaimWindow:
-      rejectFieldIfPresent(record, 'turnSeat', phase);
+      rejectFieldIfPresent(record, 'turnOriginalSeat', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
-      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
       return {
         ...base,
@@ -154,9 +159,9 @@ export function parseKyoku(raw: unknown): Kyoku {
         lastDiscard: parseKyokuLastDiscard(record['lastDiscard']),
       };
     case KyokuTurnPhase.Ended:
-      rejectFieldIfPresent(record, 'turnSeat', phase);
+      rejectFieldIfPresent(record, 'turnOriginalSeat', phase);
       rejectFieldIfPresent(record, 'lastDiscard', phase);
-      rejectFieldIfPresent(record, 'declarationSeat', phase);
+      rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
       if (record['handEnd'] === undefined || record['handEnd'] === null) {
         throw new Error('kyoku.handEnd is required when phase is "ended"');

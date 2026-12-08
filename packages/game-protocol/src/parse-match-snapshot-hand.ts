@@ -1,6 +1,4 @@
 import {
-  parseNumberArrayOrThrow,
-  parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
@@ -9,6 +7,9 @@ import type { GameAction } from './game-action.js';
 import { parseGameAction } from './game-action.js';
 import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
 import { parseKyoku, type Kyoku } from './parse-kyoku.js';
+import { parseOriginalSeat } from './parse-original-seat.js';
+import { OriginalSeat } from './original-seat.js';
+import { parseWireTileIdArray } from './parse-tile-id.js';
 
 export type MatchSnapshotHandAbsent = {
   readonly kind: MatchSnapshotHandKind.Absent;
@@ -17,8 +18,8 @@ export type MatchSnapshotHandAbsent = {
 export type MatchSnapshotHandShown = {
   readonly kind: MatchSnapshotHandKind.Shown;
   readonly kyoku: Kyoku;
-  readonly selfSeat: number;
-  readonly concealed: readonly number[];
+  readonly selfOriginalSeat: OriginalSeat;
+  readonly concealed: readonly string[];
   readonly legalActions: readonly GameAction[];
 };
 
@@ -42,18 +43,21 @@ function parseHandShown(record: Record<string, unknown>): MatchSnapshotHandShown
     throw new Error('snapshot.hand.legalActions must be an array');
   }
   const legalActions: GameAction[] = legalActionsRaw.map((action) => parseGameAction(action));
-  const concealed = parseNumberArrayOrThrow(record['concealed'], 'snapshot.hand.concealed');
+  const concealed = parseWireTileIdArray(record['concealed'], 'snapshot.hand.concealed');
 
   return {
     kind: MatchSnapshotHandKind.Shown,
     kyoku: parseKyoku(kyokuRaw),
-    selfSeat: parseNumberOrThrow(record['selfSeat'], 'snapshot.hand.selfSeat must be a number'),
+    selfOriginalSeat: parseOriginalSeat(
+      record['selfOriginalSeat'],
+      'snapshot.hand.selfOriginalSeat',
+    ),
     concealed,
     legalActions,
   };
 }
 
-/** Parses `snapshot.hand`, or legacy top-level kyoku / selfSeat / concealed / legalActions. */
+/** Parses `snapshot.hand`, or legacy top-level kyoku / selfOriginalSeat / concealed / legalActions. */
 export function parseMatchSnapshotHand(record: Record<string, unknown>): MatchSnapshotHand {
   const handRaw = record['hand'];
   if (handRaw !== null && handRaw !== undefined) {
@@ -80,17 +84,12 @@ export function parseMatchSnapshotHand(record: Record<string, unknown>): MatchSn
   const concealed =
     concealedRaw === null || concealedRaw === undefined
       ? []
-      : parseNumberArrayOrThrow(concealedRaw, 'snapshot.concealed');
-
-  const selfSeatRaw = record['selfSeat'];
-  if (selfSeatRaw === null || selfSeatRaw === undefined) {
-    throw new Error('snapshot.selfSeat must be a number when kyoku is present');
-  }
+      : parseWireTileIdArray(concealedRaw, 'snapshot.concealed');
 
   return {
     kind: MatchSnapshotHandKind.Shown,
     kyoku: parseKyoku(kyokuRaw),
-    selfSeat: parseNumberOrThrow(selfSeatRaw, 'snapshot.selfSeat must be a number'),
+    selfOriginalSeat: parseOriginalSeat(record['selfOriginalSeat'], 'snapshot.selfOriginalSeat'),
     concealed,
     legalActions,
   };

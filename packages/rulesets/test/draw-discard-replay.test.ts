@@ -20,21 +20,20 @@ describe('draw-discard match engine', () => {
     let record = { ...started.record, kyokuLog: [...started.events] };
     let state = engine.project(record, drawDiscardDemoRuleset);
     expect(state.phase).toBe(KyokuTurnPhase.Discard);
-    expect(state.turnSeat).toBe(0);
+    expect(state.turnOriginalSeat).toBe(OriginalSeat.East);
 
     let guard = 0;
     while (state.phase !== KyokuTurnPhase.Ended && guard < 200) {
       guard += 1;
-      const seat = state.turnSeat!;
-      const original = [
-        OriginalSeat.East,
-        OriginalSeat.South,
-        OriginalSeat.West,
-        OriginalSeat.North,
-      ][seat]!;
-      const legal = engine.legalTileActions(record, original, drawDiscardDemoRuleset);
+      const originalSeat = state.turnOriginalSeat!;
+      const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
       expect(legal.length).toBeGreaterThan(0);
-      const applied = engine.applyPlayerAction(record, original, legal[0]!, drawDiscardDemoRuleset);
+      const applied = engine.applyPlayerAction(
+        record,
+        originalSeat,
+        legal[0]!,
+        drawDiscardDemoRuleset,
+      );
       expect(applied.ok).toBe(true);
       if (!applied.ok) break;
       record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };

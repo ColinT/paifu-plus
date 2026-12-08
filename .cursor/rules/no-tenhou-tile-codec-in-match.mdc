@@ -11,8 +11,8 @@ alwaysApply: true
 
 - Physical tokens: `TileId` enum wire values (`man.5`, `man.5.red`, `honor.east`, …)
 - Per-snapshot **`tileCatalog`**: ordered catalog ids (`MatchSnapshot.tileCatalog`)
-- **Wire indices**: integers into that catalog for `concealed`, discards, and `GameAction` tile fields — via `tileToWire` / `tileFromWire`, not tenhou codes
+- **Wire tile ids**: catalog id strings on `concealed`, discards, and `GameAction` tile fields (validate against `tileCatalog` at trust boundaries)
 
 Do not add `tenhou-tile-codec`, `TenhouTile`, or tenhou-style integers to `@paifu/riichi-core`, `@paifu/game-protocol`, `services/game-server`, or `apps/mahjong-web`.
 
-**Mahjong-web** shows tiles via `MatchSnapshot.tileCatalog[wireIndex]` only. Do not invent a second parallel label array or parse ids into suit/rank in the client.
+**Mahjong-web** shows tile id strings from snapshot `concealed` / discard actions directly. Do not parse ids into suit/rank in the client.

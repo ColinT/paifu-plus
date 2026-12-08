@@ -2,7 +2,7 @@ import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
-  gameActionToWire,
+  tileGameActionToGameAction,
   type ApplyPlayerActionResult,
   KyokuEventKind,
   type KyokuEvent,
@@ -13,11 +13,7 @@ import {
   type TileGameAction,
 } from '@paifu/riichi-core';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
-import {
-  getDealerOriginalSeat,
-  legalDiscardActions,
-  replayDrawDiscardKyoku,
-} from './draw-discard-replay.js';
+import { legalDiscardActions, replayDrawDiscardKyoku } from './draw-discard-replay.js';
 
 export const drawDiscardMatchEngine: MatchEnginePolicy = {
   project(record, ruleset) {
@@ -26,11 +22,10 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
 
   legalTileActionsBySeat(record, ruleset) {
     const state = replayDrawDiscardKyoku(record, ruleset);
-    const dealerOriginalSeat = getDealerOriginalSeat(record);
     const out = new Map<OriginalSeat, readonly TileGameAction[]>();
     if (state.phase === KyokuTurnPhase.Ended) return out;
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-      const actions = legalDiscardActions(state, dealerOriginalSeat, originalSeat);
+      const actions = legalDiscardActions(state, originalSeat);
       if (actions.length > 0) {
         out.set(originalSeat, actions);
       }
@@ -40,8 +35,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
 
   legalTileActions(record, seat, ruleset) {
     const state = replayDrawDiscardKyoku(record, ruleset);
-    const dealerOriginalSeat = getDealerOriginalSeat(record);
-    return legalDiscardActions(state, dealerOriginalSeat, seat);
+    return legalDiscardActions(state, seat);
   },
 
   applyPlayerAction(record, seat, action, ruleset): ApplyPlayerActionResult {
@@ -49,8 +43,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       return { ok: false, error: 'only discard is legal in draw-discard demo' };
     }
     const state = replayDrawDiscardKyoku(record, ruleset);
-    const dealerOriginalSeat = getDealerOriginalSeat(record);
-    const legal = legalDiscardActions(state, dealerOriginalSeat, seat);
+    const legal = legalDiscardActions(state, seat);
     const allowed = legal.some(
       (candidate) =>
         candidate.kind === GameActionKind.Discard &&
@@ -64,7 +57,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         {
           kind: KyokuEventKind.PlayerAction,
           seat,
-          action: gameActionToWire(record.tileCatalog, action),
+          action: tileGameActionToGameAction(action),
         },
       ],
     };

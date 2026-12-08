@@ -22,19 +22,13 @@ export class TileCatalog {
     return this.wireOrder;
   }
 
-  wireIndex(tileId: TileId): number {
-    const index = this.wireOrder.indexOf(tileId);
-    if (index < 0) throw new Error(`tile id not in catalog: ${tileId}`);
-    return index;
-  }
-
-  fromWireIndex(index: number): TileId {
-    const tileId = this.wireOrder[index];
-    if (tileId === undefined) throw new Error(`wire tile index out of range: ${index}`);
-    return tileId;
+  resolveTileId(tileId: string): TileId {
+    const index = this.wireOrder.indexOf(tileId as TileId);
+    if (index < 0) throw new Error(`unknown tile id: ${tileId}`);
+    return this.wireOrder[index]!;
   }
 
   compare(left: TileId, right: TileId): number {
-    return this.wireIndex(left) - this.wireIndex(right);
+    return this.wireOrder.indexOf(left) - this.wireOrder.indexOf(right);
   }
 }

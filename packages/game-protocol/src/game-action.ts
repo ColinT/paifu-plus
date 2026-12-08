@@ -1,24 +1,24 @@
 import {
-  parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
 import { DiscardSource } from './discard-source.js';
 import { GameActionKind } from './game-action-kind.js';
+import { parseWireTileId } from './parse-tile-id.js';
 
 /** Player intent on the authoritative match (JSON-friendly). */
 export type GameAction =
-  | { readonly kind: GameActionKind.Discard; readonly tile: number; readonly source: DiscardSource }
-  | { readonly kind: GameActionKind.Riichi; readonly tile: number; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Discard; readonly tile: string; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Riichi; readonly tile: string; readonly source: DiscardSource }
   | { readonly kind: GameActionKind.Tsumo }
   | { readonly kind: GameActionKind.Ron }
   | { readonly kind: GameActionKind.Pass }
   | { readonly kind: GameActionKind.Pon }
-  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [number, number] }
-  | { readonly kind: GameActionKind.Ankan; readonly tile: number }
+  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [string, string] }
+  | { readonly kind: GameActionKind.Ankan; readonly tile: string }
   | { readonly kind: GameActionKind.Daiminkan }
-  | { readonly kind: GameActionKind.Kakan; readonly tile: number }
+  | { readonly kind: GameActionKind.Kakan; readonly tile: string }
   | { readonly kind: GameActionKind.DeclareTenpai }
   | { readonly kind: GameActionKind.DeclareNoten }
   | { readonly kind: GameActionKind.Kyuushu };
@@ -44,14 +44,14 @@ export function parseGameAction(raw: unknown): GameAction {
     case GameActionKind.Riichi:
       return {
         kind,
-        tile: parseNumberOrThrow(record['tile'], `Action "${kind}" requires numeric "tile"`),
+        tile: parseWireTileId(record['tile'], `Action "${kind}" field "tile"`),
         source: parseDiscardSource(record['source'], `Action "${kind}" field "source"`),
       };
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
       return {
         kind,
-        tile: parseNumberOrThrow(record['tile'], `Action "${kind}" requires numeric "tile"`),
+        tile: parseWireTileId(record['tile'], `Action "${kind}" field "tile"`),
       };
     case GameActionKind.Chi: {
       const tilesRaw = record['tiles'];
@@ -61,8 +61,8 @@ export function parseGameAction(raw: unknown): GameAction {
       return {
         kind: GameActionKind.Chi,
         tiles: [
-          parseNumberOrThrow(tilesRaw[0], 'chi tiles[0] must be a number'),
-          parseNumberOrThrow(tilesRaw[1], 'chi tiles[1] must be a number'),
+          parseWireTileId(tilesRaw[0], 'chi tiles[0]'),
+          parseWireTileId(tilesRaw[1], 'chi tiles[1]'),
         ],
       };
     }
@@ -71,7 +71,6 @@ export function parseGameAction(raw: unknown): GameAction {
     case GameActionKind.Pass:
     case GameActionKind.Pon:
     case GameActionKind.Daiminkan:
-      return { kind };
     case GameActionKind.DeclareTenpai:
     case GameActionKind.DeclareNoten:
     case GameActionKind.Kyuushu:

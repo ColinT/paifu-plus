@@ -1,9 +1,8 @@
 import { DiscardSource, GameActionKind, type GameAction } from '@paifu/game-protocol';
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from './tile-id.js';
-import { tileFromWire, tileToWire } from './wire-tile.js';
 
-/** Engine actions use catalog tile ids; wire protocol uses numeric indices. */
+/** Engine discard/claim actions with resolved {@link TileId}. */
 export type TileGameAction =
   | { readonly kind: GameActionKind.Discard; readonly tile: TileId; readonly source: DiscardSource }
   | { readonly kind: GameActionKind.Riichi; readonly tile: TileId; readonly source: DiscardSource }
@@ -25,16 +24,16 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
     case GameActionKind.Riichi:
       return {
         kind: action.kind,
-        tile: tileFromWire(catalog, action.tile),
+        tile: catalog.resolveTileId(action.tile),
         source: action.source,
       };
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
-      return { kind: action.kind, tile: tileFromWire(catalog, action.tile) };
+      return { kind: action.kind, tile: catalog.resolveTileId(action.tile) };
     case GameActionKind.Chi:
       return {
         kind: action.kind,
-        tiles: [tileFromWire(catalog, action.tiles[0]), tileFromWire(catalog, action.tiles[1])],
+        tiles: [catalog.resolveTileId(action.tiles[0]), catalog.resolveTileId(action.tiles[1])],
       };
     case GameActionKind.Tsumo:
     case GameActionKind.Ron:
@@ -48,23 +47,16 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
   }
 }
 
-export function gameActionToWire(catalog: TileCatalog, action: TileGameAction): GameAction {
+export function tileGameActionToGameAction(action: TileGameAction): GameAction {
   switch (action.kind) {
     case GameActionKind.Discard:
     case GameActionKind.Riichi:
-      return {
-        kind: action.kind,
-        tile: tileToWire(catalog, action.tile),
-        source: action.source,
-      };
+      return { kind: action.kind, tile: action.tile, source: action.source };
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
-      return { kind: action.kind, tile: tileToWire(catalog, action.tile) };
+      return { kind: action.kind, tile: action.tile };
     case GameActionKind.Chi:
-      return {
-        kind: action.kind,
-        tiles: [tileToWire(catalog, action.tiles[0]), tileToWire(catalog, action.tiles[1])],
-      };
+      return { kind: action.kind, tiles: [action.tiles[0], action.tiles[1]] };
     case GameActionKind.Tsumo:
     case GameActionKind.Ron:
     case GameActionKind.Pass:

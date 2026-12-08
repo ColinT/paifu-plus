@@ -52,11 +52,6 @@ export class TablePageComponent {
     );
   });
 
-  readonly tileCatalog = computed(() => {
-    const link = this.handView();
-    return link.kind === HandViewKind.Shown ? link.snapshot.tileCatalog : [];
-  });
-
   protected readonly HandViewKind = HandViewKind;
 
   constructor() {
@@ -72,18 +67,13 @@ export class TablePageComponent {
     });
   }
 
-  tileLabel(wireIndex: number): string {
-    const catalogId = this.tileCatalog()[wireIndex];
-    return catalogId ?? `#${wireIndex}`;
-  }
-
-  canDiscard(tileIndex: number): boolean {
+  canDiscard(tileId: string): boolean {
     return this.legalDiscards().some(
-      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileIndex,
+      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileId,
     );
   }
 
-  discard(tileIndex: number): void {
-    this.room.discardTile(tileIndex);
+  discard(tileId: string): void {
+    this.room.discardTile(tileId);
   }
 }

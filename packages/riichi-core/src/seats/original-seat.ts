@@ -1,18 +1,21 @@
-/** Fixed compass chair for the whole match (table East/South/West/North). */
-export enum OriginalSeat {
-  East = 'east',
-  South = 'south',
-  West = 'west',
-  North = 'north',
-}
+export { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from '@paifu/game-protocol';
 
-export const ORIGINAL_SEATS_COMPASS_ORDER: readonly OriginalSeat[] = [
-  OriginalSeat.East,
-  OriginalSeat.South,
-  OriginalSeat.West,
-  OriginalSeat.North,
-];
+import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from '@paifu/game-protocol';
 
 export function originalSeatOrdinal(seat: OriginalSeat): number {
   return ORIGINAL_SEATS_COMPASS_ORDER.indexOf(seat);
+}
+
+export function nextOriginalSeat(seat: OriginalSeat): OriginalSeat {
+  const ordinal = originalSeatOrdinal(seat);
+  return ORIGINAL_SEATS_COMPASS_ORDER[(ordinal + 1) % ORIGINAL_SEATS_COMPASS_ORDER.length]!;
+}
+
+/** Lobby / snapshot chair slot 0..3 maps to fixed compass {@link OriginalSeat}. */
+export function originalSeatFromCompassIndex(chairIndex: number): OriginalSeat {
+  const originalSeat = ORIGINAL_SEATS_COMPASS_ORDER[chairIndex];
+  if (originalSeat === undefined) {
+    throw new Error(`compass chair index out of range: ${chairIndex}`);
+  }
+  return originalSeat;
 }

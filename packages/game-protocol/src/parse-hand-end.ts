@@ -7,6 +7,9 @@ import {
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { parseOriginalSeat } from './parse-original-seat.js';
+import { OriginalSeat } from './original-seat.js';
+import { parseWireTileId } from './parse-tile-id.js';
 
 export type HandEndYakuLine = {
   readonly yaku: Yaku;
@@ -21,28 +24,28 @@ export type HandEndWin = {
 };
 
 export type HandEndRonWinner = HandEndWin & {
-  readonly winner: number;
-  readonly losingSeat: number;
-  readonly winningTile: number;
+  readonly winner: OriginalSeat;
+  readonly losingSeat: OriginalSeat;
+  readonly winningTile: string;
 };
 
 export type HandEnd =
   | ({
       readonly kind: HandEndKind.Tsumo;
-      readonly winner: number;
-      readonly winningTile: number;
+      readonly winner: OriginalSeat;
+      readonly winningTile: string;
     } & HandEndWin)
   | ({
       readonly kind: HandEndKind.Ron;
-      readonly winner: number;
-      readonly loser: number;
-      readonly winningTile: number;
+      readonly winner: OriginalSeat;
+      readonly loser: OriginalSeat;
+      readonly winningTile: string;
       /** Additional simultaneous ron winners on the same discard. */
       readonly additionalRonWinners?: readonly HandEndRonWinner[];
     } & HandEndWin)
   | {
       readonly kind: HandEndKind.Ryuukyoku;
-      readonly tenpaiSeats: readonly number[];
+      readonly tenpaiSeats: readonly OriginalSeat[];
     };
 
 export function parseHandEnd(raw: unknown): HandEnd {
@@ -56,11 +59,8 @@ export function parseHandEnd(raw: unknown): HandEnd {
     case HandEndKind.Tsumo:
       return {
         kind,
-        winner: parseNumberOrThrow(record['winner'], 'handEnd.winner must be a number'),
-        winningTile: parseNumberOrThrow(
-          record['winningTile'],
-          'handEnd.winningTile must be a number',
-        ),
+        winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
+        winningTile: parseWireTileId(record['winningTile'], 'handEnd.winningTile'),
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
@@ -91,7 +91,7 @@ export function parseHandEnd(raw: unknown): HandEnd {
       return {
         kind,
         tenpaiSeats: tenpaiSeatsRaw.map((seat, index) =>
-          parseNumberOrThrow(seat, `handEnd.tenpaiSeats[${index}] must be a number`),
+          parseOriginalSeat(seat, `handEnd.tenpaiSeats[${index}]`),
         ),
       };
     }
@@ -104,9 +104,9 @@ export function parseHandEnd(raw: unknown): HandEnd {
 
 function parseRonHandEndWin(record: Record<string, unknown>): HandEndRonWinner {
   return {
-    winner: parseNumberOrThrow(record['winner'], 'handEnd.winner must be a number'),
-    losingSeat: parseNumberOrThrow(record['loser'], 'handEnd.loser must be a number'),
-    winningTile: parseNumberOrThrow(record['winningTile'], 'handEnd.winningTile must be a number'),
+    winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
+    losingSeat: parseOriginalSeat(record['loser'], 'handEnd.loser'),
+    winningTile: parseWireTileId(record['winningTile'], 'handEnd.winningTile'),
     han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
     fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
     scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
@@ -126,17 +126,17 @@ function parseAdditionalRonWinners(raw: unknown): HandEndRonWinner[] {
     const loserField =
       winnerRecord['losingSeat'] ?? winnerRecord['loser'] ?? winnerRecord['loserSeat'];
     return {
-      winner: parseNumberOrThrow(
+      winner: parseOriginalSeat(
         winnerRecord['winner'],
-        `handEnd.additionalRonWinners[${index}].winner must be a number`,
+        `handEnd.additionalRonWinners[${index}].winner`,
       ),
-      losingSeat: parseNumberOrThrow(
+      losingSeat: parseOriginalSeat(
         loserField,
-        `handEnd.additionalRonWinners[${index}].losingSeat must be a number`,
+        `handEnd.additionalRonWinners[${index}].losingSeat`,
       ),
-      winningTile: parseNumberOrThrow(
+      winningTile: parseWireTileId(
         winnerRecord['winningTile'],
-        `handEnd.additionalRonWinners[${index}].winningTile must be a number`,
+        `handEnd.additionalRonWinners[${index}].winningTile`,
       ),
       han: parseNumberOrThrow(
         winnerRecord['han'],

@@ -1,12 +1,11 @@
 import { DiscardSource, GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
+  createKyokuPlayers,
   defaultChiitoitsuMode,
   drawFromWall,
   latestDealEvent,
-  nextSeat,
-  ORIGINAL_SEATS_COMPASS_ORDER,
+  nextOriginalSeat,
   OriginalSeat,
-  originalSeatToSeatIndex,
   gameActionFromWire,
   removeDiscardedTile,
   sortHand,
@@ -16,14 +15,13 @@ import {
   type MatchRecord,
   type PlayerState,
   type MatchRuleset,
-  type SeatIndex,
   type TileGameAction,
   type TileId,
 } from '@paifu/riichi-core';
 
-function emptyPlayer(seat: SeatIndex, score: number): PlayerState {
+function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   return {
-    seat,
+    originalSeat,
     playerId: '',
     displayName: '',
     score,
@@ -38,36 +36,24 @@ function emptyPlayer(seat: SeatIndex, score: number): PlayerState {
   };
 }
 
-function playerAtOriginalSeat(
-  state: KyokuState,
-  dealerOriginalSeat: OriginalSeat,
-  originalSeat: OriginalSeat,
-): PlayerState {
-  const seatIndex = originalSeatToSeatIndex(originalSeat, dealerOriginalSeat);
-  return state.players[seatIndex];
-}
-
-function seatIndexAtOriginal(
-  dealerOriginalSeat: OriginalSeat,
-  originalSeat: OriginalSeat,
-): SeatIndex {
-  return originalSeatToSeatIndex(originalSeat, dealerOriginalSeat);
-}
-
 function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState {
   const catalog = ruleset.tileset.catalog;
-  const dealerSeat = seatIndexAtOriginal(deal.dealerOriginalSeat, deal.dealerOriginalSeat);
-  const players = [0, 1, 2, 3].map((seat) =>
-    emptyPlayer(seat as SeatIndex, ruleset.startingScore),
-  ) as [PlayerState, PlayerState, PlayerState, PlayerState];
+  const dealerOriginalSeat = deal.dealerOriginalSeat;
+  const players = createKyokuPlayers((originalSeat) =>
+    emptyPlayer(originalSeat, ruleset.startingScore),
+  );
 
-  for (const original of ORIGINAL_SEATS_COMPASS_ORDER) {
-    const tiles = deal.concealed[original];
+  for (const originalSeat of [
+    OriginalSeat.East,
+    OriginalSeat.South,
+    OriginalSeat.West,
+    OriginalSeat.North,
+  ]) {
+    const tiles = deal.concealed[originalSeat];
     if (!tiles) continue;
-    const seatIndex = seatIndexAtOriginal(deal.dealerOriginalSeat, original);
-    players[seatIndex].concealed = [...tiles];
-    if (seatIndex === dealerSeat && tiles.length === 14) {
-      players[seatIndex].lastDrawnTile = tiles[tiles.length - 1] ?? null;
+    players[originalSeat].concealed = [...tiles];
+    if (originalSeat === dealerOriginalSeat && tiles.length === 14) {
+      players[originalSeat].lastDrawnTile = tiles[tiles.length - 1] ?? null;
     }
   }
 
@@ -77,13 +63,13 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     round: deal.roundIndex,
     honba: deal.honba,
     riichiSticks: deal.riichiSticks,
-    dealerSeat,
+    dealerOriginalSeat,
     players,
     wall: [...deal.wall],
     deadWall: [],
     doraIndicators: [],
     uraIndicators: [],
-    turnSeat: dealerSeat,
+    turnOriginalSeat: dealerOriginalSeat,
     phase: KyokuTurnPhase.Discard,
     lastDiscard: null,
     claimPasses: new Set(),
@@ -101,10 +87,10 @@ function endExhaustive(state: KyokuState): void {
     tenpaiSeats: [],
   };
   state.phase = KyokuTurnPhase.Ended;
-  state.turnSeat = null;
+  state.turnOriginalSeat = null;
 }
 
-function drawForSeat(state: KyokuState, seat: SeatIndex): boolean {
+function drawForSeat(state: KyokuState, originalSeat: OriginalSeat): boolean {
   if (state.wall.length === 0) {
     endExhaustive(state);
     return false;
@@ -113,29 +99,27 @@ function drawForSeat(state: KyokuState, seat: SeatIndex): boolean {
   const drawn = drawFromWall(state.wall, 1);
   state.wall = drawn.remaining;
   const tile = drawn.drawn[0]!;
-  const player = state.players[seat];
+  const player = state.players[originalSeat];
   player.concealed = sortHand(catalog, [...player.concealed, tile]);
   player.lastDrawnTile = tile;
-  state.turnSeat = seat;
+  state.turnOriginalSeat = originalSeat;
   state.phase = KyokuTurnPhase.Discard;
   return true;
 }
 
 function applyDiscard(
   state: KyokuState,
-  dealerOriginalSeat: OriginalSeat,
   originalSeat: OriginalSeat,
   tile: TileId,
   source: DiscardSource,
 ): void {
-  const player = playerAtOriginalSeat(state, dealerOriginalSeat, originalSeat);
-  const seatIndex = seatIndexAtOriginal(dealerOriginalSeat, originalSeat);
+  const player = state.players[originalSeat];
   removeDiscardedTile(player, tile, source);
   player.discards.push({ tile, tsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
-  state.lastDiscard = { tile, seat: seatIndex };
+  state.lastDiscard = { tile, seat: originalSeat };
   state.phase = KyokuTurnPhase.Draw;
-  const next = nextSeat(seatIndex);
+  const next = nextOriginalSeat(originalSeat);
   if (!drawForSeat(state, next)) return;
 }
 
@@ -152,7 +136,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
       if (decoded.kind !== GameActionKind.Discard) {
         throw new Error(`draw-discard demo only supports discard, got ${decoded.kind}`);
       }
-      applyDiscard(state, deal.dealerOriginalSeat, event.seat, decoded.tile, decoded.source);
+      applyDiscard(state, event.seat, decoded.tile, decoded.source);
       if (state.phase === KyokuTurnPhase.Ended) break;
     }
     if (event.kind === KyokuEventKind.HandEnd) {
@@ -165,12 +149,10 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
 
 export function legalDiscardActions(
   state: KyokuState,
-  dealerOriginalSeat: OriginalSeat,
   originalSeat: OriginalSeat,
 ): TileGameAction[] {
-  const seatIndex = seatIndexAtOriginal(dealerOriginalSeat, originalSeat);
-  if (state.phase !== KyokuTurnPhase.Discard || state.turnSeat !== seatIndex) return [];
-  const player = playerAtOriginalSeat(state, dealerOriginalSeat, originalSeat);
+  if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== originalSeat) return [];
+  const player = state.players[originalSeat];
   const actions: TileGameAction[] = [];
   const seen = new Set<TileId>();
   for (const tile of player.concealed) {
