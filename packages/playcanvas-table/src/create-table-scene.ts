@@ -116,9 +116,63 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     handScreenUi.updateHover(hoveredHandTileIndex);
   };
 
+  const dumpDiscardEntityWorldPositions = (): {
+    readonly name: string;
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+  }[] => {
+    const rows: { name: string; x: number; y: number; z: number }[] = [];
+    const visit = (entity: Entity): void => {
+      if (entity.name.startsWith('discard-') && entity.enabled) {
+        const position = entity.getPosition();
+        rows.push({
+          name: entity.name,
+          x: position.x,
+          y: position.y,
+          z: position.z,
+        });
+      }
+      for (const child of entity.children) {
+        if (child instanceof Entity) {
+          visit(child);
+        }
+      }
+    };
+    visit(app.root);
+    return rows;
+  };
+
+  if (typeof globalThis !== 'undefined') {
+    const debugGlobal = globalThis as {
+      __paifuTableDebug?: {
+        readonly dumpDiscardWorldPositions: () => unknown;
+        readonly dumpDiscardAlignmentCheck: () => unknown;
+      };
+    };
+    debugGlobal.__paifuTableDebug = {
+      dumpDiscardWorldPositions: dumpDiscardEntityWorldPositions,
+      dumpDiscardAlignmentCheck: () => {
+        const half = 0.62;
+        const rows = dumpDiscardEntityWorldPositions().map((row) => {
+          const nameMatch = /^discard-(\d+)-(\d+)$/.exec(row.name);
+          const seatIndex = nameMatch !== null ? Number(nameMatch[1]) : -1;
+          const discardIndex = nameMatch !== null ? Number(nameMatch[2]) : -1;
+          const overlapsCompass = Math.abs(row.x) < half && Math.abs(row.z) < half;
+          return { ...row, seatIndex, discardIndex, overlapsCompass };
+        });
+        return { compassHalfExtent: half, rows };
+      },
+    };
+  }
+
   return {
     setViewModel: syncViewModel,
     destroy: () => {
+      if (typeof globalThis !== 'undefined') {
+        const debugGlobal = globalThis as { __paifuTableDebug?: unknown };
+        delete debugGlobal.__paifuTableDebug;
+      }
       resizeObserver.disconnect();
       tileTextureCache.destroy();
       app.destroy();

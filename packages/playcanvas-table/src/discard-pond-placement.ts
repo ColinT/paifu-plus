@@ -45,16 +45,16 @@ export type SeatViewBasisXZ = {
 
 /**
  * Compass chamfer corner on the seat's bottom-left (max towardSeat and max playerLeft). See plan
- * table: E→SW, S→NE, W→NW, N→SE.
+ * left-adjacent chamfer when facing center: E→SW, S→SE, W→NE, N→NW.
  */
 const DISCARD_POND_ANCHOR_CORNER_SIGN: readonly {
   readonly signX: number;
   readonly signZ: number;
 }[] = [
   { signX: -1, signZ: 1 },
+  { signX: 1, signZ: 1 },
   { signX: 1, signZ: -1 },
   { signX: -1, signZ: -1 },
-  { signX: 1, signZ: 1 },
 ];
 
 /**
@@ -165,20 +165,20 @@ export function getDiscardTileCenterWorldXZ(
   const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
   const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
   return {
-    x: topLeft.x + basis.playerRight.x * halfWidth + basis.towardCenter.x * halfDepth,
-    z: topLeft.z + basis.playerRight.z * halfWidth + basis.towardCenter.z * halfDepth,
+    x: topLeft.x + basis.playerRight.x * halfWidth + basis.towardSeat.x * halfDepth,
+    z: topLeft.z + basis.playerRight.z * halfWidth + basis.towardSeat.z * halfDepth,
   };
 }
 
 /**
- * Local footprint offset from tile center to top-left: −halfWidth on local +X (player left),
- * +halfDepth on local +Z (toward seat / back); face top is −local Z toward table center.
+ * Local footprint offset from tile center to top-left: −halfWidth on local +X, −halfDepth on
+ * local +Z (toward seat along back edge); face top points toward table center (−local Z).
  */
 export function getDiscardTileTopLeftOffsetFromCenterLocal(
   halfWidth: number,
   halfDepth: number,
 ): { readonly localX: number; readonly localZ: number } {
-  return { localX: -halfWidth, localZ: halfDepth };
+  return { localX: -halfWidth, localZ: -halfDepth };
 }
 
 export function rotateYawXZ(

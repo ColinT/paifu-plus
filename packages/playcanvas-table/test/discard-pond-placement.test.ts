@@ -57,9 +57,9 @@ describe('discard pond anchor and grid', () => {
     it(`seat ${seatIndex} anchor matches chamfer plus gap`, () => {
       const cornerSigns = [
         { signX: -1, signZ: 1 },
+        { signX: 1, signZ: 1 },
         { signX: 1, signZ: -1 },
         { signX: -1, signZ: -1 },
-        { signX: 1, signZ: 1 },
       ] as const;
       const cornerSign = cornerSigns[seatIndex]!;
       const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
@@ -104,7 +104,7 @@ describe('East seat reference numbers', () => {
     const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
     const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
     expectNear(center.x - topLeft.x, halfWidth);
-    expectNear(center.z - topLeft.z, -halfDepth);
+    expectNear(center.z - topLeft.z, halfDepth);
   });
 });
 
