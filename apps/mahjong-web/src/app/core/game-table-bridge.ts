@@ -26,9 +26,7 @@ export class GameTableBridge {
   private lastSnapshotRevision: number | null = null;
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
-    if (this.scene !== null) {
-      return;
-    }
+    this.scene?.destroy();
     this.scene = createTableScene({
       canvas,
       tileAssetBaseUrl: '/tiles',

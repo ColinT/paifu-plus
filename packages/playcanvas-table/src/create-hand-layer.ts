@@ -38,7 +38,7 @@ import type { TableHandTile } from './table-view-model.js';
  */
 export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(0, 0, 1, HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION);
 
-const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.18;
+const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.22;
 
 /** Matches table felt; hand pass clears viewport to this each frame (avoids hover stale pixels). */
 export const HAND_VIEWPORT_CLEAR_COLOR = new Color(0.16, 0.55, 0.34);
@@ -73,7 +73,7 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     clearColor: HAND_VIEWPORT_CLEAR_COLOR.clone(),
     clearColorBuffer: true,
     clearDepthBuffer: true,
-    priority: 1,
+    priority: 10,
     rect: HAND_CAMERA_VIEWPORT_RECT,
   });
   const handCameraComponent = handCameraEntity.camera;
@@ -96,7 +96,7 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     layers: [handLayer.id],
   });
   backdropEntity.setLocalEulerAngles(-90, 0, 0);
-  backdropEntity.setPosition(0, rowCenterWorldY * 0.35, -0.2);
+  backdropEntity.setPosition(0, rowCenterWorldY - AMOS_TILE_FACE_HEIGHT_UNITS * 0.12, -0.35);
   application.root.addChild(backdropEntity);
 
   return { layerId: handLayer.id, camera: handCameraEntity, backdropEntity };
@@ -158,7 +158,11 @@ export function updateHandCameraFraming(
     HAND_STRIP_BACKDROP_PADDING_Y +
     AMOS_TILE_FACE_HEIGHT_UNITS * 0.06;
   backdropEntity.setLocalScale(totalRowWidth + HAND_STRIP_BACKDROP_PADDING_X * 2, stripHeight, 1);
-  backdropEntity.setPosition(0, stripHeight * 0.32, -0.2);
+  backdropEntity.setPosition(
+    0,
+    HAND_ROW_WORLD_ORIGIN_Y + HAND_TILE_CENTER_LOCAL_Y - AMOS_TILE_FACE_HEIGHT_UNITS * 0.12,
+    -0.35,
+  );
 }
 
 export type HandSlotEntityRecord = {
@@ -204,24 +208,6 @@ export async function rebuildHandSlotRowAsync(
     const slotEntity = new Entity(`hand-slot-${index}`);
     root.addChild(slotEntity);
     slotEntity.setLocalPosition(slotPosition);
-
-    const slotPadMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
-    const slotPadMaterial = createHandStripBackdropMaterial(HAND_VIEWPORT_CLEAR_COLOR.clone());
-    const slotPadMeshInstance = new MeshInstance(slotPadMesh, slotPadMaterial);
-    slotPadMeshInstance.drawOrder = index * 10;
-    const slotPadEntity = new Entity('hand-slot-pad');
-    slotPadEntity.addComponent('render', {
-      meshInstances: [slotPadMeshInstance],
-      layers: [handLayerId],
-    });
-    slotPadEntity.setLocalEulerAngles(-90, 0, 0);
-    slotPadEntity.setLocalPosition(0, HAND_TILE_CENTER_LOCAL_Y, 0.03);
-    slotPadEntity.setLocalScale(
-      HAND_SLOT_PITCH_UNITS,
-      AMOS_TILE_FACE_HEIGHT_UNITS + HAND_TILE_HOVER_LIFT_LOCAL * 0.15,
-      1,
-    );
-    slotEntity.addChild(slotPadEntity);
 
     const { tileEntity, meshInstances } = createHandTile3DEntity(
       application,

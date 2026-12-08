@@ -21,6 +21,7 @@ import {
   HAND_ROW_WORLD_ORIGIN_Y,
   HAND_TILE_HOVER_LIFT_LOCAL,
 } from './amos-tile-product-dimensions.js';
+import { attachHandViewportGpuClear } from './attach-hand-viewport-gpu-clear.js';
 import {
   configureTableCameraLayers,
   configureTableCameraViewport,
@@ -67,7 +68,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const app = new Application(canvas, {
     mouse: new Mouse(canvas),
     touch: new TouchDevice(canvas),
-    graphicsDeviceOptions: { antialias: true, alpha: false },
+    graphicsDeviceOptions: { antialias: true, alpha: false, preserveDrawingBuffer: false },
   });
   app.setCanvasFillMode(FILLMODE_NONE);
   app.setCanvasResolution(RESOLUTION_AUTO);
@@ -76,6 +77,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   configureSceneAppearance(app);
   const tableCamera = createCamera(app);
   const handLayerSetup = createHandLayer(app);
+  const detachHandViewportGpuClear = attachHandViewportGpuClear(app, handLayerSetup.camera);
   configureTableCameraLayers(tableCamera);
   configureTableCameraViewport(tableCamera);
   createTableSurface(app);
@@ -181,6 +183,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       }
     },
     destroy: () => {
+      detachHandViewportGpuClear();
       resizeObserver.disconnect();
       unsubscribeTilePicking();
       tileTextureCache.destroy();
@@ -285,7 +288,6 @@ function updateHandTileHoverLift(
     const isHovered = record.isDiscardable && record.handTileIndex === hoveredHandTileIndex;
     const lift = freezeTileLift || !isHovered ? 0 : HAND_TILE_HOVER_LIFT_LOCAL;
     record.tileEntity.setLocalPosition(0, record.tileRestLocalY + lift, 0);
-    record.slotEntity.syncHierarchy();
     const drawBase = record.handTileIndex * 10;
     record.meshInstances.forEach((meshInstance, meshIndex) => {
       meshInstance.drawOrder = isHovered ? 1000 + meshIndex : drawBase + meshIndex + 1;
