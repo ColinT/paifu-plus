@@ -1,29 +1,41 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
-import { RIICHI_TILE_FACE_HEIGHT_MM, RIICHI_TILE_FACE_WIDTH_MM } from './tile-dimensions.js';
-
-const LABEL_CANVAS_WIDTH = 210;
-const LABEL_CANVAS_HEIGHT = Math.round(
-  (LABEL_CANVAS_WIDTH * RIICHI_TILE_FACE_HEIGHT_MM) / RIICHI_TILE_FACE_WIDTH_MM,
-);
+import {
+  TILE_LABEL_BORDER_COLOR,
+  TILE_LABEL_BORDER_INSET_PX,
+  TILE_LABEL_BORDER_WIDTH_PX,
+  TILE_LABEL_FACE_FILL_COLOR,
+  TILE_LABEL_FONT_FAMILY,
+  TILE_LABEL_FONT_SIZE_LONG_PX,
+  TILE_LABEL_FONT_SIZE_MEDIUM_PX,
+  TILE_LABEL_FONT_SIZE_SHORT_PX,
+  TILE_LABEL_FONT_WEIGHT,
+  TILE_LABEL_LINE_LEADING_PX,
+  TILE_LABEL_LONG_FONT_MIN_LABEL_LENGTH,
+  TILE_LABEL_MAX_WORDS_ON_ONE_LINE,
+  TILE_LABEL_MEDIUM_FONT_MIN_LABEL_LENGTH,
+  TILE_LABEL_TEXT_COLOR,
+  TILE_LABEL_TEXTURE_HEIGHT_PX,
+  TILE_LABEL_TEXTURE_WIDTH_PX,
+} from './tile-label-texture-dimensions.js';
 
 function drawLabelLines(
   context: CanvasRenderingContext2D,
   lines: readonly string[],
   fontSize: number,
 ): void {
-  const lineHeight = fontSize + 6;
+  const lineHeight = fontSize + TILE_LABEL_LINE_LEADING_PX;
   const totalHeight = (lines.length - 1) * lineHeight;
-  let lineY = LABEL_CANVAS_HEIGHT / 2 - totalHeight / 2;
-  context.font = `600 ${fontSize}px system-ui, "Segoe UI", sans-serif`;
+  let lineY = TILE_LABEL_TEXTURE_HEIGHT_PX / 2 - totalHeight / 2;
+  context.font = `${TILE_LABEL_FONT_WEIGHT} ${fontSize}px ${TILE_LABEL_FONT_FAMILY}`;
   for (const line of lines) {
-    context.fillText(line, LABEL_CANVAS_WIDTH / 2, lineY);
+    context.fillText(line, TILE_LABEL_TEXTURE_WIDTH_PX / 2, lineY);
     lineY += lineHeight;
   }
 }
 
 function getLabelLines(label: string): string[] {
   const words = label.split(' ');
-  if (words.length <= 2) {
+  if (words.length <= TILE_LABEL_MAX_WORDS_ON_ONE_LINE) {
     return [label];
   }
   const midpoint = Math.ceil(words.length / 2);
@@ -31,30 +43,34 @@ function getLabelLines(label: string): string[] {
 }
 
 function getFontSizeForLabel(label: string): number {
-  if (label.length > 14) {
-    return 26;
+  if (label.length >= TILE_LABEL_LONG_FONT_MIN_LABEL_LENGTH) {
+    return TILE_LABEL_FONT_SIZE_LONG_PX;
   }
-  if (label.length > 10) {
-    return 32;
+  if (label.length >= TILE_LABEL_MEDIUM_FONT_MIN_LABEL_LENGTH) {
+    return TILE_LABEL_FONT_SIZE_MEDIUM_PX;
   }
-  return 38;
+  return TILE_LABEL_FONT_SIZE_SHORT_PX;
 }
 
 export function createTileLabelTexture(graphicsDevice: GraphicsDevice, label: string): Texture {
   const canvas = document.createElement('canvas');
-  canvas.width = LABEL_CANVAS_WIDTH;
-  canvas.height = LABEL_CANVAS_HEIGHT;
+  canvas.width = TILE_LABEL_TEXTURE_WIDTH_PX;
+  canvas.height = TILE_LABEL_TEXTURE_HEIGHT_PX;
   const context = canvas.getContext('2d');
   if (context === null) {
     throw new Error('2d canvas context is required for tile label textures');
   }
 
-  context.fillStyle = '#f5f1e8';
-  context.fillRect(0, 0, LABEL_CANVAS_WIDTH, LABEL_CANVAS_HEIGHT);
-  context.strokeStyle = '#6a655c';
-  context.lineWidth = 4;
-  context.strokeRect(8, 8, LABEL_CANVAS_WIDTH - 16, LABEL_CANVAS_HEIGHT - 16);
-  context.fillStyle = '#1a1a22';
+  const borderInset = TILE_LABEL_BORDER_INSET_PX;
+  const innerWidth = TILE_LABEL_TEXTURE_WIDTH_PX - borderInset * 2;
+  const innerHeight = TILE_LABEL_TEXTURE_HEIGHT_PX - borderInset * 2;
+
+  context.fillStyle = TILE_LABEL_FACE_FILL_COLOR;
+  context.fillRect(0, 0, TILE_LABEL_TEXTURE_WIDTH_PX, TILE_LABEL_TEXTURE_HEIGHT_PX);
+  context.strokeStyle = TILE_LABEL_BORDER_COLOR;
+  context.lineWidth = TILE_LABEL_BORDER_WIDTH_PX;
+  context.strokeRect(borderInset, borderInset, innerWidth, innerHeight);
+  context.fillStyle = TILE_LABEL_TEXT_COLOR;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
 
@@ -62,8 +78,8 @@ export function createTileLabelTexture(graphicsDevice: GraphicsDevice, label: st
   drawLabelLines(context, getLabelLines(label), fontSize);
 
   const texture = new Texture(graphicsDevice, {
-    width: LABEL_CANVAS_WIDTH,
-    height: LABEL_CANVAS_HEIGHT,
+    width: TILE_LABEL_TEXTURE_WIDTH_PX,
+    height: TILE_LABEL_TEXTURE_HEIGHT_PX,
     format: PIXELFORMAT_RGBA8,
     mipmaps: false,
   });
