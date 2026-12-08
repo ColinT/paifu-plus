@@ -1,5 +1,5 @@
 export {
-  getMaxConcealedHandTilesForRulesetId,
+  getConcealedHandCapacityForRulesetId,
   rulesetRegistry,
   type GameRulesetRegistration,
 } from './registry.js';

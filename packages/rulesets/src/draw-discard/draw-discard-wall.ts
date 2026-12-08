@@ -16,7 +16,7 @@ import {
 export function generateDrawDiscardDeal(params: {
   tileset: MatchTileset;
   seed: string;
-  maxConcealedHandTiles: number;
+  concealedHandCapacity: number;
 }): DealKyokuEvent {
   const catalog = params.tileset.catalog;
   const dealerOriginalSeat = OriginalSeat.East;
@@ -27,8 +27,8 @@ export function generateDrawDiscardDeal(params: {
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
     const tileCount =
       originalSeat === dealerOriginalSeat
-        ? params.maxConcealedHandTiles
-        : params.maxConcealedHandTiles - 1;
+        ? params.concealedHandCapacity
+        : params.concealedHandCapacity - 1;
     const draw = drawFromWall(liveWall, tileCount);
     liveWall = draw.remaining;
     concealed[originalSeat] = sortHand(catalog, draw.drawn);

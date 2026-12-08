@@ -7,8 +7,8 @@ export interface MatchRuleset {
   readonly id: string;
   readonly tileset: MatchTileset;
   readonly seatCount: number;
-  /** Maximum concealed tiles when the hand is full (includes the separated draw / tsumo slot). */
-  readonly maxConcealedHandTiles: number;
+  /** Concealed tiles when the hand is full (includes the separated draw / tsumo slot). */
+  readonly concealedHandCapacity: number;
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly matchEngine: MatchEnginePolicy;
