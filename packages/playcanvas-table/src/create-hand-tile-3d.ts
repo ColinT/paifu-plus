@@ -66,7 +66,7 @@ export function createHandTile3DEntity(
   });
   faceEntity.setLocalPosition(0, 0, 0.5 + faceInset);
   faceEntity.setLocalEulerAngles(90, 0, 0);
-  faceEntity.setLocalScale(-0.94, 0.96, 1);
+  faceEntity.setLocalScale(0.94, 0.96, 1);
   tileEntity.addChild(faceEntity);
 
   const backEntity = new Entity('tile-back');
