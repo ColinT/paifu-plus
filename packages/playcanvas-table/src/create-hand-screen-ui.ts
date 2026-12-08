@@ -18,17 +18,12 @@ import {
   HAND_UI_SLOT_BOTTOM_PADDING_PX,
   HAND_UI_SLOT_WIDTH_PX,
   HAND_UI_TILE_DISPLAY_WIDTH_PX,
+  HAND_UI_TILE_FACE_HEIGHT_PX,
   getHandUiSlotCenterPositionsPx,
 } from './hand-screen-ui-dimensions.js';
-import {
-  HAND_TILE_SPRITE_TOP_LIP_PX,
-  type PaifuTileTextureCache,
-} from './paifu-tile-texture-cache.js';
+import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import { getTableLightingTuningValues } from './hand-tile-materials.js';
 import type { TableHandTile } from './table-view-model.js';
-
-const HAND_TILE_FACE_SPRITE_HEIGHT_PX =
-  (HAND_UI_TILE_DISPLAY_WIDTH_PX * (400 + HAND_TILE_SPRITE_TOP_LIP_PX)) / 300;
 
 /** Slight dim for tiles that cannot be discarded this turn (face stays full color). */
 const HAND_TILE_NON_DISCARDABLE_OPACITY = 0.88;
@@ -79,7 +74,7 @@ export function createHandScreenUi(
       anchor: new Vec4(0.5, 0, 0.5, 0),
       pivot: new Vec2(0.5, 0),
       width: HAND_UI_SLOT_WIDTH_PX,
-      height: HAND_TILE_FACE_SPRITE_HEIGHT_PX + HAND_UI_HOVER_LIFT_PX,
+      height: HAND_UI_TILE_FACE_HEIGHT_PX + HAND_UI_HOVER_LIFT_PX,
       useInput: true,
     });
     slotEntity.enabled = false;
@@ -91,7 +86,7 @@ export function createHandScreenUi(
       anchor: new Vec4(0.5, 0, 0.5, 0),
       pivot: new Vec2(0.5, 0),
       width: HAND_UI_TILE_DISPLAY_WIDTH_PX,
-      height: HAND_TILE_FACE_SPRITE_HEIGHT_PX,
+      height: HAND_UI_TILE_FACE_HEIGHT_PX,
       fitMode: FITMODE_STRETCH,
       color: Color.WHITE,
       useInput: false,

@@ -37,8 +37,11 @@ export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE
 /** Extra pitch before the tsumo slot (separated draw tile in the hand row). */
 export const HAND_TSUMO_SLOT_GAP_UNITS = TILE_FACE_WIDTH_UNITS * 0.55;
 
-/** Hover lift on tile child local Y (~26% of face height). */
-export const HAND_TILE_HOVER_LIFT_LOCAL = TILE_FACE_HEIGHT_UNITS * 0.26;
+/** Hover lift as a fraction of tile face height (hand UI screen space and 3D local Y). */
+export const HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION = 0.3;
+
+export const HAND_TILE_HOVER_LIFT_LOCAL =
+  TILE_FACE_HEIGHT_UNITS * HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION;
 
 /** Draw-order boost when hovered so the lifted tile paints above neighbors. */
 export const HAND_TILE_HOVER_DEPTH_OFFSET_UNITS = 0.08;
