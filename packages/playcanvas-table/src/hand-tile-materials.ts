@@ -22,7 +22,7 @@ function applyUnlitHandMaterial(material: StandardMaterial): void {
  * Unlit textured quads on the green felt (discard ponds, compass). Full white emissive blows out;
  * tonemapping dulls saturation — scale emissive only, leave tonemap off.
  */
-export const TABLE_FELT_SURFACE_EMISSIVE_GAIN = 0.72;
+export const TABLE_FELT_SURFACE_EMISSIVE_GAIN = 1;
 
 function applyUnlitFeltSurfaceMaterial(material: StandardMaterial): void {
   material.useLighting = false;

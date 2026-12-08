@@ -7,7 +7,7 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import { createTableFeltFaceMaterial } from './hand-tile-materials.js';
+import { createHandTileFaceMaterial } from './hand-tile-materials.js';
 import {
   createDiscardPondTile3D,
   createSharedDiscardPondTileMeshes,
@@ -75,7 +75,7 @@ export function createTableDiscardPonds(
   const applyTextureToSlot = (poolSlot: DiscardPondPoolSlot, texture: Texture): void => {
     const isDimmed = poolSlot.isTsumogiri;
     poolSlot.faceMaterial?.destroy();
-    const material = createTableFeltFaceMaterial(texture, !isDimmed);
+    const material = createHandTileFaceMaterial(texture, !isDimmed);
     poolSlot.faceMaterial = material;
     const meshInstance = new MeshInstance(topFaceMesh, material);
     const topFaceRender = poolSlot.topFaceEntity.render;
