@@ -53,8 +53,6 @@ export function createPaifuTileTextureCache(
     if (context === null) {
       throw new Error('2d canvas context is required for composed tile textures');
     }
-    context.translate(0, PAIFU_TILE_FRONT_HEIGHT);
-    context.scale(1, -1);
     context.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
     if (faceImage !== undefined) {
       context.drawImage(faceImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);

@@ -287,7 +287,8 @@ function updateHandTileHoverLift(
   for (const record of slotRecords) {
     const isHovered = record.isDiscardable && record.handTileIndex === hoveredHandTileIndex;
     const lift = freezeTileLift || !isHovered ? 0 : HAND_TILE_HOVER_LIFT_LOCAL;
-    record.tileEntity.setLocalPosition(0, record.tileRestLocalY + lift, 0);
+    const liftDepth = isHovered ? 0.06 : 0;
+    record.tileEntity.setLocalPosition(0, record.tileRestLocalY + lift, liftDepth);
     const drawBase = record.handTileIndex * 10;
     record.meshInstances.forEach((meshInstance, meshIndex) => {
       meshInstance.drawOrder = isHovered ? 1000 + meshIndex : drawBase + meshIndex + 1;
