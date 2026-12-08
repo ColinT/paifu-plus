@@ -1,8 +1,5 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
-import {
-  RIICHI_TILE_FACE_HEIGHT_MM,
-  RIICHI_TILE_FACE_WIDTH_MM,
-} from './riichi-tile-product-dimensions.js';
+import { RIICHI_TILE_FACE_HEIGHT_MM, RIICHI_TILE_FACE_WIDTH_MM } from './tile-dimensions.js';
 
 const LABEL_CANVAS_WIDTH = 210;
 const LABEL_CANVAS_HEIGHT = Math.round(

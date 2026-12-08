@@ -13,7 +13,7 @@ Do **not** use **third-party product, client, or tile brand names** in identifie
 
 | Avoid (examples) | Prefer |
 |------------------|--------|
-| `amos-*`, `AMOS_*` | `riichi-tile-*`, `RIICHI_TILE_*`, `physical-tile-dimensions` |
+| `amos-*`, `AMOS_*` | `RIICHI_TILE_*`, `tile-dimensions` |
 | “Mahjong Soul–style hand row” | “separated tsumo slot in the hand row” |
 | “Soul-style viewport” | “bottom-centered hand viewport” |
 | Brand + “SMART / MASTERS” in comments | “typical Japanese riichi tile (28 × 21 × 16.5 mm)” |
