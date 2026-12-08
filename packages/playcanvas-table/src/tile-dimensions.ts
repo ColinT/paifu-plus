@@ -32,6 +32,9 @@ export const DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN = 0.84;
 
 export const DISCARD_TILE_SIDE_CREAM_COLOR_GAIN = 0.76;
 
+/** Tsumogiri top face stays brighter than cream/caramel sides (tedashi uses full hand face emissive). */
+export const DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN = 0.94;
+
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
 /** Extra pitch before the tsumo slot (separated draw tile in the hand row). */
