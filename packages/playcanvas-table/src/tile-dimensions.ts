@@ -21,6 +21,9 @@ export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 0.9;
 /** Suit art scale inside `front.svg` ivory (leaves cream margin on all sides). */
 export const TILE_FACE_ART_INSET_SCALE = 0.9;
 
+/** Side wall / sprite lip: cream (upper) to caramel (lower) ratio 8:2 — caramel band height fraction. */
+export const TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION = 2 / 10;
+
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
 /** Extra pitch before the tsumo slot (separated draw tile in the hand row). */

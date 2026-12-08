@@ -55,7 +55,7 @@ export function createDiscardPondTile3D(
 
 /**
  * Standing discard: face height along +Y, narrow thickness on the felt (width × thickness
- * footprint). Side walls show 6:4 cream-to-caramel from the bottom edge up.
+ * footprint). Side walls show 8:2 cream-to-caramel from the bottom edge up.
  */
 export function createSharedDiscardPondTileMeshes(
   application: AppBase,
