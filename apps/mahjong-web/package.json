@@ -3,8 +3,11 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node ../../scripts/sync-paifu-tile-assets-to-mahjong-web.mjs",
     "start": "ng serve",
+    "prebuild": "node ../../scripts/sync-paifu-tile-assets-to-mahjong-web.mjs",
     "build": "ng build",
+    "prewatch": "node ../../scripts/sync-paifu-tile-assets-to-mahjong-web.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -25,7 +28,9 @@
     "@paifu/http": "*",
     "@paifu/parse": "*",
     "@paifu/local-development": "*",
+    "@paifu/playcanvas-table": "*",
     "@paifu/rulesets": "*",
+    "playcanvas": "^2.24.3",
     "firebase": "^12.18.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

@@ -7,6 +7,11 @@ export interface MatchRuleset {
   readonly id: string;
   readonly tileset: MatchTileset;
   readonly seatCount: number;
+  /**
+   * Baseline concealed tile count for a full hand (e.g. 14 in four-player riichi, including the
+   * separated draw / tsumo slot). Used for deals and default UI layout — not a cap after kan or kita.
+   */
+  readonly normalHandSize: number;
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly matchEngine: MatchEnginePolicy;

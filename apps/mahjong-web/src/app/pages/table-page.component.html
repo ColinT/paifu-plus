@@ -1,21 +1,7 @@
-<p><a [routerLink]="['/room', roomId()]">← Room</a> — Table {{ roomId() }}</p>
-
-@if (shownMatchHand(); as matchHand) {
-  <section>
-    <h2>Your hand ({{ matchHand.selfOriginalSeat }})</h2>
-    <div class="hand">
-      @for (slot of concealed(); track $index) {
-        @if (slot.kind === ConcealedTileVisibility.Shown) {
-          <button type="button" [disabled]="!canDiscard(slot.tile)" (click)="discard(slot.tile)">
-            {{ slot.tile }}
-          </button>
-        } @else {
-          <span class="tile-hidden" aria-hidden="true">?</span>
-        }
-      }
-    </div>
-    <p>Phase: {{ matchHand.kyoku.phase }} · Legal discards: {{ legalDiscards().length }}</p>
-  </section>
-} @else {
-  <p>Waiting for match state…</p>
-}
+<header class="table-toolbar">
+  <a [routerLink]="['/room', roomId()]">← Room</a>
+  <span>{{ statusLine() }}</span>
+</header>
+<div class="table-canvas-wrap">
+  <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+</div>

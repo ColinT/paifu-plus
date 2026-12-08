@@ -1,0 +1,68 @@
+import {
+  ConcealedTileVisibility,
+  GameActionKind,
+  MatchSnapshotHandKind,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  type MatchSnapshot,
+  getTileDisplayLabel,
+  type TileId,
+} from '@paifu/game-protocol';
+import { HandTileSlotKind, type TableHandTile, type TableViewModel } from '@paifu/playcanvas-table';
+import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
+
+export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | null {
+  if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
+    return null;
+  }
+  const matchHand = snapshot.hand;
+  const normalHandSize = getNormalHandSizeForRulesetId(snapshot.rulesetId);
+  const legalDiscardTiles = new Set<TileId>();
+  for (const action of matchHand.legalActions) {
+    if (action.kind === GameActionKind.Discard) {
+      legalDiscardTiles.add(action.tile);
+    }
+  }
+
+  const handTiles: TableHandTile[] = [];
+  for (const slot of matchHand.concealed) {
+    if (slot.kind !== ConcealedTileVisibility.Shown) {
+      continue;
+    }
+    handTiles.push({
+      tileId: slot.tile,
+      displayLabel: getTileDisplayLabel(slot.tile),
+      isDiscardable: legalDiscardTiles.has(slot.tile),
+      slotKind: HandTileSlotKind.Concealed,
+    });
+  }
+  const tsumoIndex = handTiles.length - 1;
+  if (handTiles.length === normalHandSize && tsumoIndex >= 0) {
+    const tsumoTile = handTiles[tsumoIndex];
+    handTiles[tsumoIndex] = {
+      ...tsumoTile,
+      slotKind: HandTileSlotKind.Tsumo,
+    };
+  }
+
+  const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
+    const seatState = snapshot.seats[seatIndex];
+    if (!seatState?.occupied) {
+      return { originalSeat, displayName: '', score: 0, isOccupied: false };
+    }
+    return {
+      originalSeat,
+      displayName: seatState.player.displayName,
+      score: seatState.player.score,
+      isOccupied: true,
+    };
+  });
+
+  return {
+    revision: snapshot.revision,
+    phaseLabel: matchHand.kyoku.phase,
+    selfOriginalSeat: matchHand.selfOriginalSeat,
+    normalHandSize,
+    handTiles,
+    seats,
+  };
+}

@@ -1,0 +1,25 @@
+---
+description: Avoid third-party product and brand names in code, comments, and docs
+alwaysApply: true
+---
+
+# No trademarked or branded product names
+
+Do **not** use **third-party product, client, or tile brand names** in identifiers, comments, README text, or Cursor rules — including variants and “`-style`” shorthands that name a commercial product.
+
+**Applies everywhere** (`packages/`, `services/`, `apps/`, `tools/`, docs). Prefer **neutral, descriptive** wording.
+
+## Use instead
+
+| Avoid (examples) | Prefer |
+|------------------|--------|
+| `amos-*`, `AMOS_*` | `RIICHI_TILE_*`, `tile-dimensions` |
+| “Mahjong Soul–style hand row” | “separated tsumo slot in the hand row” |
+| “Soul-style viewport” | “bottom-centered hand viewport” |
+| Brand + “SMART / MASTERS” in comments | “typical Japanese riichi tile (28 × 21 × 16.5 mm)” |
+
+**Fine without a brand:** generic game terms (`mahjong`, `riichi`, `tsumo`, `yonma`), this repo’s own names (`paifu`, `PaifuPlus`), and **required** protocol/format identifiers where the code is the integration boundary (e.g. `tenhou/6` import paths in `apps/paifu-plus` — do not rename working APIs solely to scrub branding).
+
+## When adding layout or art that mimics a known client
+
+Describe **behavior and geometry** (“gap before draw tile”, “hover lift ~26% of face height”), not **which app** inspired it.

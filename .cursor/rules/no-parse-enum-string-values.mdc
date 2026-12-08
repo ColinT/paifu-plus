@@ -1,0 +1,32 @@
+---
+description: Treat string enum values as opaque; map with Record/switch, never parse
+alwaysApply: true
+---
+
+# Do not parse string enum values
+
+A **`string enum`** member’s value is an **opaque identifier** on the wire and in domain code (`TileId.Man5Red`, `ClientMessageType.GameAction`). Do **not** treat that string as structured data.
+
+**Avoid** (on values already typed as a string enum, or on enum constants decomposed at compile time):
+
+- `slice`, `split`, `indexOf`, `startsWith`, `endsWith`, or regex on `someEnum as string`
+- Deriving suit, rank, honor, mode, or labels by decoding the enum’s string payload
+- Parallel `Record<string, …>` keyed by fragments of enum values
+
+**Use instead**
+
+- **`Record<Enum, T>`** for presentation, assets, or metadata (`TILE_DISPLAY_LABEL_BY_ID: Record<TileId, string>`)
+- **`switch` / exhaustive handling** on the enum type when behavior differs per member
+- **Separate enums or fields** when the domain has distinct axes (suit vs rank) — do not recover them from `tileId` strings
+- **`get*DisplayLabel(enum)`** that only indexes a table keyed by the enum, not by parsing
+
+**Trust boundaries only**
+
+- Unknown JSON may arrive as `string`. Use **`parseStringFromEnumOrThrow`** (or domain `parse*`) once to obtain the enum; after that, pass **`Enum`**, not the raw string, through the stack.
+
+**Example**
+
+- Prefer `getTileDisplayLabel(tileId)` via `Record<TileId, string>`
+- Not `tileId.startsWith('honor.')` or splitting `man.5.red` for UI copy
+
+Complements `enum-closed-sets-not-string-arrays.mdc` and `no-string-unions.mdc`. Legacy `apps/paifu-plus` may still parse tenhou codes; do not add new enum-string parsing in `packages/`, `services/`, or `apps/mahjong-web/`.

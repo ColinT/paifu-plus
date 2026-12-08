@@ -83,6 +83,34 @@ export class LobbyRoom {
     return this.seatHuman(openSeat, connectionId, playerId, displayName, socket);
   }
 
+  reconnectHuman(
+    priorConnectionId: string,
+    connectionId: string,
+    socket: WebSocket,
+  ): LobbyRoomResult {
+    const player = this.players.get(priorConnectionId);
+    if (!player) {
+      return createLobbyRoomFail('not in room');
+    }
+    this.players.delete(priorConnectionId);
+    this.players.set(connectionId, {
+      ...player,
+      connectionId,
+      socket,
+    });
+    const slot = this.slots[player.seat]!;
+    if (slot.kind !== LobbySlotKind.Human || slot.connectionId !== priorConnectionId) {
+      return createLobbyRoomFail('seat state mismatch on reconnect');
+    }
+    this.slots[player.seat] = {
+      ...slot,
+      connectionId,
+    };
+    socket.send(encodeJson(this.getRoomStatePayload(connectionId)));
+    this.sendMatchSnapshotToSeat(player.seat, socket);
+    return createLobbyRoomOk();
+  }
+
   leave(connectionId: string): LeaveLobbyResult {
     const player = this.players.get(connectionId);
     if (!player) {
@@ -263,6 +291,7 @@ export class LobbyRoom {
       ready: false,
     });
     this.broadcastRoomState();
+    this.sendMatchSnapshotToSeat(seat, socket);
     return createLobbyRoomOk();
   }
 
@@ -402,6 +431,29 @@ export class LobbyRoom {
         player.socket.send(message);
       }
     }
+  }
+
+  private sendMatchSnapshotToSeat(seat: number, socket: WebSocket): void {
+    if (this.activeHand.kind !== ActiveHandKind.Present) {
+      return;
+    }
+    if (this.gamePhase !== MatchGamePhase.Playing && this.gamePhase !== MatchGamePhase.HandEnd) {
+      return;
+    }
+    broadcastMatchSnapshots({
+      roomId: this.roomId,
+      ruleset: this.ruleset,
+      matchRevision: this.matchRevision,
+      gamePhase: this.gamePhase,
+      record: this.activeHand.record,
+      slots: this.slots,
+      getHumanProfile: (connectionId) => {
+        const player = this.players.get(connectionId);
+        if (!player) return undefined;
+        return { playerId: player.playerId, displayName: player.displayName };
+      },
+      recipients: [{ seat, socket }],
+    });
   }
 
   private broadcastSnapshots(): void {

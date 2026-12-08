@@ -78,7 +78,7 @@ export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';
 export { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from './original-seat.js';
 export { parseOriginalSeat } from './parse-original-seat.js';
-export { TileId } from '@paifu/tiles';
+export { getTileDisplayLabel, TileId } from '@paifu/tiles';
 export type { WireTileId, TileCatalogMembership } from './parse-tile-id.js';
 export {
   getTileCatalogMembership,
