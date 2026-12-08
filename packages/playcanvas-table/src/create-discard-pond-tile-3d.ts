@@ -11,8 +11,10 @@ import {
 } from './table-world-layout.js';
 
 const DISCARD_TILE_CORNER_RADIUS_FRACTION = 0.14;
-const DISCARD_TILE_TOP_FACE_LIFT = 0.002;
+const DISCARD_TILE_TOP_FACE_LIFT = 0.001;
 const DISCARD_TILE_CORNER_SEGMENT_COUNT = 6;
+/** Sits inside the rounded side wall so the face texture meets the caramel edge cleanly. */
+const DISCARD_TILE_TOP_FACE_INSET_SCALE = 0.96;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
@@ -55,10 +57,12 @@ export function createSharedDiscardPondTileMeshes(application: AppBase): {
     DISCARD_TILE_CORNER_RADIUS_FRACTION,
     DISCARD_TILE_CORNER_SEGMENT_COUNT,
   );
+  const topFaceHalfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5 * DISCARD_TILE_TOP_FACE_INSET_SCALE;
+  const topFaceHalfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5 * DISCARD_TILE_TOP_FACE_INSET_SCALE;
   const topFaceMesh = Mesh.fromGeometry(
     device,
     new PlaneGeometry({
-      halfExtents: new Vec2(DISCARD_TILE_WORLD_WIDTH * 0.5, DISCARD_TILE_WORLD_DEPTH * 0.5),
+      halfExtents: new Vec2(topFaceHalfWidth, topFaceHalfDepth),
       widthSegments: 1,
       lengthSegments: 1,
     }),

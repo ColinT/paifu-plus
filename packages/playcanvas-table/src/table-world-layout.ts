@@ -19,11 +19,14 @@ export const TABLE_CAMERA_FOV = 36;
 /** Half edge length of the square table compass widget on the felt (world units). */
 export const TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT = 0.62;
 
-/** Compass seats: East, South, West, North (matches {@link ORIGINAL_SEATS_COMPASS_ORDER} index). */
+/**
+ * Compass seats: East, South, West, North (matches {@link ORIGINAL_SEATS_COMPASS_ORDER} index).
+ * Camera sits on +Z looking toward origin — East at +Z matches the compass widget (self at bottom).
+ */
 export const COMPASS_SEAT_WORLD_POSITIONS: readonly Vec3[] = [
-  new Vec3(0, 0.2, -3.15),
-  new Vec3(3.15, 0.2, 0),
   new Vec3(0, 0.2, 3.15),
+  new Vec3(3.15, 0.2, 0),
+  new Vec3(0, 0.2, -3.15),
   new Vec3(-3.15, 0.2, 0),
 ];
 
@@ -35,11 +38,18 @@ export const DISCARD_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * DISCARD_TILE_LAY
 
 export const DISCARD_TILE_WORLD_DEPTH = TILE_FACE_HEIGHT_UNITS * DISCARD_TILE_LAYOUT_SCALE;
 
-export const DISCARD_TILE_WORLD_THICKNESS = TILE_THICKNESS_UNITS * DISCARD_TILE_LAYOUT_SCALE;
+const DISCARD_TILE_THICKNESS_LAYOUT_SCALE = 0.55;
 
-const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH * 1.02;
+export const DISCARD_TILE_WORLD_THICKNESS =
+  TILE_THICKNESS_UNITS * DISCARD_TILE_LAYOUT_SCALE * DISCARD_TILE_THICKNESS_LAYOUT_SCALE;
 
-const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH * 1.06;
+const DISCARD_TILE_GAP_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH * 0.14;
+
+const DISCARD_TILE_GAP_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH * 0.12;
+
+const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH + DISCARD_TILE_GAP_ALONG_ROW;
+
+const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH + DISCARD_TILE_GAP_BETWEEN_ROWS;
 
 const DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.14;
 

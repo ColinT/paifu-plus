@@ -108,7 +108,7 @@ export function createTableDiscardPonds(
   ): void => {
     poolSlot.entity.setLocalPosition(getDiscardPondTileLocalPosition(seatPosition, discardIndex));
     const euler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
-    poolSlot.entity.setEulerAngles(euler.x, euler.y, euler.z);
+    poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   };
 
   const setSeatDiscards = (seats: readonly TableSeatView[]): void => {

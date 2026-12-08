@@ -76,15 +76,6 @@ export function createRoundedPrismMesh(
   const positions: number[] = [];
   const uvs: number[] = [];
 
-  let centerX = 0;
-  let centerZ = 0;
-  for (const point of profile) {
-    centerX += point.x;
-    centerZ += point.z;
-  }
-  centerX /= pointCount;
-  centerZ /= pointCount;
-
   for (const point of profile) {
     positions.push(point.x, 0, point.z);
     uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
@@ -93,14 +84,6 @@ export function createRoundedPrismMesh(
     positions.push(point.x, height, point.z);
     uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
   }
-
-  const bottomCenterVertex = positions.length / 3;
-  positions.push(centerX, 0, centerZ);
-  uvs.push(0.5, 0.5);
-
-  const topCenterVertex = positions.length / 3;
-  positions.push(centerX, height, centerZ);
-  uvs.push(0.5, 0.5);
 
   const indices: number[] = [];
 
@@ -112,16 +95,6 @@ export function createRoundedPrismMesh(
     const topEnd = pointCount + next;
     indices.push(bottomStart, topStart, topEnd);
     indices.push(bottomStart, topEnd, bottomEnd);
-  }
-
-  for (let index = 0; index < pointCount; index += 1) {
-    const next = (index + 1) % pointCount;
-    indices.push(topCenterVertex, pointCount + next, pointCount + index);
-  }
-
-  for (let index = 0; index < pointCount; index += 1) {
-    const next = (index + 1) % pointCount;
-    indices.push(bottomCenterVertex, index, next);
   }
 
   const mesh = new Mesh(device);
