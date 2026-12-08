@@ -99,10 +99,10 @@ export function createDefaultTableLightingTuning(): TableLightingTuningValues {
     handFaceEmissiveRed: 1,
     handFaceEmissiveGreen: 1,
     handFaceEmissiveBlue: 1,
-    unlitEmissiveIntensity: 1,
-    handUiTintRed: 1,
-    handUiTintGreen: 1,
-    handUiTintBlue: 1,
+    unlitEmissiveIntensity: 0.8,
+    handUiTintRed: 0.9,
+    handUiTintGreen: 0.9,
+    handUiTintBlue: 0.9,
     handUiOpacity: 1,
   };
 }
