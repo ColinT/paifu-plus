@@ -46,6 +46,95 @@ function create2dCanvasContext(canvas: HTMLCanvasElement): CanvasRenderingContex
     canvas.getContext('2d')) as CanvasRenderingContext2D | null;
 }
 
+function stripRgbWhereFullyTransparent(canvas: HTMLCanvasElement): void {
+  const context = create2dCanvasContext(canvas);
+  if (context === null) {
+    return;
+  }
+  const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imageData.data;
+  for (let index = 0; index < pixels.length; index += 4) {
+    if ((pixels[index + 3] ?? 0) === 0) {
+      pixels[index] = 0;
+      pixels[index + 1] = 0;
+      pixels[index + 2] = 0;
+    }
+  }
+  context.putImageData(imageData, 0, 0);
+}
+
+function buildFlippedTopLipBandFromHand(handSpriteCanvas: HTMLCanvasElement): HTMLCanvasElement {
+  const lipHeightPx = HAND_TILE_SPRITE_TOP_LIP_PX;
+  const lipFlipCanvas = document.createElement('canvas');
+  lipFlipCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+  lipFlipCanvas.height = lipHeightPx;
+  const lipFlipContext = create2dCanvasContext(lipFlipCanvas);
+  if (lipFlipContext === null) {
+    throw new Error('2d canvas context is required for discard pond sprites');
+  }
+  lipFlipContext.clearRect(0, 0, lipFlipCanvas.width, lipFlipCanvas.height);
+  lipFlipContext.translate(0, lipHeightPx);
+  lipFlipContext.scale(1, -1);
+  lipFlipContext.drawImage(
+    handSpriteCanvas,
+    0,
+    0,
+    PAIFU_TILE_FRONT_WIDTH,
+    lipHeightPx,
+    0,
+    0,
+    PAIFU_TILE_FRONT_WIDTH,
+    lipHeightPx,
+  );
+  return lipFlipCanvas;
+}
+
+function buildDiscardPondCanvasFromHand(handSpriteCanvas: HTMLCanvasElement): HTMLCanvasElement {
+  const lipHeightPx = HAND_TILE_SPRITE_TOP_LIP_PX;
+  const faceHeightPx = PAIFU_TILE_FRONT_HEIGHT;
+  const spriteHeight = faceHeightPx + lipHeightPx;
+
+  const pondCanvas = document.createElement('canvas');
+  pondCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+  pondCanvas.height = spriteHeight;
+  const pondContext = create2dCanvasContext(pondCanvas);
+  if (pondContext === null) {
+    throw new Error('2d canvas context is required for discard pond sprites');
+  }
+  pondContext.clearRect(0, 0, pondCanvas.width, pondCanvas.height);
+
+  const lipFlipCanvas = buildFlippedTopLipBandFromHand(handSpriteCanvas);
+
+  pondContext.drawImage(
+    handSpriteCanvas,
+    0,
+    lipHeightPx,
+    PAIFU_TILE_FRONT_WIDTH,
+    faceHeightPx,
+    0,
+    0,
+    PAIFU_TILE_FRONT_WIDTH,
+    faceHeightPx,
+  );
+  pondContext.drawImage(lipFlipCanvas, 0, faceHeightPx, PAIFU_TILE_FRONT_WIDTH, lipHeightPx);
+
+  pondContext.globalCompositeOperation = 'destination-in';
+  pondContext.drawImage(
+    handSpriteCanvas,
+    0,
+    0,
+    PAIFU_TILE_FRONT_WIDTH,
+    handSpriteCanvas.height,
+    0,
+    -lipHeightPx,
+    PAIFU_TILE_FRONT_WIDTH,
+    handSpriteCanvas.height,
+  );
+  pondContext.globalCompositeOperation = 'source-over';
+
+  return pondCanvas;
+}
+
 /**
  * Extra height above the face so caramel/cream layers can stack with y-offsets (same footprint as
  * `front.svg`, masked to its rounded shape).
@@ -115,11 +204,13 @@ export function createPaifuTileTextureCache(
       return;
     }
     scratchContext.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+    scratchContext.globalCompositeOperation = 'source-over';
     scratchContext.fillStyle = fillColor;
     scratchContext.fillRect(0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
     scratchContext.globalCompositeOperation = 'destination-in';
     scratchContext.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
     scratchContext.globalCompositeOperation = 'source-over';
+    context.globalCompositeOperation = 'source-over';
     context.drawImage(scratchCanvas, originX, originY);
   };
 
@@ -181,6 +272,7 @@ export function createPaifuTileTextureCache(
   };
 
   const createTextureFromCanvas = (canvas: HTMLCanvasElement): Texture => {
+    stripRgbWhereFullyTransparent(canvas);
     const texture = new Texture(graphicsDevice, {
       width: canvas.width,
       height: canvas.height,
@@ -290,53 +382,7 @@ export function createPaifuTileTextureCache(
     displayLabel: string,
   ): Promise<Texture> => {
     const handSpriteCanvas = await rasterizeHandTileSpriteCanvas(tileId, displayLabel);
-    const layerOffsets = getHandSpriteLayerOffsets();
-    const lipHeightPx = layerOffsets.frontY;
-    const faceHeightPx = PAIFU_TILE_FRONT_HEIGHT;
-    const spriteHeight = faceHeightPx + lipHeightPx;
-
-    const pondCanvas = document.createElement('canvas');
-    pondCanvas.width = PAIFU_TILE_FRONT_WIDTH;
-    pondCanvas.height = spriteHeight;
-    const pondContext = create2dCanvasContext(pondCanvas);
-    if (pondContext === null) {
-      throw new Error('2d canvas context is required for discard pond sprites');
-    }
-
-    pondContext.drawImage(
-      handSpriteCanvas,
-      0,
-      lipHeightPx,
-      PAIFU_TILE_FRONT_WIDTH,
-      faceHeightPx,
-      0,
-      0,
-      PAIFU_TILE_FRONT_WIDTH,
-      faceHeightPx,
-    );
-
-    const lipFlipCanvas = document.createElement('canvas');
-    lipFlipCanvas.width = PAIFU_TILE_FRONT_WIDTH;
-    lipFlipCanvas.height = lipHeightPx;
-    const lipFlipContext = create2dCanvasContext(lipFlipCanvas);
-    if (lipFlipContext === null) {
-      throw new Error('2d canvas context is required for discard pond sprites');
-    }
-    lipFlipContext.translate(0, lipHeightPx);
-    lipFlipContext.scale(1, -1);
-    lipFlipContext.drawImage(
-      handSpriteCanvas,
-      0,
-      0,
-      PAIFU_TILE_FRONT_WIDTH,
-      lipHeightPx,
-      0,
-      0,
-      PAIFU_TILE_FRONT_WIDTH,
-      lipHeightPx,
-    );
-    pondContext.drawImage(lipFlipCanvas, 0, faceHeightPx, PAIFU_TILE_FRONT_WIDTH, lipHeightPx);
-
+    const pondCanvas = buildDiscardPondCanvasFromHand(handSpriteCanvas);
     return createTextureFromCanvas(pondCanvas);
   };
 

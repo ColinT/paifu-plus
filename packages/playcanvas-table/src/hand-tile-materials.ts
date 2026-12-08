@@ -1,4 +1,4 @@
-import { Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
+import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
 
 /** Standard mahjong tile back (yellow/caramel). */
 export const HAND_TILE_BACK_COLOR = new Color(0.93, 0.78, 0.38);
@@ -31,6 +31,15 @@ function applyUnlitFeltSurfaceMaterial(material: StandardMaterial): void {
   material.useSkybox = false;
   material.emissiveIntensity = 1;
   material.cull = CULLFACE_NONE;
+}
+
+function applyAlphaFromEmissiveTexture(
+  material: StandardMaterial,
+  faceTexture: import('playcanvas').Texture,
+): void {
+  material.blendType = BLEND_NORMAL;
+  material.opacityMap = faceTexture;
+  material.opacityMapChannel = 'a';
 }
 
 function getTableFeltEmissiveTint(isFullColor: boolean): Color {
@@ -69,6 +78,7 @@ export function createTableFeltFaceMaterial(
   const material = new StandardMaterial();
   applyUnlitFeltSurfaceMaterial(material);
   material.emissiveMap = faceTexture;
+  applyAlphaFromEmissiveTexture(material, faceTexture);
   const emissiveTint = getTableFeltEmissiveTint(isFullColor);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
@@ -83,6 +93,7 @@ export function createHandTileFaceMaterial(
   const material = new StandardMaterial();
   applyUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
+  applyAlphaFromEmissiveTexture(material, faceTexture);
   if (isDiscardable) {
     material.diffuse = new Color(1, 1, 1);
     material.emissive = new Color(1, 1, 1);
