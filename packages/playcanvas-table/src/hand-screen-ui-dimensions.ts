@@ -11,10 +11,10 @@ import type { TableHandTile } from './table-view-model.js';
 export const HAND_UI_REFERENCE_WIDTH_PX = 1280;
 export const HAND_UI_REFERENCE_HEIGHT_PX = 720;
 
-/** Gapless slot pitch in screen pixels. */
+/** Gapless slot pitch in screen pixels (display width matches for no seam). */
 export const HAND_UI_SLOT_WIDTH_PX = 56;
 
-export const HAND_UI_TILE_DISPLAY_WIDTH_PX = 50;
+export const HAND_UI_TILE_DISPLAY_WIDTH_PX = HAND_UI_SLOT_WIDTH_PX;
 
 /** Full hand sprite height in screen pixels (face + caramel lip). */
 export const HAND_UI_TILE_FACE_HEIGHT_PX =

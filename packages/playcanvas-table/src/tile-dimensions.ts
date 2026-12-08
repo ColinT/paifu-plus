@@ -15,8 +15,8 @@ export const TILE_THICKNESS_UNITS = RIICHI_TILE_THICKNESS_MM / faceHeightReferen
 /** Center-to-center spacing for gapless adjacent **slots** (world units). */
 export const HAND_SLOT_PITCH_UNITS = TILE_FACE_WIDTH_UNITS;
 
-/** Tile face width inset inside slot (small visual gap between tile faces). */
-export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 0.9;
+/** Tile face width vs slot (1 = gapless adjacent hand tiles). */
+export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 1;
 
 /** Suit art scale inside `front.svg` ivory (leaves cream margin on all sides). */
 export const TILE_FACE_ART_INSET_SCALE = 0.9;
@@ -34,8 +34,10 @@ export const DISCARD_TILE_SIDE_CREAM_COLOR_GAIN = 0.76;
 
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
-/** Extra pitch before the tsumo slot (separated draw tile in the hand row). */
-export const HAND_TSUMO_SLOT_GAP_UNITS = TILE_FACE_WIDTH_UNITS * 0.55;
+/** Extra pitch before the tsumo slot (fraction of tile face width). */
+export const HAND_TSUMO_SLOT_GAP_WIDTH_FRACTION = 0.25;
+
+export const HAND_TSUMO_SLOT_GAP_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TSUMO_SLOT_GAP_WIDTH_FRACTION;
 
 /** Hover lift as a fraction of tile face height (hand UI screen space and 3D local Y). */
 export const HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION = 0.3;
