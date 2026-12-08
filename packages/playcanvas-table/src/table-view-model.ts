@@ -20,8 +20,17 @@ export type TableSeatView = {
   readonly originalSeat: OriginalSeat;
   readonly displayName: string;
   readonly score: number;
+  readonly seatWindLabel: string;
+  readonly isDealer: boolean;
+  readonly isRiichi: boolean;
   readonly isOccupied: boolean;
   readonly discards: readonly TableDiscardPondTile[];
+};
+
+export type TableCompassCenter = {
+  readonly roundWindLine: string;
+  readonly riichiSticks: number;
+  readonly wallRemaining: number;
 };
 
 /** Host-neutral snapshot for the 3D table (no Angular / WebSocket types). */
@@ -29,6 +38,7 @@ export type TableViewModel = {
   readonly revision: number;
   readonly phaseLabel: string;
   readonly selfOriginalSeat: OriginalSeat | null;
+  readonly compassCenter: TableCompassCenter;
   /** Ruleset baseline full-hand concealed count (not an upper bound after kan or kita). */
   readonly normalHandSize: number;
   readonly handTiles: readonly TableHandTile[];

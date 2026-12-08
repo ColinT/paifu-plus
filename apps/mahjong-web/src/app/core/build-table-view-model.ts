@@ -4,7 +4,10 @@ import {
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
+  getRoundWindForRoundIndex,
+  getSeatWindForOriginalSeat,
   getTileDisplayLabel,
+  getWindDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
 import { HandTileSlotKind, type TableHandTile, type TableViewModel } from '@paifu/playcanvas-table';
@@ -44,10 +47,31 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     };
   }
 
+  const kyoku = matchHand.kyoku;
+  const roundWindLabel = getWindDisplayLabel(getRoundWindForRoundIndex(kyoku.round));
+  const compassCenter = {
+    roundWindLine: `${roundWindLabel} · honba ${kyoku.honba}`,
+    riichiSticks: kyoku.riichiSticks,
+    wallRemaining: kyoku.wallRemaining,
+  };
+
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
     const seatState = snapshot.seats[seatIndex];
+    const seatWindLabel = getWindDisplayLabel(
+      getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat),
+    );
+    const isDealer = originalSeat === kyoku.dealerOriginalSeat;
     if (!seatState?.occupied) {
-      return { originalSeat, displayName: '', score: 0, isOccupied: false, discards: [] };
+      return {
+        originalSeat,
+        displayName: '',
+        score: 0,
+        seatWindLabel,
+        isDealer,
+        isRiichi: false,
+        isOccupied: false,
+        discards: [],
+      };
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
       tileId: pondEntry.tile,
@@ -58,6 +82,9 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       originalSeat,
       displayName: seatState.player.displayName,
       score: seatState.player.score,
+      seatWindLabel,
+      isDealer,
+      isRiichi: seatState.player.riichi,
       isOccupied: true,
       discards,
     };
@@ -67,6 +94,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     revision: snapshot.revision,
     phaseLabel: matchHand.kyoku.phase,
     selfOriginalSeat: matchHand.selfOriginalSeat,
+    compassCenter,
     normalHandSize,
     handTiles,
     seats,

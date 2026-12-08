@@ -21,6 +21,7 @@ import {
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
+import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
@@ -61,6 +62,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const compassRoot = new Entity('compass-seats');
   app.root.addChild(compassRoot);
   const compassSeats = createTableCompassSeatAnchors(app, compassRoot);
+  const compassHudRoot = new Entity('compass-hud');
+  app.root.addChild(compassHudRoot);
+  const compassDisplay = createTableCompassDisplay(app, compassHudRoot);
 
   const tileTextureCache = createPaifuTileTextureCache(
     app.graphicsDevice,
@@ -101,6 +105,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     compassSeats.updateMarkers(viewModel);
+    compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
