@@ -51,3 +51,6 @@ export const HAND_CAMERA_VIEWPORT_X_FRACTION = (1 - HAND_CAMERA_VIEWPORT_WIDTH_F
 
 /** Table felt top (world Y); matches table box center 0 with height scale 0.15. */
 export const TABLE_FELT_TOP_Y = 0.075;
+
+/** Lift discard mesh bottoms slightly above the felt to avoid coplanar z-fighting. */
+export const DISCARD_TILE_FELT_SURFACE_CLEARANCE = 0.0018;

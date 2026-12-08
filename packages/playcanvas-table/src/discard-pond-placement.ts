@@ -1,5 +1,6 @@
 import { Vec3 } from 'playcanvas';
 import {
+  DISCARD_TILE_FELT_SURFACE_CLEARANCE,
   TABLE_FELT_TOP_Y,
   TILE_FACE_HEIGHT_UNITS,
   TILE_FACE_WIDTH_UNITS,
@@ -20,7 +21,7 @@ export const DISCARD_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * DISCARD_TILE_LAY
 
 export const DISCARD_TILE_WORLD_DEPTH = TILE_FACE_HEIGHT_UNITS * DISCARD_TILE_LAYOUT_SCALE;
 
-const DISCARD_TILE_THICKNESS_LAYOUT_SCALE = 0.55;
+const DISCARD_TILE_THICKNESS_LAYOUT_SCALE = 0.72;
 
 export const DISCARD_TILE_WORLD_THICKNESS =
   TILE_THICKNESS_UNITS * DISCARD_TILE_LAYOUT_SCALE * DISCARD_TILE_THICKNESS_LAYOUT_SCALE;
@@ -214,7 +215,7 @@ export function getDiscardPondTileLocalPosition(
   );
   return new Vec3(
     center.x - seatPosition.x,
-    TABLE_FELT_TOP_Y - seatPosition.y,
+    TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_FELT_SURFACE_CLEARANCE,
     center.z - seatPosition.z,
   );
 }

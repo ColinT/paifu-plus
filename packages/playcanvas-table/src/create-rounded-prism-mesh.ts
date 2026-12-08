@@ -157,7 +157,7 @@ export function createRoundedPrismBandedWallMeshes(
     }
   };
 
-  const buildProfileCapMesh = (y: number): Mesh => {
+  const buildProfileCapMesh = (y: number, facePositiveY: boolean): Mesh => {
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
@@ -169,7 +169,11 @@ export function createRoundedPrismBandedWallMeshes(
 
     if (pointCount >= 3) {
       for (let index = 1; index < pointCount - 1; index += 1) {
-        indices.push(0, index, index + 1);
+        if (facePositiveY) {
+          indices.push(0, index + 1, index);
+        } else {
+          indices.push(0, index, index + 1);
+        }
       }
     }
 
@@ -229,8 +233,8 @@ export function createRoundedPrismBandedWallMeshes(
   };
 
   return {
-    lowerMesh: buildWallMesh(0, splitY, true, false),
+    lowerMesh: buildWallMesh(0, splitY, false, false),
     upperMesh: buildWallMesh(splitY, height, false, false),
-    topFaceMesh: buildProfileCapMesh(0),
+    topFaceMesh: buildProfileCapMesh(height, true),
   };
 }
