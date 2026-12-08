@@ -58,10 +58,7 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true,
-              "prebundle": {
-                "exclude": ["@paifu/playcanvas-table"]
-              }
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"

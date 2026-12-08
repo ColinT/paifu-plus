@@ -174,10 +174,6 @@ export function attachGameWebSocketHandler(
       sendProtocolError(webSocket, ProtocolErrorCode.BadMessage, message);
     }
   });
-
-  webSocket.on(WebSocketEvent.Close, () => {
-    roomManager.leaveConnection(connectionId);
-  });
 }
 
 function sendProtocolError(webSocket: WebSocket, code: ProtocolErrorCode, message: string): void {
