@@ -173,6 +173,7 @@ export function createPaifuTileTextureCache(
 ): PaifuTileTextureCache {
   const cache = new Map<TileId, Promise<Texture>>();
   const handSpriteCache = new Map<TileId, Promise<Texture>>();
+  const handRasterCanvasCache = new Map<TileId, Promise<HTMLCanvasElement>>();
   /** Populated once a hand sprite's promise resolves, so later lookups can be synchronous. */
   const resolvedHandSprites = new Map<TileId, Texture>();
   const resolvedTileFaces = new Map<TileId, Texture>();
@@ -225,50 +226,49 @@ export function createPaifuTileTextureCache(
     return { caramelBackY, creamTopY, frontY };
   };
 
+  const ensureHandRasterCanvas = (
+    tileId: TileId,
+    displayLabel: string,
+  ): Promise<HTMLCanvasElement> => {
+    const cached = handRasterCanvasCache.get(tileId);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const pending = rasterizeHandTileSpriteCanvas(tileId, displayLabel);
+    handRasterCanvasCache.set(tileId, pending);
+    return pending;
+  };
+
+  const cropHandSpriteFaceCanvas = (handSpriteCanvas: HTMLCanvasElement): HTMLCanvasElement => {
+    const layerOffsets = getHandSpriteLayerOffsets();
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+    faceCanvas.height = PAIFU_TILE_FRONT_HEIGHT;
+    const faceContext = create2dCanvasContext(faceCanvas);
+    if (faceContext === null) {
+      throw new Error('2d canvas context is required for hand sprite face crop');
+    }
+    faceContext.drawImage(
+      handSpriteCanvas,
+      0,
+      layerOffsets.frontY,
+      PAIFU_TILE_FRONT_WIDTH,
+      PAIFU_TILE_FRONT_HEIGHT,
+      0,
+      0,
+      PAIFU_TILE_FRONT_WIDTH,
+      PAIFU_TILE_FRONT_HEIGHT,
+    );
+    return faceCanvas;
+  };
+
+  /** Face-only crop of the hand row sprite (same pixels the UI shows). */
   const composePaifuTileTexture = async (
     tileId: TileId,
     displayLabel: string,
   ): Promise<Texture> => {
-    const normalizedBaseUrl = tileAssetBaseUrl.replace(/\/$/, '');
-    const faceBasename = getTileFaceAssetBasename(tileId);
-    const frontUrl = `${normalizedBaseUrl}/${TILE_FRONT_ASSET_NAME}.svg`;
-    const faceUrl = `${normalizedBaseUrl}/${faceBasename}.svg`;
-
-    const frontImage = await loadHtmlImage(frontUrl);
-    let faceImage: HTMLImageElement | undefined;
-    try {
-      faceImage = await loadHtmlImage(faceUrl);
-    } catch {
-      faceImage = undefined;
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = PAIFU_TILE_FRONT_WIDTH;
-    canvas.height = PAIFU_TILE_FRONT_HEIGHT;
-    const context = create2dCanvasContext(canvas);
-    if (context === null) {
-      throw new Error('2d canvas context is required for composed tile textures');
-    }
-    context.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
-    if (faceImage !== undefined) {
-      context.drawImage(faceImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
-    } else {
-      context.fillStyle = '#1a1a22';
-      context.font = '600 32px system-ui, "Segoe UI", sans-serif';
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.fillText(displayLabel, PAIFU_TILE_FRONT_WIDTH / 2, PAIFU_TILE_FRONT_HEIGHT / 2);
-    }
-
-    const texture = new Texture(graphicsDevice, {
-      width: PAIFU_TILE_FRONT_WIDTH,
-      height: PAIFU_TILE_FRONT_HEIGHT,
-      format: PIXELFORMAT_RGBA8,
-      mipmaps: false,
-    });
-    texture.setSource(canvas);
-    ownedTextures.push(texture);
-    return texture;
+    const handSpriteCanvas = await ensureHandRasterCanvas(tileId, displayLabel);
+    return createTextureFromCanvas(cropHandSpriteFaceCanvas(handSpriteCanvas));
   };
 
   const createTextureFromCanvas = (canvas: HTMLCanvasElement): Texture => {
@@ -373,7 +373,7 @@ export function createPaifuTileTextureCache(
     tileId: TileId,
     displayLabel: string,
   ): Promise<Texture> => {
-    const canvas = await rasterizeHandTileSpriteCanvas(tileId, displayLabel);
+    const canvas = await ensureHandRasterCanvas(tileId, displayLabel);
     return createTextureFromCanvas(canvas);
   };
 
@@ -381,7 +381,7 @@ export function createPaifuTileTextureCache(
     tileId: TileId,
     displayLabel: string,
   ): Promise<Texture> => {
-    const handSpriteCanvas = await rasterizeHandTileSpriteCanvas(tileId, displayLabel);
+    const handSpriteCanvas = await ensureHandRasterCanvas(tileId, displayLabel);
     const pondCanvas = buildDiscardPondCanvasFromHand(handSpriteCanvas);
     return createTextureFromCanvas(pondCanvas);
   };
@@ -472,6 +472,7 @@ export function createPaifuTileTextureCache(
       ownedTextures.length = 0;
       cache.clear();
       handSpriteCache.clear();
+      handRasterCanvasCache.clear();
       resolvedHandSprites.clear();
       resolvedTileFaces.clear();
       discardPondSpriteCache.clear();
