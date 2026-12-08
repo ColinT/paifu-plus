@@ -38,47 +38,41 @@ export function createPaifuTileTextureCache(
     const frontUrl = `${normalizedBaseUrl}/${TILE_FRONT_ASSET_NAME}.svg`;
     const faceUrl = `${normalizedBaseUrl}/${faceBasename}.svg`;
 
+    const frontImage = await loadHtmlImage(frontUrl);
+    let faceImage: HTMLImageElement | undefined;
     try {
-      const frontImage = await loadHtmlImage(frontUrl);
-      let faceImage: HTMLImageElement | undefined;
-      try {
-        faceImage = await loadHtmlImage(faceUrl);
-      } catch {
-        faceImage = undefined;
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = PAIFU_TILE_FRONT_WIDTH;
-      canvas.height = PAIFU_TILE_FRONT_HEIGHT;
-      const context = canvas.getContext('2d');
-      if (context === null) {
-        throw new Error('2d canvas context is required for composed tile textures');
-      }
-      context.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
-      if (faceImage !== undefined) {
-        context.drawImage(faceImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
-      } else {
-        context.fillStyle = '#1a1a22';
-        context.font = '600 32px system-ui, "Segoe UI", sans-serif';
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.fillText(displayLabel, PAIFU_TILE_FRONT_WIDTH / 2, PAIFU_TILE_FRONT_HEIGHT / 2);
-      }
-
-      const texture = new Texture(graphicsDevice, {
-        width: PAIFU_TILE_FRONT_WIDTH,
-        height: PAIFU_TILE_FRONT_HEIGHT,
-        format: PIXELFORMAT_RGBA8,
-        mipmaps: false,
-      });
-      texture.setSource(canvas);
-      ownedTextures.push(texture);
-      return texture;
+      faceImage = await loadHtmlImage(faceUrl);
     } catch {
-      const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
-      ownedTextures.push(fallbackTexture);
-      return fallbackTexture;
+      faceImage = undefined;
     }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = PAIFU_TILE_FRONT_WIDTH;
+    canvas.height = PAIFU_TILE_FRONT_HEIGHT;
+    const context = canvas.getContext('2d');
+    if (context === null) {
+      throw new Error('2d canvas context is required for composed tile textures');
+    }
+    context.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
+    if (faceImage !== undefined) {
+      context.drawImage(faceImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
+    } else {
+      context.fillStyle = '#1a1a22';
+      context.font = '600 32px system-ui, "Segoe UI", sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(displayLabel, PAIFU_TILE_FRONT_WIDTH / 2, PAIFU_TILE_FRONT_HEIGHT / 2);
+    }
+
+    const texture = new Texture(graphicsDevice, {
+      width: PAIFU_TILE_FRONT_WIDTH,
+      height: PAIFU_TILE_FRONT_HEIGHT,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: false,
+    });
+    texture.setSource(canvas);
+    ownedTextures.push(texture);
+    return texture;
   };
 
   return {
@@ -87,7 +81,17 @@ export function createPaifuTileTextureCache(
       if (cached !== undefined) {
         return cached;
       }
-      const pending = composePaifuTileTexture(tileId, displayLabel);
+      const pending = composePaifuTileTexture(tileId, displayLabel).catch((loadError) => {
+        cache.delete(tileId);
+        console.warn('Paifu tile SVG load failed; using text fallback.', {
+          tileId,
+          tileAssetBaseUrl,
+          loadError,
+        });
+        const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
+        ownedTextures.push(fallbackTexture);
+        return fallbackTexture;
+      });
       cache.set(tileId, pending);
       return pending;
     },
