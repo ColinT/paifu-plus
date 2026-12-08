@@ -24,8 +24,8 @@ export const TILE_FACE_ART_INSET_SCALE = 0.9;
 /** Hand row sprite lip: cream to caramel 6:4 (caramel lower band height fraction). */
 export const HAND_TILE_SPRITE_CARAMEL_BAND_HEIGHT_FRACTION = 4 / 10;
 
-/** 3D discard side walls: cream to caramel 8:2. */
-export const DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION = 2 / 10;
+/** 3D discard side walls: cream to caramel 7:3. */
+export const DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION = 3 / 10;
 
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
