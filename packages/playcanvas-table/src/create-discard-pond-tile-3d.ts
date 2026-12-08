@@ -3,15 +3,18 @@ import {
   createHandTileBackMaterial,
   createHandTileTopCreamMaterial,
 } from './hand-tile-materials.js';
-import { createBandedRectangularPrismMeshes } from './create-rounded-prism-mesh.js';
+import { createRoundedPrismBandedWallMeshes } from './create-rounded-prism-mesh.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
 } from './table-world-layout.js';
 
-/** Avoid z-fighting with the cream side rim without opening a visible gap. */
-const DISCARD_TILE_TOP_FACE_LIFT = 0.0006;
+/** Tiny lift for depth bias; cap shares the wall footprint so gaps stay invisible. */
+const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
+
+const DISCARD_TILE_CORNER_RADIUS_FRACTION = 0.14;
+const DISCARD_TILE_CORNER_SEGMENT_COUNT = 8;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
@@ -57,11 +60,13 @@ export function createDiscardPondTile3D(
 export function createSharedDiscardPondTileMeshes(
   application: AppBase,
 ): SharedDiscardPondTileMeshes {
-  const banded = createBandedRectangularPrismMeshes(
+  const banded = createRoundedPrismBandedWallMeshes(
     application.graphicsDevice,
     DISCARD_TILE_WORLD_WIDTH,
     DISCARD_TILE_WORLD_DEPTH,
     DISCARD_TILE_WORLD_THICKNESS,
+    DISCARD_TILE_CORNER_RADIUS_FRACTION,
+    DISCARD_TILE_CORNER_SEGMENT_COUNT,
   );
   return {
     lowerBodyMesh: banded.lowerMesh,
