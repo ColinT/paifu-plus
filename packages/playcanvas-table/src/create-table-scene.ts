@@ -17,6 +17,7 @@ import {
   TouchDevice,
   Mouse,
   Vec3,
+  ElementInput,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
@@ -57,6 +58,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const app = new Application(canvas, {
     mouse: new Mouse(canvas),
     touch: new TouchDevice(canvas),
+    elementInput: new ElementInput(canvas, { useMouse: true, useTouch: true, useXr: false }),
     graphicsDeviceOptions: { antialias: true, alpha: false, preserveDrawingBuffer: false },
   });
   app.setCanvasFillMode(FILLMODE_NONE);
@@ -109,7 +111,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
-    hoveredHandTileIndex = undefined;
     const rebuildGeneration = handRebuildGeneration + 1;
     handRebuildGeneration = rebuildGeneration;
     void handScreenUi.rebuildHandRowAsync(viewModel.handTiles).then((nextSlotRecords) => {

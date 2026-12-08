@@ -26,7 +26,8 @@ import type { TableHandTile } from './table-view-model.js';
 
 const HAND_TILE_FACE_SPRITE_HEIGHT_PX = (HAND_UI_TILE_DISPLAY_WIDTH_PX * (400 + 38)) / 300;
 
-const HAND_TILE_DISABLED_TINT = new Color(0.62, 0.64, 0.68);
+/** Slight dim for tiles that cannot be discarded this turn (face stays full color). */
+const HAND_TILE_NON_DISCARDABLE_OPACITY = 0.88;
 
 export type HandScreenSlotRecord = {
   readonly slotEntity: Entity;
@@ -165,7 +166,7 @@ export function createHandScreenUi(
         pivot: new Vec2(0.5, 0),
         width: HAND_UI_SLOT_WIDTH_PX,
         height: HAND_TILE_FACE_SPRITE_HEIGHT_PX + HAND_UI_HOVER_LIFT_PX,
-        useInput: handTile.isDiscardable,
+        useInput: true,
       });
       slotEntity.setLocalPosition(centerX, 0, 0);
       rowEntity.addChild(slotEntity);
@@ -179,32 +180,34 @@ export function createHandScreenUi(
         height: HAND_TILE_FACE_SPRITE_HEIGHT_PX,
         texture: spriteTexture,
         fitMode: FITMODE_STRETCH,
-        color: handTile.isDiscardable ? Color.WHITE : HAND_TILE_DISABLED_TINT,
-        useInput: handTile.isDiscardable,
+        color: Color.WHITE,
+        opacity: handTile.isDiscardable ? 1 : HAND_TILE_NON_DISCARDABLE_OPACITY,
+        useInput: true,
       });
       slotEntity.addChild(tileEntity);
 
-      if (handTile.isDiscardable) {
-        const tileElement = tileEntity.element;
-        if (tileElement !== undefined) {
-          const onMouseEnter = (): void => {
-            handlers.onHoverHandTileIndex(index);
-          };
-          const onMouseLeave = (): void => {
-            handlers.onHoverHandTileIndex(undefined);
-          };
-          const onMouseDown = (): void => {
-            handlers.onDiscardHandTileIndex(index);
-          };
-          tileElement.on(ElementComponent.EVENT_MOUSEENTER, onMouseEnter);
-          tileElement.on(ElementComponent.EVENT_MOUSELEAVE, onMouseLeave);
-          tileElement.on(ElementComponent.EVENT_MOUSEDOWN, onMouseDown);
-          inputUnsubscribers.push(() => {
-            tileElement.off(ElementComponent.EVENT_MOUSEENTER, onMouseEnter);
-            tileElement.off(ElementComponent.EVENT_MOUSELEAVE, onMouseLeave);
-            tileElement.off(ElementComponent.EVENT_MOUSEDOWN, onMouseDown);
-          });
-        }
+      const slotElement = slotEntity.element;
+      if (slotElement !== undefined) {
+        const onMouseEnter = (): void => {
+          handlers.onHoverHandTileIndex(index);
+        };
+        const onMouseLeave = (): void => {
+          handlers.onHoverHandTileIndex(undefined);
+        };
+        const onMouseDown = (): void => {
+          if (!handTile.isDiscardable) {
+            return;
+          }
+          handlers.onDiscardHandTileIndex(index);
+        };
+        slotElement.on(ElementComponent.EVENT_MOUSEENTER, onMouseEnter);
+        slotElement.on(ElementComponent.EVENT_MOUSELEAVE, onMouseLeave);
+        slotElement.on(ElementComponent.EVENT_MOUSEDOWN, onMouseDown);
+        inputUnsubscribers.push(() => {
+          slotElement.off(ElementComponent.EVENT_MOUSEENTER, onMouseEnter);
+          slotElement.off(ElementComponent.EVENT_MOUSELEAVE, onMouseLeave);
+          slotElement.off(ElementComponent.EVENT_MOUSEDOWN, onMouseDown);
+        });
       }
 
       records.push({
@@ -227,7 +230,7 @@ export function createHandScreenUi(
     freezeTileLift: boolean,
   ): void => {
     for (const record of slotRecords) {
-      const isHovered = record.isDiscardable && record.handTileIndex === hoveredHandTileIndex;
+      const isHovered = record.handTileIndex === hoveredHandTileIndex;
       const lift = freezeTileLift || !isHovered ? 0 : HAND_UI_HOVER_LIFT_PX;
       record.tileEntity.setLocalPosition(0, lift, 0);
       const tileElement = record.tileEntity.element;
