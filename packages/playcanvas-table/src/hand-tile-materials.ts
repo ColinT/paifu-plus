@@ -1,4 +1,4 @@
-import { Color, CULLFACE_BACK, StandardMaterial } from 'playcanvas';
+import { Color, CULLFACE_FRONT, StandardMaterial } from 'playcanvas';
 
 /** Standard mahjong tile back (yellow/caramel). */
 export const HAND_TILE_BACK_COLOR = new Color(0.93, 0.78, 0.38);
@@ -15,7 +15,7 @@ function applyUnlitHandMaterial(material: StandardMaterial): void {
   material.useFog = false;
   material.useSkybox = false;
   material.emissiveIntensity = 1;
-  material.cull = CULLFACE_BACK;
+  material.cull = CULLFACE_FRONT;
 }
 
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {

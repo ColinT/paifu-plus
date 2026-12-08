@@ -44,6 +44,9 @@ export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(
 
 const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.18;
 
+/** Matches table felt; hand pass clears viewport to this each frame (avoids hover stale pixels). */
+export const HAND_VIEWPORT_CLEAR_COLOR = new Color(0.16, 0.55, 0.34);
+
 const HAND_STRIP_BACKDROP_PADDING_X = HAND_SLOT_PITCH_UNITS * 0.35;
 const HAND_STRIP_BACKDROP_PADDING_Y =
   AMOS_TILE_FACE_HEIGHT_UNITS * 0.12 + HAND_TILE_HOVER_LIFT_LOCAL;
@@ -71,7 +74,8 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     orthoHeight: AMOS_TILE_FACE_HEIGHT_UNITS * 0.62 + HAND_TILE_HOVER_LIFT_LOCAL,
     nearClip: 0.1,
     farClip: 40,
-    clearColorBuffer: false,
+    clearColor: HAND_VIEWPORT_CLEAR_COLOR.clone(),
+    clearColorBuffer: true,
     clearDepthBuffer: true,
     priority: 1,
     rect: HAND_CAMERA_VIEWPORT_RECT,
@@ -86,9 +90,8 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
   handCameraEntity.lookAt(0, rowCenterWorldY, 0);
   application.root.addChild(handCameraEntity);
 
-  const feltGreen = new Color(0.16, 0.55, 0.34);
   const backdropMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
-  const backdropMaterial = createHandStripBackdropMaterial(feltGreen);
+  const backdropMaterial = createHandStripBackdropMaterial(HAND_VIEWPORT_CLEAR_COLOR.clone());
   const backdropMeshInstance = new MeshInstance(backdropMesh, backdropMaterial);
   backdropMeshInstance.drawOrder = 0;
   const backdropEntity = new Entity('hand-strip-backdrop');
@@ -247,9 +250,9 @@ export function setHandStripBackdropMagentaTest(backdropEntity: Entity, enabled:
     standardMaterial.diffuse = new Color(1, 0, 1);
     standardMaterial.emissive = new Color(1, 0, 1);
   } else {
-    const feltGreen = new Color(0.16, 0.55, 0.34);
-    standardMaterial.diffuse = feltGreen;
-    standardMaterial.emissive = feltGreen;
+    const restoreColor = HAND_VIEWPORT_CLEAR_COLOR.clone();
+    standardMaterial.diffuse = restoreColor;
+    standardMaterial.emissive = restoreColor;
   }
   standardMaterial.update();
 }
@@ -259,8 +262,8 @@ export function setHandCameraMagentaClearTest(handCameraEntity: Entity, enabled:
   if (handCameraComponent === undefined) {
     return;
   }
-  handCameraComponent.clearColorBuffer = enabled;
-  handCameraComponent.clearColor = enabled ? new Color(1, 0, 1) : new Color(0, 0, 0);
+  handCameraComponent.clearColorBuffer = true;
+  handCameraComponent.clearColor = enabled ? new Color(1, 0, 1) : HAND_VIEWPORT_CLEAR_COLOR.clone();
 }
 
 export type HandLayoutDebugSlot = {

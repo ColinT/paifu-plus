@@ -59,7 +59,7 @@ export function createHandTile3DEntity(
   };
 
   addPlane('face', [0, 0, halfDepth], [-90, 0, 0], [faceWidth, faceHeight, 1], faceMaterial);
-  addPlane('back', [0, 0, -halfDepth], [90, 0, 0], [faceWidth, faceHeight, 1], backMaterial);
+  addPlane('back', [0, 0, -halfDepth], [-90, 180, 0], [faceWidth, faceHeight, 1], backMaterial);
   addPlane(
     'side-left',
     [-halfWidth, 0, 0],
