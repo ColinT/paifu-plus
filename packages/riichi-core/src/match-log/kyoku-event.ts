@@ -1,3 +1,4 @@
+import { getLastMatchingArrayElement } from '@paifu/array';
 import type { PlayerAction } from '../actions.js';
 import type { TileId } from '@paifu/tiles';
 import type { OriginalSeat } from '../seats/original-seat.js';
@@ -59,9 +60,6 @@ export function isDealEvent(event: KyokuEvent): event is DealKyokuEvent {
 }
 
 export function latestDealEvent(log: readonly KyokuEvent[]): DealKyokuEvent | null {
-  for (let index = log.length - 1; index >= 0; index -= 1) {
-    const event = log[index]!;
-    if (event.kind === KyokuEventKind.Deal) return event;
-  }
-  return null;
+  const deal = getLastMatchingArrayElement(log, isDealEvent);
+  return deal ?? null;
 }

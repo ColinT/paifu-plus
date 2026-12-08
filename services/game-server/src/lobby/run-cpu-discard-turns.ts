@@ -7,7 +7,7 @@ import {
   type MatchRecord,
   type OriginalSeat,
 } from '@paifu/riichi-core';
-import { getRandomArrayElement } from '../get-random-array-element.js';
+import { getRandomArrayElement } from '@paifu/array';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 

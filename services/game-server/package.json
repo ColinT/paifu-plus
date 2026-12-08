@@ -12,6 +12,7 @@
     "sync-env-example": "npm run build -w @paifu/local-development && node scripts/sync-env-example.mjs"
   },
   "dependencies": {
+    "@paifu/array": "*",
     "@paifu/http": "*",
     "@paifu/local-development": "*",
     "@paifu/game-protocol": "*",
