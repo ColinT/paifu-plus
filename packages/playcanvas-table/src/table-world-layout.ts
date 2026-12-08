@@ -65,34 +65,42 @@ type DiscardPondLayout = {
 const scratchCompassCorner = new Vec3();
 const scratchFirstTileWorld = new Vec3();
 
+type DiscardPondSeatLayout = {
+  readonly cornerSignX: number;
+  readonly cornerSignZ: number;
+  readonly rowStepUnit: Vec3;
+  readonly columnStepUnit: Vec3;
+};
+
 /**
- * Compass chamfered corner adjacent to the next seat clockwise (E→SE, S→NE, W→NW, N→SW).
- * Signs select which quadrant of the widget square.
+ * Chamfered compass corner on the player's left when they face the table center (E→SW, S→SE, W→NE,
+ * N→NW). Rows run along the widget edge away from that corner; further rows step toward the seat.
  */
-const DISCARD_POND_COMPASS_CORNER_SIGN: readonly {
-  readonly signX: number;
-  readonly signZ: number;
-}[] = [
-  { signX: 1, signZ: 1 },
-  { signX: 1, signZ: -1 },
-  { signX: -1, signZ: -1 },
-  { signX: -1, signZ: 1 },
-];
-
-/** Discard index increases along the compass edge away from the anchored corner. */
-const DISCARD_POND_ROW_STEP_UNIT: readonly Vec3[] = [
-  new Vec3(-1, 0, 0),
-  new Vec3(0, 0, -1),
-  new Vec3(1, 0, 0),
-  new Vec3(0, 0, 1),
-];
-
-/** Further discard rows step toward the compass seat marker. */
-const DISCARD_POND_COLUMN_STEP_UNIT: readonly Vec3[] = [
-  new Vec3(0, 0, 1),
-  new Vec3(1, 0, 0),
-  new Vec3(0, 0, -1),
-  new Vec3(-1, 0, 0),
+const DISCARD_POND_LAYOUT_BY_SEAT_INDEX: readonly DiscardPondSeatLayout[] = [
+  {
+    cornerSignX: -1,
+    cornerSignZ: 1,
+    rowStepUnit: new Vec3(1, 0, 0),
+    columnStepUnit: new Vec3(0, 0, 1),
+  },
+  {
+    cornerSignX: 1,
+    cornerSignZ: 1,
+    rowStepUnit: new Vec3(0, 0, -1),
+    columnStepUnit: new Vec3(1, 0, 0),
+  },
+  {
+    cornerSignX: 1,
+    cornerSignZ: -1,
+    rowStepUnit: new Vec3(-1, 0, 0),
+    columnStepUnit: new Vec3(0, 0, -1),
+  },
+  {
+    cornerSignX: -1,
+    cornerSignZ: -1,
+    rowStepUnit: new Vec3(0, 0, 1),
+    columnStepUnit: new Vec3(-1, 0, 0),
+  },
 ];
 
 function getCompassWidgetChamferedCornerWorld(signX: number, signZ: number, out: Vec3): Vec3 {
@@ -107,21 +115,23 @@ export function getDiscardPondLayoutForSeatIndex(
   seatIndex: number,
   seatPosition: Vec3,
 ): DiscardPondLayout {
-  const cornerSign =
-    DISCARD_POND_COMPASS_CORNER_SIGN[seatIndex] ?? DISCARD_POND_COMPASS_CORNER_SIGN[0]!;
-  const rowUnit = DISCARD_POND_ROW_STEP_UNIT[seatIndex] ?? DISCARD_POND_ROW_STEP_UNIT[0]!;
-  const columnUnit = DISCARD_POND_COLUMN_STEP_UNIT[seatIndex] ?? DISCARD_POND_COLUMN_STEP_UNIT[0]!;
+  const seatLayout =
+    DISCARD_POND_LAYOUT_BY_SEAT_INDEX[seatIndex] ?? DISCARD_POND_LAYOUT_BY_SEAT_INDEX[0]!;
 
-  getCompassWidgetChamferedCornerWorld(cornerSign.signX, cornerSign.signZ, scratchCompassCorner);
+  getCompassWidgetChamferedCornerWorld(
+    seatLayout.cornerSignX,
+    seatLayout.cornerSignZ,
+    scratchCompassCorner,
+  );
 
   const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
   const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
   const gap = DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET;
 
   scratchFirstTileWorld.set(
-    scratchCompassCorner.x + cornerSign.signX * (gap + halfWidth),
+    scratchCompassCorner.x + seatLayout.cornerSignX * (gap + halfWidth),
     0,
-    scratchCompassCorner.z + cornerSign.signZ * (gap + halfDepth),
+    scratchCompassCorner.z + seatLayout.cornerSignZ * (gap + halfDepth),
   );
 
   const firstTileLocalOffset = new Vec3(
@@ -131,8 +141,8 @@ export function getDiscardPondLayoutForSeatIndex(
   );
 
   return {
-    rowStep: rowUnit.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
-    columnStep: columnUnit.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
+    rowStep: seatLayout.rowStepUnit.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
+    columnStep: seatLayout.columnStepUnit.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
     firstTileLocalOffset,
   };
 }
