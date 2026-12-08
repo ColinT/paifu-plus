@@ -1,7 +1,6 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { getTileFaceAssetBasename } from '@paifu/tiles';
-import { isMatchRedFiveTileId } from './match-red-five-tile-ids.js';
 import { applyTileFaceTextureSampling } from './apply-tile-face-texture-sampling.js';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
 import {
@@ -73,31 +72,6 @@ function drawTileFaceArtWithInset(
   const insetY = originY + (height - insetHeight) * 0.5;
   context.drawImage(faceImage, insetX, insetY, insetWidth, insetHeight);
   return { originX: insetX, originY: insetY, width: insetWidth, height: insetHeight };
-}
-
-/** Matches paifu-plus `.bt.aka .tf::after` in `apps/paifu-plus/src/ui/style.css`. */
-function drawRedFiveAccessibilityDot(
-  context: CanvasRenderingContext2D,
-  faceOriginX: number,
-  faceOriginY: number,
-  faceWidth: number,
-  faceHeight: number,
-): void {
-  const dotDiameter = faceHeight * 0.08;
-  const dotRadius = dotDiameter * 0.5;
-  const centerX = faceOriginX + faceWidth * (1 - 0.08) - dotRadius;
-  const centerY = faceOriginY + faceHeight * 0.08 + dotRadius;
-
-  context.save();
-  context.beginPath();
-  context.arc(centerX, centerY, dotRadius + 1, 0, Math.PI * 2);
-  context.fillStyle = '#f4f0eb';
-  context.fill();
-  context.beginPath();
-  context.arc(centerX, centerY, dotRadius, 0, Math.PI * 2);
-  context.fillStyle = '#ce1914';
-  context.fill();
-  context.restore();
 }
 
 function stripRgbWhereFullyTransparent(canvas: HTMLCanvasElement): void {
@@ -413,15 +387,6 @@ export function createPaifuTileTextureCache(
         faceArtRect.width,
         faceArtRect.height,
       );
-      if (isMatchRedFiveTileId(tileId)) {
-        drawRedFiveAccessibilityDot(
-          context,
-          0,
-          layerOffsets.frontY,
-          PAIFU_TILE_FRONT_WIDTH,
-          PAIFU_TILE_FRONT_HEIGHT,
-        );
-      }
     } else {
       context.fillStyle = '#1a1a22';
       context.font = '600 32px system-ui, "Segoe UI", sans-serif';
