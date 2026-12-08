@@ -8,3 +8,9 @@ export {
   drawDiscardDemoRuleset,
   drawDiscardDemoDisplayName,
 } from './draw-discard/draw-discard-ruleset.js';
+export { LADDER_YONMA_RED_TILE_IDS } from './draw-discard/yonma-ladder-catalog.js';
+export {
+  getRedTileIdsForRulesetId,
+  getRedTileIdsInCatalog,
+  isRedTileId,
+} from './ruleset-red-tile-ids.js';

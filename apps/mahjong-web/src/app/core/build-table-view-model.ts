@@ -4,7 +4,11 @@ import {
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
+  getRoundHandDisplayNumber,
+  getRoundWindForRoundIndex,
+  getSeatWindForOriginalSeat,
   getTileDisplayLabel,
+  getWindDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
 import { HandTileSlotKind, type TableHandTile, type TableViewModel } from '@paifu/playcanvas-table';
@@ -44,16 +48,49 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     };
   }
 
+  const kyoku = matchHand.kyoku;
+  const roundWind = getRoundWindForRoundIndex(kyoku.round);
+  const roundWindLabel = getWindDisplayLabel(roundWind);
+  const handInRound = getRoundHandDisplayNumber(kyoku.round, kyoku.dealerOriginalSeat);
+  const compassCenter = {
+    roundTitle: `${roundWindLabel} ${handInRound}`,
+    riichiSticks: kyoku.riichiSticks,
+    wallRemaining: kyoku.wallRemaining,
+  };
+
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
     const seatState = snapshot.seats[seatIndex];
+    const seatWind = getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat);
+    const seatWindLabel = getWindDisplayLabel(seatWind);
+    const isDealer = originalSeat === kyoku.dealerOriginalSeat;
     if (!seatState?.occupied) {
-      return { originalSeat, displayName: '', score: 0, isOccupied: false };
+      return {
+        originalSeat,
+        displayName: '',
+        score: 0,
+        seatWind,
+        seatWindLabel,
+        isDealer,
+        isRiichi: false,
+        isOccupied: false,
+        discards: [],
+      };
     }
+    const discards = seatState.player.discards.map((pondEntry) => ({
+      tileId: pondEntry.tile,
+      displayLabel: getTileDisplayLabel(pondEntry.tile),
+      isTsumogiri: pondEntry.tsumogiri,
+    }));
     return {
       originalSeat,
       displayName: seatState.player.displayName,
       score: seatState.player.score,
+      seatWind,
+      seatWindLabel,
+      isDealer,
+      isRiichi: seatState.player.riichi,
       isOccupied: true,
+      discards,
     };
   });
 
@@ -61,7 +98,10 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     revision: snapshot.revision,
     phaseLabel: matchHand.kyoku.phase,
     selfOriginalSeat: matchHand.selfOriginalSeat,
+    compassCenter,
     normalHandSize,
+    rulesetId: snapshot.rulesetId,
+    tileCatalog: snapshot.tileCatalog,
     handTiles,
     seats,
   };

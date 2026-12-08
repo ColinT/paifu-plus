@@ -15,16 +15,35 @@ export const TILE_THICKNESS_UNITS = RIICHI_TILE_THICKNESS_MM / faceHeightReferen
 /** Center-to-center spacing for gapless adjacent **slots** (world units). */
 export const HAND_SLOT_PITCH_UNITS = TILE_FACE_WIDTH_UNITS;
 
-/** Tile face width inset inside slot (small visual gap between tile faces). */
-export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 0.9;
+/** Tile face width vs slot (1 = gapless adjacent hand tiles). */
+export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 1;
+
+/** Suit art scale inside `front.svg` ivory (leaves cream margin on all sides). */
+export const TILE_FACE_ART_INSET_SCALE = 0.9;
+
+/** Hand row sprite lip: cream to caramel 6:4 (caramel lower band height fraction). */
+export const HAND_TILE_SPRITE_CARAMEL_BAND_HEIGHT_FRACTION = 4 / 10;
+
+/** 3D discard side walls: cream to caramel 7:3. */
+export const DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION = 3 / 10;
+
+/** Darks rim/bottom solids vs bright textured face (multiplier on hand tile base colors). */
+export const DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN = 0.84;
+
+export const DISCARD_TILE_SIDE_CREAM_COLOR_GAIN = 0.76;
 
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
-/** Extra pitch before the tsumo slot (separated draw tile in the hand row). */
-export const HAND_TSUMO_SLOT_GAP_UNITS = TILE_FACE_WIDTH_UNITS * 0.55;
+/** Extra pitch before the tsumo slot (fraction of tile face width). */
+export const HAND_TSUMO_SLOT_GAP_WIDTH_FRACTION = 0.25;
 
-/** Hover lift on tile child local Y (~26% of face height). */
-export const HAND_TILE_HOVER_LIFT_LOCAL = TILE_FACE_HEIGHT_UNITS * 0.26;
+export const HAND_TSUMO_SLOT_GAP_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TSUMO_SLOT_GAP_WIDTH_FRACTION;
+
+/** Hover lift as a fraction of tile face height (hand UI screen space and 3D local Y). */
+export const HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION = 0.3;
+
+export const HAND_TILE_HOVER_LIFT_LOCAL =
+  TILE_FACE_HEIGHT_UNITS * HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION;
 
 /** Draw-order boost when hovered so the lifted tile paints above neighbors. */
 export const HAND_TILE_HOVER_DEPTH_OFFSET_UNITS = 0.08;
@@ -45,3 +64,6 @@ export const HAND_CAMERA_VIEWPORT_X_FRACTION = (1 - HAND_CAMERA_VIEWPORT_WIDTH_F
 
 /** Table felt top (world Y); matches table box center 0 with height scale 0.15. */
 export const TABLE_FELT_TOP_Y = 0.075;
+
+/** Lift discard mesh bottoms slightly above the felt to avoid coplanar z-fighting. */
+export const DISCARD_TILE_FELT_SURFACE_CLEARANCE = 0.0018;

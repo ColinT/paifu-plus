@@ -7,10 +7,10 @@ export interface CreateWebSocketVerifyClientOptions {
 
 /** Allows the HTTP upgrade; Firebase ID tokens are verified on the first `authenticate` message. */
 export function createWebSocketVerifyClient(options: CreateWebSocketVerifyClientOptions) {
-  return (
-    info: { origin: string; secure: boolean; req: IncomingMessage },
+  return function verifyWebSocketClient(
+    _info: { origin: string; secure: boolean; req: IncomingMessage },
     done: (response: boolean, code?: number, message?: string) => void,
-  ) => {
+  ): void {
     if (!options.isFirebaseReady) {
       done(false, HttpStatus.ServiceUnavailable, 'Service Unavailable');
       return;

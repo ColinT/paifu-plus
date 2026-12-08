@@ -1,4 +1,5 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
+import { applyTileFaceTextureSampling } from './apply-tile-face-texture-sampling.js';
 import {
   TILE_LABEL_BORDER_COLOR,
   TILE_LABEL_BORDER_INSET_PX,
@@ -81,8 +82,9 @@ export function createTileLabelTexture(graphicsDevice: GraphicsDevice, label: st
     width: TILE_LABEL_TEXTURE_WIDTH_PX,
     height: TILE_LABEL_TEXTURE_HEIGHT_PX,
     format: PIXELFORMAT_RGBA8,
-    mipmaps: false,
+    mipmaps: true,
   });
+  applyTileFaceTextureSampling(texture, graphicsDevice);
   texture.setSource(canvas);
   return texture;
 }

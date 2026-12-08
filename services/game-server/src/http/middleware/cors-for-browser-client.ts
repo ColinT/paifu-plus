@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import {
   HttpCorsAllowedHeaders,
   HttpCorsAllowedMethods,
@@ -10,7 +10,11 @@ import { isCorsOriginAllowlisted } from '../cors-origin-allowlist.js';
 
 /** CORS for mahjong-web (and other browser clients) calling this API from another origin. */
 export function corsForBrowserClient(corsOriginAllowlistCsv: string): RequestHandler {
-  return (request, response, next) => {
+  return function corsForBrowserClientMiddleware(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): void {
     const requestOrigin = request.headers.origin?.trim();
     if (requestOrigin && isCorsOriginAllowlisted(requestOrigin, corsOriginAllowlistCsv)) {
       response.setHeader(HttpHeader.AccessControlAllowOrigin, requestOrigin);

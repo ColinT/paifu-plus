@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { Request, Response } from 'express';
 import { Router } from 'express';
 import { HttpApiErrorCode, HttpStatus } from '@paifu/http';
 import {
@@ -17,7 +17,7 @@ const OAUTH_EXCHANGE_SUFFIX = EXCHANGE_OAUTH_SIGN_IN_PATH.replace(/^\/v1/, '');
 export function createPublicV1Router(context: GameServerContext): Router {
   const router = Router();
 
-  const oauthExchangeHandler: RequestHandler = (request, response) => {
+  function oauthExchangeHandler(request: Request, response: Response): void {
     if (!context.isFirebaseReady || !context.oauthExchangeConfiguration) {
       response.status(HttpStatus.ServiceUnavailable).json({
         error: HttpApiErrorCode.FailedPrecondition,
@@ -38,7 +38,7 @@ export function createPublicV1Router(context: GameServerContext): Router {
         });
       }
     });
-  };
+  }
 
   router.post(OAUTH_EXCHANGE_SUFFIX, oauthExchangeHandler);
 

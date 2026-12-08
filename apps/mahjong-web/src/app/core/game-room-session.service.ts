@@ -280,12 +280,18 @@ export class GameRoomSessionService {
     socket: WebSocket,
     roomId: string | undefined,
   ): Promise<RoomStateServerMessage> {
+    const session = this;
     return new Promise<RoomStateServerMessage>((resolve, reject) => {
-      const onMessage = (event: MessageEvent) => {
+      function cleanup(): void {
+        socket.removeEventListener(WebSocketEvent.Message, onMessage);
+        socket.removeEventListener(WebSocketEvent.Close, onClose);
+      }
+
+      function onMessage(event: MessageEvent): void {
         try {
           const message = parseServerMessage(JSON.parse(String(event.data)));
           if (message.type === ServerMessageType.MatchSnapshot) {
-            this.applyMatchSnapshot(message.snapshot);
+            session.applyMatchSnapshot(message.snapshot);
             return;
           }
           if (message.type === ServerMessageType.RoomState) {
@@ -293,14 +299,14 @@ export class GameRoomSessionService {
               return;
             }
             cleanup();
-            this.applyRoomState(message);
+            session.applyRoomState(message);
             resolve(message);
             return;
           }
           if (message.type === ServerMessageType.ProtocolError) {
             cleanup();
             const errorMessage = message.message;
-            this.roomLink.set({
+            session.roomLink.set({
               kind: RoomLinkKind.Unlinked,
               outcome: { kind: UnlinkedOutcomeKind.Error, message: errorMessage },
             });
@@ -308,21 +314,19 @@ export class GameRoomSessionService {
           }
         } catch {
           cleanup();
-          this.roomLink.set({
+          session.roomLink.set({
             kind: RoomLinkKind.Unlinked,
             outcome: { kind: UnlinkedOutcomeKind.Error, message: 'Bad server message' },
           });
           reject(new Error('Bad server message'));
         }
-      };
-      const onClose = () => {
+      }
+
+      function onClose(): void {
         cleanup();
         reject(new Error('WebSocket closed before room state'));
-      };
-      const cleanup = () => {
-        socket.removeEventListener(WebSocketEvent.Message, onMessage);
-        socket.removeEventListener(WebSocketEvent.Close, onClose);
-      };
+      }
+
       socket.addEventListener(WebSocketEvent.Message, onMessage);
       socket.addEventListener(WebSocketEvent.Close, onClose);
     });

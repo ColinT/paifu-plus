@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { HttpApiErrorCode, HttpStatus } from '@paifu/http';
 import { setFirebaseUserForRequest } from '../../auth/get-firebase-user-for-request.js';
 import {
@@ -11,7 +11,11 @@ import { GameServerEnvironmentVariable } from '../../environment/game-server-env
  * Requires `Authorization: Bearer <Firebase ID token>`.
  * Stores the verified user for this request (see `getFirebaseUserForExpressRequest`). Use on authenticated v1 routes only.
  */
-export const requireFirebaseIdToken: RequestHandler = async (request, response, next) => {
+export const requireFirebaseIdToken: RequestHandler = async function requireFirebaseIdToken(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
   const authorization = request.headers.authorization;
   if (!authorization?.startsWith('Bearer ')) {
     response.status(HttpStatus.Unauthorized).json({

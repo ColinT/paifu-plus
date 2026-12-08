@@ -3,7 +3,6 @@ import {
   Application,
   BoxGeometry,
   Color,
-  CylinderGeometry,
   Entity,
   FILLMODE_NONE,
   LAYERID_DEPTH,
@@ -16,12 +15,27 @@ import {
   StandardMaterial,
   TouchDevice,
   Mouse,
-  Vec3,
   ElementInput,
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
+import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
+import { createTableCompassDisplay } from './create-table-compass-display.js';
+import { createTableDiscardPonds } from './create-table-discard-ponds.js';
+import {
+  createHandTileSolidColorMaterial,
+  getTableLightingTuningValues,
+} from './hand-tile-materials.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
+import {
+  applyTableLightingToPlayCanvasScene,
+  createDefaultTableLightingTuning,
+} from './table-lighting-tuning.js';
+import {
+  TABLE_CAMERA_FOV,
+  TABLE_CAMERA_POSITION,
+  TABLE_WORLD_EXTENT,
+} from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
@@ -48,23 +62,33 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.setCanvasResolution(RESOLUTION_AUTO);
   app.start();
 
-  configureSceneAppearance(app);
-  const tableCamera = createCamera(app);
+  const lightingTuning = createDefaultTableLightingTuning();
+  applyTableLightingToPlayCanvasScene(app, lightingTuning);
+
+  const tableCamera = createCamera(app, lightingTuning);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
-  const seatRoot = new Entity('seat-markers');
-  app.root.addChild(seatRoot);
+  const compassRoot = new Entity('compass-seats');
+  app.root.addChild(compassRoot);
+  const compassSeats = createTableCompassSeatAnchors(app, compassRoot);
+  const compassHudRoot = new Entity('compass-hud');
+  app.root.addChild(compassHudRoot);
+  const compassDisplay = createTableCompassDisplay(app, compassHudRoot);
 
   const tileTextureCache = createPaifuTileTextureCache(
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  // Prewarm every known tile's hand sprite so a hand update rarely has to wait on a texture load.
+  // Prewarm hand sprites and flat faces so hand UI and discard ponds rarely wait on texture loads.
   for (const tileId of Object.values(TileId)) {
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, getTileDisplayLabel(tileId));
+    const displayLabel = getTileDisplayLabel(tileId);
+    void tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel);
+    void tileTextureCache.ensureLoaded(tileId, displayLabel);
   }
 
   let hoveredHandTileIndex: number | undefined;
+
+  const discardPonds = createTableDiscardPonds(app, tileTextureCache, compassSeats.getSeatAnchor);
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -91,7 +115,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeObserver.observe(canvas);
 
   const syncViewModel = (viewModel: TableViewModel): void => {
-    updateSeatMarkers(app, seatRoot, viewModel);
+    compassSeats.updateMarkers(viewModel);
+    compassDisplay.update(viewModel);
+    discardPonds.setSeatDiscards(viewModel.seats);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);
@@ -108,28 +134,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   };
 }
 
-function configureSceneAppearance(app: AppBase): void {
-  app.scene.ambientLight = new Color(0.45, 0.48, 0.52);
-  app.scene.exposure = 1.35;
-}
-
-function applyUnlitMaterial(material: StandardMaterial): void {
-  material.useLighting = false;
-  material.useTonemap = false;
-  material.useFog = false;
-  material.useSkybox = false;
-  material.emissiveIntensity = 1;
-}
-
-function createColoredMaterial(color: Color): StandardMaterial {
-  const material = new StandardMaterial();
-  applyUnlitMaterial(material);
-  material.diffuse = color;
-  material.emissive = color;
-  material.update();
-  return material;
-}
-
 function createMeshEntity(
   app: AppBase,
   name: string,
@@ -142,15 +146,18 @@ function createMeshEntity(
   return entity;
 }
 
-function createCamera(app: AppBase): Entity {
+function createCamera(
+  app: AppBase,
+  tuning: ReturnType<typeof createDefaultTableLightingTuning>,
+): Entity {
   const camera = new Entity('camera');
   camera.addComponent('camera', {
-    clearColor: new Color(0.2, 0.22, 0.26),
-    fov: 45,
+    clearColor: new Color(tuning.cameraClearRed, tuning.cameraClearGreen, tuning.cameraClearBlue),
+    fov: TABLE_CAMERA_FOV,
     nearClip: 0.1,
     farClip: 100,
   });
-  camera.setPosition(0, 7.8, 6.2);
+  camera.setPosition(TABLE_CAMERA_POSITION.x, TABLE_CAMERA_POSITION.y, TABLE_CAMERA_POSITION.z);
   camera.lookAt(0, 0, 0);
   app.root.addChild(camera);
   return camera;
@@ -164,43 +171,16 @@ function configureTableCameraLayers(tableCamera: Entity): void {
   tableCameraComponent.layers = [LAYERID_WORLD, LAYERID_DEPTH, LAYERID_SKYBOX, LAYERID_UI];
 }
 
-function createTableSurface(app: AppBase): Entity {
-  const feltGreen = new Color(0.16, 0.55, 0.34);
+function createTableSurface(app: AppBase): {
+  readonly entity: Entity;
+  readonly material: StandardMaterial;
+} {
+  const tuning = getTableLightingTuningValues();
+  const feltGreen = new Color(tuning.tableFeltRed, tuning.tableFeltGreen, tuning.tableFeltBlue);
+  const material = createHandTileSolidColorMaterial(feltGreen);
   const mesh = Mesh.fromGeometry(app.graphicsDevice, new BoxGeometry());
-  const table = createMeshEntity(app, 'table', mesh, createColoredMaterial(feltGreen));
-  table.setLocalScale(6, 0.15, 6);
+  const table = createMeshEntity(app, 'table', mesh, material);
+  table.setLocalScale(TABLE_WORLD_EXTENT, 0.15, TABLE_WORLD_EXTENT);
   app.root.addChild(table);
-  return table;
-}
-
-function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableViewModel): void {
-  // `destroy()` synchronously splices itself out of the live `children` array, so iterate a
-  // decoupled copy rather than the getter's backing array.
-  [...root.children].forEach((child) => child.destroy());
-  const compassOffsets = [
-    new Vec3(0, 0.2, -2.4),
-    new Vec3(2.4, 0.2, 0),
-    new Vec3(0, 0.2, 2.4),
-    new Vec3(-2.4, 0.2, 0),
-  ];
-  viewModel.seats.forEach((seat, index) => {
-    let markerColor: Color;
-    if (!seat.isOccupied) {
-      markerColor = new Color(0.32, 0.34, 0.38);
-    } else if (seat.originalSeat === viewModel.selfOriginalSeat) {
-      markerColor = new Color(0.92, 0.76, 0.28);
-    } else {
-      markerColor = new Color(0.42, 0.55, 0.88);
-    }
-    const cylinderMesh = Mesh.fromGeometry(application.graphicsDevice, new CylinderGeometry());
-    const marker = createMeshEntity(
-      application,
-      `seat-${seat.originalSeat}`,
-      cylinderMesh,
-      createColoredMaterial(markerColor),
-    );
-    marker.setLocalScale(0.6, 0.08, 0.6);
-    marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
-    root.addChild(marker);
-  });
+  return { entity: table, material };
 }

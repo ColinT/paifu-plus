@@ -1,4 +1,9 @@
-import { HAND_SLOT_PITCH_UNITS, HAND_TSUMO_SLOT_GAP_UNITS } from './tile-dimensions.js';
+import { HAND_TILE_SPRITE_TOP_LIP_PX } from './paifu-tile-texture-cache.js';
+import {
+  HAND_SLOT_PITCH_UNITS,
+  HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION,
+  HAND_TSUMO_SLOT_GAP_UNITS,
+} from './tile-dimensions.js';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableHandTile } from './table-view-model.js';
 
@@ -6,12 +11,17 @@ import type { TableHandTile } from './table-view-model.js';
 export const HAND_UI_REFERENCE_WIDTH_PX = 1280;
 export const HAND_UI_REFERENCE_HEIGHT_PX = 720;
 
-/** Gapless slot pitch in screen pixels. */
+/** Gapless slot pitch in screen pixels (display width matches for no seam). */
 export const HAND_UI_SLOT_WIDTH_PX = 56;
 
-export const HAND_UI_TILE_DISPLAY_WIDTH_PX = 50;
+export const HAND_UI_TILE_DISPLAY_WIDTH_PX = HAND_UI_SLOT_WIDTH_PX;
 
-export const HAND_UI_HOVER_LIFT_PX = 46;
+/** Full hand sprite height in screen pixels (face + caramel lip). */
+export const HAND_UI_TILE_FACE_HEIGHT_PX =
+  (HAND_UI_TILE_DISPLAY_WIDTH_PX * (400 + HAND_TILE_SPRITE_TOP_LIP_PX)) / 300;
+
+export const HAND_UI_HOVER_LIFT_PX =
+  HAND_UI_TILE_FACE_HEIGHT_PX * HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION;
 
 /** Gap between the bottom edge of the screen and the bottom edge of a hand tile slot. */
 export const HAND_UI_SLOT_BOTTOM_PADDING_PX = 24;

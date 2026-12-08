@@ -13,7 +13,12 @@ export function authenticateGameServerWebSocket(
   idToken: string,
 ): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    const onMessage = (messageEvent: MessageEvent) => {
+    function cleanup(): void {
+      webSocket.removeEventListener(WebSocketEvent.Message, onMessage);
+      webSocket.removeEventListener(WebSocketEvent.Close, onClose);
+    }
+
+    function onMessage(messageEvent: MessageEvent): void {
       try {
         const serverMessage = parseServerMessage(JSON.parse(String(messageEvent.data)));
         if (serverMessage.type === ServerMessageType.Authenticated) {
@@ -31,15 +36,12 @@ export function authenticateGameServerWebSocket(
       } catch {
         // Wait for a definitive auth response.
       }
-    };
-    const onClose = () => {
+    }
+
+    function onClose(): void {
       cleanup();
       reject(new Error('WebSocket closed before authentication'));
-    };
-    const cleanup = () => {
-      webSocket.removeEventListener(WebSocketEvent.Message, onMessage);
-      webSocket.removeEventListener(WebSocketEvent.Close, onClose);
-    };
+    }
 
     webSocket.addEventListener(WebSocketEvent.Message, onMessage);
     webSocket.addEventListener(WebSocketEvent.Close, onClose);

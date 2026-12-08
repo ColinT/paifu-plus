@@ -1,0 +1,25 @@
+---
+description: Static imports and import type at file top; no inline import() types in signatures
+alwaysApply: true
+---
+
+# Imports at the top
+
+In `packages/`, `services/`, and `apps/mahjong-web/`, keep **all static module bindings** in the **top import section** of the file (after the optional file banner comment, before other code).
+
+## Do
+
+- `import { Texture, StandardMaterial } from 'playcanvas'` and use `Texture` in parameters and locals.
+- `import type { Foo } from './foo.js'` (or `import { type Foo, bar } from '…'`) alongside other imports at the top.
+- Group imports in the order the file already uses (external packages, then monorepo paths, then relative).
+
+## Do not
+
+- Inline type references such as `faceTexture: import('playcanvas').Texture` in parameters, return types, or fields when the module is already imported elsewhere in the file — add the symbol to the top `import`.
+- Scatter `import` statements below exports, constants, or function bodies (except the deliberate dynamic import case below).
+
+## Dynamic `import()` (exception)
+
+- `await import('./module.js')` for **runtime** lazy loading (e.g. server bootstrap) is fine; keep it where the load is intentional, not as a substitute for a top-of-file type.
+
+Complements `existing-patterns-first.mdc` and `naming.mdc`.

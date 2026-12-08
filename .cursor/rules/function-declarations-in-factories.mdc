@@ -1,0 +1,26 @@
+---
+description: Named helpers inside factory functions use function declarations, not const arrows
+alwaysApply: true
+---
+
+# Function declarations in factories
+
+In `packages/`, `services/`, and `apps/mahjong-web/`, **named helpers** that close over factory-local state use the **`function` keyword**, not `const name = () => { … }`.
+
+## Do
+
+- `export function createTableDiscardPonds(…): TableDiscardPondsSetup { … function ensurePoolSlot(…) { … } return { setSeatDiscards }; }`
+- Module-level exports and domain APIs: `export function getTableSeatViewBasisXZ(…)` (same as `naming.mdc` `get*` / `set*` / `create*`)
+
+## Do not
+
+- `const ensurePoolSlot = (seatIndex: number) => { … }` for a named helper defined inside a `create*` (or similar) factory when it is called from multiple places in that factory.
+
+## Still fine
+
+- **Inline callbacks** passed to APIs: `.then((texture) => …)`, `.find((slot) => …)`, `forEach((seat) => …)`.
+- **One-expression** arrows where there is no named helper: `const getSeatPosition = (index) => positions[index]!` — prefer `function getSeatPosition(index: number) { … }` when the binding has a descriptive name and a body block; either way, non-trivial multi-statement logic must be `function`.
+- Event listeners on a **class** method: use `function` with a `const session = this` capture (see `GameRoomSessionService.waitForRoomStateOnSocket`), not an arrow, when the handler is a named local function.
+- Lambdas that must preserve lexical `this` when a named `function` is not used.
+
+Complements `naming.mdc` and `imports-at-top.mdc`.

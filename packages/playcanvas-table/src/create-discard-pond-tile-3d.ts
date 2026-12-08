@@ -1,0 +1,72 @@
+import { type AppBase, Entity, MeshInstance, type Mesh } from 'playcanvas';
+import {
+  createDiscardTileSideCaramelMaterial,
+  createDiscardTileSideCreamMaterial,
+  createHandTileTopCreamMaterial,
+} from './hand-tile-materials.js';
+import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
+import {
+  DISCARD_TILE_WORLD_DEPTH,
+  DISCARD_TILE_WORLD_THICKNESS,
+  DISCARD_TILE_WORLD_WIDTH,
+} from './table-world-layout.js';
+
+/** Tiny lift for depth bias; cap shares the wall footprint so gaps stay invisible. */
+const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
+
+export type DiscardPondTile3DBuild = {
+  readonly root: Entity;
+  readonly topFaceEntity: Entity;
+};
+
+export type SharedDiscardPondTileMeshes = {
+  readonly lowerBodyMesh: Mesh;
+  readonly upperBodyMesh: Mesh;
+  readonly topFaceMesh: Mesh;
+};
+
+export function createDiscardPondTile3D(
+  application: AppBase,
+  sharedMeshes: SharedDiscardPondTileMeshes,
+): DiscardPondTile3DBuild {
+  void application;
+  const root = new Entity('discard-tile-3d');
+
+  const bodyEntity = new Entity('body');
+  bodyEntity.addComponent('render', {
+    meshInstances: [
+      new MeshInstance(sharedMeshes.lowerBodyMesh, createDiscardTileSideCaramelMaterial()),
+      new MeshInstance(sharedMeshes.upperBodyMesh, createDiscardTileSideCreamMaterial()),
+    ],
+  });
+  root.addChild(bodyEntity);
+
+  const topFaceEntity = new Entity('top-face');
+  topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
+  topFaceEntity.addComponent('render', {
+    meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, createHandTileTopCreamMaterial())],
+  });
+  root.addChild(topFaceEntity);
+
+  return { root, topFaceEntity };
+}
+
+/**
+ * Face-up discard on the felt (width × face-depth footprint, thin vertical thickness).
+ * Beveled box (all edges); side walls 8:2 cream-to-caramel from the bottom edge up.
+ */
+export function createSharedDiscardPondTileMeshes(
+  application: AppBase,
+): SharedDiscardPondTileMeshes {
+  const banded = createBeveledDiscardTileMeshes(
+    application.graphicsDevice,
+    DISCARD_TILE_WORLD_WIDTH,
+    DISCARD_TILE_WORLD_THICKNESS,
+    DISCARD_TILE_WORLD_DEPTH,
+  );
+  return {
+    lowerBodyMesh: banded.lowerMesh,
+    upperBodyMesh: banded.upperMesh,
+    topFaceMesh: banded.topFaceMesh,
+  };
+}
