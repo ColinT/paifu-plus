@@ -11,7 +11,12 @@ export type { MatchTileset } from './match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
-export { MatchSeatBindingKind, type MatchSeatBinding } from './match-seat-binding.js';
+export {
+  MatchSeatBindingKind,
+  mapMatchSeatBindings,
+  type MatchSeatBinding,
+  type MatchSeatBindings,
+} from './match-seat-binding.js';
 
 export * from './seat.js';
 export { drawFromWall, shuffleWall, sortHand } from './wall.js';

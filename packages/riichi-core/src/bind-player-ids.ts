@@ -3,7 +3,8 @@ import type { KyokuState } from './kyoku-state.js';
 import { kyokuStateSharedFields } from './kyoku-state.js';
 import { mapKyokuPlayers } from './kyoku-players.js';
 import type { PlayerState } from './player-state.js';
-import { MatchSeatBindingKind, type MatchSeatBinding } from './match-seat-binding.js';
+import { ORIGINAL_SEATS_COMPASS_ORDER } from './seats/original-seat.js';
+import { MatchSeatBindingKind, type MatchSeatBindings } from './match-seat-binding.js';
 
 function clonePlayer(player: PlayerState): PlayerState {
   return {
@@ -56,14 +57,14 @@ function cloneKyokuState(state: KyokuState): KyokuState {
   }
 }
 
-export function bindPlayerIds(
-  state: KyokuState,
-  bindings: readonly MatchSeatBinding[],
-): KyokuState {
+export function bindPlayerIds(state: KyokuState, bindings: MatchSeatBindings): KyokuState {
   const next = cloneKyokuState(state);
-  for (const binding of bindings) {
-    if (binding.kind === MatchSeatBindingKind.Vacant) continue;
-    const player = next.players[binding.originalSeat];
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const binding = bindings[originalSeat];
+    if (binding.kind === MatchSeatBindingKind.Vacant) {
+      continue;
+    }
+    const player = next.players[originalSeat];
     player.playerId = binding.playerId;
     player.displayName = binding.displayName;
   }

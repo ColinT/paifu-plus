@@ -6,11 +6,15 @@ import {
   ServerMessageType,
 } from '@paifu/game-protocol';
 import type { GameRulesetRegistration } from '@paifu/rulesets';
-import { buildMatchSnapshotFromRecord, originalSeatFromCompassIndex } from '@paifu/riichi-core';
-import type { MatchRecord } from '@paifu/riichi-core';
+import {
+  buildMatchSnapshotFromRecord,
+  mapMatchSeatBindings,
+  originalSeatFromCompassIndex,
+} from '@paifu/riichi-core';
+import type { MatchRecord, MatchSeatBindings } from '@paifu/riichi-core';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
-import { SeatBindingKind, type SeatBindingState } from './seat-binding-state.js';
+import { SeatBindingKind } from './seat-binding-state.js';
 
 export type LobbyHumanProfile = {
   readonly playerId: string;
@@ -25,30 +29,28 @@ export type MatchSnapshotRecipient = {
 export function getLobbySeatBindings(
   slots: readonly SlotState[],
   getHumanProfile: (connectionId: string) => LobbyHumanProfile | undefined,
-): SeatBindingState[] {
-  return slots.map((slot, chairIndex) => {
-    const originalSeat = originalSeatFromCompassIndex(chairIndex);
+): MatchSeatBindings {
+  return mapMatchSeatBindings((_originalSeat, chairIndex) => {
+    const slot = slots[chairIndex];
+    if (slot === undefined || slot.kind === LobbySlotKind.Empty) {
+      return { kind: SeatBindingKind.Vacant };
+    }
     if (slot.kind === LobbySlotKind.Cpu) {
       return {
         kind: SeatBindingKind.Bound,
-        originalSeat,
         playerId: `cpu-${chairIndex}`,
         displayName: `CPU ${getWindDisplayLabelForCompassSeatIndex(chairIndex)}`,
       };
     }
-    if (slot.kind === LobbySlotKind.Human) {
-      const profile = getHumanProfile(slot.connectionId);
-      if (!profile) {
-        return { kind: SeatBindingKind.Vacant, originalSeat };
-      }
-      return {
-        kind: SeatBindingKind.Bound,
-        originalSeat,
-        playerId: profile.playerId,
-        displayName: profile.displayName,
-      };
+    const profile = getHumanProfile(slot.connectionId);
+    if (!profile) {
+      return { kind: SeatBindingKind.Vacant };
     }
-    return { kind: SeatBindingKind.Vacant, originalSeat };
+    return {
+      kind: SeatBindingKind.Bound,
+      playerId: profile.playerId,
+      displayName: profile.displayName,
+    };
   });
 }
 
