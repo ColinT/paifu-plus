@@ -94,11 +94,11 @@ export function createTableDiscardPonds(
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedHandSprite(tileId);
+    const cachedTexture = tileTextureCache.getLoadedTileFace(tileId);
     if (cachedTexture !== undefined) {
       applyTextureToSlot(poolSlot, cachedTexture);
     }
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, poolSlot.displayLabel).then((texture) => {
+    void tileTextureCache.ensureLoaded(tileId, poolSlot.displayLabel).then((texture) => {
       if (poolSlot.tileId !== tileId) {
         return;
       }

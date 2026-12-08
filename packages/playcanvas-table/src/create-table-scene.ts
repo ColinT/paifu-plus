@@ -70,9 +70,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  // Prewarm every known tile's hand sprite so a hand update rarely has to wait on a texture load.
+  // Prewarm hand sprites and flat faces so hand UI and discard ponds rarely wait on texture loads.
   for (const tileId of Object.values(TileId)) {
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, getTileDisplayLabel(tileId));
+    const displayLabel = getTileDisplayLabel(tileId);
+    void tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel);
+    void tileTextureCache.ensureLoaded(tileId, displayLabel);
   }
 
   let hoveredHandTileIndex: number | undefined;

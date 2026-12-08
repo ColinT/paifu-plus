@@ -67,6 +67,8 @@ export type PaifuTileTextureCache = {
    * need to `await` a texture before patching the scene.
    */
   readonly getLoadedHandSprite: (tileId: TileId) => Texture | undefined;
+  /** Flat face (`front.svg` + suit); no hand-row caramel lip — for discard ponds on the felt. */
+  readonly getLoadedTileFace: (tileId: TileId) => Texture | undefined;
   readonly destroy: () => void;
 };
 
@@ -78,6 +80,7 @@ export function createPaifuTileTextureCache(
   const handSpriteCache = new Map<TileId, Promise<Texture>>();
   /** Populated once a hand sprite's promise resolves, so later lookups can be synchronous. */
   const resolvedHandSprites = new Map<TileId, Texture>();
+  const resolvedTileFaces = new Map<TileId, Texture>();
   const ownedTextures: Texture[] = [];
 
   const loadHtmlImage = (url: string): Promise<HTMLImageElement> =>
@@ -269,17 +272,23 @@ export function createPaifuTileTextureCache(
       if (cached !== undefined) {
         return cached;
       }
-      const pending = composePaifuTileTexture(tileId, displayLabel).catch((loadError) => {
-        cache.delete(tileId);
-        console.warn('Paifu tile SVG load failed; using text fallback.', {
-          tileId,
-          tileAssetBaseUrl,
-          loadError,
+      const pending = composePaifuTileTexture(tileId, displayLabel)
+        .then((texture) => {
+          resolvedTileFaces.set(tileId, texture);
+          return texture;
+        })
+        .catch((loadError) => {
+          cache.delete(tileId);
+          console.warn('Paifu tile SVG load failed; using text fallback.', {
+            tileId,
+            tileAssetBaseUrl,
+            loadError,
+          });
+          const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
+          ownedTextures.push(fallbackTexture);
+          resolvedTileFaces.set(tileId, fallbackTexture);
+          return fallbackTexture;
         });
-        const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
-        ownedTextures.push(fallbackTexture);
-        return fallbackTexture;
-      });
       cache.set(tileId, pending);
       return pending;
     },
@@ -309,6 +318,7 @@ export function createPaifuTileTextureCache(
       return pending;
     },
     getLoadedHandSprite: (tileId) => resolvedHandSprites.get(tileId),
+    getLoadedTileFace: (tileId) => resolvedTileFaces.get(tileId),
     destroy: () => {
       for (const texture of ownedTextures) {
         texture.destroy();
@@ -317,6 +327,7 @@ export function createPaifuTileTextureCache(
       cache.clear();
       handSpriteCache.clear();
       resolvedHandSprites.clear();
+      resolvedTileFaces.clear();
     },
   };
 }
