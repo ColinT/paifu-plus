@@ -11,12 +11,15 @@ import {
   MeshInstance,
   MOUSEBUTTON_LEFT,
   Mouse,
+  PlaneGeometry,
   RESOLUTION_AUTO,
   StandardMaterial,
+  Texture,
   TouchDevice,
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
+import { createTileLabelTexture } from './create-tile-label-texture.js';
 import type { TableHandTile, TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
@@ -32,6 +35,7 @@ export type TableSceneHandle = {
 type TileEntityRecord = {
   readonly entity: Entity;
   readonly tileId: TileId;
+  readonly displayLabel: string;
   readonly isDiscardable: boolean;
 };
 
@@ -55,6 +59,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.root.addChild(handRoot);
 
   let tileRecords: TileEntityRecord[] = [];
+  let handTileLabelTextures: Texture[] = [];
   let hoveredTileId: TileId | undefined;
 
   const resizeCanvasToElement = (): void => {
@@ -86,7 +91,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
     hoveredTileId = undefined;
-    tileRecords = rebuildHandTiles(app, handRoot, viewModel.handTiles);
+    destroyHandTileLabelTextures(handTileLabelTextures);
+    tileRecords = rebuildHandTiles(app, handRoot, viewModel.handTiles, handTileLabelTextures);
   };
 
   return {
@@ -94,6 +100,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     destroy: () => {
       resizeObserver.disconnect();
       unsubscribeTilePicking();
+      destroyHandTileLabelTextures(handTileLabelTextures);
       app.destroy();
     },
   };
@@ -186,10 +193,50 @@ function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableV
   });
 }
 
+function destroyHandTileLabelTextures(textures: Texture[]): void {
+  for (const texture of textures) {
+    texture.destroy();
+  }
+  textures.length = 0;
+}
+
+function createLabelFaceMaterial(labelTexture: Texture): StandardMaterial {
+  const material = new StandardMaterial();
+  applyUnlitMaterial(material);
+  material.diffuseMap = labelTexture;
+  material.emissiveMap = labelTexture;
+  material.diffuse = new Color(1, 1, 1);
+  material.emissive = new Color(1, 1, 1);
+  material.update();
+  return material;
+}
+
+function attachTileLabelFace(
+  application: AppBase,
+  tileEntity: Entity,
+  handTile: TableHandTile,
+  labelTextures: Texture[],
+): void {
+  const labelTexture = createTileLabelTexture(application.graphicsDevice, handTile.displayLabel);
+  labelTextures.push(labelTexture);
+  const labelMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
+  const labelEntity = createMeshEntity(
+    application,
+    'tile-label',
+    labelMesh,
+    createLabelFaceMaterial(labelTexture),
+  );
+  labelEntity.setLocalPosition(0, 0.502, 0);
+  labelEntity.setLocalEulerAngles(-90, 0, 0);
+  labelEntity.setLocalScale(0.88, 1, 0.92);
+  tileEntity.addChild(labelEntity);
+}
+
 function rebuildHandTiles(
   application: AppBase,
   root: Entity,
   handTiles: readonly TableHandTile[],
+  labelTextures: Texture[],
 ): TileEntityRecord[] {
   root.children.forEach((child) => child.destroy());
   const records: TileEntityRecord[] = [];
@@ -208,10 +255,12 @@ function rebuildHandTiles(
     );
     tileEntity.setLocalScale(0.75, 0.12, 1);
     tileEntity.setPosition(startX + index * spacing, 0.35, 2.6);
+    attachTileLabelFace(application, tileEntity, handTile, labelTextures);
     root.addChild(tileEntity);
     records.push({
       entity: tileEntity,
       tileId: handTile.tileId,
+      displayLabel: handTile.displayLabel,
       isDiscardable: handTile.isDiscardable,
     });
   });
@@ -262,7 +311,11 @@ function updateHandTileMaterials(
     }
     applyHandTileMaterial(
       material,
-      { tileId: record.tileId, isDiscardable: record.isDiscardable },
+      {
+        tileId: record.tileId,
+        displayLabel: record.displayLabel,
+        isDiscardable: record.isDiscardable,
+      },
       record.tileId === hoveredTileId,
     );
     material.update();

@@ -2,6 +2,7 @@ import type { OriginalSeat, TileId } from '@paifu/game-protocol';
 
 export type TableHandTile = {
   readonly tileId: TileId;
+  readonly displayLabel: string;
   readonly isDiscardable: boolean;
 };
 

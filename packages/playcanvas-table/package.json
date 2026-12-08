@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@paifu/game-protocol": "*"
+    "@paifu/game-protocol": "*",
+    "@paifu/tiles": "*"
   },
   "peerDependencies": {
     "playcanvas": "^2.24.3"

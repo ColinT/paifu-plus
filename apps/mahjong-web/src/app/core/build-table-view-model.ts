@@ -4,6 +4,7 @@ import {
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
+  getTileDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
 import type { TableHandTile, TableViewModel } from '@paifu/playcanvas-table';
@@ -27,6 +28,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     }
     handTiles.push({
       tileId: slot.tile,
+      displayLabel: getTileDisplayLabel(slot.tile),
       isDiscardable: legalDiscardTiles.has(slot.tile),
     });
   }
