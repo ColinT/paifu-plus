@@ -1,7 +1,7 @@
 import { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 import { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { HandEnd } from './parse-hand-end.js';
-import { parseHandEnd } from './parse-hand-end.js';
+import { parseHandEndInCatalog } from './parse-hand-end.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
@@ -181,7 +181,7 @@ export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku 
       return {
         ...base,
         phase,
-        handEnd: parseHandEnd(record['handEnd'], catalog),
+        handEnd: parseHandEndInCatalog(record['handEnd'], catalog),
       };
     default: {
       const _exhaustive: never = phase;

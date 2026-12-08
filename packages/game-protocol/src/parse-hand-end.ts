@@ -11,8 +11,8 @@ import {
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import {
-  assertWireTileIdInCatalog,
   parseWireTileId,
+  parseWireTileIdInCatalog,
   type TileCatalogMembership,
 } from './parse-tile-id.js';
 
@@ -53,21 +53,11 @@ export type HandEnd =
       readonly tenpaiSeats: readonly OriginalSeat[];
     };
 
-function parseWinningTile(
-  raw: unknown,
-  path: string,
-  catalog: TileCatalogMembership | undefined,
-): TileId {
-  const tileId = parseWireTileId(raw, path);
-  if (catalog === undefined) {
-    return tileId;
-  }
-  return assertWireTileIdInCatalog(tileId, catalog, path);
-}
+type ParseWinningTile = (raw: unknown, path: string) => TileId;
 
-export function parseHandEnd(
+function parseHandEndWithWinningTileParser(
   raw: unknown,
-  catalog: TileCatalogMembership | undefined = undefined,
+  parseWinningTile: ParseWinningTile,
 ): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
@@ -80,17 +70,17 @@ export function parseHandEnd(
       return {
         kind,
         winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
-        winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile', catalog),
+        winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile'),
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYaku(record['yaku']),
       };
     case HandEndKind.Ron: {
-      const primary = parseRonHandEndWin(record, catalog);
+      const primary = parseRonHandEndWin(record, parseWinningTile);
       const extraRaw = record['additionalRonWinners'];
       const additionalRonWinners =
-        extraRaw === undefined ? undefined : parseAdditionalRonWinners(extraRaw, catalog);
+        extraRaw === undefined ? undefined : parseAdditionalRonWinners(extraRaw, parseWinningTile);
       return {
         kind,
         winner: primary.winner,
@@ -122,14 +112,26 @@ export function parseHandEnd(
   }
 }
 
+/** Standalone `handEnd` JSON: global {@link TileId} on winning tiles. */
+export function parseHandEnd(raw: unknown): HandEnd {
+  return parseHandEndWithWinningTileParser(raw, (tileRaw, path) => parseWireTileId(tileRaw, path));
+}
+
+/** `handEnd` inside `match_snapshot` kyoku: winning tiles must be in the match catalog. */
+export function parseHandEndInCatalog(raw: unknown, catalog: TileCatalogMembership): HandEnd {
+  return parseHandEndWithWinningTileParser(raw, (tileRaw, path) =>
+    parseWireTileIdInCatalog(tileRaw, path, catalog),
+  );
+}
+
 function parseRonHandEndWin(
   record: Record<string, unknown>,
-  catalog: TileCatalogMembership | undefined,
+  parseWinningTile: ParseWinningTile,
 ): HandEndRonWinner {
   return {
     winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
     losingSeat: parseOriginalSeat(record['loser'], 'handEnd.loser'),
-    winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile', catalog),
+    winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile'),
     han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
     fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
     scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
@@ -139,7 +141,7 @@ function parseRonHandEndWin(
 
 function parseAdditionalRonWinners(
   raw: unknown,
-  catalog: TileCatalogMembership | undefined,
+  parseWinningTile: ParseWinningTile,
 ): HandEndRonWinner[] {
   if (!Array.isArray(raw)) {
     throw new Error('handEnd.additionalRonWinners must be an array');
@@ -163,7 +165,6 @@ function parseAdditionalRonWinners(
       winningTile: parseWinningTile(
         winnerRecord['winningTile'],
         `handEnd.additionalRonWinners[${index}].winningTile`,
-        catalog,
       ),
       han: parseNumberOrThrow(
         winnerRecord['han'],

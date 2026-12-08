@@ -22,7 +22,7 @@ When the same wire shape is decoded with **different validation** depending on c
 **Use**
 
 - Global registry only: `parseGameAction(raw)`, `parseWireTileId(raw, path)` — e.g. inbound `game_action` client messages (catalog legality on the server when applying).
-- Match catalog required: `parseGameActionInCatalog(raw, catalog)`, `parseWireTileIdInCatalog(raw, path, catalog)` — e.g. `match_snapshot` fields that must be in `snapshot.tileCatalog`.
+- Match catalog required: `parseGameActionInCatalog(raw, catalog)`, `parseHandEndInCatalog(raw, catalog)`, `parseWireTileIdInCatalog(raw, path, catalog)` — e.g. `match_snapshot` fields that must be in `snapshot.tileCatalog`.
 
 Share implementation internally if needed (`parseGameActionWithTileParser` + injected tile parser); **exports** stay distinct so call sites document which boundary they are on.
 
