@@ -106,6 +106,9 @@ function configureSceneAppearance(app: AppBase): void {
 
 function applyUnlitMaterial(material: StandardMaterial): void {
   material.useLighting = false;
+  material.useTonemap = false;
+  material.useFog = false;
+  material.useSkybox = false;
   material.emissiveIntensity = 1;
 }
 

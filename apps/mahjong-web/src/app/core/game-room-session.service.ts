@@ -284,6 +284,10 @@ export class GameRoomSessionService {
       const onMessage = (event: MessageEvent) => {
         try {
           const message = parseServerMessage(JSON.parse(String(event.data)));
+          if (message.type === ServerMessageType.MatchSnapshot) {
+            this.applyMatchSnapshot(message.snapshot);
+            return;
+          }
           if (message.type === ServerMessageType.RoomState) {
             if (roomId !== undefined && message.roomId !== roomId) {
               return;
