@@ -13,7 +13,6 @@ import {
   Mouse,
   RESOLUTION_AUTO,
   StandardMaterial,
-  Texture,
   TouchDevice,
   Vec3,
 } from 'playcanvas';
@@ -22,14 +21,17 @@ import { AMOS_HAND_TILE_HOVER_LIFT_UNITS } from './amos-tile-product-dimensions.
 import {
   configureTableCameraLayers,
   createHandLayer,
-  rebuildOrthographicHandTiles,
+  rebuildOrthographicHandTilesAsync,
   updateHandCameraFraming,
   type HandTileEntityRecord,
 } from './create-hand-layer.js';
+import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableHandTile, TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
+  /** HTTP base URL for paifu-plus tile SVGs (no trailing slash). */
+  readonly tileAssetBaseUrl?: string;
   readonly onDiscardTile?: (tileId: TileId) => void;
 };
 
@@ -59,9 +61,13 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.root.addChild(seatRoot);
   app.root.addChild(handRoot);
 
+  const tileTextureCache = createPaifuTileTextureCache(
+    app.graphicsDevice,
+    options.tileAssetBaseUrl ?? '/tiles',
+  );
   let tileRecords: HandTileEntityRecord[] = [];
   let lastHandTiles: readonly TableHandTile[] = [];
-  let handTileLabelTextures: Texture[] = [];
+  let handRebuildGeneration = 0;
   let hoveredHandTileIndex: number | undefined;
 
   const resizeCanvasToElement = (): void => {
@@ -102,16 +108,22 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
     hoveredHandTileIndex = undefined;
-    destroyHandTileLabelTextures(handTileLabelTextures);
     lastHandTiles = viewModel.handTiles;
-    tileRecords = rebuildOrthographicHandTiles(
+    const rebuildGeneration = handRebuildGeneration + 1;
+    handRebuildGeneration = rebuildGeneration;
+    void rebuildOrthographicHandTilesAsync(
       app,
       handRoot,
       viewModel.handTiles,
       handLayerSetup.layerId,
-      handTileLabelTextures,
-    );
-    updateHandCameraFraming(app, handLayerSetup.camera, lastHandTiles);
+      tileTextureCache,
+    ).then((nextTileRecords) => {
+      if (rebuildGeneration !== handRebuildGeneration) {
+        return;
+      }
+      tileRecords = nextTileRecords;
+      updateHandCameraFraming(app, handLayerSetup.camera, lastHandTiles);
+    });
   };
 
   return {
@@ -119,7 +131,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     destroy: () => {
       resizeObserver.disconnect();
       unsubscribeTilePicking();
-      destroyHandTileLabelTextures(handTileLabelTextures);
+      tileTextureCache.destroy();
       app.destroy();
     },
   };
@@ -210,13 +222,6 @@ function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableV
     marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
     root.addChild(marker);
   });
-}
-
-function destroyHandTileLabelTextures(textures: Texture[]): void {
-  for (const texture of textures) {
-    texture.destroy();
-  }
-  textures.length = 0;
 }
 
 function updateHandTileHoverLift(

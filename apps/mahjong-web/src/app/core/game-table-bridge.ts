@@ -26,6 +26,7 @@ export class GameTableBridge {
     }
     this.scene = createTableScene({
       canvas,
+      tileAssetBaseUrl: '/tiles',
       onDiscardTile: (tileId: TileId) => {
         this.room.discardTile(tileId);
       },

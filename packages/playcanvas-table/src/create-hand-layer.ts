@@ -25,8 +25,8 @@ import {
   AMOS_TILE_THICKNESS_UNITS,
   HAND_ROW_TILE_CENTER_Y,
 } from './amos-tile-product-dimensions.js';
-import { createTileLabelTexture } from './create-tile-label-texture.js';
 import { getHandRowCenterPositions, getHandRowSpan } from './hand-row-layout.js';
+import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableHandTile } from './table-view-model.js';
 
 /**
@@ -156,17 +156,15 @@ function createHandTileFaceMaterial(
   return material;
 }
 
-function attachTileFaceLabel(
+function attachTileFace(
   application: AppBase,
   tileEntity: Entity,
   handTile: TableHandTile,
   handLayerId: number,
-  labelTextures: Texture[],
+  faceTexture: Texture,
 ): void {
-  const labelTexture = createTileLabelTexture(application.graphicsDevice, handTile.displayLabel);
-  labelTextures.push(labelTexture);
   const labelMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
-  const labelMaterial = createHandTileFaceMaterial(labelTexture, handTile.isDiscardable);
+  const labelMaterial = createHandTileFaceMaterial(faceTexture, handTile.isDiscardable);
   const labelInstance = new MeshInstance(labelMesh, labelMaterial);
   const labelEntity = new Entity('tile-face');
   labelEntity.addComponent('render', {
@@ -180,14 +178,22 @@ function attachTileFaceLabel(
   tileEntity.addChild(labelEntity);
 }
 
-export function rebuildOrthographicHandTiles(
+export async function rebuildOrthographicHandTilesAsync(
   application: AppBase,
   root: Entity,
   handTiles: readonly TableHandTile[],
   handLayerId: number,
-  labelTextures: Texture[],
-): HandTileEntityRecord[] {
+  tileTextureCache: PaifuTileTextureCache,
+): Promise<HandTileEntityRecord[]> {
   root.children.forEach((child) => child.destroy());
+  if (handTiles.length === 0) {
+    return [];
+  }
+  const faceTextures = await Promise.all(
+    handTiles.map((handTile) =>
+      tileTextureCache.ensureLoaded(handTile.tileId, handTile.displayLabel),
+    ),
+  );
   const records: HandTileEntityRecord[] = [];
   const centerPositionsX = getHandRowCenterPositions(handTiles);
   const bodyCream = new Color(0.93, 0.9, 0.84);
@@ -195,6 +201,10 @@ export function rebuildOrthographicHandTiles(
   const backRed = new Color(0.55, 0.12, 0.14);
 
   handTiles.forEach((handTile, index) => {
+    const faceTexture = faceTextures[index];
+    if (faceTexture === undefined) {
+      return;
+    }
     const tileBodyColor = handTile.isDiscardable ? bodyCream : bodyGray;
     const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new BoxGeometry());
     const tileMaterial = createColoredUnlitMaterial(tileBodyColor);
@@ -209,7 +219,7 @@ export function rebuildOrthographicHandTiles(
       AMOS_TILE_FACE_HEIGHT_UNITS,
       AMOS_TILE_THICKNESS_UNITS,
     );
-    attachTileFaceLabel(application, tileEntity, handTile, handLayerId, labelTextures);
+    attachTileFace(application, tileEntity, handTile, handLayerId, faceTexture);
 
     const backMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
     const backMaterial = createColoredUnlitMaterial(backRed);

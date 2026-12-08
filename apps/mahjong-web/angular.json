@@ -29,6 +29,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*.svg",
+                "input": "../paifu-plus/src/assets/tiles",
+                "output": "/tiles"
               }
             ],
             "styles": ["src/styles.scss"]
