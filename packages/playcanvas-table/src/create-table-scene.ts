@@ -136,7 +136,8 @@ function createTableSurface(app: AppBase): Entity {
   table.addComponent('render', { type: 'box' });
   table.setLocalScale(6, 0.15, 6);
   const material = new StandardMaterial();
-  material.diffuse = new Color(0.12, 0.45, 0.28);
+  material.diffuse = new Color(0.1, 0.42, 0.26);
+  material.emissive = new Color(0.04, 0.14, 0.08);
   material.update();
   table.render!.material = material;
   app.root.addChild(table);

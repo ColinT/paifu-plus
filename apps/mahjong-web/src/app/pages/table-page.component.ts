@@ -44,11 +44,15 @@ export class TablePageComponent implements AfterViewInit {
   });
 
   readonly statusLine = computed(() => {
+    const link = this.room.roomLink();
     const matchHand = this.shownMatchHand();
-    if (matchHand === undefined) {
-      return 'Waiting for match state…';
+    if (matchHand !== undefined) {
+      return `Phase: ${matchHand.kyoku.phase} · Seat: ${matchHand.selfOriginalSeat}`;
     }
-    return `Phase: ${matchHand.kyoku.phase} · Seat: ${matchHand.selfOriginalSeat}`;
+    if (link.kind === RoomLinkKind.Linked && link.room.gamePhase === MatchGamePhase.Playing) {
+      return 'Syncing match…';
+    }
+    return 'Waiting for match state…';
   });
 
   constructor() {

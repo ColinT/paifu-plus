@@ -263,6 +263,7 @@ export class LobbyRoom {
       ready: false,
     });
     this.broadcastRoomState();
+    this.sendMatchSnapshotToSeat(seat, socket);
     return createLobbyRoomOk();
   }
 
@@ -402,6 +403,29 @@ export class LobbyRoom {
         player.socket.send(message);
       }
     }
+  }
+
+  private sendMatchSnapshotToSeat(seat: number, socket: WebSocket): void {
+    if (this.activeHand.kind !== ActiveHandKind.Present) {
+      return;
+    }
+    if (this.gamePhase !== MatchGamePhase.Playing && this.gamePhase !== MatchGamePhase.HandEnd) {
+      return;
+    }
+    broadcastMatchSnapshots({
+      roomId: this.roomId,
+      ruleset: this.ruleset,
+      matchRevision: this.matchRevision,
+      gamePhase: this.gamePhase,
+      record: this.activeHand.record,
+      slots: this.slots,
+      getHumanProfile: (connectionId) => {
+        const player = this.players.get(connectionId);
+        if (!player) return undefined;
+        return { playerId: player.playerId, displayName: player.displayName };
+      },
+      recipients: [{ seat, socket }],
+    });
   }
 
   private broadcastSnapshots(): void {
