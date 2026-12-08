@@ -1,26 +1,23 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
+  ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
-  latestDealEvent,
   gameActionToWire,
-  originalSeatFromWireSeat,
   type ApplyPlayerActionResult,
   KyokuEventKind,
   type KyokuEvent,
-  type KyokuState,
   type MatchEnginePolicy,
   type MatchRecord,
   type MatchRuleset,
-  type SeatIndex,
   type StartMatchResult,
   type TileGameAction,
 } from '@paifu/riichi-core';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
-import { legalDiscardActions, replayDrawDiscardKyoku } from './draw-discard-replay.js';
-
-function originalSeatForIndex(seat: SeatIndex): OriginalSeat {
-  return originalSeatFromWireSeat(seat);
-}
+import {
+  getDealerOriginalSeat,
+  legalDiscardActions,
+  replayDrawDiscardKyoku,
+} from './draw-discard-replay.js';
 
 export const drawDiscardMatchEngine: MatchEnginePolicy = {
   project(record, ruleset) {
@@ -29,12 +26,13 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
 
   legalTileActionsBySeat(record, ruleset) {
     const state = replayDrawDiscardKyoku(record, ruleset);
+    const dealerOriginalSeat = getDealerOriginalSeat(record);
     const out = new Map<OriginalSeat, readonly TileGameAction[]>();
     if (state.phase === KyokuTurnPhase.Ended) return out;
-    for (const seat of [0, 1, 2, 3] as const) {
-      const actions = legalDiscardActions(state, seat);
+    for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+      const actions = legalDiscardActions(state, dealerOriginalSeat, originalSeat);
       if (actions.length > 0) {
-        out.set(originalSeatForIndex(seat), actions);
+        out.set(originalSeat, actions);
       }
     }
     return out;
@@ -42,11 +40,8 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
 
   legalTileActions(record, seat, ruleset) {
     const state = replayDrawDiscardKyoku(record, ruleset);
-    const seatIndex = [0, 1, 2, 3].find(
-      (index) => originalSeatForIndex(index as SeatIndex) === seat,
-    ) as SeatIndex | undefined;
-    if (seatIndex === undefined) return [];
-    return legalDiscardActions(state, seatIndex);
+    const dealerOriginalSeat = getDealerOriginalSeat(record);
+    return legalDiscardActions(state, dealerOriginalSeat, seat);
   },
 
   applyPlayerAction(record, seat, action, ruleset): ApplyPlayerActionResult {
@@ -54,11 +49,8 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       return { ok: false, error: 'only discard is legal in draw-discard demo' };
     }
     const state = replayDrawDiscardKyoku(record, ruleset);
-    const seatIndex = [0, 1, 2, 3].find(
-      (index) => originalSeatForIndex(index as SeatIndex) === seat,
-    ) as SeatIndex | undefined;
-    if (seatIndex === undefined) return { ok: false, error: 'invalid seat' };
-    const legal = legalDiscardActions(state, seatIndex);
+    const dealerOriginalSeat = getDealerOriginalSeat(record);
+    const legal = legalDiscardActions(state, dealerOriginalSeat, seat);
     const allowed = legal.some(
       (candidate) =>
         candidate.kind === GameActionKind.Discard &&

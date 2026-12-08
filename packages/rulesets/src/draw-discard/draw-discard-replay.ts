@@ -4,6 +4,8 @@ import {
   drawFromWall,
   latestDealEvent,
   nextSeat,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  OriginalSeat,
   originalSeatToSeatIndex,
   gameActionFromWire,
   removeDiscardedTile,
@@ -36,22 +38,36 @@ function emptyPlayer(seat: SeatIndex, score: number): PlayerState {
   };
 }
 
+function playerAtOriginalSeat(
+  state: KyokuState,
+  dealerOriginalSeat: OriginalSeat,
+  originalSeat: OriginalSeat,
+): PlayerState {
+  const seatIndex = originalSeatToSeatIndex(originalSeat, dealerOriginalSeat);
+  return state.players[seatIndex];
+}
+
+function seatIndexAtOriginal(
+  dealerOriginalSeat: OriginalSeat,
+  originalSeat: OriginalSeat,
+): SeatIndex {
+  return originalSeatToSeatIndex(originalSeat, dealerOriginalSeat);
+}
+
 function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState {
   const catalog = ruleset.tileset.catalog;
-  const dealerSeat = 0 as SeatIndex;
+  const dealerSeat = seatIndexAtOriginal(deal.dealerOriginalSeat, deal.dealerOriginalSeat);
   const players = [0, 1, 2, 3].map((seat) =>
     emptyPlayer(seat as SeatIndex, ruleset.startingScore),
   ) as [PlayerState, PlayerState, PlayerState, PlayerState];
 
-  for (const [original, tiles] of Object.entries(deal.concealed)) {
+  for (const original of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const tiles = deal.concealed[original];
     if (!tiles) continue;
-    const seat = originalSeatToSeatIndex(
-      original as import('@paifu/riichi-core').OriginalSeat,
-      deal.dealerOriginalSeat,
-    );
-    players[seat].concealed = [...tiles];
-    if (seat === dealerSeat && tiles.length === 14) {
-      players[seat].lastDrawnTile = tiles[tiles.length - 1] ?? null;
+    const seatIndex = seatIndexAtOriginal(deal.dealerOriginalSeat, original);
+    players[seatIndex].concealed = [...tiles];
+    if (seatIndex === dealerSeat && tiles.length === 14) {
+      players[seatIndex].lastDrawnTile = tiles[tiles.length - 1] ?? null;
     }
   }
 
@@ -107,17 +123,19 @@ function drawForSeat(state: KyokuState, seat: SeatIndex): boolean {
 
 function applyDiscard(
   state: KyokuState,
-  seat: SeatIndex,
+  dealerOriginalSeat: OriginalSeat,
+  originalSeat: OriginalSeat,
   tile: TileId,
   source: DiscardSource,
 ): void {
-  const player = state.players[seat];
+  const player = playerAtOriginalSeat(state, dealerOriginalSeat, originalSeat);
+  const seatIndex = seatIndexAtOriginal(dealerOriginalSeat, originalSeat);
   removeDiscardedTile(player, tile, source);
   player.discards.push({ tile, tsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
-  state.lastDiscard = { tile, seat };
+  state.lastDiscard = { tile, seat: seatIndex };
   state.phase = KyokuTurnPhase.Draw;
-  const next = nextSeat(seat);
+  const next = nextSeat(seatIndex);
   if (!drawForSeat(state, next)) return;
 }
 
@@ -130,12 +148,11 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
 
   for (const event of record.kyokuLog) {
     if (event.kind === KyokuEventKind.PlayerAction) {
-      const seat = originalSeatToSeatIndex(event.seat, deal.dealerOriginalSeat);
       const decoded = gameActionFromWire(state.tileCatalog, event.action);
       if (decoded.kind !== GameActionKind.Discard) {
         throw new Error(`draw-discard demo only supports discard, got ${decoded.kind}`);
       }
-      applyDiscard(state, seat, decoded.tile, decoded.source);
+      applyDiscard(state, deal.dealerOriginalSeat, event.seat, decoded.tile, decoded.source);
       if (state.phase === KyokuTurnPhase.Ended) break;
     }
     if (event.kind === KyokuEventKind.HandEnd) {
@@ -146,9 +163,14 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
   return state;
 }
 
-export function legalDiscardActions(state: KyokuState, seat: SeatIndex): TileGameAction[] {
-  if (state.phase !== KyokuTurnPhase.Discard || state.turnSeat !== seat) return [];
-  const player = state.players[seat];
+export function legalDiscardActions(
+  state: KyokuState,
+  dealerOriginalSeat: OriginalSeat,
+  originalSeat: OriginalSeat,
+): TileGameAction[] {
+  const seatIndex = seatIndexAtOriginal(dealerOriginalSeat, originalSeat);
+  if (state.phase !== KyokuTurnPhase.Discard || state.turnSeat !== seatIndex) return [];
+  const player = playerAtOriginalSeat(state, dealerOriginalSeat, originalSeat);
   const actions: TileGameAction[] = [];
   const seen = new Set<TileId>();
   for (const tile of player.concealed) {
@@ -161,4 +183,12 @@ export function legalDiscardActions(state: KyokuState, seat: SeatIndex): TileGam
     actions.push({ kind: GameActionKind.Discard, tile, source });
   }
   return actions;
+}
+
+export function getDealerOriginalSeat(record: MatchRecord): OriginalSeat {
+  const deal = latestDealEvent(record.kyokuLog);
+  if (!deal) {
+    throw new Error('kyoku log missing deal');
+  }
+  return deal.dealerOriginalSeat;
 }
