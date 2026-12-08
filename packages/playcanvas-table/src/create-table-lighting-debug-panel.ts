@@ -327,6 +327,10 @@ export function createTableLightingDebugPanel(
       const fresh = createDefaultTableDiscardAlignmentTuning();
       alignmentController.setGlobalValue('gapAlongCornerSignX', fresh.gapAlongCornerSignX);
       alignmentController.setGlobalValue('gapAlongCornerSignZ', fresh.gapAlongCornerSignZ);
+      alignmentController.setGlobalValue(
+        'tsumogiriFaceEmissiveGain',
+        fresh.tsumogiriFaceEmissiveGain,
+      );
       for (const seat of [
         TableDiscardAlignmentSeatIndex.East,
         TableDiscardAlignmentSeatIndex.South,

@@ -160,6 +160,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     applyLightingTuning();
   });
   const unsubscribeDiscardAlignment = discardAlignmentTuning.subscribe(() => {
+    discardPonds.retuneFaceMaterials();
     if (lastViewModel !== undefined) {
       discardPonds.setSeatDiscards(lastViewModel.seats);
     }

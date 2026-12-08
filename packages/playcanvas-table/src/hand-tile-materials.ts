@@ -2,8 +2,8 @@ import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas
 import {
   DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN,
   DISCARD_TILE_SIDE_CREAM_COLOR_GAIN,
-  DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN,
 } from './tile-dimensions.js';
+import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import {
   createDefaultTableLightingTuning,
   type TableLightingTuningController,
@@ -93,7 +93,7 @@ function getDiscardPondFaceEmissiveTint(
   if (!isTsumogiri) {
     return fullBrightnessTint;
   }
-  const faceGain = DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN;
+  const faceGain = getTableDiscardAlignmentTuningValues().tsumogiriFaceEmissiveGain;
   return new Color(
     fullBrightnessTint.r * faceGain,
     fullBrightnessTint.g * faceGain,

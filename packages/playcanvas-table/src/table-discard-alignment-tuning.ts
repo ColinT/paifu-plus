@@ -1,6 +1,9 @@
 /** Default gap from compass chamfer corner to discard pond anchor (world axes, via corner sign). */
 export const DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.1;
 
+/** Tsumogiri discard top face vs full hand-face emissive (cream sides ≈ 0.76). */
+export const DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN = 0.84;
+
 export enum TableDiscardAlignmentSeatIndex {
   East = 0,
   South = 1,
@@ -12,11 +15,13 @@ export type TableDiscardAlignmentSeatOffsetKey = 'alongPlayerRight' | 'alongTowa
 
 export type TableDiscardAlignmentSeatOffsets = Record<TableDiscardAlignmentSeatOffsetKey, number>;
 
-export type TableDiscardAlignmentGlobalKey = 'gapAlongCornerSignX' | 'gapAlongCornerSignZ';
+export type TableDiscardAlignmentGlobalKey =
+  'gapAlongCornerSignX' | 'gapAlongCornerSignZ' | 'tsumogiriFaceEmissiveGain';
 
 export type TableDiscardAlignmentTuningValues = {
   readonly gapAlongCornerSignX: number;
   readonly gapAlongCornerSignZ: number;
+  readonly tsumogiriFaceEmissiveGain: number;
   readonly seatOffsets: Record<TableDiscardAlignmentSeatIndex, TableDiscardAlignmentSeatOffsets>;
 };
 
@@ -51,6 +56,13 @@ export const TABLE_DISCARD_ALIGNMENT_GLOBAL_FIELDS: readonly TableDiscardAlignme
       min: -0.25,
       max: 0.35,
       step: 0.005,
+    },
+    {
+      key: 'tsumogiriFaceEmissiveGain',
+      label: 'Tsumogiri discard face emissive gain',
+      min: 0.72,
+      max: 1,
+      step: 0.01,
     },
   ];
 
@@ -109,6 +121,7 @@ export function createDefaultTableDiscardAlignmentTuning(): TableDiscardAlignmen
   return {
     gapAlongCornerSignX: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
     gapAlongCornerSignZ: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
+    tsumogiriFaceEmissiveGain: DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN,
     seatOffsets: createDefaultSeatOffsetsRecord(),
   };
 }
@@ -127,6 +140,7 @@ export type TableDiscardAlignmentTuningController = {
 type MutableTableDiscardAlignmentTuningValues = {
   gapAlongCornerSignX: number;
   gapAlongCornerSignZ: number;
+  tsumogiriFaceEmissiveGain: number;
   seatOffsets: Record<TableDiscardAlignmentSeatIndex, TableDiscardAlignmentSeatOffsets>;
 };
 
@@ -136,6 +150,7 @@ export function createTableDiscardAlignmentTuningController(
   const values: MutableTableDiscardAlignmentTuningValues = {
     gapAlongCornerSignX: initialValues.gapAlongCornerSignX,
     gapAlongCornerSignZ: initialValues.gapAlongCornerSignZ,
+    tsumogiriFaceEmissiveGain: initialValues.tsumogiriFaceEmissiveGain,
     seatOffsets: createDefaultSeatOffsetsRecord(),
   };
   for (const seat of TABLE_DISCARD_ALIGNMENT_SEATS_IN_ORDER) {
@@ -162,6 +177,7 @@ export function createTableDiscardAlignmentTuningController(
       return {
         gapAlongCornerSignX: values.gapAlongCornerSignX,
         gapAlongCornerSignZ: values.gapAlongCornerSignZ,
+        tsumogiriFaceEmissiveGain: values.tsumogiriFaceEmissiveGain,
         seatOffsets,
       };
     },
