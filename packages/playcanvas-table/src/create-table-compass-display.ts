@@ -6,6 +6,7 @@ import {
   MeshInstance,
   PlaneGeometry,
   StandardMaterial,
+  Texture,
   Vec2,
 } from 'playcanvas';
 import {
@@ -27,7 +28,7 @@ const COMPASS_LABEL_SURFACE_Y_OFFSET = 0.006;
 
 type CompassWidgetPlane = {
   readonly entity: Entity;
-  texture: import('playcanvas').Texture | undefined;
+  texture: Texture | undefined;
   material: StandardMaterial | undefined;
   textKey: string;
 };

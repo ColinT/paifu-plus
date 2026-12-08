@@ -1,4 +1,4 @@
-import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
+import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial, Texture } from 'playcanvas';
 import {
   DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN,
   DISCARD_TILE_SIDE_CREAM_COLOR_GAIN,
@@ -46,10 +46,7 @@ function applyUnlitFeltSurfaceMaterial(
   applyUnlitHandMaterial(material, tuning);
 }
 
-function applyAlphaFromEmissiveTexture(
-  material: StandardMaterial,
-  faceTexture: import('playcanvas').Texture,
-): void {
+function applyAlphaFromEmissiveTexture(material: StandardMaterial, faceTexture: Texture): void {
   material.blendType = BLEND_NORMAL;
   material.opacityMap = faceTexture;
   material.opacityMapChannel = 'a';
@@ -141,7 +138,7 @@ export function createDiscardTileSideCreamMaterial(): StandardMaterial {
 }
 
 export function createTableFeltFaceMaterial(
-  faceTexture: import('playcanvas').Texture,
+  faceTexture: Texture,
   isFullColor: boolean,
 ): StandardMaterial {
   const tuning = getTableLightingTuningValues();
@@ -166,7 +163,7 @@ export function setTableFeltFaceMaterial(material: StandardMaterial, isFullColor
 }
 
 export function createHandTileFaceMaterial(
-  faceTexture: import('playcanvas').Texture,
+  faceTexture: Texture,
   isDiscardable: boolean,
 ): StandardMaterial {
   const tuning = getTableLightingTuningValues();
@@ -191,7 +188,7 @@ export function setHandTileFaceMaterial(material: StandardMaterial, isDiscardabl
 }
 
 export function createDiscardPondTileFaceMaterial(
-  faceTexture: import('playcanvas').Texture,
+  faceTexture: Texture,
   isTsumogiri: boolean,
 ): StandardMaterial {
   const tuning = getTableLightingTuningValues();
