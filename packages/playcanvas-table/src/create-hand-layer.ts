@@ -1,7 +1,7 @@
 import {
   type AppBase,
   Color,
-  CULLFACE_BACK,
+  CULLFACE_FRONT,
   Entity,
   Layer,
   LAYERID_DEPTH,
@@ -11,6 +11,7 @@ import {
   MeshInstance,
   PlaneGeometry,
   PROJECTION_ORTHOGRAPHIC,
+  SORTMODE_MANUAL,
   StandardMaterial,
   Texture,
   Vec2,
@@ -35,9 +36,6 @@ export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(0, 0, 1, 0.4);
 
 const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.22;
 
-/** Table felt — repaint the hand viewport each frame to avoid hover “ghost” pixels. */
-const HAND_VIEWPORT_CLEAR_COLOR = new Color(0.16, 0.55, 0.34);
-
 export type HandLayerSetup = {
   readonly layerId: number;
   readonly camera: Entity;
@@ -52,6 +50,7 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
   } else {
     application.scene.layers.push(handLayer);
   }
+  handLayer.opaqueSortMode = SORTMODE_MANUAL;
 
   const handCameraEntity = new Entity('hand-camera');
   handCameraEntity.addComponent('camera', {
@@ -59,8 +58,7 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     orthoHeight: AMOS_TILE_FACE_HEIGHT_UNITS * 0.62 + AMOS_HAND_TILE_HOVER_LIFT_UNITS,
     nearClip: 0.1,
     farClip: 40,
-    clearColorBuffer: true,
-    clearColor: HAND_VIEWPORT_CLEAR_COLOR,
+    clearColorBuffer: false,
     clearDepthBuffer: true,
     priority: 1,
     rect: HAND_CAMERA_VIEWPORT_RECT,
@@ -114,6 +112,7 @@ export function updateHandCameraFraming(
 
 export type HandTileEntityRecord = {
   readonly entity: Entity;
+  readonly meshInstance: MeshInstance;
   readonly handTileIndex: number;
   readonly tileId: TableHandTile['tileId'];
   readonly displayLabel: string;
@@ -127,7 +126,7 @@ function applyUnlitMaterial(material: StandardMaterial): void {
   material.useFog = false;
   material.useSkybox = false;
   material.emissiveIntensity = 1;
-  material.cull = CULLFACE_BACK;
+  material.cull = CULLFACE_FRONT;
 }
 
 function createHandTileFaceMaterial(
@@ -175,6 +174,7 @@ export async function rebuildOrthographicHandTilesAsync(
     const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
     const tileMaterial = createHandTileFaceMaterial(faceTexture, handTile.isDiscardable);
     const meshInstance = new MeshInstance(tileMesh, tileMaterial);
+    meshInstance.drawOrder = index;
     const tileEntity = new Entity(`hand-tile-${handTile.tileId}-${index}`);
     tileEntity.addComponent('render', {
       meshInstances: [meshInstance],
@@ -189,6 +189,7 @@ export async function rebuildOrthographicHandTilesAsync(
     root.addChild(tileEntity);
     records.push({
       entity: tileEntity,
+      meshInstance,
       handTileIndex: index,
       tileId: handTile.tileId,
       displayLabel: handTile.displayLabel,

@@ -236,6 +236,7 @@ function updateHandTileHoverLift(
       record.basePosition.y + lift,
       record.basePosition.z,
     );
+    record.meshInstance.drawOrder = isHovered ? 1000 : record.handTileIndex;
   }
 }
 
