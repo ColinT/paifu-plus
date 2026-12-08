@@ -1,10 +1,44 @@
 import { Wind, getWindCompassLetter } from '@paifu/game-protocol';
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import type { TableCompassWidgetModel } from './build-table-compass-widget-model.js';
+import {
+  COMPASS_WIDGET_CROSSHAIR_INSET_FROM_CENTER_PX,
+  COMPASS_WIDGET_CORNER_CUT_PX,
+  COMPASS_WIDGET_DEALER_MARKER_INSET_FROM_BADGE_CORNER_PX,
+  COMPASS_WIDGET_DEALER_MARKER_RADIUS_PX,
+  COMPASS_WIDGET_PANEL_INSET_PX,
+  COMPASS_WIDGET_PANEL_STROKE_WIDTH_PX,
+  COMPASS_WIDGET_RIICHI_LABEL_FONT_SIZE_PX,
+  COMPASS_WIDGET_RIICHI_LABEL_FONT_WEIGHT,
+  COMPASS_WIDGET_RIICHI_LABEL_Y_OFFSET_FROM_SCORE_PX,
+  COMPASS_WIDGET_RIICHI_STICK_CENTER_DOT_RADIUS_PX,
+  COMPASS_WIDGET_RIICHI_STICK_CORNER_RADIUS_PX,
+  COMPASS_WIDGET_RIICHI_STICK_GAP_PX,
+  COMPASS_WIDGET_RIICHI_STICK_HEIGHT_PX,
+  COMPASS_WIDGET_RIICHI_STICK_ROW_TOP_Y_OFFSET_FROM_CENTER_PX,
+  COMPASS_WIDGET_RIICHI_STICK_WIDTH_PX,
+  COMPASS_WIDGET_ROUND_TITLE_CENTER_Y_OFFSET_PX,
+  COMPASS_WIDGET_ROUND_TITLE_FONT_SIZE_PX,
+  COMPASS_WIDGET_ROUND_TITLE_FONT_WEIGHT,
+  COMPASS_WIDGET_SCORE_FONT_SIZE_OPPONENT_PX,
+  COMPASS_WIDGET_SCORE_FONT_SIZE_SELF_PX,
+  COMPASS_WIDGET_SCORE_FONT_WEIGHT_OPPONENT,
+  COMPASS_WIDGET_SCORE_FONT_WEIGHT_SELF,
+  COMPASS_WIDGET_SEAT_BADGE_CORNER_RADIUS_PX,
+  COMPASS_WIDGET_SEAT_BADGE_FONT_SIZE_PX,
+  COMPASS_WIDGET_SEAT_BADGE_FONT_WEIGHT,
+  COMPASS_WIDGET_SEAT_BADGE_LETTER_Y_OFFSET_PX,
+  COMPASS_WIDGET_SEAT_BADGE_SIZE_PX,
+  COMPASS_WIDGET_TEXTURE_CENTER_PX,
+  COMPASS_WIDGET_TEXTURE_SIZE_PX,
+  COMPASS_WIDGET_WALL_COUNT_CENTER_Y_OFFSET_PX,
+  COMPASS_WIDGET_WALL_COUNT_FONT_SIZE_PX,
+  COMPASS_WIDGET_WALL_COUNT_FONT_WEIGHT,
+  getCompassWidgetSlotLayoutPx,
+  type CompassWidgetSlotLayoutPx,
+} from './compass-widget-texture-dimensions.js';
 import { TableCompassWidgetSlot } from './table-compass-widget-slot.js';
 
-const COMPASS_WIDGET_TEXTURE_SIZE_PX = 512;
-const COMPASS_WIDGET_CORNER_CUT_PX = 44;
 const COMPASS_WIDGET_PANEL_FILL = '#16181e';
 const COMPASS_WIDGET_PANEL_STROKE = 'rgba(255, 255, 255, 0.14)';
 const COMPASS_WIDGET_ROUND_TITLE_COLOR = '#5aa2e8';
@@ -25,40 +59,6 @@ const WIND_BADGE_TEXT_COLOR: Readonly<Record<Wind, string>> = {
   [Wind.South]: '#ffffff',
   [Wind.West]: '#1e2228',
   [Wind.North]: '#ffffff',
-};
-
-type SlotLayout = {
-  readonly badgeCenterX: number;
-  readonly badgeCenterY: number;
-  readonly scoreCenterX: number;
-  readonly scoreCenterY: number;
-};
-
-const SLOT_LAYOUT: Readonly<Record<TableCompassWidgetSlot, SlotLayout>> = {
-  [TableCompassWidgetSlot.Bottom]: {
-    badgeCenterX: 256,
-    badgeCenterY: 418,
-    scoreCenterX: 256,
-    scoreCenterY: 348,
-  },
-  [TableCompassWidgetSlot.Top]: {
-    badgeCenterX: 256,
-    badgeCenterY: 94,
-    scoreCenterX: 256,
-    scoreCenterY: 164,
-  },
-  [TableCompassWidgetSlot.Left]: {
-    badgeCenterX: 94,
-    badgeCenterY: 256,
-    scoreCenterX: 164,
-    scoreCenterY: 256,
-  },
-  [TableCompassWidgetSlot.Right]: {
-    badgeCenterX: 418,
-    badgeCenterY: 256,
-    scoreCenterX: 348,
-    scoreCenterY: 256,
-  },
 };
 
 export function createCompassWidgetTexture(
@@ -84,7 +84,7 @@ export function createCompassWidgetTexture(
     TableCompassWidgetSlot.Left,
   ]) {
     const seatSlot = widget.slots[slot];
-    const layout = SLOT_LAYOUT[slot];
+    const layout = getCompassWidgetSlotLayoutPx(slot);
     drawCompassWidgetSeatSlot(context, layout, seatSlot);
   }
 
@@ -99,31 +99,34 @@ export function createCompassWidgetTexture(
 }
 
 function drawCompassWidgetPanel(context: CanvasRenderingContext2D): void {
-  const halfSize = COMPASS_WIDGET_TEXTURE_SIZE_PX / 2;
+  const center = COMPASS_WIDGET_TEXTURE_CENTER_PX;
   const cut = COMPASS_WIDGET_CORNER_CUT_PX;
-  const extent = halfSize - 6;
+  const inset = COMPASS_WIDGET_PANEL_INSET_PX;
+  const size = COMPASS_WIDGET_TEXTURE_SIZE_PX;
   context.beginPath();
-  context.moveTo(cut, 6);
-  context.lineTo(COMPASS_WIDGET_TEXTURE_SIZE_PX - cut, 6);
-  context.lineTo(COMPASS_WIDGET_TEXTURE_SIZE_PX - 6, cut);
-  context.lineTo(COMPASS_WIDGET_TEXTURE_SIZE_PX - 6, COMPASS_WIDGET_TEXTURE_SIZE_PX - cut);
-  context.lineTo(COMPASS_WIDGET_TEXTURE_SIZE_PX - cut, COMPASS_WIDGET_TEXTURE_SIZE_PX - 6);
-  context.lineTo(cut, COMPASS_WIDGET_TEXTURE_SIZE_PX - 6);
-  context.lineTo(6, COMPASS_WIDGET_TEXTURE_SIZE_PX - cut);
-  context.lineTo(6, cut);
+  context.moveTo(cut, inset);
+  context.lineTo(size - cut, inset);
+  context.lineTo(size - inset, cut);
+  context.lineTo(size - inset, size - cut);
+  context.lineTo(size - cut, size - inset);
+  context.lineTo(cut, size - inset);
+  context.lineTo(inset, size - cut);
+  context.lineTo(inset, cut);
   context.closePath();
   context.fillStyle = COMPASS_WIDGET_PANEL_FILL;
   context.fill();
   context.strokeStyle = COMPASS_WIDGET_PANEL_STROKE;
-  context.lineWidth = 2;
+  context.lineWidth = COMPASS_WIDGET_PANEL_STROKE_WIDTH_PX;
   context.stroke();
 
+  const crosshairNear = center - COMPASS_WIDGET_CROSSHAIR_INSET_FROM_CENTER_PX;
+  const crosshairFar = center + COMPASS_WIDGET_CROSSHAIR_INSET_FROM_CENTER_PX;
   context.strokeStyle = 'rgba(255, 255, 255, 0.06)';
   context.beginPath();
-  context.moveTo(halfSize, 118);
-  context.lineTo(halfSize, 394);
-  context.moveTo(118, halfSize);
-  context.lineTo(394, halfSize);
+  context.moveTo(center, crosshairNear);
+  context.lineTo(center, crosshairFar);
+  context.moveTo(crosshairNear, center);
+  context.lineTo(crosshairFar, center);
   context.stroke();
 }
 
@@ -132,14 +135,19 @@ function drawCompassWidgetCenter(
   roundTitle: string,
   wallRemaining: number,
 ): void {
+  const center = COMPASS_WIDGET_TEXTURE_CENTER_PX;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = COMPASS_WIDGET_ROUND_TITLE_COLOR;
-  context.font = `700 40px ${COMPASS_WIDGET_FONT_FAMILY}`;
-  context.fillText(roundTitle, 256, 228);
-  context.font = `600 24px ${COMPASS_WIDGET_FONT_FAMILY}`;
+  context.font = `${COMPASS_WIDGET_ROUND_TITLE_FONT_WEIGHT} ${COMPASS_WIDGET_ROUND_TITLE_FONT_SIZE_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`;
+  context.fillText(roundTitle, center, center + COMPASS_WIDGET_ROUND_TITLE_CENTER_Y_OFFSET_PX);
+  context.font = `${COMPASS_WIDGET_WALL_COUNT_FONT_WEIGHT} ${COMPASS_WIDGET_WALL_COUNT_FONT_SIZE_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`;
   context.fillStyle = COMPASS_WIDGET_WALL_COUNT_COLOR;
-  context.fillText(`× ${wallRemaining}`, 256, 272);
+  context.fillText(
+    `× ${wallRemaining}`,
+    center,
+    center + COMPASS_WIDGET_WALL_COUNT_CENTER_Y_OFFSET_PX,
+  );
 }
 
 function drawCompassWidgetRiichiSticks(
@@ -149,23 +157,36 @@ function drawCompassWidgetRiichiSticks(
   if (riichiSticks <= 0) {
     return;
   }
-  const stickWidth = 34;
-  const stickHeight = 10;
-  const gap = 6;
+  const stickWidth = COMPASS_WIDGET_RIICHI_STICK_WIDTH_PX;
+  const stickHeight = COMPASS_WIDGET_RIICHI_STICK_HEIGHT_PX;
+  const gap = COMPASS_WIDGET_RIICHI_STICK_GAP_PX;
   const totalWidth = riichiSticks * stickWidth + (riichiSticks - 1) * gap;
-  let stickLeft = 256 - totalWidth / 2;
-  const stickTop = 302;
+  const center = COMPASS_WIDGET_TEXTURE_CENTER_PX;
+  let stickLeft = center - totalWidth / 2;
+  const stickTop = center + COMPASS_WIDGET_RIICHI_STICK_ROW_TOP_Y_OFFSET_FROM_CENTER_PX;
   for (let stickIndex = 0; stickIndex < riichiSticks; stickIndex += 1) {
     context.fillStyle = '#f4f0e6';
     context.strokeStyle = 'rgba(0, 0, 0, 0.25)';
     context.lineWidth = 1;
     context.beginPath();
-    context.roundRect(stickLeft, stickTop, stickWidth, stickHeight, 3);
+    context.roundRect(
+      stickLeft,
+      stickTop,
+      stickWidth,
+      stickHeight,
+      COMPASS_WIDGET_RIICHI_STICK_CORNER_RADIUS_PX,
+    );
     context.fill();
     context.stroke();
     context.fillStyle = '#c94848';
     context.beginPath();
-    context.arc(stickLeft + stickWidth / 2, stickTop + stickHeight / 2, 2.5, 0, Math.PI * 2);
+    context.arc(
+      stickLeft + stickWidth / 2,
+      stickTop + stickHeight / 2,
+      COMPASS_WIDGET_RIICHI_STICK_CENTER_DOT_RADIUS_PX,
+      0,
+      Math.PI * 2,
+    );
     context.fill();
     stickLeft += stickWidth + gap;
   }
@@ -173,33 +194,44 @@ function drawCompassWidgetRiichiSticks(
 
 function drawCompassWidgetSeatSlot(
   context: CanvasRenderingContext2D,
-  layout: SlotLayout,
+  layout: CompassWidgetSlotLayoutPx,
   seatSlot: TableCompassWidgetModel['slots'][TableCompassWidgetSlot],
 ): void {
   const windLetter = getWindCompassLetter(seatSlot.seatWind);
-  const badgeSize = 52;
+  const badgeSize = COMPASS_WIDGET_SEAT_BADGE_SIZE_PX;
   const badgeLeft = layout.badgeCenterX - badgeSize / 2;
   const badgeTop = layout.badgeCenterY - badgeSize / 2;
   context.fillStyle = WIND_BADGE_FILL_COLOR[seatSlot.seatWind];
   context.strokeStyle = 'rgba(0, 0, 0, 0.35)';
   context.lineWidth = 1;
   context.beginPath();
-  context.roundRect(badgeLeft, badgeTop, badgeSize, badgeSize, 8);
+  context.roundRect(
+    badgeLeft,
+    badgeTop,
+    badgeSize,
+    badgeSize,
+    COMPASS_WIDGET_SEAT_BADGE_CORNER_RADIUS_PX,
+  );
   context.fill();
   context.stroke();
   context.fillStyle = WIND_BADGE_TEXT_COLOR[seatSlot.seatWind];
-  context.font = `800 28px ${COMPASS_WIDGET_FONT_FAMILY}`;
+  context.font = `${COMPASS_WIDGET_SEAT_BADGE_FONT_WEIGHT} ${COMPASS_WIDGET_SEAT_BADGE_FONT_SIZE_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillText(windLetter, layout.badgeCenterX, layout.badgeCenterY + 1);
+  context.fillText(
+    windLetter,
+    layout.badgeCenterX,
+    layout.badgeCenterY + COMPASS_WIDGET_SEAT_BADGE_LETTER_Y_OFFSET_PX,
+  );
 
   if (seatSlot.isDealer) {
+    const cornerInset = COMPASS_WIDGET_DEALER_MARKER_INSET_FROM_BADGE_CORNER_PX;
     context.fillStyle = '#e5c15c';
     context.beginPath();
     context.arc(
-      layout.badgeCenterX + badgeSize / 2 - 6,
-      layout.badgeCenterY - badgeSize / 2 + 6,
-      5,
+      layout.badgeCenterX + badgeSize / 2 - cornerInset,
+      layout.badgeCenterY - badgeSize / 2 + cornerInset,
+      COMPASS_WIDGET_DEALER_MARKER_RADIUS_PX,
       0,
       Math.PI * 2,
     );
@@ -211,13 +243,17 @@ function drawCompassWidgetSeatSlot(
     ? COMPASS_WIDGET_SCORE_COLOR_SELF
     : COMPASS_WIDGET_SCORE_COLOR_OPPONENT;
   context.font = seatSlot.isSelf
-    ? `700 30px ${COMPASS_WIDGET_FONT_FAMILY}`
-    : `600 26px ${COMPASS_WIDGET_FONT_FAMILY}`;
+    ? `${COMPASS_WIDGET_SCORE_FONT_WEIGHT_SELF} ${COMPASS_WIDGET_SCORE_FONT_SIZE_SELF_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`
+    : `${COMPASS_WIDGET_SCORE_FONT_WEIGHT_OPPONENT} ${COMPASS_WIDGET_SCORE_FONT_SIZE_OPPONENT_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`;
   context.fillText(scoreText, layout.scoreCenterX, layout.scoreCenterY);
 
   if (seatSlot.isRiichi) {
     context.fillStyle = '#f4f0e6';
-    context.font = `600 14px ${COMPASS_WIDGET_FONT_FAMILY}`;
-    context.fillText('Riichi', layout.scoreCenterX, layout.scoreCenterY + 22);
+    context.font = `${COMPASS_WIDGET_RIICHI_LABEL_FONT_WEIGHT} ${COMPASS_WIDGET_RIICHI_LABEL_FONT_SIZE_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`;
+    context.fillText(
+      'Riichi',
+      layout.scoreCenterX,
+      layout.scoreCenterY + COMPASS_WIDGET_RIICHI_LABEL_Y_OFFSET_FROM_SCORE_PX,
+    );
   }
 }

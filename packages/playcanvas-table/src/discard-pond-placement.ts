@@ -4,6 +4,7 @@ import {
   getTableDiscardAlignmentTuningValues,
   TableDiscardAlignmentSeatOffsetKey,
 } from './table-discard-alignment-tuning.js';
+import { COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION } from './compass-widget-texture-dimensions.js';
 import {
   DISCARD_TILE_FELT_SURFACE_CLEARANCE,
   TABLE_FELT_TOP_Y,
@@ -15,8 +16,7 @@ import {
 /** Half edge length of the square table compass widget on the felt (world units). */
 export const TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT = 0.62;
 
-/** Chamfer on compass panel texture (`create-compass-widget-texture.ts`). */
-export const COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION = 44 / 512;
+export { COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION };
 
 export const DISCARD_POND_TILES_PER_ROW = 6;
 

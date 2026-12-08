@@ -1,0 +1,24 @@
+---
+description: Compass HUD texture layout constants (no magic numbers in raster code)
+globs: packages/playcanvas-table/**/*compass*
+alwaysApply: false
+---
+
+# Compass widget texture dimensions
+
+The table compass HUD is rasterized in `create-compass-widget-texture.ts`. **Layout numbers belong in** `compass-widget-texture-dimensions.ts` — same pattern as `hand-screen-ui-dimensions.ts` and `tile-dimensions.ts`.
+
+## Do
+
+- Add or change pixel sizes, offsets, font sizes, and chamfer geometry as **named exports** in `compass-widget-texture-dimensions.ts`.
+- Derive slot positions with `getCompassWidgetSlotLayoutPx` from center + axis offsets (`COMPASS_WIDGET_SEAT_BADGE_OFFSET_FROM_CENTER_PX`, etc.).
+- Import `COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION` (and `COMPASS_WIDGET_TEXTURE_SIZE_PX` / `COMPASS_WIDGET_CORNER_CUT_PX` when needed) from `compass-widget-texture-dimensions.ts` for world placement (`discard-pond-placement.ts` chamfer math).
+
+## Do not
+
+- Inline unexplained numeric literals in `create-compass-widget-texture.ts` or duplicate `44 / 512`-style ratios elsewhere.
+- Parse or split enum values for layout; use `TableCompassWidgetSlot` + `switch` for per-slot geometry.
+
+## Colors
+
+Presentation colors may stay in `create-compass-widget-texture.ts` as named `COMPASS_WIDGET_*` constants; keep **geometry** in the dimensions module.
