@@ -58,7 +58,10 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "prebundle": {
+                "exclude": ["@paifu/playcanvas-table"]
+              }
             }
           },
           "defaultConfiguration": "production"
@@ -70,7 +73,10 @@
               "buildTarget": "mahjong-web:build:production"
             },
             "development": {
-              "buildTarget": "mahjong-web:build:development"
+              "buildTarget": "mahjong-web:build:development",
+              "prebundle": {
+                "exclude": ["@paifu/playcanvas-table"]
+              }
             }
           },
           "defaultConfiguration": "development"
