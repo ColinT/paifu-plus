@@ -7,7 +7,7 @@ import {
   getTileDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
-import type { TableHandTile, TableViewModel } from '@paifu/playcanvas-table';
+import { HandTileSlotKind, type TableHandTile, type TableViewModel } from '@paifu/playcanvas-table';
 
 export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | null {
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
@@ -30,7 +30,16 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       tileId: slot.tile,
       displayLabel: getTileDisplayLabel(slot.tile),
       isDiscardable: legalDiscardTiles.has(slot.tile),
+      slotKind: HandTileSlotKind.Concealed,
     });
+  }
+  const tsumoIndex = handTiles.length - 1;
+  if (handTiles.length === 14 && tsumoIndex >= 0) {
+    const tsumoTile = handTiles[tsumoIndex];
+    handTiles[tsumoIndex] = {
+      ...tsumoTile,
+      slotKind: HandTileSlotKind.Tsumo,
+    };
   }
 
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {

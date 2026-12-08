@@ -26,7 +26,7 @@ import {
   updateHandCameraFraming,
   type HandTileEntityRecord,
 } from './create-hand-layer.js';
-import type { TableViewModel } from './table-view-model.js';
+import type { TableHandTile, TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -60,6 +60,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.root.addChild(handRoot);
 
   let tileRecords: HandTileEntityRecord[] = [];
+  let lastHandTiles: readonly TableHandTile[] = [];
   let handTileLabelTextures: Texture[] = [];
   let hoveredHandTileIndex: number | undefined;
 
@@ -71,7 +72,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeCanvasToElement();
   const resizeObserver = new ResizeObserver(() => {
     resizeCanvasToElement();
-    updateHandCameraFraming(app, handLayerSetup.camera, tileRecords.length);
+    updateHandCameraFraming(app, handLayerSetup.camera, lastHandTiles);
   });
   resizeObserver.observe(canvas);
 
@@ -102,6 +103,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     updateSeatMarkers(app, seatRoot, viewModel);
     hoveredHandTileIndex = undefined;
     destroyHandTileLabelTextures(handTileLabelTextures);
+    lastHandTiles = viewModel.handTiles;
     tileRecords = rebuildOrthographicHandTiles(
       app,
       handRoot,
@@ -109,7 +111,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       handLayerSetup.layerId,
       handTileLabelTextures,
     );
-    updateHandCameraFraming(app, handLayerSetup.camera, viewModel.handTiles.length);
+    updateHandCameraFraming(app, handLayerSetup.camera, lastHandTiles);
   };
 
   return {
@@ -165,8 +167,8 @@ function createCamera(app: AppBase): Entity {
     nearClip: 0.1,
     farClip: 100,
   });
-  camera.setPosition(0, 6.2, 7.5);
-  camera.lookAt(0, 0.15, 0);
+  camera.setPosition(0, 7.8, 6.2);
+  camera.lookAt(0, 0, 0);
   app.root.addChild(camera);
   return camera;
 }

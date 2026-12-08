@@ -1,10 +1,14 @@
 import type { OriginalSeat, TileId } from '@paifu/game-protocol';
+import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 
 export type TableHandTile = {
   readonly tileId: TileId;
   readonly displayLabel: string;
   readonly isDiscardable: boolean;
+  readonly slotKind: HandTileSlotKind;
 };
+
+export { HandTileSlotKind };
 
 export type TableSeatView = {
   readonly originalSeat: OriginalSeat;
