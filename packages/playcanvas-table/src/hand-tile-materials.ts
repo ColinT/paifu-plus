@@ -1,4 +1,9 @@
 import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
+import {
+  createDefaultTableLightingTuning,
+  type TableLightingTuningController,
+  type TableLightingTuningValues,
+} from './table-lighting-tuning.js';
 
 /** Standard mahjong tile back (yellow/caramel). */
 export const HAND_TILE_BACK_COLOR = new Color(0.93, 0.78, 0.38);
@@ -9,28 +14,38 @@ export const HAND_TILE_TOP_CREAM_COLOR = new Color(0.97, 0.95, 0.9);
 /** Non-discardable hand tile grey overlay. */
 export const HAND_TILE_FACE_DISABLED_TINT = new Color(0.58, 0.6, 0.64);
 
-function applyUnlitHandMaterial(material: StandardMaterial): void {
+let tableLightingTuningController: TableLightingTuningController | undefined;
+
+export function bindTableLightingTuningController(controller: TableLightingTuningController): void {
+  tableLightingTuningController = controller;
+}
+
+export function getTableLightingTuningValues(): TableLightingTuningValues {
+  return tableLightingTuningController?.getValues() ?? createDefaultTableLightingTuning();
+}
+
+/** @deprecated Read {@link getTableLightingTuningValues} `feltSurfaceEmissiveGain` instead. */
+export function getTableFeltSurfaceEmissiveGain(): number {
+  return getTableLightingTuningValues().feltSurfaceEmissiveGain;
+}
+
+function applyUnlitHandMaterial(
+  material: StandardMaterial,
+  tuning: TableLightingTuningValues,
+): void {
   material.useLighting = false;
   material.useTonemap = false;
   material.useFog = false;
   material.useSkybox = false;
-  material.emissiveIntensity = 1;
+  material.emissiveIntensity = tuning.unlitEmissiveIntensity;
   material.cull = CULLFACE_NONE;
 }
 
-/**
- * Unlit textured quads on the green felt (discard ponds, compass). Full white emissive blows out;
- * tonemapping dulls saturation — scale emissive only, leave tonemap off.
- */
-export const TABLE_FELT_SURFACE_EMISSIVE_GAIN = 1;
-
-function applyUnlitFeltSurfaceMaterial(material: StandardMaterial): void {
-  material.useLighting = false;
-  material.useTonemap = false;
-  material.useFog = false;
-  material.useSkybox = false;
-  material.emissiveIntensity = 1;
-  material.cull = CULLFACE_NONE;
+function applyUnlitFeltSurfaceMaterial(
+  material: StandardMaterial,
+  tuning: TableLightingTuningValues,
+): void {
+  applyUnlitHandMaterial(material, tuning);
 }
 
 function applyAlphaFromEmissiveTexture(
@@ -42,8 +57,8 @@ function applyAlphaFromEmissiveTexture(
   material.opacityMapChannel = 'a';
 }
 
-function getTableFeltEmissiveTint(isFullColor: boolean): Color {
-  const gain = TABLE_FELT_SURFACE_EMISSIVE_GAIN;
+function getTableFeltEmissiveTint(isFullColor: boolean, tuning: TableLightingTuningValues): Color {
+  const gain = tuning.feltSurfaceEmissiveGain;
   if (isFullColor) {
     return new Color(gain, gain, gain);
   }
@@ -54,13 +69,33 @@ function getTableFeltEmissiveTint(isFullColor: boolean): Color {
   );
 }
 
+function getHandFaceEmissiveTint(isDiscardable: boolean, tuning: TableLightingTuningValues): Color {
+  if (isDiscardable) {
+    return new Color(
+      tuning.handFaceEmissiveRed,
+      tuning.handFaceEmissiveGreen,
+      tuning.handFaceEmissiveBlue,
+    );
+  }
+  return HAND_TILE_FACE_DISABLED_TINT.clone();
+}
+
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
+  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material);
+  applyUnlitHandMaterial(material, tuning);
   material.diffuse = color;
   material.emissive = color;
   material.update();
   return material;
+}
+
+export function retuneHandTileSolidColorMaterial(material: StandardMaterial, color: Color): void {
+  const tuning = getTableLightingTuningValues();
+  applyUnlitHandMaterial(material, tuning);
+  material.diffuse = color;
+  material.emissive = color;
+  material.update();
 }
 
 export function createHandTileBackMaterial(): StandardMaterial {
@@ -75,34 +110,56 @@ export function createTableFeltFaceMaterial(
   faceTexture: import('playcanvas').Texture,
   isFullColor: boolean,
 ): StandardMaterial {
+  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitFeltSurfaceMaterial(material);
+  applyUnlitFeltSurfaceMaterial(material, tuning);
   material.emissiveMap = faceTexture;
   applyAlphaFromEmissiveTexture(material, faceTexture);
-  const emissiveTint = getTableFeltEmissiveTint(isFullColor);
+  const emissiveTint = getTableFeltEmissiveTint(isFullColor, tuning);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();
   return material;
 }
 
+export function retuneTableFeltFaceMaterial(
+  material: StandardMaterial,
+  isFullColor: boolean,
+): void {
+  const tuning = getTableLightingTuningValues();
+  applyUnlitFeltSurfaceMaterial(material, tuning);
+  const emissiveTint = getTableFeltEmissiveTint(isFullColor, tuning);
+  material.diffuse = emissiveTint.clone();
+  material.emissive = emissiveTint;
+  material.update();
+}
+
 export function createHandTileFaceMaterial(
   faceTexture: import('playcanvas').Texture,
   isDiscardable: boolean,
 ): StandardMaterial {
+  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material);
+  applyUnlitHandMaterial(material, tuning);
   material.emissiveMap = faceTexture;
   applyAlphaFromEmissiveTexture(material, faceTexture);
-  if (isDiscardable) {
-    material.diffuse = new Color(1, 1, 1);
-    material.emissive = new Color(1, 1, 1);
-  } else {
-    material.diffuse = HAND_TILE_FACE_DISABLED_TINT.clone();
-    material.emissive = HAND_TILE_FACE_DISABLED_TINT.clone();
-  }
+  const emissiveTint = getHandFaceEmissiveTint(isDiscardable, tuning);
+  material.diffuse = emissiveTint.clone();
+  material.emissive = emissiveTint;
   material.update();
   return material;
+}
+
+export function retuneHandTileFaceMaterial(
+  material: StandardMaterial,
+  isDiscardable: boolean,
+): void {
+  const tuning = getTableLightingTuningValues();
+  applyUnlitHandMaterial(material, tuning);
+  const emissiveTint = getHandFaceEmissiveTint(isDiscardable, tuning);
+  material.diffuse = emissiveTint.clone();
+  material.emissive = emissiveTint;
+  material.update();
 }
 
 export function createHandStripBackdropMaterial(color: Color): StandardMaterial {

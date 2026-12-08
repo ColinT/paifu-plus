@@ -17,6 +17,7 @@ import { createCompassWidgetTexture } from './create-compass-widget-texture.js';
 import {
   createHandTileSolidColorMaterial,
   createTableFeltFaceMaterial,
+  retuneTableFeltFaceMaterial,
 } from './hand-tile-materials.js';
 import { TableCompassWidgetSlot } from './table-compass-widget-slot.js';
 import { TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT, TABLE_FELT_TOP_Y } from './table-world-layout.js';
@@ -33,6 +34,7 @@ type CompassWidgetPlane = {
 
 export type TableCompassDisplaySetup = {
   readonly update: (viewModel: TableViewModel) => void;
+  readonly retuneWidgetMaterial: () => void;
 };
 
 export function createTableCompassDisplay(
@@ -64,7 +66,14 @@ export function createTableCompassDisplay(
     }
   };
 
-  return { update };
+  const retuneWidgetMaterial = (): void => {
+    if (widgetPlane.material === undefined) {
+      return;
+    }
+    retuneTableFeltFaceMaterial(widgetPlane.material, true);
+  };
+
+  return { update, retuneWidgetMaterial };
 }
 
 function getCompassWidgetModelKey(widgetModel: TableCompassWidgetModel): string {

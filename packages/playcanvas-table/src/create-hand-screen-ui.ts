@@ -24,6 +24,7 @@ import {
   HAND_TILE_SPRITE_TOP_LIP_PX,
   type PaifuTileTextureCache,
 } from './paifu-tile-texture-cache.js';
+import { getTableLightingTuningValues } from './hand-tile-materials.js';
 import type { TableHandTile } from './table-view-model.js';
 
 const HAND_TILE_FACE_SPRITE_HEIGHT_PX =
@@ -48,6 +49,7 @@ export type HandScreenUiSetup = {
   readonly ensureHandSlotPoolCapacity: (handSlotPoolSize: number) => void;
   readonly setHandTiles: (handTiles: readonly TableHandTile[]) => void;
   readonly updateHover: (hoveredHandTileIndex: number | undefined) => void;
+  readonly retuneHandUiAppearance: () => void;
 };
 
 export type HandScreenUiHandlers = {
@@ -199,6 +201,7 @@ export function createHandScreenUi(
       poolSlot.tileId = undefined;
       poolSlot.slotEntity.enabled = false;
     }
+    retuneHandUiAppearance();
     screenEntity.screen?.syncDrawOrder();
   };
 
@@ -218,9 +221,24 @@ export function createHandScreenUi(
     screenEntity.screen?.syncDrawOrder();
   };
 
+  function retuneHandUiAppearance(): void {
+    const tuning = getTableLightingTuningValues();
+    const tint = new Color(tuning.handUiTintRed, tuning.handUiTintGreen, tuning.handUiTintBlue);
+    for (const poolSlot of pool) {
+      const tileElement = poolSlot.tileEntity.element;
+      if (tileElement === undefined) {
+        continue;
+      }
+      tileElement.color = tint;
+      const baseOpacity = poolSlot.isDiscardable ? 1 : HAND_TILE_NON_DISCARDABLE_OPACITY;
+      tileElement.opacity = baseOpacity * tuning.handUiOpacity;
+    }
+  }
+
   return {
     ensureHandSlotPoolCapacity,
     setHandTiles,
     updateHover,
+    retuneHandUiAppearance,
   };
 }

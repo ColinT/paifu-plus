@@ -7,7 +7,12 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import { createHandTileFaceMaterial } from './hand-tile-materials.js';
+import {
+  HAND_TILE_BACK_COLOR,
+  createHandTileFaceMaterial,
+  retuneHandTileFaceMaterial,
+  retuneHandTileSolidColorMaterial,
+} from './hand-tile-materials.js';
 import {
   createDiscardPondTile3D,
   createSharedDiscardPondTileMeshes,
@@ -33,6 +38,7 @@ type DiscardPondPoolSlot = {
 
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
+  readonly retuneFaceMaterials: () => void;
 };
 
 export function createTableDiscardPonds(
@@ -144,5 +150,24 @@ export function createTableDiscardPonds(
     });
   };
 
-  return { setSeatDiscards };
+  const retuneFaceMaterials = (): void => {
+    for (const poolSlot of pool) {
+      if (poolSlot.faceMaterial !== undefined) {
+        retuneHandTileFaceMaterial(poolSlot.faceMaterial, !poolSlot.isTsumogiri);
+      }
+      let bodyRender: Entity['render'] = undefined;
+      for (const child of poolSlot.entity.children) {
+        if (child instanceof Entity && child.name === 'body') {
+          bodyRender = child.render;
+          break;
+        }
+      }
+      const bodyMaterial = bodyRender?.meshInstances[0]?.material;
+      if (bodyMaterial instanceof StandardMaterial) {
+        retuneHandTileSolidColorMaterial(bodyMaterial, HAND_TILE_BACK_COLOR);
+      }
+    }
+  };
+
+  return { setSeatDiscards, retuneFaceMaterials };
 }

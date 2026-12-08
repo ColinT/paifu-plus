@@ -23,7 +23,19 @@ import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
+import { createTableLightingDebugPanel } from './create-table-lighting-debug-panel.js';
+import {
+  bindTableLightingTuningController,
+  createHandTileSolidColorMaterial,
+  getTableLightingTuningValues,
+  retuneHandTileSolidColorMaterial,
+} from './hand-tile-materials.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
+import {
+  applyTableLightingToPlayCanvasScene,
+  createDefaultTableLightingTuning,
+  createTableLightingTuningController,
+} from './table-lighting-tuning.js';
 import {
   TABLE_CAMERA_FOV,
   TABLE_CAMERA_POSITION,
@@ -55,10 +67,13 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.setCanvasResolution(RESOLUTION_AUTO);
   app.start();
 
-  configureSceneAppearance(app);
-  const tableCamera = createCamera(app);
+  const lightingTuning = createTableLightingTuningController(createDefaultTableLightingTuning());
+  bindTableLightingTuningController(lightingTuning);
+  applyTableLightingToPlayCanvasScene(app, lightingTuning.getValues());
+
+  const tableCamera = createCamera(app, lightingTuning.getValues());
   configureTableCameraLayers(tableCamera);
-  createTableSurface(app);
+  const tableSurface = createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
   app.root.addChild(compassRoot);
   const compassSeats = createTableCompassSeatAnchors(app, compassRoot);
@@ -92,6 +107,36 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       hoveredHandTileIndex = handTileIndex;
       handScreenUi.updateHover(hoveredHandTileIndex);
     },
+  });
+
+  const applyLightingTuning = (): void => {
+    const tuningValues = lightingTuning.getValues();
+    applyTableLightingToPlayCanvasScene(app, tuningValues);
+    const cameraComponent = tableCamera.camera;
+    if (cameraComponent !== undefined) {
+      cameraComponent.clearColor.set(
+        tuningValues.cameraClearRed,
+        tuningValues.cameraClearGreen,
+        tuningValues.cameraClearBlue,
+      );
+    }
+    const feltColor = new Color(
+      tuningValues.tableFeltRed,
+      tuningValues.tableFeltGreen,
+      tuningValues.tableFeltBlue,
+    );
+    retuneHandTileSolidColorMaterial(tableSurface.material, feltColor);
+    discardPonds.retuneFaceMaterials();
+    compassDisplay.retuneWidgetMaterial();
+    handScreenUi.retuneHandUiAppearance();
+  };
+
+  const lightingDebugPanel = createTableLightingDebugPanel(
+    lightingTuning,
+    canvas.parentElement ?? document.body,
+  );
+  const unsubscribeLightingTuning = lightingTuning.subscribe(() => {
+    applyLightingTuning();
   });
 
   const resizeCanvasToElement = (): void => {
@@ -145,11 +190,13 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   if (typeof globalThis !== 'undefined') {
     const debugGlobal = globalThis as {
       __paifuTableDebug?: {
+        readonly getLightingTuning: () => unknown;
         readonly dumpDiscardWorldPositions: () => unknown;
         readonly dumpDiscardAlignmentCheck: () => unknown;
       };
     };
     debugGlobal.__paifuTableDebug = {
+      getLightingTuning: () => lightingTuning.getValues(),
       dumpDiscardWorldPositions: dumpDiscardEntityWorldPositions,
       dumpDiscardAlignmentCheck: () => {
         const half = 0.62;
@@ -172,33 +219,13 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         const debugGlobal = globalThis as { __paifuTableDebug?: unknown };
         delete debugGlobal.__paifuTableDebug;
       }
+      unsubscribeLightingTuning();
+      lightingDebugPanel.destroy();
       resizeObserver.disconnect();
       tileTextureCache.destroy();
       app.destroy();
     },
   };
-}
-
-function configureSceneAppearance(app: AppBase): void {
-  app.scene.ambientLight = new Color(0.45, 0.48, 0.52);
-  app.scene.exposure = 1.2;
-}
-
-function applyUnlitMaterial(material: StandardMaterial): void {
-  material.useLighting = false;
-  material.useTonemap = false;
-  material.useFog = false;
-  material.useSkybox = false;
-  material.emissiveIntensity = 1;
-}
-
-function createColoredMaterial(color: Color): StandardMaterial {
-  const material = new StandardMaterial();
-  applyUnlitMaterial(material);
-  material.diffuse = color;
-  material.emissive = color;
-  material.update();
-  return material;
 }
 
 function createMeshEntity(
@@ -213,10 +240,13 @@ function createMeshEntity(
   return entity;
 }
 
-function createCamera(app: AppBase): Entity {
+function createCamera(
+  app: AppBase,
+  tuning: ReturnType<typeof createDefaultTableLightingTuning>,
+): Entity {
   const camera = new Entity('camera');
   camera.addComponent('camera', {
-    clearColor: new Color(0.2, 0.22, 0.26),
+    clearColor: new Color(tuning.cameraClearRed, tuning.cameraClearGreen, tuning.cameraClearBlue),
     fov: TABLE_CAMERA_FOV,
     nearClip: 0.1,
     farClip: 100,
@@ -235,11 +265,16 @@ function configureTableCameraLayers(tableCamera: Entity): void {
   tableCameraComponent.layers = [LAYERID_WORLD, LAYERID_DEPTH, LAYERID_SKYBOX, LAYERID_UI];
 }
 
-function createTableSurface(app: AppBase): Entity {
-  const feltGreen = new Color(0.16, 0.55, 0.34);
+function createTableSurface(app: AppBase): {
+  readonly entity: Entity;
+  readonly material: StandardMaterial;
+} {
+  const tuning = getTableLightingTuningValues();
+  const feltGreen = new Color(tuning.tableFeltRed, tuning.tableFeltGreen, tuning.tableFeltBlue);
+  const material = createHandTileSolidColorMaterial(feltGreen);
   const mesh = Mesh.fromGeometry(app.graphicsDevice, new BoxGeometry());
-  const table = createMeshEntity(app, 'table', mesh, createColoredMaterial(feltGreen));
+  const table = createMeshEntity(app, 'table', mesh, material);
   table.setLocalScale(TABLE_WORLD_EXTENT, 0.15, TABLE_WORLD_EXTENT);
   app.root.addChild(table);
-  return table;
+  return { entity: table, material };
 }
