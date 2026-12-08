@@ -85,9 +85,9 @@ export const TABLE_LIGHTING_TUNING_FIELDS: readonly TableLightingTuningFieldMeta
 
 export function createDefaultTableLightingTuning(): TableLightingTuningValues {
   return {
-    sceneAmbientRed: 0.45,
-    sceneAmbientGreen: 0.48,
-    sceneAmbientBlue: 0.52,
+    sceneAmbientRed: 0,
+    sceneAmbientGreen: 0,
+    sceneAmbientBlue: 0,
     sceneExposure: 1.2,
     cameraClearRed: 0.2,
     cameraClearGreen: 0.22,
