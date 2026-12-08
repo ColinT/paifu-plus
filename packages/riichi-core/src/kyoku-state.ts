@@ -12,6 +12,7 @@ export type KyokuLastDiscard = {
   readonly seat: OriginalSeat;
 };
 
+/** Per-seat tenpai / noten during exhaustive draw; every seat starts {@link ExhaustiveDrawDeclarationStatus.Pending}. */
 export type ExhaustiveDrawProgress = {
   readonly orderStartOriginalSeat: OriginalSeat;
   readonly declarations: Readonly<Record<OriginalSeat, ExhaustiveDrawDeclarationStatus>>;

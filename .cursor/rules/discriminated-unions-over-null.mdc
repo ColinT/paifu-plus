@@ -17,6 +17,13 @@ When a value can be in one of several **known modes** (lobby vs in-hand, linked 
 
 - `signal<MatchSnapshot | null>` alongside `signal<RoomState | null>` when `null` means “no hand view” — use `{ kind: HandViewKind.Hidden } | { kind: HandViewKind.Shown; snapshot }` instead.
 - Optional chaining through nullable signals in templates when `@switch` on `kind` is clearer.
+- **`boolean | null` (or `boolean | undefined`) as a stand-in for three or more named states** — e.g. `null` = pending, `true` = tenpai, `false` = noten. Use a **`string enum`** with one member per state (`ExhaustiveDrawDeclarationStatus.Pending | Tenpai | Noten` on wire and in `KyokuState`), same pattern as `ClientMessageType` / `KyokuTurnPhase`. Never encode domain modes in nullable booleans.
+
+**Exhaustive draw declarations**
+
+- Wire: `kyoku.declarationStatuses` — length-4 array of `ExhaustiveDrawDeclarationStatus`.
+- Kernel: `ExhaustiveDrawProgress.declarations` — `Record<OriginalSeat, ExhaustiveDrawDeclarationStatus>` via `createPendingExhaustiveDrawDeclarations()`.
+- Not `Record<OriginalSeat, boolean | null>` and not parallel `pending` flags plus booleans.
 
 **Still fine**
 
