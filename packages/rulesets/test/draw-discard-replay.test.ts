@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { OriginalSeat } from '@paifu/riichi-core';
+import { OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
 
 describe('draw-discard match engine', () => {
@@ -24,6 +24,12 @@ describe('draw-discard match engine', () => {
       throw new Error('expected discard phase at hand start');
     }
     expect(state.turnOriginalSeat).toBe(OriginalSeat.East);
+
+    const dealer = state.players[OriginalSeat.East];
+    expect(dealer.concealed).toHaveLength(14);
+    expect(dealer.lastDrawnTile).toBe(dealer.concealed[13]);
+    const dealerBody = dealer.concealed.slice(0, 13);
+    expect(dealerBody).toEqual(sortHand(state.tileCatalog, dealerBody));
 
     let guard = 0;
     while (state.phase !== KyokuTurnPhase.Ended && guard < 200) {
