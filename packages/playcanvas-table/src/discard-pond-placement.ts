@@ -19,6 +19,29 @@ export const COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION = 44 / 512;
 
 export const DISCARD_POND_TILES_PER_ROW = 6;
 
+/** Rows 0–1 wrap at {@link DISCARD_POND_TILES_PER_ROW}; row 2 extends along player right. */
+export const DISCARD_POND_ROW_COUNT = 3;
+
+export type DiscardPondGridCell = {
+  readonly column: number;
+  readonly row: number;
+};
+
+export function getDiscardPondGridColumnRow(discardIndex: number): DiscardPondGridCell {
+  const tilesPerRow = DISCARD_POND_TILES_PER_ROW;
+  const firstIndexOnExtendedThirdRow = tilesPerRow * (DISCARD_POND_ROW_COUNT - 1);
+  if (discardIndex < firstIndexOnExtendedThirdRow) {
+    return {
+      column: discardIndex % tilesPerRow,
+      row: Math.floor(discardIndex / tilesPerRow),
+    };
+  }
+  return {
+    column: discardIndex - firstIndexOnExtendedThirdRow,
+    row: DISCARD_POND_ROW_COUNT - 1,
+  };
+}
+
 const DISCARD_TILE_LAYOUT_SCALE = 0.26;
 
 export const DISCARD_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * DISCARD_TILE_LAYOUT_SCALE;
@@ -159,8 +182,9 @@ export function getDiscardTileTopLeftWorldXZ(
 ): { readonly x: number; readonly z: number } {
   const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const anchor = getDiscardPondAnchorWorldXZ(seatIndex, seatPositionX, seatPositionZ);
-  const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
-  const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
+  const gridCell = getDiscardPondGridColumnRow(discardIndex);
+  const column = gridCell.column;
+  const row = gridCell.row;
   const columnPitch = getDiscardColumnPitchWorld();
   const rowPitch = getDiscardRowPitchWorld();
   return {
