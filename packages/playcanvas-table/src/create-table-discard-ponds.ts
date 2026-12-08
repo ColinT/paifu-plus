@@ -1,19 +1,18 @@
 import {
   type AppBase,
-  BoxGeometry,
   Entity,
   Mesh,
   MeshInstance,
+  PlaneGeometry,
   StandardMaterial,
   type Texture,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { createHandTileFaceMaterial } from './hand-tile-materials.js';
 import {
-  DISCARD_TILE_WORLD_DEPTH,
-  DISCARD_TILE_WORLD_THICKNESS,
-  DISCARD_TILE_WORLD_WIDTH,
+  getDiscardPondTileHalfExtents,
   getDiscardPondTileWorldPosition,
+  getDiscardPondTileYawDegrees,
 } from './table-world-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableSeatView } from './table-view-model.js';
@@ -38,7 +37,14 @@ export function createTableDiscardPonds(
   root: Entity,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new BoxGeometry());
+  const tileMesh = Mesh.fromGeometry(
+    application.graphicsDevice,
+    new PlaneGeometry({
+      halfExtents: getDiscardPondTileHalfExtents(),
+      widthSegments: 1,
+      lengthSegments: 1,
+    }),
+  );
 
   const ensurePoolSlot = (seatIndex: number, discardIndex: number): DiscardPondPoolSlot => {
     const existing = pool.find(
@@ -48,11 +54,7 @@ export function createTableDiscardPonds(
       return existing;
     }
     const entity = new Entity(`discard-${seatIndex}-${discardIndex}`);
-    entity.setLocalScale(
-      DISCARD_TILE_WORLD_WIDTH,
-      DISCARD_TILE_WORLD_THICKNESS,
-      DISCARD_TILE_WORLD_DEPTH,
-    );
+    entity.setEulerAngles(0, getDiscardPondTileYawDegrees(seatIndex), 0);
     entity.enabled = false;
     root.addChild(entity);
     const poolSlot: DiscardPondPoolSlot = {
@@ -116,6 +118,7 @@ export function createTableDiscardPonds(
         poolSlot.displayLabel = discard.displayLabel;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
+        poolSlot.entity.setEulerAngles(0, getDiscardPondTileYawDegrees(seatIndex), 0);
         poolSlot.entity.setPosition(getDiscardPondTileWorldPosition(seatIndex, discardIndex));
         syncSlotTexture(poolSlot);
       });
