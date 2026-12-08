@@ -75,6 +75,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     const displayLabel = getTileDisplayLabel(tileId);
     void tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel);
     void tileTextureCache.ensureLoaded(tileId, displayLabel);
+    void tileTextureCache.ensureDiscardPondSpriteLoaded(tileId, displayLabel);
   }
 
   let hoveredHandTileIndex: number | undefined;

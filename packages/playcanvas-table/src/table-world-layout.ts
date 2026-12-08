@@ -121,6 +121,11 @@ export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
   return new Vec3(0, yawDegrees, 0);
 }
 
+/** Matches bottom caramel lip height in discard pond tile textures (see texture cache). */
+const DISCARD_POND_TEXTURE_BOTTOM_LIP_FRACTION = 38 / 400;
+
 export function getDiscardPondTileHalfExtents(): Vec2 {
-  return new Vec2(DISCARD_TILE_WORLD_WIDTH * 0.5, DISCARD_TILE_WORLD_DEPTH * 0.5);
+  const lipDepth = DISCARD_TILE_WORLD_DEPTH * DISCARD_POND_TEXTURE_BOTTOM_LIP_FRACTION;
+  const totalDepth = DISCARD_TILE_WORLD_DEPTH + lipDepth;
+  return new Vec2(DISCARD_TILE_WORLD_WIDTH * 0.5, totalDepth * 0.5);
 }

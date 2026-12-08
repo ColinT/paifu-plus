@@ -69,6 +69,12 @@ export type PaifuTileTextureCache = {
   readonly getLoadedHandSprite: (tileId: TileId) => Texture | undefined;
   /** Flat face (`front.svg` + suit); no hand-row caramel lip — for discard ponds on the felt. */
   readonly getLoadedTileFace: (tileId: TileId) => Texture | undefined;
+  /** Face-up discard on the felt: face top in texture + caramel strip on texture bottom (seat side). */
+  readonly ensureDiscardPondSpriteLoaded: (
+    tileId: TileId,
+    displayLabel: string,
+  ) => Promise<Texture>;
+  readonly getLoadedDiscardPondSprite: (tileId: TileId) => Texture | undefined;
   readonly destroy: () => void;
 };
 
@@ -81,6 +87,8 @@ export function createPaifuTileTextureCache(
   /** Populated once a hand sprite's promise resolves, so later lookups can be synchronous. */
   const resolvedHandSprites = new Map<TileId, Texture>();
   const resolvedTileFaces = new Map<TileId, Texture>();
+  const discardPondSpriteCache = new Map<TileId, Promise<Texture>>();
+  const resolvedDiscardPondSprites = new Map<TileId, Texture>();
   const ownedTextures: Texture[] = [];
 
   const loadHtmlImage = (url: string): Promise<HTMLImageElement> =>
@@ -266,6 +274,88 @@ export function createPaifuTileTextureCache(
     return texture;
   };
 
+  const composeDiscardPondTileTexture = async (
+    tileId: TileId,
+    displayLabel: string,
+  ): Promise<Texture> => {
+    const normalizedBaseUrl = tileAssetBaseUrl.replace(/\/$/, '');
+    const faceBasename = getTileFaceAssetBasename(tileId);
+    const frontUrl = `${normalizedBaseUrl}/${TILE_FRONT_ASSET_NAME}.svg`;
+    const faceUrl = `${normalizedBaseUrl}/${faceBasename}.svg`;
+
+    const frontImage = await loadHtmlImage(frontUrl);
+    let faceImage: HTMLImageElement | undefined;
+    try {
+      faceImage = await loadHtmlImage(faceUrl);
+    } catch {
+      faceImage = undefined;
+    }
+
+    const bottomLipPx = HAND_TILE_SPRITE_TOP_LIP_PX;
+    const spriteHeight = PAIFU_TILE_FRONT_HEIGHT + bottomLipPx;
+    const lipLayerOriginY = bottomLipPx;
+    const creamBandOriginY = lipLayerOriginY + Math.round(bottomLipPx * 0.4);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = PAIFU_TILE_FRONT_WIDTH;
+    canvas.height = spriteHeight;
+    const context = create2dCanvasContext(canvas);
+    if (context === null) {
+      throw new Error('2d canvas context is required for composed tile textures');
+    }
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+
+    const shapeScratchCanvas = document.createElement('canvas');
+    shapeScratchCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+    shapeScratchCanvas.height = PAIFU_TILE_FRONT_HEIGHT;
+
+    drawFrontShapedLayer(
+      context,
+      frontImage,
+      shapeScratchCanvas,
+      0,
+      lipLayerOriginY,
+      HAND_TILE_SPRITE_CARAMEL_BACK_COLOR,
+    );
+    drawFrontShapedLayer(
+      context,
+      frontImage,
+      shapeScratchCanvas,
+      0,
+      creamBandOriginY,
+      HAND_TILE_SPRITE_CREAM_TOP_COLOR,
+    );
+
+    context.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
+    if (faceImage !== undefined) {
+      context.drawImage(faceImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
+      correctWashedRedInkAfterRasterize(
+        context,
+        0,
+        0,
+        PAIFU_TILE_FRONT_WIDTH,
+        PAIFU_TILE_FRONT_HEIGHT,
+      );
+    } else {
+      context.fillStyle = '#1a1a22';
+      context.font = '600 32px system-ui, "Segoe UI", sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(displayLabel, PAIFU_TILE_FRONT_WIDTH / 2, PAIFU_TILE_FRONT_HEIGHT / 2);
+    }
+
+    const texture = new Texture(graphicsDevice, {
+      width: PAIFU_TILE_FRONT_WIDTH,
+      height: spriteHeight,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: false,
+    });
+    texture.setSource(canvas);
+    ownedTextures.push(texture);
+    return texture;
+  };
+
   return {
     ensureLoaded: (tileId, displayLabel) => {
       const cached = cache.get(tileId);
@@ -319,6 +409,32 @@ export function createPaifuTileTextureCache(
     },
     getLoadedHandSprite: (tileId) => resolvedHandSprites.get(tileId),
     getLoadedTileFace: (tileId) => resolvedTileFaces.get(tileId),
+    ensureDiscardPondSpriteLoaded: (tileId, displayLabel) => {
+      const cached = discardPondSpriteCache.get(tileId);
+      if (cached !== undefined) {
+        return cached;
+      }
+      const pending = composeDiscardPondTileTexture(tileId, displayLabel)
+        .then((texture) => {
+          resolvedDiscardPondSprites.set(tileId, texture);
+          return texture;
+        })
+        .catch((loadError) => {
+          discardPondSpriteCache.delete(tileId);
+          console.warn('Paifu discard pond sprite load failed; using text fallback.', {
+            tileId,
+            tileAssetBaseUrl,
+            loadError,
+          });
+          const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
+          ownedTextures.push(fallbackTexture);
+          resolvedDiscardPondSprites.set(tileId, fallbackTexture);
+          return fallbackTexture;
+        });
+      discardPondSpriteCache.set(tileId, pending);
+      return pending;
+    },
+    getLoadedDiscardPondSprite: (tileId) => resolvedDiscardPondSprites.get(tileId),
     destroy: () => {
       for (const texture of ownedTextures) {
         texture.destroy();
@@ -328,6 +444,8 @@ export function createPaifuTileTextureCache(
       handSpriteCache.clear();
       resolvedHandSprites.clear();
       resolvedTileFaces.clear();
+      discardPondSpriteCache.clear();
+      resolvedDiscardPondSprites.clear();
     },
   };
 }

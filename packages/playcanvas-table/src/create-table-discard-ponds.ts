@@ -94,16 +94,18 @@ export function createTableDiscardPonds(
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedTileFace(tileId);
+    const cachedTexture = tileTextureCache.getLoadedDiscardPondSprite(tileId);
     if (cachedTexture !== undefined) {
       applyTextureToSlot(poolSlot, cachedTexture);
     }
-    void tileTextureCache.ensureLoaded(tileId, poolSlot.displayLabel).then((texture) => {
-      if (poolSlot.tileId !== tileId) {
-        return;
-      }
-      applyTextureToSlot(poolSlot, texture);
-    });
+    void tileTextureCache
+      .ensureDiscardPondSpriteLoaded(tileId, poolSlot.displayLabel)
+      .then((texture) => {
+        if (poolSlot.tileId !== tileId) {
+          return;
+        }
+        applyTextureToSlot(poolSlot, texture);
+      });
   };
 
   const applyDiscardTransform = (
