@@ -105,8 +105,11 @@ export function createTableDiscardPonds(
     poolSlot: DiscardPondPoolSlot,
     seatPosition: Vec3,
     discardIndex: number,
+    activeDiscardCount: number,
   ): void => {
-    poolSlot.entity.setLocalPosition(getDiscardPondTileLocalPosition(seatPosition, discardIndex));
+    poolSlot.entity.setLocalPosition(
+      getDiscardPondTileLocalPosition(seatPosition, discardIndex, activeDiscardCount),
+    );
     const euler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   };
@@ -129,7 +132,7 @@ export function createTableDiscardPonds(
         poolSlot.displayLabel = discard.displayLabel;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
-        applyDiscardTransform(poolSlot, seatPosition, discardIndex);
+        applyDiscardTransform(poolSlot, seatPosition, discardIndex, seat.discards.length);
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {

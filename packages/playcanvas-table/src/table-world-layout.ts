@@ -80,20 +80,31 @@ function getSeatRowTangentXZ(towardCenter: Vec3, out: Vec3): Vec3 {
   return out;
 }
 
+function getDiscardPondFirstRowCenterLocalOffset(seatPosition: Vec3, out: Vec3): Vec3 {
+  const seatAxisLength = Math.hypot(seatPosition.x, seatPosition.z);
+  if (seatAxisLength < 1e-6) {
+    out.set(0, 0, DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
+    return out;
+  }
+  const seatAxisX = seatPosition.x / seatAxisLength;
+  const seatAxisZ = seatPosition.z / seatAxisLength;
+  const firstRowCenterFromTableCenter =
+    TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT +
+    DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET +
+    DISCARD_TILE_WORLD_DEPTH * 0.5;
+  const worldCenterX = seatAxisX * firstRowCenterFromTableCenter;
+  const worldCenterZ = seatAxisZ * firstRowCenterFromTableCenter;
+  out.set(worldCenterX - seatPosition.x, 0, worldCenterZ - seatPosition.z);
+  return out;
+}
+
 /** Discard tile layout in compass-seat anchor local space (anchor origin at marker). */
 export function getDiscardPondLayoutForSeat(seatPosition: Vec3): DiscardPondLayout {
   const towardCenter = getSeatTowardCenterDirectionXZ(seatPosition, scratchTowardCenter);
   const rowTangent = getSeatRowTangentXZ(towardCenter, scratchRowTangent);
   const rowSpan = (DISCARD_POND_TILES_PER_ROW - 1) * DISCARD_TILE_PITCH_ALONG_ROW;
   const halfRowSpan = rowSpan * 0.5;
-  const distanceFromCenter = Math.hypot(seatPosition.x, seatPosition.z);
-  const pondNearEdgeFromCenter =
-    TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT + DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET;
-  const pondCenterDistance = Math.max(
-    0.32,
-    distanceFromCenter - pondNearEdgeFromCenter - DISCARD_TILE_WORLD_DEPTH * 0.5,
-  );
-  scratchPondCenter.copy(towardCenter).mulScalar(pondCenterDistance);
+  getDiscardPondFirstRowCenterLocalOffset(seatPosition, scratchPondCenter);
   scratchFirstTile.copy(scratchPondCenter);
   scratchRowTangent.copy(rowTangent).mulScalar(-halfRowSpan);
   scratchFirstTile.add(scratchRowTangent);
@@ -104,14 +115,51 @@ export function getDiscardPondLayoutForSeat(seatPosition: Vec3): DiscardPondLayo
   };
 }
 
-export function getDiscardPondTileLocalPosition(seatPosition: Vec3, discardIndex: number): Vec3 {
+/**
+ * Shift so the active discard group's centroid sits on the seat → table-center axis (aligned with
+ * the compass widget), not the left end of a six-wide row.
+ */
+export function getDiscardPondActiveGroupCentroidShift(
+  seatPosition: Vec3,
+  activeDiscardCount: number,
+): Vec3 {
+  if (activeDiscardCount <= 0) {
+    return new Vec3(0, 0, 0);
+  }
+  const layout = getDiscardPondLayoutForSeat(seatPosition);
+  getDiscardPondFirstRowCenterLocalOffset(seatPosition, scratchPondCenter);
+  let sumX = 0;
+  let sumZ = 0;
+  for (let discardIndex = 0; discardIndex < activeDiscardCount; discardIndex += 1) {
+    const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
+    const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
+    sumX += layout.firstTileLocalOffset.x + layout.rowStep.x * column + layout.columnStep.x * row;
+    sumZ += layout.firstTileLocalOffset.z + layout.rowStep.z * column + layout.columnStep.z * row;
+  }
+  const centroidX = sumX / activeDiscardCount;
+  const centroidZ = sumZ / activeDiscardCount;
+  return new Vec3(scratchPondCenter.x - centroidX, 0, scratchPondCenter.z - centroidZ);
+}
+
+export function getDiscardPondTileLocalPosition(
+  seatPosition: Vec3,
+  discardIndex: number,
+  activeDiscardCount: number,
+): Vec3 {
   const layout = getDiscardPondLayoutForSeat(seatPosition);
   const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
   const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
+  const centroidShift = getDiscardPondActiveGroupCentroidShift(seatPosition, activeDiscardCount);
   return new Vec3(
-    layout.firstTileLocalOffset.x + layout.rowStep.x * column + layout.columnStep.x * row,
+    layout.firstTileLocalOffset.x +
+      layout.rowStep.x * column +
+      layout.columnStep.x * row +
+      centroidShift.x,
     TABLE_FELT_TOP_Y - seatPosition.y,
-    layout.firstTileLocalOffset.z + layout.rowStep.z * column + layout.columnStep.z * row,
+    layout.firstTileLocalOffset.z +
+      layout.rowStep.z * column +
+      layout.columnStep.z * row +
+      centroidShift.z,
   );
 }
 
