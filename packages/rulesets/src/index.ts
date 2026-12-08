@@ -1,5 +1,5 @@
 export {
-  getConcealedHandCapacityForRulesetId,
+  getNormalHandSizeForRulesetId,
   rulesetRegistry,
   type GameRulesetRegistration,
 } from './registry.js';

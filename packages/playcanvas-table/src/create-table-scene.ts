@@ -92,7 +92,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
-    handScreenUi.ensureHandSlotPoolCapacity(viewModel.concealedHandCapacity);
+    const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
+    handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);
     handScreenUi.updateHover(hoveredHandTileIndex);
   };

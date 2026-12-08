@@ -22,8 +22,8 @@ export type TableViewModel = {
   readonly revision: number;
   readonly phaseLabel: string;
   readonly selfOriginalSeat: OriginalSeat | null;
-  /** Ruleset concealed-hand size at full hand (includes the tsumo / draw slot). */
-  readonly concealedHandCapacity: number;
+  /** Ruleset baseline full-hand concealed count (not an upper bound after kan or kita). */
+  readonly normalHandSize: number;
   readonly handTiles: readonly TableHandTile[];
   readonly seats: readonly TableSeatView[];
 };

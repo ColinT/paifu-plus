@@ -9,7 +9,7 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   id: RulesetId.DrawDiscardDemo,
   tileset: ladderYonmaDrawDiscardTileset(),
   seatCount: 4,
-  concealedHandCapacity: 14,
+  normalHandSize: 14,
   startingScore: 25_000,
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
   matchEngine: drawDiscardMatchEngine,

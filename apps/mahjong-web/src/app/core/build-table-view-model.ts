@@ -8,14 +8,14 @@ import {
   type TileId,
 } from '@paifu/game-protocol';
 import { HandTileSlotKind, type TableHandTile, type TableViewModel } from '@paifu/playcanvas-table';
-import { getConcealedHandCapacityForRulesetId } from '@paifu/rulesets';
+import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 
 export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | null {
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
     return null;
   }
   const matchHand = snapshot.hand;
-  const concealedHandCapacity = getConcealedHandCapacityForRulesetId(snapshot.rulesetId);
+  const normalHandSize = getNormalHandSizeForRulesetId(snapshot.rulesetId);
   const legalDiscardTiles = new Set<TileId>();
   for (const action of matchHand.legalActions) {
     if (action.kind === GameActionKind.Discard) {
@@ -36,7 +36,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     });
   }
   const tsumoIndex = handTiles.length - 1;
-  if (handTiles.length === concealedHandCapacity && tsumoIndex >= 0) {
+  if (handTiles.length === normalHandSize && tsumoIndex >= 0) {
     const tsumoTile = handTiles[tsumoIndex];
     handTiles[tsumoIndex] = {
       ...tsumoTile,
@@ -61,7 +61,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     revision: snapshot.revision,
     phaseLabel: matchHand.kyoku.phase,
     selfOriginalSeat: matchHand.selfOriginalSeat,
-    concealedHandCapacity,
+    normalHandSize,
     handTiles,
     seats,
   };

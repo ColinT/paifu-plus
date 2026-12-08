@@ -38,10 +38,10 @@ export const rulesetRegistry = {
   },
 };
 
-export function getConcealedHandCapacityForRulesetId(rulesetId: string): number {
+export function getNormalHandSizeForRulesetId(rulesetId: string): number {
   const registration = rulesetRegistry.get(rulesetId);
   if (registration === undefined) {
     throw new Error(`Unknown ruleset id "${rulesetId}"`);
   }
-  return registration.matchRuleset.concealedHandCapacity;
+  return registration.matchRuleset.normalHandSize;
 }
