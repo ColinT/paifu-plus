@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Discard rounded prism — per-triangle debug</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #1a1d22;
+        color: #e8eaed;
+        font:
+          13px/1.45 system-ui,
+          Segoe UI,
+          sans-serif;
+      }
+      #panel {
+        position: fixed;
+        left: 12px;
+        top: 12px;
+        z-index: 2;
+        max-width: 320px;
+        padding: 12px 14px;
+        background: rgba(12, 14, 18, 0.92);
+        border: 1px solid #4a5058;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      #panel h1 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #panel p {
+        margin: 0 0 8px;
+        color: #aeb4bc;
+        font-size: 12px;
+      }
+      #panel label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      #stats {
+        margin-top: 10px;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        color: #8fd18f;
+        white-space: pre-wrap;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <aside id="panel">
+      <h1>Banded rounded rectangular prism</h1>
+      <p>
+        Same topology as discard ponds (<code>createRoundedPrismBandedWallMeshes</code>). Each
+        triangle has a unique color.
+      </p>
+      <p>Drag to rotate · scroll to zoom · right-drag pan</p>
+      <label><input type="checkbox" id="wireframe" /> Wireframe overlay</label>
+      <label><input type="checkbox" id="showUV" /> Tint top cap by planar UV</label>
+      <div id="stats"></div>
+    </aside>
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+      const TILE_FACE_WIDTH = 21 / 28;
+      const TILE_FACE_HEIGHT = 1;
+      const TILE_THICKNESS = 16.5 / 28;
+      const LAYOUT_SCALE = 0.26;
+      const THICKNESS_SCALE = 0.72;
+      const WIDTH = TILE_FACE_WIDTH * LAYOUT_SCALE;
+      const DEPTH = TILE_FACE_HEIGHT * LAYOUT_SCALE;
+      const HEIGHT = TILE_THICKNESS * LAYOUT_SCALE * THICKNESS_SCALE;
+      const CORNER_RADIUS_FRACTION = 0.14;
+      const SEGMENTS_PER_CORNER = 8;
+      const CARAMEL_BAND_FRACTION = 2 / 10;
+
+      function sampleRoundedRectangleProfile(
+        halfWidth,
+        halfDepth,
+        cornerRadius,
+        segmentsPerCorner,
+      ) {
+        const points = [];
+        const radius = Math.min(cornerRadius, halfWidth, halfDepth);
+        const innerHalfWidth = halfWidth - radius;
+        const innerHalfDepth = halfDepth - radius;
+
+        const pushArc = (centerX, centerZ, startAngleRadians, endAngleRadians) => {
+          const segmentCount = Math.max(1, segmentsPerCorner);
+          for (let segment = 0; segment <= segmentCount; segment += 1) {
+            const t = segment / segmentCount;
+            const angle = startAngleRadians + (endAngleRadians - startAngleRadians) * t;
+            points.push({
+              x: centerX + Math.cos(angle) * radius,
+              z: centerZ + Math.sin(angle) * radius,
+            });
+          }
+        };
+
+        pushArc(innerHalfWidth, innerHalfDepth, -Math.PI / 2, 0);
+        pushArc(innerHalfWidth, -innerHalfDepth, 0, Math.PI / 2);
+        pushArc(-innerHalfWidth, -innerHalfDepth, Math.PI / 2, Math.PI);
+        pushArc(-innerHalfWidth, innerHalfDepth, Math.PI, (3 * Math.PI) / 2);
+
+        if (points.length > 1) {
+          const first = points[0];
+          const last = points[points.length - 1];
+          if (Math.hypot(first.x - last.x, first.z - last.z) < 1e-5) {
+            points.pop();
+          }
+        }
+        return points;
+      }
+
+      function buildWallMesh(
+        profile,
+        pointCount,
+        halfWidth,
+        width,
+        halfDepth,
+        depth,
+        bottomY,
+        topY,
+      ) {
+        const positions = [];
+        const uvs = [];
+        const indices = [];
+
+        const pushRing = (y) => {
+          for (const point of profile) {
+            positions.push(point.x, y, point.z);
+            uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
+          }
+        };
+
+        pushRing(bottomY);
+        const bottomRingStart = 0;
+        pushRing(topY);
+        const topRingStart = pointCount;
+
+        for (let index = 0; index < pointCount; index += 1) {
+          const next = (index + 1) % pointCount;
+          indices.push(
+            bottomRingStart + index,
+            topRingStart + index,
+            topRingStart + next,
+            bottomRingStart + index,
+            topRingStart + next,
+            bottomRingStart + next,
+          );
+        }
+
+        return { positions, indices, uvs };
+      }
+
+      function buildPlanarUvTopCap(profile, pointCount, halfWidth, width, halfDepth, depth, y) {
+        const positions = [];
+        const uvs = [];
+        const indices = [];
+
+        for (const point of profile) {
+          positions.push(point.x, y, point.z);
+          uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
+        }
+
+        const centerIndex = pointCount;
+        positions.push(0, y, 0);
+        uvs.push(0.5, 0.5);
+
+        for (let index = 0; index < pointCount; index += 1) {
+          const next = (index + 1) % pointCount;
+          indices.push(centerIndex, next, index);
+        }
+
+        return { positions, indices, uvs };
+      }
+
+      function buildBandedMeshes() {
+        const halfWidth = WIDTH * 0.5;
+        const halfDepth = DEPTH * 0.5;
+        const cornerRadius = Math.min(halfWidth, halfDepth) * CORNER_RADIUS_FRACTION;
+        const profile = sampleRoundedRectangleProfile(
+          halfWidth,
+          halfDepth,
+          cornerRadius,
+          SEGMENTS_PER_CORNER,
+        );
+        const pointCount = profile.length;
+        const splitY = HEIGHT * CARAMEL_BAND_FRACTION;
+
+        return [
+          {
+            name: 'lowerMesh (caramel walls)',
+            ...buildWallMesh(profile, pointCount, halfWidth, WIDTH, halfDepth, DEPTH, 0, splitY),
+          },
+          {
+            name: 'upperMesh (cream walls)',
+            ...buildWallMesh(
+              profile,
+              pointCount,
+              halfWidth,
+              WIDTH,
+              halfDepth,
+              DEPTH,
+              splitY,
+              HEIGHT,
+            ),
+          },
+          {
+            name: 'topFaceMesh (textured cap)',
+            ...buildPlanarUvTopCap(profile, pointCount, halfWidth, WIDTH, halfDepth, DEPTH, HEIGHT),
+          },
+        ];
+      }
+
+      function hueForTriangle(triangleIndex) {
+        const hue = (triangleIndex * 0.618033988749895) % 1;
+        const color = new THREE.Color();
+        color.setHSL(hue, 0.72, 0.52);
+        return color;
+      }
+
+      function uvTintColor(u, v) {
+        return new THREE.Color(u, v, 0.35);
+      }
+
+      function meshDataToThree(data, partIndex, options) {
+        const { positions, indices, uvs, name } = data;
+        const posOut = [];
+        const colOut = [];
+        let triangleIndex = 0;
+        for (let offset = 0; offset < indices.length; offset += 3) {
+          const triangleColor =
+            options.uvTint && name.includes('topFace')
+              ? null
+              : hueForTriangle(partIndex * 10000 + triangleIndex);
+          triangleIndex += 1;
+          for (let vertex = 0; vertex < 3; vertex += 1) {
+            const vertexIndex = indices[offset + vertex];
+            posOut.push(
+              positions[vertexIndex * 3],
+              positions[vertexIndex * 3 + 1],
+              positions[vertexIndex * 3 + 2],
+            );
+            let color = triangleColor;
+            if (color === null && uvs) {
+              const u = uvs[vertexIndex * 2];
+              const v = uvs[vertexIndex * 2 + 1];
+              color = uvTintColor(u, v);
+            }
+            colOut.push(color.r, color.g, color.b);
+          }
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(posOut, 3));
+        geometry.setAttribute('color', new THREE.Float32BufferAttribute(colOut, 3));
+        geometry.computeVertexNormals();
+        const material = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          side: THREE.DoubleSide,
+          roughness: 0.85,
+          metalness: 0,
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.name = name;
+        return mesh;
+      }
+
+      const statsEl = document.getElementById('stats');
+      const banded = buildBandedMeshes();
+      let totalTriangles = 0;
+      const lines = [
+        `width ${WIDTH.toFixed(4)} · depth ${DEPTH.toFixed(4)} · height ${HEIGHT.toFixed(4)}`,
+        `corner ${CORNER_RADIUS_FRACTION} · profile verts ${banded[0].positions.length / 3 / 2}`,
+      ];
+      for (const part of banded) {
+        const triCount = part.indices.length / 3;
+        totalTriangles += triCount;
+        lines.push(`${part.name}: ${triCount} tris`);
+      }
+      lines.push(`total: ${totalTriangles} triangles`);
+      statsEl.textContent = lines.join('\n');
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a1d22);
+
+      const camera = new THREE.PerspectiveCamera(
+        45,
+        window.innerWidth / window.innerHeight,
+        0.01,
+        100,
+      );
+      camera.position.set(0.55, 0.45, 0.55);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, HEIGHT * 0.5, 0);
+      controls.update();
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const key = new THREE.DirectionalLight(0xffffff, 1.1);
+      key.position.set(2, 4, 3);
+      scene.add(key);
+
+      const root = new THREE.Group();
+      const meshParts = [];
+      banded.forEach((data, partIndex) => {
+        const mesh = meshDataToThree(data, partIndex, { uvTint: false });
+        root.add(mesh);
+        meshParts.push(mesh);
+      });
+
+      const scale = 3.5 / Math.max(WIDTH, DEPTH);
+      root.scale.setScalar(scale);
+      scene.add(root);
+
+      const grid = new THREE.GridHelper(4, 20, 0x3d4450, 0x2a2f38);
+      grid.position.y = 0;
+      scene.add(grid);
+
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(meshParts[0].geometry),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }),
+      );
+      wire.visible = false;
+      root.add(wire);
+
+      document.getElementById('wireframe').addEventListener('change', (event) => {
+        const checked = event.target.checked;
+        for (const mesh of meshParts) {
+          mesh.material.wireframe = checked;
+        }
+      });
+
+      document.getElementById('showUV').addEventListener('change', (event) => {
+        const checked = event.target.checked;
+        root.clear();
+        meshParts.length = 0;
+        banded.forEach((data, partIndex) => {
+          const mesh = meshDataToThree(data, partIndex, { uvTint: checked });
+          root.add(mesh);
+          meshParts.push(mesh);
+        });
+        if (document.getElementById('wireframe').checked) {
+          for (const mesh of meshParts) {
+            mesh.material.wireframe = true;
+          }
+        }
+      });
+
+      function onResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      window.addEventListener('resize', onResize);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    </script>
+  </body>
+</html>
