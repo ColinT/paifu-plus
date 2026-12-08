@@ -9,8 +9,6 @@ import type { TableHandTile } from './table-view-model.js';
 export const HAND_UI_REFERENCE_WIDTH_PX = 1280;
 export const HAND_UI_REFERENCE_HEIGHT_PX = 720;
 
-export const HAND_UI_STRIP_HEIGHT_PX = 196;
-
 /** Gapless slot pitch in screen pixels. */
 export const HAND_UI_SLOT_WIDTH_PX = 56;
 
@@ -20,8 +18,6 @@ export const HAND_UI_HOVER_LIFT_PX = 46;
 
 /** Gap between the bottom edge of the screen and the bottom edge of a hand tile slot. */
 export const HAND_UI_SLOT_BOTTOM_PADDING_PX = 24;
-
-export const HAND_UI_STRIP_FELT_COLOR_HEX = '#2a8d57';
 
 export function getHandUiSlotCenterPositionsPx(
   handTiles: readonly TableHandTile[],

@@ -19,14 +19,10 @@ import {
   Vec3,
   ElementInput,
 } from 'playcanvas';
-import type { TileId } from '@paifu/game-protocol';
-import {
-  createHandScreenUi,
-  type HandLayoutDebugSlot,
-  type HandScreenSlotRecord,
-} from './create-hand-screen-ui.js';
+import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
+import { createHandScreenUi, type HandLayoutDebugSlot } from './create-hand-screen-ui.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
-import type { TableHandTile, TableViewModel } from './table-view-model.js';
+import type { TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -36,8 +32,6 @@ export type TableSceneOptions = {
 };
 
 export type TableSceneHandDebugOptions = {
-  readonly magentaHandClear?: boolean;
-  readonly magentaStripBackdrop?: boolean;
   readonly freezeTileLift?: boolean;
 };
 
@@ -76,25 +70,24 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  let slotRecords: HandScreenSlotRecord[] = [];
-  let handRebuildGeneration = 0;
+  // Prewarm every known tile's hand sprite so a hand update rarely has to wait on a texture load.
+  for (const tileId of Object.values(TileId)) {
+    void tileTextureCache.ensureHandSpriteLoaded(tileId, getTileDisplayLabel(tileId));
+  }
+
   let hoveredHandTileIndex: number | undefined;
   let freezeTileLift = false;
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
-    onDiscardHandTileIndex: (handTileIndex) => {
-      const record = slotRecords[handTileIndex];
-      if (record === undefined || !record.isDiscardable) {
-        return;
-      }
-      options.onDiscardTile?.(record.tileId);
+    onDiscardTileId: (tileId) => {
+      options.onDiscardTile?.(tileId);
     },
     onHoverHandTileIndex: (handTileIndex) => {
       if (handTileIndex === hoveredHandTileIndex) {
         return;
       }
       hoveredHandTileIndex = handTileIndex;
-      handScreenUi.updateHover(slotRecords, hoveredHandTileIndex, freezeTileLift);
+      handScreenUi.updateHover(hoveredHandTileIndex, freezeTileLift);
     },
   });
 
@@ -111,32 +104,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
-    const rebuildGeneration = handRebuildGeneration + 1;
-    handRebuildGeneration = rebuildGeneration;
-    void handScreenUi.rebuildHandRowAsync(viewModel.handTiles).then((nextSlotRecords) => {
-      if (rebuildGeneration !== handRebuildGeneration) {
-        return;
-      }
-      slotRecords = nextSlotRecords;
-      handScreenUi.updateHover(slotRecords, hoveredHandTileIndex, freezeTileLift);
-    });
+    handScreenUi.setHandTiles(viewModel.handTiles);
+    handScreenUi.updateHover(hoveredHandTileIndex, freezeTileLift);
   };
 
   return {
     setViewModel: syncViewModel,
-    getHandLayoutDebug: () => handScreenUi.getHandLayoutDebug(slotRecords, hoveredHandTileIndex),
+    getHandLayoutDebug: () => handScreenUi.getHandLayoutDebug(hoveredHandTileIndex),
     setHandDebugOptions: (debugOptions) => {
       if (debugOptions.freezeTileLift !== undefined) {
         freezeTileLift = debugOptions.freezeTileLift;
-        handScreenUi.updateHover(slotRecords, hoveredHandTileIndex, freezeTileLift);
-      }
-      if (debugOptions.magentaHandClear === true || debugOptions.magentaStripBackdrop === true) {
-        handScreenUi.setStripMagentaDebug(true);
-      } else if (
-        debugOptions.magentaHandClear === false ||
-        debugOptions.magentaStripBackdrop === false
-      ) {
-        handScreenUi.setStripMagentaDebug(false);
+        handScreenUi.updateHover(hoveredHandTileIndex, freezeTileLift);
       }
     },
     destroy: () => {
@@ -213,7 +191,9 @@ function createTableSurface(app: AppBase): Entity {
 }
 
 function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableViewModel): void {
-  root.children.forEach((child) => child.destroy());
+  // `destroy()` synchronously splices itself out of the live `children` array, so iterate a
+  // decoupled copy rather than the getter's backing array.
+  [...root.children].forEach((child) => child.destroy());
   const compassOffsets = [
     new Vec3(0, 0.2, -2.4),
     new Vec3(2.4, 0.2, 0),

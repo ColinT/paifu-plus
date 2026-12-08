@@ -9,16 +9,64 @@ const PAIFU_TILE_FRONT_HEIGHT = 400;
 
 const TILE_FRONT_ASSET_NAME = 'front';
 
-/** 2D faux-3D crown above the face (cream + caramel band). */
-const HAND_TILE_SPRITE_TOP_LIP_PX = 38;
-const HAND_TILE_SPRITE_CARAMEL_BAND_PX = 11;
-const HAND_TILE_SPRITE_CREAM_LIP_COLOR = '#f5f0e6';
-const HAND_TILE_SPRITE_CARAMEL_COLOR = '#e8c84a';
+/**
+ * Canvas rasterization (vs CSS-layered SVG in paifu-plus) pulls red ink toward dusty rose.
+ * Nudge dominant-red face pixels back toward a clear mahjong red after the face layer is drawn.
+ */
+function correctWashedRedInkAfterRasterize(
+  context: CanvasRenderingContext2D,
+  originX: number,
+  originY: number,
+  width: number,
+  height: number,
+): void {
+  const imageData = context.getImageData(originX, originY, width, height);
+  const pixels = imageData.data;
+  for (let index = 0; index < pixels.length; index += 4) {
+    const red = pixels[index] ?? 0;
+    const green = pixels[index + 1] ?? 0;
+    const blue = pixels[index + 2] ?? 0;
+    const alpha = pixels[index + 3] ?? 0;
+    if (alpha < 140) {
+      continue;
+    }
+    if (red < green + 35 || red < blue + 35 || red < 95) {
+      continue;
+    }
+    pixels[index] = Math.min(255, Math.round(red * 1.06 + 18));
+    pixels[index + 1] = Math.max(0, Math.round(green * 0.58));
+    pixels[index + 2] = Math.max(0, Math.round(blue * 0.58));
+  }
+  context.putImageData(imageData, originX, originY);
+}
+
+function create2dCanvasContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
+  const colorSpaceOptions = { colorSpace: 'srgb' as PredefinedColorSpace };
+  return (canvas.getContext('2d', colorSpaceOptions) ??
+    canvas.getContext('2d')) as CanvasRenderingContext2D | null;
+}
+
+/**
+ * Extra height above the face so caramel/cream layers can stack with y-offsets (same footprint as
+ * `front.svg`, masked to its rounded shape).
+ */
+export const HAND_TILE_SPRITE_TOP_LIP_PX = 38;
+
+/** Darker than the ivory face; visible band uses 6 parts of the lip stack. */
+const HAND_TILE_SPRITE_CREAM_TOP_COLOR = '#c9bba8';
+/** Tile back / caramel edge; visible band uses 4 parts of the lip stack. */
+const HAND_TILE_SPRITE_CARAMEL_BACK_COLOR = '#d4a82e';
 
 export type PaifuTileTextureCache = {
   readonly ensureLoaded: (tileId: TileId, displayLabel: string) => Promise<Texture>;
   /** Face + painted top lip for screen UI (taller canvas). */
   readonly ensureHandSpriteLoaded: (tileId: TileId, displayLabel: string) => Promise<Texture>;
+  /**
+   * Synchronous lookup for a hand sprite that has already finished loading. Returns `undefined`
+   * while the load is still in flight (or has not been requested yet) so hand UI updates never
+   * need to `await` a texture before patching the scene.
+   */
+  readonly getLoadedHandSprite: (tileId: TileId) => Texture | undefined;
   readonly destroy: () => void;
 };
 
@@ -28,6 +76,8 @@ export function createPaifuTileTextureCache(
 ): PaifuTileTextureCache {
   const cache = new Map<TileId, Promise<Texture>>();
   const handSpriteCache = new Map<TileId, Promise<Texture>>();
+  /** Populated once a hand sprite's promise resolves, so later lookups can be synchronous. */
+  const resolvedHandSprites = new Map<TileId, Texture>();
   const ownedTextures: Texture[] = [];
 
   const loadHtmlImage = (url: string): Promise<HTMLImageElement> =>
@@ -37,6 +87,41 @@ export function createPaifuTileTextureCache(
       image.onerror = () => reject(new Error(`Failed to load tile image: ${url}`));
       image.src = url;
     });
+
+  /**
+   * Paints a solid fill clipped to the same silhouette as `front.svg` (shared border radius).
+   */
+  const drawFrontShapedLayer = (
+    context: CanvasRenderingContext2D,
+    frontImage: HTMLImageElement,
+    scratchCanvas: HTMLCanvasElement,
+    originX: number,
+    originY: number,
+    fillColor: string,
+  ): void => {
+    const scratchContext = scratchCanvas.getContext('2d');
+    if (scratchContext === null) {
+      return;
+    }
+    scratchContext.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+    scratchContext.fillStyle = fillColor;
+    scratchContext.fillRect(0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
+    scratchContext.globalCompositeOperation = 'destination-in';
+    scratchContext.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
+    scratchContext.globalCompositeOperation = 'source-over';
+    context.drawImage(scratchCanvas, originX, originY);
+  };
+
+  const getHandSpriteLayerOffsets = (): {
+    readonly caramelBackY: number;
+    readonly creamTopY: number;
+    readonly frontY: number;
+  } => {
+    const caramelBackY = 0;
+    const creamTopY = Math.round(HAND_TILE_SPRITE_TOP_LIP_PX * 0.4);
+    const frontY = HAND_TILE_SPRITE_TOP_LIP_PX;
+    return { caramelBackY, creamTopY, frontY };
+  };
 
   const composePaifuTileTexture = async (
     tileId: TileId,
@@ -58,7 +143,7 @@ export function createPaifuTileTextureCache(
     const canvas = document.createElement('canvas');
     canvas.width = PAIFU_TILE_FRONT_WIDTH;
     canvas.height = PAIFU_TILE_FRONT_HEIGHT;
-    const context = canvas.getContext('2d');
+    const context = create2dCanvasContext(canvas);
     if (context === null) {
       throw new Error('2d canvas context is required for composed tile textures');
     }
@@ -101,27 +186,42 @@ export function createPaifuTileTextureCache(
       faceImage = undefined;
     }
 
-    const spriteHeight = PAIFU_TILE_FRONT_HEIGHT + HAND_TILE_SPRITE_TOP_LIP_PX;
+    const layerOffsets = getHandSpriteLayerOffsets();
+    const spriteHeight = layerOffsets.frontY + PAIFU_TILE_FRONT_HEIGHT;
     const canvas = document.createElement('canvas');
     canvas.width = PAIFU_TILE_FRONT_WIDTH;
     canvas.height = spriteHeight;
-    const context = canvas.getContext('2d');
+    const context = create2dCanvasContext(canvas);
     if (context === null) {
       throw new Error('2d canvas context is required for composed tile textures');
     }
-    context.fillStyle = HAND_TILE_SPRITE_CARAMEL_COLOR;
-    context.fillRect(0, 0, PAIFU_TILE_FRONT_WIDTH, HAND_TILE_SPRITE_CARAMEL_BAND_PX);
-    context.fillStyle = HAND_TILE_SPRITE_CREAM_LIP_COLOR;
-    context.fillRect(
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+
+    const shapeScratchCanvas = document.createElement('canvas');
+    shapeScratchCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+    shapeScratchCanvas.height = PAIFU_TILE_FRONT_HEIGHT;
+
+    drawFrontShapedLayer(
+      context,
+      frontImage,
+      shapeScratchCanvas,
       0,
-      HAND_TILE_SPRITE_CARAMEL_BAND_PX,
-      PAIFU_TILE_FRONT_WIDTH,
-      HAND_TILE_SPRITE_TOP_LIP_PX - HAND_TILE_SPRITE_CARAMEL_BAND_PX,
+      layerOffsets.caramelBackY,
+      HAND_TILE_SPRITE_CARAMEL_BACK_COLOR,
+    );
+    drawFrontShapedLayer(
+      context,
+      frontImage,
+      shapeScratchCanvas,
+      0,
+      layerOffsets.creamTopY,
+      HAND_TILE_SPRITE_CREAM_TOP_COLOR,
     );
     context.drawImage(
       frontImage,
       0,
-      HAND_TILE_SPRITE_TOP_LIP_PX,
+      layerOffsets.frontY,
       PAIFU_TILE_FRONT_WIDTH,
       PAIFU_TILE_FRONT_HEIGHT,
     );
@@ -129,7 +229,14 @@ export function createPaifuTileTextureCache(
       context.drawImage(
         faceImage,
         0,
-        HAND_TILE_SPRITE_TOP_LIP_PX,
+        layerOffsets.frontY,
+        PAIFU_TILE_FRONT_WIDTH,
+        PAIFU_TILE_FRONT_HEIGHT,
+      );
+      correctWashedRedInkAfterRasterize(
+        context,
+        0,
+        layerOffsets.frontY,
         PAIFU_TILE_FRONT_WIDTH,
         PAIFU_TILE_FRONT_HEIGHT,
       );
@@ -141,7 +248,7 @@ export function createPaifuTileTextureCache(
       context.fillText(
         displayLabel,
         PAIFU_TILE_FRONT_WIDTH / 2,
-        HAND_TILE_SPRITE_TOP_LIP_PX + PAIFU_TILE_FRONT_HEIGHT / 2,
+        layerOffsets.frontY + PAIFU_TILE_FRONT_HEIGHT / 2,
       );
     }
 
@@ -181,20 +288,27 @@ export function createPaifuTileTextureCache(
       if (cached !== undefined) {
         return cached;
       }
-      const pending = composeHandTileSpriteTexture(tileId, displayLabel).catch((loadError) => {
-        handSpriteCache.delete(tileId);
-        console.warn('Paifu hand tile sprite load failed; using text fallback.', {
-          tileId,
-          tileAssetBaseUrl,
-          loadError,
+      const pending = composeHandTileSpriteTexture(tileId, displayLabel)
+        .then((texture) => {
+          resolvedHandSprites.set(tileId, texture);
+          return texture;
+        })
+        .catch((loadError) => {
+          handSpriteCache.delete(tileId);
+          console.warn('Paifu hand tile sprite load failed; using text fallback.', {
+            tileId,
+            tileAssetBaseUrl,
+            loadError,
+          });
+          const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
+          ownedTextures.push(fallbackTexture);
+          resolvedHandSprites.set(tileId, fallbackTexture);
+          return fallbackTexture;
         });
-        const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
-        ownedTextures.push(fallbackTexture);
-        return fallbackTexture;
-      });
       handSpriteCache.set(tileId, pending);
       return pending;
     },
+    getLoadedHandSprite: (tileId) => resolvedHandSprites.get(tileId),
     destroy: () => {
       for (const texture of ownedTextures) {
         texture.destroy();
@@ -202,6 +316,7 @@ export function createPaifuTileTextureCache(
       ownedTextures.length = 0;
       cache.clear();
       handSpriteCache.clear();
+      resolvedHandSprites.clear();
     },
   };
 }

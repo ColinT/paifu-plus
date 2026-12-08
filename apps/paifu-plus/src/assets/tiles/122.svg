@@ -57,7 +57,7 @@
        id="linearGradient10055"
        osb:paint="solid">
       <stop
-         style="stop-color:#ce1914;stop-opacity:1;"
+         style="stop-color:#c91820;stop-opacity:1;"
          offset="0"
          id="stop10057" />
     </linearGradient>
@@ -72,7 +72,7 @@
       <path
          id="path4978"
          d="M 0,0 5,-5 -12.5,0 5,5 0,0 Z"
-         style="fill:#ce1914;fill-opacity:1;fill-rule:evenodd;stroke:#ce1914;stroke-width:1pt;stroke-opacity:1"
+         style="fill:#c91820;fill-opacity:1;fill-rule:evenodd;stroke:#c91820;stroke-width:1pt;stroke-opacity:1"
          transform="matrix(0.8,0,0,0.8,10,0)"
          inkscape:connector-curvature="0" />
     </marker>
@@ -80,7 +80,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipPath4243">
       <circle
-         style="opacity:1;fill:#ce1914;fill-opacity:0.29670332;fill-rule:nonzero;stroke:#ce1914;stroke-width:19.13299942;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         style="opacity:1;fill:#c91820;fill-opacity:0.29670332;fill-rule:nonzero;stroke:#c91820;stroke-width:19.13299942;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
          id="circle4245"
          cx="-264.65997"
          cy="-198.20665"
@@ -90,7 +90,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipPath7847">
       <ellipse
-         style="opacity:1;fill:#ce1914;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         style="opacity:1;fill:#c91820;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
          id="ellipse7849"
          cx="394"
          cy="552.36218"
@@ -101,7 +101,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipPath4243-1">
       <circle
-         style="opacity:1;fill:#ce1914;fill-opacity:0.29670332;fill-rule:nonzero;stroke:#ce1914;stroke-width:19.13299942;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         style="opacity:1;fill:#c91820;fill-opacity:0.29670332;fill-rule:nonzero;stroke:#c91820;stroke-width:19.13299942;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
          id="circle4245-4"
          cx="-264.65997"
          cy="-198.20665"
@@ -111,7 +111,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipPath7876">
       <circle
-         style="opacity:1;fill:#ce1914;fill-opacity:0.29670332;fill-rule:nonzero;stroke:#ce1914;stroke-width:19.13299942;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         style="opacity:1;fill:#c91820;fill-opacity:0.29670332;fill-rule:nonzero;stroke:#c91820;stroke-width:19.13299942;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
          id="circle7878"
          cx="-264.65997"
          cy="-198.20665"
@@ -121,7 +121,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipPath14693">
       <rect
-         style="opacity:1;fill:#ce1914;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         style="opacity:1;fill:#c91820;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
          id="rect14695"
          width="131.78395"
          height="168.82127"
@@ -135,7 +135,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipPath14952">
       <ellipse
-         style="opacity:1;fill:#ce1914;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         style="opacity:1;fill:#c91820;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
          id="ellipse14954"
          cx="-271.34384"
          cy="647.25604"
@@ -153,8 +153,8 @@
   </defs>
   <sodipodi:namedview
      id="base"
-     pagecolor="#ce1914"
-     bordercolor="#ce1914"
+     pagecolor="#c91820"
+     bordercolor="#c91820"
      borderopacity="1"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
@@ -177,9 +177,9 @@
        id="grid4774"
        visible="true"
        dotted="false"
-       color="#ce1914"
+       color="#c91820"
        opacity="0.03921569"
-       empcolor="#ce1914"
+       empcolor="#c91820"
        empopacity="0.07843137"
        enabled="false" />
     <sodipodi:guide
@@ -219,13 +219,13 @@
          transform="matrix(0.76584228,0,0,0.76584228,512.08203,490.47575)"
          id="g4360">
         <circle
-           style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:#ce1914;stroke-width:17.21711159;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+           style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:#c91820;stroke-width:17.21711159;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
            id="path15137"
            cx="-472.78326"
            cy="341.25565"
            r="107.56709" />
         <circle
-           style="opacity:1;fill:#ce1914;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0"
+           style="opacity:1;fill:#c91820;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0"
            id="path15137-2"
            cx="-472.78326"
            cy="341.62653"
@@ -313,13 +313,13 @@
            cy="341.25565"
            cx="-472.78326"
            id="circle7559"
-           style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:#ce1914;stroke-width:17.21711159;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+           style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:#c91820;stroke-width:17.21711159;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
         <circle
            r="87.813393"
            cy="341.62653"
            cx="-472.78326"
            id="circle7561"
-           style="opacity:1;fill:#ce1914;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0" />
+           style="opacity:1;fill:#c91820;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0" />
         <g
            inkscape:transform-center-x="-8.4743063"
            transform="matrix(0.10477442,0,0,0.08587532,-506.32882,359.1076)"
