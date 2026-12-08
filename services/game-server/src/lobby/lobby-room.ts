@@ -381,7 +381,7 @@ export class LobbyRoom {
       if (this.activeHand.kind !== ActiveHandKind.Present) break;
       const record = this.activeHand.record;
       const kyoku: KyokuState = engine.project(record, matchRuleset);
-      if (kyoku.phase === KyokuTurnPhase.Ended || kyoku.turnOriginalSeat === null) break;
+      if (kyoku.phase !== KyokuTurnPhase.Discard) break;
       const turnOriginalSeat = kyoku.turnOriginalSeat;
       const chairIndex = originalSeatOrdinal(turnOriginalSeat);
       if (this.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) break;

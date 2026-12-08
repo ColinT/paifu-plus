@@ -7,6 +7,7 @@ import {
   nextOriginalSeat,
   OriginalSeat,
   gameActionFromWire,
+  kyokuStateSharedFields,
   removeDiscardedTile,
   sortHand,
   type DealKyokuEvent,
@@ -69,42 +70,42 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     deadWall: [],
     doraIndicators: [],
     uraIndicators: [],
-    turnOriginalSeat: dealerOriginalSeat,
     phase: KyokuTurnPhase.Discard,
-    lastDiscard: null,
+    turnOriginalSeat: dealerOriginalSeat,
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
-    handEnd: null,
-    exhaustiveDraw: null,
   };
 }
 
-function endExhaustive(state: KyokuState): void {
-  state.handEnd = {
-    kind: HandEndKind.Ryuukyoku,
-    scoreDeltas: [0, 0, 0, 0],
-    tenpaiSeats: [],
+function endExhaustive(state: KyokuState): KyokuState {
+  return {
+    ...kyokuStateSharedFields(state),
+    phase: KyokuTurnPhase.Ended,
+    handEnd: {
+      kind: HandEndKind.Ryuukyoku,
+      scoreDeltas: [0, 0, 0, 0],
+      tenpaiSeats: [],
+    },
   };
-  state.phase = KyokuTurnPhase.Ended;
-  state.turnOriginalSeat = null;
 }
 
-function drawForSeat(state: KyokuState, originalSeat: OriginalSeat): boolean {
+function drawForSeat(state: KyokuState, originalSeat: OriginalSeat): KyokuState {
   if (state.wall.length === 0) {
-    endExhaustive(state);
-    return false;
+    return endExhaustive(state);
   }
   const catalog = state.tileCatalog;
   const drawn = drawFromWall(state.wall, 1);
-  state.wall = drawn.remaining;
   const tile = drawn.drawn[0]!;
   const player = state.players[originalSeat];
   player.concealed = sortHand(catalog, [...player.concealed, tile]);
   player.lastDrawnTile = tile;
-  state.turnOriginalSeat = originalSeat;
-  state.phase = KyokuTurnPhase.Discard;
-  return true;
+  return {
+    ...kyokuStateSharedFields(state),
+    wall: drawn.remaining,
+    phase: KyokuTurnPhase.Discard,
+    turnOriginalSeat: originalSeat,
+  };
 }
 
 function applyDiscard(
@@ -112,15 +113,22 @@ function applyDiscard(
   originalSeat: OriginalSeat,
   tile: TileId,
   source: DiscardSource,
-): void {
+): KyokuState {
+  if (state.phase !== KyokuTurnPhase.Discard) {
+    throw new Error('discard outside discard phase');
+  }
   const player = state.players[originalSeat];
   removeDiscardedTile(player, tile, source);
   player.discards.push({ tile, tsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
-  state.lastDiscard = { tile, seat: originalSeat };
-  state.phase = KyokuTurnPhase.Draw;
+
+  const afterDiscard: KyokuState = {
+    ...kyokuStateSharedFields(state),
+    phase: KyokuTurnPhase.Draw,
+    turnOriginalSeat: originalSeat,
+  };
   const next = nextOriginalSeat(originalSeat);
-  if (!drawForSeat(state, next)) return;
+  return drawForSeat(afterDiscard, next);
 }
 
 export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRuleset): KyokuState {
@@ -136,11 +144,19 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
       if (decoded.kind !== GameActionKind.Discard) {
         throw new Error(`draw-discard demo only supports discard, got ${decoded.kind}`);
       }
-      applyDiscard(state, event.seat, decoded.tile, decoded.source);
+      state = applyDiscard(state, event.seat, decoded.tile, decoded.source);
       if (state.phase === KyokuTurnPhase.Ended) break;
     }
     if (event.kind === KyokuEventKind.HandEnd) {
-      state.phase = KyokuTurnPhase.Ended;
+      state = {
+        ...kyokuStateSharedFields(state),
+        phase: KyokuTurnPhase.Ended,
+        handEnd: {
+          kind: HandEndKind.Ryuukyoku,
+          scoreDeltas: [0, 0, 0, 0],
+          tenpaiSeats: [],
+        },
+      };
     }
   }
 

@@ -28,26 +28,13 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
     case KyokuTurnPhase.Waiting:
       return { ...base, phase: KyokuTurnPhase.Waiting };
     case KyokuTurnPhase.Draw:
-      if (kyoku.turnOriginalSeat === null) {
-        throw new Error('kyoku invariant: turnOriginalSeat required in draw phase');
-      }
       return { ...base, phase: KyokuTurnPhase.Draw, turnOriginalSeat: kyoku.turnOriginalSeat };
     case KyokuTurnPhase.Discard:
-      if (kyoku.turnOriginalSeat === null) {
-        throw new Error('kyoku invariant: turnOriginalSeat required in discard phase');
-      }
       return { ...base, phase: KyokuTurnPhase.Discard, turnOriginalSeat: kyoku.turnOriginalSeat };
     case KyokuTurnPhase.ExhaustiveDraw: {
-      if (kyoku.turnOriginalSeat === null || kyoku.exhaustiveDraw === null) {
-        throw new Error('kyoku invariant: exhaustive draw phase requires turn and progress');
-      }
-      const declarationStatuses = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat) => {
-        const declared = kyoku.exhaustiveDraw!.declarations[originalSeat];
-        if (declared === null) return ExhaustiveDrawDeclarationStatus.Pending;
-        return declared
-          ? ExhaustiveDrawDeclarationStatus.Tenpai
-          : ExhaustiveDrawDeclarationStatus.Noten;
-      }) as [
+      const declarationStatuses = ORIGINAL_SEATS_COMPASS_ORDER.map(
+        (originalSeat) => kyoku.exhaustiveDraw.declarations[originalSeat],
+      ) as [
         ExhaustiveDrawDeclarationStatus,
         ExhaustiveDrawDeclarationStatus,
         ExhaustiveDrawDeclarationStatus,
@@ -61,9 +48,6 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
       };
     }
     case KyokuTurnPhase.ClaimWindow:
-      if (kyoku.lastDiscard === null) {
-        throw new Error('kyoku invariant: lastDiscard required in claim_window phase');
-      }
       return {
         ...base,
         phase: KyokuTurnPhase.ClaimWindow,
@@ -73,16 +57,13 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
         },
       };
     case KyokuTurnPhase.Ended:
-      if (kyoku.handEnd === null) {
-        throw new Error('kyoku invariant: handEnd required in ended phase');
-      }
       return {
         ...base,
         phase: KyokuTurnPhase.Ended,
         handEnd: toHandEnd(kyoku.handEnd),
       };
     default: {
-      const _exhaustive: never = kyoku.phase;
+      const _exhaustive: never = kyoku;
       throw new Error(`kyoku invariant: unknown phase ${String(_exhaustive)}`);
     }
   }

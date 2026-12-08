@@ -1,4 +1,6 @@
+import { KyokuTurnPhase } from '@paifu/game-protocol';
 import type { KyokuState } from './kyoku-state.js';
+import { kyokuStateSharedFields } from './kyoku-state.js';
 import { mapKyokuPlayers } from './kyoku-players.js';
 import type { PlayerState } from './player-state.js';
 import type { OriginalSeat } from './seats/original-seat.js';
@@ -12,10 +14,11 @@ function clonePlayer(player: PlayerState): PlayerState {
 }
 
 function cloneKyokuState(state: KyokuState): KyokuState {
-  return {
-    ...state,
-    tileCatalog: state.tileCatalog,
-    players: mapKyokuPlayers(state.players, (player) => clonePlayer(player)),
+  const shared = kyokuStateSharedFields(state);
+  const players = mapKyokuPlayers(state.players, (player) => clonePlayer(player));
+  const base = {
+    ...shared,
+    players,
     wall: state.wall.slice(),
     deadWall: state.deadWall.slice(),
     doraIndicators: state.doraIndicators.slice(),
@@ -23,13 +26,34 @@ function cloneKyokuState(state: KyokuState): KyokuState {
     claimPasses: new Set(state.claimPasses),
     claimWindowCalls: new Map(state.claimWindowCalls),
     pendingClaims: state.pendingClaims.slice(),
-    exhaustiveDraw: state.exhaustiveDraw
-      ? {
+  };
+
+  switch (state.phase) {
+    case KyokuTurnPhase.Waiting:
+      return { ...base, phase: KyokuTurnPhase.Waiting };
+    case KyokuTurnPhase.Draw:
+      return { ...base, phase: KyokuTurnPhase.Draw, turnOriginalSeat: state.turnOriginalSeat };
+    case KyokuTurnPhase.Discard:
+      return { ...base, phase: KyokuTurnPhase.Discard, turnOriginalSeat: state.turnOriginalSeat };
+    case KyokuTurnPhase.ClaimWindow:
+      return { ...base, phase: KyokuTurnPhase.ClaimWindow, lastDiscard: { ...state.lastDiscard } };
+    case KyokuTurnPhase.ExhaustiveDraw:
+      return {
+        ...base,
+        phase: KyokuTurnPhase.ExhaustiveDraw,
+        turnOriginalSeat: state.turnOriginalSeat,
+        exhaustiveDraw: {
           orderStartOriginalSeat: state.exhaustiveDraw.orderStartOriginalSeat,
           declarations: { ...state.exhaustiveDraw.declarations },
-        }
-      : null,
-  };
+        },
+      };
+    case KyokuTurnPhase.Ended:
+      return { ...base, phase: KyokuTurnPhase.Ended, handEnd: state.handEnd };
+    default: {
+      const _exhaustive: never = state;
+      throw new Error(`unknown kyoku phase ${String(_exhaustive)}`);
+    }
+  }
 }
 
 export function bindPlayerIds(

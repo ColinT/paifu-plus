@@ -22,8 +22,17 @@ export {
 } from './discard-source-validation.js';
 export type { PlayerAction, LegalAction, ActionResult } from './actions.js';
 export * from './player-state.js';
-export type { ExhaustiveDrawProgress, KyokuState } from './kyoku-state.js';
-export { roundWindSeat } from './kyoku-state.js';
+export type {
+  ExhaustiveDrawProgress,
+  KyokuLastDiscard,
+  KyokuState,
+  KyokuStateShared,
+} from './kyoku-state.js';
+export {
+  createPendingExhaustiveDrawDeclarations,
+  kyokuStateSharedFields,
+  roundWindSeat,
+} from './kyoku-state.js';
 export { seededRandom } from './seeded-random.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
 export { toKyoku } from './to-kyoku.js';

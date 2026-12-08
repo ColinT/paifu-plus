@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KyokuTurnPhase } from '@paifu/game-protocol';
+import { HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { OriginalSeat } from '@paifu/riichi-core';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
@@ -20,12 +20,18 @@ describe('draw-discard match engine', () => {
     let record = { ...started.record, kyokuLog: [...started.events] };
     let state = engine.project(record, drawDiscardDemoRuleset);
     expect(state.phase).toBe(KyokuTurnPhase.Discard);
+    if (state.phase !== KyokuTurnPhase.Discard) {
+      throw new Error('expected discard phase at hand start');
+    }
     expect(state.turnOriginalSeat).toBe(OriginalSeat.East);
 
     let guard = 0;
     while (state.phase !== KyokuTurnPhase.Ended && guard < 200) {
       guard += 1;
-      const originalSeat = state.turnOriginalSeat!;
+      if (state.phase !== KyokuTurnPhase.Discard) {
+        break;
+      }
+      const originalSeat = state.turnOriginalSeat;
       const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
       expect(legal.length).toBeGreaterThan(0);
       const applied = engine.applyPlayerAction(
@@ -40,6 +46,9 @@ describe('draw-discard match engine', () => {
       state = engine.project(record, drawDiscardDemoRuleset);
     }
     expect(state.phase).toBe(KyokuTurnPhase.Ended);
-    expect(state.handEnd?.kind).toBe('ryuukyoku');
+    if (state.phase !== KyokuTurnPhase.Ended) {
+      throw new Error('expected ended phase after replay');
+    }
+    expect(state.handEnd.kind).toBe(HandEndKind.Ryuukyoku);
   });
 });
