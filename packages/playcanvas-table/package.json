@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@paifu/game-protocol": "*",
+    "@paifu/rulesets": "*",
     "@paifu/tiles": "*"
   },
   "peerDependencies": {

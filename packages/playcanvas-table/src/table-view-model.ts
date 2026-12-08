@@ -43,6 +43,8 @@ export type TableViewModel = {
   readonly compassCenter: TableCompassCenter;
   /** Ruleset baseline full-hand concealed count (not an upper bound after kan or kita). */
   readonly normalHandSize: number;
+  readonly rulesetId: string;
+  readonly tileCatalog: readonly TileId[];
   readonly handTiles: readonly TableHandTile[];
   readonly seats: readonly TableSeatView[];
 };

@@ -19,6 +19,8 @@ import {
   ElementInput,
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
+import { drawDiscardDemoRuleset } from '@paifu/rulesets';
+import { bindMatchRedFiveTileIdsFromRulesetAndCatalog } from './match-red-five-tile-ids.js';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
@@ -98,6 +100,10 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const tileTextureCache = createPaifuTileTextureCache(
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
+  );
+  bindMatchRedFiveTileIdsFromRulesetAndCatalog(
+    drawDiscardDemoRuleset.id,
+    drawDiscardDemoRuleset.tileset.catalog.definitionIds,
   );
   // Prewarm hand sprites and flat faces so hand UI and discard ponds rarely wait on texture loads.
   for (const tileId of Object.values(TileId)) {
@@ -182,6 +188,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     lastViewModel = viewModel;
+    bindMatchRedFiveTileIdsFromRulesetAndCatalog(viewModel.rulesetId, viewModel.tileCatalog);
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);

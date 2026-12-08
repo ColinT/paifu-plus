@@ -1,6 +1,12 @@
 import { TileCatalog, TileId, type MatchTileset } from '@paifu/riichi-core';
 
 /** Ladder yonma: 37 catalog types, 136 wall tiles (three red fives). */
+export const LADDER_YONMA_RED_FIVE_TILE_IDS: readonly TileId[] = [
+  TileId.Man5Red,
+  TileId.Pin5Red,
+  TileId.Sou5Red,
+];
+
 export const LADDER_YONMA_CATALOG_IDS: readonly TileId[] = [
   TileId.Man1,
   TileId.Man2,

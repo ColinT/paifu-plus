@@ -100,6 +100,8 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,
     normalHandSize,
+    rulesetId: snapshot.rulesetId,
+    tileCatalog: snapshot.tileCatalog,
     handTiles,
     seats,
   };

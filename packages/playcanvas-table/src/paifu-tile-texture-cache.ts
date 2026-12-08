@@ -1,6 +1,7 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import { getTileFaceAssetBasename, isRedFiveTileId } from '@paifu/tiles';
+import { getTileFaceAssetBasename } from '@paifu/tiles';
+import { isMatchRedFiveTileId } from './match-red-five-tile-ids.js';
 import { applyTileFaceTextureSampling } from './apply-tile-face-texture-sampling.js';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
 import {
@@ -412,7 +413,7 @@ export function createPaifuTileTextureCache(
         faceArtRect.width,
         faceArtRect.height,
       );
-      if (isRedFiveTileId(tileId)) {
+      if (isMatchRedFiveTileId(tileId)) {
         drawRedFiveAccessibilityDot(
           context,
           0,
