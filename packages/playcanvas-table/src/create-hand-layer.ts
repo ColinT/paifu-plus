@@ -1,7 +1,7 @@
 import {
   type AppBase,
   Color,
-  CULLFACE_NONE,
+  CULLFACE_BACK,
   Entity,
   Layer,
   LAYERID_DEPTH,
@@ -35,6 +35,9 @@ export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(0, 0, 1, 0.4);
 
 const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.22;
 
+/** Table felt — repaint the hand viewport each frame to avoid hover “ghost” pixels. */
+const HAND_VIEWPORT_CLEAR_COLOR = new Color(0.16, 0.55, 0.34);
+
 export type HandLayerSetup = {
   readonly layerId: number;
   readonly camera: Entity;
@@ -56,7 +59,8 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     orthoHeight: AMOS_TILE_FACE_HEIGHT_UNITS * 0.62 + AMOS_HAND_TILE_HOVER_LIFT_UNITS,
     nearClip: 0.1,
     farClip: 40,
-    clearColorBuffer: false,
+    clearColorBuffer: true,
+    clearColor: HAND_VIEWPORT_CLEAR_COLOR,
     clearDepthBuffer: true,
     priority: 1,
     rect: HAND_CAMERA_VIEWPORT_RECT,
@@ -123,9 +127,7 @@ function applyUnlitMaterial(material: StandardMaterial): void {
   material.useFog = false;
   material.useSkybox = false;
   material.emissiveIntensity = 1;
-  material.cull = CULLFACE_NONE;
-  material.depthWrite = true;
-  material.depthTest = true;
+  material.cull = CULLFACE_BACK;
 }
 
 function createHandTileFaceMaterial(
@@ -134,7 +136,6 @@ function createHandTileFaceMaterial(
 ): StandardMaterial {
   const material = new StandardMaterial();
   applyUnlitMaterial(material);
-  material.diffuseMap = faceTexture;
   material.emissiveMap = faceTexture;
   if (isDiscardable) {
     material.diffuse = new Color(1, 1, 1);

@@ -17,10 +17,7 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import {
-  AMOS_HAND_TILE_HOVER_DEPTH_OFFSET_UNITS,
-  AMOS_HAND_TILE_HOVER_LIFT_UNITS,
-} from './amos-tile-product-dimensions.js';
+import { AMOS_HAND_TILE_HOVER_LIFT_UNITS } from './amos-tile-product-dimensions.js';
 import {
   configureTableCameraLayers,
   createHandLayer,
@@ -234,11 +231,10 @@ function updateHandTileHoverLift(
   for (const record of tileRecords) {
     const isHovered = record.isDiscardable && record.handTileIndex === hoveredHandTileIndex;
     const lift = isHovered ? AMOS_HAND_TILE_HOVER_LIFT_UNITS : 0;
-    const depthOffset = isHovered ? AMOS_HAND_TILE_HOVER_DEPTH_OFFSET_UNITS : 0;
     record.entity.setPosition(
       record.basePosition.x,
       record.basePosition.y + lift,
-      record.basePosition.z + depthOffset,
+      record.basePosition.z,
     );
   }
 }
