@@ -8,7 +8,7 @@ import {
   type Texture,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import { createHandTileFaceMaterial } from './hand-tile-materials.js';
+import { createTableFeltFaceMaterial } from './hand-tile-materials.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
   getDiscardPondTileHalfExtents,
@@ -79,7 +79,7 @@ export function createTableDiscardPonds(
   const applyTextureToSlot = (poolSlot: DiscardPondPoolSlot, texture: Texture): void => {
     const isDimmed = poolSlot.isTsumogiri;
     poolSlot.material?.destroy();
-    const material = createHandTileFaceMaterial(texture, !isDimmed);
+    const material = createTableFeltFaceMaterial(texture, !isDimmed);
     poolSlot.material = material;
     const meshInstance = new MeshInstance(tileMesh, material);
     const render = poolSlot.entity.render;

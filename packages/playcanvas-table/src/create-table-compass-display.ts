@@ -15,8 +15,8 @@ import {
 } from './build-table-compass-widget-model.js';
 import { createCompassWidgetTexture } from './create-compass-widget-texture.js';
 import {
-  createHandTileFaceMaterial,
   createHandTileSolidColorMaterial,
+  createTableFeltFaceMaterial,
 } from './hand-tile-materials.js';
 import { TableCompassWidgetSlot } from './table-compass-widget-slot.js';
 import { TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT, TABLE_FELT_TOP_Y } from './table-world-layout.js';
@@ -56,7 +56,7 @@ export function createTableCompassDisplay(
     widgetPlane.material?.destroy();
     const texture = createCompassWidgetTexture(application.graphicsDevice, widgetModel);
     widgetPlane.texture = texture;
-    const material = createHandTileFaceMaterial(texture, true);
+    const material = createTableFeltFaceMaterial(texture, true);
     widgetPlane.material = material;
     const meshInstance = widgetPlane.entity.render?.meshInstances[0];
     if (meshInstance !== undefined) {

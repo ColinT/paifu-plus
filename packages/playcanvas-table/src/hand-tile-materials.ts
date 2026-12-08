@@ -18,6 +18,21 @@ function applyUnlitHandMaterial(material: StandardMaterial): void {
   material.cull = CULLFACE_NONE;
 }
 
+/**
+ * Unlit textured quads on the green felt (discard ponds, compass). Full-strength emissive reads
+ * much brighter than screen UI tiles; keep gain low so faces match the table.
+ */
+export const TABLE_FELT_SURFACE_EMISSIVE_GAIN = 0.46;
+
+function applyUnlitFeltSurfaceMaterial(material: StandardMaterial): void {
+  material.useLighting = false;
+  material.useTonemap = true;
+  material.useFog = false;
+  material.useSkybox = false;
+  material.emissiveIntensity = TABLE_FELT_SURFACE_EMISSIVE_GAIN;
+  material.cull = CULLFACE_NONE;
+}
+
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
   const material = new StandardMaterial();
   applyUnlitHandMaterial(material);
@@ -33,6 +48,24 @@ export function createHandTileBackMaterial(): StandardMaterial {
 
 export function createHandTileTopCreamMaterial(): StandardMaterial {
   return createHandTileSolidColorMaterial(HAND_TILE_TOP_CREAM_COLOR);
+}
+
+export function createTableFeltFaceMaterial(
+  faceTexture: import('playcanvas').Texture,
+  isFullColor: boolean,
+): StandardMaterial {
+  const material = new StandardMaterial();
+  applyUnlitFeltSurfaceMaterial(material);
+  material.emissiveMap = faceTexture;
+  if (isFullColor) {
+    material.diffuse = new Color(1, 1, 1);
+    material.emissive = new Color(1, 1, 1);
+  } else {
+    material.diffuse = HAND_TILE_FACE_DISABLED_TINT.clone();
+    material.emissive = HAND_TILE_FACE_DISABLED_TINT.clone();
+  }
+  material.update();
+  return material;
 }
 
 export function createHandTileFaceMaterial(

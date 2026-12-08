@@ -125,7 +125,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
 function configureSceneAppearance(app: AppBase): void {
   app.scene.ambientLight = new Color(0.45, 0.48, 0.52);
-  app.scene.exposure = 1.35;
+  app.scene.exposure = 1.12;
 }
 
 function applyUnlitMaterial(material: StandardMaterial): void {
