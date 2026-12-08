@@ -114,3 +114,122 @@ export function createRoundedPrismMesh(
   mesh.update();
   return mesh;
 }
+
+/** Bottom band height as a fraction of tile thickness (caramel); upper band is cream (6:4). */
+export const ROUNDED_TILE_SIDE_CARAMEL_HEIGHT_FRACTION = 4 / 10;
+
+export type RoundedPrismBandedWallMeshes = {
+  readonly lowerMesh: Mesh;
+  readonly upperMesh: Mesh;
+  readonly topFaceMesh: Mesh;
+};
+
+/**
+ * Rounded footprint prism split into caramel lower walls and cream upper walls + rounded top.
+ * Pivot at bottom center (y = 0).
+ */
+export function createRoundedPrismBandedWallMeshes(
+  device: GraphicsDevice,
+  width: number,
+  depth: number,
+  height: number,
+  cornerRadiusFraction: number,
+  segmentsPerCorner: number,
+  bottomBandHeightFraction: number = ROUNDED_TILE_SIDE_CARAMEL_HEIGHT_FRACTION,
+): RoundedPrismBandedWallMeshes {
+  const halfWidth = width * 0.5;
+  const halfDepth = depth * 0.5;
+  const cornerRadius = Math.min(halfWidth, halfDepth) * cornerRadiusFraction;
+  const profile = sampleRoundedRectangleProfile(
+    halfWidth,
+    halfDepth,
+    cornerRadius,
+    segmentsPerCorner,
+  );
+  const pointCount = profile.length;
+  const splitY = height * bottomBandHeightFraction;
+
+  const pushProfileRing = (y: number, uvs: number[], positions: number[]): void => {
+    for (const point of profile) {
+      positions.push(point.x, y, point.z);
+      uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
+    }
+  };
+
+  const buildProfileCapMesh = (y: number): Mesh => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    for (const point of profile) {
+      positions.push(point.x, y, point.z);
+      uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
+    }
+
+    if (pointCount >= 3) {
+      for (let index = 1; index < pointCount - 1; index += 1) {
+        indices.push(0, index, index + 1);
+      }
+    }
+
+    const mesh = new Mesh(device);
+    mesh.setPositions(positions, 3);
+    mesh.setNormals(calculateNormals(positions, indices));
+    mesh.setUvs(0, uvs, 2);
+    mesh.setIndices(indices);
+    mesh.update();
+    return mesh;
+  };
+
+  const buildWallMesh = (
+    bottomY: number,
+    topY: number,
+    includeBottomCap: boolean,
+    includeTopCap: boolean,
+  ): Mesh => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    pushProfileRing(bottomY, uvs, positions);
+    const bottomRingStart = 0;
+    pushProfileRing(topY, uvs, positions);
+    const topRingStart = pointCount;
+
+    for (let index = 0; index < pointCount; index += 1) {
+      const next = (index + 1) % pointCount;
+      const bottomStart = bottomRingStart + index;
+      const bottomEnd = bottomRingStart + next;
+      const topStart = topRingStart + index;
+      const topEnd = topRingStart + next;
+      indices.push(bottomStart, topStart, topEnd);
+      indices.push(bottomStart, topEnd, bottomEnd);
+    }
+
+    if (includeBottomCap && pointCount >= 3) {
+      for (let index = 1; index < pointCount - 1; index += 1) {
+        indices.push(bottomRingStart, bottomRingStart + index + 1, bottomRingStart + index);
+      }
+    }
+
+    if (includeTopCap && pointCount >= 3) {
+      for (let index = 1; index < pointCount - 1; index += 1) {
+        indices.push(topRingStart, topRingStart + index, topRingStart + index + 1);
+      }
+    }
+
+    const mesh = new Mesh(device);
+    mesh.setPositions(positions, 3);
+    mesh.setNormals(calculateNormals(positions, indices));
+    mesh.setUvs(0, uvs, 2);
+    mesh.setIndices(indices);
+    mesh.update();
+    return mesh;
+  };
+
+  return {
+    lowerMesh: buildWallMesh(0, splitY, true, false),
+    upperMesh: buildWallMesh(splitY, height, false, false),
+    topFaceMesh: buildProfileCapMesh(0),
+  };
+}

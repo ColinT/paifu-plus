@@ -9,6 +9,7 @@ import {
 import type { TileId } from '@paifu/game-protocol';
 import {
   HAND_TILE_BACK_COLOR,
+  HAND_TILE_TOP_CREAM_COLOR,
   createHandTileFaceMaterial,
   retuneHandTileFaceMaterial,
   retuneHandTileSolidColorMaterial,
@@ -47,7 +48,7 @@ export function createTableDiscardPonds(
   getSeatAnchor: (seatIndex: number) => Entity,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const { bodyMesh, topFaceMesh } = createSharedDiscardPondTileMeshes(application);
+  const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(application);
 
   const getSeatPosition = (seatIndex: number) =>
     COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
@@ -60,7 +61,7 @@ export function createTableDiscardPonds(
       return existing;
     }
     const seatAnchor = getSeatAnchor(seatIndex);
-    const build = createDiscardPondTile3D(application, bodyMesh, topFaceMesh);
+    const build = createDiscardPondTile3D(application, sharedDiscardMeshes);
     build.root.name = `discard-${seatIndex}-${discardIndex}`;
     build.root.enabled = false;
     seatAnchor.addChild(build.root);
@@ -83,7 +84,7 @@ export function createTableDiscardPonds(
     poolSlot.faceMaterial?.destroy();
     const material = createHandTileFaceMaterial(texture, !isDimmed);
     poolSlot.faceMaterial = material;
-    const meshInstance = new MeshInstance(topFaceMesh, material);
+    const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
     const topFaceRender = poolSlot.topFaceEntity.render;
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [meshInstance];
@@ -162,9 +163,14 @@ export function createTableDiscardPonds(
           break;
         }
       }
-      const bodyMaterial = bodyRender?.meshInstances[0]?.material;
-      if (bodyMaterial instanceof StandardMaterial) {
-        retuneHandTileSolidColorMaterial(bodyMaterial, HAND_TILE_BACK_COLOR);
+      const bodyMeshInstances = bodyRender?.meshInstances ?? [];
+      const caramelMaterial = bodyMeshInstances[0]?.material;
+      if (caramelMaterial instanceof StandardMaterial) {
+        retuneHandTileSolidColorMaterial(caramelMaterial, HAND_TILE_BACK_COLOR);
+      }
+      const creamMaterial = bodyMeshInstances[1]?.material;
+      if (creamMaterial instanceof StandardMaterial) {
+        retuneHandTileSolidColorMaterial(creamMaterial, HAND_TILE_TOP_CREAM_COLOR);
       }
     }
   };
