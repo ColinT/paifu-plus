@@ -10,8 +10,8 @@ import {
   DISCARD_TILE_WORLD_WIDTH,
 } from './table-world-layout.js';
 
-const DISCARD_TILE_CORNER_RADIUS_FRACTION = 0.14;
-const DISCARD_TILE_CORNER_SEGMENT_COUNT = 6;
+const DISCARD_TILE_CORNER_RADIUS_FRACTION = 0.16;
+const DISCARD_TILE_CORNER_SEGMENT_COUNT = 8;
 
 /** Avoid z-fighting with the cream top cap without opening a visible gap. */
 const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
@@ -35,8 +35,6 @@ export function createDiscardPondTile3D(
   const root = new Entity('discard-tile-3d');
 
   const bodyEntity = new Entity('body');
-  const halfThickness = DISCARD_TILE_WORLD_THICKNESS * 0.5;
-  bodyEntity.setLocalPosition(0, halfThickness, 0);
   bodyEntity.addComponent('render', {
     meshInstances: [
       new MeshInstance(sharedMeshes.lowerBodyMesh, createHandTileBackMaterial()),
@@ -46,7 +44,7 @@ export function createDiscardPondTile3D(
   root.addChild(bodyEntity);
 
   const topFaceEntity = new Entity('top-face');
-  topFaceEntity.setLocalPosition(0, DISCARD_TILE_WORLD_THICKNESS + DISCARD_TILE_TOP_FACE_LIFT, 0);
+  topFaceEntity.setLocalPosition(0, DISCARD_TILE_WORLD_DEPTH + DISCARD_TILE_TOP_FACE_LIFT, 0);
   topFaceEntity.addComponent('render', {
     meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, createHandTileTopCreamMaterial())],
   });
@@ -55,14 +53,18 @@ export function createDiscardPondTile3D(
   return { root, topFaceEntity };
 }
 
+/**
+ * Standing discard: face height along +Y, narrow thickness on the felt (width × thickness
+ * footprint). Side walls show 6:4 cream-to-caramel from the bottom edge up.
+ */
 export function createSharedDiscardPondTileMeshes(
   application: AppBase,
 ): SharedDiscardPondTileMeshes {
   const banded = createRoundedPrismBandedWallMeshes(
     application.graphicsDevice,
     DISCARD_TILE_WORLD_WIDTH,
-    DISCARD_TILE_WORLD_DEPTH,
     DISCARD_TILE_WORLD_THICKNESS,
+    DISCARD_TILE_WORLD_DEPTH,
     DISCARD_TILE_CORNER_RADIUS_FRACTION,
     DISCARD_TILE_CORNER_SEGMENT_COUNT,
   );

@@ -28,7 +28,8 @@ export const DISCARD_TILE_WORLD_THICKNESS =
 /** Top-left to top-left step; matches tile footprint so discards nearly touch. */
 export const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH;
 
-export const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH;
+/** Standing tile: narrow thickness on felt is the row step. */
+export const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_THICKNESS;
 
 export const DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.14;
 
@@ -158,11 +159,17 @@ export function getDiscardTileCenterWorldXZ(
     seatPositionX,
     seatPositionZ,
   );
-  const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-  const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
+  const halfFootprintWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
+  const halfFootprintDepth = DISCARD_TILE_WORLD_THICKNESS * 0.5;
   return {
-    x: topLeft.x + basis.playerRight.x * halfWidth + basis.towardSeat.x * halfDepth,
-    z: topLeft.z + basis.playerRight.z * halfWidth + basis.towardSeat.z * halfDepth,
+    x:
+      topLeft.x +
+      basis.playerRight.x * halfFootprintWidth +
+      basis.towardSeat.x * halfFootprintDepth,
+    z:
+      topLeft.z +
+      basis.playerRight.z * halfFootprintWidth +
+      basis.towardSeat.z * halfFootprintDepth,
   };
 }
 
@@ -207,12 +214,15 @@ export function getDiscardPondTileLocalPosition(
   );
   return new Vec3(
     center.x - seatPosition.x,
-    TABLE_FELT_TOP_Y - seatPosition.y,
+    TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_WORLD_DEPTH * 0.5,
     center.z - seatPosition.z,
   );
 }
 
+/** Pitch stands the tile on its bottom edge; yaw faces the textured side toward center. */
+const DISCARD_TILE_STAND_PITCH_DEGREES = -90;
+
 export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
   const yawDegrees = getDiscardTileYawDegrees(seatPosition.x, seatPosition.z);
-  return new Vec3(0, yawDegrees, 0);
+  return new Vec3(DISCARD_TILE_STAND_PITCH_DEGREES, yawDegrees, 0);
 }

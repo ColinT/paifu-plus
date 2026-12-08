@@ -6,6 +6,7 @@ import {
   DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_PITCH_BETWEEN_ROWS,
   DISCARD_TILE_WORLD_DEPTH,
+  DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
   TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT,
   getCompassChamferedCornerWorldXZ,
@@ -101,16 +102,16 @@ describe('East seat reference numbers', () => {
   it('tile 0 center offset from top-left matches playerRight and towardCenter half extents', () => {
     const topLeft = getDiscardTileTopLeftWorldXZ(0, 0, east.x, east.z);
     const center = getDiscardTileCenterWorldXZ(0, 0, east.x, east.z);
-    const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-    const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
-    expectNear(center.x - topLeft.x, halfWidth);
-    expectNear(center.z - topLeft.z, halfDepth);
+    const halfFootprintWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
+    const halfFootprintDepth = DISCARD_TILE_WORLD_THICKNESS * 0.5;
+    expectNear(center.x - topLeft.x, halfFootprintWidth);
+    expectNear(center.z - topLeft.z, halfFootprintDepth);
   });
 });
 
 describe('yaw footprint regression', () => {
   const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
-  const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
+  const halfDepth = DISCARD_TILE_WORLD_THICKNESS * 0.5;
   const localOffset = getDiscardTileTopLeftOffsetFromCenterLocal(halfWidth, halfDepth);
 
   for (const seatIndex of [0, 1, 2, 3] as const) {
