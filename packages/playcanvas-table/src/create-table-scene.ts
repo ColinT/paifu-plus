@@ -1,10 +1,9 @@
 import {
   type AppBase,
-  type Entity,
   type MouseEvent,
   Application,
   Color,
-  Entity as PcEntity,
+  Entity,
   FILLMODE_FILL_WINDOW,
   MOUSEBUTTON_LEFT,
   Mouse,
@@ -44,8 +43,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const camera = createCamera(app);
   const table = createTableSurface(app);
-  const seatRoot = new PcEntity('seat-markers');
-  const handRoot = new PcEntity('hand-tiles');
+  const seatRoot = new Entity('seat-markers');
+  const handRoot = new Entity('hand-tiles');
   app.root.addChild(seatRoot);
   app.root.addChild(handRoot);
 
@@ -56,7 +55,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   };
   window.addEventListener('resize', onResize);
 
-  const detachTilePicking = attachTilePicking(
+  const unsubscribeTilePicking = attachTilePicking(
     app,
     camera,
     () => tileRecords,
@@ -72,14 +71,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     setViewModel: syncViewModel,
     destroy: () => {
       window.removeEventListener('resize', onResize);
-      detachTilePicking();
+      unsubscribeTilePicking();
       app.destroy();
     },
   };
 }
 
 function createCamera(app: AppBase): Entity {
-  const camera = new PcEntity('camera');
+  const camera = new Entity('camera');
   camera.addComponent('camera', {
     clearColor: new Color(0.12, 0.14, 0.18),
     fov: 45,
@@ -93,7 +92,7 @@ function createCamera(app: AppBase): Entity {
 }
 
 function createTableSurface(app: AppBase): Entity {
-  const table = new PcEntity('table');
+  const table = new Entity('table');
   table.addComponent('render', { type: 'box' });
   table.setLocalScale(6, 0.15, 6);
   const material = new StandardMaterial();
@@ -113,7 +112,7 @@ function updateSeatMarkers(root: Entity, viewModel: TableViewModel): void {
     new Vec3(-2.4, 0.2, 0),
   ];
   viewModel.seats.forEach((seat, index) => {
-    const marker = new PcEntity(`seat-${seat.originalSeat}`);
+    const marker = new Entity(`seat-${seat.originalSeat}`);
     marker.addComponent('render', { type: 'cylinder' });
     marker.setLocalScale(0.6, 0.08, 0.6);
     marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
@@ -137,7 +136,7 @@ function rebuildHandTiles(root: Entity, handTiles: readonly TableHandTile[]): Ti
   const spacing = 0.95;
   const startX = (-(handTiles.length - 1) * spacing) / 2;
   handTiles.forEach((handTile, index) => {
-    const tileEntity = new PcEntity(`tile-${handTile.tileId}`);
+    const tileEntity = new Entity(`tile-${handTile.tileId}`);
     tileEntity.addComponent('render', { type: 'box' });
     tileEntity.setLocalScale(0.75, 0.12, 1);
     tileEntity.setPosition(startX + index * spacing, 0.35, 2.6);
@@ -170,28 +169,33 @@ function attachTilePicking(
   if (!mouse) {
     return () => undefined;
   }
-  const handle = mouse.on('mousedown', (event: MouseEvent) => {
+  const mouseDownHandle = mouse.on('mousedown', (event: MouseEvent) => {
     if (event.button !== MOUSEBUTTON_LEFT || !onDiscardTile) {
       return;
     }
-    const camera = cameraEntity.camera;
-    if (!camera) {
+    const cameraComponent = cameraEntity.camera;
+    if (!cameraComponent) {
       return;
     }
-    const from = camera.screenToWorld(event.x, event.y, camera.nearClip);
-    const to = camera.screenToWorld(event.x, event.y, camera.farClip);
-    const direction = to.clone().sub(from).normalize();
+    const rayOrigin = cameraComponent.screenToWorld(event.x, event.y, cameraComponent.nearClip);
+    const rayFarWorld = cameraComponent.screenToWorld(event.x, event.y, cameraComponent.farClip);
+    const rayDirection = rayFarWorld.clone().sub(rayOrigin).normalize();
     let closestDistance = Number.POSITIVE_INFINITY;
     let pickedTile: TileId | undefined;
     for (const record of getTileRecords()) {
       if (!record.isDiscardable) {
         continue;
       }
-      const center = record.entity.getPosition();
-      const halfExtents = new Vec3(0.4, 0.08, 0.55);
-      const hit = intersectRayAabb(from, direction, center, halfExtents);
-      if (hit !== null && hit < closestDistance) {
-        closestDistance = hit;
+      const boxCenter = record.entity.getPosition();
+      const boxHalfExtents = new Vec3(0.4, 0.08, 0.55);
+      const intersectionDistance = intersectRayAxisAlignedBoundingBox(
+        rayOrigin,
+        rayDirection,
+        boxCenter,
+        boxHalfExtents,
+      );
+      if (intersectionDistance !== null && intersectionDistance < closestDistance) {
+        closestDistance = intersectionDistance;
         pickedTile = record.tileId;
       }
     }
@@ -199,59 +203,74 @@ function attachTilePicking(
       onDiscardTile(pickedTile);
     }
   });
-  return () => handle.off();
+  return () => mouseDownHandle.off();
 }
 
-function intersectRayAabb(
-  origin: Vec3,
-  direction: Vec3,
-  center: Vec3,
-  halfExtents: Vec3,
+function intersectRayAxisAlignedBoundingBox(
+  rayOrigin: Vec3,
+  rayDirection: Vec3,
+  boxCenter: Vec3,
+  boxHalfExtents: Vec3,
 ): number | null {
-  const minX = center.x - halfExtents.x;
-  const maxX = center.x + halfExtents.x;
-  const minY = center.y - halfExtents.y;
-  const maxY = center.y + halfExtents.y;
-  const minZ = center.z - halfExtents.z;
-  const maxZ = center.z + halfExtents.z;
+  const minimumX = boxCenter.x - boxHalfExtents.x;
+  const maximumX = boxCenter.x + boxHalfExtents.x;
+  const minimumY = boxCenter.y - boxHalfExtents.y;
+  const maximumY = boxCenter.y + boxHalfExtents.y;
+  const minimumZ = boxCenter.z - boxHalfExtents.z;
+  const maximumZ = boxCenter.z + boxHalfExtents.z;
 
-  let tMin = 0;
-  let tMax = Number.POSITIVE_INFINITY;
+  let entryDistance = 0;
+  let exitDistance = Number.POSITIVE_INFINITY;
 
   const axes: Array<{
     readonly originComponent: number;
     readonly directionComponent: number;
-    readonly min: number;
-    readonly max: number;
+    readonly minimum: number;
+    readonly maximum: number;
   }> = [
-    { originComponent: origin.x, directionComponent: direction.x, min: minX, max: maxX },
-    { originComponent: origin.y, directionComponent: direction.y, min: minY, max: maxY },
-    { originComponent: origin.z, directionComponent: direction.z, min: minZ, max: maxZ },
+    {
+      originComponent: rayOrigin.x,
+      directionComponent: rayDirection.x,
+      minimum: minimumX,
+      maximum: maximumX,
+    },
+    {
+      originComponent: rayOrigin.y,
+      directionComponent: rayDirection.y,
+      minimum: minimumY,
+      maximum: maximumY,
+    },
+    {
+      originComponent: rayOrigin.z,
+      directionComponent: rayDirection.z,
+      minimum: minimumZ,
+      maximum: maximumZ,
+    },
   ];
 
   for (const axis of axes) {
     if (Math.abs(axis.directionComponent) < 1e-6) {
-      if (axis.originComponent < axis.min || axis.originComponent > axis.max) {
+      if (axis.originComponent < axis.minimum || axis.originComponent > axis.maximum) {
         return null;
       }
       continue;
     }
-    const inv = 1 / axis.directionComponent;
-    let t1 = (axis.min - axis.originComponent) * inv;
-    let t2 = (axis.max - axis.originComponent) * inv;
-    if (t1 > t2) {
-      const swap = t1;
-      t1 = t2;
-      t2 = swap;
+    const reciprocalDirectionComponent = 1 / axis.directionComponent;
+    let slabNear = (axis.minimum - axis.originComponent) * reciprocalDirectionComponent;
+    let slabFar = (axis.maximum - axis.originComponent) * reciprocalDirectionComponent;
+    if (slabNear > slabFar) {
+      const previousNear = slabNear;
+      slabNear = slabFar;
+      slabFar = previousNear;
     }
-    tMin = Math.max(tMin, t1);
-    tMax = Math.min(tMax, t2);
-    if (tMin > tMax) {
+    entryDistance = Math.max(entryDistance, slabNear);
+    exitDistance = Math.min(exitDistance, slabFar);
+    if (entryDistance > exitDistance) {
       return null;
     }
   }
-  if (tMin < 0) {
-    return tMax >= 0 ? 0 : null;
+  if (entryDistance < 0) {
+    return exitDistance >= 0 ? 0 : null;
   }
-  return tMin;
+  return entryDistance;
 }
