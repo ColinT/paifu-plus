@@ -61,8 +61,17 @@ export class LobbyRoomManager {
     }
     for (const seatedPlayer of room.players.values()) {
       if (seatedPlayer.playerId === playerId && seatedPlayer.connectionId !== connectionId) {
-        room.leave(seatedPlayer.connectionId);
+        const reconnectResult = room.reconnectHuman(
+          seatedPlayer.connectionId,
+          connectionId,
+          socket,
+        );
+        if (!reconnectResult.ok) {
+          return reconnectResult;
+        }
         this.connectionRooms.delete(seatedPlayer.connectionId);
+        this.connectionRooms.set(connectionId, roomId);
+        return reconnectResult;
       }
     }
     const result = room.join(connectionId, playerId, displayName, socket);

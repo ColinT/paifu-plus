@@ -62,6 +62,7 @@ export class GameRoomSessionService {
     this.roomLink.set(unlinkedRoomLink());
     try {
       await this.connectJoinRoom(roomId);
+      await this.waitForHandViewAfterJoin(roomId);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not join room';
       this.roomLink.set({
@@ -197,6 +198,34 @@ export class GameRoomSessionService {
     });
 
     return socket;
+  }
+
+  private async waitForHandViewAfterJoin(roomId: string): Promise<void> {
+    const link = this.roomLink();
+    if (link.kind !== RoomLinkKind.Linked || link.room.roomId !== roomId) {
+      return;
+    }
+    if (link.room.gamePhase === MatchGamePhase.Waiting) {
+      return;
+    }
+    if (link.hand.kind === HandViewKind.Shown) {
+      return;
+    }
+    await new Promise<void>((resolve) => {
+      const timeoutId = globalThis.setTimeout(() => resolve(), 8000);
+      const intervalId = globalThis.setInterval(() => {
+        const current = this.roomLink();
+        if (
+          current.kind === RoomLinkKind.Linked &&
+          current.room.roomId === roomId &&
+          current.hand.kind === HandViewKind.Shown
+        ) {
+          globalThis.clearTimeout(timeoutId);
+          globalThis.clearInterval(intervalId);
+          resolve();
+        }
+      }, 25);
+    });
   }
 
   private applyRoomState(message: RoomStateServerMessage): void {

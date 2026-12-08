@@ -2,9 +2,13 @@ import {
   type AppBase,
   type MouseEvent,
   Application,
+  BoxGeometry,
   Color,
+  CylinderGeometry,
   Entity,
   FILLMODE_NONE,
+  Mesh,
+  MeshInstance,
   MOUSEBUTTON_LEFT,
   Mouse,
   RESOLUTION_AUTO,
@@ -80,9 +84,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   );
 
   const syncViewModel = (viewModel: TableViewModel): void => {
-    updateSeatMarkers(seatRoot, viewModel);
+    updateSeatMarkers(app, seatRoot, viewModel);
     hoveredTileId = undefined;
-    tileRecords = rebuildHandTiles(handRoot, viewModel.handTiles);
+    tileRecords = rebuildHandTiles(app, handRoot, viewModel.handTiles);
   };
 
   return {
@@ -102,6 +106,28 @@ function configureSceneAppearance(app: AppBase): void {
 
 function applyUnlitMaterial(material: StandardMaterial): void {
   material.useLighting = false;
+  material.emissiveIntensity = 1;
+}
+
+function createColoredMaterial(color: Color): StandardMaterial {
+  const material = new StandardMaterial();
+  applyUnlitMaterial(material);
+  material.diffuse = color;
+  material.emissive = color;
+  material.update();
+  return material;
+}
+
+function createMeshEntity(
+  app: AppBase,
+  name: string,
+  mesh: Mesh,
+  material: StandardMaterial,
+): Entity {
+  const meshInstance = new MeshInstance(mesh, material);
+  const entity = new Entity(name);
+  entity.addComponent('render', { meshInstances: [meshInstance] });
+  return entity;
 }
 
 function createCamera(app: AppBase): Entity {
@@ -119,21 +145,15 @@ function createCamera(app: AppBase): Entity {
 }
 
 function createTableSurface(app: AppBase): Entity {
-  const table = new Entity('table');
-  table.addComponent('render', { type: 'box' });
-  table.setLocalScale(6, 0.15, 6);
-  const material = new StandardMaterial();
-  applyUnlitMaterial(material);
   const feltGreen = new Color(0.16, 0.55, 0.34);
-  material.diffuse = feltGreen;
-  material.emissive = feltGreen;
-  material.update();
-  table.render!.material = material;
+  const mesh = Mesh.fromGeometry(app.graphicsDevice, new BoxGeometry());
+  const table = createMeshEntity(app, 'table', mesh, createColoredMaterial(feltGreen));
+  table.setLocalScale(6, 0.15, 6);
   app.root.addChild(table);
   return table;
 }
 
-function updateSeatMarkers(root: Entity, viewModel: TableViewModel): void {
+function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableViewModel): void {
   root.children.forEach((child) => child.destroy());
   const compassOffsets = [
     new Vec3(0, 0.2, -2.4),
@@ -142,12 +162,6 @@ function updateSeatMarkers(root: Entity, viewModel: TableViewModel): void {
     new Vec3(-2.4, 0.2, 0),
   ];
   viewModel.seats.forEach((seat, index) => {
-    const marker = new Entity(`seat-${seat.originalSeat}`);
-    marker.addComponent('render', { type: 'cylinder' });
-    marker.setLocalScale(0.6, 0.08, 0.6);
-    marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
-    const material = new StandardMaterial();
-    applyUnlitMaterial(material);
     let markerColor: Color;
     if (!seat.isOccupied) {
       markerColor = new Color(0.32, 0.34, 0.38);
@@ -156,28 +170,41 @@ function updateSeatMarkers(root: Entity, viewModel: TableViewModel): void {
     } else {
       markerColor = new Color(0.42, 0.55, 0.88);
     }
-    material.diffuse = markerColor;
-    material.emissive = markerColor;
-    material.update();
-    marker.render!.material = material;
+    const cylinderMesh = Mesh.fromGeometry(application.graphicsDevice, new CylinderGeometry());
+    const marker = createMeshEntity(
+      application,
+      `seat-${seat.originalSeat}`,
+      cylinderMesh,
+      createColoredMaterial(markerColor),
+    );
+    marker.setLocalScale(0.6, 0.08, 0.6);
+    marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
     root.addChild(marker);
   });
 }
 
-function rebuildHandTiles(root: Entity, handTiles: readonly TableHandTile[]): TileEntityRecord[] {
+function rebuildHandTiles(
+  application: AppBase,
+  root: Entity,
+  handTiles: readonly TableHandTile[],
+): TileEntityRecord[] {
   root.children.forEach((child) => child.destroy());
   const records: TileEntityRecord[] = [];
   const spacing = 0.95;
   const startX = (-(handTiles.length - 1) * spacing) / 2;
   handTiles.forEach((handTile, index) => {
-    const tileEntity = new Entity(`tile-${handTile.tileId}`);
-    tileEntity.addComponent('render', { type: 'box' });
-    tileEntity.setLocalScale(0.75, 0.12, 1);
-    tileEntity.setPosition(startX + index * spacing, 0.35, 2.6);
     const material = new StandardMaterial();
     applyHandTileMaterial(material, handTile, false);
     material.update();
-    tileEntity.render!.material = material;
+    const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new BoxGeometry());
+    const tileEntity = createMeshEntity(
+      application,
+      `tile-${handTile.tileId}-${index}`,
+      tileMesh,
+      material,
+    );
+    tileEntity.setLocalScale(0.75, 0.12, 1);
+    tileEntity.setPosition(startX + index * spacing, 0.35, 2.6);
     root.addChild(tileEntity);
     records.push({
       entity: tileEntity,
@@ -186,6 +213,21 @@ function rebuildHandTiles(root: Entity, handTiles: readonly TableHandTile[]): Ti
     });
   });
   return records;
+}
+
+function getEntityStandardMaterial(entity: Entity): StandardMaterial | undefined {
+  const render = entity.render;
+  if (!render) {
+    return undefined;
+  }
+  const instanceMaterial = render.meshInstances[0]?.material;
+  if (instanceMaterial instanceof StandardMaterial) {
+    return instanceMaterial;
+  }
+  if (render.material instanceof StandardMaterial) {
+    return render.material;
+  }
+  return undefined;
 }
 
 function applyHandTileMaterial(
@@ -211,11 +253,10 @@ function updateHandTileMaterials(
   hoveredTileId: TileId | undefined,
 ): void {
   for (const record of tileRecords) {
-    const render = record.entity.render;
-    if (!render?.material || !(render.material instanceof StandardMaterial)) {
+    const material = getEntityStandardMaterial(record.entity);
+    if (material === undefined) {
       continue;
     }
-    const material = render.material;
     applyHandTileMaterial(
       material,
       { tileId: record.tileId, isDiscardable: record.isDiscardable },
