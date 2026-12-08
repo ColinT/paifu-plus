@@ -1,5 +1,5 @@
 import { calculateNormals, type GraphicsDevice, Mesh } from 'playcanvas';
-import { TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION } from './tile-dimensions.js';
+import { DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION } from './tile-dimensions.js';
 
 type ProfilePoint = {
   readonly x: number;
@@ -117,7 +117,8 @@ export function createRoundedPrismMesh(
 }
 
 /** Bottom band height as a fraction of tile thickness (caramel); upper band is cream (8:2). */
-export const ROUNDED_TILE_SIDE_CARAMEL_HEIGHT_FRACTION = TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION;
+export const ROUNDED_TILE_SIDE_CARAMEL_HEIGHT_FRACTION =
+  DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION;
 
 export type RoundedPrismBandedWallMeshes = {
   readonly lowerMesh: Mesh;

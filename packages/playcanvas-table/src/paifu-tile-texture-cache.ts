@@ -4,8 +4,8 @@ import { getTileFaceAssetBasename } from '@paifu/tiles';
 import { applyTileFaceTextureSampling } from './apply-tile-face-texture-sampling.js';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
 import {
+  HAND_TILE_SPRITE_CARAMEL_BAND_HEIGHT_FRACTION,
   TILE_FACE_ART_INSET_SCALE,
-  TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION,
 } from './tile-dimensions.js';
 
 /** Matches `front.svg` pixel size in paifu-plus tile assets. */
@@ -169,9 +169,9 @@ function buildDiscardPondCanvasFromHand(handSpriteCanvas: HTMLCanvasElement): HT
  */
 export const HAND_TILE_SPRITE_TOP_LIP_PX = 38;
 
-/** Darker than the ivory face; upper band of the 8:2 cream:caramel lip stack. */
+/** Darker than the ivory face; upper band of the 6:4 cream:caramel hand sprite lip. */
 const HAND_TILE_SPRITE_CREAM_TOP_COLOR = '#c9bba8';
-/** Tile back / caramel edge; lower band of the 8:2 lip stack. */
+/** Tile back / caramel edge; lower band of the 6:4 hand sprite lip. */
 const HAND_TILE_SPRITE_CARAMEL_BACK_COLOR = '#d4a82e';
 
 export type PaifuTileTextureCache = {
@@ -250,7 +250,7 @@ export function createPaifuTileTextureCache(
   } => {
     const caramelBackY = 0;
     const creamTopY = Math.round(
-      HAND_TILE_SPRITE_TOP_LIP_PX * TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION,
+      HAND_TILE_SPRITE_TOP_LIP_PX * HAND_TILE_SPRITE_CARAMEL_BAND_HEIGHT_FRACTION,
     );
     const frontY = HAND_TILE_SPRITE_TOP_LIP_PX;
     return { caramelBackY, creamTopY, frontY };
