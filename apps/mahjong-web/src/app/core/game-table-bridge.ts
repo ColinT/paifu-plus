@@ -1,9 +1,5 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
-import {
-  createTableScene,
-  PAIFU_TABLE_SCENE_BUILD_STAMP,
-  type TableSceneHandle,
-} from '@paifu/playcanvas-table';
+import { createTableScene, type TableSceneHandle } from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
 import { buildTableViewModel } from './build-table-view-model.js';
@@ -18,7 +14,6 @@ export class GameTableBridge {
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
-    canvas.dataset['paifuTableHostBuildRef'] = PAIFU_TABLE_SCENE_BUILD_STAMP;
     this.scene = createTableScene({
       canvas,
       tileAssetBaseUrl: '/tiles',

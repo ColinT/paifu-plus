@@ -6,7 +6,6 @@ import {
 import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import {
   createDefaultTableLightingTuning,
-  type TableLightingTuningController,
   type TableLightingTuningValues,
 } from './table-lighting-tuning.js';
 
@@ -19,14 +18,8 @@ export const HAND_TILE_TOP_CREAM_COLOR = new Color(0.97, 0.95, 0.9);
 /** Non-discardable hand tile grey overlay. */
 export const HAND_TILE_FACE_DISABLED_TINT = new Color(0.58, 0.6, 0.64);
 
-let tableLightingTuningController: TableLightingTuningController | undefined;
-
-export function bindTableLightingTuningController(controller: TableLightingTuningController): void {
-  tableLightingTuningController = controller;
-}
-
 export function getTableLightingTuningValues(): TableLightingTuningValues {
-  return tableLightingTuningController?.getValues() ?? createDefaultTableLightingTuning();
+  return createDefaultTableLightingTuning();
 }
 
 /** @deprecated Read {@link getTableLightingTuningValues} `feltSurfaceEmissiveGain` instead. */
