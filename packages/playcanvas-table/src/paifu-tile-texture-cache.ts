@@ -1,6 +1,7 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { getTileFaceAssetBasename } from '@paifu/tiles';
+import { applyTileFaceTextureSampling } from './apply-tile-face-texture-sampling.js';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
 import { TILE_FACE_ART_INSET_SCALE } from './tile-dimensions.js';
 
@@ -301,8 +302,9 @@ export function createPaifuTileTextureCache(
       width: canvas.width,
       height: canvas.height,
       format: PIXELFORMAT_RGBA8,
-      mipmaps: false,
+      mipmaps: true,
     });
+    applyTileFaceTextureSampling(texture, graphicsDevice);
     texture.setSource(canvas);
     ownedTextures.push(texture);
     return texture;
