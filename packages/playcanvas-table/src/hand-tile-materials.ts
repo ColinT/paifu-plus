@@ -104,7 +104,7 @@ export function createHandTileSolidColorMaterial(color: Color): StandardMaterial
   return material;
 }
 
-export function retuneHandTileSolidColorMaterial(material: StandardMaterial, color: Color): void {
+export function setHandTileSolidColorMaterial(material: StandardMaterial, color: Color): void {
   const tuning = getTableLightingTuningValues();
   applyUnlitHandMaterial(material, tuning);
   material.diffuse = color;
@@ -156,10 +156,7 @@ export function createTableFeltFaceMaterial(
   return material;
 }
 
-export function retuneTableFeltFaceMaterial(
-  material: StandardMaterial,
-  isFullColor: boolean,
-): void {
+export function setTableFeltFaceMaterial(material: StandardMaterial, isFullColor: boolean): void {
   const tuning = getTableLightingTuningValues();
   applyUnlitFeltSurfaceMaterial(material, tuning);
   const emissiveTint = getTableFeltEmissiveTint(isFullColor, tuning);
@@ -184,10 +181,7 @@ export function createHandTileFaceMaterial(
   return material;
 }
 
-export function retuneHandTileFaceMaterial(
-  material: StandardMaterial,
-  isDiscardable: boolean,
-): void {
+export function setHandTileFaceMaterial(material: StandardMaterial, isDiscardable: boolean): void {
   const tuning = getTableLightingTuningValues();
   applyUnlitHandMaterial(material, tuning);
   const emissiveTint = getHandFaceEmissiveTint(isDiscardable, tuning);
@@ -212,7 +206,7 @@ export function createDiscardPondTileFaceMaterial(
   return material;
 }
 
-export function retuneDiscardPondTileFaceMaterial(
+export function setDiscardPondTileFaceMaterial(
   material: StandardMaterial,
   isTsumogiri: boolean,
 ): void {

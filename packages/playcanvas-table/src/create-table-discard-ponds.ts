@@ -11,8 +11,8 @@ import {
   createDiscardPondTileFaceMaterial,
   getDiscardTileSideCaramelColor,
   getDiscardTileSideCreamColor,
-  retuneDiscardPondTileFaceMaterial,
-  retuneHandTileSolidColorMaterial,
+  setDiscardPondTileFaceMaterial,
+  setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
 import {
   createDiscardPondTile3D,
@@ -39,7 +39,7 @@ type DiscardPondPoolSlot = {
 
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
-  readonly retuneFaceMaterials: () => void;
+  readonly setDiscardPondFaceMaterials: () => void;
 };
 
 export function createTableDiscardPonds(
@@ -150,10 +150,10 @@ export function createTableDiscardPonds(
     });
   };
 
-  const retuneFaceMaterials = (): void => {
+  const setDiscardPondFaceMaterials = (): void => {
     for (const poolSlot of pool) {
       if (poolSlot.faceMaterial !== undefined) {
-        retuneDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
+        setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
       }
       let bodyRender: Entity['render'] = undefined;
       for (const child of poolSlot.entity.children) {
@@ -165,14 +165,14 @@ export function createTableDiscardPonds(
       const bodyMeshInstances = bodyRender?.meshInstances ?? [];
       const caramelMaterial = bodyMeshInstances[0]?.material;
       if (caramelMaterial instanceof StandardMaterial) {
-        retuneHandTileSolidColorMaterial(caramelMaterial, getDiscardTileSideCaramelColor());
+        setHandTileSolidColorMaterial(caramelMaterial, getDiscardTileSideCaramelColor());
       }
       const creamMaterial = bodyMeshInstances[1]?.material;
       if (creamMaterial instanceof StandardMaterial) {
-        retuneHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
+        setHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
       }
     }
   };
 
-  return { setSeatDiscards, retuneFaceMaterials };
+  return { setSeatDiscards, setDiscardPondFaceMaterials };
 }

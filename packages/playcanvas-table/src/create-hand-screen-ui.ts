@@ -44,7 +44,7 @@ export type HandScreenUiSetup = {
   readonly ensureHandSlotPoolCapacity: (handSlotPoolSize: number) => void;
   readonly setHandTiles: (handTiles: readonly TableHandTile[]) => void;
   readonly updateHover: (hoveredHandTileIndex: number | undefined) => void;
-  readonly retuneHandUiAppearance: () => void;
+  readonly setHandUiAppearance: () => void;
 };
 
 export type HandScreenUiHandlers = {
@@ -196,7 +196,7 @@ export function createHandScreenUi(
       poolSlot.tileId = undefined;
       poolSlot.slotEntity.enabled = false;
     }
-    retuneHandUiAppearance();
+    setHandUiAppearance();
     screenEntity.screen?.syncDrawOrder();
   };
 
@@ -216,7 +216,7 @@ export function createHandScreenUi(
     screenEntity.screen?.syncDrawOrder();
   };
 
-  function retuneHandUiAppearance(): void {
+  function setHandUiAppearance(): void {
     const tuning = getTableLightingTuningValues();
     const tint = new Color(tuning.handUiTintRed, tuning.handUiTintGreen, tuning.handUiTintBlue);
     for (const poolSlot of pool) {
@@ -234,6 +234,6 @@ export function createHandScreenUi(
     ensureHandSlotPoolCapacity,
     setHandTiles,
     updateHover,
-    retuneHandUiAppearance,
+    setHandUiAppearance,
   };
 }
