@@ -180,10 +180,22 @@ export function createPaifuTileTextureCache(
     return texture;
   };
 
-  const composeHandTileSpriteTexture = async (
+  const createTextureFromCanvas = (canvas: HTMLCanvasElement): Texture => {
+    const texture = new Texture(graphicsDevice, {
+      width: canvas.width,
+      height: canvas.height,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: false,
+    });
+    texture.setSource(canvas);
+    ownedTextures.push(texture);
+    return texture;
+  };
+
+  const rasterizeHandTileSpriteCanvas = async (
     tileId: TileId,
     displayLabel: string,
-  ): Promise<Texture> => {
+  ): Promise<HTMLCanvasElement> => {
     const normalizedBaseUrl = tileAssetBaseUrl.replace(/\/$/, '');
     const faceBasename = getTileFaceAssetBasename(tileId);
     const frontUrl = `${normalizedBaseUrl}/${TILE_FRONT_ASSET_NAME}.svg`;
@@ -262,98 +274,70 @@ export function createPaifuTileTextureCache(
         layerOffsets.frontY + PAIFU_TILE_FRONT_HEIGHT / 2,
       );
     }
+    return canvas;
+  };
 
-    const texture = new Texture(graphicsDevice, {
-      width: PAIFU_TILE_FRONT_WIDTH,
-      height: spriteHeight,
-      format: PIXELFORMAT_RGBA8,
-      mipmaps: false,
-    });
-    texture.setSource(canvas);
-    ownedTextures.push(texture);
-    return texture;
+  const composeHandTileSpriteTexture = async (
+    tileId: TileId,
+    displayLabel: string,
+  ): Promise<Texture> => {
+    const canvas = await rasterizeHandTileSpriteCanvas(tileId, displayLabel);
+    return createTextureFromCanvas(canvas);
   };
 
   const composeDiscardPondTileTexture = async (
     tileId: TileId,
     displayLabel: string,
   ): Promise<Texture> => {
-    const normalizedBaseUrl = tileAssetBaseUrl.replace(/\/$/, '');
-    const faceBasename = getTileFaceAssetBasename(tileId);
-    const frontUrl = `${normalizedBaseUrl}/${TILE_FRONT_ASSET_NAME}.svg`;
-    const faceUrl = `${normalizedBaseUrl}/${faceBasename}.svg`;
+    const handSpriteCanvas = await rasterizeHandTileSpriteCanvas(tileId, displayLabel);
+    const layerOffsets = getHandSpriteLayerOffsets();
+    const lipHeightPx = layerOffsets.frontY;
+    const faceHeightPx = PAIFU_TILE_FRONT_HEIGHT;
+    const spriteHeight = faceHeightPx + lipHeightPx;
 
-    const frontImage = await loadHtmlImage(frontUrl);
-    let faceImage: HTMLImageElement | undefined;
-    try {
-      faceImage = await loadHtmlImage(faceUrl);
-    } catch {
-      faceImage = undefined;
+    const pondCanvas = document.createElement('canvas');
+    pondCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+    pondCanvas.height = spriteHeight;
+    const pondContext = create2dCanvasContext(pondCanvas);
+    if (pondContext === null) {
+      throw new Error('2d canvas context is required for discard pond sprites');
     }
 
-    const bottomLipPx = HAND_TILE_SPRITE_TOP_LIP_PX;
-    const spriteHeight = PAIFU_TILE_FRONT_HEIGHT + bottomLipPx;
-    const lipLayerOriginY = bottomLipPx;
-    const creamBandOriginY = lipLayerOriginY + Math.round(bottomLipPx * 0.4);
-
-    const canvas = document.createElement('canvas');
-    canvas.width = PAIFU_TILE_FRONT_WIDTH;
-    canvas.height = spriteHeight;
-    const context = create2dCanvasContext(canvas);
-    if (context === null) {
-      throw new Error('2d canvas context is required for composed tile textures');
-    }
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-
-    const shapeScratchCanvas = document.createElement('canvas');
-    shapeScratchCanvas.width = PAIFU_TILE_FRONT_WIDTH;
-    shapeScratchCanvas.height = PAIFU_TILE_FRONT_HEIGHT;
-
-    drawFrontShapedLayer(
-      context,
-      frontImage,
-      shapeScratchCanvas,
+    pondContext.drawImage(
+      handSpriteCanvas,
       0,
-      lipLayerOriginY,
-      HAND_TILE_SPRITE_CARAMEL_BACK_COLOR,
-    );
-    drawFrontShapedLayer(
-      context,
-      frontImage,
-      shapeScratchCanvas,
+      lipHeightPx,
+      PAIFU_TILE_FRONT_WIDTH,
+      faceHeightPx,
       0,
-      creamBandOriginY,
-      HAND_TILE_SPRITE_CREAM_TOP_COLOR,
+      0,
+      PAIFU_TILE_FRONT_WIDTH,
+      faceHeightPx,
     );
 
-    context.drawImage(frontImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
-    if (faceImage !== undefined) {
-      context.drawImage(faceImage, 0, 0, PAIFU_TILE_FRONT_WIDTH, PAIFU_TILE_FRONT_HEIGHT);
-      correctWashedRedInkAfterRasterize(
-        context,
-        0,
-        0,
-        PAIFU_TILE_FRONT_WIDTH,
-        PAIFU_TILE_FRONT_HEIGHT,
-      );
-    } else {
-      context.fillStyle = '#1a1a22';
-      context.font = '600 32px system-ui, "Segoe UI", sans-serif';
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.fillText(displayLabel, PAIFU_TILE_FRONT_WIDTH / 2, PAIFU_TILE_FRONT_HEIGHT / 2);
+    const lipFlipCanvas = document.createElement('canvas');
+    lipFlipCanvas.width = PAIFU_TILE_FRONT_WIDTH;
+    lipFlipCanvas.height = lipHeightPx;
+    const lipFlipContext = create2dCanvasContext(lipFlipCanvas);
+    if (lipFlipContext === null) {
+      throw new Error('2d canvas context is required for discard pond sprites');
     }
+    lipFlipContext.translate(0, lipHeightPx);
+    lipFlipContext.scale(1, -1);
+    lipFlipContext.drawImage(
+      handSpriteCanvas,
+      0,
+      0,
+      PAIFU_TILE_FRONT_WIDTH,
+      lipHeightPx,
+      0,
+      0,
+      PAIFU_TILE_FRONT_WIDTH,
+      lipHeightPx,
+    );
+    pondContext.drawImage(lipFlipCanvas, 0, faceHeightPx, PAIFU_TILE_FRONT_WIDTH, lipHeightPx);
 
-    const texture = new Texture(graphicsDevice, {
-      width: PAIFU_TILE_FRONT_WIDTH,
-      height: spriteHeight,
-      format: PIXELFORMAT_RGBA8,
-      mipmaps: false,
-    });
-    texture.setSource(canvas);
-    ownedTextures.push(texture);
-    return texture;
+    return createTextureFromCanvas(pondCanvas);
   };
 
   return {
