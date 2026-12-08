@@ -106,19 +106,16 @@ export function getDiscardPondTileLocalPosition(seatPosition: Vec3, discardIndex
 }
 
 /**
- * Flat discard on the felt: tile top (face long edge) points toward table center; back edge faces
- * the compass seat that owns the pond.
+ * Shared yaw for every discard in a pond (axis-aligned with the compass widget). Face top toward
+ * table center; back edge toward the compass seat. Per-tile rotation toward center skews rows.
  */
-export function getDiscardPondTileEulerAngles(seatPosition: Vec3, tileLocalPosition: Vec3): Vec3 {
-  const tileWorldX = seatPosition.x + tileLocalPosition.x;
-  const tileWorldZ = seatPosition.z + tileLocalPosition.z;
-  const toCenterX = -tileWorldX;
-  const toCenterZ = -tileWorldZ;
+export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
+  const toCenterX = -seatPosition.x;
+  const toCenterZ = -seatPosition.z;
   const toCenterLength = Math.hypot(toCenterX, toCenterZ);
   if (toCenterLength < 1e-6) {
     return new Vec3(0, 0, 0);
   }
-  // PlaneGeometry +Z is mapped to texture depth; flip 180° so face top (not bottom) faces center.
   const yawRadians = Math.atan2(toCenterX, toCenterZ);
   const yawDegrees = (yawRadians * 180) / Math.PI + 180;
   return new Vec3(0, yawDegrees, 0);

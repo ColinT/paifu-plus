@@ -12,7 +12,7 @@ import type { TileId } from '@paifu/game-protocol';
 import { createTableFeltFaceMaterial } from './hand-tile-materials.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
-  getDiscardPondTileEulerAngles,
+  getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileHalfExtents,
   getDiscardPondTileLocalPosition,
 } from './table-world-layout.js';
@@ -111,9 +111,8 @@ export function createTableDiscardPonds(
     seatPosition: Vec3,
     discardIndex: number,
   ): void => {
-    const tileLocalPosition = getDiscardPondTileLocalPosition(seatPosition, discardIndex);
-    poolSlot.entity.setLocalPosition(tileLocalPosition);
-    const euler = getDiscardPondTileEulerAngles(seatPosition, tileLocalPosition);
+    poolSlot.entity.setLocalPosition(getDiscardPondTileLocalPosition(seatPosition, discardIndex));
+    const euler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
     poolSlot.entity.setEulerAngles(euler.x, euler.y, euler.z);
   };
 
