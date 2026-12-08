@@ -1,65 +1,60 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
-  ConcealedTileVisibility,
-  GameActionKind,
   MatchGamePhase,
   MatchSnapshotHandKind,
-  type GameAction,
   type MatchSnapshotHandShown,
-  type TileId,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
+import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
+  providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
 })
-export class TablePageComponent {
+export class TablePageComponent implements AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly tableBridge = inject(GameTableBridge);
   readonly room = inject(GameRoomSessionService);
+
+  readonly tableCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('tableCanvas');
 
   readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
 
-  readonly handView = computed(() => {
-    const link = this.room.roomLink();
-    if (link.kind !== RoomLinkKind.Linked) {
-      return { kind: HandViewKind.Hidden as const };
-    }
-    return link.hand;
-  });
-
   readonly shownMatchHand = computed((): MatchSnapshotHandShown | undefined => {
-    const link = this.handView();
-    if (link.kind !== HandViewKind.Shown) {
+    const link = this.room.roomLink();
+    if (link.kind !== RoomLinkKind.Linked || link.hand.kind !== HandViewKind.Shown) {
       return undefined;
     }
-    const matchHand = link.snapshot.hand;
+    const matchHand = link.hand.snapshot.hand;
     return matchHand.kind === MatchSnapshotHandKind.Shown ? matchHand : undefined;
   });
 
-  readonly concealed = computed(() => this.shownMatchHand()?.concealed ?? []);
-
-  readonly legalDiscards = computed(() => {
+  readonly statusLine = computed(() => {
     const matchHand = this.shownMatchHand();
     if (matchHand === undefined) {
-      return [];
+      return 'Waiting for match state…';
     }
-    return matchHand.legalActions.filter(
-      (action: GameAction) => action.kind === GameActionKind.Discard,
-    );
+    return `Phase: ${matchHand.kyoku.phase} · Seat: ${matchHand.selfOriginalSeat}`;
   });
-
-  protected readonly HandViewKind = HandViewKind;
-  protected readonly ConcealedTileVisibility = ConcealedTileVisibility;
 
   constructor() {
     effect(() => {
       const link = this.room.roomLink();
+      this.tableBridge.pushRoomLink(link);
       if (
         link.kind === RoomLinkKind.Linked &&
         link.room.gamePhase === MatchGamePhase.Waiting &&
@@ -70,13 +65,8 @@ export class TablePageComponent {
     });
   }
 
-  canDiscard(tileId: TileId): boolean {
-    return this.legalDiscards().some(
-      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileId,
-    );
-  }
-
-  discard(tileId: TileId): void {
-    this.room.discardTile(tileId);
+  ngAfterViewInit(): void {
+    this.tableBridge.mountTableCanvas(this.tableCanvas().nativeElement);
+    this.tableBridge.pushRoomLink(this.room.roomLink());
   }
 }

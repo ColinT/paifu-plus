@@ -2,5 +2,5 @@
 
 PlayCanvas Editor project and build output for the 3D table will live here.
 
-The **mahjong-web** Angular app loads the runtime bundle and bridges server
-snapshots via a thin `GameTableBridge` (not implemented yet).
+The **mahjong-web** table route mounts PlayCanvas via `@paifu/playcanvas-table`
+and `GameTableBridge` (snapshots + discard from `GameRoomSessionService`).
