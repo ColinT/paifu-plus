@@ -2,5 +2,7 @@
   <a [routerLink]="['/room', roomId()]">← Room</a>
   <span>{{ statusLine() }}</span>
 </header>
-<canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
-<p class="table-hint">Click a highlighted tile in your hand to discard.</p>
+<div class="table-canvas-wrap">
+  <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+  <p class="table-hint">Click a bright tile in your hand to discard (hover to preview).</p>
+</div>
