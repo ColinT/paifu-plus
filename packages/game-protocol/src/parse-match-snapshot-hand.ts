@@ -3,14 +3,15 @@ import {
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
-import { TileId } from '@paifu/tiles';
+import type { ConcealedTileWire } from './concealed-tile-wire.js';
+import { parseConcealedTileWireArray } from './concealed-tile-wire.js';
 import type { GameAction } from './game-action.js';
 import { parseGameAction } from './game-action.js';
 import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
 import { parseKyoku, type Kyoku } from './parse-kyoku.js';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
-import { parseWireTileIdArrayInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
+import type { TileCatalogMembership } from './parse-tile-id.js';
 
 export type MatchSnapshotHandAbsent = {
   readonly kind: MatchSnapshotHandKind.Absent;
@@ -20,7 +21,7 @@ export type MatchSnapshotHandShown = {
   readonly kind: MatchSnapshotHandKind.Shown;
   readonly kyoku: Kyoku;
   readonly selfOriginalSeat: OriginalSeat;
-  readonly concealed: readonly TileId[];
+  readonly concealed: readonly ConcealedTileWire[];
   readonly legalActions: readonly GameAction[];
 };
 
@@ -49,7 +50,7 @@ function parseHandShown(
   const legalActions: GameAction[] = legalActionsRaw.map((action) =>
     parseGameAction(action, catalog),
   );
-  const concealed = parseWireTileIdArrayInCatalog(
+  const concealed = parseConcealedTileWireArray(
     record['concealed'],
     'snapshot.hand.concealed',
     catalog,
@@ -99,7 +100,7 @@ export function parseMatchSnapshotHand(
   const concealed =
     concealedRaw === null || concealedRaw === undefined
       ? []
-      : parseWireTileIdArrayInCatalog(concealedRaw, 'snapshot.concealed', catalog);
+      : parseConcealedTileWireArray(concealedRaw, 'snapshot.concealed', catalog);
 
   return {
     kind: MatchSnapshotHandKind.Shown,

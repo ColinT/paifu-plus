@@ -44,6 +44,14 @@ export {
 
 export { MatchGamePhase } from './match-game-phase.js';
 export { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
+export { ConcealedTileVisibility } from './concealed-tile-visibility.js';
+export type { ConcealedTileWire } from './concealed-tile-wire.js';
+export {
+  concealedTilesAllHidden,
+  concealedTilesAllShown,
+  parseConcealedTileWire,
+  parseConcealedTileWireArray,
+} from './concealed-tile-wire.js';
 export type {
   MatchSnapshotHand,
   MatchSnapshotHandAbsent,

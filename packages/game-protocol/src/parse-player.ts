@@ -3,9 +3,11 @@ import { parseRecordOrThrow, parseStringOrThrow } from '@paifu/parse';
 import { TileId } from '@paifu/tiles';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
+import type { ConcealedTileWire } from './concealed-tile-wire.js';
+import { parseConcealedTileWireArray } from './concealed-tile-wire.js';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
-/** One seated player on `match_snapshot` (concealed tiles omitted). */
+/** One seated player on `match_snapshot`. */
 export type Player = {
   readonly originalSeat: OriginalSeat;
   readonly playerId: string;
@@ -15,6 +17,8 @@ export type Player = {
   readonly melds: readonly Meld[];
   readonly discards: readonly { readonly tile: TileId; readonly tsumogiri: boolean }[];
   readonly concealedCount: number;
+  /** Per-slot visibility for this viewer; length must equal `concealedCount` when set. */
+  readonly concealedTiles?: readonly ConcealedTileWire[];
 };
 
 export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Player {
@@ -28,7 +32,28 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     melds: parseMelds(record['melds'], 'player.melds'),
     discards: parseDiscardPond(record['discards'], catalog),
     concealedCount: parseNumberField(record['concealedCount'], 'player.concealedCount'),
+    ...parseOptionalConcealedTiles(record, catalog),
   };
+}
+
+function parseOptionalConcealedTiles(
+  record: Record<string, unknown>,
+  catalog: TileCatalogMembership,
+): { concealedTiles?: ConcealedTileWire[] } {
+  const concealedTilesRaw = record['concealedTiles'];
+  if (concealedTilesRaw === undefined || concealedTilesRaw === null) {
+    return {};
+  }
+  const concealedTiles = parseConcealedTileWireArray(
+    concealedTilesRaw,
+    'player.concealedTiles',
+    catalog,
+  );
+  const concealedCount = parseNumberField(record['concealedCount'], 'player.concealedCount');
+  if (concealedTiles.length !== concealedCount) {
+    throw new Error('player.concealedTiles length must match player.concealedCount');
+  }
+  return { concealedTiles };
 }
 
 function parseNumberField(raw: unknown, path: string): number {

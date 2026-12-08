@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  ConcealedTileVisibility,
   GameActionKind,
   MatchGamePhase,
   MatchSnapshotHandKind,
@@ -54,6 +55,7 @@ export class TablePageComponent {
   });
 
   protected readonly HandViewKind = HandViewKind;
+  protected readonly ConcealedTileVisibility = ConcealedTileVisibility;
 
   constructor() {
     effect(() => {

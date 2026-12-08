@@ -4,10 +4,14 @@
   <section>
     <h2>Your hand ({{ matchHand.selfOriginalSeat }})</h2>
     <div class="hand">
-      @for (tile of concealed(); track $index) {
-        <button type="button" [disabled]="!canDiscard(tile)" (click)="discard(tile)">
-          {{ tile }}
-        </button>
+      @for (slot of concealed(); track $index) {
+        @if (slot.kind === ConcealedTileVisibility.Shown) {
+          <button type="button" [disabled]="!canDiscard(slot.tile)" (click)="discard(slot.tile)">
+            {{ slot.tile }}
+          </button>
+        } @else {
+          <span class="tile-hidden" aria-hidden="true">?</span>
+        }
       }
     </div>
     <p>Phase: {{ matchHand.kyoku.phase }} · Legal discards: {{ legalDiscards().length }}</p>

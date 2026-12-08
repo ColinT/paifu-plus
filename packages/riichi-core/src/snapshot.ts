@@ -1,4 +1,6 @@
 import {
+  concealedTilesAllHidden,
+  concealedTilesAllShown,
   KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
@@ -37,7 +39,7 @@ function buildMatchSnapshotHand(
   if (!kyoku || viewerOriginalSeat === null) {
     return { kind: MatchSnapshotHandKind.Absent };
   }
-  const concealed = [...kyoku.players[viewerOriginalSeat].concealed];
+  const concealed = concealedTilesAllShown(kyoku.players[viewerOriginalSeat].concealed);
   return {
     kind: MatchSnapshotHandKind.Shown,
     kyoku: toKyoku(kyoku),
@@ -69,6 +71,7 @@ export function buildMatchSnapshotFromRecord(
   if (kyoku) {
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
       const player = kyoku.players[originalSeat];
+      const concealedCount = player.concealed.length;
       setSnapshotSeatPlayer(seats, {
         originalSeat,
         playerId: player.playerId,
@@ -80,7 +83,10 @@ export function buildMatchSnapshotFromRecord(
           tile: pondEntry.tile,
           tsumogiri: pondEntry.tsumogiri,
         })),
-        concealedCount: player.concealed.length,
+        concealedCount,
+        ...(originalSeat !== viewerOriginalSeat && concealedCount > 0
+          ? { concealedTiles: concealedTilesAllHidden(concealedCount) }
+          : {}),
       });
     }
   } else {
