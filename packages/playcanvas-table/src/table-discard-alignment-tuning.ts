@@ -142,8 +142,8 @@ export function createDefaultTableDiscardAlignmentTuning(): TableDiscardAlignmen
     gapAlongCornerSignX: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
     gapAlongCornerSignZ: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
     tsumogiriFaceEmissiveGain: DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN,
-    discardColumnGap: 0,
-    discardRowGap: 0,
+    discardColumnGap: 0.006,
+    discardRowGap: 0.006,
     seatOffsets: createDefaultSeatOffsetsRecord(),
   };
 }
