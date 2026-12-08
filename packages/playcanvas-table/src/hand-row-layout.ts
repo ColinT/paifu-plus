@@ -1,6 +1,6 @@
 import {
-  AMOS_HAND_TILE_SPACING_UNITS,
-  AMOS_HAND_TSUMO_GAP_UNITS,
+  HAND_SLOT_PITCH_UNITS,
+  HAND_TSUMO_SLOT_GAP_UNITS,
 } from './amos-tile-product-dimensions.js';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableHandTile } from './table-view-model.js';
@@ -16,9 +16,9 @@ export function getHandRowCenterPositions(handTiles: readonly TableHandTile[]): 
     if (index >= handTiles.length - 1) {
       break;
     }
-    currentX += AMOS_HAND_TILE_SPACING_UNITS;
+    currentX += HAND_SLOT_PITCH_UNITS;
     if (handTiles[index + 1].slotKind === HandTileSlotKind.Tsumo) {
-      currentX += AMOS_HAND_TSUMO_GAP_UNITS;
+      currentX += HAND_TSUMO_SLOT_GAP_UNITS;
     }
   }
   const rowStartX = rawPositions[0] ?? 0;

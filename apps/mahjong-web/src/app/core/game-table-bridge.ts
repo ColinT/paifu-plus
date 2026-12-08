@@ -1,5 +1,10 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
-import { createTableScene, type TableSceneHandle } from '@paifu/playcanvas-table';
+import {
+  createTableScene,
+  type TableSceneHandDebugOptions,
+  type TableSceneHandLayoutDebug,
+  type TableSceneHandle,
+} from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
 import { buildTableViewModel } from './build-table-view-model.js';
@@ -66,10 +71,25 @@ export class GameTableBridge {
     };
   }
 
+  getHandLayoutDebug(): TableSceneHandLayoutDebug {
+    return (
+      this.scene?.getHandLayoutDebug() ?? {
+        hoveredHandTileIndex: undefined,
+        slots: [],
+      }
+    );
+  }
+
+  setHandDebugOptions(options: TableSceneHandDebugOptions): void {
+    this.scene?.setHandDebugOptions(options);
+  }
+
   private publishDebugState(): void {
     globalThis.paifuTableDebug = {
       getDebugState: () => this.getDebugState(),
       getRoomLink: () => this.room.roomLink(),
+      getHandLayoutDebug: () => this.getHandLayoutDebug(),
+      setHandDebugOptions: (options) => this.setHandDebugOptions(options),
     };
   }
 }

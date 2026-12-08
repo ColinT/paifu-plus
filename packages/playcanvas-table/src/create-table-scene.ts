@@ -17,13 +17,18 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import { AMOS_HAND_TILE_HOVER_LIFT_UNITS } from './amos-tile-product-dimensions.js';
+import { HAND_TILE_HOVER_LIFT_LOCAL } from './amos-tile-product-dimensions.js';
 import {
   configureTableCameraLayers,
   createHandLayer,
-  rebuildOrthographicHandTilesAsync,
+  getHandLayoutDebugFromRecords,
+  getHandSlotPickHalfExtents,
+  rebuildHandSlotRowAsync,
+  setHandCameraMagentaClearTest,
+  setHandStripBackdropMagentaTest,
   updateHandCameraFraming,
-  type HandTileEntityRecord,
+  type HandLayoutDebugSlot,
+  type HandSlotEntityRecord,
 } from './create-hand-layer.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableHandTile, TableViewModel } from './table-view-model.js';
@@ -35,8 +40,21 @@ export type TableSceneOptions = {
   readonly onDiscardTile?: (tileId: TileId) => void;
 };
 
+export type TableSceneHandDebugOptions = {
+  readonly magentaHandClear?: boolean;
+  readonly magentaStripBackdrop?: boolean;
+  readonly freezeTileLift?: boolean;
+};
+
+export type TableSceneHandLayoutDebug = {
+  readonly hoveredHandTileIndex: number | undefined;
+  readonly slots: readonly HandLayoutDebugSlot[];
+};
+
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
+  readonly getHandLayoutDebug: () => TableSceneHandLayoutDebug;
+  readonly setHandDebugOptions: (options: TableSceneHandDebugOptions) => void;
   readonly destroy: () => void;
 };
 
@@ -57,7 +75,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const seatRoot = new Entity('seat-markers');
-  const handRoot = new Entity('hand-tiles');
+  const handRoot = new Entity('hand-slots');
   app.root.addChild(seatRoot);
   app.root.addChild(handRoot);
 
@@ -65,10 +83,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  let tileRecords: HandTileEntityRecord[] = [];
+  let slotRecords: HandSlotEntityRecord[] = [];
   let lastHandTiles: readonly TableHandTile[] = [];
   let handRebuildGeneration = 0;
   let hoveredHandTileIndex: number | undefined;
+  let freezeTileLift = false;
 
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));
@@ -78,12 +97,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeCanvasToElement();
   const resizeObserver = new ResizeObserver(() => {
     resizeCanvasToElement();
-    updateHandCameraFraming(app, handLayerSetup.camera, lastHandTiles);
+    updateHandCameraFraming(
+      app,
+      handLayerSetup.camera,
+      handLayerSetup.backdropEntity,
+      lastHandTiles,
+    );
   });
   resizeObserver.observe(canvas);
 
   const pickHandTileIndexAtPointer = (pointerX: number, pointerY: number): number | undefined =>
-    pickDiscardableHandTileIndexFromPointer(handLayerSetup.camera, tileRecords, pointerX, pointerY);
+    pickDiscardableHandSlotIndexFromPointer(handLayerSetup.camera, slotRecords, pointerX, pointerY);
 
   const unsubscribeTilePicking = attachTilePicking(
     app,
@@ -94,10 +118,10 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         return;
       }
       hoveredHandTileIndex = nextHoveredIndex;
-      updateHandTileHoverLift(tileRecords, hoveredHandTileIndex);
+      updateHandTileHoverLift(slotRecords, hoveredHandTileIndex, freezeTileLift);
     },
     (handTileIndex) => {
-      const record = tileRecords[handTileIndex];
+      const record = slotRecords[handTileIndex];
       if (record === undefined || !record.isDiscardable) {
         return;
       }
@@ -111,23 +135,45 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     lastHandTiles = viewModel.handTiles;
     const rebuildGeneration = handRebuildGeneration + 1;
     handRebuildGeneration = rebuildGeneration;
-    void rebuildOrthographicHandTilesAsync(
+    void rebuildHandSlotRowAsync(
       app,
       handRoot,
       viewModel.handTiles,
       handLayerSetup.layerId,
       tileTextureCache,
-    ).then((nextTileRecords) => {
+    ).then((nextSlotRecords) => {
       if (rebuildGeneration !== handRebuildGeneration) {
         return;
       }
-      tileRecords = nextTileRecords;
-      updateHandCameraFraming(app, handLayerSetup.camera, lastHandTiles);
+      slotRecords = nextSlotRecords;
+      updateHandCameraFraming(
+        app,
+        handLayerSetup.camera,
+        handLayerSetup.backdropEntity,
+        lastHandTiles,
+      );
+      updateHandTileHoverLift(slotRecords, hoveredHandTileIndex, freezeTileLift);
     });
   };
 
   return {
     setViewModel: syncViewModel,
+    getHandLayoutDebug: () => getHandLayoutDebugFromRecords(slotRecords, hoveredHandTileIndex),
+    setHandDebugOptions: (debugOptions) => {
+      if (debugOptions.freezeTileLift !== undefined) {
+        freezeTileLift = debugOptions.freezeTileLift;
+        updateHandTileHoverLift(slotRecords, hoveredHandTileIndex, freezeTileLift);
+      }
+      if (debugOptions.magentaHandClear !== undefined) {
+        setHandCameraMagentaClearTest(handLayerSetup.camera, debugOptions.magentaHandClear);
+      }
+      if (debugOptions.magentaStripBackdrop !== undefined) {
+        setHandStripBackdropMagentaTest(
+          handLayerSetup.backdropEntity,
+          debugOptions.magentaStripBackdrop,
+        );
+      }
+    },
     destroy: () => {
       resizeObserver.disconnect();
       unsubscribeTilePicking();
@@ -225,38 +271,24 @@ function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableV
 }
 
 function updateHandTileHoverLift(
-  tileRecords: readonly HandTileEntityRecord[],
+  slotRecords: readonly HandSlotEntityRecord[],
   hoveredHandTileIndex: number | undefined,
+  freezeTileLift: boolean,
 ): void {
-  for (const record of tileRecords) {
+  for (const record of slotRecords) {
     const isHovered = record.isDiscardable && record.handTileIndex === hoveredHandTileIndex;
-    const lift = isHovered ? AMOS_HAND_TILE_HOVER_LIFT_UNITS : 0;
-    record.entity.setPosition(
-      record.basePosition.x,
-      record.basePosition.y + lift,
-      record.basePosition.z,
-    );
-    record.meshInstance.drawOrder = isHovered ? 1000 : record.handTileIndex;
+    const lift = freezeTileLift || !isHovered ? 0 : HAND_TILE_HOVER_LIFT_LOCAL;
+    record.tileEntity.setLocalPosition(0, record.tileRestLocalY + lift, 0);
+    const drawBase = record.handTileIndex * 10;
+    record.meshInstances.forEach((meshInstance, meshIndex) => {
+      meshInstance.drawOrder = isHovered ? 1000 + meshIndex : drawBase + meshIndex + 1;
+    });
   }
 }
 
-function getEntityWorldAxisAlignedBoundingBox(
-  entity: Entity,
-): { readonly center: Vec3; readonly halfExtents: Vec3 } | undefined {
-  const render = entity.render;
-  const meshInstance = render?.meshInstances[0];
-  if (meshInstance === undefined) {
-    return undefined;
-  }
-  return {
-    center: meshInstance.aabb.center,
-    halfExtents: meshInstance.aabb.halfExtents,
-  };
-}
-
-function pickDiscardableHandTileIndexFromPointer(
+function pickDiscardableHandSlotIndexFromPointer(
   cameraEntity: Entity,
-  tileRecords: readonly HandTileEntityRecord[],
+  slotRecords: readonly HandSlotEntityRecord[],
   pointerX: number,
   pointerY: number,
 ): number | undefined {
@@ -269,19 +301,18 @@ function pickDiscardableHandTileIndexFromPointer(
   const rayDirection = rayFarWorld.clone().sub(rayOrigin).normalize();
   let closestDistance = Number.POSITIVE_INFINITY;
   let pickedHandTileIndex: number | undefined;
-  for (const record of tileRecords) {
+  for (const record of slotRecords) {
     if (!record.isDiscardable) {
       continue;
     }
-    const worldBounds = getEntityWorldAxisAlignedBoundingBox(record.entity);
-    if (worldBounds === undefined) {
-      continue;
-    }
+    const slotWorld = record.slotEntity.getPosition();
+    const pickHalfExtents = getHandSlotPickHalfExtents(record);
+    const boxCenter = new Vec3(slotWorld.x, record.tileRestLocalY + slotWorld.y, slotWorld.z);
     const intersectionDistance = intersectRayAxisAlignedBoundingBox(
       rayOrigin,
       rayDirection,
-      worldBounds.center,
-      worldBounds.halfExtents,
+      boxCenter,
+      new Vec3(pickHalfExtents.x, pickHalfExtents.y, pickHalfExtents.z),
     );
     if (intersectionDistance !== null && intersectionDistance < closestDistance) {
       closestDistance = intersectionDistance;

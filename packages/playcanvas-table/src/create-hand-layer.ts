@@ -1,7 +1,6 @@
 import {
   type AppBase,
   Color,
-  CULLFACE_FRONT,
   Entity,
   Layer,
   LAYERID_DEPTH,
@@ -12,33 +11,47 @@ import {
   PlaneGeometry,
   PROJECTION_ORTHOGRAPHIC,
   SORTMODE_MANUAL,
-  StandardMaterial,
-  Texture,
   Vec2,
   Vec3,
   Vec4,
 } from 'playcanvas';
 import {
-  AMOS_HAND_TILE_HOVER_LIFT_UNITS,
   AMOS_TILE_FACE_HEIGHT_UNITS,
-  AMOS_TILE_FACE_WIDTH_UNITS,
-  HAND_ROW_TILE_CENTER_Y,
+  AMOS_TILE_THICKNESS_UNITS,
+  HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION,
+  HAND_CAMERA_VIEWPORT_WIDTH_FRACTION,
+  HAND_CAMERA_VIEWPORT_X_FRACTION,
+  HAND_SLOT_PITCH_UNITS,
+  HAND_TILE_CENTER_LOCAL_Y,
+  HAND_TILE_HOVER_LIFT_LOCAL,
+  HAND_TILE_FACE_WIDTH_UNITS,
 } from './amos-tile-product-dimensions.js';
+import { createHandTile3DEntity } from './create-hand-tile-3d.js';
 import { getHandRowCenterPositions, getHandRowSpan } from './hand-row-layout.js';
+import { createHandStripBackdropMaterial } from './hand-tile-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableHandTile } from './table-view-model.js';
 
 /**
- * Bottom band overlapping the 3D table (Soul-style). Table camera still draws underneath.
- * Normalized rect: x, y, width, height.
+ * Bottom-centered Soul-style strip. Normalized rect: x, y, width, height.
  */
-export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(0, 0, 1, 0.4);
+export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(
+  HAND_CAMERA_VIEWPORT_X_FRACTION,
+  0,
+  HAND_CAMERA_VIEWPORT_WIDTH_FRACTION,
+  HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION,
+);
 
-const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.22;
+const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.18;
+
+const HAND_STRIP_BACKDROP_PADDING_X = HAND_SLOT_PITCH_UNITS * 0.35;
+const HAND_STRIP_BACKDROP_PADDING_Y =
+  AMOS_TILE_FACE_HEIGHT_UNITS * 0.12 + HAND_TILE_HOVER_LIFT_LOCAL;
 
 export type HandLayerSetup = {
   readonly layerId: number;
   readonly camera: Entity;
+  readonly backdropEntity: Entity;
 };
 
 export function createHandLayer(application: AppBase): HandLayerSetup {
@@ -55,7 +68,7 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
   const handCameraEntity = new Entity('hand-camera');
   handCameraEntity.addComponent('camera', {
     projection: PROJECTION_ORTHOGRAPHIC,
-    orthoHeight: AMOS_TILE_FACE_HEIGHT_UNITS * 0.62 + AMOS_HAND_TILE_HOVER_LIFT_UNITS,
+    orthoHeight: AMOS_TILE_FACE_HEIGHT_UNITS * 0.62 + HAND_TILE_HOVER_LIFT_LOCAL,
     nearClip: 0.1,
     farClip: 40,
     clearColorBuffer: false,
@@ -68,11 +81,26 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     handCameraComponent.layers = [handLayer.id];
     handCameraComponent.projectionOffset = new Vec2(0, HAND_CAMERA_PROJECTION_OFFSET_Y);
   }
-  handCameraEntity.setPosition(0, HAND_ROW_TILE_CENTER_Y, 10);
-  handCameraEntity.lookAt(0, HAND_ROW_TILE_CENTER_Y, 0);
+  const rowCenterWorldY = HAND_TILE_CENTER_LOCAL_Y;
+  handCameraEntity.setPosition(0, rowCenterWorldY, 10);
+  handCameraEntity.lookAt(0, rowCenterWorldY, 0);
   application.root.addChild(handCameraEntity);
 
-  return { layerId: handLayer.id, camera: handCameraEntity };
+  const feltGreen = new Color(0.16, 0.55, 0.34);
+  const backdropMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
+  const backdropMaterial = createHandStripBackdropMaterial(feltGreen);
+  const backdropMeshInstance = new MeshInstance(backdropMesh, backdropMaterial);
+  backdropMeshInstance.drawOrder = 0;
+  const backdropEntity = new Entity('hand-strip-backdrop');
+  backdropEntity.addComponent('render', {
+    meshInstances: [backdropMeshInstance],
+    layers: [handLayer.id],
+  });
+  backdropEntity.setLocalEulerAngles(-90, 0, 0);
+  backdropEntity.setPosition(0, rowCenterWorldY * 0.35, -0.2);
+  application.root.addChild(backdropEntity);
+
+  return { layerId: handLayer.id, camera: handCameraEntity, backdropEntity };
 }
 
 export function configureTableCameraLayers(tableCamera: Entity): void {
@@ -86,6 +114,7 @@ export function configureTableCameraLayers(tableCamera: Entity): void {
 export function updateHandCameraFraming(
   application: AppBase,
   handCameraEntity: Entity,
+  backdropEntity: Entity,
   handTiles: readonly TableHandTile[],
 ): void {
   if (handTiles.length < 1) {
@@ -96,7 +125,7 @@ export function updateHandCameraFraming(
     return;
   }
   const rowSpan = getHandRowSpan(handTiles);
-  const totalRowWidth = rowSpan + AMOS_TILE_FACE_WIDTH_UNITS;
+  const totalRowWidth = rowSpan + HAND_SLOT_PITCH_UNITS;
   const viewportElement = application.graphicsDevice.canvas as HTMLCanvasElement | undefined;
   const canvasWidth = Math.max(1, viewportElement?.clientWidth ?? 1);
   const canvasHeight = Math.max(1, viewportElement?.clientHeight ?? 1);
@@ -106,54 +135,38 @@ export function updateHandCameraFraming(
   const halfRowWidth = totalRowWidth * 0.5;
   const orthoHeightForRowWidth = halfRowWidth / viewportAspect;
   const orthoHeightForTileHeight =
-    AMOS_TILE_FACE_HEIGHT_UNITS * 0.56 + AMOS_HAND_TILE_HOVER_LIFT_UNITS;
+    AMOS_TILE_FACE_HEIGHT_UNITS * 0.58 +
+    HAND_TILE_HOVER_LIFT_LOCAL +
+    AMOS_TILE_FACE_HEIGHT_UNITS * 0.08;
   handCameraComponent.orthoHeight = Math.max(orthoHeightForTileHeight, orthoHeightForRowWidth);
+
+  const stripHeight =
+    AMOS_TILE_FACE_HEIGHT_UNITS +
+    HAND_STRIP_BACKDROP_PADDING_Y +
+    AMOS_TILE_FACE_HEIGHT_UNITS * 0.06;
+  backdropEntity.setLocalScale(totalRowWidth + HAND_STRIP_BACKDROP_PADDING_X * 2, stripHeight, 1);
+  backdropEntity.setPosition(0, stripHeight * 0.32, -0.2);
 }
 
-export type HandTileEntityRecord = {
-  readonly entity: Entity;
-  readonly meshInstance: MeshInstance;
+export type HandSlotEntityRecord = {
+  readonly slotEntity: Entity;
+  readonly tileEntity: Entity;
+  readonly meshInstances: readonly MeshInstance[];
   readonly handTileIndex: number;
   readonly tileId: TableHandTile['tileId'];
   readonly displayLabel: string;
   readonly isDiscardable: boolean;
-  readonly basePosition: Vec3;
+  readonly slotPosition: Vec3;
+  readonly tileRestLocalY: number;
 };
 
-function applyUnlitMaterial(material: StandardMaterial): void {
-  material.useLighting = false;
-  material.useTonemap = false;
-  material.useFog = false;
-  material.useSkybox = false;
-  material.emissiveIntensity = 1;
-  material.cull = CULLFACE_FRONT;
-}
-
-function createHandTileFaceMaterial(
-  faceTexture: Texture,
-  isDiscardable: boolean,
-): StandardMaterial {
-  const material = new StandardMaterial();
-  applyUnlitMaterial(material);
-  material.emissiveMap = faceTexture;
-  if (isDiscardable) {
-    material.diffuse = new Color(1, 1, 1);
-    material.emissive = new Color(1, 1, 1);
-  } else {
-    material.diffuse = new Color(0.58, 0.6, 0.64);
-    material.emissive = new Color(0.58, 0.6, 0.64);
-  }
-  material.update();
-  return material;
-}
-
-export async function rebuildOrthographicHandTilesAsync(
+export async function rebuildHandSlotRowAsync(
   application: AppBase,
   root: Entity,
   handTiles: readonly TableHandTile[],
   handLayerId: number,
   tileTextureCache: PaifuTileTextureCache,
-): Promise<HandTileEntityRecord[]> {
+): Promise<HandSlotEntityRecord[]> {
   root.children.forEach((child) => child.destroy());
   if (handTiles.length === 0) {
     return [];
@@ -163,39 +176,133 @@ export async function rebuildOrthographicHandTilesAsync(
       tileTextureCache.ensureLoaded(handTile.tileId, handTile.displayLabel),
     ),
   );
-  const records: HandTileEntityRecord[] = [];
-  const centerPositionsX = getHandRowCenterPositions(handTiles);
+  const records: HandSlotEntityRecord[] = [];
+  const slotCenterPositionsX = getHandRowCenterPositions(handTiles);
 
   handTiles.forEach((handTile, index) => {
     const faceTexture = faceTextures[index];
     if (faceTexture === undefined) {
       return;
     }
-    const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
-    const tileMaterial = createHandTileFaceMaterial(faceTexture, handTile.isDiscardable);
-    const meshInstance = new MeshInstance(tileMesh, tileMaterial);
-    meshInstance.drawOrder = index;
-    const tileEntity = new Entity(`hand-tile-${handTile.tileId}-${index}`);
-    tileEntity.addComponent('render', {
-      meshInstances: [meshInstance],
-      layers: [handLayerId],
-    });
-    tileEntity.setLocalEulerAngles(-90, 0, 0);
-    tileEntity.setLocalScale(AMOS_TILE_FACE_WIDTH_UNITS, AMOS_TILE_FACE_HEIGHT_UNITS, 1);
+    const positionX = slotCenterPositionsX[index] ?? 0;
+    const slotZ = index * 0.001;
+    const slotPosition = new Vec3(positionX, 0, slotZ);
 
-    const positionX = centerPositionsX[index] ?? 0;
-    const basePosition = new Vec3(positionX, HAND_ROW_TILE_CENTER_Y, index * 0.001);
-    tileEntity.setPosition(basePosition);
-    root.addChild(tileEntity);
+    const slotEntity = new Entity(`hand-slot-${index}`);
+    slotEntity.setPosition(slotPosition);
+    root.addChild(slotEntity);
+
+    const { tileEntity, meshInstances } = createHandTile3DEntity(
+      application,
+      handLayerId,
+      `hand-tile-${handTile.tileId}-${index}`,
+      faceTexture,
+      handTile.isDiscardable,
+    );
+    const tileRestLocalY = HAND_TILE_CENTER_LOCAL_Y;
+    tileEntity.setLocalPosition(0, tileRestLocalY, 0);
+    meshInstances.forEach((meshInstance, meshIndex) => {
+      meshInstance.drawOrder = index * 10 + meshIndex + 1;
+    });
+    slotEntity.addChild(tileEntity);
+
     records.push({
-      entity: tileEntity,
-      meshInstance,
+      slotEntity,
+      tileEntity,
+      meshInstances,
       handTileIndex: index,
       tileId: handTile.tileId,
       displayLabel: handTile.displayLabel,
       isDiscardable: handTile.isDiscardable,
-      basePosition,
+      slotPosition,
+      tileRestLocalY,
     });
   });
   return records;
+}
+
+/** @deprecated Use {@link rebuildHandSlotRowAsync}. */
+export async function rebuildOrthographicHandTilesAsync(
+  application: AppBase,
+  root: Entity,
+  handTiles: readonly TableHandTile[],
+  handLayerId: number,
+  tileTextureCache: PaifuTileTextureCache,
+): Promise<HandSlotEntityRecord[]> {
+  return rebuildHandSlotRowAsync(application, root, handTiles, handLayerId, tileTextureCache);
+}
+
+/** @deprecated Use {@link HandSlotEntityRecord}. */
+export type HandTileEntityRecord = HandSlotEntityRecord;
+
+export function setHandStripBackdropMagentaTest(backdropEntity: Entity, enabled: boolean): void {
+  const render = backdropEntity.render;
+  const meshInstance = render?.meshInstances[0];
+  const material = meshInstance?.material;
+  if (material === undefined || material === null || !('emissive' in material)) {
+    return;
+  }
+  const standardMaterial = material as import('playcanvas').StandardMaterial;
+  if (enabled) {
+    standardMaterial.diffuse = new Color(1, 0, 1);
+    standardMaterial.emissive = new Color(1, 0, 1);
+  } else {
+    const feltGreen = new Color(0.16, 0.55, 0.34);
+    standardMaterial.diffuse = feltGreen;
+    standardMaterial.emissive = feltGreen;
+  }
+  standardMaterial.update();
+}
+
+export function setHandCameraMagentaClearTest(handCameraEntity: Entity, enabled: boolean): void {
+  const handCameraComponent = handCameraEntity.camera;
+  if (handCameraComponent === undefined) {
+    return;
+  }
+  handCameraComponent.clearColorBuffer = enabled;
+  handCameraComponent.clearColor = enabled ? new Color(1, 0, 1) : new Color(0, 0, 0);
+}
+
+export type HandLayoutDebugSlot = {
+  readonly handTileIndex: number;
+  readonly slotWorldPosition: { readonly x: number; readonly y: number; readonly z: number };
+  readonly tileLocalPosition: { readonly x: number; readonly y: number; readonly z: number };
+  readonly tileWorldPosition: { readonly x: number; readonly y: number; readonly z: number };
+  readonly tileChildCount: number;
+  readonly isDiscardable: boolean;
+};
+
+export function getHandLayoutDebugFromRecords(
+  slotRecords: readonly HandSlotEntityRecord[],
+  hoveredHandTileIndex: number | undefined,
+): {
+  readonly hoveredHandTileIndex: number | undefined;
+  readonly slots: readonly HandLayoutDebugSlot[];
+} {
+  const slots = slotRecords.map((record) => {
+    const slotWorld = record.slotEntity.getPosition();
+    const tileLocal = record.tileEntity.getLocalPosition();
+    const tileWorld = record.tileEntity.getPosition();
+    return {
+      handTileIndex: record.handTileIndex,
+      slotWorldPosition: { x: slotWorld.x, y: slotWorld.y, z: slotWorld.z },
+      tileLocalPosition: { x: tileLocal.x, y: tileLocal.y, z: tileLocal.z },
+      tileWorldPosition: { x: tileWorld.x, y: tileWorld.y, z: tileWorld.z },
+      tileChildCount: record.tileEntity.children.length,
+      isDiscardable: record.isDiscardable,
+    };
+  });
+  return { hoveredHandTileIndex, slots };
+}
+
+export function getHandSlotPickHalfExtents(record: HandSlotEntityRecord): {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+} {
+  return {
+    x: HAND_SLOT_PITCH_UNITS * 0.5,
+    y: AMOS_TILE_FACE_HEIGHT_UNITS * 0.5 + HAND_TILE_HOVER_LIFT_LOCAL,
+    z: AMOS_TILE_THICKNESS_UNITS * 0.6,
+  };
 }
