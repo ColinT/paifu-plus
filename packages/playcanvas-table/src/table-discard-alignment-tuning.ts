@@ -1,5 +1,5 @@
-/** Default gap from compass chamfer corner to discard pond anchor (0 = flush). */
-export const DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0;
+/** Default gap from compass chamfer corner to discard pond anchor (world axes, via corner sign). */
+export const DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.1;
 
 export enum TableDiscardAlignmentSeatIndex {
   East = 0,
