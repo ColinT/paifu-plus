@@ -17,8 +17,8 @@ import {
   HAND_UI_SLOT_WIDTH_PX,
   HAND_UI_STRIP_FELT_COLOR_HEX,
   HAND_UI_STRIP_HEIGHT_PX,
+  HAND_UI_SLOT_BOTTOM_PADDING_PX,
   HAND_UI_TILE_DISPLAY_WIDTH_PX,
-  getHandUiRowWidthPx,
   getHandUiSlotCenterPositionsPx,
 } from './hand-screen-ui-dimensions.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
@@ -96,26 +96,18 @@ export function createHandScreenUi(
   });
   application.root.addChild(screenEntity);
 
+  /** Felt backdrop strip. `image` (not `group`) so it actually paints a solid rect. */
   const stripEntity = new Entity('hand-strip');
   stripEntity.addComponent('element', {
-    type: ELEMENTTYPE_GROUP,
+    type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0, 0, 1, 0),
     pivot: new Vec2(0.5, 0),
     width: HAND_UI_REFERENCE_WIDTH_PX,
     height: HAND_UI_STRIP_HEIGHT_PX,
     color: parseHexColor(HAND_UI_STRIP_FELT_COLOR_HEX),
+    useInput: false,
   });
   screenEntity.addChild(stripEntity);
-
-  const rowRootEntity = new Entity('hand-row');
-  rowRootEntity.addComponent('element', {
-    type: ELEMENTTYPE_GROUP,
-    anchor: new Vec4(0.5, 0, 0.5, 0),
-    pivot: new Vec2(0.5, 0),
-    width: HAND_UI_REFERENCE_WIDTH_PX,
-    height: HAND_UI_STRIP_HEIGHT_PX,
-  });
-  stripEntity.addChild(rowRootEntity);
 
   const inputUnsubscribers: Array<() => void> = [];
 
@@ -124,7 +116,9 @@ export function createHandScreenUi(
       unsubscribe();
     }
     inputUnsubscribers.length = 0;
-    rowRootEntity.children.forEach((child) => child.destroy());
+    screenEntity.children
+      .filter((child) => child !== stripEntity)
+      .forEach((child) => child.destroy());
   };
 
   const rebuildHandRowAsync = async (
@@ -139,16 +133,6 @@ export function createHandScreenUi(
         tileTextureCache.ensureHandSpriteLoaded(handTile.tileId, handTile.displayLabel),
       ),
     );
-    const rowWidthPx = getHandUiRowWidthPx(handTiles);
-    const rowEntity = new Entity('hand-row-layout');
-    rowEntity.addComponent('element', {
-      type: ELEMENTTYPE_GROUP,
-      anchor: new Vec4(0.5, 0, 0.5, 0),
-      pivot: new Vec2(0.5, 0),
-      width: rowWidthPx,
-      height: HAND_TILE_FACE_SPRITE_HEIGHT_PX + HAND_UI_HOVER_LIFT_PX + 8,
-    });
-    rowRootEntity.addChild(rowEntity);
 
     const centerPositionsPx = getHandUiSlotCenterPositionsPx(handTiles);
     const records: HandScreenSlotRecord[] = [];
@@ -168,8 +152,8 @@ export function createHandScreenUi(
         height: HAND_TILE_FACE_SPRITE_HEIGHT_PX + HAND_UI_HOVER_LIFT_PX,
         useInput: true,
       });
-      slotEntity.setLocalPosition(centerX, 0, 0);
-      rowEntity.addChild(slotEntity);
+      slotEntity.setLocalPosition(centerX, HAND_UI_SLOT_BOTTOM_PADDING_PX, 0);
+      screenEntity.addChild(slotEntity);
 
       const tileEntity = new Entity(`hand-tile-${handTile.tileId}-${index}`);
       tileEntity.addComponent('element', {

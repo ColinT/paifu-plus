@@ -18,6 +18,9 @@ export const HAND_UI_TILE_DISPLAY_WIDTH_PX = 50;
 
 export const HAND_UI_HOVER_LIFT_PX = 46;
 
+/** Gap between the bottom edge of the screen and the bottom edge of a hand tile slot. */
+export const HAND_UI_SLOT_BOTTOM_PADDING_PX = 24;
+
 export const HAND_UI_STRIP_FELT_COLOR_HEX = '#2a8d57';
 
 export function getHandUiSlotCenterPositionsPx(
@@ -43,13 +46,4 @@ export function getHandUiSlotCenterPositionsPx(
   const rowEndX = rawPositions[rawPositions.length - 1] ?? 0;
   const rowCenterX = (rowStartX + rowEndX) * 0.5;
   return rawPositions.map((positionX) => positionX - rowCenterX);
-}
-
-export function getHandUiRowWidthPx(handTiles: readonly TableHandTile[]): number {
-  const centers = getHandUiSlotCenterPositionsPx(handTiles);
-  if (centers.length === 0) {
-    return 0;
-  }
-  const span = (centers[centers.length - 1] ?? 0) - (centers[0] ?? 0);
-  return span + HAND_UI_SLOT_WIDTH_PX;
 }
