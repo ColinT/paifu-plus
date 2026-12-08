@@ -13,6 +13,7 @@ export type TableLightingDebugPanelHandle = {
 export function createTableLightingDebugPanel(
   controller: TableLightingTuningController,
   mountTarget: HTMLElement = document.body,
+  buildStamp?: string,
 ): TableLightingDebugPanelHandle {
   const panel = document.createElement('aside');
   panel.setAttribute('data-paifu-table-lighting-debug', '');
@@ -37,6 +38,14 @@ export function createTableLightingDebugPanel(
   title.textContent = 'Table lighting tuning';
   title.style.cssText = 'margin:0 0 8px;font-size:13px;font-weight:600';
   panel.appendChild(title);
+
+  if (buildStamp !== undefined && buildStamp.length > 0) {
+    const buildLine = document.createElement('p');
+    buildLine.textContent = `Build: ${buildStamp}`;
+    buildLine.style.cssText =
+      'margin:0 0 8px;color:#8fd18f;font-size:11px;font-family:ui-monospace,monospace';
+    panel.appendChild(buildLine);
+  }
 
   const hint = document.createElement('p');
   hint.textContent = 'Adjust values, then copy JSON and send the numbers.';

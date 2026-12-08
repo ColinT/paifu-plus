@@ -42,6 +42,7 @@ import {
   TABLE_WORLD_EXTENT,
 } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
+import { PAIFU_TABLE_SCENE_BUILD_STAMP } from './table-scene-build-stamp.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -57,6 +58,7 @@ export type TableSceneHandle = {
 
 export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const canvas = options.canvas;
+  canvas.dataset.paifuTableBuildStamp = PAIFU_TABLE_SCENE_BUILD_STAMP;
   const app = new Application(canvas, {
     mouse: new Mouse(canvas),
     touch: new TouchDevice(canvas),
@@ -134,6 +136,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const lightingDebugPanel = createTableLightingDebugPanel(
     lightingTuning,
     canvas.parentElement ?? document.body,
+    PAIFU_TABLE_SCENE_BUILD_STAMP,
   );
   const unsubscribeLightingTuning = lightingTuning.subscribe(() => {
     applyLightingTuning();
@@ -162,19 +165,51 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const dumpDiscardEntityWorldPositions = (): {
     readonly name: string;
-    readonly x: number;
-    readonly y: number;
-    readonly z: number;
+    readonly parentName: string;
+    readonly worldX: number;
+    readonly worldY: number;
+    readonly worldZ: number;
+    readonly localX: number;
+    readonly localY: number;
+    readonly localZ: number;
+    readonly pitch: number;
+    readonly yaw: number;
+    readonly roll: number;
+    readonly childNames: readonly string[];
   }[] => {
-    const rows: { name: string; x: number; y: number; z: number }[] = [];
+    const rows: {
+      name: string;
+      parentName: string;
+      worldX: number;
+      worldY: number;
+      worldZ: number;
+      localX: number;
+      localY: number;
+      localZ: number;
+      pitch: number;
+      yaw: number;
+      roll: number;
+      childNames: string[];
+    }[] = [];
     const visit = (entity: Entity): void => {
-      if (entity.name.startsWith('discard-') && entity.enabled) {
-        const position = entity.getPosition();
+      if (/^discard-\d+-\d+$/.test(entity.name) && entity.enabled) {
+        const world = entity.getPosition();
+        const local = entity.getLocalPosition();
+        const euler = entity.getLocalEulerAngles();
+        const parent = entity.parent;
         rows.push({
           name: entity.name,
-          x: position.x,
-          y: position.y,
-          z: position.z,
+          parentName: parent instanceof Entity ? parent.name : '',
+          worldX: world.x,
+          worldY: world.y,
+          worldZ: world.z,
+          localX: local.x,
+          localY: local.y,
+          localZ: local.z,
+          pitch: euler.x,
+          yaw: euler.y,
+          roll: euler.z,
+          childNames: entity.children.map((child) => child.name),
         });
       }
       for (const child of entity.children) {
@@ -190,12 +225,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   if (typeof globalThis !== 'undefined') {
     const debugGlobal = globalThis as {
       __paifuTableDebug?: {
+        readonly getBuildStamp: () => string;
         readonly getLightingTuning: () => unknown;
         readonly dumpDiscardWorldPositions: () => unknown;
         readonly dumpDiscardAlignmentCheck: () => unknown;
       };
     };
     debugGlobal.__paifuTableDebug = {
+      getBuildStamp: () => PAIFU_TABLE_SCENE_BUILD_STAMP,
       getLightingTuning: () => lightingTuning.getValues(),
       dumpDiscardWorldPositions: dumpDiscardEntityWorldPositions,
       dumpDiscardAlignmentCheck: () => {
@@ -204,10 +241,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
           const nameMatch = /^discard-(\d+)-(\d+)$/.exec(row.name);
           const seatIndex = nameMatch !== null ? Number(nameMatch[1]) : -1;
           const discardIndex = nameMatch !== null ? Number(nameMatch[2]) : -1;
-          const overlapsCompass = Math.abs(row.x) < half && Math.abs(row.z) < half;
+          const overlapsCompass = Math.abs(row.worldX) < half && Math.abs(row.worldZ) < half;
           return { ...row, seatIndex, discardIndex, overlapsCompass };
         });
-        return { compassHalfExtent: half, rows };
+        return {
+          buildStamp: PAIFU_TABLE_SCENE_BUILD_STAMP,
+          compassHalfExtent: half,
+          rows,
+        };
       },
     };
   }

@@ -214,7 +214,7 @@ export function getDiscardPondTileLocalPosition(
   );
   return new Vec3(
     center.x - seatPosition.x,
-    TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_WORLD_DEPTH * 0.5,
+    TABLE_FELT_TOP_Y - seatPosition.y,
     center.z - seatPosition.z,
   );
 }
