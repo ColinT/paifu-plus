@@ -1,9 +1,5 @@
 import { TileId } from '@paifu/tiles';
-import {
-  parseRecordOrThrow,
-  parseStringFromEnumOrThrow,
-  stringEnumAllowedList,
-} from '@paifu/parse';
+import { parseRecordOrThrow, parseStringFromEnumOrThrow } from '@paifu/parse';
 import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
@@ -49,31 +45,4 @@ export function parseConcealedTileWire(
       notInCatalogErrorMessage,
     ),
   };
-}
-
-export function parseConcealedTileWireArray(
-  raw: unknown,
-  catalog: TileCatalogMembership,
-  notArrayErrorMessage: string,
-  slotErrorMessages: (index: number) => {
-    readonly notObject: string;
-    readonly kindInvalid: string;
-    readonly invalidTileId: string;
-    readonly notInCatalog: (tileId: TileId) => string;
-  },
-): ConcealedTileWire[] {
-  if (!Array.isArray(raw)) {
-    throw new Error(notArrayErrorMessage);
-  }
-  return raw.map((entry, index) => {
-    const messages = slotErrorMessages(index);
-    return parseConcealedTileWire(
-      entry,
-      catalog,
-      messages.notObject,
-      messages.kindInvalid,
-      messages.invalidTileId,
-      messages.notInCatalog,
-    );
-  });
 }

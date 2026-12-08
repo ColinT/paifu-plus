@@ -1,8 +1,10 @@
-import { type Meld, type ParseMeldErrorMessages, parseMelds } from './meld.js';
+import { type Meld } from './meld.js';
 import { MeldKind } from './meld-kind.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
@@ -11,7 +13,7 @@ import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import type { ConcealedTileWire } from './concealed-tile-wire.js';
-import { parseConcealedTileWireArray } from './concealed-tile-wire.js';
+import { parseConcealedTileWire } from './concealed-tile-wire.js';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
 /** One seated player on `match_snapshot`. */
@@ -32,7 +34,6 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
   const record = parseRecordOrThrow(raw, 'player seat must be an object');
   const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
   const tileIdsAllowed = stringEnumAllowedList(TileId);
-  const meldKindsAllowed = stringEnumAllowedList(MeldKind);
   return {
     originalSeat: parseOriginalSeat(
       record['originalSeat'],
@@ -42,11 +43,7 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
     riichi: record['riichi'] === true,
-    melds: parseMelds(
-      record['melds'],
-      'player.melds must be an array',
-      playerMeldErrorMessages(meldKindsAllowed),
-    ),
+    melds: parsePlayerMelds(record['melds']),
     discards: parseDiscardPond(record['discards'], catalog, tileIdsAllowed),
     concealedCount: parseNumberOrThrow(
       record['concealedCount'],
@@ -56,41 +53,44 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
   };
 }
 
-function playerMeldErrorMessages(
-  meldKindsAllowed: string,
-): (meldIndex: number) => ParseMeldErrorMessages {
-  return (meldIndex) => {
-    const prefix = `player.melds[${meldIndex}]`;
-    return {
-      notObject: `${prefix} must be an object`,
-      tilesNotArray: `${prefix}.tiles must be an array`,
-      tileElementNotNumber: (tileIndex) => `${prefix}.tiles[${tileIndex}] must be a number`,
-      kindInvalid: `${prefix}.kind must be one of: ${meldKindsAllowed}`,
-      fromSeatRequired: `${prefix}.fromSeat is required for open melds`,
-      fromSeatNotNumber: `${prefix}.fromSeat must be a number`,
-      fromSeatMustNotBeSet: `${prefix}.fromSeat must not be set for ankan`,
-    };
-  };
-}
-
-function concealedSlotErrorMessages(
-  fieldPrefix: string,
-  index: number,
-  tileIdsAllowed: string,
-): {
-  readonly notObject: string;
-  readonly kindInvalid: string;
-  readonly invalidTileId: string;
-  readonly notInCatalog: (tileId: TileId) => string;
-} {
-  const prefix = `${fieldPrefix}[${index}]`;
-  const kindAllowed = stringEnumAllowedList(ConcealedTileVisibility);
-  return {
-    notObject: `${prefix} must be an object`,
-    kindInvalid: `${prefix}.kind must be one of: ${kindAllowed}`,
-    invalidTileId: `${prefix}.tile must be one of: ${tileIdsAllowed}`,
-    notInCatalog: (tileId) => `${prefix}.tile id "${tileId}" is not in snapshot.tileCatalog`,
-  };
+function parsePlayerMelds(raw: unknown): readonly Meld[] {
+  if (!Array.isArray(raw)) {
+    throw new Error('player.melds must be an array');
+  }
+  const meldKindsAllowed = stringEnumAllowedList(MeldKind);
+  return raw.map((entry, meldIndex) => {
+    const meldRecord = parseRecordOrThrow(entry, `player.melds[${meldIndex}] must be an object`);
+    const tiles = parseNumberArrayOrThrow(meldRecord['tiles'], `player.melds[${meldIndex}].tiles`);
+    const kind = parseStringFromEnumOrThrow(
+      meldRecord['kind'],
+      MeldKind,
+      `player.melds[${meldIndex}].kind must be one of: ${meldKindsAllowed}`,
+    );
+    switch (kind) {
+      case MeldKind.Ankan:
+        if (meldRecord['fromSeat'] !== undefined && meldRecord['fromSeat'] !== null) {
+          throw new Error(`player.melds[${meldIndex}].fromSeat must not be set for ankan`);
+        }
+        return { kind, tiles };
+      case MeldKind.Chi:
+      case MeldKind.Pon:
+      case MeldKind.Daiminkan:
+      case MeldKind.Kakan: {
+        const fromSeat = meldRecord['fromSeat'];
+        if (fromSeat === undefined || fromSeat === null) {
+          throw new Error(`player.melds[${meldIndex}].fromSeat is required for open melds`);
+        }
+        return {
+          kind,
+          tiles,
+          fromSeat: parseNumberOrThrow(
+            fromSeat,
+            `player.melds[${meldIndex}].fromSeat must be a number`,
+          ),
+        };
+      }
+    }
+  });
 }
 
 function parseOptionalConcealedTiles(
@@ -102,11 +102,20 @@ function parseOptionalConcealedTiles(
   if (concealedTilesRaw === undefined || concealedTilesRaw === null) {
     return {};
   }
-  const concealedTiles = parseConcealedTileWireArray(
-    concealedTilesRaw,
-    catalog,
-    'player.concealedTiles must be an array',
-    (index) => concealedSlotErrorMessages('player.concealedTiles', index, tileIdsAllowed),
+  if (!Array.isArray(concealedTilesRaw)) {
+    throw new Error('player.concealedTiles must be an array');
+  }
+  const kindAllowed = stringEnumAllowedList(ConcealedTileVisibility);
+  const concealedTiles = concealedTilesRaw.map((entry, index) =>
+    parseConcealedTileWire(
+      entry,
+      catalog,
+      `player.concealedTiles[${index}] must be an object`,
+      `player.concealedTiles[${index}].kind must be one of: ${kindAllowed}`,
+      `player.concealedTiles[${index}].tile must be one of: ${tileIdsAllowed}`,
+      (tileId) =>
+        `player.concealedTiles[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+    ),
   );
   const concealedCount = parseNumberOrThrow(
     record['concealedCount'],

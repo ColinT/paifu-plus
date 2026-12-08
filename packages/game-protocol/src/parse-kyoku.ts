@@ -11,11 +11,7 @@ import {
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import { TileId } from '@paifu/tiles';
-import {
-  parseWireTileIdArrayInCatalog,
-  parseWireTileIdInCatalog,
-  type TileCatalogMembership,
-} from './parse-tile-id.js';
+import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
 export type KyokuLastDiscard = {
   readonly tile: TileId;
@@ -71,19 +67,30 @@ function parseKyokuBase(
       record['dealerOriginalSeat'],
       `kyoku.dealerOriginalSeat must be one of: ${originalSeatsAllowed}`,
     ),
-    doraIndicators: parseWireTileIdArrayInCatalog(
-      record['doraIndicators'],
-      catalog,
-      'kyoku.doraIndicators must be an array',
-      (index) => `kyoku.doraIndicators[${index}] must be one of: ${tileIdsAllowed}`,
-      (index, tileId) =>
-        `kyoku.doraIndicators[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
-    ),
+    doraIndicators: parseKyokuDoraIndicators(record['doraIndicators'], catalog, tileIdsAllowed),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
     ),
   };
+}
+
+function parseKyokuDoraIndicators(
+  raw: unknown,
+  catalog: TileCatalogMembership,
+  tileIdsAllowed: string,
+): readonly TileId[] {
+  if (!Array.isArray(raw)) {
+    throw new Error('kyoku.doraIndicators must be an array');
+  }
+  return raw.map((entry, index) =>
+    parseWireTileIdInCatalog(
+      entry,
+      catalog,
+      `kyoku.doraIndicators[${index}] must be one of: ${tileIdsAllowed}`,
+      (tileId) => `kyoku.doraIndicators[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
+    ),
+  );
 }
 
 function parseKyokuLastDiscard(raw: unknown, catalog: TileCatalogMembership): KyokuLastDiscard {

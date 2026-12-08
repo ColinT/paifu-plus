@@ -50,31 +50,3 @@ export function parseWireTileCatalog(raw: unknown): readonly TileId[] {
 export function getTileCatalogMembership(catalog: readonly TileId[]): TileCatalogMembership {
   return new Set(catalog);
 }
-
-export function parseWireTileIdArray(
-  raw: unknown,
-  notArrayErrorMessage: string,
-  elementErrorMessage: (index: number) => string,
-): readonly TileId[] {
-  if (!Array.isArray(raw)) {
-    throw new Error(notArrayErrorMessage);
-  }
-  return raw.map((entry, index) => parseWireTileId(entry, elementErrorMessage(index)));
-}
-
-export function parseWireTileIdArrayInCatalog(
-  raw: unknown,
-  catalog: TileCatalogMembership,
-  notArrayErrorMessage: string,
-  elementInvalidTileIdErrorMessage: (index: number) => string,
-  elementNotInCatalogErrorMessage: (index: number, tileId: TileId) => string,
-): readonly TileId[] {
-  if (!Array.isArray(raw)) {
-    throw new Error(notArrayErrorMessage);
-  }
-  return raw.map((entry, index) =>
-    parseWireTileIdInCatalog(entry, catalog, elementInvalidTileIdErrorMessage(index), (tileId) =>
-      elementNotInCatalogErrorMessage(index, tileId),
-    ),
-  );
-}

@@ -108,20 +108,18 @@ export function parseGameActionInCatalog(raw: unknown, catalog: TileCatalogMembe
   );
   const tileIdsAllowed = stringEnumAllowedList(TileId);
 
-  const parseCatalogTile = (tileRaw: unknown, fieldDescription: string): TileId =>
-    parseWireTileIdInCatalog(
-      tileRaw,
-      catalog,
-      `${fieldDescription} must be one of: ${tileIdsAllowed}`,
-      (tileId) => `${fieldDescription} id "${tileId}" is not in snapshot.tileCatalog`,
-    );
-
   switch (kind) {
     case GameActionKind.Discard:
     case GameActionKind.Riichi:
       return {
         kind,
-        tile: parseCatalogTile(record['tile'], `Game action "${kind}" field "tile"`),
+        tile: parseWireTileIdInCatalog(
+          record['tile'],
+          catalog,
+          `Game action "${kind}" field "tile" must be one of: ${tileIdsAllowed}`,
+          (tileId) =>
+            `Game action "${kind}" field "tile" id "${tileId}" is not in snapshot.tileCatalog`,
+        ),
         source: parseDiscardSource(
           record['source'],
           `Game action "${kind}" field "source" must be one of: ${stringEnumAllowedList(DiscardSource)}`,
@@ -131,7 +129,13 @@ export function parseGameActionInCatalog(raw: unknown, catalog: TileCatalogMembe
     case GameActionKind.Kakan:
       return {
         kind,
-        tile: parseCatalogTile(record['tile'], `Game action "${kind}" field "tile"`),
+        tile: parseWireTileIdInCatalog(
+          record['tile'],
+          catalog,
+          `Game action "${kind}" field "tile" must be one of: ${tileIdsAllowed}`,
+          (tileId) =>
+            `Game action "${kind}" field "tile" id "${tileId}" is not in snapshot.tileCatalog`,
+        ),
       };
     case GameActionKind.Chi: {
       const tilesRaw = record['tiles'];
@@ -141,8 +145,20 @@ export function parseGameActionInCatalog(raw: unknown, catalog: TileCatalogMembe
       return {
         kind: GameActionKind.Chi,
         tiles: [
-          parseCatalogTile(tilesRaw[0], 'Game action "chi" field "tiles[0]"'),
-          parseCatalogTile(tilesRaw[1], 'Game action "chi" field "tiles[1]"'),
+          parseWireTileIdInCatalog(
+            tilesRaw[0],
+            catalog,
+            `Game action "chi" field "tiles[0]" must be one of: ${tileIdsAllowed}`,
+            (tileId) =>
+              `Game action "chi" field "tiles[0]" id "${tileId}" is not in snapshot.tileCatalog`,
+          ),
+          parseWireTileIdInCatalog(
+            tilesRaw[1],
+            catalog,
+            `Game action "chi" field "tiles[1]" must be one of: ${tileIdsAllowed}`,
+            (tileId) =>
+              `Game action "chi" field "tiles[1]" id "${tileId}" is not in snapshot.tileCatalog`,
+          ),
         ],
       };
     }

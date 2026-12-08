@@ -5,7 +5,7 @@ import {
 } from '@paifu/parse';
 import { TileId } from '@paifu/tiles';
 import type { ConcealedTileWire } from './concealed-tile-wire.js';
-import { parseConcealedTileWireArray } from './concealed-tile-wire.js';
+import { parseConcealedTileWire } from './concealed-tile-wire.js';
 import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 import type { GameAction } from './game-action.js';
 import { parseGameActionInCatalog } from './game-action.js';
@@ -37,24 +37,26 @@ function parseMatchSnapshotHandKind(raw: unknown): MatchSnapshotHandKind {
   );
 }
 
-function concealedSlotErrorMessages(
-  fieldPrefix: string,
-  index: number,
+function parseSnapshotConcealed(
+  raw: unknown,
+  catalog: TileCatalogMembership,
+  fieldLabel: string,
   tileIdsAllowed: string,
-): {
-  readonly notObject: string;
-  readonly kindInvalid: string;
-  readonly invalidTileId: string;
-  readonly notInCatalog: (tileId: TileId) => string;
-} {
-  const prefix = `${fieldPrefix}[${index}]`;
+): ConcealedTileWire[] {
+  if (!Array.isArray(raw)) {
+    throw new Error(`${fieldLabel} must be an array`);
+  }
   const kindAllowed = stringEnumAllowedList(ConcealedTileVisibility);
-  return {
-    notObject: `${prefix} must be an object`,
-    kindInvalid: `${prefix}.kind must be one of: ${kindAllowed}`,
-    invalidTileId: `${prefix}.tile must be one of: ${tileIdsAllowed}`,
-    notInCatalog: (tileId) => `${prefix}.tile id "${tileId}" is not in snapshot.tileCatalog`,
-  };
+  return raw.map((entry, index) =>
+    parseConcealedTileWire(
+      entry,
+      catalog,
+      `${fieldLabel}[${index}] must be an object`,
+      `${fieldLabel}[${index}].kind must be one of: ${kindAllowed}`,
+      `${fieldLabel}[${index}].tile must be one of: ${tileIdsAllowed}`,
+      (tileId) => `${fieldLabel}[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+    ),
+  );
 }
 
 function parseHandShown(
@@ -74,11 +76,11 @@ function parseHandShown(
   );
   const tileIdsAllowed = stringEnumAllowedList(TileId);
   const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
-  const concealed = parseConcealedTileWireArray(
+  const concealed = parseSnapshotConcealed(
     record['concealed'],
     catalog,
-    'snapshot.hand.concealed must be an array',
-    (index) => concealedSlotErrorMessages('snapshot.hand.concealed', index, tileIdsAllowed),
+    'snapshot.hand.concealed',
+    tileIdsAllowed,
   );
 
   return {
@@ -127,12 +129,7 @@ export function parseMatchSnapshotHand(
   const concealed =
     concealedRaw === null || concealedRaw === undefined
       ? []
-      : parseConcealedTileWireArray(
-          concealedRaw,
-          catalog,
-          'snapshot.concealed must be an array',
-          (index) => concealedSlotErrorMessages('snapshot.concealed', index, tileIdsAllowed),
-        );
+      : parseSnapshotConcealed(concealedRaw, catalog, 'snapshot.concealed', tileIdsAllowed);
 
   return {
     kind: MatchSnapshotHandKind.Shown,

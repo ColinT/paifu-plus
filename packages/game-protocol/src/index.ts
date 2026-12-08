@@ -50,7 +50,6 @@ export {
   concealedTilesAllHidden,
   concealedTilesAllShown,
   parseConcealedTileWire,
-  parseConcealedTileWireArray,
 } from './concealed-tile-wire.js';
 export type {
   MatchSnapshotHand,
@@ -85,15 +84,12 @@ export {
   getTileCatalogMembership,
   parseWireTileCatalog,
   parseWireTileId,
-  parseWireTileIdArray,
-  parseWireTileIdArrayInCatalog,
   parseWireTileIdInCatalog,
 } from './parse-tile-id.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameAction, parseGameActionInCatalog } from './game-action.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';
 export { parseHandEnd, parseHandEndInCatalog } from './parse-hand-end.js';
-export { type ParseMeldErrorMessages, parseMelds } from './meld.js';
 export { parseKyoku } from './parse-kyoku.js';
 export { parsePlayer } from './parse-player.js';
 

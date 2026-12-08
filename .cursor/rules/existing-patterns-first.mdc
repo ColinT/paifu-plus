@@ -26,10 +26,11 @@ When the same wire shape is decoded with **different validation** depending on c
 
 **Parse error text**
 
-- Low-level `parse*` helpers take **full error strings** (`errorMessage`, `notArrayErrorMessage`, or a small struct like `ParseMeldErrorMessages`). The **domain parser** (e.g. `parsePlayer`, `parseKyoku`) owns composing field paths and allowed-value lists into those strings.
-- Do **not** add a `path` (or similar) parameter whose only job is to prefix helper-thrown messages — that reads like structure but couples callers to helper wording.
+- Same as `parseNumberOrThrow(record['round'], 'kyoku.round must be a number')`: every `*OrThrow` / primitive wire helper gets the **full** `errorMessage` at the call site (domain parser or `parse*` module for that JSON shape).
+- Do **not** add a `path` (or label) parameter on shared helpers so the helper composes `"${path} must be …"` — callers pass the complete string.
+- For arrays, follow existing domain parsers: `.map((entry, index) => parseNumberOrThrow(entry, \`kyoku.declarationStatuses[${index}] must be …\`))` (or `parseNumberArrayOrThrow`’s `label` when it already matches that pattern).
 
-Share implementation internally if needed (`parseGameActionWithTileParser` + injected tile parser); **exports** stay distinct so call sites document which boundary they are on.
+Share implementation internally if needed (e.g. one `parseHandEndCore` with an injected winning-tile `parse*`); **exports** stay distinct per trust boundary.
 
 **Avoid**
 
