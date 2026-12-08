@@ -15,6 +15,7 @@
     "dev:paifu": "npm run dev -w paifuplus",
     "dev:game-server": "npm run build:game-server:deps && npm run dev -w @paifu/game-server",
     "dev:mahjong-web": "npm run start -w @paifu/mahjong-web",
+    "debug:rounded-prism": "npx --yes serve apps/mahjong-web/public/debug -l 4201",
     "build:game-server:deps": "npm run build:parse && npm run build:oauth-exchange && npm run build -w @paifu/tiles && npm run build -w @paifu/game-protocol && npm run typecheck -w @paifu/riichi-core && npm run typecheck -w @paifu/rulesets",
     "build:game-server": "npm run build:game-server:deps && npm run build -w @paifu/game-server",
     "build:mahjong-web": "npm run build -w @paifu/mahjong-web",
