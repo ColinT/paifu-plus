@@ -1,6 +1,5 @@
 import {
   type AppBase,
-  BoxGeometry,
   Color,
   CULLFACE_NONE,
   Entity,
@@ -22,7 +21,6 @@ import {
   AMOS_HAND_TILE_HOVER_LIFT_UNITS,
   AMOS_TILE_FACE_HEIGHT_UNITS,
   AMOS_TILE_FACE_WIDTH_UNITS,
-  AMOS_TILE_THICKNESS_UNITS,
   HAND_ROW_TILE_CENTER_Y,
 } from './amos-tile-product-dimensions.js';
 import { getHandRowCenterPositions, getHandRowSpan } from './hand-row-layout.js';
@@ -126,25 +124,18 @@ function applyUnlitMaterial(material: StandardMaterial): void {
   material.useSkybox = false;
   material.emissiveIntensity = 1;
   material.cull = CULLFACE_NONE;
-}
-
-function createColoredUnlitMaterial(color: Color): StandardMaterial {
-  const material = new StandardMaterial();
-  applyUnlitMaterial(material);
-  material.diffuse = color;
-  material.emissive = color;
-  material.update();
-  return material;
+  material.depthWrite = true;
+  material.depthTest = true;
 }
 
 function createHandTileFaceMaterial(
-  labelTexture: Texture,
+  faceTexture: Texture,
   isDiscardable: boolean,
 ): StandardMaterial {
   const material = new StandardMaterial();
   applyUnlitMaterial(material);
-  material.diffuseMap = labelTexture;
-  material.emissiveMap = labelTexture;
+  material.diffuseMap = faceTexture;
+  material.emissiveMap = faceTexture;
   if (isDiscardable) {
     material.diffuse = new Color(1, 1, 1);
     material.emissive = new Color(1, 1, 1);
@@ -154,28 +145,6 @@ function createHandTileFaceMaterial(
   }
   material.update();
   return material;
-}
-
-function attachTileFace(
-  application: AppBase,
-  tileEntity: Entity,
-  handTile: TableHandTile,
-  handLayerId: number,
-  faceTexture: Texture,
-): void {
-  const labelMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
-  const labelMaterial = createHandTileFaceMaterial(faceTexture, handTile.isDiscardable);
-  const labelInstance = new MeshInstance(labelMesh, labelMaterial);
-  const labelEntity = new Entity('tile-face');
-  labelEntity.addComponent('render', {
-    meshInstances: [labelInstance],
-    layers: [handLayerId],
-  });
-  const faceInset = 0.004;
-  labelEntity.setLocalPosition(0, 0, 0.5 + faceInset);
-  labelEntity.setLocalEulerAngles(90, 0, 0);
-  labelEntity.setLocalScale(0.94, 0.96, 1);
-  tileEntity.addChild(labelEntity);
 }
 
 export async function rebuildOrthographicHandTilesAsync(
@@ -196,43 +165,22 @@ export async function rebuildOrthographicHandTilesAsync(
   );
   const records: HandTileEntityRecord[] = [];
   const centerPositionsX = getHandRowCenterPositions(handTiles);
-  const bodyCream = new Color(0.93, 0.9, 0.84);
-  const bodyGray = new Color(0.62, 0.64, 0.68);
-  const backRed = new Color(0.55, 0.12, 0.14);
 
   handTiles.forEach((handTile, index) => {
     const faceTexture = faceTextures[index];
     if (faceTexture === undefined) {
       return;
     }
-    const tileBodyColor = handTile.isDiscardable ? bodyCream : bodyGray;
-    const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new BoxGeometry());
-    const tileMaterial = createColoredUnlitMaterial(tileBodyColor);
-    const bodyInstance = new MeshInstance(tileMesh, tileMaterial);
+    const tileMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
+    const tileMaterial = createHandTileFaceMaterial(faceTexture, handTile.isDiscardable);
+    const meshInstance = new MeshInstance(tileMesh, tileMaterial);
     const tileEntity = new Entity(`hand-tile-${handTile.tileId}-${index}`);
     tileEntity.addComponent('render', {
-      meshInstances: [bodyInstance],
+      meshInstances: [meshInstance],
       layers: [handLayerId],
     });
-    tileEntity.setLocalScale(
-      AMOS_TILE_FACE_WIDTH_UNITS,
-      AMOS_TILE_FACE_HEIGHT_UNITS,
-      AMOS_TILE_THICKNESS_UNITS,
-    );
-    attachTileFace(application, tileEntity, handTile, handLayerId, faceTexture);
-
-    const backMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
-    const backMaterial = createColoredUnlitMaterial(backRed);
-    const backInstance = new MeshInstance(backMesh, backMaterial);
-    const backEntity = new Entity('tile-back');
-    backEntity.addComponent('render', {
-      meshInstances: [backInstance],
-      layers: [handLayerId],
-    });
-    backEntity.setLocalPosition(0, 0, -0.5 - 0.002);
-    backEntity.setLocalEulerAngles(-90, 0, 0);
-    backEntity.setLocalScale(0.94, 0.96, 1);
-    tileEntity.addChild(backEntity);
+    tileEntity.setLocalEulerAngles(-90, 0, 0);
+    tileEntity.setLocalScale(AMOS_TILE_FACE_WIDTH_UNITS, AMOS_TILE_FACE_HEIGHT_UNITS, 1);
 
     const positionX = centerPositionsX[index] ?? 0;
     const basePosition = new Vec3(positionX, HAND_ROW_TILE_CENTER_Y, index * 0.001);

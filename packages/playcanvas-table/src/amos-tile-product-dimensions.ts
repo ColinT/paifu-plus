@@ -12,14 +12,17 @@ export const AMOS_TILE_FACE_WIDTH_UNITS = AMOS_TILE_FACE_WIDTH_MM / faceHeightRe
 
 export const AMOS_TILE_THICKNESS_UNITS = AMOS_TILE_THICKNESS_MM / faceHeightReferenceMillimeters;
 
-/** Gap between adjacent hand tiles (world units). */
-export const AMOS_HAND_TILE_SPACING_UNITS = AMOS_TILE_FACE_WIDTH_UNITS + 0.04;
+/** Center-to-center spacing for gapless adjacent tiles (world units). */
+export const AMOS_HAND_TILE_SPACING_UNITS = AMOS_TILE_FACE_WIDTH_UNITS;
 
 /** Extra gap before the tsumo tile (Mahjong Soul–style hand row). */
 export const AMOS_HAND_TSUMO_GAP_UNITS = AMOS_TILE_FACE_WIDTH_UNITS * 0.55;
 
 /** Hover lift (~26% of face height, Soul-style pop). */
 export const AMOS_HAND_TILE_HOVER_LIFT_UNITS = AMOS_TILE_FACE_HEIGHT_UNITS * 0.26;
+
+/** Draw-order boost when hovered so the lifted tile paints above neighbors. */
+export const AMOS_HAND_TILE_HOVER_DEPTH_OFFSET_UNITS = 0.08;
 
 /** Hand tiles stand on this Y in the orthographic hand scene. */
 export const HAND_ROW_TILE_CENTER_Y = AMOS_TILE_FACE_HEIGHT_UNITS * 0.5;
