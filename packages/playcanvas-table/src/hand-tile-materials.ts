@@ -84,6 +84,22 @@ function getHandFaceEmissiveTint(isDiscardable: boolean, tuning: TableLightingTu
   return HAND_TILE_FACE_DISABLED_TINT.clone();
 }
 
+function getDiscardPondFaceEmissiveTint(
+  isTsumogiri: boolean,
+  tuning: TableLightingTuningValues,
+): Color {
+  const fullBrightnessTint = getHandFaceEmissiveTint(true, tuning);
+  if (!isTsumogiri) {
+    return fullBrightnessTint;
+  }
+  const sideMatchGain = DISCARD_TILE_SIDE_CREAM_COLOR_GAIN;
+  return new Color(
+    fullBrightnessTint.r * sideMatchGain,
+    fullBrightnessTint.g * sideMatchGain,
+    fullBrightnessTint.b * sideMatchGain,
+  );
+}
+
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
   const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
@@ -181,6 +197,34 @@ export function retuneHandTileFaceMaterial(
   const tuning = getTableLightingTuningValues();
   applyUnlitHandMaterial(material, tuning);
   const emissiveTint = getHandFaceEmissiveTint(isDiscardable, tuning);
+  material.diffuse = emissiveTint.clone();
+  material.emissive = emissiveTint;
+  material.update();
+}
+
+export function createDiscardPondTileFaceMaterial(
+  faceTexture: import('playcanvas').Texture,
+  isTsumogiri: boolean,
+): StandardMaterial {
+  const tuning = getTableLightingTuningValues();
+  const material = new StandardMaterial();
+  applyUnlitHandMaterial(material, tuning);
+  material.emissiveMap = faceTexture;
+  applyAlphaFromEmissiveTexture(material, faceTexture);
+  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri, tuning);
+  material.diffuse = emissiveTint.clone();
+  material.emissive = emissiveTint;
+  material.update();
+  return material;
+}
+
+export function retuneDiscardPondTileFaceMaterial(
+  material: StandardMaterial,
+  isTsumogiri: boolean,
+): void {
+  const tuning = getTableLightingTuningValues();
+  applyUnlitHandMaterial(material, tuning);
+  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri, tuning);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();

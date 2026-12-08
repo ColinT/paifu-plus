@@ -8,10 +8,10 @@ import {
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
-  createHandTileFaceMaterial,
+  createDiscardPondTileFaceMaterial,
   getDiscardTileSideCaramelColor,
   getDiscardTileSideCreamColor,
-  retuneHandTileFaceMaterial,
+  retuneDiscardPondTileFaceMaterial,
   retuneHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
 import {
@@ -80,9 +80,8 @@ export function createTableDiscardPonds(
   };
 
   const applyTextureToSlot = (poolSlot: DiscardPondPoolSlot, texture: Texture): void => {
-    const isDimmed = poolSlot.isTsumogiri;
     poolSlot.faceMaterial?.destroy();
-    const material = createHandTileFaceMaterial(texture, !isDimmed);
+    const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
     poolSlot.faceMaterial = material;
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
     const topFaceRender = poolSlot.topFaceEntity.render;
@@ -154,7 +153,7 @@ export function createTableDiscardPonds(
   const retuneFaceMaterials = (): void => {
     for (const poolSlot of pool) {
       if (poolSlot.faceMaterial !== undefined) {
-        retuneHandTileFaceMaterial(poolSlot.faceMaterial, !poolSlot.isTsumogiri);
+        retuneDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
       }
       let bodyRender: Entity['render'] = undefined;
       for (const child of poolSlot.entity.children) {
