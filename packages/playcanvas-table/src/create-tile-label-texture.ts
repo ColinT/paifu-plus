@@ -1,12 +1,12 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import {
-  AMOS_TILE_FACE_HEIGHT_MM,
-  AMOS_TILE_FACE_WIDTH_MM,
-} from './amos-tile-product-dimensions.js';
+  RIICHI_TILE_FACE_HEIGHT_MM,
+  RIICHI_TILE_FACE_WIDTH_MM,
+} from './riichi-tile-product-dimensions.js';
 
 const LABEL_CANVAS_WIDTH = 210;
 const LABEL_CANVAS_HEIGHT = Math.round(
-  (LABEL_CANVAS_WIDTH * AMOS_TILE_FACE_HEIGHT_MM) / AMOS_TILE_FACE_WIDTH_MM,
+  (LABEL_CANVAS_WIDTH * RIICHI_TILE_FACE_HEIGHT_MM) / RIICHI_TILE_FACE_WIDTH_MM,
 );
 
 function drawLabelLines(

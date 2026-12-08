@@ -1,7 +1,7 @@
 import {
   HAND_SLOT_PITCH_UNITS,
   HAND_TSUMO_SLOT_GAP_UNITS,
-} from './amos-tile-product-dimensions.js';
+} from './riichi-tile-product-dimensions.js';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableHandTile } from './table-view-model.js';
 
