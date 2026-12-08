@@ -20,6 +20,7 @@ In `packages/`, `services/`, and `apps/mahjong-web/`, **named helpers** that clo
 
 - **Inline callbacks** passed to APIs: `.then((texture) => …)`, `.find((slot) => …)`, `forEach((seat) => …)`.
 - **One-expression** arrows where there is no named helper: `const getSeatPosition = (index) => positions[index]!` — prefer `function getSeatPosition(index: number) { … }` when the binding has a descriptive name and a body block; either way, non-trivial multi-statement logic must be `function`.
-- Lambdas that must preserve lexical `this` (rare in this codebase).
+- Event listeners on a **class** method: use `function` with a `const session = this` capture (see `GameRoomSessionService.waitForRoomStateOnSocket`), not an arrow, when the handler is a named local function.
+- Lambdas that must preserve lexical `this` when a named `function` is not used.
 
 Complements `naming.mdc` and `imports-at-top.mdc`.

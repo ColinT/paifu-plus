@@ -22,12 +22,14 @@ export function createHttpApplication(context: GameServerContext): express.Appli
 
   app.use('/v1', v1Router);
 
-  app.use((_request, response) => {
+  function notFoundHandler(_request: express.Request, response: express.Response): void {
     response.status(HttpStatus.NotFound).json({
       error: HttpApiErrorCode.NotFound,
       message: 'Not found',
     });
-  });
+  }
+
+  app.use(notFoundHandler);
 
   app.use(errorHandler);
 

@@ -33,10 +33,12 @@ export type RoomLinkState =
     }
   | { readonly kind: RoomLinkKind.Kicked; readonly reason: string };
 
-export const unlinkedRoomLink = (): RoomLinkState => ({
-  kind: RoomLinkKind.Unlinked,
-  outcome: { kind: UnlinkedOutcomeKind.Clear },
-});
+export function unlinkedRoomLink(): RoomLinkState {
+  return {
+    kind: RoomLinkKind.Unlinked,
+    outcome: { kind: UnlinkedOutcomeKind.Clear },
+  };
+}
 
 export function getUnlinkedErrorMessage(state: RoomLinkState): string | undefined {
   if (state.kind !== RoomLinkKind.Unlinked) return undefined;
