@@ -1,0 +1,133 @@
+import {
+  concealedTilesAllHidden,
+  concealedTilesAllShown,
+  KyokuTurnPhase,
+  MatchGamePhase,
+  MatchSnapshotHandKind,
+  type GameAction,
+  type MatchSnapshot,
+  type MatchSnapshotHand,
+  type Player,
+  type SnapshotSeatState,
+} from '@paifu/game-protocol';
+import { bindPlayerIds } from './bind-player-ids.js';
+import { toKyoku } from './to-kyoku.js';
+import type { KyokuState } from './kyoku-state.js';
+import type { MatchRecord } from './match-log/match-record.js';
+import {
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  originalSeatOrdinal,
+  type OriginalSeat,
+} from './seats/original-seat.js';
+import { MatchSeatBindingKind, type MatchSeatBindings } from './match-seat-binding.js';
+import type { MatchRuleset } from './match-ruleset.js';
+import { tileGameActionToGameAction } from './wire-game-action.js';
+
+function createEmptySnapshotSeats(): SnapshotSeatState[] {
+  return [{ occupied: false }, { occupied: false }, { occupied: false }, { occupied: false }];
+}
+
+function setSnapshotSeatPlayer(seats: SnapshotSeatState[], player: Player): void {
+  seats[originalSeatOrdinal(player.originalSeat)] = { occupied: true, player };
+}
+
+function buildMatchSnapshotHand(
+  kyoku: KyokuState | null,
+  viewerOriginalSeat: OriginalSeat | null,
+  legalActions: GameAction[],
+): MatchSnapshotHand {
+  if (!kyoku || viewerOriginalSeat === null) {
+    return { kind: MatchSnapshotHandKind.Absent };
+  }
+  const concealed = concealedTilesAllShown(kyoku.players[viewerOriginalSeat].concealed);
+  return {
+    kind: MatchSnapshotHandKind.Shown,
+    kyoku: toKyoku(kyoku),
+    selfOriginalSeat: viewerOriginalSeat,
+    concealed,
+    legalActions,
+  };
+}
+
+/** Snapshot from log authority; legal actions come from {@link MatchRuleset.matchEngine}. */
+export function buildMatchSnapshotFromRecord(
+  rulesetId: string,
+  revision: number,
+  gamePhase: MatchGamePhase,
+  seatBindings: MatchSeatBindings,
+  record: MatchRecord | null,
+  viewerOriginalSeat: OriginalSeat | null,
+  ruleset: MatchRuleset,
+): MatchSnapshot {
+  const engine = ruleset.matchEngine;
+  const catalog = record?.tileCatalog ?? ruleset.tileset.catalog;
+  const tileCatalog = [...catalog.definitionIds];
+  let kyoku: KyokuState | null = null;
+  if (record && engine && record.kyokuLog.length > 0) {
+    kyoku = bindPlayerIds(engine.project(record, ruleset), seatBindings);
+  }
+
+  const seats = createEmptySnapshotSeats();
+  if (kyoku) {
+    for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+      const player = kyoku.players[originalSeat];
+      const concealedCount = player.concealed.length;
+      setSnapshotSeatPlayer(seats, {
+        originalSeat,
+        playerId: player.playerId,
+        displayName: player.displayName,
+        score: player.score,
+        riichi: player.riichi,
+        melds: [],
+        discards: player.discards.map((pondEntry) => ({
+          tile: pondEntry.tile,
+          tsumogiri: pondEntry.tsumogiri,
+        })),
+        concealedCount,
+        ...(originalSeat !== viewerOriginalSeat && concealedCount > 0
+          ? { concealedTiles: concealedTilesAllHidden(concealedCount) }
+          : {}),
+      });
+    }
+  } else {
+    for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+      const binding = seatBindings[originalSeat];
+      if (binding.kind === MatchSeatBindingKind.Vacant) continue;
+      const score = record?.match.scores.get(originalSeat) ?? ruleset.startingScore;
+      setSnapshotSeatPlayer(seats, {
+        originalSeat,
+        playerId: binding.playerId,
+        displayName: binding.displayName,
+        score,
+        riichi: false,
+        melds: [],
+        discards: [],
+        concealedCount: 0,
+      });
+    }
+  }
+
+  let legalActions: GameAction[] = [];
+  if (
+    record &&
+    engine &&
+    kyoku &&
+    viewerOriginalSeat !== null &&
+    kyoku.phase !== KyokuTurnPhase.Ended
+  ) {
+    const tileActions = engine.legalTileActions(record, viewerOriginalSeat, ruleset);
+    legalActions = tileActions.map((action) => tileGameActionToGameAction(action));
+  }
+
+  const hand = buildMatchSnapshotHand(kyoku, viewerOriginalSeat, legalActions);
+
+  return {
+    rulesetId,
+    revision,
+    gamePhase,
+    tileCatalog,
+    exhaustiveDrawDeclarationMode: ruleset.exhaustiveDrawDeclarationMode,
+    seats,
+    hand,
+  };
+}

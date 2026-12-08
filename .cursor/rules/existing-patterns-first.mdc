@@ -15,6 +15,27 @@ Compose them in domain parsers (`parseJoinRoomClientMessage`, `UserRecordPayload
 
 `get*` / `is*` naming applies to domain queries and flags, not to JSON type checks — those are **`parse*`**.
 
+## Separate `parse*` per trust boundary
+
+When the same wire shape is decoded with **different validation** depending on context, use **separate functions** — not one `parse*` with an optional catalog (or other “strict mode”) argument.
+
+**Use**
+
+- Global registry only: `parseGameAction(raw)`, `parseWireTileId(raw, errorMessage)` — e.g. inbound `game_action` client messages (catalog legality on the server when applying).
+- Match catalog required: `parseGameActionInCatalog(raw, catalog)`, `parseHandEndInCatalog(raw, catalog)`, `parseWireTileIdInCatalog(raw, catalog, invalidTileIdErrorMessage, notInCatalogErrorMessage)` — e.g. `match_snapshot` fields that must be in `snapshot.tileCatalog`.
+
+**Parse error text**
+
+- Same as `parseNumberOrThrow(record['round'], 'kyoku.round must be a number')`: every `*OrThrow` / primitive wire helper gets the **full** `errorMessage` at the call site (domain parser or `parse*` module for that JSON shape).
+- Do **not** add a `path` (or label) parameter on shared helpers so the helper composes `"${path} must be …"` — callers pass the complete string.
+- For arrays, follow existing domain parsers: `.map((entry, index) => parseNumberOrThrow(entry, \`kyoku.declarationStatuses[${index}] must be …\`))` (or `parseNumberArrayOrThrow`’s `label` when it already matches that pattern).
+
+Share implementation internally if needed (e.g. one `parseHandEndCore` with an injected winning-tile `parse*`); **exports** stay distinct per trust boundary.
+
+**Avoid**
+
+- `parseGameAction(raw, catalog?: …)` or `parseX(raw, strict?: boolean)` where `undefined` means a weaker check.
+
 ## Store singletons
 
 Firestore stores (`UserRecordStore`, etc.) use a private constructor and `getInstance()`. Do not add separate `get-…-store.ts` wrappers in services.

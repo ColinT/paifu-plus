@@ -5,6 +5,7 @@ import { HomePageComponent } from './pages/home-page.component';
 import { LobbyPageComponent } from './pages/lobby-page.component';
 import { ensureRoomSessionResolver } from './core/ensure-room-session.resolver';
 import { RoomPageComponent } from './pages/room-page.component';
+import { TablePageComponent } from './pages/table-page.component';
 import { LoginPageComponent } from './pages/login-page.component';
 
 export const routes: Routes = [
@@ -15,6 +16,12 @@ export const routes: Routes = [
   {
     path: 'room/:roomId',
     component: RoomPageComponent,
+    canActivate: [authenticationGuard],
+    resolve: { roomSession: ensureRoomSessionResolver },
+  },
+  {
+    path: 'room/:roomId/table',
+    component: TablePageComponent,
     canActivate: [authenticationGuard],
     resolve: { roomSession: ensureRoomSessionResolver },
   },

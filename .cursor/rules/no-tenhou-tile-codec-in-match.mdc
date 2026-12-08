@@ -1,0 +1,19 @@
+---
+description: Match stack uses global TileId + format catalogs, not tenhou numeric codes
+alwaysApply: true
+---
+
+# No tenhou tile codec in match / mahjong-web
+
+**Tenhou numeric tile codes** (11–19 man, 41–47 honors, 51–53 red, etc.) belong to **paifu-plus** log import/export and `tools/video-transcribe` only.
+
+**Mahjong-web and the match wire path use:**
+
+- **Global registry:** `@paifu/tiles` `TileId` string enum (`man.5`, `man.5.red`, `honor.east`, …). Client and server share this contract; rulesets build **catalogs** (ordered subsets) and wall multisets from it — TCG-style.
+- Per-snapshot **`tileCatalog`**: `readonly TileId[]` format manifest on `MatchSnapshot`.
+- **Trust boundary:** `parseWireTileId` rejects unknown strings (not in global `TileId`); snapshot parsers also require membership in `snapshot.tileCatalog` for hands, kyoku tile fields, seat discards, and legal actions.
+- **Concealed slots (washizu-ready):** `ConcealedTileWire` — `{ kind: hidden }` or `{ kind: shown, tile: TileId }` on `snapshot.hand.concealed` and optional `player.concealedTiles` (per-viewer; no sentinel tile ids).
+
+Do not add `tenhou-tile-codec`, `TenhouTile`, or tenhou-style integers to `@paifu/riichi-core`, `@paifu/game-protocol`, `services/game-server`, or `apps/mahjong-web`.
+
+**Mahjong-web** shows tile id enum values from snapshot `concealed` / discard actions directly. Do not parse ids into suit/rank in the client.

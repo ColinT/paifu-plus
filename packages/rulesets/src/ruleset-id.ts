@@ -1,3 +1,3 @@
 export const RulesetId = {
-  LobbyFour: 'lobby-four',
+  DrawDiscardDemo: 'draw-discard-demo',
 } as const;

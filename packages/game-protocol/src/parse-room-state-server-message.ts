@@ -1,11 +1,14 @@
+import { MatchGamePhase } from './match-game-phase.js';
 import { ServerMessageType } from './message-types.js';
 import {
   createStringSet,
   parseBooleanOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
+  parseStringFromEnumOrThrow,
   parseStringFromSetOrThrow,
   parseStringOrThrow,
+  stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseRoomSeatStates, type RoomSeatState } from './parse-room-seat-state.js';
 
@@ -18,9 +21,9 @@ export type RoomStateServerMessage = {
   readonly seatCount: number;
   readonly seats: readonly RoomSeatState[];
   readonly hostSeat: number;
-  /** Seat index for the connection that received this message (always seated in lobby). */
   readonly selfSeat: number;
   readonly isReadyToStart: boolean;
+  readonly gamePhase: MatchGamePhase;
 };
 
 export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessage {
@@ -61,6 +64,11 @@ export function parseRoomStateServerMessage(raw: unknown): RoomStateServerMessag
     isReadyToStart: parseBooleanOrThrow(
       record['isReadyToStart'],
       'Room state message field "isReadyToStart" must be a boolean',
+    ),
+    gamePhase: parseStringFromEnumOrThrow(
+      record['gamePhase'],
+      MatchGamePhase,
+      `Room state gamePhase must be one of: ${stringEnumAllowedList(MatchGamePhase)}`,
     ),
   };
 }

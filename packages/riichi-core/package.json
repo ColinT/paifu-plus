@@ -10,6 +10,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@paifu/array": "*",
+    "@paifu/game-protocol": "*",
+    "@paifu/tiles": "*"
+  },
   "devDependencies": {
     "typescript": "^5.7.2"
   }

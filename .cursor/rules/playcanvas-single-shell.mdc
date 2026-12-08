@@ -1,0 +1,22 @@
+---
+description: Target architecture — one long-lived PlayCanvas shell; no Angular routing for player UX
+alwaysApply: true
+---
+
+# PlayCanvas single shell (planned)
+
+**Next major client PR:** the player experience should live in **one long-lived PlayCanvas** instance. **No Angular routing** for lobby → room → table flow (Angular may remain only as a thin bootstrap, auth shell, or be removed — not the source of navigation).
+
+## Implications for current / in-flight work
+
+- Treat **`/room/:roomId` vs `/room/:roomId/table`** and phase-driven `Router.navigate` as **temporary demo** — do not extend with more routes or route guards for match UX.
+- **Source of truth:** `GameRoomSessionService` + `RoomLinkState` / wire messages — not the URL. PlayCanvas (or `GameTableBridge`) subscribes there.
+- Prefer **view modes** (lobby overlay vs table camera) over **new routes** when adding in-room UI.
+- **Do not** tie PlayCanvas lifecycle to Angular route destroy/create; plan **mount once, show/hide or scene states**.
+- Keep **parse-at-boundary** and **discriminated unions** on the wire/client model — they bridge cleanly into a non-Angular host.
+
+## `clients/playcanvas`
+
+Editor project + build output; mahjong-web loads runtime and bridges snapshots (`GameTableBridge` — TBD).
+
+When designing APIs, ask: *would this still make sense if only PlayCanvas called it?*
