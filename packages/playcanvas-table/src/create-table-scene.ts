@@ -3,7 +3,6 @@ import {
   Application,
   BoxGeometry,
   Color,
-  CylinderGeometry,
   Entity,
   FILLMODE_NONE,
   LAYERID_DEPTH,
@@ -21,10 +20,10 @@ import {
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
+import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
-  COMPASS_SEAT_WORLD_POSITIONS,
   TABLE_CAMERA_FOV,
   TABLE_CAMERA_POSITION,
   TABLE_WORLD_EXTENT,
@@ -59,10 +58,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const tableCamera = createCamera(app);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
-  const seatRoot = new Entity('seat-markers');
-  app.root.addChild(seatRoot);
-  const discardRoot = new Entity('discard-ponds');
-  app.root.addChild(discardRoot);
+  const compassRoot = new Entity('compass-seats');
+  app.root.addChild(compassRoot);
+  const compassSeats = createTableCompassSeatAnchors(app, compassRoot);
 
   const tileTextureCache = createPaifuTileTextureCache(
     app.graphicsDevice,
@@ -75,7 +73,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   let hoveredHandTileIndex: number | undefined;
 
-  const discardPonds = createTableDiscardPonds(app, tileTextureCache, discardRoot);
+  const discardPonds = createTableDiscardPonds(app, tileTextureCache, compassSeats.getSeatAnchor);
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -102,7 +100,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeObserver.observe(canvas);
 
   const syncViewModel = (viewModel: TableViewModel): void => {
-    updateSeatMarkers(app, seatRoot, viewModel);
+    compassSeats.updateMarkers(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
@@ -183,31 +181,4 @@ function createTableSurface(app: AppBase): Entity {
   table.setLocalScale(TABLE_WORLD_EXTENT, 0.15, TABLE_WORLD_EXTENT);
   app.root.addChild(table);
   return table;
-}
-
-function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableViewModel): void {
-  // `destroy()` synchronously splices itself out of the live `children` array, so iterate a
-  // decoupled copy rather than the getter's backing array.
-  [...root.children].forEach((child) => child.destroy());
-  viewModel.seats.forEach((seat, index) => {
-    let markerColor: Color;
-    if (!seat.isOccupied) {
-      markerColor = new Color(0.32, 0.34, 0.38);
-    } else if (seat.originalSeat === viewModel.selfOriginalSeat) {
-      markerColor = new Color(0.92, 0.76, 0.28);
-    } else {
-      markerColor = new Color(0.42, 0.55, 0.88);
-    }
-    const cylinderMesh = Mesh.fromGeometry(application.graphicsDevice, new CylinderGeometry());
-    const marker = createMeshEntity(
-      application,
-      `seat-${seat.originalSeat}`,
-      cylinderMesh,
-      createColoredMaterial(markerColor),
-    );
-    marker.setLocalScale(0.6, 0.08, 0.6);
-    const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[index] ?? new Vec3(0, 0.2, 0);
-    marker.setPosition(seatPosition.x, seatPosition.y, seatPosition.z);
-    root.addChild(marker);
-  });
 }

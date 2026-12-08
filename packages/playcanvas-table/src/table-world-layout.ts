@@ -26,7 +26,7 @@ export const COMPASS_SEAT_WORLD_POSITIONS: readonly Vec3[] = [
 
 export const DISCARD_POND_TILES_PER_ROW = 6;
 
-const DISCARD_TILE_LAYOUT_SCALE = 0.36;
+const DISCARD_TILE_LAYOUT_SCALE = 0.26;
 
 export const DISCARD_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * DISCARD_TILE_LAYOUT_SCALE;
 
@@ -36,62 +36,82 @@ export const DISCARD_TILE_WORLD_THICKNESS = TILE_THICKNESS_UNITS * DISCARD_TILE_
 
 const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH * 1.02;
 
-const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH * 1.08;
+const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH * 1.06;
 
-/** Distance from table center to the near edge of each discard pond (in world X/Z). */
-const DISCARD_POND_RADIUS_FROM_CENTER = 1.85;
+/**
+ * How far from each compass marker toward table center (0,0) the discard pond center sits, as a
+ * fraction of marker distance (higher = closer to center).
+ */
+const DISCARD_POND_CENTER_FRACTION_FROM_SEAT = 0.68;
 
 type DiscardPondLayout = {
-  readonly anchor: Vec3;
   readonly rowStep: Vec3;
   readonly columnStep: Vec3;
+  readonly firstTileLocalOffset: Vec3;
   readonly yawDegrees: number;
 };
 
-function getDiscardPondLayout(seatIndex: number): DiscardPondLayout {
-  const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? new Vec3(0, 0.2, 0);
+const scratchTowardCenter = new Vec3();
+const scratchRowTangent = new Vec3();
+const scratchPondCenter = new Vec3();
+const scratchFirstTile = new Vec3();
+
+function getSeatTowardCenterDirectionXZ(seatPosition: Vec3, out: Vec3): Vec3 {
+  out.set(-seatPosition.x, 0, -seatPosition.z);
+  const length = Math.hypot(out.x, out.z);
+  if (length < 1e-6) {
+    out.set(0, 0, 1);
+    return out;
+  }
+  out.mulScalar(1 / length);
+  return out;
+}
+
+function getSeatRowTangentXZ(towardCenter: Vec3, out: Vec3): Vec3 {
+  out.set(-towardCenter.z, 0, towardCenter.x);
+  return out;
+}
+
+function getDiscardPondYawDegrees(seatPosition: Vec3): number {
+  if (Math.abs(seatPosition.z) >= Math.abs(seatPosition.x)) {
+    return seatPosition.z < 0 ? 0 : 180;
+  }
+  return seatPosition.x > 0 ? 90 : 270;
+}
+
+/** Discard tile layout in compass-seat anchor local space (anchor origin at marker). */
+export function getDiscardPondLayoutForSeat(seatPosition: Vec3): DiscardPondLayout {
+  const towardCenter = getSeatTowardCenterDirectionXZ(seatPosition, scratchTowardCenter);
+  const rowTangent = getSeatRowTangentXZ(towardCenter, scratchRowTangent);
   const rowSpan = (DISCARD_POND_TILES_PER_ROW - 1) * DISCARD_TILE_PITCH_ALONG_ROW;
   const halfRowSpan = rowSpan * 0.5;
-
-  const seatX = seatPosition.x;
-  const seatZ = seatPosition.z;
-
-  if (Math.abs(seatZ) >= Math.abs(seatX)) {
-    const isEast = seatZ < 0;
-    const towardCenterZ = isEast ? 1 : -1;
-    const pondZ = towardCenterZ * DISCARD_POND_RADIUS_FROM_CENTER;
-    return {
-      anchor: new Vec3(-halfRowSpan, 0, pondZ),
-      rowStep: new Vec3(DISCARD_TILE_PITCH_ALONG_ROW, 0, 0),
-      columnStep: new Vec3(0, 0, towardCenterZ * DISCARD_TILE_PITCH_BETWEEN_ROWS),
-      yawDegrees: isEast ? 0 : 180,
-    };
-  }
-
-  const isSouth = seatX > 0;
-  const towardCenterX = isSouth ? -1 : 1;
-  const pondX = towardCenterX * DISCARD_POND_RADIUS_FROM_CENTER;
+  const distanceFromCenter = Math.hypot(seatPosition.x, seatPosition.z);
+  const pondCenterDistance = distanceFromCenter * DISCARD_POND_CENTER_FRACTION_FROM_SEAT;
+  scratchPondCenter.copy(towardCenter).mulScalar(pondCenterDistance);
+  scratchFirstTile.copy(scratchPondCenter);
+  scratchRowTangent.copy(rowTangent).mulScalar(-halfRowSpan);
+  scratchFirstTile.add(scratchRowTangent);
   return {
-    anchor: new Vec3(pondX, 0, -halfRowSpan),
-    rowStep: new Vec3(0, 0, DISCARD_TILE_PITCH_ALONG_ROW),
-    columnStep: new Vec3(towardCenterX * DISCARD_TILE_PITCH_BETWEEN_ROWS, 0, 0),
-    yawDegrees: isSouth ? 90 : 270,
+    rowStep: rowTangent.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
+    columnStep: towardCenter.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
+    firstTileLocalOffset: scratchFirstTile.clone(),
+    yawDegrees: getDiscardPondYawDegrees(seatPosition),
   };
 }
 
-export function getDiscardPondTileWorldPosition(seatIndex: number, discardIndex: number): Vec3 {
-  const layout = getDiscardPondLayout(seatIndex);
+export function getDiscardPondTileLocalPosition(seatPosition: Vec3, discardIndex: number): Vec3 {
+  const layout = getDiscardPondLayoutForSeat(seatPosition);
   const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
   const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
   return new Vec3(
-    layout.anchor.x + layout.rowStep.x * column + layout.columnStep.x * row,
-    TABLE_FELT_TOP_Y + DISCARD_TILE_WORLD_THICKNESS * 0.5,
-    layout.anchor.z + layout.rowStep.z * column + layout.columnStep.z * row,
+    layout.firstTileLocalOffset.x + layout.rowStep.x * column + layout.columnStep.x * row,
+    TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_WORLD_THICKNESS * 0.5,
+    layout.firstTileLocalOffset.z + layout.rowStep.z * column + layout.columnStep.z * row,
   );
 }
 
-export function getDiscardPondTileYawDegrees(seatIndex: number): number {
-  return getDiscardPondLayout(seatIndex).yawDegrees;
+export function getDiscardPondTileYawDegreesForSeat(seatPosition: Vec3): number {
+  return getDiscardPondLayoutForSeat(seatPosition).yawDegrees;
 }
 
 export function getDiscardPondTileHalfExtents(): Vec2 {
