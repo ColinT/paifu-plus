@@ -1,5 +1,9 @@
 import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
 import {
+  DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN,
+  DISCARD_TILE_SIDE_CREAM_COLOR_GAIN,
+} from './tile-dimensions.js';
+import {
   createDefaultTableLightingTuning,
   type TableLightingTuningController,
   type TableLightingTuningValues,
@@ -98,12 +102,32 @@ export function retuneHandTileSolidColorMaterial(material: StandardMaterial, col
   material.update();
 }
 
+function scaleHandTileColor(base: Color, gain: number): Color {
+  return new Color(base.r * gain, base.g * gain, base.b * gain);
+}
+
+export function getDiscardTileSideCaramelColor(): Color {
+  return scaleHandTileColor(HAND_TILE_BACK_COLOR, DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN);
+}
+
+export function getDiscardTileSideCreamColor(): Color {
+  return scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, DISCARD_TILE_SIDE_CREAM_COLOR_GAIN);
+}
+
 export function createHandTileBackMaterial(): StandardMaterial {
   return createHandTileSolidColorMaterial(HAND_TILE_BACK_COLOR);
 }
 
 export function createHandTileTopCreamMaterial(): StandardMaterial {
   return createHandTileSolidColorMaterial(HAND_TILE_TOP_CREAM_COLOR);
+}
+
+export function createDiscardTileSideCaramelMaterial(): StandardMaterial {
+  return createHandTileSolidColorMaterial(getDiscardTileSideCaramelColor());
+}
+
+export function createDiscardTileSideCreamMaterial(): StandardMaterial {
+  return createHandTileSolidColorMaterial(getDiscardTileSideCreamColor());
 }
 
 export function createTableFeltFaceMaterial(

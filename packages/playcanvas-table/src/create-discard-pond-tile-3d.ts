@@ -1,6 +1,7 @@
 import { type AppBase, Entity, MeshInstance, type Mesh } from 'playcanvas';
 import {
-  createHandTileBackMaterial,
+  createDiscardTileSideCaramelMaterial,
+  createDiscardTileSideCreamMaterial,
   createHandTileTopCreamMaterial,
 } from './hand-tile-materials.js';
 import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
@@ -34,8 +35,8 @@ export function createDiscardPondTile3D(
   const bodyEntity = new Entity('body');
   bodyEntity.addComponent('render', {
     meshInstances: [
-      new MeshInstance(sharedMeshes.lowerBodyMesh, createHandTileBackMaterial()),
-      new MeshInstance(sharedMeshes.upperBodyMesh, createHandTileTopCreamMaterial()),
+      new MeshInstance(sharedMeshes.lowerBodyMesh, createDiscardTileSideCaramelMaterial()),
+      new MeshInstance(sharedMeshes.upperBodyMesh, createDiscardTileSideCreamMaterial()),
     ],
   });
   root.addChild(bodyEntity);

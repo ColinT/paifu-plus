@@ -27,6 +27,11 @@ export const HAND_TILE_SPRITE_CARAMEL_BAND_HEIGHT_FRACTION = 4 / 10;
 /** 3D discard side walls: cream to caramel 7:3. */
 export const DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION = 3 / 10;
 
+/** Darks rim/bottom solids vs bright textured face (multiplier on hand tile base colors). */
+export const DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN = 0.84;
+
+export const DISCARD_TILE_SIDE_CREAM_COLOR_GAIN = 0.76;
+
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
 /** Extra pitch before the tsumo slot (separated draw tile in the hand row). */

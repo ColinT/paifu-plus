@@ -167,8 +167,13 @@
       const FACE_WIDTH_PX = 300;
       const FACE_HEIGHT_PX = 400;
       const TILE_FACE_ART_INSET_SCALE = 0.9;
-      const HAND_TILE_BACK_COLOR = 0xedc262;
-      const HAND_TILE_TOP_CREAM_COLOR = 0xf7f2e6;
+      const DISCARD_SIDE_CARAMEL_GAIN = 0.84;
+      const DISCARD_SIDE_CREAM_GAIN = 0.76;
+      const HAND_TILE_BACK_RGB = [0.93, 0.78, 0.38];
+      const HAND_TILE_CREAM_RGB = [0.97, 0.95, 0.9];
+      function discardSideColor(rgb, gain) {
+        return new THREE.Color(rgb[0] * gain, rgb[1] * gain, rgb[2] * gain);
+      }
 
       function appendIndexedTriangle(target, positionArray, offset) {
         const base = target.positions.length / 3;
@@ -441,7 +446,7 @@
           });
         } else if (data.name.includes('lower')) {
           material = new THREE.MeshStandardMaterial({
-            color: HAND_TILE_BACK_COLOR,
+            color: discardSideColor(HAND_TILE_BACK_RGB, DISCARD_SIDE_CARAMEL_GAIN),
             roughness: 0.9,
             metalness: 0,
             side: THREE.DoubleSide,
@@ -449,7 +454,7 @@
           });
         } else {
           material = new THREE.MeshStandardMaterial({
-            color: HAND_TILE_TOP_CREAM_COLOR,
+            color: discardSideColor(HAND_TILE_CREAM_RGB, DISCARD_SIDE_CREAM_GAIN),
             roughness: 0.9,
             metalness: 0,
             side: THREE.DoubleSide,

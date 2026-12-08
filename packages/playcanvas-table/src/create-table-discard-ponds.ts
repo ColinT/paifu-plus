@@ -8,9 +8,9 @@ import {
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
-  HAND_TILE_BACK_COLOR,
-  HAND_TILE_TOP_CREAM_COLOR,
   createHandTileFaceMaterial,
+  getDiscardTileSideCaramelColor,
+  getDiscardTileSideCreamColor,
   retuneHandTileFaceMaterial,
   retuneHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
@@ -166,11 +166,11 @@ export function createTableDiscardPonds(
       const bodyMeshInstances = bodyRender?.meshInstances ?? [];
       const caramelMaterial = bodyMeshInstances[0]?.material;
       if (caramelMaterial instanceof StandardMaterial) {
-        retuneHandTileSolidColorMaterial(caramelMaterial, HAND_TILE_BACK_COLOR);
+        retuneHandTileSolidColorMaterial(caramelMaterial, getDiscardTileSideCaramelColor());
       }
       const creamMaterial = bodyMeshInstances[1]?.material;
       if (creamMaterial instanceof StandardMaterial) {
-        retuneHandTileSolidColorMaterial(creamMaterial, HAND_TILE_TOP_CREAM_COLOR);
+        retuneHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
       }
     }
   };
