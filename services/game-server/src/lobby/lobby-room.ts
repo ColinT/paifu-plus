@@ -2,7 +2,6 @@ import type WebSocket from 'ws';
 import type { GameAction } from '@paifu/game-protocol';
 import {
   encodeJson,
-  getWindDisplayLabelForCompassSeatIndex,
   MatchGamePhase,
   RoomSeatKind,
   ServerMessageType,
@@ -10,11 +9,7 @@ import {
   type RoomStateServerMessage,
 } from '@paifu/game-protocol';
 import type { GameRulesetRegistration } from '@paifu/rulesets';
-import {
-  buildMatchSnapshotFromRecord,
-  gameActionFromWire,
-  originalSeatFromCompassIndex,
-} from '@paifu/riichi-core';
+import { gameActionFromWire, originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import {
@@ -34,12 +29,8 @@ import {
   type LeaveLobbyResult,
   type LobbyRoomResult,
 } from './lobby-room-result.js';
+import { broadcastMatchSnapshots } from './lobby-room-snapshots.js';
 import { getLobbyRoomStateRevision } from './lobby-room-state-digest.js';
-import {
-  SeatBindingKind,
-  type SeatBindingState,
-  toSnapshotSeatBindings,
-} from './seat-binding-state.js';
 
 export interface RoomPlayer {
   readonly connectionId: string;
@@ -394,33 +385,6 @@ export class LobbyRoom {
     };
   }
 
-  private seatBindings(): SeatBindingState[] {
-    return this.slots.map((slot, chairIndex) => {
-      const originalSeat = originalSeatFromCompassIndex(chairIndex);
-      if (slot.kind === LobbySlotKind.Cpu) {
-        return {
-          kind: SeatBindingKind.Bound,
-          originalSeat,
-          playerId: `cpu-${chairIndex}`,
-          displayName: `CPU ${getWindDisplayLabelForCompassSeatIndex(chairIndex)}`,
-        };
-      }
-      if (slot.kind === LobbySlotKind.Human) {
-        const player = this.players.get(slot.connectionId);
-        if (!player) {
-          return { kind: SeatBindingKind.Vacant };
-        }
-        return {
-          kind: SeatBindingKind.Bound,
-          originalSeat,
-          playerId: player.playerId,
-          displayName: player.displayName,
-        };
-      }
-      return { kind: SeatBindingKind.Vacant };
-    });
-  }
-
   private broadcastAll(): void {
     this.broadcastRoomState();
     if (
@@ -442,27 +406,22 @@ export class LobbyRoom {
 
   private broadcastSnapshots(): void {
     if (this.activeHand.kind !== ActiveHandKind.Present) return;
-    const matchRuleset = this.ruleset.matchRuleset;
-    const record = this.activeHand.record;
-    const seatBindings = toSnapshotSeatBindings(this.seatBindings());
-    for (const player of this.players.values()) {
-      const snapshot = buildMatchSnapshotFromRecord(
-        this.ruleset.id,
-        this.matchRevision,
-        this.gamePhase,
-        seatBindings,
-        record,
-        originalSeatFromCompassIndex(player.seat),
-        matchRuleset,
-      );
-      const message = encodeJson({
-        type: ServerMessageType.MatchSnapshot,
-        roomId: this.roomId,
-        snapshot,
-      });
-      if (player.socket.readyState === player.socket.OPEN) {
-        player.socket.send(message);
-      }
-    }
+    broadcastMatchSnapshots({
+      roomId: this.roomId,
+      ruleset: this.ruleset,
+      matchRevision: this.matchRevision,
+      gamePhase: this.gamePhase,
+      record: this.activeHand.record,
+      slots: this.slots,
+      getHumanProfile: (connectionId) => {
+        const player = this.players.get(connectionId);
+        if (!player) return undefined;
+        return { playerId: player.playerId, displayName: player.displayName };
+      },
+      recipients: [...this.players.values()].map((player) => ({
+        seat: player.seat,
+        socket: player.socket,
+      })),
+    });
   }
 }
