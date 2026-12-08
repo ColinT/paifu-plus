@@ -2,6 +2,7 @@ import { Vec3 } from 'playcanvas';
 import {
   getTableDiscardAlignmentSeatOffsetsForSeat,
   getTableDiscardAlignmentTuningValues,
+  TableDiscardAlignmentSeatOffsetKey,
 } from './table-discard-alignment-tuning.js';
 import {
   DISCARD_TILE_FELT_SURFACE_CLEARANCE,
@@ -163,11 +164,11 @@ export function getDiscardPondAnchorWorldXZ(
   const seatOffsets = getTableDiscardAlignmentSeatOffsetsForSeat(seatIndex);
   const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const seatOffsetX =
-    seatOffsets.alongPlayerRight * basis.playerRight.x +
-    seatOffsets.alongTowardSeat * basis.towardSeat.x;
+    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongPlayerRight] * basis.playerRight.x +
+    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongTowardSeat] * basis.towardSeat.x;
   const seatOffsetZ =
-    seatOffsets.alongPlayerRight * basis.playerRight.z +
-    seatOffsets.alongTowardSeat * basis.towardSeat.z;
+    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongPlayerRight] * basis.playerRight.z +
+    seatOffsets[TableDiscardAlignmentSeatOffsetKey.AlongTowardSeat] * basis.towardSeat.z;
   return {
     x: chamfer.x + cornerSign.signX * alignment.gapAlongCornerSignX + seatOffsetX,
     z: chamfer.z + cornerSign.signZ * alignment.gapAlongCornerSignZ + seatOffsetZ,

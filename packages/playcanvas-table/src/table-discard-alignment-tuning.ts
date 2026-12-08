@@ -11,7 +11,10 @@ export enum TableDiscardAlignmentSeatIndex {
   North = 3,
 }
 
-export type TableDiscardAlignmentSeatOffsetKey = 'alongPlayerRight' | 'alongTowardSeat';
+export enum TableDiscardAlignmentSeatOffsetKey {
+  AlongPlayerRight = 'alongPlayerRight',
+  AlongTowardSeat = 'alongTowardSeat',
+}
 
 export type TableDiscardAlignmentSeatOffsets = Record<TableDiscardAlignmentSeatOffsetKey, number>;
 
@@ -26,8 +29,8 @@ export type TableDiscardAlignmentTuningValues = {
 
 function createZeroSeatOffsets(): TableDiscardAlignmentSeatOffsets {
   return {
-    alongPlayerRight: 0,
-    alongTowardSeat: 0,
+    [TableDiscardAlignmentSeatOffsetKey.AlongPlayerRight]: 0,
+    [TableDiscardAlignmentSeatOffsetKey.AlongTowardSeat]: 0,
   };
 }
 
