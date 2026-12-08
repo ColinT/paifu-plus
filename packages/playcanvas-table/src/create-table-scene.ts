@@ -17,9 +17,13 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import { HAND_TILE_HOVER_LIFT_LOCAL } from './amos-tile-product-dimensions.js';
+import {
+  HAND_ROW_WORLD_ORIGIN_Y,
+  HAND_TILE_HOVER_LIFT_LOCAL,
+} from './amos-tile-product-dimensions.js';
 import {
   configureTableCameraLayers,
+  configureTableCameraViewport,
   createHandLayer,
   getHandLayoutDebugFromRecords,
   getHandSlotPickHalfExtents,
@@ -73,9 +77,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const tableCamera = createCamera(app);
   const handLayerSetup = createHandLayer(app);
   configureTableCameraLayers(tableCamera);
+  configureTableCameraViewport(tableCamera);
   createTableSurface(app);
   const seatRoot = new Entity('seat-markers');
   const handRoot = new Entity('hand-slots');
+  handRoot.setPosition(0, HAND_ROW_WORLD_ORIGIN_Y, 0);
   app.root.addChild(seatRoot);
   app.root.addChild(handRoot);
 
@@ -279,6 +285,7 @@ function updateHandTileHoverLift(
     const isHovered = record.isDiscardable && record.handTileIndex === hoveredHandTileIndex;
     const lift = freezeTileLift || !isHovered ? 0 : HAND_TILE_HOVER_LIFT_LOCAL;
     record.tileEntity.setLocalPosition(0, record.tileRestLocalY + lift, 0);
+    record.slotEntity.syncHierarchy();
     const drawBase = record.handTileIndex * 10;
     record.meshInstances.forEach((meshInstance, meshIndex) => {
       meshInstance.drawOrder = isHovered ? 1000 + meshIndex : drawBase + meshIndex + 1;
@@ -305,9 +312,9 @@ function pickDiscardableHandSlotIndexFromPointer(
     if (!record.isDiscardable) {
       continue;
     }
-    const slotWorld = record.slotEntity.getPosition();
+    const tileWorld = record.tileEntity.getPosition();
     const pickHalfExtents = getHandSlotPickHalfExtents(record);
-    const boxCenter = new Vec3(slotWorld.x, record.tileRestLocalY + slotWorld.y, slotWorld.z);
+    const boxCenter = new Vec3(tileWorld.x, tileWorld.y, tileWorld.z);
     const intersectionDistance = intersectRayAxisAlignedBoundingBox(
       rayOrigin,
       rayDirection,

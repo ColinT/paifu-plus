@@ -45,6 +45,9 @@ export const HAND_TILE_CENTER_LOCAL_Y = AMOS_TILE_FACE_HEIGHT_UNITS * 0.5;
 /** @deprecated Camera still targets this world Y row. */
 export const HAND_ROW_TILE_CENTER_Y = HAND_TILE_CENTER_LOCAL_Y;
 
+/** Hand row lives below the table so the perspective camera never draws it. */
+export const HAND_ROW_WORLD_ORIGIN_Y = -18;
+
 /** Soul-style bottom-centered hand ortho viewport (normalized x, y, width, height). */
 export const HAND_CAMERA_VIEWPORT_WIDTH_FRACTION = 0.62;
 export const HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION = 0.26;

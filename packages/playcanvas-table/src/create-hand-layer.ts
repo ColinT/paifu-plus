@@ -21,6 +21,7 @@ import {
   HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION,
   HAND_CAMERA_VIEWPORT_WIDTH_FRACTION,
   HAND_CAMERA_VIEWPORT_X_FRACTION,
+  HAND_ROW_WORLD_ORIGIN_Y,
   HAND_SLOT_PITCH_UNITS,
   HAND_TILE_CENTER_LOCAL_Y,
   HAND_TILE_HOVER_LIFT_LOCAL,
@@ -35,12 +36,7 @@ import type { TableHandTile } from './table-view-model.js';
 /**
  * Bottom-centered Soul-style strip. Normalized rect: x, y, width, height.
  */
-export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(
-  HAND_CAMERA_VIEWPORT_X_FRACTION,
-  0,
-  HAND_CAMERA_VIEWPORT_WIDTH_FRACTION,
-  HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION,
-);
+export const HAND_CAMERA_VIEWPORT_RECT = new Vec4(0, 0, 1, HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION);
 
 const HAND_CAMERA_PROJECTION_OFFSET_Y = -0.18;
 
@@ -85,7 +81,7 @@ export function createHandLayer(application: AppBase): HandLayerSetup {
     handCameraComponent.layers = [handLayer.id];
     handCameraComponent.projectionOffset = new Vec2(0, HAND_CAMERA_PROJECTION_OFFSET_Y);
   }
-  const rowCenterWorldY = HAND_TILE_CENTER_LOCAL_Y;
+  const rowCenterWorldY = HAND_ROW_WORLD_ORIGIN_Y + HAND_TILE_CENTER_LOCAL_Y;
   handCameraEntity.setPosition(0, rowCenterWorldY, 10);
   handCameraEntity.lookAt(0, rowCenterWorldY, 0);
   application.root.addChild(handCameraEntity);
@@ -112,6 +108,20 @@ export function configureTableCameraLayers(tableCamera: Entity): void {
     return;
   }
   tableCameraComponent.layers = [LAYERID_WORLD, LAYERID_DEPTH, LAYERID_SKYBOX];
+}
+
+/** Table pass skips the bottom hand ortho strip so it cannot paint under lifted tiles. */
+export function configureTableCameraViewport(tableCamera: Entity): void {
+  const tableCameraComponent = tableCamera.camera;
+  if (tableCameraComponent === undefined) {
+    return;
+  }
+  tableCameraComponent.rect = new Vec4(
+    0,
+    HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION,
+    1,
+    1 - HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION,
+  );
 }
 
 export function updateHandCameraFraming(
@@ -192,8 +202,26 @@ export async function rebuildHandSlotRowAsync(
     const slotPosition = new Vec3(positionX, 0, slotZ);
 
     const slotEntity = new Entity(`hand-slot-${index}`);
-    slotEntity.setPosition(slotPosition);
     root.addChild(slotEntity);
+    slotEntity.setLocalPosition(slotPosition);
+
+    const slotPadMesh = Mesh.fromGeometry(application.graphicsDevice, new PlaneGeometry());
+    const slotPadMaterial = createHandStripBackdropMaterial(HAND_VIEWPORT_CLEAR_COLOR.clone());
+    const slotPadMeshInstance = new MeshInstance(slotPadMesh, slotPadMaterial);
+    slotPadMeshInstance.drawOrder = index * 10;
+    const slotPadEntity = new Entity('hand-slot-pad');
+    slotPadEntity.addComponent('render', {
+      meshInstances: [slotPadMeshInstance],
+      layers: [handLayerId],
+    });
+    slotPadEntity.setLocalEulerAngles(-90, 0, 0);
+    slotPadEntity.setLocalPosition(0, HAND_TILE_CENTER_LOCAL_Y, 0.03);
+    slotPadEntity.setLocalScale(
+      HAND_SLOT_PITCH_UNITS,
+      AMOS_TILE_FACE_HEIGHT_UNITS + HAND_TILE_HOVER_LIFT_LOCAL * 0.15,
+      1,
+    );
+    slotEntity.addChild(slotPadEntity);
 
     const { tileEntity, meshInstances } = createHandTile3DEntity(
       application,
