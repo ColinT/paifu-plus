@@ -1,9 +1,7 @@
 import {
   type AppBase,
   Entity,
-  Mesh,
   MeshInstance,
-  PlaneGeometry,
   StandardMaterial,
   type Texture,
   Vec3,
@@ -11,9 +9,12 @@ import {
 import type { TileId } from '@paifu/game-protocol';
 import { createTableFeltFaceMaterial } from './hand-tile-materials.js';
 import {
+  createDiscardPondTile3D,
+  createSharedDiscardPondTileMeshes,
+} from './create-discard-pond-tile-3d.js';
+import {
   COMPASS_SEAT_WORLD_POSITIONS,
   getDiscardPondTileEulerAnglesForSeat,
-  getDiscardPondTileHalfExtents,
   getDiscardPondTileLocalPosition,
 } from './table-world-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
@@ -23,10 +24,11 @@ type DiscardPondPoolSlot = {
   readonly seatIndex: number;
   readonly discardIndex: number;
   readonly entity: Entity;
+  readonly topFaceEntity: Entity;
   tileId: TileId | undefined;
   displayLabel: string;
   isTsumogiri: boolean;
-  material: StandardMaterial | undefined;
+  faceMaterial: StandardMaterial | undefined;
 };
 
 export type TableDiscardPondsSetup = {
@@ -39,14 +41,7 @@ export function createTableDiscardPonds(
   getSeatAnchor: (seatIndex: number) => Entity,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const tileMesh = Mesh.fromGeometry(
-    application.graphicsDevice,
-    new PlaneGeometry({
-      halfExtents: getDiscardPondTileHalfExtents(),
-      widthSegments: 1,
-      lengthSegments: 1,
-    }),
-  );
+  const { bodyMesh, topFaceMesh } = createSharedDiscardPondTileMeshes(application);
 
   const getSeatPosition = (seatIndex: number) =>
     COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
@@ -59,17 +54,19 @@ export function createTableDiscardPonds(
       return existing;
     }
     const seatAnchor = getSeatAnchor(seatIndex);
-    const entity = new Entity(`discard-${seatIndex}-${discardIndex}`);
-    entity.enabled = false;
-    seatAnchor.addChild(entity);
+    const build = createDiscardPondTile3D(application, bodyMesh, topFaceMesh);
+    build.root.name = `discard-${seatIndex}-${discardIndex}`;
+    build.root.enabled = false;
+    seatAnchor.addChild(build.root);
     const poolSlot: DiscardPondPoolSlot = {
       seatIndex,
       discardIndex,
-      entity,
+      entity: build.root,
+      topFaceEntity: build.topFaceEntity,
       tileId: undefined,
       displayLabel: '',
       isTsumogiri: false,
-      material: undefined,
+      faceMaterial: undefined,
     };
     pool.push(poolSlot);
     return poolSlot;
@@ -77,15 +74,13 @@ export function createTableDiscardPonds(
 
   const applyTextureToSlot = (poolSlot: DiscardPondPoolSlot, texture: Texture): void => {
     const isDimmed = poolSlot.isTsumogiri;
-    poolSlot.material?.destroy();
+    poolSlot.faceMaterial?.destroy();
     const material = createTableFeltFaceMaterial(texture, !isDimmed);
-    poolSlot.material = material;
-    const meshInstance = new MeshInstance(tileMesh, material);
-    const render = poolSlot.entity.render;
-    if (render !== undefined) {
-      render.meshInstances = [meshInstance];
-    } else {
-      poolSlot.entity.addComponent('render', { meshInstances: [meshInstance] });
+    poolSlot.faceMaterial = material;
+    const meshInstance = new MeshInstance(topFaceMesh, material);
+    const topFaceRender = poolSlot.topFaceEntity.render;
+    if (topFaceRender !== undefined) {
+      topFaceRender.meshInstances = [meshInstance];
     }
   };
 
@@ -94,18 +89,16 @@ export function createTableDiscardPonds(
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedDiscardPondSprite(tileId);
+    const cachedTexture = tileTextureCache.getLoadedTileFace(tileId);
     if (cachedTexture !== undefined) {
       applyTextureToSlot(poolSlot, cachedTexture);
     }
-    void tileTextureCache
-      .ensureDiscardPondSpriteLoaded(tileId, poolSlot.displayLabel)
-      .then((texture) => {
-        if (poolSlot.tileId !== tileId) {
-          return;
-        }
-        applyTextureToSlot(poolSlot, texture);
-      });
+    void tileTextureCache.ensureLoaded(tileId, poolSlot.displayLabel).then((texture) => {
+      if (poolSlot.tileId !== tileId) {
+        return;
+      }
+      applyTextureToSlot(poolSlot, texture);
+    });
   };
 
   const applyDiscardTransform = (

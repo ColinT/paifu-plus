@@ -1,4 +1,4 @@
-import { Vec2, Vec3 } from 'playcanvas';
+import { Vec3 } from 'playcanvas';
 import {
   TABLE_FELT_TOP_Y,
   TILE_FACE_HEIGHT_UNITS,
@@ -100,7 +100,7 @@ export function getDiscardPondTileLocalPosition(seatPosition: Vec3, discardIndex
   const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
   return new Vec3(
     layout.firstTileLocalOffset.x + layout.rowStep.x * column + layout.columnStep.x * row,
-    TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_WORLD_THICKNESS * 0.5,
+    TABLE_FELT_TOP_Y - seatPosition.y,
     layout.firstTileLocalOffset.z + layout.rowStep.z * column + layout.columnStep.z * row,
   );
 }
@@ -119,13 +119,4 @@ export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
   const yawRadians = Math.atan2(toCenterX, toCenterZ);
   const yawDegrees = (yawRadians * 180) / Math.PI + 180;
   return new Vec3(0, yawDegrees, 0);
-}
-
-/** Matches bottom caramel lip after flipping the hand sprite for discard ponds (38 / 438). */
-const DISCARD_POND_TEXTURE_BOTTOM_LIP_FRACTION = 38 / 438;
-
-export function getDiscardPondTileHalfExtents(): Vec2 {
-  const lipDepth = DISCARD_TILE_WORLD_DEPTH * DISCARD_POND_TEXTURE_BOTTOM_LIP_FRACTION;
-  const totalDepth = DISCARD_TILE_WORLD_DEPTH + lipDepth;
-  return new Vec2(DISCARD_TILE_WORLD_WIDTH * 0.5, totalDepth * 0.5);
 }
