@@ -63,45 +63,45 @@ type DiscardPondLayout = {
 };
 
 const scratchCompassCorner = new Vec3();
+const scratchAnchorWorld = new Vec3();
 const scratchFirstTileWorld = new Vec3();
-
-type DiscardPondSeatLayout = {
-  readonly cornerSignX: number;
-  readonly cornerSignZ: number;
-  readonly rowStepUnit: Vec3;
-  readonly columnStepUnit: Vec3;
-};
+const scratchTowardCenter = new Vec3();
+const scratchTowardSeat = new Vec3();
+const scratchRowTangent = new Vec3();
 
 /**
  * Chamfered compass corner on the player's left when they face the table center (E→SW, S→SE, W→NE,
- * N→NW). Rows run along the widget edge away from that corner; further rows step toward the seat.
+ * N→NW).
  */
-const DISCARD_POND_LAYOUT_BY_SEAT_INDEX: readonly DiscardPondSeatLayout[] = [
-  {
-    cornerSignX: -1,
-    cornerSignZ: 1,
-    rowStepUnit: new Vec3(1, 0, 0),
-    columnStepUnit: new Vec3(0, 0, 1),
-  },
-  {
-    cornerSignX: 1,
-    cornerSignZ: 1,
-    rowStepUnit: new Vec3(0, 0, -1),
-    columnStepUnit: new Vec3(1, 0, 0),
-  },
-  {
-    cornerSignX: 1,
-    cornerSignZ: -1,
-    rowStepUnit: new Vec3(-1, 0, 0),
-    columnStepUnit: new Vec3(0, 0, -1),
-  },
-  {
-    cornerSignX: -1,
-    cornerSignZ: -1,
-    rowStepUnit: new Vec3(0, 0, 1),
-    columnStepUnit: new Vec3(-1, 0, 0),
-  },
+const DISCARD_POND_COMPASS_CORNER_SIGN: readonly {
+  readonly signX: number;
+  readonly signZ: number;
+}[] = [
+  { signX: -1, signZ: 1 },
+  { signX: 1, signZ: 1 },
+  { signX: 1, signZ: -1 },
+  { signX: -1, signZ: -1 },
 ];
+
+function getSeatPondAxes(
+  seatPosition: Vec3,
+  towardCenter: Vec3,
+  towardSeat: Vec3,
+  rowTangent: Vec3,
+): void {
+  const seatAxisLength = Math.hypot(seatPosition.x, seatPosition.z);
+  if (seatAxisLength < 1e-6) {
+    towardSeat.set(0, 0, 1);
+    towardCenter.set(0, 0, -1);
+    rowTangent.set(1, 0, 0);
+    return;
+  }
+  const towardSeatX = seatPosition.x / seatAxisLength;
+  const towardSeatZ = seatPosition.z / seatAxisLength;
+  towardSeat.set(towardSeatX, 0, towardSeatZ);
+  towardCenter.set(-towardSeatX, 0, -towardSeatZ);
+  rowTangent.set(-towardSeatZ, 0, towardSeatX);
+}
 
 function getCompassWidgetChamferedCornerWorld(signX: number, signZ: number, out: Vec3): Vec3 {
   const halfExtent = TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT;
@@ -115,23 +115,28 @@ export function getDiscardPondLayoutForSeatIndex(
   seatIndex: number,
   seatPosition: Vec3,
 ): DiscardPondLayout {
-  const seatLayout =
-    DISCARD_POND_LAYOUT_BY_SEAT_INDEX[seatIndex] ?? DISCARD_POND_LAYOUT_BY_SEAT_INDEX[0]!;
+  const cornerSign =
+    DISCARD_POND_COMPASS_CORNER_SIGN[seatIndex] ?? DISCARD_POND_COMPASS_CORNER_SIGN[0]!;
 
-  getCompassWidgetChamferedCornerWorld(
-    seatLayout.cornerSignX,
-    seatLayout.cornerSignZ,
-    scratchCompassCorner,
-  );
+  getCompassWidgetChamferedCornerWorld(cornerSign.signX, cornerSign.signZ, scratchCompassCorner);
+
+  getSeatPondAxes(seatPosition, scratchTowardCenter, scratchTowardSeat, scratchRowTangent);
 
   const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
   const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
   const gap = DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET;
 
-  scratchFirstTileWorld.set(
-    scratchCompassCorner.x + seatLayout.cornerSignX * (gap + halfWidth),
+  scratchAnchorWorld.set(
+    scratchCompassCorner.x + cornerSign.signX * gap,
     0,
-    scratchCompassCorner.z + seatLayout.cornerSignZ * (gap + halfDepth),
+    scratchCompassCorner.z + cornerSign.signZ * gap,
+  );
+
+  /** First discard: top-left footprint corner on the anchor; entity pivot is tile center. */
+  scratchFirstTileWorld.set(
+    scratchAnchorWorld.x - scratchTowardCenter.x * halfDepth + scratchRowTangent.x * halfWidth,
+    0,
+    scratchAnchorWorld.z - scratchTowardCenter.z * halfDepth + scratchRowTangent.z * halfWidth,
   );
 
   const firstTileLocalOffset = new Vec3(
@@ -141,8 +146,8 @@ export function getDiscardPondLayoutForSeatIndex(
   );
 
   return {
-    rowStep: seatLayout.rowStepUnit.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
-    columnStep: seatLayout.columnStepUnit.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
+    rowStep: scratchRowTangent.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
+    columnStep: scratchTowardSeat.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
     firstTileLocalOffset,
   };
 }
