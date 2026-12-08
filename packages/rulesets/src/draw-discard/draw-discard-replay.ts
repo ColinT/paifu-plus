@@ -9,7 +9,7 @@ import {
   gameActionFromWire,
   kyokuStateSharedFields,
   removeDiscardedTile,
-  orderConcealedHand,
+  sortHand,
   type DealKyokuEvent,
   type KyokuState,
   KyokuEventKind,
@@ -98,7 +98,7 @@ function drawForSeat(state: KyokuState, originalSeat: OriginalSeat): KyokuState 
   const drawn = drawFromWall(state.wall, 1);
   const tile = drawn.drawn[0]!;
   const player = state.players[originalSeat];
-  player.concealed = orderConcealedHand(catalog, player.concealed, tile);
+  player.concealed = sortHand(catalog, player.concealed, tile);
   player.lastDrawnTile = tile;
   return {
     ...kyokuStateSharedFields(state),

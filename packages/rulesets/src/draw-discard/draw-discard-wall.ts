@@ -5,7 +5,7 @@ import {
   OriginalSeat,
   seededRandom,
   shuffleWall,
-  orderConcealedHand,
+  sortHand,
   KyokuEventKind,
   type DealKyokuEvent,
   type MatchTileset,
@@ -32,8 +32,8 @@ export function generateDrawDiscardDeal(params: {
     const drawn = draw.drawn;
     concealed[originalSeat] =
       drawn.length === params.normalHandSize
-        ? orderConcealedHand(catalog, drawn.slice(0, -1), drawn[drawn.length - 1])
-        : orderConcealedHand(catalog, drawn);
+        ? sortHand(catalog, drawn.slice(0, -1), drawn[drawn.length - 1])
+        : sortHand(catalog, drawn);
   }
 
   return {
