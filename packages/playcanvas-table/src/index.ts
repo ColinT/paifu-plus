@@ -5,7 +5,7 @@ export {
   type TableSceneHandle,
   type TableSceneOptions,
 } from './create-table-scene.js';
-export type { HandLayoutDebugSlot } from './create-hand-layer.js';
+export type { HandLayoutDebugSlot } from './create-hand-screen-ui.js';
 export {
   HandTileSlotKind,
   type TableHandTile,
