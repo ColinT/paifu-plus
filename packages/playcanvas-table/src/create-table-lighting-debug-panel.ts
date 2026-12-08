@@ -331,6 +331,8 @@ export function createTableLightingDebugPanel(
         'tsumogiriFaceEmissiveGain',
         fresh.tsumogiriFaceEmissiveGain,
       );
+      alignmentController.setGlobalValue('discardColumnGap', fresh.discardColumnGap);
+      alignmentController.setGlobalValue('discardRowGap', fresh.discardRowGap);
       for (const seat of [
         TableDiscardAlignmentSeatIndex.East,
         TableDiscardAlignmentSeatIndex.South,

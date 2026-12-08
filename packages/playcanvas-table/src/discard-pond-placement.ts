@@ -30,11 +30,21 @@ const DISCARD_TILE_THICKNESS_LAYOUT_SCALE = 0.72;
 export const DISCARD_TILE_WORLD_THICKNESS =
   TILE_THICKNESS_UNITS * DISCARD_TILE_LAYOUT_SCALE * DISCARD_TILE_THICKNESS_LAYOUT_SCALE;
 
-/** Top-left to top-left step; matches tile footprint so discards nearly touch. */
+/** Top-left to top-left step at default tuning (footprint only; see {@link getDiscardColumnPitchWorld}). */
 export const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH;
 
-/** Face-up tile: row step matches face depth toward the seat. */
+/** Row step at default tuning (footprint only; see {@link getDiscardRowPitchWorld}). */
 export const DISCARD_TILE_PITCH_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH;
+
+export function getDiscardColumnPitchWorld(): number {
+  const alignment = getTableDiscardAlignmentTuningValues();
+  return DISCARD_TILE_WORLD_WIDTH + alignment.discardColumnGap;
+}
+
+export function getDiscardRowPitchWorld(): number {
+  const alignment = getTableDiscardAlignmentTuningValues();
+  return DISCARD_TILE_WORLD_DEPTH + alignment.discardRowGap;
+}
 
 export { DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET as DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET } from './table-discard-alignment-tuning.js';
 
@@ -151,15 +161,17 @@ export function getDiscardTileTopLeftWorldXZ(
   const anchor = getDiscardPondAnchorWorldXZ(seatIndex, seatPositionX, seatPositionZ);
   const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
   const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
+  const columnPitch = getDiscardColumnPitchWorld();
+  const rowPitch = getDiscardRowPitchWorld();
   return {
     x:
       anchor.x +
-      basis.playerRight.x * (column * DISCARD_TILE_PITCH_ALONG_ROW) +
-      basis.towardSeat.x * (row * DISCARD_TILE_PITCH_BETWEEN_ROWS),
+      basis.playerRight.x * (column * columnPitch) +
+      basis.towardSeat.x * (row * rowPitch),
     z:
       anchor.z +
-      basis.playerRight.z * (column * DISCARD_TILE_PITCH_ALONG_ROW) +
-      basis.towardSeat.z * (row * DISCARD_TILE_PITCH_BETWEEN_ROWS),
+      basis.playerRight.z * (column * columnPitch) +
+      basis.towardSeat.z * (row * rowPitch),
   };
 }
 

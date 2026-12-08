@@ -2,7 +2,7 @@
 export const DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.1;
 
 /** Tsumogiri discard top face vs full hand-face emissive (cream sides ≈ 0.76). */
-export const DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN = 0.84;
+export const DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN = 0.85;
 
 export enum TableDiscardAlignmentSeatIndex {
   East = 0,
@@ -16,12 +16,18 @@ export type TableDiscardAlignmentSeatOffsetKey = 'alongPlayerRight' | 'alongTowa
 export type TableDiscardAlignmentSeatOffsets = Record<TableDiscardAlignmentSeatOffsetKey, number>;
 
 export type TableDiscardAlignmentGlobalKey =
-  'gapAlongCornerSignX' | 'gapAlongCornerSignZ' | 'tsumogiriFaceEmissiveGain';
+  | 'gapAlongCornerSignX'
+  | 'gapAlongCornerSignZ'
+  | 'tsumogiriFaceEmissiveGain'
+  | 'discardColumnGap'
+  | 'discardRowGap';
 
 export type TableDiscardAlignmentTuningValues = {
   readonly gapAlongCornerSignX: number;
   readonly gapAlongCornerSignZ: number;
   readonly tsumogiriFaceEmissiveGain: number;
+  readonly discardColumnGap: number;
+  readonly discardRowGap: number;
   readonly seatOffsets: Record<TableDiscardAlignmentSeatIndex, TableDiscardAlignmentSeatOffsets>;
 };
 
@@ -63,6 +69,20 @@ export const TABLE_DISCARD_ALIGNMENT_GLOBAL_FIELDS: readonly TableDiscardAlignme
       min: 0.72,
       max: 1,
       step: 0.01,
+    },
+    {
+      key: 'discardColumnGap',
+      label: 'Extra gap between discard columns (world)',
+      min: -0.04,
+      max: 0.2,
+      step: 0.002,
+    },
+    {
+      key: 'discardRowGap',
+      label: 'Extra gap between discard rows (world)',
+      min: -0.04,
+      max: 0.2,
+      step: 0.002,
     },
   ];
 
@@ -122,6 +142,8 @@ export function createDefaultTableDiscardAlignmentTuning(): TableDiscardAlignmen
     gapAlongCornerSignX: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
     gapAlongCornerSignZ: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
     tsumogiriFaceEmissiveGain: DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN,
+    discardColumnGap: 0,
+    discardRowGap: 0,
     seatOffsets: createDefaultSeatOffsetsRecord(),
   };
 }
@@ -141,6 +163,8 @@ type MutableTableDiscardAlignmentTuningValues = {
   gapAlongCornerSignX: number;
   gapAlongCornerSignZ: number;
   tsumogiriFaceEmissiveGain: number;
+  discardColumnGap: number;
+  discardRowGap: number;
   seatOffsets: Record<TableDiscardAlignmentSeatIndex, TableDiscardAlignmentSeatOffsets>;
 };
 
@@ -151,6 +175,8 @@ export function createTableDiscardAlignmentTuningController(
     gapAlongCornerSignX: initialValues.gapAlongCornerSignX,
     gapAlongCornerSignZ: initialValues.gapAlongCornerSignZ,
     tsumogiriFaceEmissiveGain: initialValues.tsumogiriFaceEmissiveGain,
+    discardColumnGap: initialValues.discardColumnGap,
+    discardRowGap: initialValues.discardRowGap,
     seatOffsets: createDefaultSeatOffsetsRecord(),
   };
   for (const seat of TABLE_DISCARD_ALIGNMENT_SEATS_IN_ORDER) {
@@ -178,6 +204,8 @@ export function createTableDiscardAlignmentTuningController(
         gapAlongCornerSignX: values.gapAlongCornerSignX,
         gapAlongCornerSignZ: values.gapAlongCornerSignZ,
         tsumogiriFaceEmissiveGain: values.tsumogiriFaceEmissiveGain,
+        discardColumnGap: values.discardColumnGap,
+        discardRowGap: values.discardRowGap,
         seatOffsets,
       };
     },
