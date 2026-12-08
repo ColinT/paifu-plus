@@ -70,17 +70,17 @@ const scratchTowardSeat = new Vec3();
 const scratchRowTangent = new Vec3();
 
 /**
- * Chamfered compass corner on the player's left when they face the table center (E→SW, S→SE, W→NE,
- * N→NW).
+ * Chamfered compass corner on the player's right when they face the table center (E→SE, S→NE, W→NW,
+ * N→SW).
  */
 const DISCARD_POND_COMPASS_CORNER_SIGN: readonly {
   readonly signX: number;
   readonly signZ: number;
 }[] = [
-  { signX: -1, signZ: 1 },
   { signX: 1, signZ: 1 },
   { signX: 1, signZ: -1 },
   { signX: -1, signZ: -1 },
+  { signX: -1, signZ: 1 },
 ];
 
 function getSeatPondAxes(
@@ -132,11 +132,14 @@ export function getDiscardPondLayoutForSeatIndex(
     scratchCompassCorner.z + cornerSign.signZ * gap,
   );
 
-  /** First discard: top-left footprint corner on the anchor; entity pivot is tile center. */
+  /**
+   * First discard: top-right footprint corner (inner toward center, row side toward player right)
+   * on the anchor; entity pivot is tile center.
+   */
   scratchFirstTileWorld.set(
-    scratchAnchorWorld.x - scratchTowardCenter.x * halfDepth + scratchRowTangent.x * halfWidth,
+    scratchAnchorWorld.x - scratchTowardCenter.x * halfDepth - scratchRowTangent.x * halfWidth,
     0,
-    scratchAnchorWorld.z - scratchTowardCenter.z * halfDepth + scratchRowTangent.z * halfWidth,
+    scratchAnchorWorld.z - scratchTowardCenter.z * halfDepth - scratchRowTangent.z * halfWidth,
   );
 
   const firstTileLocalOffset = new Vec3(
@@ -146,7 +149,7 @@ export function getDiscardPondLayoutForSeatIndex(
   );
 
   return {
-    rowStep: scratchRowTangent.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
+    rowStep: scratchRowTangent.clone().mulScalar(-DISCARD_TILE_PITCH_ALONG_ROW),
     columnStep: scratchTowardSeat.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
     firstTileLocalOffset,
   };
