@@ -12,15 +12,11 @@ import {
   createHandTileBackMaterial,
   createHandTileTopCreamMaterial,
 } from './hand-tile-materials.js';
-import { HAND_TILE_FACE_WIDTH_INSET_SCALE } from './tile-dimensions.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
 } from './table-world-layout.js';
-
-/** Face art inset on the top cream pad (matches hand row face width inset). */
-const DISCARD_TILE_FACE_INSET_SCALE = HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
 /** Avoid z-fighting with the solid body top without opening a visible gap. */
 const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
@@ -45,24 +41,12 @@ export function createDiscardPondTile3D(
   });
   root.addChild(bodyEntity);
 
-  const topFaceStack = new Entity('top-face');
-  topFaceStack.setLocalPosition(0, DISCARD_TILE_WORLD_THICKNESS, 0);
-  root.addChild(topFaceStack);
-
-  const creamBorderEntity = new Entity('top-face-cream');
-  creamBorderEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
-  creamBorderEntity.addComponent('render', {
-    meshInstances: [new MeshInstance(topFaceMesh, createHandTileTopCreamMaterial())],
-  });
-  topFaceStack.addChild(creamBorderEntity);
-
-  const topFaceEntity = new Entity('top-face-texture');
-  topFaceEntity.setLocalScale(DISCARD_TILE_FACE_INSET_SCALE, 1, DISCARD_TILE_FACE_INSET_SCALE);
-  topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT * 2, 0);
+  const topFaceEntity = new Entity('top-face');
+  topFaceEntity.setLocalPosition(0, DISCARD_TILE_WORLD_THICKNESS + DISCARD_TILE_TOP_FACE_LIFT, 0);
   topFaceEntity.addComponent('render', {
     meshInstances: [new MeshInstance(topFaceMesh, createHandTileTopCreamMaterial())],
   });
-  topFaceStack.addChild(topFaceEntity);
+  root.addChild(topFaceEntity);
 
   return { root, topFaceEntity };
 }

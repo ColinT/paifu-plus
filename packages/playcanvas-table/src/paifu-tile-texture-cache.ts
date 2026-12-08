@@ -2,6 +2,7 @@ import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { getTileFaceAssetBasename } from '@paifu/tiles';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
+import { TILE_FACE_ART_INSET_SCALE } from './tile-dimensions.js';
 
 /** Matches `front.svg` pixel size in paifu-plus tile assets. */
 const PAIFU_TILE_FRONT_WIDTH = 300;
@@ -44,6 +45,29 @@ function create2dCanvasContext(canvas: HTMLCanvasElement): CanvasRenderingContex
   const colorSpaceOptions = { colorSpace: 'srgb' as PredefinedColorSpace };
   return (canvas.getContext('2d', colorSpaceOptions) ??
     canvas.getContext('2d')) as CanvasRenderingContext2D | null;
+}
+
+type CanvasRect = {
+  readonly originX: number;
+  readonly originY: number;
+  readonly width: number;
+  readonly height: number;
+};
+
+function drawTileFaceArtWithInset(
+  context: CanvasRenderingContext2D,
+  faceImage: HTMLImageElement,
+  originX: number,
+  originY: number,
+  width: number,
+  height: number,
+): CanvasRect {
+  const insetWidth = width * TILE_FACE_ART_INSET_SCALE;
+  const insetHeight = height * TILE_FACE_ART_INSET_SCALE;
+  const insetX = originX + (width - insetWidth) * 0.5;
+  const insetY = originY + (height - insetHeight) * 0.5;
+  context.drawImage(faceImage, insetX, insetY, insetWidth, insetHeight);
+  return { originX: insetX, originY: insetY, width: insetWidth, height: insetHeight };
 }
 
 function stripRgbWhereFullyTransparent(canvas: HTMLCanvasElement): void {
@@ -341,7 +365,8 @@ export function createPaifuTileTextureCache(
       PAIFU_TILE_FRONT_HEIGHT,
     );
     if (faceImage !== undefined) {
-      context.drawImage(
+      const faceArtRect = drawTileFaceArtWithInset(
+        context,
         faceImage,
         0,
         layerOffsets.frontY,
@@ -350,10 +375,10 @@ export function createPaifuTileTextureCache(
       );
       correctWashedRedInkAfterRasterize(
         context,
-        0,
-        layerOffsets.frontY,
-        PAIFU_TILE_FRONT_WIDTH,
-        PAIFU_TILE_FRONT_HEIGHT,
+        faceArtRect.originX,
+        faceArtRect.originY,
+        faceArtRect.width,
+        faceArtRect.height,
       );
     } else {
       context.fillStyle = '#1a1a22';

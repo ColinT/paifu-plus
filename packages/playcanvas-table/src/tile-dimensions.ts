@@ -18,6 +18,9 @@ export const HAND_SLOT_PITCH_UNITS = TILE_FACE_WIDTH_UNITS;
 /** Tile face width inset inside slot (small visual gap between tile faces). */
 export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 0.9;
 
+/** Suit art scale inside `front.svg` ivory (leaves cream margin on all sides). */
+export const TILE_FACE_ART_INSET_SCALE = 0.9;
+
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
 /** Extra pitch before the tsumo slot (separated draw tile in the hand row). */
