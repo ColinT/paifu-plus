@@ -23,7 +23,7 @@ export function orderConcealedHand(
   concealedBody: readonly TileId[],
   separatedDrawTile?: TileId,
 ): TileId[] {
-  const sortedBody = sortHand(catalog, concealedBody);
+  const sortedBody = sortHand(catalog, [...concealedBody]);
   if (separatedDrawTile === undefined) {
     return sortedBody;
   }
