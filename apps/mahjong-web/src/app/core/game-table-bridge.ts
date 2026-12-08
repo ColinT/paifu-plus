@@ -18,7 +18,7 @@ export class GameTableBridge {
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
-    canvas.dataset.paifuTableHostBuildRef = PAIFU_TABLE_SCENE_BUILD_STAMP;
+    canvas.dataset['paifuTableHostBuildRef'] = PAIFU_TABLE_SCENE_BUILD_STAMP;
     this.scene = createTableScene({
       canvas,
       tileAssetBaseUrl: '/tiles',

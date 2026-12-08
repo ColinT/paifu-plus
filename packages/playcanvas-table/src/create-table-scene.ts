@@ -58,7 +58,7 @@ export type TableSceneHandle = {
 
 export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const canvas = options.canvas;
-  canvas.dataset.paifuTableBuildStamp = PAIFU_TABLE_SCENE_BUILD_STAMP;
+  canvas.dataset['paifuTableBuildStamp'] = PAIFU_TABLE_SCENE_BUILD_STAMP;
   const app = new Application(canvas, {
     mouse: new Mouse(canvas),
     touch: new TouchDevice(canvas),
