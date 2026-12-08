@@ -1,0 +1,222 @@
+import { Vec3 } from 'playcanvas';
+import {
+  TABLE_FELT_TOP_Y,
+  TILE_FACE_HEIGHT_UNITS,
+  TILE_FACE_WIDTH_UNITS,
+  TILE_THICKNESS_UNITS,
+} from './tile-dimensions.js';
+
+/** Half edge length of the square table compass widget on the felt (world units). */
+export const TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT = 0.62;
+
+/** Chamfer on compass panel texture (`create-compass-widget-texture.ts`). */
+export const COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION = 44 / 512;
+
+export const DISCARD_POND_TILES_PER_ROW = 6;
+
+const DISCARD_TILE_LAYOUT_SCALE = 0.26;
+
+export const DISCARD_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * DISCARD_TILE_LAYOUT_SCALE;
+
+export const DISCARD_TILE_WORLD_DEPTH = TILE_FACE_HEIGHT_UNITS * DISCARD_TILE_LAYOUT_SCALE;
+
+const DISCARD_TILE_THICKNESS_LAYOUT_SCALE = 0.55;
+
+export const DISCARD_TILE_WORLD_THICKNESS =
+  TILE_THICKNESS_UNITS * DISCARD_TILE_LAYOUT_SCALE * DISCARD_TILE_THICKNESS_LAYOUT_SCALE;
+
+const DISCARD_TILE_GAP_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH * 0.34;
+
+const DISCARD_TILE_GAP_BETWEEN_ROWS = DISCARD_TILE_WORLD_DEPTH * 0.28;
+
+export const DISCARD_TILE_PITCH_ALONG_ROW = DISCARD_TILE_WORLD_WIDTH + DISCARD_TILE_GAP_ALONG_ROW;
+
+export const DISCARD_TILE_PITCH_BETWEEN_ROWS =
+  DISCARD_TILE_WORLD_DEPTH + DISCARD_TILE_GAP_BETWEEN_ROWS;
+
+export const DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.14;
+
+export type SeatViewBasisXZ = {
+  readonly towardCenter: Readonly<{ readonly x: number; readonly z: number }>;
+  readonly towardSeat: Readonly<{ readonly x: number; readonly z: number }>;
+  readonly playerRight: Readonly<{ readonly x: number; readonly z: number }>;
+  readonly playerLeft: Readonly<{ readonly x: number; readonly z: number }>;
+};
+
+/**
+ * Compass chamfer corner on the seat's bottom-left (max towardSeat and max playerLeft). See plan
+ * table: E→SW, S→NE, W→NW, N→SE.
+ */
+const DISCARD_POND_ANCHOR_CORNER_SIGN: readonly {
+  readonly signX: number;
+  readonly signZ: number;
+}[] = [
+  { signX: -1, signZ: 1 },
+  { signX: 1, signZ: -1 },
+  { signX: -1, signZ: -1 },
+  { signX: 1, signZ: 1 },
+];
+
+/**
+ * playerRight = towardCenter × worldUp (XZ). East → +X; discard column index grows along this axis.
+ */
+export function getSeatViewBasisXZ(seatPositionX: number, seatPositionZ: number): SeatViewBasisXZ {
+  const seatAxisLength = Math.hypot(seatPositionX, seatPositionZ);
+  if (seatAxisLength < 1e-6) {
+    const towardSeat = { x: 0, z: 1 };
+    const towardCenter = { x: 0, z: -1 };
+    const playerRight = { x: 1, z: 0 };
+    return {
+      towardSeat,
+      towardCenter,
+      playerRight,
+      playerLeft: { x: -1, z: 0 },
+    };
+  }
+  const towardSeatX = seatPositionX / seatAxisLength;
+  const towardSeatZ = seatPositionZ / seatAxisLength;
+  const towardCenterX = -towardSeatX;
+  const towardCenterZ = -towardSeatZ;
+  const playerRightX = -towardCenterZ;
+  const playerRightZ = towardCenterX;
+  const playerRightLength = Math.hypot(playerRightX, playerRightZ);
+  const playerRight = {
+    x: playerRightX / playerRightLength,
+    z: playerRightZ / playerRightLength,
+  };
+  return {
+    towardSeat: { x: towardSeatX, z: towardSeatZ },
+    towardCenter: { x: towardCenterX, z: towardCenterZ },
+    playerRight,
+    playerLeft: { x: -playerRight.x, z: -playerRight.z },
+  };
+}
+
+export function getDiscardTileYawDegrees(seatPositionX: number, seatPositionZ: number): number {
+  const toCenterX = -seatPositionX;
+  const toCenterZ = -seatPositionZ;
+  const toCenterLength = Math.hypot(toCenterX, toCenterZ);
+  if (toCenterLength < 1e-6) {
+    return 0;
+  }
+  const yawRadians = Math.atan2(toCenterX, toCenterZ);
+  return (yawRadians * 180) / Math.PI + 180;
+}
+
+export function getCompassChamferedCornerWorldXZ(
+  cornerSignX: number,
+  cornerSignZ: number,
+): { readonly x: number; readonly z: number } {
+  const halfExtent = TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT;
+  const chamfer = COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION * (2 * halfExtent);
+  const inset = halfExtent - chamfer;
+  return { x: cornerSignX * inset, z: cornerSignZ * inset };
+}
+
+export function getDiscardPondAnchorWorldXZ(seatIndex: number): {
+  readonly x: number;
+  readonly z: number;
+} {
+  const cornerSign =
+    DISCARD_POND_ANCHOR_CORNER_SIGN[seatIndex] ?? DISCARD_POND_ANCHOR_CORNER_SIGN[0]!;
+  const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
+  const gap = DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET;
+  return {
+    x: chamfer.x + cornerSign.signX * gap,
+    z: chamfer.z + cornerSign.signZ * gap,
+  };
+}
+
+export function getDiscardTileTopLeftWorldXZ(
+  seatIndex: number,
+  discardIndex: number,
+  seatPositionX: number,
+  seatPositionZ: number,
+): { readonly x: number; readonly z: number } {
+  const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
+  const anchor = getDiscardPondAnchorWorldXZ(seatIndex);
+  const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
+  const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
+  return {
+    x:
+      anchor.x +
+      basis.playerRight.x * (column * DISCARD_TILE_PITCH_ALONG_ROW) +
+      basis.towardSeat.x * (row * DISCARD_TILE_PITCH_BETWEEN_ROWS),
+    z:
+      anchor.z +
+      basis.playerRight.z * (column * DISCARD_TILE_PITCH_ALONG_ROW) +
+      basis.towardSeat.z * (row * DISCARD_TILE_PITCH_BETWEEN_ROWS),
+  };
+}
+
+export function getDiscardTileCenterWorldXZ(
+  seatIndex: number,
+  discardIndex: number,
+  seatPositionX: number,
+  seatPositionZ: number,
+): { readonly x: number; readonly z: number } {
+  const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
+  const topLeft = getDiscardTileTopLeftWorldXZ(
+    seatIndex,
+    discardIndex,
+    seatPositionX,
+    seatPositionZ,
+  );
+  const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
+  const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
+  return {
+    x: topLeft.x + basis.playerRight.x * halfWidth + basis.towardCenter.x * halfDepth,
+    z: topLeft.z + basis.playerRight.z * halfWidth + basis.towardCenter.z * halfDepth,
+  };
+}
+
+/**
+ * Local footprint offset from tile center to top-left: −halfWidth on local +X (player left),
+ * +halfDepth on local +Z (toward seat / back); face top is −local Z toward table center.
+ */
+export function getDiscardTileTopLeftOffsetFromCenterLocal(
+  halfWidth: number,
+  halfDepth: number,
+): { readonly localX: number; readonly localZ: number } {
+  return { localX: -halfWidth, localZ: halfDepth };
+}
+
+export function rotateYawXZ(
+  localX: number,
+  localZ: number,
+  yawDegrees: number,
+): {
+  readonly x: number;
+  readonly z: number;
+} {
+  const yawRadians = (yawDegrees * Math.PI) / 180;
+  const cosine = Math.cos(yawRadians);
+  const sine = Math.sin(yawRadians);
+  return {
+    x: cosine * localX + sine * localZ,
+    z: -sine * localX + cosine * localZ,
+  };
+}
+
+export function getDiscardPondTileLocalPosition(
+  seatIndex: number,
+  seatPosition: Vec3,
+  discardIndex: number,
+): Vec3 {
+  const center = getDiscardTileCenterWorldXZ(
+    seatIndex,
+    discardIndex,
+    seatPosition.x,
+    seatPosition.z,
+  );
+  return new Vec3(
+    center.x - seatPosition.x,
+    TABLE_FELT_TOP_Y - seatPosition.y,
+    center.z - seatPosition.z,
+  );
+}
+
+export function getDiscardPondTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
+  const yawDegrees = getDiscardTileYawDegrees(seatPosition.x, seatPosition.z);
+  return new Vec3(0, yawDegrees, 0);
+}
