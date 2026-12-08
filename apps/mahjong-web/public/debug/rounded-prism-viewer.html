@@ -57,6 +57,16 @@
         border: 1px solid #4a5058;
         border-radius: 6px;
       }
+      #caramelFraction {
+        width: 100%;
+        margin-top: 6px;
+      }
+      #caramelFractionLabel {
+        display: block;
+        margin-top: 4px;
+        font-size: 11px;
+        color: #aeb4bc;
+      }
       #stats {
         margin-top: 10px;
         font-family: ui-monospace, monospace;
@@ -94,6 +104,9 @@
         >
         (serves <code>public/</code> so <code>/tiles</code> loads for textures).
       </p>
+      <label for="caramelFraction">Caramel band on flat sides (bottom → top)</label>
+      <input type="range" id="caramelFraction" min="0" max="80" value="20" step="1" />
+      <span id="caramelFractionLabel">20% caramel · 80% cream</span>
       <label><input type="checkbox" id="textured" /> Discard texture preview</label>
       <label for="tileFace">Tile face (tenhou asset id)</label>
       <select id="tileFace" aria-label="Tile face asset">
@@ -122,7 +135,6 @@
       const HEIGHT = TILE_THICKNESS * LAYOUT_SCALE * THICKNESS_SCALE;
       const BEVEL_RADIUS_FRACTION = 0.18;
       const BEVEL_SEGMENT_COUNT = 2;
-      const CARAMEL_BAND_FRACTION = 2 / 10;
       const TOP_FACE_NORMAL_Y = 0.72;
       const TILES_BASE_URL = '/tiles';
       const FACE_WIDTH_PX = 300;
@@ -146,7 +158,80 @@
         target.indices.push(base, base + 1, base + 2);
       }
 
-      function buildBandedMeshes() {
+      function readShadedVertex(positionArray, normalArray, offset) {
+        return {
+          x: positionArray[offset],
+          y: positionArray[offset + 1],
+          z: positionArray[offset + 2],
+          nx: normalArray[offset],
+          ny: normalArray[offset + 1],
+          nz: normalArray[offset + 2],
+        };
+      }
+
+      function lerpShadedVertex(start, end, t) {
+        return {
+          x: start.x + (end.x - start.x) * t,
+          y: start.y + (end.y - start.y) * t,
+          z: start.z + (end.z - start.z) * t,
+          nx: start.nx + (end.nx - start.nx) * t,
+          ny: start.ny + (end.ny - start.ny) * t,
+          nz: start.nz + (end.nz - start.nz) * t,
+        };
+      }
+
+      function clipTriangleAtSplitY(first, second, third, splitY, keepBelow) {
+        const polygon = [first, second, third];
+        const clipped = [];
+        const isInside = (vertex) =>
+          keepBelow ? vertex.y <= splitY + 1e-7 : vertex.y >= splitY - 1e-7;
+        for (let index = 0; index < polygon.length; index += 1) {
+          const current = polygon[index];
+          const next = polygon[(index + 1) % polygon.length];
+          const currentInside = isInside(current);
+          const nextInside = isInside(next);
+          if (currentInside) {
+            clipped.push(current);
+          }
+          if (currentInside !== nextInside && Math.abs(next.y - current.y) > 1e-9) {
+            const t = (splitY - current.y) / (next.y - current.y);
+            clipped.push(lerpShadedVertex(current, next, t));
+          }
+        }
+        if (clipped.length < 3) {
+          return [];
+        }
+        const triangles = [];
+        const root = clipped[0];
+        for (let index = 1; index + 1 < clipped.length; index += 1) {
+          triangles.push([root, clipped[index], clipped[index + 1]]);
+        }
+        return triangles;
+      }
+
+      function appendShadedTriangleToPart(part, first, second, third, normalArray) {
+        const base = part.positions.length / 3;
+        for (const vertex of [first, second, third]) {
+          part.positions.push(vertex.x, vertex.y, vertex.z);
+          void normalArray;
+          if (part.uvs) {
+            part.uvs.push((vertex.x + WIDTH * 0.5) / WIDTH, (vertex.z + DEPTH * 0.5) / DEPTH);
+          }
+        }
+        part.indices.push(base, base + 1, base + 2);
+      }
+
+      function getCaramelBandFraction() {
+        return Number(document.getElementById('caramelFraction').value) / 100;
+      }
+
+      function updateCaramelFractionLabel() {
+        const caramelPercent = Number(document.getElementById('caramelFraction').value);
+        document.getElementById('caramelFractionLabel').textContent =
+          `${caramelPercent}% caramel · ${100 - caramelPercent}% cream`;
+      }
+
+      function buildBandedMeshes(caramelBandFraction) {
         const bevelRadius = Math.min(WIDTH, HEIGHT, DEPTH) * BEVEL_RADIUS_FRACTION;
         const geometry = new RoundedBoxGeometry(
           WIDTH,
@@ -159,7 +244,7 @@
         const nonIndexed = geometry.toNonIndexed();
         const positionArray = nonIndexed.attributes.position.array;
         const normalArray = nonIndexed.attributes.normal.array;
-        const splitY = HEIGHT * CARAMEL_BAND_FRACTION;
+        const splitY = HEIGHT * caramelBandFraction;
 
         const lower = { name: 'lowerMesh (caramel band)', positions: [], indices: [] };
         const upper = { name: 'upperMesh (cream band)', positions: [], indices: [] };
@@ -171,16 +256,19 @@
         };
 
         for (let offset = 0; offset < positionArray.length; offset += 9) {
-          const centroidY =
-            (positionArray[offset + 1] + positionArray[offset + 4] + positionArray[offset + 7]) / 3;
-          const averageNormalY =
-            (normalArray[offset + 1] + normalArray[offset + 4] + normalArray[offset + 7]) / 3;
+          const first = readShadedVertex(positionArray, normalArray, offset);
+          const second = readShadedVertex(positionArray, normalArray, offset + 3);
+          const third = readShadedVertex(positionArray, normalArray, offset + 6);
+          const averageNormalY = (first.ny + second.ny + third.ny) / 3;
           if (averageNormalY >= TOP_FACE_NORMAL_Y) {
             appendIndexedTriangle(topFace, positionArray, offset);
-          } else if (centroidY <= splitY) {
-            appendIndexedTriangle(lower, positionArray, offset);
-          } else {
-            appendIndexedTriangle(upper, positionArray, offset);
+            continue;
+          }
+          for (const triangle of clipTriangleAtSplitY(first, second, third, splitY, true)) {
+            appendShadedTriangleToPart(lower, triangle[0], triangle[1], triangle[2], normalArray);
+          }
+          for (const triangle of clipTriangleAtSplitY(first, second, third, splitY, false)) {
+            appendShadedTriangleToPart(upper, triangle[0], triangle[1], triangle[2], normalArray);
           }
         }
 
@@ -332,19 +420,25 @@
       }
 
       const statsEl = document.getElementById('stats');
-      const banded = buildBandedMeshes();
-      let totalTriangles = 0;
-      const lines = [
-        `width ${WIDTH.toFixed(4)} · depth ${DEPTH.toFixed(4)} · height ${HEIGHT.toFixed(4)}`,
-        `bevel radius ${(Math.min(WIDTH, HEIGHT, DEPTH) * BEVEL_RADIUS_FRACTION).toFixed(4)}`,
-      ];
-      for (const part of banded) {
-        const triCount = part.indices.length / 3;
-        totalTriangles += triCount;
-        lines.push(`${part.name}: ${triCount} tris`);
-      }
-      lines.push(`total: ${totalTriangles} triangles`);
-      statsEl.textContent = lines.join('\n');
+      let banded = buildBandedMeshes(getCaramelBandFraction());
+      updateCaramelFractionLabel();
+
+      const refreshStats = () => {
+        let totalTriangles = 0;
+        const lines = [
+          `width ${WIDTH.toFixed(4)} · depth ${DEPTH.toFixed(4)} · height ${HEIGHT.toFixed(4)}`,
+          `bevel radius ${(Math.min(WIDTH, HEIGHT, DEPTH) * BEVEL_RADIUS_FRACTION).toFixed(4)}`,
+          `split y ${(HEIGHT * getCaramelBandFraction()).toFixed(5)}`,
+        ];
+        for (const part of banded) {
+          const triCount = part.indices.length / 3;
+          totalTriangles += triCount;
+          lines.push(`${part.name}: ${triCount} tris`);
+        }
+        lines.push(`total: ${totalTriangles} triangles`);
+        statsEl.textContent = lines.join('\n');
+      };
+      refreshStats();
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x1a1d22);
@@ -404,6 +498,8 @@
       };
 
       const rebuildMeshes = async () => {
+        banded = buildBandedMeshes(getCaramelBandFraction());
+        refreshStats();
         const textured = document.getElementById('textured').checked;
         const uvTint = document.getElementById('showUV').checked && !textured;
         const wireframe = document.getElementById('wireframe').checked;
@@ -461,6 +557,10 @@
         if (document.getElementById('textured').checked) {
           void rebuildMeshes();
         }
+      });
+      document.getElementById('caramelFraction').addEventListener('input', () => {
+        updateCaramelFractionLabel();
+        void rebuildMeshes();
       });
 
       void rebuildMeshes();
