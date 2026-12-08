@@ -36,7 +36,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     });
   }
   const tsumoIndex = handTiles.length - 1;
-  if (handTiles.length === normalHandSize && tsumoIndex >= 0) {
+  if (handTiles.length >= normalHandSize && tsumoIndex >= 0) {
     const tsumoTile = handTiles[tsumoIndex];
     handTiles[tsumoIndex] = {
       ...tsumoTile,
