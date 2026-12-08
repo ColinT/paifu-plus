@@ -21,7 +21,14 @@ import {
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
+import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
+import {
+  COMPASS_SEAT_WORLD_POSITIONS,
+  TABLE_CAMERA_FOV,
+  TABLE_CAMERA_POSITION,
+  TABLE_WORLD_EXTENT,
+} from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
@@ -54,6 +61,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   createTableSurface(app);
   const seatRoot = new Entity('seat-markers');
   app.root.addChild(seatRoot);
+  const discardRoot = new Entity('discard-ponds');
+  app.root.addChild(discardRoot);
 
   const tileTextureCache = createPaifuTileTextureCache(
     app.graphicsDevice,
@@ -65,6 +74,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   }
 
   let hoveredHandTileIndex: number | undefined;
+
+  const discardPonds = createTableDiscardPonds(app, tileTextureCache, discardRoot);
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -92,6 +103,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const syncViewModel = (viewModel: TableViewModel): void => {
     updateSeatMarkers(app, seatRoot, viewModel);
+    discardPonds.setSeatDiscards(viewModel.seats);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);
@@ -146,11 +158,11 @@ function createCamera(app: AppBase): Entity {
   const camera = new Entity('camera');
   camera.addComponent('camera', {
     clearColor: new Color(0.2, 0.22, 0.26),
-    fov: 45,
+    fov: TABLE_CAMERA_FOV,
     nearClip: 0.1,
     farClip: 100,
   });
-  camera.setPosition(0, 7.8, 6.2);
+  camera.setPosition(TABLE_CAMERA_POSITION.x, TABLE_CAMERA_POSITION.y, TABLE_CAMERA_POSITION.z);
   camera.lookAt(0, 0, 0);
   app.root.addChild(camera);
   return camera;
@@ -168,7 +180,7 @@ function createTableSurface(app: AppBase): Entity {
   const feltGreen = new Color(0.16, 0.55, 0.34);
   const mesh = Mesh.fromGeometry(app.graphicsDevice, new BoxGeometry());
   const table = createMeshEntity(app, 'table', mesh, createColoredMaterial(feltGreen));
-  table.setLocalScale(6, 0.15, 6);
+  table.setLocalScale(TABLE_WORLD_EXTENT, 0.15, TABLE_WORLD_EXTENT);
   app.root.addChild(table);
   return table;
 }
@@ -177,12 +189,6 @@ function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableV
   // `destroy()` synchronously splices itself out of the live `children` array, so iterate a
   // decoupled copy rather than the getter's backing array.
   [...root.children].forEach((child) => child.destroy());
-  const compassOffsets = [
-    new Vec3(0, 0.2, -2.4),
-    new Vec3(2.4, 0.2, 0),
-    new Vec3(0, 0.2, 2.4),
-    new Vec3(-2.4, 0.2, 0),
-  ];
   viewModel.seats.forEach((seat, index) => {
     let markerColor: Color;
     if (!seat.isOccupied) {
@@ -200,7 +206,8 @@ function updateSeatMarkers(application: AppBase, root: Entity, viewModel: TableV
       createColoredMaterial(markerColor),
     );
     marker.setLocalScale(0.6, 0.08, 0.6);
-    marker.setPosition(compassOffsets[index] ?? new Vec3(0, 0.2, 0));
+    const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[index] ?? new Vec3(0, 0.2, 0);
+    marker.setPosition(seatPosition.x, seatPosition.y, seatPosition.z);
     root.addChild(marker);
   });
 }

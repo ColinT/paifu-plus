@@ -10,11 +10,18 @@ export type TableHandTile = {
 
 export { HandTileSlotKind };
 
+export type TableDiscardPondTile = {
+  readonly tileId: TileId;
+  readonly displayLabel: string;
+  readonly isTsumogiri: boolean;
+};
+
 export type TableSeatView = {
   readonly originalSeat: OriginalSeat;
   readonly displayName: string;
   readonly score: number;
   readonly isOccupied: boolean;
+  readonly discards: readonly TableDiscardPondTile[];
 };
 
 /** Host-neutral snapshot for the 3D table (no Angular / WebSocket types). */

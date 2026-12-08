@@ -47,13 +47,19 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
     const seatState = snapshot.seats[seatIndex];
     if (!seatState?.occupied) {
-      return { originalSeat, displayName: '', score: 0, isOccupied: false };
+      return { originalSeat, displayName: '', score: 0, isOccupied: false, discards: [] };
     }
+    const discards = seatState.player.discards.map((pondEntry) => ({
+      tileId: pondEntry.tile,
+      displayLabel: getTileDisplayLabel(pondEntry.tile),
+      isTsumogiri: pondEntry.tsumogiri,
+    }));
     return {
       originalSeat,
       displayName: seatState.player.displayName,
       score: seatState.player.score,
       isOccupied: true,
+      discards,
     };
   });
 
