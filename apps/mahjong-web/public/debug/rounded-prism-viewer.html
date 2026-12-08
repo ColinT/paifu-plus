@@ -71,10 +71,10 @@
   </head>
   <body>
     <aside id="panel">
-      <h1>Banded rounded rectangular prism</h1>
+      <h1>Beveled discard tile box</h1>
       <p>
-        Same topology as discard ponds (<code>createRoundedPrismBandedWallMeshes</code>). Each
-        triangle has a unique color.
+        Same as <code>createBeveledDiscardTileMeshes</code> (cube + bevel all edges). Each triangle
+        has a unique color.
       </p>
       <p>Drag to rotate · scroll to zoom · right-drag pan</p>
       <p>
@@ -91,6 +91,7 @@
     <script type="module">
       import * as THREE from 'three';
       import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
       const TILE_FACE_WIDTH = 21 / 28;
       const TILE_FACE_HEIGHT = 1;
@@ -100,148 +101,67 @@
       const WIDTH = TILE_FACE_WIDTH * LAYOUT_SCALE;
       const DEPTH = TILE_FACE_HEIGHT * LAYOUT_SCALE;
       const HEIGHT = TILE_THICKNESS * LAYOUT_SCALE * THICKNESS_SCALE;
-      const CORNER_RADIUS_FRACTION = 0.14;
-      const SEGMENTS_PER_CORNER = 8;
+      const BEVEL_RADIUS_FRACTION = 0.18;
+      const BEVEL_SEGMENT_COUNT = 2;
       const CARAMEL_BAND_FRACTION = 2 / 10;
+      const TOP_FACE_NORMAL_Y = 0.72;
 
-      function sampleRoundedRectangleProfile(
-        halfWidth,
-        halfDepth,
-        cornerRadius,
-        segmentsPerCorner,
-      ) {
-        const points = [];
-        const radius = Math.min(cornerRadius, halfWidth, halfDepth);
-        const innerHalfWidth = halfWidth - radius;
-        const innerHalfDepth = halfDepth - radius;
-
-        const pushArc = (centerX, centerZ, startAngleRadians, endAngleRadians) => {
-          const segmentCount = Math.max(1, segmentsPerCorner);
-          for (let segment = 0; segment <= segmentCount; segment += 1) {
-            const t = segment / segmentCount;
-            const angle = startAngleRadians + (endAngleRadians - startAngleRadians) * t;
-            points.push({
-              x: centerX + Math.cos(angle) * radius,
-              z: centerZ + Math.sin(angle) * radius,
-            });
-          }
-        };
-
-        pushArc(innerHalfWidth, innerHalfDepth, -Math.PI / 2, 0);
-        pushArc(innerHalfWidth, -innerHalfDepth, 0, Math.PI / 2);
-        pushArc(-innerHalfWidth, -innerHalfDepth, Math.PI / 2, Math.PI);
-        pushArc(-innerHalfWidth, innerHalfDepth, Math.PI, (3 * Math.PI) / 2);
-
-        if (points.length > 1) {
-          const first = points[0];
-          const last = points[points.length - 1];
-          if (Math.hypot(first.x - last.x, first.z - last.z) < 1e-5) {
-            points.pop();
+      function appendIndexedTriangle(target, positionArray, offset) {
+        const base = target.positions.length / 3;
+        for (let vertex = 0; vertex < 3; vertex += 1) {
+          const index = offset + vertex * 3;
+          const x = positionArray[index];
+          const y = positionArray[index + 1];
+          const z = positionArray[index + 2];
+          target.positions.push(x, y, z);
+          if (target.uvs) {
+            target.uvs.push((x + WIDTH * 0.5) / WIDTH, (z + DEPTH * 0.5) / DEPTH);
           }
         }
-        points.reverse();
-        return points;
-      }
-
-      function buildWallMesh(
-        profile,
-        pointCount,
-        halfWidth,
-        width,
-        halfDepth,
-        depth,
-        bottomY,
-        topY,
-      ) {
-        const positions = [];
-        const uvs = [];
-        const indices = [];
-
-        const pushRing = (y) => {
-          for (const point of profile) {
-            positions.push(point.x, y, point.z);
-            uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
-          }
-        };
-
-        pushRing(bottomY);
-        const bottomRingStart = 0;
-        pushRing(topY);
-        const topRingStart = pointCount;
-
-        for (let index = 0; index < pointCount; index += 1) {
-          const next = (index + 1) % pointCount;
-          indices.push(
-            bottomRingStart + index,
-            topRingStart + index,
-            topRingStart + next,
-            bottomRingStart + index,
-            topRingStart + next,
-            bottomRingStart + next,
-          );
-        }
-
-        return { positions, indices, uvs };
-      }
-
-      function buildPlanarUvTopCap(profile, pointCount, halfWidth, width, halfDepth, depth, y) {
-        const positions = [];
-        const uvs = [];
-        const indices = [];
-
-        for (const point of profile) {
-          positions.push(point.x, y, point.z);
-          uvs.push((point.x + halfWidth) / width, (point.z + halfDepth) / depth);
-        }
-
-        const centerIndex = pointCount;
-        positions.push(0, y, 0);
-        uvs.push(0.5, 0.5);
-
-        for (let index = 0; index < pointCount; index += 1) {
-          const next = (index + 1) % pointCount;
-          indices.push(centerIndex, index, next);
-        }
-
-        return { positions, indices, uvs };
+        target.indices.push(base, base + 1, base + 2);
       }
 
       function buildBandedMeshes() {
-        const halfWidth = WIDTH * 0.5;
-        const halfDepth = DEPTH * 0.5;
-        const cornerRadius = Math.min(halfWidth, halfDepth) * CORNER_RADIUS_FRACTION;
-        const profile = sampleRoundedRectangleProfile(
-          halfWidth,
-          halfDepth,
-          cornerRadius,
-          SEGMENTS_PER_CORNER,
+        const bevelRadius = Math.min(WIDTH, HEIGHT, DEPTH) * BEVEL_RADIUS_FRACTION;
+        const geometry = new RoundedBoxGeometry(
+          WIDTH,
+          HEIGHT,
+          DEPTH,
+          BEVEL_SEGMENT_COUNT,
+          bevelRadius,
         );
-        const pointCount = profile.length;
+        geometry.translate(0, HEIGHT / 2, 0);
+        const nonIndexed = geometry.toNonIndexed();
+        const positionArray = nonIndexed.attributes.position.array;
+        const normalArray = nonIndexed.attributes.normal.array;
         const splitY = HEIGHT * CARAMEL_BAND_FRACTION;
 
-        return [
-          {
-            name: 'lowerMesh (caramel walls)',
-            ...buildWallMesh(profile, pointCount, halfWidth, WIDTH, halfDepth, DEPTH, 0, splitY),
-          },
-          {
-            name: 'upperMesh (cream walls)',
-            ...buildWallMesh(
-              profile,
-              pointCount,
-              halfWidth,
-              WIDTH,
-              halfDepth,
-              DEPTH,
-              splitY,
-              HEIGHT,
-            ),
-          },
-          {
-            name: 'topFaceMesh (textured cap)',
-            ...buildPlanarUvTopCap(profile, pointCount, halfWidth, WIDTH, halfDepth, DEPTH, HEIGHT),
-          },
-        ];
+        const lower = { name: 'lowerMesh (caramel band)', positions: [], indices: [] };
+        const upper = { name: 'upperMesh (cream band)', positions: [], indices: [] };
+        const topFace = {
+          name: 'topFaceMesh (planar UV top)',
+          positions: [],
+          indices: [],
+          uvs: [],
+        };
+
+        for (let offset = 0; offset < positionArray.length; offset += 9) {
+          const centroidY =
+            (positionArray[offset + 1] + positionArray[offset + 4] + positionArray[offset + 7]) / 3;
+          const averageNormalY =
+            (normalArray[offset + 1] + normalArray[offset + 4] + normalArray[offset + 7]) / 3;
+          if (averageNormalY >= TOP_FACE_NORMAL_Y) {
+            appendIndexedTriangle(topFace, positionArray, offset);
+          } else if (centroidY <= splitY) {
+            appendIndexedTriangle(lower, positionArray, offset);
+          } else {
+            appendIndexedTriangle(upper, positionArray, offset);
+          }
+        }
+
+        geometry.dispose();
+        nonIndexed.dispose();
+        return [lower, upper, topFace];
       }
 
       function hueForTriangle(triangleIndex) {
@@ -302,7 +222,7 @@
       let totalTriangles = 0;
       const lines = [
         `width ${WIDTH.toFixed(4)} · depth ${DEPTH.toFixed(4)} · height ${HEIGHT.toFixed(4)}`,
-        `corner ${CORNER_RADIUS_FRACTION} · profile verts ${banded[0].positions.length / 3 / 2}`,
+        `bevel radius ${(Math.min(WIDTH, HEIGHT, DEPTH) * BEVEL_RADIUS_FRACTION).toFixed(4)}`,
       ];
       for (const part of banded) {
         const triCount = part.indices.length / 3;

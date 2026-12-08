@@ -3,7 +3,7 @@ import {
   createHandTileBackMaterial,
   createHandTileTopCreamMaterial,
 } from './hand-tile-materials.js';
-import { createRoundedPrismBandedWallMeshes } from './create-rounded-prism-mesh.js';
+import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_THICKNESS,
@@ -12,9 +12,6 @@ import {
 
 /** Tiny lift for depth bias; cap shares the wall footprint so gaps stay invisible. */
 const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
-
-const DISCARD_TILE_CORNER_RADIUS_FRACTION = 0.14;
-const DISCARD_TILE_CORNER_SEGMENT_COUNT = 8;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
@@ -55,18 +52,16 @@ export function createDiscardPondTile3D(
 
 /**
  * Face-up discard on the felt (width × face-depth footprint, thin vertical thickness).
- * Side walls show 8:2 cream-to-caramel from the bottom edge up.
+ * Beveled box (all edges); side walls 8:2 cream-to-caramel from the bottom edge up.
  */
 export function createSharedDiscardPondTileMeshes(
   application: AppBase,
 ): SharedDiscardPondTileMeshes {
-  const banded = createRoundedPrismBandedWallMeshes(
+  const banded = createBeveledDiscardTileMeshes(
     application.graphicsDevice,
     DISCARD_TILE_WORLD_WIDTH,
-    DISCARD_TILE_WORLD_DEPTH,
     DISCARD_TILE_WORLD_THICKNESS,
-    DISCARD_TILE_CORNER_RADIUS_FRACTION,
-    DISCARD_TILE_CORNER_SEGMENT_COUNT,
+    DISCARD_TILE_WORLD_DEPTH,
   );
   return {
     lowerBodyMesh: banded.lowerMesh,
