@@ -1,4 +1,4 @@
-import { Color, CULLFACE_BACK, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
+import { Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
 
 /** Standard mahjong tile back (yellow/caramel). */
 export const HAND_TILE_BACK_COLOR = new Color(0.93, 0.78, 0.38);
