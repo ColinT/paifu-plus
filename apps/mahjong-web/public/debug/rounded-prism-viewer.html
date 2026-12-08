@@ -47,6 +47,16 @@
         font-size: 12px;
         cursor: pointer;
       }
+      #panel select {
+        margin-top: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        font-size: 12px;
+        background: #252930;
+        color: #e8eaed;
+        border: 1px solid #4a5058;
+        border-radius: 6px;
+      }
       #stats {
         margin-top: 10px;
         font-family: ui-monospace, monospace;
@@ -79,11 +89,20 @@
       <p>Drag to rotate · scroll to zoom · right-drag pan</p>
       <p>
         Open via <code>npm run debug:rounded-prism</code> at
-        <a href="http://localhost:4201/rounded-prism-viewer.html" style="color: #8fd18f"
-          >localhost:4201</a
+        <a href="http://localhost:4201/debug/rounded-prism-viewer.html" style="color: #8fd18f"
+          >localhost:4201/debug/…</a
         >
-        (Angular <code>ng serve</code> on 4200 does not serve this <code>.html</code>).
+        (serves <code>public/</code> so <code>/tiles</code> loads for textures).
       </p>
+      <label><input type="checkbox" id="textured" /> Discard texture preview</label>
+      <label for="tileFace">Tile face (tenhou asset id)</label>
+      <select id="tileFace" aria-label="Tile face asset">
+        <option value="41">41 — West</option>
+        <option value="51">51 — Red</option>
+        <option value="11">11 — 1-pin</option>
+        <option value="19">19 — 1-man</option>
+        <option value="31">31 — South</option>
+      </select>
       <label><input type="checkbox" id="wireframe" /> Wireframe overlay</label>
       <label><input type="checkbox" id="showUV" /> Tint top cap by planar UV</label>
       <div id="stats"></div>
@@ -105,6 +124,12 @@
       const BEVEL_SEGMENT_COUNT = 2;
       const CARAMEL_BAND_FRACTION = 2 / 10;
       const TOP_FACE_NORMAL_Y = 0.72;
+      const TILES_BASE_URL = '/tiles';
+      const FACE_WIDTH_PX = 300;
+      const FACE_HEIGHT_PX = 400;
+      const TILE_FACE_ART_INSET_SCALE = 0.9;
+      const HAND_TILE_BACK_COLOR = 0xedc262;
+      const HAND_TILE_TOP_CREAM_COLOR = 0xf7f2e6;
 
       function appendIndexedTriangle(target, positionArray, offset) {
         const base = target.positions.length / 3;
@@ -175,17 +200,11 @@
         return new THREE.Color(u, v, 0.35);
       }
 
-      function meshDataToThree(data, partIndex, options) {
-        const { positions, indices, uvs, name } = data;
+      function buildGeometryFromPartData(data) {
+        const { positions, indices, uvs } = data;
         const posOut = [];
-        const colOut = [];
-        let triangleIndex = 0;
+        const uvOut = [];
         for (let offset = 0; offset < indices.length; offset += 3) {
-          const triangleColor =
-            options.uvTint && name.includes('topFace')
-              ? null
-              : hueForTriangle(partIndex * 10000 + triangleIndex);
-          triangleIndex += 1;
           for (let vertex = 0; vertex < 3; vertex += 1) {
             const vertexIndex = indices[offset + vertex];
             posOut.push(
@@ -193,19 +212,44 @@
               positions[vertexIndex * 3 + 1],
               positions[vertexIndex * 3 + 2],
             );
+            if (uvs !== undefined) {
+              uvOut.push(uvs[vertexIndex * 2], uvs[vertexIndex * 2 + 1]);
+            }
+          }
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(posOut, 3));
+        if (uvOut.length > 0) {
+          geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvOut, 2));
+        }
+        geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      function meshDataToDebugColors(data, partIndex, options) {
+        const { indices, uvs, name } = data;
+        const geometry = buildGeometryFromPartData(data);
+        const colOut = [];
+        let triangleIndex = 0;
+        const positionArray = geometry.attributes.position.array;
+        for (let offset = 0; offset < indices.length; offset += 3) {
+          const triangleColor =
+            options.uvTint && name.includes('topFace')
+              ? null
+              : hueForTriangle(partIndex * 10000 + triangleIndex);
+          triangleIndex += 1;
+          for (let vertex = 0; vertex < 3; vertex += 1) {
             let color = triangleColor;
-            if (color === null && uvs) {
-              const u = uvs[vertexIndex * 2];
-              const v = uvs[vertexIndex * 2 + 1];
+            if (color === null && uvs !== undefined) {
+              const flatVertex = (offset / 3) * 3 + vertex;
+              const u = geometry.attributes.uv.array[flatVertex * 2];
+              const v = geometry.attributes.uv.array[flatVertex * 2 + 1];
               color = uvTintColor(u, v);
             }
             colOut.push(color.r, color.g, color.b);
           }
         }
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute(posOut, 3));
         geometry.setAttribute('color', new THREE.Float32BufferAttribute(colOut, 3));
-        geometry.computeVertexNormals();
         const material = new THREE.MeshStandardMaterial({
           vertexColors: true,
           side: THREE.DoubleSide,
@@ -213,7 +257,77 @@
           metalness: 0,
         });
         const mesh = new THREE.Mesh(geometry, material);
-        mesh.name = name;
+        mesh.name = data.name;
+        return mesh;
+      }
+
+      function loadImage(url) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error(`Failed to load ${url}`));
+          image.src = url;
+        });
+      }
+
+      async function composeDiscardFaceCanvas(faceBasename) {
+        const frontImage = await loadImage(`${TILES_BASE_URL}/front.svg`);
+        let faceImage;
+        try {
+          faceImage = await loadImage(`${TILES_BASE_URL}/${faceBasename}.svg`);
+        } catch {
+          faceImage = undefined;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = FACE_WIDTH_PX;
+        canvas.height = FACE_HEIGHT_PX;
+        const context = canvas.getContext('2d');
+        if (context === null) {
+          throw new Error('2d canvas required');
+        }
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(frontImage, 0, 0, FACE_WIDTH_PX, FACE_HEIGHT_PX);
+        if (faceImage !== undefined) {
+          const insetWidth = FACE_WIDTH_PX * TILE_FACE_ART_INSET_SCALE;
+          const insetHeight = FACE_HEIGHT_PX * TILE_FACE_ART_INSET_SCALE;
+          const insetX = (FACE_WIDTH_PX - insetWidth) * 0.5;
+          const insetY = (FACE_HEIGHT_PX - insetHeight) * 0.5;
+          context.drawImage(faceImage, insetX, insetY, insetWidth, insetHeight);
+        }
+        return canvas;
+      }
+
+      function meshDataToTextured(data, texture, wireframe) {
+        const geometry = buildGeometryFromPartData(data);
+        let material;
+        if (data.name.includes('topFace')) {
+          material = new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            alphaTest: 0.02,
+            side: THREE.DoubleSide,
+            wireframe,
+          });
+        } else if (data.name.includes('lower')) {
+          material = new THREE.MeshStandardMaterial({
+            color: HAND_TILE_BACK_COLOR,
+            roughness: 0.9,
+            metalness: 0,
+            side: THREE.DoubleSide,
+            wireframe,
+          });
+        } else {
+          material = new THREE.MeshStandardMaterial({
+            color: HAND_TILE_TOP_CREAM_COLOR,
+            roughness: 0.9,
+            metalness: 0,
+            side: THREE.DoubleSide,
+            wireframe,
+          });
+        }
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.name = data.name;
         return mesh;
       }
 
@@ -259,11 +373,7 @@
 
       const root = new THREE.Group();
       const meshParts = [];
-      banded.forEach((data, partIndex) => {
-        const mesh = meshDataToThree(data, partIndex, { uvTint: false });
-        root.add(mesh);
-        meshParts.push(mesh);
-      });
+      let faceTexture = null;
 
       const scale = 3.5 / Math.max(WIDTH, DEPTH);
       root.scale.setScalar(scale);
@@ -274,34 +384,86 @@
       scene.add(grid);
 
       const wire = new THREE.LineSegments(
-        new THREE.EdgesGeometry(meshParts[0].geometry),
+        new THREE.BufferGeometry(),
         new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }),
       );
       wire.visible = false;
       root.add(wire);
 
-      document.getElementById('wireframe').addEventListener('change', (event) => {
-        const checked = event.target.checked;
+      const disposeMeshParts = () => {
         for (const mesh of meshParts) {
-          mesh.material.wireframe = checked;
+          mesh.geometry.dispose();
+          if (Array.isArray(mesh.material)) {
+            mesh.material.forEach((material) => material.dispose());
+          } else {
+            mesh.material.dispose();
+          }
+          root.remove(mesh);
+        }
+        meshParts.length = 0;
+      };
+
+      const rebuildMeshes = async () => {
+        const textured = document.getElementById('textured').checked;
+        const uvTint = document.getElementById('showUV').checked && !textured;
+        const wireframe = document.getElementById('wireframe').checked;
+        disposeMeshParts();
+
+        if (textured) {
+          document.getElementById('showUV').checked = false;
+          const faceBasename = document.getElementById('tileFace').value;
+          try {
+            if (faceTexture !== null) {
+              faceTexture.dispose();
+            }
+            const canvas = await composeDiscardFaceCanvas(faceBasename);
+            faceTexture = new THREE.CanvasTexture(canvas);
+            faceTexture.colorSpace = THREE.SRGBColorSpace;
+            faceTexture.generateMipmaps = true;
+            faceTexture.minFilter = THREE.LinearMipmapLinearFilter;
+            faceTexture.magFilter = THREE.LinearFilter;
+            faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            faceTexture.needsUpdate = true;
+          } catch (error) {
+            statsEl.textContent = `Texture load failed: ${error.message}\nRun prestart sync so /tiles exists.`;
+            return;
+          }
+          for (const data of banded) {
+            const mesh = meshDataToTextured(data, faceTexture, wireframe);
+            root.add(mesh);
+            meshParts.push(mesh);
+          }
+        } else {
+          banded.forEach((data, partIndex) => {
+            const mesh = meshDataToDebugColors(data, partIndex, { uvTint });
+            mesh.material.wireframe = wireframe;
+            root.add(mesh);
+            meshParts.push(mesh);
+          });
+        }
+
+        if (meshParts[0] !== undefined) {
+          wire.geometry.dispose();
+          wire.geometry = new THREE.EdgesGeometry(meshParts[0].geometry);
+        }
+      };
+
+      document.getElementById('wireframe').addEventListener('change', () => {
+        void rebuildMeshes();
+      });
+      document.getElementById('showUV').addEventListener('change', () => {
+        void rebuildMeshes();
+      });
+      document.getElementById('textured').addEventListener('change', () => {
+        void rebuildMeshes();
+      });
+      document.getElementById('tileFace').addEventListener('change', () => {
+        if (document.getElementById('textured').checked) {
+          void rebuildMeshes();
         }
       });
 
-      document.getElementById('showUV').addEventListener('change', (event) => {
-        const checked = event.target.checked;
-        root.clear();
-        meshParts.length = 0;
-        banded.forEach((data, partIndex) => {
-          const mesh = meshDataToThree(data, partIndex, { uvTint: checked });
-          root.add(mesh);
-          meshParts.push(mesh);
-        });
-        if (document.getElementById('wireframe').checked) {
-          for (const mesh of meshParts) {
-            mesh.material.wireframe = true;
-          }
-        }
-      });
+      void rebuildMeshes();
 
       function onResize() {
         camera.aspect = window.innerWidth / window.innerHeight;
