@@ -50,10 +50,11 @@ export function createTableDiscardPonds(
   const pool: DiscardPondPoolSlot[] = [];
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(application);
 
-  const getSeatPosition = (seatIndex: number) =>
-    COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
+  function getSeatPosition(seatIndex: number): Vec3 {
+    return COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
+  }
 
-  const ensurePoolSlot = (seatIndex: number, discardIndex: number): DiscardPondPoolSlot => {
+  function ensurePoolSlot(seatIndex: number, discardIndex: number): DiscardPondPoolSlot {
     const existing = pool.find(
       (slot) => slot.seatIndex === seatIndex && slot.discardIndex === discardIndex,
     );
@@ -77,9 +78,9 @@ export function createTableDiscardPonds(
     };
     pool.push(poolSlot);
     return poolSlot;
-  };
+  }
 
-  const applyTextureToSlot = (poolSlot: DiscardPondPoolSlot, texture: Texture): void => {
+  function applyTextureToSlot(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
     poolSlot.faceMaterial?.destroy();
     const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
     poolSlot.faceMaterial = material;
@@ -88,9 +89,9 @@ export function createTableDiscardPonds(
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [meshInstance];
     }
-  };
+  }
 
-  const syncSlotTexture = (poolSlot: DiscardPondPoolSlot): void => {
+  function syncSlotTexture(poolSlot: DiscardPondPoolSlot): void {
     const tileId = poolSlot.tileId;
     if (tileId === undefined) {
       return;
@@ -105,22 +106,22 @@ export function createTableDiscardPonds(
       }
       applyTextureToSlot(poolSlot, texture);
     });
-  };
+  }
 
-  const applyDiscardTransform = (
+  function applyDiscardTransform(
     poolSlot: DiscardPondPoolSlot,
     seatIndex: number,
     seatPosition: Vec3,
     discardIndex: number,
-  ): void => {
+  ): void {
     poolSlot.entity.setLocalPosition(
       getDiscardPondTileLocalPosition(seatIndex, seatPosition, discardIndex),
     );
     const euler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
-  };
+  }
 
-  const setSeatDiscards = (seats: readonly TableSeatView[]): void => {
+  function setSeatDiscards(seats: readonly TableSeatView[]): void {
     seats.forEach((seat, seatIndex) => {
       const seatPosition = getSeatPosition(seatIndex);
       if (!seat.isOccupied) {
@@ -148,9 +149,9 @@ export function createTableDiscardPonds(
         }
       }
     });
-  };
+  }
 
-  const setDiscardPondFaceMaterials = (): void => {
+  function setDiscardPondFaceMaterials(): void {
     for (const poolSlot of pool) {
       if (poolSlot.faceMaterial !== undefined) {
         setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
@@ -172,7 +173,7 @@ export function createTableDiscardPonds(
         setHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
       }
     }
-  };
+  }
 
   return { setSeatDiscards, setDiscardPondFaceMaterials };
 }
