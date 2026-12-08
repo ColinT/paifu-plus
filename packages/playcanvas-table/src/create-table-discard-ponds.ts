@@ -6,14 +6,15 @@ import {
   PlaneGeometry,
   StandardMaterial,
   type Texture,
+  Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { createTableFeltFaceMaterial } from './hand-tile-materials.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
+  getDiscardPondTileEulerAngles,
   getDiscardPondTileHalfExtents,
   getDiscardPondTileLocalPosition,
-  getDiscardPondTileYawDegreesForSeat,
 } from './table-world-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableSeatView } from './table-view-model.js';
@@ -58,9 +59,7 @@ export function createTableDiscardPonds(
       return existing;
     }
     const seatAnchor = getSeatAnchor(seatIndex);
-    const seatPosition = getSeatPosition(seatIndex);
     const entity = new Entity(`discard-${seatIndex}-${discardIndex}`);
-    entity.setEulerAngles(0, getDiscardPondTileYawDegreesForSeat(seatPosition), 0);
     entity.enabled = false;
     seatAnchor.addChild(entity);
     const poolSlot: DiscardPondPoolSlot = {
@@ -95,16 +94,23 @@ export function createTableDiscardPonds(
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedHandSprite(tileId);
-    if (cachedTexture !== undefined) {
-      applyTextureToSlot(poolSlot, cachedTexture);
-    }
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, poolSlot.displayLabel).then((texture) => {
+    void tileTextureCache.ensureLoaded(tileId, poolSlot.displayLabel).then((texture) => {
       if (poolSlot.tileId !== tileId) {
         return;
       }
       applyTextureToSlot(poolSlot, texture);
     });
+  };
+
+  const applyDiscardTransform = (
+    poolSlot: DiscardPondPoolSlot,
+    seatPosition: Vec3,
+    discardIndex: number,
+  ): void => {
+    const tileLocalPosition = getDiscardPondTileLocalPosition(seatPosition, discardIndex);
+    poolSlot.entity.setLocalPosition(tileLocalPosition);
+    const euler = getDiscardPondTileEulerAngles(seatPosition, tileLocalPosition);
+    poolSlot.entity.setEulerAngles(euler.x, euler.y, euler.z);
   };
 
   const setSeatDiscards = (seats: readonly TableSeatView[]): void => {
@@ -125,10 +131,7 @@ export function createTableDiscardPonds(
         poolSlot.displayLabel = discard.displayLabel;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
-        poolSlot.entity.setEulerAngles(0, getDiscardPondTileYawDegreesForSeat(seatPosition), 0);
-        poolSlot.entity.setLocalPosition(
-          getDiscardPondTileLocalPosition(seatPosition, discardIndex),
-        );
+        applyDiscardTransform(poolSlot, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {

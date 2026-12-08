@@ -47,7 +47,6 @@ type DiscardPondLayout = {
   readonly rowStep: Vec3;
   readonly columnStep: Vec3;
   readonly firstTileLocalOffset: Vec3;
-  readonly yawDegrees: number;
 };
 
 const scratchTowardCenter = new Vec3();
@@ -71,13 +70,6 @@ function getSeatRowTangentXZ(towardCenter: Vec3, out: Vec3): Vec3 {
   return out;
 }
 
-function getDiscardPondYawDegrees(seatPosition: Vec3): number {
-  if (Math.abs(seatPosition.z) >= Math.abs(seatPosition.x)) {
-    return seatPosition.z < 0 ? 0 : 180;
-  }
-  return seatPosition.x > 0 ? 90 : 270;
-}
-
 /** Discard tile layout in compass-seat anchor local space (anchor origin at marker). */
 export function getDiscardPondLayoutForSeat(seatPosition: Vec3): DiscardPondLayout {
   const towardCenter = getSeatTowardCenterDirectionXZ(seatPosition, scratchTowardCenter);
@@ -99,7 +91,6 @@ export function getDiscardPondLayoutForSeat(seatPosition: Vec3): DiscardPondLayo
     rowStep: rowTangent.clone().mulScalar(DISCARD_TILE_PITCH_ALONG_ROW),
     columnStep: towardCenter.clone().mulScalar(DISCARD_TILE_PITCH_BETWEEN_ROWS),
     firstTileLocalOffset: scratchFirstTile.clone(),
-    yawDegrees: getDiscardPondYawDegrees(seatPosition),
   };
 }
 
@@ -114,8 +105,22 @@ export function getDiscardPondTileLocalPosition(seatPosition: Vec3, discardIndex
   );
 }
 
-export function getDiscardPondTileYawDegreesForSeat(seatPosition: Vec3): number {
-  return getDiscardPondLayoutForSeat(seatPosition).yawDegrees;
+/**
+ * Flat discard on the felt: tile top (face long edge) points toward table center; back edge faces
+ * the compass seat that owns the pond.
+ */
+export function getDiscardPondTileEulerAngles(seatPosition: Vec3, tileLocalPosition: Vec3): Vec3 {
+  const tileWorldX = seatPosition.x + tileLocalPosition.x;
+  const tileWorldZ = seatPosition.z + tileLocalPosition.z;
+  const toCenterX = -tileWorldX;
+  const toCenterZ = -tileWorldZ;
+  const toCenterLength = Math.hypot(toCenterX, toCenterZ);
+  if (toCenterLength < 1e-6) {
+    return new Vec3(0, 0, 0);
+  }
+  const yawRadians = Math.atan2(toCenterX, toCenterZ);
+  const yawDegrees = (yawRadians * 180) / Math.PI;
+  return new Vec3(0, yawDegrees, 0);
 }
 
 export function getDiscardPondTileHalfExtents(): Vec2 {
