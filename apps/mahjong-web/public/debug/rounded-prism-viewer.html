@@ -57,15 +57,31 @@
         border: 1px solid #4a5058;
         border-radius: 6px;
       }
+      #caramelFractionRow {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+        margin-top: 6px;
+      }
       #caramelFraction {
         width: 100%;
-        margin-top: 6px;
+      }
+      #caramelFractionNumber {
+        width: 72px;
+        padding: 4px 6px;
+        font-size: 12px;
+        background: #252930;
+        color: #e8eaed;
+        border: 1px solid #4a5058;
+        border-radius: 6px;
       }
       #caramelFractionLabel {
         display: block;
         margin-top: 4px;
         font-size: 11px;
         color: #aeb4bc;
+        font-family: ui-monospace, monospace;
       }
       #stats {
         margin-top: 10px;
@@ -105,8 +121,19 @@
         (serves <code>public/</code> so <code>/tiles</code> loads for textures).
       </p>
       <label for="caramelFraction">Caramel band on flat sides (bottom → top)</label>
-      <input type="range" id="caramelFraction" min="0" max="80" value="20" step="1" />
-      <span id="caramelFractionLabel">20% caramel · 80% cream</span>
+      <div id="caramelFractionRow">
+        <input type="range" id="caramelFraction" min="0" max="80" value="20" step="0.1" />
+        <input
+          type="number"
+          id="caramelFractionNumber"
+          min="0"
+          max="80"
+          step="0.1"
+          value="20"
+          aria-label="Caramel percent"
+        />
+      </div>
+      <span id="caramelFractionLabel">caramelBandHeightFraction = 0.2 (20%)</span>
       <label><input type="checkbox" id="textured" /> Discard texture preview</label>
       <label for="tileFace">Tile face (tenhou asset id)</label>
       <select id="tileFace" aria-label="Tile face asset">
@@ -221,14 +248,29 @@
         part.indices.push(base, base + 1, base + 2);
       }
 
+      function clampCaramelPercent(percent) {
+        return Math.min(80, Math.max(0, percent));
+      }
+
       function getCaramelBandFraction() {
-        return Number(document.getElementById('caramelFraction').value) / 100;
+        const percent = clampCaramelPercent(
+          Number(document.getElementById('caramelFractionNumber').value),
+        );
+        return percent / 100;
+      }
+
+      function syncCaramelPercentInputs(percent) {
+        const clamped = clampCaramelPercent(percent);
+        document.getElementById('caramelFraction').value = String(clamped);
+        document.getElementById('caramelFractionNumber').value = String(clamped);
       }
 
       function updateCaramelFractionLabel() {
-        const caramelPercent = Number(document.getElementById('caramelFraction').value);
+        const fraction = getCaramelBandFraction();
+        const caramelPercent = fraction * 100;
+        const fractionText = fraction.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
         document.getElementById('caramelFractionLabel').textContent =
-          `${caramelPercent}% caramel · ${100 - caramelPercent}% cream`;
+          `caramelBandHeightFraction = ${fractionText} (${caramelPercent}% caramel)`;
       }
 
       function buildBandedMeshes(caramelBandFraction) {
@@ -558,7 +600,13 @@
           void rebuildMeshes();
         }
       });
-      document.getElementById('caramelFraction').addEventListener('input', () => {
+      document.getElementById('caramelFraction').addEventListener('input', (event) => {
+        syncCaramelPercentInputs(Number(event.target.value));
+        updateCaramelFractionLabel();
+        void rebuildMeshes();
+      });
+      document.getElementById('caramelFractionNumber').addEventListener('input', (event) => {
+        syncCaramelPercentInputs(Number(event.target.value));
         updateCaramelFractionLabel();
         void rebuildMeshes();
       });
