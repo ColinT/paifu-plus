@@ -64,7 +64,7 @@ describe('discard pond anchor and grid', () => {
       ] as const;
       const cornerSign = cornerSigns[seatIndex]!;
       const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
-      const anchor = getDiscardPondAnchorWorldXZ(seatIndex);
+      const anchor = getDiscardPondAnchorWorldXZ(seatIndex, seat.x, seat.z);
       expectNear(
         anchor.x,
         chamfer.x + cornerSign.signX * DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
@@ -100,7 +100,7 @@ describe('East seat reference numbers', () => {
   const inset = halfExtent - chamfer;
 
   it('anchor at SW chamfer minus gap in X and plus gap in Z', () => {
-    const anchor = getDiscardPondAnchorWorldXZ(0);
+    const anchor = getDiscardPondAnchorWorldXZ(0, east.x, east.z);
     expectNear(anchor.x, -inset - DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
     expectNear(anchor.z, inset + DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET);
   });

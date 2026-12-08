@@ -1,71 +1,177 @@
 /** Default gap from compass chamfer corner to discard pond anchor (0 = flush). */
 export const DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0;
 
-export type TableDiscardAlignmentTuningKey =
-  'gapBeyondCompassWidget' | 'anchorOffsetWorldX' | 'anchorOffsetWorldZ';
+export enum TableDiscardAlignmentSeatIndex {
+  East = 0,
+  South = 1,
+  West = 2,
+  North = 3,
+}
 
-export type TableDiscardAlignmentTuningValues = Record<TableDiscardAlignmentTuningKey, number>;
+export type TableDiscardAlignmentSeatOffsetKey = 'alongPlayerRight' | 'alongTowardSeat';
 
-export type TableDiscardAlignmentTuningFieldMeta = {
-  readonly key: TableDiscardAlignmentTuningKey;
+export type TableDiscardAlignmentSeatOffsets = Record<TableDiscardAlignmentSeatOffsetKey, number>;
+
+export type TableDiscardAlignmentGlobalKey = 'gapAlongCornerSignX' | 'gapAlongCornerSignZ';
+
+export type TableDiscardAlignmentTuningValues = {
+  readonly gapAlongCornerSignX: number;
+  readonly gapAlongCornerSignZ: number;
+  readonly seatOffsets: Record<TableDiscardAlignmentSeatIndex, TableDiscardAlignmentSeatOffsets>;
+};
+
+export type TableDiscardAlignmentGlobalFieldMeta = {
+  readonly key: TableDiscardAlignmentGlobalKey;
   readonly label: string;
   readonly min: number;
   readonly max: number;
   readonly step: number;
 };
 
-export const TABLE_DISCARD_ALIGNMENT_TUNING_FIELDS: readonly TableDiscardAlignmentTuningFieldMeta[] =
+export type TableDiscardAlignmentSeatFieldMeta = {
+  readonly key: TableDiscardAlignmentSeatOffsetKey;
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+};
+
+export const TABLE_DISCARD_ALIGNMENT_GLOBAL_FIELDS: readonly TableDiscardAlignmentGlobalFieldMeta[] =
   [
     {
-      key: 'gapBeyondCompassWidget',
-      label: 'Discard pond gap beyond compass chamfer',
+      key: 'gapAlongCornerSignX',
+      label: 'Gap beyond chamfer (corner sign × world X)',
       min: -0.25,
       max: 0.35,
       step: 0.005,
     },
     {
-      key: 'anchorOffsetWorldX',
-      label: 'Discard anchor offset world X',
+      key: 'gapAlongCornerSignZ',
+      label: 'Gap beyond chamfer (corner sign × world Z)',
+      min: -0.25,
+      max: 0.35,
+      step: 0.005,
+    },
+  ];
+
+export const TABLE_DISCARD_ALIGNMENT_SEAT_OFFSET_FIELDS: readonly TableDiscardAlignmentSeatFieldMeta[] =
+  [
+    {
+      key: 'alongPlayerRight',
+      label: 'Seat offset along row (player right)',
       min: -0.35,
       max: 0.35,
       step: 0.005,
     },
     {
-      key: 'anchorOffsetWorldZ',
-      label: 'Discard anchor offset world Z',
+      key: 'alongTowardSeat',
+      label: 'Seat offset toward seat (bottom edge)',
       min: -0.35,
       max: 0.35,
       step: 0.005,
     },
   ];
 
+export const TABLE_DISCARD_ALIGNMENT_SEAT_LABELS: Record<TableDiscardAlignmentSeatIndex, string> = {
+  [TableDiscardAlignmentSeatIndex.East]: 'East',
+  [TableDiscardAlignmentSeatIndex.South]: 'South',
+  [TableDiscardAlignmentSeatIndex.West]: 'West',
+  [TableDiscardAlignmentSeatIndex.North]: 'North',
+};
+
+const TABLE_DISCARD_ALIGNMENT_SEATS_IN_ORDER: readonly TableDiscardAlignmentSeatIndex[] = [
+  TableDiscardAlignmentSeatIndex.East,
+  TableDiscardAlignmentSeatIndex.South,
+  TableDiscardAlignmentSeatIndex.West,
+  TableDiscardAlignmentSeatIndex.North,
+];
+
+function createZeroSeatOffsets(): TableDiscardAlignmentSeatOffsets {
+  return {
+    alongPlayerRight: 0,
+    alongTowardSeat: 0,
+  };
+}
+
+function createDefaultSeatOffsetsRecord(): Record<
+  TableDiscardAlignmentSeatIndex,
+  TableDiscardAlignmentSeatOffsets
+> {
+  return {
+    [TableDiscardAlignmentSeatIndex.East]: createZeroSeatOffsets(),
+    [TableDiscardAlignmentSeatIndex.South]: createZeroSeatOffsets(),
+    [TableDiscardAlignmentSeatIndex.West]: createZeroSeatOffsets(),
+    [TableDiscardAlignmentSeatIndex.North]: createZeroSeatOffsets(),
+  };
+}
+
 export function createDefaultTableDiscardAlignmentTuning(): TableDiscardAlignmentTuningValues {
   return {
-    gapBeyondCompassWidget: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
-    anchorOffsetWorldX: 0,
-    anchorOffsetWorldZ: 0,
+    gapAlongCornerSignX: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
+    gapAlongCornerSignZ: DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET,
+    seatOffsets: createDefaultSeatOffsetsRecord(),
   };
 }
 
 export type TableDiscardAlignmentTuningController = {
   readonly getValues: () => TableDiscardAlignmentTuningValues;
-  readonly setValue: (key: TableDiscardAlignmentTuningKey, value: number) => void;
+  readonly setGlobalValue: (key: TableDiscardAlignmentGlobalKey, value: number) => void;
+  readonly setSeatOffsetValue: (
+    seatIndex: TableDiscardAlignmentSeatIndex,
+    key: TableDiscardAlignmentSeatOffsetKey,
+    value: number,
+  ) => void;
   readonly subscribe: (listener: () => void) => () => void;
+};
+
+type MutableTableDiscardAlignmentTuningValues = {
+  gapAlongCornerSignX: number;
+  gapAlongCornerSignZ: number;
+  seatOffsets: Record<TableDiscardAlignmentSeatIndex, TableDiscardAlignmentSeatOffsets>;
 };
 
 export function createTableDiscardAlignmentTuningController(
   initialValues: TableDiscardAlignmentTuningValues = createDefaultTableDiscardAlignmentTuning(),
 ): TableDiscardAlignmentTuningController {
-  const values = { ...initialValues };
+  const values: MutableTableDiscardAlignmentTuningValues = {
+    gapAlongCornerSignX: initialValues.gapAlongCornerSignX,
+    gapAlongCornerSignZ: initialValues.gapAlongCornerSignZ,
+    seatOffsets: createDefaultSeatOffsetsRecord(),
+  };
+  for (const seat of TABLE_DISCARD_ALIGNMENT_SEATS_IN_ORDER) {
+    const source = initialValues.seatOffsets[seat];
+    values.seatOffsets[seat] = {
+      alongPlayerRight: source.alongPlayerRight,
+      alongTowardSeat: source.alongTowardSeat,
+    };
+  }
   const listeners = new Set<() => void>();
 
+  const notify = (): void => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
   return {
-    getValues: () => ({ ...values }),
-    setValue: (key, value) => {
-      values[key] = value;
-      for (const listener of listeners) {
-        listener();
+    getValues: (): TableDiscardAlignmentTuningValues => {
+      const seatOffsets = createDefaultSeatOffsetsRecord();
+      for (const seat of TABLE_DISCARD_ALIGNMENT_SEATS_IN_ORDER) {
+        seatOffsets[seat] = { ...values.seatOffsets[seat] };
       }
+      return {
+        gapAlongCornerSignX: values.gapAlongCornerSignX,
+        gapAlongCornerSignZ: values.gapAlongCornerSignZ,
+        seatOffsets,
+      };
+    },
+    setGlobalValue: (key, value) => {
+      values[key] = value;
+      notify();
+    },
+    setSeatOffsetValue: (seatIndex, key, value) => {
+      values.seatOffsets[seatIndex][key] = value;
+      notify();
     },
     subscribe: (listener) => {
       listeners.add(listener);
@@ -89,4 +195,20 @@ export function getTableDiscardAlignmentTuningValues(): TableDiscardAlignmentTun
     return createDefaultTableDiscardAlignmentTuning();
   }
   return boundDiscardAlignmentTuningController.getValues();
+}
+
+export function getTableDiscardAlignmentSeatOffsetsForSeat(
+  seatIndex: number,
+): TableDiscardAlignmentSeatOffsets {
+  const values = getTableDiscardAlignmentTuningValues();
+  if (seatIndex === TableDiscardAlignmentSeatIndex.South) {
+    return values.seatOffsets[TableDiscardAlignmentSeatIndex.South];
+  }
+  if (seatIndex === TableDiscardAlignmentSeatIndex.West) {
+    return values.seatOffsets[TableDiscardAlignmentSeatIndex.West];
+  }
+  if (seatIndex === TableDiscardAlignmentSeatIndex.North) {
+    return values.seatOffsets[TableDiscardAlignmentSeatIndex.North];
+  }
+  return values.seatOffsets[TableDiscardAlignmentSeatIndex.East];
 }

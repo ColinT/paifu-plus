@@ -1,5 +1,8 @@
 import { Vec3 } from 'playcanvas';
-import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
+import {
+  getTableDiscardAlignmentSeatOffsetsForSeat,
+  getTableDiscardAlignmentTuningValues,
+} from './table-discard-alignment-tuning.js';
 import {
   DISCARD_TILE_FELT_SURFACE_CLEARANCE,
   TABLE_FELT_TOP_Y,
@@ -112,7 +115,11 @@ export function getCompassChamferedCornerWorldXZ(
   return { x: cornerSignX * inset, z: cornerSignZ * inset };
 }
 
-export function getDiscardPondAnchorWorldXZ(seatIndex: number): {
+export function getDiscardPondAnchorWorldXZ(
+  seatIndex: number,
+  seatPositionX: number,
+  seatPositionZ: number,
+): {
   readonly x: number;
   readonly z: number;
 } {
@@ -120,10 +127,17 @@ export function getDiscardPondAnchorWorldXZ(seatIndex: number): {
     DISCARD_POND_ANCHOR_CORNER_SIGN[seatIndex] ?? DISCARD_POND_ANCHOR_CORNER_SIGN[0]!;
   const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
   const alignment = getTableDiscardAlignmentTuningValues();
-  const gap = alignment.gapBeyondCompassWidget;
+  const seatOffsets = getTableDiscardAlignmentSeatOffsetsForSeat(seatIndex);
+  const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
+  const seatOffsetX =
+    seatOffsets.alongPlayerRight * basis.playerRight.x +
+    seatOffsets.alongTowardSeat * basis.towardSeat.x;
+  const seatOffsetZ =
+    seatOffsets.alongPlayerRight * basis.playerRight.z +
+    seatOffsets.alongTowardSeat * basis.towardSeat.z;
   return {
-    x: chamfer.x + cornerSign.signX * gap + alignment.anchorOffsetWorldX,
-    z: chamfer.z + cornerSign.signZ * gap + alignment.anchorOffsetWorldZ,
+    x: chamfer.x + cornerSign.signX * alignment.gapAlongCornerSignX + seatOffsetX,
+    z: chamfer.z + cornerSign.signZ * alignment.gapAlongCornerSignZ + seatOffsetZ,
   };
 }
 
@@ -134,7 +148,7 @@ export function getDiscardTileTopLeftWorldXZ(
   seatPositionZ: number,
 ): { readonly x: number; readonly z: number } {
   const basis = getSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const anchor = getDiscardPondAnchorWorldXZ(seatIndex);
+  const anchor = getDiscardPondAnchorWorldXZ(seatIndex, seatPositionX, seatPositionZ);
   const column = discardIndex % DISCARD_POND_TILES_PER_ROW;
   const row = Math.floor(discardIndex / DISCARD_POND_TILES_PER_ROW);
   return {

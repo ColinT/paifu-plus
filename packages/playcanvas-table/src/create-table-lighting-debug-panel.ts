@@ -1,9 +1,13 @@
 import { TableCameraViewKind, type TableCameraViewController } from './table-camera-view.js';
 import {
-  TABLE_DISCARD_ALIGNMENT_TUNING_FIELDS,
+  TABLE_DISCARD_ALIGNMENT_GLOBAL_FIELDS,
+  TABLE_DISCARD_ALIGNMENT_SEAT_LABELS,
+  TABLE_DISCARD_ALIGNMENT_SEAT_OFFSET_FIELDS,
+  TableDiscardAlignmentSeatIndex,
   createDefaultTableDiscardAlignmentTuning,
+  type TableDiscardAlignmentGlobalKey,
+  type TableDiscardAlignmentSeatOffsetKey,
   type TableDiscardAlignmentTuningController,
-  type TableDiscardAlignmentTuningKey,
   type TableDiscardAlignmentTuningValues,
 } from './table-discard-alignment-tuning.js';
 import {
@@ -57,6 +61,9 @@ export function createTableLightingDebugPanel(
   panel.appendChild(title);
 
   const unsubscribes: (() => void)[] = [];
+
+  const clamp = (value: number, min: number, max: number): number =>
+    Math.min(max, Math.max(min, value));
 
   if (extras?.cameraViewController !== undefined) {
     const cameraController = extras.cameraViewController;
@@ -112,16 +119,21 @@ export function createTableLightingDebugPanel(
 
     const alignmentHint = document.createElement('p');
     alignmentHint.textContent =
-      'Gap 0 = flush with chamfer corner. Use top-down and copy JSON when set.';
+      'Gaps split X/Z. Pick a seat and nudge row vs bottom edge independently. Copy JSON when done.';
     alignmentHint.style.cssText = 'margin:0 0 10px;color:#aeb4bc;font-size:11px';
     alignmentSection.appendChild(alignmentHint);
 
-    const alignmentFieldRows = new Map<
-      TableDiscardAlignmentTuningKey,
+    const globalFieldRows = new Map<
+      TableDiscardAlignmentGlobalKey,
       { range: HTMLInputElement; number: HTMLInputElement }
     >();
 
-    for (const field of TABLE_DISCARD_ALIGNMENT_TUNING_FIELDS) {
+    const globalHeading = document.createElement('h4');
+    globalHeading.textContent = 'All seats (chamfer gap)';
+    globalHeading.style.cssText = 'margin:0 0 6px;font-size:11px;font-weight:600';
+    alignmentSection.appendChild(globalHeading);
+
+    for (const field of TABLE_DISCARD_ALIGNMENT_GLOBAL_FIELDS) {
       const row = document.createElement('div');
       row.style.cssText = 'display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:10px';
 
@@ -149,30 +161,113 @@ export function createTableLightingDebugPanel(
       number.style.cssText =
         'width:100%;padding:4px 6px;border:1px solid #4a5058;border-radius:4px;background:#0f1114;color:#e8eaed';
 
-      const commitAlignment = (raw: number): void => {
+      const commitGlobal = (raw: number): void => {
         const next = clamp(raw, field.min, field.max);
         range.value = String(next);
         number.value = String(next);
-        alignmentController.setValue(field.key, next);
+        alignmentController.setGlobalValue(field.key, next);
       };
 
       range.addEventListener('input', () => {
-        commitAlignment(Number(range.value));
+        commitGlobal(Number(range.value));
       });
       number.addEventListener('change', () => {
-        commitAlignment(Number(number.value));
+        commitGlobal(Number(number.value));
       });
 
       controlRow.appendChild(range);
       controlRow.appendChild(number);
       row.appendChild(controlRow);
       alignmentSection.appendChild(row);
-      alignmentFieldRows.set(field.key, { range, number });
+      globalFieldRows.set(field.key, { range, number });
+    }
+
+    let selectedSeatIndex = TableDiscardAlignmentSeatIndex.East;
+
+    const seatHeading = document.createElement('h4');
+    seatHeading.textContent = 'Per-seat offsets';
+    seatHeading.style.cssText = 'margin:12px 0 6px;font-size:11px;font-weight:600';
+    alignmentSection.appendChild(seatHeading);
+
+    const seatLabel = document.createElement('label');
+    seatLabel.textContent = 'Seat to tune';
+    seatLabel.style.cssText = 'display:block;margin-bottom:4px;font-size:11px';
+    alignmentSection.appendChild(seatLabel);
+
+    const seatSelect = document.createElement('select');
+    seatSelect.style.cssText =
+      'width:100%;margin-bottom:10px;padding:6px 8px;border:1px solid #4a5058;border-radius:4px;background:#0f1114;color:#e8eaed';
+
+    for (const seat of [
+      TableDiscardAlignmentSeatIndex.East,
+      TableDiscardAlignmentSeatIndex.South,
+      TableDiscardAlignmentSeatIndex.West,
+      TableDiscardAlignmentSeatIndex.North,
+    ]) {
+      const option = document.createElement('option');
+      option.value = String(seat);
+      option.textContent = TABLE_DISCARD_ALIGNMENT_SEAT_LABELS[seat];
+      seatSelect.appendChild(option);
+    }
+    alignmentSection.appendChild(seatSelect);
+
+    const seatFieldRows = new Map<
+      TableDiscardAlignmentSeatOffsetKey,
+      { range: HTMLInputElement; number: HTMLInputElement }
+    >();
+
+    for (const field of TABLE_DISCARD_ALIGNMENT_SEAT_OFFSET_FIELDS) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:10px';
+
+      const label = document.createElement('label');
+      label.textContent = field.label;
+      label.style.fontSize = '11px';
+      row.appendChild(label);
+
+      const controlRow = document.createElement('div');
+      controlRow.style.cssText =
+        'display:grid;grid-template-columns:1fr 72px;gap:8px;align-items:center';
+
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = String(field.min);
+      range.max = String(field.max);
+      range.step = String(field.step);
+      range.style.width = '100%';
+
+      const number = document.createElement('input');
+      number.type = 'number';
+      number.min = String(field.min);
+      number.max = String(field.max);
+      number.step = String(field.step);
+      number.style.cssText =
+        'width:100%;padding:4px 6px;border:1px solid #4a5058;border-radius:4px;background:#0f1114;color:#e8eaed';
+
+      const commitSeat = (raw: number): void => {
+        const next = clamp(raw, field.min, field.max);
+        range.value = String(next);
+        number.value = String(next);
+        alignmentController.setSeatOffsetValue(selectedSeatIndex, field.key, next);
+      };
+
+      range.addEventListener('input', () => {
+        commitSeat(Number(range.value));
+      });
+      number.addEventListener('change', () => {
+        commitSeat(Number(number.value));
+      });
+
+      controlRow.appendChild(range);
+      controlRow.appendChild(number);
+      row.appendChild(controlRow);
+      alignmentSection.appendChild(row);
+      seatFieldRows.set(field.key, { range, number });
     }
 
     const syncAlignmentFromController = (values: TableDiscardAlignmentTuningValues): void => {
-      for (const field of TABLE_DISCARD_ALIGNMENT_TUNING_FIELDS) {
-        const inputs = alignmentFieldRows.get(field.key);
+      for (const field of TABLE_DISCARD_ALIGNMENT_GLOBAL_FIELDS) {
+        const inputs = globalFieldRows.get(field.key);
         if (inputs === undefined) {
           continue;
         }
@@ -180,7 +275,22 @@ export function createTableLightingDebugPanel(
         inputs.range.value = String(value);
         inputs.number.value = String(value);
       }
+      const seatOffsets = values.seatOffsets[selectedSeatIndex];
+      for (const field of TABLE_DISCARD_ALIGNMENT_SEAT_OFFSET_FIELDS) {
+        const inputs = seatFieldRows.get(field.key);
+        if (inputs === undefined) {
+          continue;
+        }
+        const value = seatOffsets[field.key];
+        inputs.range.value = String(value);
+        inputs.number.value = String(value);
+      }
     };
+
+    seatSelect.addEventListener('change', () => {
+      selectedSeatIndex = Number(seatSelect.value) as TableDiscardAlignmentSeatIndex;
+      syncAlignmentFromController(alignmentController.getValues());
+    });
 
     syncAlignmentFromController(alignmentController.getValues());
     unsubscribes.push(
@@ -215,8 +325,17 @@ export function createTableLightingDebugPanel(
     resetAlignmentButton.style.marginTop = '8px';
     resetAlignmentButton.addEventListener('click', () => {
       const fresh = createDefaultTableDiscardAlignmentTuning();
-      for (const field of TABLE_DISCARD_ALIGNMENT_TUNING_FIELDS) {
-        alignmentController.setValue(field.key, fresh[field.key]);
+      alignmentController.setGlobalValue('gapAlongCornerSignX', fresh.gapAlongCornerSignX);
+      alignmentController.setGlobalValue('gapAlongCornerSignZ', fresh.gapAlongCornerSignZ);
+      for (const seat of [
+        TableDiscardAlignmentSeatIndex.East,
+        TableDiscardAlignmentSeatIndex.South,
+        TableDiscardAlignmentSeatIndex.West,
+        TableDiscardAlignmentSeatIndex.North,
+      ]) {
+        const offsets = fresh.seatOffsets[seat];
+        alignmentController.setSeatOffsetValue(seat, 'alongPlayerRight', offsets.alongPlayerRight);
+        alignmentController.setSeatOffsetValue(seat, 'alongTowardSeat', offsets.alongTowardSeat);
       }
     });
 
@@ -247,9 +366,6 @@ export function createTableLightingDebugPanel(
     TableLightingTuningKey,
     { range: HTMLInputElement; number: HTMLInputElement }
   >();
-
-  const clamp = (value: number, min: number, max: number): number =>
-    Math.min(max, Math.max(min, value));
 
   for (const field of TABLE_LIGHTING_TUNING_FIELDS) {
     const row = document.createElement('div');

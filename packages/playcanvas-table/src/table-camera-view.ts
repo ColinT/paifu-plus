@@ -6,7 +6,10 @@ export enum TableCameraViewKind {
   TopDown = 'top_down',
 }
 
-const TABLE_CAMERA_TOP_DOWN_HEIGHT = 9.5;
+const TABLE_CAMERA_TOP_DOWN_HEIGHT = 10.5;
+
+/** World +Z when camera sits on +Y (view direction is -Y; default up would be parallel to view). */
+const TABLE_CAMERA_TOP_DOWN_LOOK_AT_UP = new Vec3(0, 0, 1);
 
 export type TableCameraViewController = {
   readonly getKind: () => TableCameraViewKind;
@@ -43,10 +46,10 @@ export function createTableCameraViewController(
 export function applyTableCameraViewKind(tableCamera: Entity, viewKind: TableCameraViewKind): void {
   if (viewKind === TableCameraViewKind.TopDown) {
     tableCamera.setPosition(0, TABLE_CAMERA_TOP_DOWN_HEIGHT, 0);
-    tableCamera.lookAt(Vec3.ZERO);
+    tableCamera.lookAt(Vec3.ZERO, TABLE_CAMERA_TOP_DOWN_LOOK_AT_UP);
     const cameraComponent = tableCamera.camera;
     if (cameraComponent !== undefined) {
-      cameraComponent.fov = 42;
+      cameraComponent.fov = 48;
     }
     return;
   }
