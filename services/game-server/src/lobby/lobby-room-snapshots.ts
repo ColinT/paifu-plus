@@ -10,11 +10,7 @@ import { buildMatchSnapshotFromRecord, originalSeatFromCompassIndex } from '@pai
 import type { MatchRecord } from '@paifu/riichi-core';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
-import {
-  SeatBindingKind,
-  type SeatBindingState,
-  toSnapshotSeatBindings,
-} from './seat-binding-state.js';
+import { SeatBindingKind, type SeatBindingState } from './seat-binding-state.js';
 
 export type LobbyHumanProfile = {
   readonly playerId: string;
@@ -43,7 +39,7 @@ export function getLobbySeatBindings(
     if (slot.kind === LobbySlotKind.Human) {
       const profile = getHumanProfile(slot.connectionId);
       if (!profile) {
-        return { kind: SeatBindingKind.Vacant };
+        return { kind: SeatBindingKind.Vacant, originalSeat };
       }
       return {
         kind: SeatBindingKind.Bound,
@@ -52,7 +48,7 @@ export function getLobbySeatBindings(
         displayName: profile.displayName,
       };
     }
-    return { kind: SeatBindingKind.Vacant };
+    return { kind: SeatBindingKind.Vacant, originalSeat };
   });
 }
 
@@ -66,9 +62,7 @@ export function broadcastMatchSnapshots(options: {
   readonly getHumanProfile: (connectionId: string) => LobbyHumanProfile | undefined;
   readonly recipients: Iterable<MatchSnapshotRecipient>;
 }): void {
-  const seatBindings = toSnapshotSeatBindings(
-    getLobbySeatBindings(options.slots, options.getHumanProfile),
-  );
+  const seatBindings = getLobbySeatBindings(options.slots, options.getHumanProfile);
   const matchRuleset = options.ruleset.matchRuleset;
   for (const recipient of options.recipients) {
     const snapshot = buildMatchSnapshotFromRecord(

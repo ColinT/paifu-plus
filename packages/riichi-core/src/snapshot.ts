@@ -17,6 +17,7 @@ import {
   originalSeatOrdinal,
   type OriginalSeat,
 } from './seats/original-seat.js';
+import { MatchSeatBindingKind, type MatchSeatBinding } from './match-seat-binding.js';
 import type { MatchRuleset } from './match-ruleset.js';
 import { tileGameActionToGameAction } from './wire-game-action.js';
 
@@ -51,11 +52,7 @@ export function buildMatchSnapshotFromRecord(
   rulesetId: string,
   revision: number,
   gamePhase: MatchGamePhase,
-  seatBindings: readonly ({
-    originalSeat: OriginalSeat;
-    playerId: string;
-    displayName: string;
-  } | null)[],
+  seatBindings: readonly MatchSeatBinding[],
   record: MatchRecord | null,
   viewerOriginalSeat: OriginalSeat | null,
   ruleset: MatchRuleset,
@@ -88,7 +85,7 @@ export function buildMatchSnapshotFromRecord(
     }
   } else {
     for (const binding of seatBindings) {
-      if (!binding) continue;
+      if (binding.kind === MatchSeatBindingKind.Vacant) continue;
       const score = record?.match.scores.get(binding.originalSeat) ?? ruleset.startingScore;
       setSnapshotSeatPlayer(seats, {
         originalSeat: binding.originalSeat,

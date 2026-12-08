@@ -3,7 +3,7 @@ import type { KyokuState } from './kyoku-state.js';
 import { kyokuStateSharedFields } from './kyoku-state.js';
 import { mapKyokuPlayers } from './kyoku-players.js';
 import type { PlayerState } from './player-state.js';
-import type { OriginalSeat } from './seats/original-seat.js';
+import { MatchSeatBindingKind, type MatchSeatBinding } from './match-seat-binding.js';
 
 function clonePlayer(player: PlayerState): PlayerState {
   return {
@@ -58,15 +58,11 @@ function cloneKyokuState(state: KyokuState): KyokuState {
 
 export function bindPlayerIds(
   state: KyokuState,
-  bindings: readonly ({
-    originalSeat: OriginalSeat;
-    playerId: string;
-    displayName: string;
-  } | null)[],
+  bindings: readonly MatchSeatBinding[],
 ): KyokuState {
   const next = cloneKyokuState(state);
   for (const binding of bindings) {
-    if (!binding) continue;
+    if (binding.kind === MatchSeatBindingKind.Vacant) continue;
     const player = next.players[binding.originalSeat];
     player.playerId = binding.playerId;
     player.displayName = binding.displayName;
