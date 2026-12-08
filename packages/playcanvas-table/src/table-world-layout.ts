@@ -118,8 +118,9 @@ export function getDiscardPondTileEulerAngles(seatPosition: Vec3, tileLocalPosit
   if (toCenterLength < 1e-6) {
     return new Vec3(0, 0, 0);
   }
+  // PlaneGeometry +Z is mapped to texture depth; flip 180° so face top (not bottom) faces center.
   const yawRadians = Math.atan2(toCenterX, toCenterZ);
-  const yawDegrees = (yawRadians * 180) / Math.PI;
+  const yawDegrees = (yawRadians * 180) / Math.PI + 180;
   return new Vec3(0, yawDegrees, 0);
 }
 
