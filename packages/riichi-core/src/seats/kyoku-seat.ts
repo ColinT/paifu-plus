@@ -12,3 +12,11 @@ export const KYOKU_SEATS_TURN_ORDER: readonly KyokuSeat[] = [
   KyokuSeat.Across,
   KyokuSeat.Left,
 ];
+
+export function kyokuSeatOrdinal(kyokuSeat: KyokuSeat): number {
+  const index = KYOKU_SEATS_TURN_ORDER.indexOf(kyokuSeat);
+  if (index < 0) {
+    throw new Error(`invalid kyoku seat: ${String(kyokuSeat)}`);
+  }
+  return index;
+}

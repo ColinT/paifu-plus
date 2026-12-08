@@ -18,7 +18,6 @@ export {
   type MatchSeatBindings,
 } from './match-seat-binding.js';
 
-export * from './seat.js';
 export { drawFromWall, shuffleWall, sortHand } from './wall.js';
 export {
   canOfferTedashiDiscard,
@@ -70,7 +69,5 @@ export {
   nextOriginalSeat,
   getOriginalToKyokuSeatMap,
   originalSeatToKyokuSeat,
-  originalSeatToSeatIndex,
-  seatIndexToOriginalSeat,
+  kyokuSeatOrdinal,
 } from './seats/index.js';
-export { nextSeat } from './seat.js';
