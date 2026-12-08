@@ -97,6 +97,15 @@ export function createRoundedPrismMesh(
     indices.push(bottomStart, topEnd, bottomEnd);
   }
 
+  if (pointCount >= 3) {
+    for (let index = 1; index < pointCount - 1; index += 1) {
+      indices.push(pointCount, pointCount + index + 1, pointCount + index);
+    }
+    for (let index = 1; index < pointCount - 1; index += 1) {
+      indices.push(0, index, index + 1);
+    }
+  }
+
   const mesh = new Mesh(device);
   mesh.setPositions(positions, 3);
   mesh.setNormals(calculateNormals(positions, indices));

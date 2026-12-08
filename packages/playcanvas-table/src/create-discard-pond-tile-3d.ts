@@ -1,20 +1,25 @@
-import { type AppBase, Entity, Mesh, MeshInstance, PlaneGeometry, Vec2 } from 'playcanvas';
+import {
+  type AppBase,
+  BoxGeometry,
+  Entity,
+  Mesh,
+  MeshInstance,
+  PlaneGeometry,
+  Vec2,
+  Vec3,
+} from 'playcanvas';
 import {
   createHandTileBackMaterial,
   createHandTileTopCreamMaterial,
 } from './hand-tile-materials.js';
-import { createRoundedPrismMesh } from './create-rounded-prism-mesh.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
 } from './table-world-layout.js';
 
-const DISCARD_TILE_CORNER_RADIUS_FRACTION = 0.14;
-const DISCARD_TILE_TOP_FACE_LIFT = 0.001;
-const DISCARD_TILE_CORNER_SEGMENT_COUNT = 6;
-/** Sits inside the rounded side wall so the face texture meets the caramel edge cleanly. */
-const DISCARD_TILE_TOP_FACE_INSET_SCALE = 0.96;
+/** Avoid z-fighting with the solid body top without opening a visible gap. */
+const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
@@ -29,6 +34,8 @@ export function createDiscardPondTile3D(
   const root = new Entity('discard-tile-3d');
 
   const bodyEntity = new Entity('body');
+  const halfThickness = DISCARD_TILE_WORLD_THICKNESS * 0.5;
+  bodyEntity.setLocalPosition(0, halfThickness, 0);
   bodyEntity.addComponent('render', {
     meshInstances: [new MeshInstance(bodyMesh, createHandTileBackMaterial())],
   });
@@ -49,16 +56,17 @@ export function createSharedDiscardPondTileMeshes(application: AppBase): {
   readonly topFaceMesh: Mesh;
 } {
   const device = application.graphicsDevice;
-  const bodyMesh = createRoundedPrismMesh(
+  const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
+  const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
+  const halfThickness = DISCARD_TILE_WORLD_THICKNESS * 0.5;
+  const bodyMesh = Mesh.fromGeometry(
     device,
-    DISCARD_TILE_WORLD_WIDTH,
-    DISCARD_TILE_WORLD_DEPTH,
-    DISCARD_TILE_WORLD_THICKNESS,
-    DISCARD_TILE_CORNER_RADIUS_FRACTION,
-    DISCARD_TILE_CORNER_SEGMENT_COUNT,
+    new BoxGeometry({
+      halfExtents: new Vec3(halfWidth, halfThickness, halfDepth),
+    }),
   );
-  const topFaceHalfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5 * DISCARD_TILE_TOP_FACE_INSET_SCALE;
-  const topFaceHalfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5 * DISCARD_TILE_TOP_FACE_INSET_SCALE;
+  const topFaceHalfWidth = halfWidth;
+  const topFaceHalfDepth = halfDepth;
   const topFaceMesh = Mesh.fromGeometry(
     device,
     new PlaneGeometry({
