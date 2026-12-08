@@ -1,7 +1,7 @@
 import { ExhaustiveDrawDeclarationStatus, KyokuTurnPhase } from '@paifu/game-protocol';
 import type { ChiitoitsuModeId } from './chiitoitsu-mode.js';
 import type { TileCatalog } from './tile-catalog.js';
-import type { TileId } from './tile-id.js';
+import type { TileId } from '@paifu/tiles';
 import type { KyokuPlayers } from './kyoku-players.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-seat.js';
 import type { HandEndSummary } from './hand-end-summary.js';

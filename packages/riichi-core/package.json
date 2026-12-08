@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@paifu/game-protocol": "*"
+    "@paifu/game-protocol": "*",
+    "@paifu/tiles": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

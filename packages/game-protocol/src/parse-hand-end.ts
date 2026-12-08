@@ -1,3 +1,4 @@
+import { TileId } from '@paifu/tiles';
 import { HandEndKind } from './hand-end-kind.js';
 import { Yaku } from './yaku.js';
 import {
@@ -9,7 +10,11 @@ import {
 } from '@paifu/parse';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
-import { parseWireTileId } from './parse-tile-id.js';
+import {
+  assertWireTileIdInCatalog,
+  parseWireTileId,
+  type TileCatalogMembership,
+} from './parse-tile-id.js';
 
 export type HandEndYakuLine = {
   readonly yaku: Yaku;
@@ -26,20 +31,20 @@ export type HandEndWin = {
 export type HandEndRonWinner = HandEndWin & {
   readonly winner: OriginalSeat;
   readonly losingSeat: OriginalSeat;
-  readonly winningTile: string;
+  readonly winningTile: TileId;
 };
 
 export type HandEnd =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
-      readonly winningTile: string;
+      readonly winningTile: TileId;
     } & HandEndWin)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
       readonly loser: OriginalSeat;
-      readonly winningTile: string;
+      readonly winningTile: TileId;
       /** Additional simultaneous ron winners on the same discard. */
       readonly additionalRonWinners?: readonly HandEndRonWinner[];
     } & HandEndWin)
@@ -48,7 +53,22 @@ export type HandEnd =
       readonly tenpaiSeats: readonly OriginalSeat[];
     };
 
-export function parseHandEnd(raw: unknown): HandEnd {
+function parseWinningTile(
+  raw: unknown,
+  path: string,
+  catalog: TileCatalogMembership | undefined,
+): TileId {
+  const tileId = parseWireTileId(raw, path);
+  if (catalog === undefined) {
+    return tileId;
+  }
+  return assertWireTileIdInCatalog(tileId, catalog, path);
+}
+
+export function parseHandEnd(
+  raw: unknown,
+  catalog: TileCatalogMembership | undefined = undefined,
+): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -60,17 +80,17 @@ export function parseHandEnd(raw: unknown): HandEnd {
       return {
         kind,
         winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
-        winningTile: parseWireTileId(record['winningTile'], 'handEnd.winningTile'),
+        winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile', catalog),
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYaku(record['yaku']),
       };
     case HandEndKind.Ron: {
-      const primary = parseRonHandEndWin(record);
+      const primary = parseRonHandEndWin(record, catalog);
       const extraRaw = record['additionalRonWinners'];
       const additionalRonWinners =
-        extraRaw === undefined ? undefined : parseAdditionalRonWinners(extraRaw);
+        extraRaw === undefined ? undefined : parseAdditionalRonWinners(extraRaw, catalog);
       return {
         kind,
         winner: primary.winner,
@@ -102,11 +122,14 @@ export function parseHandEnd(raw: unknown): HandEnd {
   }
 }
 
-function parseRonHandEndWin(record: Record<string, unknown>): HandEndRonWinner {
+function parseRonHandEndWin(
+  record: Record<string, unknown>,
+  catalog: TileCatalogMembership | undefined,
+): HandEndRonWinner {
   return {
     winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
     losingSeat: parseOriginalSeat(record['loser'], 'handEnd.loser'),
-    winningTile: parseWireTileId(record['winningTile'], 'handEnd.winningTile'),
+    winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile', catalog),
     han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
     fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
     scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
@@ -114,7 +137,10 @@ function parseRonHandEndWin(record: Record<string, unknown>): HandEndRonWinner {
   };
 }
 
-function parseAdditionalRonWinners(raw: unknown): HandEndRonWinner[] {
+function parseAdditionalRonWinners(
+  raw: unknown,
+  catalog: TileCatalogMembership | undefined,
+): HandEndRonWinner[] {
   if (!Array.isArray(raw)) {
     throw new Error('handEnd.additionalRonWinners must be an array');
   }
@@ -134,9 +160,10 @@ function parseAdditionalRonWinners(raw: unknown): HandEndRonWinner[] {
         loserField,
         `handEnd.additionalRonWinners[${index}].losingSeat`,
       ),
-      winningTile: parseWireTileId(
+      winningTile: parseWinningTile(
         winnerRecord['winningTile'],
         `handEnd.additionalRonWinners[${index}].winningTile`,
+        catalog,
       ),
       han: parseNumberOrThrow(
         winnerRecord['han'],

@@ -10,10 +10,15 @@ import {
 } from '@paifu/parse';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
-import { parseWireTileId, parseWireTileIdArray } from './parse-tile-id.js';
+import { TileId } from '@paifu/tiles';
+import {
+  parseWireTileIdArrayInCatalog,
+  parseWireTileIdInCatalog,
+  type TileCatalogMembership,
+} from './parse-tile-id.js';
 
 export type KyokuLastDiscard = {
-  readonly tile: string;
+  readonly tile: TileId;
   readonly seat: OriginalSeat;
 };
 
@@ -22,7 +27,7 @@ type KyokuBase = {
   readonly honba: number;
   readonly riichiSticks: number;
   readonly dealerOriginalSeat: OriginalSeat;
-  readonly doraIndicators: readonly string[];
+  readonly doraIndicators: readonly TileId[];
   readonly wallRemaining: number;
 };
 
@@ -52,13 +57,20 @@ export type Kyoku =
       readonly handEnd: HandEnd;
     });
 
-function parseKyokuBase(record: Record<string, unknown>): KyokuBase {
+function parseKyokuBase(
+  record: Record<string, unknown>,
+  catalog: TileCatalogMembership,
+): KyokuBase {
   return {
     round: parseNumberOrThrow(record['round'], 'kyoku.round must be a number'),
     honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
     riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
     dealerOriginalSeat: parseOriginalSeat(record['dealerOriginalSeat'], 'kyoku.dealerOriginalSeat'),
-    doraIndicators: parseWireTileIdArray(record['doraIndicators'], 'kyoku.doraIndicators'),
+    doraIndicators: parseWireTileIdArrayInCatalog(
+      record['doraIndicators'],
+      'kyoku.doraIndicators',
+      catalog,
+    ),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
@@ -66,10 +78,10 @@ function parseKyokuBase(record: Record<string, unknown>): KyokuBase {
   };
 }
 
-function parseKyokuLastDiscard(raw: unknown): KyokuLastDiscard {
+function parseKyokuLastDiscard(raw: unknown, catalog: TileCatalogMembership): KyokuLastDiscard {
   const discardRecord = parseRecordOrThrow(raw, 'kyoku.lastDiscard must be an object');
   return {
-    tile: parseWireTileId(discardRecord['tile'], 'lastDiscard.tile'),
+    tile: parseWireTileIdInCatalog(discardRecord['tile'], 'lastDiscard.tile', catalog),
     seat: parseOriginalSeat(discardRecord['seat'], 'lastDiscard.seat'),
   };
 }
@@ -88,9 +100,9 @@ function rejectFieldIfPresent(record: Record<string, unknown>, field: string, ph
   }
 }
 
-export function parseKyoku(raw: unknown): Kyoku {
+export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku {
   const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object');
-  const base = parseKyokuBase(record);
+  const base = parseKyokuBase(record, catalog);
   const phase = parseStringFromEnumOrThrow(
     record['phase'],
     KyokuTurnPhase,
@@ -156,7 +168,7 @@ export function parseKyoku(raw: unknown): Kyoku {
       return {
         ...base,
         phase,
-        lastDiscard: parseKyokuLastDiscard(record['lastDiscard']),
+        lastDiscard: parseKyokuLastDiscard(record['lastDiscard'], catalog),
       };
     case KyokuTurnPhase.Ended:
       rejectFieldIfPresent(record, 'turnOriginalSeat', phase);
@@ -169,7 +181,7 @@ export function parseKyoku(raw: unknown): Kyoku {
       return {
         ...base,
         phase,
-        handEnd: parseHandEnd(record['handEnd']),
+        handEnd: parseHandEnd(record['handEnd'], catalog),
       };
     default: {
       const _exhaustive: never = phase;

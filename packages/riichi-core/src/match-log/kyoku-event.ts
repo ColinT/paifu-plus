@@ -1,5 +1,5 @@
 import type { PlayerAction } from '../actions.js';
-import type { TileId } from '../tile-id.js';
+import type { TileId } from '@paifu/tiles';
 import type { OriginalSeat } from '../seats/original-seat.js';
 import type { KyokuSeat } from '../seats/kyoku-seat.js';
 import { AbortiveDrawKind, KyokuEventKind } from './kyoku-event-kind.js';

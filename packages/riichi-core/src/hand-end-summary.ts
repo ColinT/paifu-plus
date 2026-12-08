@@ -1,6 +1,6 @@
 import { HandEndKind, type HandEnd, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { OriginalSeat } from './seats/original-seat.js';
-import type { TileId } from './tile-id.js';
+import type { TileId } from '@paifu/tiles';
 
 export type { HandEndYakuLine } from '@paifu/game-protocol';
 

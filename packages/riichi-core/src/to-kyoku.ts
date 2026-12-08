@@ -1,4 +1,5 @@
 import { ExhaustiveDrawDeclarationStatus, KyokuTurnPhase, type Kyoku } from '@paifu/game-protocol';
+import type { TileId } from '@paifu/tiles';
 import { ORIGINAL_SEATS_COMPASS_ORDER } from './seats/original-seat.js';
 import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
@@ -8,7 +9,7 @@ function kyokuBase(kyoku: KyokuState): {
   honba: number;
   riichiSticks: number;
   dealerOriginalSeat: KyokuState['dealerOriginalSeat'];
-  doraIndicators: readonly string[];
+  doraIndicators: readonly TileId[];
   wallRemaining: number;
 } {
   return {

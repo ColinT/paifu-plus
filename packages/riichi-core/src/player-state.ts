@@ -1,4 +1,4 @@
-import type { TileId } from './tile-id.js';
+import type { TileId } from '@paifu/tiles';
 import type { OriginalSeat } from './seats/original-seat.js';
 import type { PondDiscard } from './discard-pond.js';
 

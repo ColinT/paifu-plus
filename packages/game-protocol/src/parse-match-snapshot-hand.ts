@@ -3,13 +3,14 @@ import {
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { TileId } from '@paifu/tiles';
 import type { GameAction } from './game-action.js';
 import { parseGameAction } from './game-action.js';
 import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
 import { parseKyoku, type Kyoku } from './parse-kyoku.js';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
-import { parseWireTileIdArray } from './parse-tile-id.js';
+import { parseWireTileIdArrayInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
 export type MatchSnapshotHandAbsent = {
   readonly kind: MatchSnapshotHandKind.Absent;
@@ -19,7 +20,7 @@ export type MatchSnapshotHandShown = {
   readonly kind: MatchSnapshotHandKind.Shown;
   readonly kyoku: Kyoku;
   readonly selfOriginalSeat: OriginalSeat;
-  readonly concealed: readonly string[];
+  readonly concealed: readonly TileId[];
   readonly legalActions: readonly GameAction[];
 };
 
@@ -33,7 +34,10 @@ function parseMatchSnapshotHandKind(raw: unknown): MatchSnapshotHandKind {
   );
 }
 
-function parseHandShown(record: Record<string, unknown>): MatchSnapshotHandShown {
+function parseHandShown(
+  record: Record<string, unknown>,
+  catalog: TileCatalogMembership,
+): MatchSnapshotHandShown {
   const kyokuRaw = record['kyoku'];
   if (kyokuRaw === null || kyokuRaw === undefined) {
     throw new Error('snapshot.hand.kyoku must be an object when hand is shown');
@@ -42,12 +46,18 @@ function parseHandShown(record: Record<string, unknown>): MatchSnapshotHandShown
   if (!Array.isArray(legalActionsRaw)) {
     throw new Error('snapshot.hand.legalActions must be an array');
   }
-  const legalActions: GameAction[] = legalActionsRaw.map((action) => parseGameAction(action));
-  const concealed = parseWireTileIdArray(record['concealed'], 'snapshot.hand.concealed');
+  const legalActions: GameAction[] = legalActionsRaw.map((action) =>
+    parseGameAction(action, catalog),
+  );
+  const concealed = parseWireTileIdArrayInCatalog(
+    record['concealed'],
+    'snapshot.hand.concealed',
+    catalog,
+  );
 
   return {
     kind: MatchSnapshotHandKind.Shown,
-    kyoku: parseKyoku(kyokuRaw),
+    kyoku: parseKyoku(kyokuRaw, catalog),
     selfOriginalSeat: parseOriginalSeat(
       record['selfOriginalSeat'],
       'snapshot.hand.selfOriginalSeat',
@@ -58,7 +68,10 @@ function parseHandShown(record: Record<string, unknown>): MatchSnapshotHandShown
 }
 
 /** Parses `snapshot.hand`, or legacy top-level kyoku / selfOriginalSeat / concealed / legalActions. */
-export function parseMatchSnapshotHand(record: Record<string, unknown>): MatchSnapshotHand {
+export function parseMatchSnapshotHand(
+  record: Record<string, unknown>,
+  catalog: TileCatalogMembership,
+): MatchSnapshotHand {
   const handRaw = record['hand'];
   if (handRaw !== null && handRaw !== undefined) {
     const handRecord = parseRecordOrThrow(handRaw, 'snapshot.hand must be an object');
@@ -66,7 +79,7 @@ export function parseMatchSnapshotHand(record: Record<string, unknown>): MatchSn
     if (kind === MatchSnapshotHandKind.Absent) {
       return { kind: MatchSnapshotHandKind.Absent };
     }
-    return parseHandShown(handRecord);
+    return parseHandShown(handRecord, catalog);
   }
 
   const kyokuRaw = record['kyoku'] ?? null;
@@ -78,17 +91,19 @@ export function parseMatchSnapshotHand(record: Record<string, unknown>): MatchSn
   if (!Array.isArray(legalActionsRaw)) {
     throw new Error('snapshot.legalActions must be an array');
   }
-  const legalActions: GameAction[] = legalActionsRaw.map((action) => parseGameAction(action));
+  const legalActions: GameAction[] = legalActionsRaw.map((action) =>
+    parseGameAction(action, catalog),
+  );
 
   const concealedRaw = record['concealed'];
   const concealed =
     concealedRaw === null || concealedRaw === undefined
       ? []
-      : parseWireTileIdArray(concealedRaw, 'snapshot.concealed');
+      : parseWireTileIdArrayInCatalog(concealedRaw, 'snapshot.concealed', catalog);
 
   return {
     kind: MatchSnapshotHandKind.Shown,
-    kyoku: parseKyoku(kyokuRaw),
+    kyoku: parseKyoku(kyokuRaw, catalog),
     selfOriginalSeat: parseOriginalSeat(record['selfOriginalSeat'], 'snapshot.selfOriginalSeat'),
     concealed,
     legalActions,

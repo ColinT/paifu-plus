@@ -6,6 +6,7 @@ import {
   MatchSnapshotHandKind,
   type GameAction,
   type MatchSnapshotHandShown,
+  type TileId,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
@@ -67,13 +68,13 @@ export class TablePageComponent {
     });
   }
 
-  canDiscard(tileId: string): boolean {
+  canDiscard(tileId: TileId): boolean {
     return this.legalDiscards().some(
       (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileId,
     );
   }
 
-  discard(tileId: string): void {
+  discard(tileId: TileId): void {
     this.room.discardTile(tileId);
   }
 }

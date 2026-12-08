@@ -1,4 +1,4 @@
-import type { TileId } from './tile-id.js';
+import type { TileId } from '@paifu/tiles';
 
 export interface PondDiscard {
   tile: TileId;

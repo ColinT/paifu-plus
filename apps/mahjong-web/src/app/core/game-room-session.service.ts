@@ -10,6 +10,7 @@ import {
   type MatchSnapshot,
   type RoomStateServerMessage,
   ServerMessageType,
+  type TileId,
 } from '@paifu/game-protocol';
 import { RulesetId } from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
@@ -99,7 +100,7 @@ export class GameRoomSessionService {
     this.sendRoomMessage({ type: ClientMessageType.StartMatch });
   }
 
-  discardTile(tileId: string): void {
+  discardTile(tileId: TileId): void {
     const link = this.roomLink();
     if (
       !this.socket ||

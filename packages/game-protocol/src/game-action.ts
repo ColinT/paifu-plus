@@ -3,22 +3,27 @@ import {
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { TileId } from '@paifu/tiles';
 import { DiscardSource } from './discard-source.js';
 import { GameActionKind } from './game-action-kind.js';
-import { parseWireTileId } from './parse-tile-id.js';
+import {
+  assertWireTileIdInCatalog,
+  parseWireTileId,
+  type TileCatalogMembership,
+} from './parse-tile-id.js';
 
 /** Player intent on the authoritative match (JSON-friendly). */
 export type GameAction =
-  | { readonly kind: GameActionKind.Discard; readonly tile: string; readonly source: DiscardSource }
-  | { readonly kind: GameActionKind.Riichi; readonly tile: string; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Discard; readonly tile: TileId; readonly source: DiscardSource }
+  | { readonly kind: GameActionKind.Riichi; readonly tile: TileId; readonly source: DiscardSource }
   | { readonly kind: GameActionKind.Tsumo }
   | { readonly kind: GameActionKind.Ron }
   | { readonly kind: GameActionKind.Pass }
   | { readonly kind: GameActionKind.Pon }
-  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [string, string] }
-  | { readonly kind: GameActionKind.Ankan; readonly tile: string }
+  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [TileId, TileId] }
+  | { readonly kind: GameActionKind.Ankan; readonly tile: TileId }
   | { readonly kind: GameActionKind.Daiminkan }
-  | { readonly kind: GameActionKind.Kakan; readonly tile: string }
+  | { readonly kind: GameActionKind.Kakan; readonly tile: TileId }
   | { readonly kind: GameActionKind.DeclareTenpai }
   | { readonly kind: GameActionKind.DeclareNoten }
   | { readonly kind: GameActionKind.Kyuushu };
@@ -31,7 +36,22 @@ function parseDiscardSource(raw: unknown, label: string): DiscardSource {
   );
 }
 
-export function parseGameAction(raw: unknown): GameAction {
+function parseActionTile(
+  raw: unknown,
+  path: string,
+  catalog: TileCatalogMembership | undefined,
+): TileId {
+  const tileId = parseWireTileId(raw, path);
+  if (catalog === undefined) {
+    return tileId;
+  }
+  return assertWireTileIdInCatalog(tileId, catalog, path);
+}
+
+export function parseGameAction(
+  raw: unknown,
+  catalog: TileCatalogMembership | undefined = undefined,
+): GameAction {
   const record = parseRecordOrThrow(raw, 'Game action must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -44,14 +64,14 @@ export function parseGameAction(raw: unknown): GameAction {
     case GameActionKind.Riichi:
       return {
         kind,
-        tile: parseWireTileId(record['tile'], `Action "${kind}" field "tile"`),
+        tile: parseActionTile(record['tile'], `Action "${kind}" field "tile"`, catalog),
         source: parseDiscardSource(record['source'], `Action "${kind}" field "source"`),
       };
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
       return {
         kind,
-        tile: parseWireTileId(record['tile'], `Action "${kind}" field "tile"`),
+        tile: parseActionTile(record['tile'], `Action "${kind}" field "tile"`, catalog),
       };
     case GameActionKind.Chi: {
       const tilesRaw = record['tiles'];
@@ -61,8 +81,8 @@ export function parseGameAction(raw: unknown): GameAction {
       return {
         kind: GameActionKind.Chi,
         tiles: [
-          parseWireTileId(tilesRaw[0], 'chi tiles[0]'),
-          parseWireTileId(tilesRaw[1], 'chi tiles[1]'),
+          parseActionTile(tilesRaw[0], 'chi tiles[0]', catalog),
+          parseActionTile(tilesRaw[1], 'chi tiles[1]', catalog),
         ],
       };
     }

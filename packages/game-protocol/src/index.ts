@@ -71,8 +71,17 @@ export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';
 export { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from './original-seat.js';
 export { parseOriginalSeat } from './parse-original-seat.js';
-export type { WireTileId } from './parse-tile-id.js';
-export { parseWireTileId, parseWireTileIdArray } from './parse-tile-id.js';
+export { TileId } from '@paifu/tiles';
+export type { WireTileId, TileCatalogMembership } from './parse-tile-id.js';
+export {
+  assertWireTileIdInCatalog,
+  getTileCatalogMembership,
+  parseWireTileCatalog,
+  parseWireTileId,
+  parseWireTileIdArray,
+  parseWireTileIdArrayInCatalog,
+  parseWireTileIdInCatalog,
+} from './parse-tile-id.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameAction } from './game-action.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';

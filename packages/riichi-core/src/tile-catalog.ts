@@ -1,6 +1,4 @@
-import { TileId } from './tile-id.js';
-
-export { TileId };
+import { TileId } from '@paifu/tiles';
 
 export class TileCatalog {
   private readonly wireOrder: readonly TileId[];
@@ -22,8 +20,8 @@ export class TileCatalog {
     return this.wireOrder;
   }
 
-  resolveTileId(tileId: string): TileId {
-    const index = this.wireOrder.indexOf(tileId as TileId);
+  resolveTileId(tileId: TileId): TileId {
+    const index = this.wireOrder.indexOf(tileId);
     if (index < 0) throw new Error(`unknown tile id: ${tileId}`);
     return this.wireOrder[index]!;
   }

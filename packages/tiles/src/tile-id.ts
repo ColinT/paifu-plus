@@ -1,4 +1,4 @@
-/** Opaque catalog ids (wire-stable). Ruleset catalogs pick members from this enum. */
+/** Global tile registry. Wire and client/server code use these ids; formats subset them via catalogs. */
 export enum TileId {
   Man1 = 'man.1',
   Man2 = 'man.2',

@@ -1,5 +1,5 @@
 import type { TileCatalog } from './tile-catalog.js';
-import type { TileId } from './tile-id.js';
+import type { TileId } from '@paifu/tiles';
 
 /** Catalog plus the full pre-shuffle wall multiset for one kyoku. */
 export interface MatchTileset {

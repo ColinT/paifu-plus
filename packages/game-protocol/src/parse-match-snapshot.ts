@@ -3,6 +3,7 @@
  * clients validate inbound JSON with `parseMatchSnapshot` at the trust boundary.
  */
 
+import { TileId } from '@paifu/tiles';
 import { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
 import { MatchGamePhase } from './match-game-phase.js';
 import {
@@ -16,13 +17,14 @@ import type { MatchSnapshotHand } from './parse-match-snapshot-hand.js';
 import { parseMatchSnapshotHand } from './parse-match-snapshot-hand.js';
 import type { SnapshotSeatState } from './parse-match-snapshot-seat-state.js';
 import { parseSnapshotSeatStates } from './parse-match-snapshot-seat-state.js';
+import { getTileCatalogMembership, parseWireTileCatalog } from './parse-tile-id.js';
 
 export type MatchSnapshot = {
   readonly rulesetId: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
-  /** Ordered tile definition ids for decoding wire tile indices in this snapshot. */
-  readonly tileCatalog: readonly string[];
+  /** Ordered global tile ids allowed in this match (format manifest). */
+  readonly tileCatalog: readonly TileId[];
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly seats: readonly SnapshotSeatState[];
   readonly hand: MatchSnapshotHand;
@@ -38,17 +40,10 @@ function parseMatchGamePhase(raw: unknown): MatchGamePhase {
 
 export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
   const record = parseRecordOrThrow(raw, 'Match snapshot must be an object');
-  const seats: readonly SnapshotSeatState[] = parseSnapshotSeatStates(record['seats']);
-
-  const tileCatalogRaw = record['tileCatalog'];
-  if (!Array.isArray(tileCatalogRaw)) {
-    throw new Error('snapshot.tileCatalog must be an array');
-  }
-  const tileCatalog = tileCatalogRaw.map((entry, index) =>
-    parseStringOrThrow(entry, `snapshot.tileCatalog[${index}] must be a string`),
-  );
-
-  const hand = parseMatchSnapshotHand(record);
+  const tileCatalog = parseWireTileCatalog(record['tileCatalog']);
+  const catalog = getTileCatalogMembership(tileCatalog);
+  const seats: readonly SnapshotSeatState[] = parseSnapshotSeatStates(record['seats'], catalog);
+  const hand = parseMatchSnapshotHand(record, catalog);
 
   return {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),

@@ -1,6 +1,6 @@
 import { DiscardSource, GameActionKind, type GameAction } from '@paifu/game-protocol';
 import type { TileCatalog } from './tile-catalog.js';
-import type { TileId } from './tile-id.js';
+import type { TileId } from '@paifu/tiles';
 
 /** Engine discard/claim actions with resolved {@link TileId}. */
 export type TileGameAction =

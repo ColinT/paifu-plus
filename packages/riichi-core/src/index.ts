@@ -5,7 +5,7 @@
  * Tiles are opaque {@link TileId} enum members; rulesets own catalog contents and semantics.
  */
 
-export { TileId } from './tile-id.js';
+export { TileId } from '@paifu/tiles';
 export { TileCatalog } from './tile-catalog.js';
 export type { MatchTileset } from './match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
