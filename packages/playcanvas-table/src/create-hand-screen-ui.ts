@@ -43,25 +43,11 @@ type HandScreenPoolSlot = {
   isDiscardable: boolean;
 };
 
-export type HandLayoutDebugSlot = {
-  readonly handTileIndex: number;
-  readonly slotWorldPosition: { readonly x: number; readonly y: number; readonly z: number };
-  readonly tileLocalPosition: { readonly x: number; readonly y: number; readonly z: number };
-  readonly tileWorldPosition: { readonly x: number; readonly y: number; readonly z: number };
-  /** Canvas-CSS-pixel center of the tile's hit area, for input debugging/repro. */
-  readonly tileCanvasCenterPx: { readonly x: number; readonly y: number };
-  readonly isDiscardable: boolean;
-};
-
 export type HandScreenUiSetup = {
   /** Grows the slot pool to at least {@link handSlotPoolSize}; never shrinks. */
   readonly ensureHandSlotPoolCapacity: (handSlotPoolSize: number) => void;
   readonly setHandTiles: (handTiles: readonly TableHandTile[]) => void;
-  readonly updateHover: (hoveredHandTileIndex: number | undefined, freezeTileLift: boolean) => void;
-  readonly getHandLayoutDebug: (hoveredHandTileIndex: number | undefined) => {
-    readonly hoveredHandTileIndex: number | undefined;
-    readonly slots: readonly HandLayoutDebugSlot[];
-  };
+  readonly updateHover: (hoveredHandTileIndex: number | undefined) => void;
 };
 
 export type HandScreenUiHandlers = {
@@ -216,13 +202,13 @@ export function createHandScreenUi(
     screenEntity.screen?.syncDrawOrder();
   };
 
-  const updateHover = (hoveredHandTileIndex: number | undefined, freezeTileLift: boolean): void => {
+  const updateHover = (hoveredHandTileIndex: number | undefined): void => {
     for (const poolSlot of pool) {
       if (!poolSlot.isActive) {
         continue;
       }
       const isHovered = poolSlot.handTileIndex === hoveredHandTileIndex;
-      const lift = freezeTileLift || !isHovered ? 0 : HAND_UI_HOVER_LIFT_PX;
+      const lift = isHovered ? HAND_UI_HOVER_LIFT_PX : 0;
       poolSlot.tileEntity.setLocalPosition(0, lift, 0);
       const tileElement = poolSlot.tileEntity.element;
       if (tileElement !== undefined) {
@@ -232,35 +218,9 @@ export function createHandScreenUi(
     screenEntity.screen?.syncDrawOrder();
   };
 
-  const getHandLayoutDebug = (hoveredHandTileIndex: number | undefined) => ({
-    hoveredHandTileIndex,
-    slots: pool
-      .filter((poolSlot) => poolSlot.isActive)
-      .map((poolSlot) => {
-        const slotWorld = poolSlot.slotEntity.getPosition();
-        const tileLocal = poolSlot.tileEntity.getLocalPosition();
-        const tileWorld = poolSlot.tileEntity.getPosition();
-        const tileElement = poolSlot.tileEntity.element;
-        const canvasCorners = tileElement?.canvasCorners ?? [];
-        const canvasCenterX =
-          canvasCorners.length === 4 ? (canvasCorners[0].x + canvasCorners[2].x) / 2 : 0;
-        const canvasCenterY =
-          canvasCorners.length === 4 ? (canvasCorners[0].y + canvasCorners[2].y) / 2 : 0;
-        return {
-          handTileIndex: poolSlot.handTileIndex,
-          slotWorldPosition: { x: slotWorld.x, y: slotWorld.y, z: slotWorld.z },
-          tileLocalPosition: { x: tileLocal.x, y: tileLocal.y, z: tileLocal.z },
-          tileWorldPosition: { x: tileWorld.x, y: tileWorld.y, z: tileWorld.z },
-          tileCanvasCenterPx: { x: canvasCenterX, y: canvasCenterY },
-          isDiscardable: poolSlot.isDiscardable,
-        };
-      }),
-  });
-
   return {
     ensureHandSlotPoolCapacity,
     setHandTiles,
     updateHover,
-    getHandLayoutDebug,
   };
 }

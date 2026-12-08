@@ -20,7 +20,7 @@ import {
   ElementInput,
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
-import { createHandScreenUi, type HandLayoutDebugSlot } from './create-hand-screen-ui.js';
+import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableViewModel } from './table-view-model.js';
 
@@ -31,19 +31,8 @@ export type TableSceneOptions = {
   readonly onDiscardTile?: (tileId: TileId) => void;
 };
 
-export type TableSceneHandDebugOptions = {
-  readonly freezeTileLift?: boolean;
-};
-
-export type TableSceneHandLayoutDebug = {
-  readonly hoveredHandTileIndex: number | undefined;
-  readonly slots: readonly HandLayoutDebugSlot[];
-};
-
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
-  readonly getHandLayoutDebug: () => TableSceneHandLayoutDebug;
-  readonly setHandDebugOptions: (options: TableSceneHandDebugOptions) => void;
   readonly destroy: () => void;
 };
 
@@ -76,7 +65,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   }
 
   let hoveredHandTileIndex: number | undefined;
-  let freezeTileLift = false;
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -87,7 +75,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         return;
       }
       hoveredHandTileIndex = handTileIndex;
-      handScreenUi.updateHover(hoveredHandTileIndex, freezeTileLift);
+      handScreenUi.updateHover(hoveredHandTileIndex);
     },
   });
 
@@ -106,18 +94,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     updateSeatMarkers(app, seatRoot, viewModel);
     handScreenUi.ensureHandSlotPoolCapacity(viewModel.maxConcealedHandTiles);
     handScreenUi.setHandTiles(viewModel.handTiles);
-    handScreenUi.updateHover(hoveredHandTileIndex, freezeTileLift);
+    handScreenUi.updateHover(hoveredHandTileIndex);
   };
 
   return {
     setViewModel: syncViewModel,
-    getHandLayoutDebug: () => handScreenUi.getHandLayoutDebug(hoveredHandTileIndex),
-    setHandDebugOptions: (debugOptions) => {
-      if (debugOptions.freezeTileLift !== undefined) {
-        freezeTileLift = debugOptions.freezeTileLift;
-        handScreenUi.updateHover(hoveredHandTileIndex, freezeTileLift);
-      }
-    },
     destroy: () => {
       resizeObserver.disconnect();
       tileTextureCache.destroy();
