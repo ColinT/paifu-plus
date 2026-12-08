@@ -61,15 +61,23 @@ function parseKyokuBase(
   record: Record<string, unknown>,
   catalog: TileCatalogMembership,
 ): KyokuBase {
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
+  const tileIdsAllowed = stringEnumAllowedList(TileId);
   return {
     round: parseNumberOrThrow(record['round'], 'kyoku.round must be a number'),
     honba: parseNumberOrThrow(record['honba'], 'kyoku.honba must be a number'),
     riichiSticks: parseNumberOrThrow(record['riichiSticks'], 'kyoku.riichiSticks must be a number'),
-    dealerOriginalSeat: parseOriginalSeat(record['dealerOriginalSeat'], 'kyoku.dealerOriginalSeat'),
+    dealerOriginalSeat: parseOriginalSeat(
+      record['dealerOriginalSeat'],
+      `kyoku.dealerOriginalSeat must be one of: ${originalSeatsAllowed}`,
+    ),
     doraIndicators: parseWireTileIdArrayInCatalog(
       record['doraIndicators'],
-      'kyoku.doraIndicators',
       catalog,
+      'kyoku.doraIndicators must be an array',
+      (index) => `kyoku.doraIndicators[${index}] must be one of: ${tileIdsAllowed}`,
+      (index, tileId) =>
+        `kyoku.doraIndicators[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
     ),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
@@ -80,9 +88,19 @@ function parseKyokuBase(
 
 function parseKyokuLastDiscard(raw: unknown, catalog: TileCatalogMembership): KyokuLastDiscard {
   const discardRecord = parseRecordOrThrow(raw, 'kyoku.lastDiscard must be an object');
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
+  const tileIdsAllowed = stringEnumAllowedList(TileId);
   return {
-    tile: parseWireTileIdInCatalog(discardRecord['tile'], 'lastDiscard.tile', catalog),
-    seat: parseOriginalSeat(discardRecord['seat'], 'lastDiscard.seat'),
+    tile: parseWireTileIdInCatalog(
+      discardRecord['tile'],
+      catalog,
+      `kyoku.lastDiscard.tile must be one of: ${tileIdsAllowed}`,
+      (tileId) => `kyoku.lastDiscard.tile id "${tileId}" is not in snapshot.tileCatalog`,
+    ),
+    seat: parseOriginalSeat(
+      discardRecord['seat'],
+      `kyoku.lastDiscard.seat must be one of: ${originalSeatsAllowed}`,
+    ),
   };
 }
 
@@ -91,7 +109,11 @@ function requireTurnOriginalSeat(record: Record<string, unknown>, phase: string)
   if (turnOriginalSeat === undefined || turnOriginalSeat === null) {
     throw new Error(`kyoku.turnOriginalSeat is required when phase is "${phase}"`);
   }
-  return parseOriginalSeat(turnOriginalSeat, 'kyoku.turnOriginalSeat');
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
+  return parseOriginalSeat(
+    turnOriginalSeat,
+    `kyoku.turnOriginalSeat must be one of: ${originalSeatsAllowed}`,
+  );
 }
 
 function rejectFieldIfPresent(record: Record<string, unknown>, field: string, phase: string): void {
@@ -133,9 +155,10 @@ export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku 
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
       rejectFieldIfPresent(record, 'turnOriginalSeat', phase);
+      const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
       const declarationOriginalSeat = parseOriginalSeat(
         record['declarationOriginalSeat'],
-        'kyoku.declarationOriginalSeat',
+        `kyoku.declarationOriginalSeat must be one of: ${originalSeatsAllowed}`,
       );
       const statusesRaw = record['declarationStatuses'];
       if (!Array.isArray(statusesRaw) || statusesRaw.length !== 4) {

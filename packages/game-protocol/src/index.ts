@@ -82,7 +82,6 @@ export { parseOriginalSeat } from './parse-original-seat.js';
 export { TileId } from '@paifu/tiles';
 export type { WireTileId, TileCatalogMembership } from './parse-tile-id.js';
 export {
-  assertWireTileIdInCatalog,
   getTileCatalogMembership,
   parseWireTileCatalog,
   parseWireTileId,
@@ -94,7 +93,7 @@ export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameAction, parseGameActionInCatalog } from './game-action.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';
 export { parseHandEnd, parseHandEndInCatalog } from './parse-hand-end.js';
-export { parseMeld, parseMelds } from './meld.js';
+export { type ParseMeldErrorMessages, parseMelds } from './meld.js';
 export { parseKyoku } from './parse-kyoku.js';
 export { parsePlayer } from './parse-player.js';
 

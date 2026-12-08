@@ -1,10 +1,7 @@
-import { parseStringFromEnumOrThrow, stringEnumAllowedList } from '@paifu/parse';
+import { parseStringFromEnumOrThrow } from '@paifu/parse';
 import { OriginalSeat } from './original-seat.js';
 
-export function parseOriginalSeat(raw: unknown, path: string): OriginalSeat {
-  return parseStringFromEnumOrThrow(
-    raw,
-    OriginalSeat,
-    `${path} must be one of: ${stringEnumAllowedList(OriginalSeat)}`,
-  );
+/** `errorMessage` is shown verbatim when the value is not a valid {@link OriginalSeat}. */
+export function parseOriginalSeat(raw: unknown, errorMessage: string): OriginalSeat {
+  return parseStringFromEnumOrThrow(raw, OriginalSeat, errorMessage);
 }

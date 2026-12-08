@@ -21,8 +21,13 @@ When the same wire shape is decoded with **different validation** depending on c
 
 **Use**
 
-- Global registry only: `parseGameAction(raw)`, `parseWireTileId(raw, path)` — e.g. inbound `game_action` client messages (catalog legality on the server when applying).
-- Match catalog required: `parseGameActionInCatalog(raw, catalog)`, `parseHandEndInCatalog(raw, catalog)`, `parseWireTileIdInCatalog(raw, path, catalog)` — e.g. `match_snapshot` fields that must be in `snapshot.tileCatalog`.
+- Global registry only: `parseGameAction(raw)`, `parseWireTileId(raw, errorMessage)` — e.g. inbound `game_action` client messages (catalog legality on the server when applying).
+- Match catalog required: `parseGameActionInCatalog(raw, catalog)`, `parseHandEndInCatalog(raw, catalog)`, `parseWireTileIdInCatalog(raw, catalog, invalidTileIdErrorMessage, notInCatalogErrorMessage)` — e.g. `match_snapshot` fields that must be in `snapshot.tileCatalog`.
+
+**Parse error text**
+
+- Low-level `parse*` helpers take **full error strings** (`errorMessage`, `notArrayErrorMessage`, or a small struct like `ParseMeldErrorMessages`). The **domain parser** (e.g. `parsePlayer`, `parseKyoku`) owns composing field paths and allowed-value lists into those strings.
+- Do **not** add a `path` (or similar) parameter whose only job is to prefix helper-thrown messages — that reads like structure but couples callers to helper wording.
 
 Share implementation internally if needed (`parseGameActionWithTileParser` + injected tile parser); **exports** stay distinct so call sites document which boundary they are on.
 

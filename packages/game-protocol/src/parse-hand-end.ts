@@ -53,34 +53,81 @@ export type HandEnd =
       readonly tenpaiSeats: readonly OriginalSeat[];
     };
 
-type ParseWinningTile = (raw: unknown, path: string) => TileId;
+type WinningTileParser = {
+  parse(
+    raw: unknown,
+    invalidTileIdErrorMessage: string,
+    notInCatalogErrorMessage: (tileId: TileId) => string,
+  ): TileId;
+};
 
-function parseHandEndWithWinningTileParser(
-  raw: unknown,
-  parseWinningTile: ParseWinningTile,
-): HandEnd {
+function globalWinningTileParser(): WinningTileParser {
+  return {
+    parse(raw, invalidTileIdErrorMessage, _notInCatalogErrorMessage) {
+      return parseWireTileId(raw, invalidTileIdErrorMessage);
+    },
+  };
+}
+
+function catalogWinningTileParser(catalog: TileCatalogMembership): WinningTileParser {
+  return {
+    parse(raw, invalidTileIdErrorMessage, notInCatalogErrorMessage) {
+      return parseWireTileIdInCatalog(
+        raw,
+        catalog,
+        invalidTileIdErrorMessage,
+        notInCatalogErrorMessage,
+      );
+    },
+  };
+}
+
+function parseHandEndCore(raw: unknown, winningTileParser: WinningTileParser): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
     HandEndKind,
     `handEnd.kind must be one of: ${stringEnumAllowedList(HandEndKind)}`,
   );
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
+  const tileIdsAllowed = stringEnumAllowedList(TileId);
+
   switch (kind) {
     case HandEndKind.Tsumo:
       return {
         kind,
-        winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
-        winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile'),
+        winner: parseOriginalSeat(
+          record['winner'],
+          `handEnd.winner must be one of: ${originalSeatsAllowed}`,
+        ),
+        winningTile: winningTileParser.parse(
+          record['winningTile'],
+          `handEnd.winningTile must be one of: ${tileIdsAllowed}`,
+          (tileId) => `handEnd.winningTile id "${tileId}" is not in snapshot.tileCatalog`,
+        ),
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYaku(record['yaku']),
       };
     case HandEndKind.Ron: {
-      const primary = parseRonHandEndWin(record, parseWinningTile);
+      const primary = parseRonHandEndWin(
+        record,
+        winningTileParser,
+        originalSeatsAllowed,
+        tileIdsAllowed,
+        'handEnd',
+      );
       const extraRaw = record['additionalRonWinners'];
       const additionalRonWinners =
-        extraRaw === undefined ? undefined : parseAdditionalRonWinners(extraRaw, parseWinningTile);
+        extraRaw === undefined
+          ? undefined
+          : parseAdditionalRonWinners(
+              extraRaw,
+              winningTileParser,
+              originalSeatsAllowed,
+              tileIdsAllowed,
+            );
       return {
         kind,
         winner: primary.winner,
@@ -101,7 +148,10 @@ function parseHandEndWithWinningTileParser(
       return {
         kind,
         tenpaiSeats: tenpaiSeatsRaw.map((seat, index) =>
-          parseOriginalSeat(seat, `handEnd.tenpaiSeats[${index}]`),
+          parseOriginalSeat(
+            seat,
+            `handEnd.tenpaiSeats[${index}] must be one of: ${originalSeatsAllowed}`,
+          ),
         ),
       };
     }
@@ -114,34 +164,47 @@ function parseHandEndWithWinningTileParser(
 
 /** Standalone `handEnd` JSON: global {@link TileId} on winning tiles. */
 export function parseHandEnd(raw: unknown): HandEnd {
-  return parseHandEndWithWinningTileParser(raw, (tileRaw, path) => parseWireTileId(tileRaw, path));
+  return parseHandEndCore(raw, globalWinningTileParser());
 }
 
 /** `handEnd` inside `match_snapshot` kyoku: winning tiles must be in the match catalog. */
 export function parseHandEndInCatalog(raw: unknown, catalog: TileCatalogMembership): HandEnd {
-  return parseHandEndWithWinningTileParser(raw, (tileRaw, path) =>
-    parseWireTileIdInCatalog(tileRaw, path, catalog),
-  );
+  return parseHandEndCore(raw, catalogWinningTileParser(catalog));
 }
 
 function parseRonHandEndWin(
   record: Record<string, unknown>,
-  parseWinningTile: ParseWinningTile,
+  winningTileParser: WinningTileParser,
+  originalSeatsAllowed: string,
+  tileIdsAllowed: string,
+  fieldPrefix: string,
 ): HandEndRonWinner {
   return {
-    winner: parseOriginalSeat(record['winner'], 'handEnd.winner'),
-    losingSeat: parseOriginalSeat(record['loser'], 'handEnd.loser'),
-    winningTile: parseWinningTile(record['winningTile'], 'handEnd.winningTile'),
-    han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
-    fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
-    scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
+    winner: parseOriginalSeat(
+      record['winner'],
+      `${fieldPrefix}.winner must be one of: ${originalSeatsAllowed}`,
+    ),
+    losingSeat: parseOriginalSeat(
+      record['loser'],
+      `${fieldPrefix}.loser must be one of: ${originalSeatsAllowed}`,
+    ),
+    winningTile: winningTileParser.parse(
+      record['winningTile'],
+      `${fieldPrefix}.winningTile must be one of: ${tileIdsAllowed}`,
+      (tileId) => `${fieldPrefix}.winningTile id "${tileId}" is not in snapshot.tileCatalog`,
+    ),
+    han: parseNumberOrThrow(record['han'], `${fieldPrefix}.han must be a number`),
+    fu: parseNumberOrThrow(record['fu'], `${fieldPrefix}.fu must be a number`),
+    scoreText: parseStringOrThrow(record['scoreText'], `${fieldPrefix}.scoreText must be a string`),
     yaku: parseHandEndYaku(record['yaku']),
   };
 }
 
 function parseAdditionalRonWinners(
   raw: unknown,
-  parseWinningTile: ParseWinningTile,
+  winningTileParser: WinningTileParser,
+  originalSeatsAllowed: string,
+  tileIdsAllowed: string,
 ): HandEndRonWinner[] {
   if (!Array.isArray(raw)) {
     throw new Error('handEnd.additionalRonWinners must be an array');
@@ -151,32 +214,28 @@ function parseAdditionalRonWinners(
       entry,
       `handEnd.additionalRonWinners[${index}] must be an object`,
     );
+    const fieldPrefix = `handEnd.additionalRonWinners[${index}]`;
     const loserField =
       winnerRecord['losingSeat'] ?? winnerRecord['loser'] ?? winnerRecord['loserSeat'];
     return {
       winner: parseOriginalSeat(
         winnerRecord['winner'],
-        `handEnd.additionalRonWinners[${index}].winner`,
+        `${fieldPrefix}.winner must be one of: ${originalSeatsAllowed}`,
       ),
       losingSeat: parseOriginalSeat(
         loserField,
-        `handEnd.additionalRonWinners[${index}].losingSeat`,
+        `${fieldPrefix}.losingSeat must be one of: ${originalSeatsAllowed}`,
       ),
-      winningTile: parseWinningTile(
+      winningTile: winningTileParser.parse(
         winnerRecord['winningTile'],
-        `handEnd.additionalRonWinners[${index}].winningTile`,
+        `${fieldPrefix}.winningTile must be one of: ${tileIdsAllowed}`,
+        (tileId) => `${fieldPrefix}.winningTile id "${tileId}" is not in snapshot.tileCatalog`,
       ),
-      han: parseNumberOrThrow(
-        winnerRecord['han'],
-        `handEnd.additionalRonWinners[${index}].han must be a number`,
-      ),
-      fu: parseNumberOrThrow(
-        winnerRecord['fu'],
-        `handEnd.additionalRonWinners[${index}].fu must be a number`,
-      ),
+      han: parseNumberOrThrow(winnerRecord['han'], `${fieldPrefix}.han must be a number`),
+      fu: parseNumberOrThrow(winnerRecord['fu'], `${fieldPrefix}.fu must be a number`),
       scoreText: parseStringOrThrow(
         winnerRecord['scoreText'],
-        `handEnd.additionalRonWinners[${index}].scoreText must be a string`,
+        `${fieldPrefix}.scoreText must be a string`,
       ),
       yaku: parseHandEndYaku(winnerRecord['yaku']),
     };
@@ -193,9 +252,9 @@ function parseHandEndYaku(raw: unknown): HandEndYakuLine[] {
       yaku: parseStringFromEnumOrThrow(
         yakuLine['yaku'],
         Yaku,
-        `yaku[${lineIndex}].yaku must be one of: ${stringEnumAllowedList(Yaku)}`,
+        `handEnd.yaku[${lineIndex}].yaku must be one of: ${stringEnumAllowedList(Yaku)}`,
       ),
-      han: parseNumberOrThrow(yakuLine['han'], `yaku[${lineIndex}].han must be a number`),
+      han: parseNumberOrThrow(yakuLine['han'], `handEnd.yaku[${lineIndex}].han must be a number`),
     };
   });
 }

@@ -25,31 +25,55 @@ export function concealedTilesAllHidden(length: number): ConcealedTileWire[] {
 
 export function parseConcealedTileWire(
   raw: unknown,
-  path: string,
   catalog: TileCatalogMembership,
+  notObjectErrorMessage: string,
+  kindInvalidErrorMessage: string,
+  invalidTileIdErrorMessage: string,
+  notInCatalogErrorMessage: (tileId: TileId) => string,
 ): ConcealedTileWire {
-  const record = parseRecordOrThrow(raw, `${path} must be an object`);
+  const record = parseRecordOrThrow(raw, notObjectErrorMessage);
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
     ConcealedTileVisibility,
-    `${path}.kind must be one of: ${stringEnumAllowedList(ConcealedTileVisibility)}`,
+    kindInvalidErrorMessage,
   );
   if (kind === ConcealedTileVisibility.Hidden) {
     return { kind };
   }
   return {
     kind: ConcealedTileVisibility.Shown,
-    tile: parseWireTileIdInCatalog(record['tile'], `${path}.tile`, catalog),
+    tile: parseWireTileIdInCatalog(
+      record['tile'],
+      catalog,
+      invalidTileIdErrorMessage,
+      notInCatalogErrorMessage,
+    ),
   };
 }
 
 export function parseConcealedTileWireArray(
   raw: unknown,
-  path: string,
   catalog: TileCatalogMembership,
+  notArrayErrorMessage: string,
+  slotErrorMessages: (index: number) => {
+    readonly notObject: string;
+    readonly kindInvalid: string;
+    readonly invalidTileId: string;
+    readonly notInCatalog: (tileId: TileId) => string;
+  },
 ): ConcealedTileWire[] {
   if (!Array.isArray(raw)) {
-    throw new Error(`${path} must be an array`);
+    throw new Error(notArrayErrorMessage);
   }
-  return raw.map((entry, index) => parseConcealedTileWire(entry, `${path}[${index}]`, catalog));
+  return raw.map((entry, index) => {
+    const messages = slotErrorMessages(index);
+    return parseConcealedTileWire(
+      entry,
+      catalog,
+      messages.notObject,
+      messages.kindInvalid,
+      messages.invalidTileId,
+      messages.notInCatalog,
+    );
+  });
 }

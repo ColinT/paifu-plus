@@ -3,8 +3,10 @@ import {
   parseStringFromEnumOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { TileId } from '@paifu/tiles';
 import type { ConcealedTileWire } from './concealed-tile-wire.js';
 import { parseConcealedTileWireArray } from './concealed-tile-wire.js';
+import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 import type { GameAction } from './game-action.js';
 import { parseGameActionInCatalog } from './game-action.js';
 import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
@@ -35,6 +37,26 @@ function parseMatchSnapshotHandKind(raw: unknown): MatchSnapshotHandKind {
   );
 }
 
+function concealedSlotErrorMessages(
+  fieldPrefix: string,
+  index: number,
+  tileIdsAllowed: string,
+): {
+  readonly notObject: string;
+  readonly kindInvalid: string;
+  readonly invalidTileId: string;
+  readonly notInCatalog: (tileId: TileId) => string;
+} {
+  const prefix = `${fieldPrefix}[${index}]`;
+  const kindAllowed = stringEnumAllowedList(ConcealedTileVisibility);
+  return {
+    notObject: `${prefix} must be an object`,
+    kindInvalid: `${prefix}.kind must be one of: ${kindAllowed}`,
+    invalidTileId: `${prefix}.tile must be one of: ${tileIdsAllowed}`,
+    notInCatalog: (tileId) => `${prefix}.tile id "${tileId}" is not in snapshot.tileCatalog`,
+  };
+}
+
 function parseHandShown(
   record: Record<string, unknown>,
   catalog: TileCatalogMembership,
@@ -50,10 +72,13 @@ function parseHandShown(
   const legalActions: GameAction[] = legalActionsRaw.map((action) =>
     parseGameActionInCatalog(action, catalog),
   );
+  const tileIdsAllowed = stringEnumAllowedList(TileId);
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
   const concealed = parseConcealedTileWireArray(
     record['concealed'],
-    'snapshot.hand.concealed',
     catalog,
+    'snapshot.hand.concealed must be an array',
+    (index) => concealedSlotErrorMessages('snapshot.hand.concealed', index, tileIdsAllowed),
   );
 
   return {
@@ -61,7 +86,7 @@ function parseHandShown(
     kyoku: parseKyoku(kyokuRaw, catalog),
     selfOriginalSeat: parseOriginalSeat(
       record['selfOriginalSeat'],
-      'snapshot.hand.selfOriginalSeat',
+      `snapshot.hand.selfOriginalSeat must be one of: ${originalSeatsAllowed}`,
     ),
     concealed,
     legalActions,
@@ -96,16 +121,26 @@ export function parseMatchSnapshotHand(
     parseGameActionInCatalog(action, catalog),
   );
 
+  const tileIdsAllowed = stringEnumAllowedList(TileId);
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
   const concealedRaw = record['concealed'];
   const concealed =
     concealedRaw === null || concealedRaw === undefined
       ? []
-      : parseConcealedTileWireArray(concealedRaw, 'snapshot.concealed', catalog);
+      : parseConcealedTileWireArray(
+          concealedRaw,
+          catalog,
+          'snapshot.concealed must be an array',
+          (index) => concealedSlotErrorMessages('snapshot.concealed', index, tileIdsAllowed),
+        );
 
   return {
     kind: MatchSnapshotHandKind.Shown,
     kyoku: parseKyoku(kyokuRaw, catalog),
-    selfOriginalSeat: parseOriginalSeat(record['selfOriginalSeat'], 'snapshot.selfOriginalSeat'),
+    selfOriginalSeat: parseOriginalSeat(
+      record['selfOriginalSeat'],
+      `snapshot.selfOriginalSeat must be one of: ${originalSeatsAllowed}`,
+    ),
     concealed,
     legalActions,
   };
