@@ -5,19 +5,19 @@ import { TableCompassWidgetSlot } from './table-compass-widget-slot.js';
 
 const COMPASS_WIDGET_TEXTURE_SIZE_PX = 512;
 const COMPASS_WIDGET_CORNER_CUT_PX = 44;
-const COMPASS_WIDGET_PANEL_FILL = '#121418';
-const COMPASS_WIDGET_PANEL_STROKE = 'rgba(255, 255, 255, 0.08)';
-const COMPASS_WIDGET_ROUND_TITLE_COLOR = '#3d72a8';
-const COMPASS_WIDGET_WALL_COUNT_COLOR = '#3d72a8';
-const COMPASS_WIDGET_SCORE_COLOR_SELF = '#b89848';
-const COMPASS_WIDGET_SCORE_COLOR_OPPONENT = '#a89e88';
+const COMPASS_WIDGET_PANEL_FILL = '#16181e';
+const COMPASS_WIDGET_PANEL_STROKE = 'rgba(255, 255, 255, 0.14)';
+const COMPASS_WIDGET_ROUND_TITLE_COLOR = '#5aa2e8';
+const COMPASS_WIDGET_WALL_COUNT_COLOR = '#5aa2e8';
+const COMPASS_WIDGET_SCORE_COLOR_SELF = '#e8c862';
+const COMPASS_WIDGET_SCORE_COLOR_OPPONENT = '#ece2cc';
 const COMPASS_WIDGET_FONT_FAMILY = 'system-ui, Segoe UI, sans-serif';
 
 const WIND_BADGE_FILL_COLOR: Readonly<Record<Wind, string>> = {
-  [Wind.East]: '#2e854f',
-  [Wind.South]: '#2f5c9c',
-  [Wind.West]: '#c8c2b8',
-  [Wind.North]: '#a23838',
+  [Wind.East]: '#3cb86a',
+  [Wind.South]: '#4580d4',
+  [Wind.West]: '#f0ebe3',
+  [Wind.North]: '#d84a4a',
 };
 
 const WIND_BADGE_TEXT_COLOR: Readonly<Record<Wind, string>> = {

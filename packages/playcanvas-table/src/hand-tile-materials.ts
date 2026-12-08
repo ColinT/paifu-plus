@@ -19,18 +19,30 @@ function applyUnlitHandMaterial(material: StandardMaterial): void {
 }
 
 /**
- * Unlit textured quads on the green felt (discard ponds, compass). Full-strength emissive reads
- * much brighter than screen UI tiles; keep gain low so faces match the table.
+ * Unlit textured quads on the green felt (discard ponds, compass). Full white emissive blows out;
+ * tonemapping dulls saturation — scale emissive only, leave tonemap off.
  */
-export const TABLE_FELT_SURFACE_EMISSIVE_GAIN = 0.46;
+export const TABLE_FELT_SURFACE_EMISSIVE_GAIN = 0.72;
 
 function applyUnlitFeltSurfaceMaterial(material: StandardMaterial): void {
   material.useLighting = false;
-  material.useTonemap = true;
+  material.useTonemap = false;
   material.useFog = false;
   material.useSkybox = false;
-  material.emissiveIntensity = TABLE_FELT_SURFACE_EMISSIVE_GAIN;
+  material.emissiveIntensity = 1;
   material.cull = CULLFACE_NONE;
+}
+
+function getTableFeltEmissiveTint(isFullColor: boolean): Color {
+  const gain = TABLE_FELT_SURFACE_EMISSIVE_GAIN;
+  if (isFullColor) {
+    return new Color(gain, gain, gain);
+  }
+  return new Color(
+    HAND_TILE_FACE_DISABLED_TINT.r * gain,
+    HAND_TILE_FACE_DISABLED_TINT.g * gain,
+    HAND_TILE_FACE_DISABLED_TINT.b * gain,
+  );
 }
 
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
@@ -57,13 +69,9 @@ export function createTableFeltFaceMaterial(
   const material = new StandardMaterial();
   applyUnlitFeltSurfaceMaterial(material);
   material.emissiveMap = faceTexture;
-  if (isFullColor) {
-    material.diffuse = new Color(1, 1, 1);
-    material.emissive = new Color(1, 1, 1);
-  } else {
-    material.diffuse = HAND_TILE_FACE_DISABLED_TINT.clone();
-    material.emissive = HAND_TILE_FACE_DISABLED_TINT.clone();
-  }
+  const emissiveTint = getTableFeltEmissiveTint(isFullColor);
+  material.diffuse = emissiveTint.clone();
+  material.emissive = emissiveTint;
   material.update();
   return material;
 }
