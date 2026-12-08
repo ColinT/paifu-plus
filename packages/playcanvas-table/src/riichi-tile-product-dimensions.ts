@@ -20,7 +20,7 @@ export const HAND_TILE_FACE_WIDTH_INSET_SCALE = 0.9;
 
 export const HAND_TILE_FACE_WIDTH_UNITS = TILE_FACE_WIDTH_UNITS * HAND_TILE_FACE_WIDTH_INSET_SCALE;
 
-/** Extra pitch before the tsumo slot (Mahjong Soul–style hand row). */
+/** Extra pitch before the tsumo slot (separated draw tile in the hand row). */
 export const HAND_TSUMO_SLOT_GAP_UNITS = TILE_FACE_WIDTH_UNITS * 0.55;
 
 /** Hover lift on tile child local Y (~26% of face height). */
@@ -38,7 +38,7 @@ export const HAND_ROW_TILE_CENTER_Y = HAND_TILE_CENTER_LOCAL_Y;
 /** World Y origin for the hand slot row (hand-only layer). */
 export const HAND_ROW_WORLD_ORIGIN_Y = 0;
 
-/** Soul-style bottom-centered hand ortho viewport (normalized x, y, width, height). */
+/** Bottom-centered hand ortho viewport (normalized x, y, width, height). */
 export const HAND_CAMERA_VIEWPORT_WIDTH_FRACTION = 0.62;
 export const HAND_CAMERA_VIEWPORT_HEIGHT_FRACTION = 0.26;
 export const HAND_CAMERA_VIEWPORT_X_FRACTION = (1 - HAND_CAMERA_VIEWPORT_WIDTH_FRACTION) * 0.5;
