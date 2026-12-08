@@ -71,6 +71,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     const deal = generateDrawDiscardDeal({
       tileset: ruleset.tileset,
       seed: params.seed,
+      maxConcealedHandTiles: ruleset.maxConcealedHandTiles,
     });
     const record: MatchRecord = {
       rulesetId: ruleset.id,

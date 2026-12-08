@@ -32,12 +32,6 @@ const HAND_TILE_FACE_SPRITE_HEIGHT_PX =
 /** Slight dim for tiles that cannot be discarded this turn (face stays full color). */
 const HAND_TILE_NON_DISCARDABLE_OPACITY = 0.88;
 
-/**
- * Fixed pool size: a hand can show at most 13 concealed tiles plus one tsumo draw.
- * The pool is sized once, up front, and never grows/shrinks per snapshot.
- */
-const HAND_POOL_SIZE = 14;
-
 /** One persistent slot in the hand row. Created once; every snapshot only mutates fields below. */
 type HandScreenPoolSlot = {
   readonly handTileIndex: number;
@@ -60,6 +54,8 @@ export type HandLayoutDebugSlot = {
 };
 
 export type HandScreenUiSetup = {
+  /** Grows the slot pool to at least {@link handSlotPoolSize}; never shrinks. */
+  readonly ensureHandSlotPoolCapacity: (handSlotPoolSize: number) => void;
   readonly setHandTiles: (handTiles: readonly TableHandTile[]) => void;
   readonly updateHover: (hoveredHandTileIndex: number | undefined, freezeTileLift: boolean) => void;
   readonly getHandLayoutDebug: (hoveredHandTileIndex: number | undefined) => {
@@ -146,9 +142,13 @@ export function createHandScreenUi(
     return poolSlot;
   };
 
-  const pool: HandScreenPoolSlot[] = Array.from({ length: HAND_POOL_SIZE }, (_unused, index) =>
-    createPoolSlot(index),
-  );
+  const pool: HandScreenPoolSlot[] = [];
+
+  const ensureHandSlotPoolCapacity = (handSlotPoolSize: number): void => {
+    while (pool.length < handSlotPoolSize) {
+      pool.push(createPoolSlot(pool.length));
+    }
+  };
 
   /**
    * Applies the sprite for a pool slot's current `tileId`, synchronously if already cached.
@@ -258,6 +258,7 @@ export function createHandScreenUi(
   });
 
   return {
+    ensureHandSlotPoolCapacity,
     setHandTiles,
     updateHover,
     getHandLayoutDebug,

@@ -37,3 +37,11 @@ export const rulesetRegistry = {
     return Object.values(REGISTRY);
   },
 };
+
+export function getMaxConcealedHandTilesForRulesetId(rulesetId: string): number {
+  const registration = rulesetRegistry.get(rulesetId);
+  if (registration === undefined) {
+    throw new Error(`Unknown ruleset id "${rulesetId}"`);
+  }
+  return registration.matchRuleset.maxConcealedHandTiles;
+}

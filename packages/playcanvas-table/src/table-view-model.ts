@@ -22,6 +22,8 @@ export type TableViewModel = {
   readonly revision: number;
   readonly phaseLabel: string;
   readonly selfOriginalSeat: OriginalSeat | null;
+  /** Ruleset maximum concealed tiles at full hand (includes the tsumo / draw slot). */
+  readonly maxConcealedHandTiles: number;
   readonly handTiles: readonly TableHandTile[];
   readonly seats: readonly TableSeatView[];
 };

@@ -1,4 +1,8 @@
-export { rulesetRegistry, type GameRulesetRegistration } from './registry.js';
+export {
+  getMaxConcealedHandTilesForRulesetId,
+  rulesetRegistry,
+  type GameRulesetRegistration,
+} from './registry.js';
 export { RulesetId } from './ruleset-id.js';
 export {
   drawDiscardDemoRuleset,

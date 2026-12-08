@@ -53,7 +53,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     const tiles = deal.concealed[originalSeat];
     if (!tiles) continue;
     players[originalSeat].concealed = [...tiles];
-    if (originalSeat === dealerOriginalSeat && tiles.length === 14) {
+    if (originalSeat === dealerOriginalSeat && tiles.length === ruleset.maxConcealedHandTiles) {
       players[originalSeat].lastDrawnTile = tiles[tiles.length - 1] ?? null;
     }
   }
