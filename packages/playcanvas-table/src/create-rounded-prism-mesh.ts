@@ -48,6 +48,9 @@ function sampleRoundedRectangleProfile(
     }
   }
 
+  // CCW outer loop in XZ when viewed from +Y (walls and caps face outward).
+  points.reverse();
+
   return points;
 }
 
@@ -181,9 +184,9 @@ export function createRoundedPrismBandedWallMeshes(
     for (let index = 0; index < pointCount; index += 1) {
       const next = (index + 1) % pointCount;
       if (facePositiveY) {
-        indices.push(centerIndex, next, index);
-      } else {
         indices.push(centerIndex, index, next);
+      } else {
+        indices.push(centerIndex, next, index);
       }
     }
 

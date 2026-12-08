@@ -139,6 +139,7 @@
             points.pop();
           }
         }
+        points.reverse();
         return points;
       }
 
@@ -199,7 +200,7 @@
 
         for (let index = 0; index < pointCount; index += 1) {
           const next = (index + 1) % pointCount;
-          indices.push(centerIndex, next, index);
+          indices.push(centerIndex, index, next);
         }
 
         return { positions, indices, uvs };
