@@ -91,7 +91,7 @@ export {
   parseWireTileIdInCatalog,
 } from './parse-tile-id.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
-export { parseGameAction } from './game-action.js';
+export { parseGameAction, parseGameActionInCatalog } from './game-action.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';
 export { parseHandEnd } from './parse-hand-end.js';
 export { parseMeld, parseMelds } from './meld.js';

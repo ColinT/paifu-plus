@@ -6,7 +6,7 @@ import {
 import type { ConcealedTileWire } from './concealed-tile-wire.js';
 import { parseConcealedTileWireArray } from './concealed-tile-wire.js';
 import type { GameAction } from './game-action.js';
-import { parseGameAction } from './game-action.js';
+import { parseGameActionInCatalog } from './game-action.js';
 import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
 import { parseKyoku, type Kyoku } from './parse-kyoku.js';
 import { parseOriginalSeat } from './parse-original-seat.js';
@@ -48,7 +48,7 @@ function parseHandShown(
     throw new Error('snapshot.hand.legalActions must be an array');
   }
   const legalActions: GameAction[] = legalActionsRaw.map((action) =>
-    parseGameAction(action, catalog),
+    parseGameActionInCatalog(action, catalog),
   );
   const concealed = parseConcealedTileWireArray(
     record['concealed'],
@@ -93,7 +93,7 @@ export function parseMatchSnapshotHand(
     throw new Error('snapshot.legalActions must be an array');
   }
   const legalActions: GameAction[] = legalActionsRaw.map((action) =>
-    parseGameAction(action, catalog),
+    parseGameActionInCatalog(action, catalog),
   );
 
   const concealedRaw = record['concealed'];

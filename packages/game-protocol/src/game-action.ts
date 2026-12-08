@@ -7,8 +7,8 @@ import { TileId } from '@paifu/tiles';
 import { DiscardSource } from './discard-source.js';
 import { GameActionKind } from './game-action-kind.js';
 import {
-  assertWireTileIdInCatalog,
   parseWireTileId,
+  parseWireTileIdInCatalog,
   type TileCatalogMembership,
 } from './parse-tile-id.js';
 
@@ -36,22 +36,9 @@ function parseDiscardSource(raw: unknown, label: string): DiscardSource {
   );
 }
 
-function parseActionTile(
-  raw: unknown,
-  path: string,
-  catalog: TileCatalogMembership | undefined,
-): TileId {
-  const tileId = parseWireTileId(raw, path);
-  if (catalog === undefined) {
-    return tileId;
-  }
-  return assertWireTileIdInCatalog(tileId, catalog, path);
-}
+type ParseActionTile = (raw: unknown, path: string) => TileId;
 
-export function parseGameAction(
-  raw: unknown,
-  catalog: TileCatalogMembership | undefined = undefined,
-): GameAction {
+function parseGameActionWithTileParser(raw: unknown, parseTile: ParseActionTile): GameAction {
   const record = parseRecordOrThrow(raw, 'Game action must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -64,14 +51,14 @@ export function parseGameAction(
     case GameActionKind.Riichi:
       return {
         kind,
-        tile: parseActionTile(record['tile'], `Action "${kind}" field "tile"`, catalog),
+        tile: parseTile(record['tile'], `Action "${kind}" field "tile"`),
         source: parseDiscardSource(record['source'], `Action "${kind}" field "source"`),
       };
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
       return {
         kind,
-        tile: parseActionTile(record['tile'], `Action "${kind}" field "tile"`, catalog),
+        tile: parseTile(record['tile'], `Action "${kind}" field "tile"`),
       };
     case GameActionKind.Chi: {
       const tilesRaw = record['tiles'];
@@ -80,10 +67,7 @@ export function parseGameAction(
       }
       return {
         kind: GameActionKind.Chi,
-        tiles: [
-          parseActionTile(tilesRaw[0], 'chi tiles[0]', catalog),
-          parseActionTile(tilesRaw[1], 'chi tiles[1]', catalog),
-        ],
+        tiles: [parseTile(tilesRaw[0], 'chi tiles[0]'), parseTile(tilesRaw[1], 'chi tiles[1]')],
       };
     }
     case GameActionKind.Tsumo:
@@ -98,4 +82,16 @@ export function parseGameAction(
     default:
       throw new Error(`Unhandled game action kind: ${kind}`);
   }
+}
+
+/** Client-submitted actions: global {@link TileId} only (catalog checked on the server when applying). */
+export function parseGameAction(raw: unknown): GameAction {
+  return parseGameActionWithTileParser(raw, (tileRaw, path) => parseWireTileId(tileRaw, path));
+}
+
+/** Snapshot `legalActions`: tiles must be in the match {@link TileCatalogMembership}. */
+export function parseGameActionInCatalog(raw: unknown, catalog: TileCatalogMembership): GameAction {
+  return parseGameActionWithTileParser(raw, (tileRaw, path) =>
+    parseWireTileIdInCatalog(tileRaw, path, catalog),
+  );
 }
