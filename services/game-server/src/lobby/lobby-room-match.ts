@@ -1,0 +1,124 @@
+import { KyokuTurnPhase, MatchGamePhase } from '@paifu/game-protocol';
+import type { GameRulesetRegistration } from '@paifu/rulesets';
+import type { KyokuEvent, MatchRecord, MatchRuleset, OriginalSeat } from '@paifu/riichi-core';
+import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
+import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
+import { LobbySlotKind } from './lobby-slot-kind.js';
+import type { SlotState } from './lobby-slot-state.js';
+import { runCpuDiscardTurns } from './run-cpu-discard-turns.js';
+
+export function appendKyokuLogEvents(
+  activeHand: ActiveHandState,
+  events: readonly KyokuEvent[],
+): ActiveHandState {
+  if (activeHand.kind !== ActiveHandKind.Present || events.length === 0) {
+    return activeHand;
+  }
+  const record = activeHand.record;
+  return {
+    kind: ActiveHandKind.Present,
+    record: {
+      ...record,
+      kyokuLog: [...record.kyokuLog, ...events],
+    },
+  };
+}
+
+export function startActiveHand(
+  roomId: string,
+  seatCount: number,
+  matchRuleset: MatchRuleset,
+): ActiveHandState {
+  const engine = matchRuleset.matchEngine;
+  const startingScores = new Map<OriginalSeat, number>();
+  for (let seat = 0; seat < seatCount; seat += 1) {
+    startingScores.set(originalSeatFromCompassIndex(seat), matchRuleset.startingScore);
+  }
+  const started = engine.startMatch(
+    { seed: `${roomId}:${Date.now()}`, startingScores },
+    matchRuleset,
+  );
+  return {
+    kind: ActiveHandKind.Present,
+    record: {
+      ...started.record,
+      kyokuLog: [...started.events],
+    },
+  };
+}
+
+export type FinishHandOutcome =
+  | { readonly kind: 'unchanged' }
+  | {
+      readonly kind: 'handEnded';
+      readonly activeHand: ActiveHandState;
+      readonly gamePhaseAfterBroadcast: MatchGamePhase.HandEnd;
+    };
+
+export function finishHandIfEnded(
+  activeHand: ActiveHandState,
+  matchRuleset: MatchRuleset,
+): FinishHandOutcome {
+  if (activeHand.kind !== ActiveHandKind.Present) {
+    return { kind: 'unchanged' };
+  }
+  const engine = matchRuleset.matchEngine;
+  const record = activeHand.record;
+  const kyoku = engine.project(record, matchRuleset);
+  if (kyoku.phase !== KyokuTurnPhase.Ended) {
+    return { kind: 'unchanged' };
+  }
+
+  const ended = engine.endKyoku(record, matchRuleset);
+  if ('error' in ended) {
+    throw new Error(ended.error);
+  }
+  return {
+    kind: 'handEnded',
+    gamePhaseAfterBroadcast: MatchGamePhase.HandEnd,
+    activeHand: {
+      kind: ActiveHandKind.Present,
+      record: {
+        ...record,
+        match: ended.match,
+        kyokuLog: [...record.kyokuLog, ...ended.handEndEvents],
+      },
+    },
+  };
+}
+
+export function resetHumanReadyAfterHand(slots: SlotState[]): void {
+  for (let index = 0; index < slots.length; index += 1) {
+    const slot = slots[index]!;
+    if (slot.kind === LobbySlotKind.Human) {
+      slots[index] = { ...slot, ready: false };
+    }
+  }
+}
+
+export function runMatchAutomation(options: {
+  readonly ruleset: GameRulesetRegistration;
+  readonly slots: readonly SlotState[];
+  getActiveHand: () => ActiveHandState;
+  setActiveHand: (activeHand: ActiveHandState) => void;
+  readonly gamePhase: MatchGamePhase;
+}): void {
+  if (options.gamePhase !== MatchGamePhase.Playing) {
+    return;
+  }
+  const matchRuleset = options.ruleset.matchRuleset;
+  runCpuDiscardTurns({
+    slots: options.slots,
+    matchRuleset,
+    getRecord: () => {
+      const activeHand = options.getActiveHand();
+      if (activeHand.kind !== ActiveHandKind.Present) {
+        throw new Error('CPU turns require an active hand');
+      }
+      return activeHand.record;
+    },
+    appendEvents: (events) => {
+      options.setActiveHand(appendKyokuLogEvents(options.getActiveHand(), events));
+    },
+  });
+}

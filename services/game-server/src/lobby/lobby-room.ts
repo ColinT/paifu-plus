@@ -3,7 +3,6 @@ import type { GameAction } from '@paifu/game-protocol';
 import {
   encodeJson,
   getWindDisplayLabelForCompassSeatIndex,
-  KyokuTurnPhase,
   MatchGamePhase,
   RoomSeatKind,
   ServerMessageType,
@@ -15,14 +14,17 @@ import {
   buildMatchSnapshotFromRecord,
   gameActionFromWire,
   originalSeatFromCompassIndex,
-  originalSeatOrdinal,
-  type KyokuEvent,
-  type KyokuState,
-  type MatchRecord,
-  type OriginalSeat,
 } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
+import {
+  appendKyokuLogEvents,
+  finishHandIfEnded,
+  resetHumanReadyAfterHand,
+  runMatchAutomation,
+  startActiveHand,
+} from './lobby-room-match.js';
+import type { SlotState } from './lobby-slot-state.js';
 import {
   createKickPlayerOk,
   createLeaveLobbyOk,
@@ -47,17 +49,6 @@ export interface RoomPlayer {
   readonly seat: number;
   ready: boolean;
 }
-
-type SlotState =
-  | { readonly kind: LobbySlotKind.Empty }
-  | {
-      readonly kind: LobbySlotKind.Human;
-      readonly connectionId: string;
-      readonly playerId: string;
-      readonly displayName: string;
-      readonly ready: boolean;
-    }
-  | { readonly kind: LobbySlotKind.Cpu };
 
 export class LobbyRoom {
   readonly players = new Map<string, RoomPlayer>();
@@ -224,8 +215,8 @@ export class LobbyRoom {
       this.rejectAction(connectionId, applied.error);
       return;
     }
-    this.appendLogEvents([...applied.events]);
-    this.runCpuTurns();
+    this.activeHand = appendKyokuLogEvents(this.activeHand, applied.events);
+    this.runTableAutomation();
     this.finishHandIfNeeded();
     this.matchRevision += 1;
     this.broadcastAll();
@@ -292,73 +283,44 @@ export class LobbyRoom {
   }
 
   private startMatchInternal(): void {
-    const matchRuleset = this.ruleset.matchRuleset;
-    const engine = matchRuleset.matchEngine;
-    const startingScores = new Map<OriginalSeat, number>();
-    for (let seat = 0; seat < this.ruleset.seatCount; seat += 1) {
-      startingScores.set(originalSeatFromCompassIndex(seat), matchRuleset.startingScore);
-    }
-    const started = engine.startMatch(
-      { seed: `${this.roomId}:${Date.now()}`, startingScores },
-      matchRuleset,
+    this.activeHand = startActiveHand(
+      this.roomId,
+      this.ruleset.seatCount,
+      this.ruleset.matchRuleset,
     );
-    this.activeHand = {
-      kind: ActiveHandKind.Present,
-      record: {
-        ...started.record,
-        kyokuLog: [...started.events],
-      },
-    };
     this.gamePhase = MatchGamePhase.Playing;
     this.matchRevision += 1;
-    this.runCpuTurns();
+    this.runTableAutomation();
     this.finishHandIfNeeded();
     this.broadcastAll();
   }
 
-  private appendLogEvents(events: readonly KyokuEvent[]): void {
-    if (this.activeHand.kind !== ActiveHandKind.Present || events.length === 0) return;
-    const record = this.activeHand.record;
-    this.activeHand = {
-      kind: ActiveHandKind.Present,
-      record: {
-        ...record,
-        kyokuLog: [...record.kyokuLog, ...events],
+  private runTableAutomation(): void {
+    runMatchAutomation({
+      ruleset: this.ruleset,
+      slots: this.slots,
+      gamePhase: this.gamePhase,
+      getActiveHand: () => this.activeHand,
+      setActiveHand: (activeHand) => {
+        this.activeHand = activeHand;
       },
-    };
+    });
   }
 
   private finishHandIfNeeded(): void {
-    if (this.activeHand.kind !== ActiveHandKind.Present) return;
-    const matchRuleset = this.ruleset.matchRuleset;
-    const engine = matchRuleset.matchEngine;
-    const record = this.activeHand.record;
-    const kyoku = engine.project(record, matchRuleset);
-    if (kyoku.phase !== KyokuTurnPhase.Ended) return;
+    const outcome = finishHandIfEnded(this.activeHand, this.ruleset.matchRuleset);
+    if (outcome.kind === 'unchanged') return;
 
-    const ended = engine.endKyoku(record, matchRuleset);
-    if ('error' in ended) {
-      throw new Error(ended.error);
-    }
-    this.activeHand = {
-      kind: ActiveHandKind.Present,
-      record: {
-        ...record,
-        match: ended.match,
-        kyokuLog: [...record.kyokuLog, ...ended.handEndEvents],
-      },
-    };
-    this.gamePhase = MatchGamePhase.HandEnd;
+    this.activeHand = outcome.activeHand;
+    this.gamePhase = outcome.gamePhaseAfterBroadcast;
     this.matchRevision += 1;
     this.broadcastSnapshots();
 
     this.activeHand = { kind: ActiveHandKind.Absent };
     this.gamePhase = MatchGamePhase.Waiting;
-    for (let index = 0; index < this.slots.length; index += 1) {
-      const slot = this.slots[index]!;
+    resetHumanReadyAfterHand(this.slots);
+    for (const slot of this.slots) {
       if (slot.kind === LobbySlotKind.Human) {
-        const updated = { ...slot, ready: false };
-        this.slots[index] = updated;
         const player = this.players.get(slot.connectionId);
         if (player) {
           player.ready = false;
@@ -366,32 +328,6 @@ export class LobbyRoom {
       }
     }
     this.broadcastRoomState();
-  }
-
-  private runCpuTurns(): void {
-    if (
-      this.activeHand.kind !== ActiveHandKind.Present ||
-      this.gamePhase !== MatchGamePhase.Playing
-    ) {
-      return;
-    }
-    const matchRuleset = this.ruleset.matchRuleset;
-    const engine = matchRuleset.matchEngine;
-    for (let guard = 0; guard < 200; guard += 1) {
-      if (this.activeHand.kind !== ActiveHandKind.Present) break;
-      const record = this.activeHand.record;
-      const kyoku: KyokuState = engine.project(record, matchRuleset);
-      if (kyoku.phase !== KyokuTurnPhase.Discard) break;
-      const turnOriginalSeat = kyoku.turnOriginalSeat;
-      const chairIndex = originalSeatOrdinal(turnOriginalSeat);
-      if (this.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) break;
-      const legal = engine.legalTileActions(record, turnOriginalSeat, matchRuleset);
-      if (legal.length === 0) break;
-      const action = pickRandom(legal);
-      const applied = engine.applyPlayerAction(record, turnOriginalSeat, action, matchRuleset);
-      if (!applied.ok) break;
-      this.appendLogEvents([...applied.events]);
-    }
   }
 
   private getSeatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
@@ -529,8 +465,4 @@ export class LobbyRoom {
       }
     }
   }
-}
-
-function pickRandom<T>(items: readonly T[]): T {
-  return items[Math.floor(Math.random() * items.length)]!;
 }
