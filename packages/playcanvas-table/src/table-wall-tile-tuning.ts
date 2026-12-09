@@ -1,5 +1,21 @@
-import { HAND_TILE_BACK_COLOR, HAND_TILE_TOP_CREAM_COLOR } from './hand-tile-materials.js';
-import { DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN } from './tile-dimensions.js';
+/** Wall-only defaults; not derived from hand-tile back / discard pond colors. */
+const DEFAULT_WALL_SIDE_CARAMEL_COLOR = {
+  red: 0.7812,
+  green: 0.6552,
+  blue: 0.3192,
+} as const;
+
+const DEFAULT_WALL_SIDE_TOP_COLOR = {
+  red: 0.776,
+  green: 0.76,
+  blue: 0.72,
+} as const;
+
+const DEFAULT_WALL_TOP_FACE_COLOR = {
+  red: 0.97,
+  green: 0.95,
+  blue: 0.9,
+} as const;
 
 export enum WallTileTuningKey {
   UnlitEmissiveIntensity = 'unlitEmissiveIntensity',
@@ -55,26 +71,18 @@ export const WALL_TILE_TUNING_SLIDER_SPECS: readonly WallTileTuningSliderSpec[] 
   { key: WallTileTuningKey.TopBlue, label: 'Top face blue', min: 0, max: 1, step: 0.01 },
 ];
 
-function getDefaultSideCaramelChannel(channel: 'r' | 'g' | 'b'): number {
-  return HAND_TILE_BACK_COLOR[channel] * DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN;
-}
-
-function getDefaultSideTopChannel(channel: 'r' | 'g' | 'b'): number {
-  return HAND_TILE_TOP_CREAM_COLOR[channel] * 0.8;
-}
-
 export function createDefaultWallTileTuning(): WallTileTuningValues {
   return {
     [WallTileTuningKey.UnlitEmissiveIntensity]: 1.3,
-    [WallTileTuningKey.SideCaramelRed]: getDefaultSideCaramelChannel('r'),
-    [WallTileTuningKey.SideCaramelGreen]: getDefaultSideCaramelChannel('g'),
-    [WallTileTuningKey.SideCaramelBlue]: getDefaultSideCaramelChannel('b'),
-    [WallTileTuningKey.SideTopRed]: getDefaultSideTopChannel('r'),
-    [WallTileTuningKey.SideTopGreen]: getDefaultSideTopChannel('g'),
-    [WallTileTuningKey.SideTopBlue]: getDefaultSideTopChannel('b'),
-    [WallTileTuningKey.TopRed]: HAND_TILE_TOP_CREAM_COLOR.r,
-    [WallTileTuningKey.TopGreen]: HAND_TILE_TOP_CREAM_COLOR.g,
-    [WallTileTuningKey.TopBlue]: HAND_TILE_TOP_CREAM_COLOR.b,
+    [WallTileTuningKey.SideCaramelRed]: DEFAULT_WALL_SIDE_CARAMEL_COLOR.red,
+    [WallTileTuningKey.SideCaramelGreen]: DEFAULT_WALL_SIDE_CARAMEL_COLOR.green,
+    [WallTileTuningKey.SideCaramelBlue]: DEFAULT_WALL_SIDE_CARAMEL_COLOR.blue,
+    [WallTileTuningKey.SideTopRed]: DEFAULT_WALL_SIDE_TOP_COLOR.red,
+    [WallTileTuningKey.SideTopGreen]: DEFAULT_WALL_SIDE_TOP_COLOR.green,
+    [WallTileTuningKey.SideTopBlue]: DEFAULT_WALL_SIDE_TOP_COLOR.blue,
+    [WallTileTuningKey.TopRed]: DEFAULT_WALL_TOP_FACE_COLOR.red,
+    [WallTileTuningKey.TopGreen]: DEFAULT_WALL_TOP_FACE_COLOR.green,
+    [WallTileTuningKey.TopBlue]: DEFAULT_WALL_TOP_FACE_COLOR.blue,
   };
 }
 

@@ -54,6 +54,22 @@ export function createWallTileTopMaterial(
   return material;
 }
 
+export function createWallTileSideCaramelMaterial(
+  tuning: WallTileTuningValues = getWallTileTuningValues(),
+): StandardMaterial {
+  const material = new StandardMaterial();
+  applyWallTileBodyMaterials(material, undefined, tuning);
+  return material;
+}
+
+export function createWallTileSideTopMaterial(
+  tuning: WallTileTuningValues = getWallTileTuningValues(),
+): StandardMaterial {
+  const material = new StandardMaterial();
+  applyWallTileBodyMaterials(undefined, material, tuning);
+  return material;
+}
+
 export function applyWallTileBodyMaterials(
   caramelMaterial: StandardMaterial | undefined,
   creamMaterial: StandardMaterial | undefined,
