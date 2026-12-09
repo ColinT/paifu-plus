@@ -97,12 +97,12 @@ export function createWallTileTopFaceMaterial(
 }
 
 export function applyWallTileMaterials(
-  TopCaramelMaterial: StandardMaterial,
-  SideCreamMaterial: StandardMaterial,
+  topCaramelMaterial: StandardMaterial,
+  sideCreamMaterial: StandardMaterial,
   topFaceMaterial: StandardMaterial,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
-  applyWallTileTopCaramelMaterial(TopCaramelMaterial, tuning);
-  applyWallTileSideCreamMaterial(SideCreamMaterial, tuning);
+  applyWallTileTopCaramelMaterial(topCaramelMaterial, tuning);
+  applyWallTileSideCreamMaterial(sideCreamMaterial, tuning);
   applyWallTileTopFaceMaterial(topFaceMaterial, tuning);
 }

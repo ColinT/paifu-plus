@@ -11,19 +11,19 @@ import {
 
 export type WallTile3DBuild = {
   readonly root: Entity;
-  readonly TopCaramelMaterial: StandardMaterial;
-  readonly SideCreamMaterial: StandardMaterial;
+  readonly topCaramelMaterial: StandardMaterial;
+  readonly sideCreamMaterial: StandardMaterial;
   readonly topFaceMaterial: StandardMaterial;
 };
 
-/** Same meshes as discard pond; three independent wall materials (side caramel, top caramel, top face). */
+/** Same meshes as discard pond; three independent wall materials (top caramel, side cream, underside face). */
 export function createWallTile3D(
   application: AppBase,
   sharedMeshes: SharedDiscardPondTileMeshes,
 ): WallTile3DBuild {
   void application;
-  const TopCaramelMaterial = createWallTileTopCaramelMaterial();
-  const SideCreamMaterial = createWallTileSideCreamMaterial();
+  const topCaramelMaterial = createWallTileTopCaramelMaterial();
+  const sideCreamMaterial = createWallTileSideCreamMaterial();
   const topFaceMaterial = createWallTileTopFaceMaterial();
 
   const root = new Entity('wall-tile-3d');
@@ -31,8 +31,8 @@ export function createWallTile3D(
   const bodyEntity = new Entity('body');
   bodyEntity.addComponent('render', {
     meshInstances: [
-      new MeshInstance(sharedMeshes.lowerBodyMesh, TopCaramelMaterial),
-      new MeshInstance(sharedMeshes.upperBodyMesh, SideCreamMaterial),
+      new MeshInstance(sharedMeshes.lowerBodyMesh, topCaramelMaterial),
+      new MeshInstance(sharedMeshes.upperBodyMesh, sideCreamMaterial),
     ],
   });
   root.addChild(bodyEntity);
@@ -44,5 +44,5 @@ export function createWallTile3D(
   });
   root.addChild(topFaceEntity);
 
-  return { root, TopCaramelMaterial, SideCreamMaterial, topFaceMaterial };
+  return { root, topCaramelMaterial, sideCreamMaterial, topFaceMaterial };
 }
