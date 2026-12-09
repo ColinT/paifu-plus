@@ -1,5 +1,7 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatchSnapshotHandKind, ORIGINAL_SEATS_COMPASS_ORDER } from '@paifu/game-protocol';
 import {
   getTableSeatHandTuningSliderSpecs,
   getTableSeatHandTuningSliderValue,
@@ -8,21 +10,31 @@ import {
   TableSeatHandTuningSliderScope,
   type TableSeatHandTuningSliderSpec,
 } from '@paifu/playcanvas-table';
+import { GameRoomSessionService } from '../core/game-room-session.service.js';
 import { GameTableBridge } from '../core/game-table-bridge.js';
+import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state.js';
 
 @Component({
   selector: 'app-table-seat-hand-tuning-debug-panel',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, FormsModule],
   template: `
     <aside class="seat-hand-tuning-panel" aria-label="Opponent hand placement tuning">
       <h2>Opponent hand tuning</h2>
+      <p class="hint">
+        Pick a seat that shows a 3D row (not your seat). Sliders update that seat only; row offset
+        is global.
+      </p>
       <label>
         Compass seat
-        <select [value]="selectedCompassSeatIndex()" (change)="onCompassSeatChange($event)">
-          <option value="0">0 East</option>
-          <option value="1">1 South</option>
-          <option value="2">2 West</option>
-          <option value="3">3 North</option>
+        <select
+          [ngModel]="selectedCompassSeatIndex()"
+          (ngModelChange)="onCompassSeatSelected($event)"
+        >
+          @for (seat of compassSeatOptions(); track seat.index) {
+            <option [ngValue]="seat.index" [disabled]="seat.isSelf">
+              {{ seat.index }} {{ seat.label }}{{ seat.isSelf ? ' (you — no row)' : '' }}
+            </option>
+          }
         </select>
       </label>
       @for (spec of sliderSpecs; track sliderTrack(spec)) {
@@ -33,10 +45,10 @@ import { GameTableBridge } from '../core/game-table-bridge.js';
             [min]="spec.min"
             [max]="spec.max"
             [step]="spec.step"
-            [value]="getSliderValue(spec)"
-            (input)="onSliderInput(spec, $event)"
+            [ngModel]="sliderValue(spec)"
+            (ngModelChange)="onSliderModelChange(spec, $event)"
           />
-          <span>{{ getSliderValue(spec) | number: '1.2-2' }}</span>
+          <span>{{ sliderValue(spec) | number: '1.2-2' }}</span>
         </label>
       }
       <button type="button" (click)="resetTuning()">Reset defaults</button>
@@ -63,6 +75,11 @@ import { GameTableBridge } from '../core/game-table-bridge.js';
       font-size: 0.95rem;
       font-weight: 600;
     }
+    .seat-hand-tuning-panel .hint {
+      margin: 0 0 0.65rem;
+      opacity: 0.85;
+      font-size: 0.75rem;
+    }
     .seat-hand-tuning-panel label {
       display: block;
       margin-bottom: 0.65rem;
@@ -78,10 +95,45 @@ import { GameTableBridge } from '../core/game-table-bridge.js';
 })
 export class TableSeatHandTuningDebugPanelComponent {
   private readonly tableBridge = inject(GameTableBridge);
+  private readonly room = inject(GameRoomSessionService);
 
   readonly sliderSpecs = getTableSeatHandTuningSliderSpecs();
-  readonly selectedCompassSeatIndex = signal(0);
-  private readonly sliderRevision = signal(0);
+  readonly selectedCompassSeatIndex = signal(1);
+  private readonly sliderValueRevision = signal(0);
+
+  readonly selfCompassSeatIndex = computed(() => {
+    const link = this.room.roomLink();
+    if (link.kind !== RoomLinkKind.Linked || link.hand.kind !== HandViewKind.Shown) {
+      return 0;
+    }
+    const matchHand = link.hand.snapshot.hand;
+    if (matchHand.kind !== MatchSnapshotHandKind.Shown) {
+      return 0;
+    }
+    const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(matchHand.selfOriginalSeat);
+    return seatIndex >= 0 ? seatIndex : 0;
+  });
+
+  readonly compassSeatOptions = computed(() => {
+    const selfIndex = this.selfCompassSeatIndex();
+    const labels = ['East', 'South', 'West', 'North'] as const;
+    return labels.map((label, index) => ({
+      index,
+      label,
+      isSelf: index === selfIndex,
+    }));
+  });
+
+  constructor() {
+    effect(() => {
+      const selfIndex = this.selfCompassSeatIndex();
+      const selected = this.selectedCompassSeatIndex();
+      if (selected === selfIndex) {
+        this.selectedCompassSeatIndex.set((selfIndex + 1) % 4);
+        this.sliderValueRevision.update((revision) => revision + 1);
+      }
+    });
+  }
 
   sliderTrack(spec: TableSeatHandTuningSliderSpec): string {
     if (spec.scope === TableSeatHandTuningSliderScope.Seat && spec.seatKey !== undefined) {
@@ -93,34 +145,29 @@ export class TableSeatHandTuningDebugPanelComponent {
     return spec.label;
   }
 
-  getSliderValue(spec: TableSeatHandTuningSliderSpec): number {
-    void this.sliderRevision();
+  sliderValue(spec: TableSeatHandTuningSliderSpec): number {
+    void this.sliderValueRevision();
     return getTableSeatHandTuningSliderValue(spec, this.selectedCompassSeatIndex());
   }
 
-  onCompassSeatChange(event: Event): void {
-    const select = event.target;
-    if (!(select instanceof HTMLSelectElement)) {
+  onCompassSeatSelected(rawIndex: number | string): void {
+    const compassSeatIndex = Number(rawIndex);
+    if (compassSeatIndex === this.selfCompassSeatIndex()) {
       return;
     }
-    this.selectedCompassSeatIndex.set(Number(select.value));
-    this.sliderRevision.update((value) => value + 1);
+    this.selectedCompassSeatIndex.set(compassSeatIndex);
+    this.sliderValueRevision.update((revision) => revision + 1);
   }
 
-  onSliderInput(spec: TableSeatHandTuningSliderSpec, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    const value = Number(input.value);
+  onSliderModelChange(spec: TableSeatHandTuningSliderSpec, value: number): void {
     setTableSeatHandTuningFromSlider(spec, this.selectedCompassSeatIndex(), value);
     this.tableBridge.refreshSeatHandTransforms();
-    this.sliderRevision.update((revision) => revision + 1);
+    this.sliderValueRevision.update((revision) => revision + 1);
   }
 
   resetTuning(): void {
     resetTableSeatHandTuning();
     this.tableBridge.refreshSeatHandTransforms();
-    this.sliderRevision.update((revision) => revision + 1);
+    this.sliderValueRevision.update((revision) => revision + 1);
   }
 }

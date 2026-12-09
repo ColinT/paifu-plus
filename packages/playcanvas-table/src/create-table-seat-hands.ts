@@ -12,8 +12,8 @@ import {
 } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
-  getSeatHandTileEulerAnglesForSeat,
   getSeatHandTileLocalPosition,
+  getSeatHandTileQuaternionForSeat,
 } from './seat-hand-placement.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
@@ -127,8 +127,36 @@ export function createTableSeatHands(
         isTsumoSlot,
       ),
     );
-    const euler = getSeatHandTileEulerAnglesForSeat(seatPosition, compassSeatIndex);
-    poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
+    poolSlot.entity.setLocalRotation(
+      getSeatHandTileQuaternionForSeat(seatPosition, compassSeatIndex),
+    );
+  }
+
+  function reapplyEnabledSeatHandTransforms(
+    seats: readonly TableSeatView[],
+    selfCompassSeatIndex: number,
+    normalHandSize: number,
+  ): void {
+    for (const poolSlot of pool) {
+      if (!poolSlot.entity.enabled) {
+        continue;
+      }
+      const seatIndex = poolSlot.seatIndex;
+      if (seatIndex === selfCompassSeatIndex) {
+        continue;
+      }
+      const seat = seats[seatIndex];
+      if (seat === undefined || !seat.isOccupied) {
+        continue;
+      }
+      const slotCount = seat.concealedHand.length;
+      if (slotCount === 0) {
+        continue;
+      }
+      const isTsumoSlot = slotCount >= normalHandSize;
+      const seatPosition = getSeatPosition(seatIndex);
+      applyHandTransform(poolSlot, seatIndex, seatPosition, slotCount, isTsumoSlot);
+    }
   }
 
   function refreshSeatHandTransforms(
@@ -136,7 +164,7 @@ export function createTableSeatHands(
     selfCompassSeatIndex: number,
     normalHandSize: number,
   ): void {
-    setSeatHands(seats, selfCompassSeatIndex, normalHandSize);
+    reapplyEnabledSeatHandTransforms(seats, selfCompassSeatIndex, normalHandSize);
   }
 
   function applyConcealedSlotToPoolSlot(

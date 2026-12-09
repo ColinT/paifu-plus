@@ -20,7 +20,7 @@ export type TableSeatHandTuningValues = {
 const COMPASS_SEAT_COUNT = 4;
 
 /** Negative pulls the row toward the table center (just outside the wall). */
-const DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT = -0.58;
+const DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT = -0.3;
 
 function createZeroSeatPlacement(): TableSeatHandSeatTuningPlacement {
   return {

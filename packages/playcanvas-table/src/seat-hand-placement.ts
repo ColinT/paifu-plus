@@ -1,4 +1,4 @@
-import { Vec3 } from 'playcanvas';
+import { Quat, Vec3 } from 'playcanvas';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
@@ -29,30 +29,59 @@ export const SEAT_HAND_TILE_WORLD_THICKNESS = DISCARD_TILE_WORLD_THICKNESS;
 
 export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
 
+const DEGREES_TO_RADIANS = Math.PI / 180;
+
+const SEAT_HAND_STANDING_PITCH_DEGREES = -90;
+
 export function getSeatHandTilePitchAlongRow(): number {
   return SEAT_HAND_TILE_PITCH_ALONG_ROW;
 }
 
 /**
  * Standing hand tile: mesh face (+Y) pitched toward {@link towardSeat} so opponents see tile backs
- * toward the table center.
+ * toward the table center. Tuning offsets use seat-planar axes (not Euler addends) so debug sliders
+ * stay intuitive at standing pitch.
  */
-export function getSeatHandTileEulerAnglesForSeat(
+export function getSeatHandTileQuaternionForSeat(
   seatPosition: Vec3,
   compassSeatIndex: number,
-): Vec3 {
+): Quat {
   const basis = getTableSeatViewBasisXZ(seatPosition.x, seatPosition.z);
   const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
-  const pitchOffset = seatTuning[TableSeatHandSeatTuningKey.PitchDegrees];
-  const yawOffset = seatTuning[TableSeatHandSeatTuningKey.YawDegrees];
-  const rollOffset = seatTuning[TableSeatHandSeatTuningKey.RollDegrees];
+  const pitchOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.PitchDegrees];
+  const yawOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.YawDegrees];
+  const rollOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.RollDegrees];
   const baseYawDegrees = getPlanarYawDegreesFromDirection(
     basis.towardSeat.x,
     basis.towardSeat.z,
     0,
     0,
   );
-  return new Vec3(-90 + pitchOffset, baseYawDegrees + yawOffset, rollOffset);
+  const baseRotation = new Quat().setFromEulerAngles(
+    SEAT_HAND_STANDING_PITCH_DEGREES,
+    baseYawDegrees,
+    0,
+  );
+  const worldUp = new Vec3(0, 1, 0);
+  const playerRightAxis = new Vec3(basis.playerRight.x, 0, basis.playerRight.z);
+  playerRightAxis.normalize();
+  const towardSeatAxis = new Vec3(basis.towardSeat.x, 0, basis.towardSeat.z);
+  towardSeatAxis.normalize();
+  const yawRotation = new Quat().setFromAxisAngle(worldUp, yawOffsetDegrees * DEGREES_TO_RADIANS);
+  const pitchRotation = new Quat().setFromAxisAngle(
+    playerRightAxis,
+    pitchOffsetDegrees * DEGREES_TO_RADIANS,
+  );
+  const rollRotation = new Quat().setFromAxisAngle(
+    towardSeatAxis,
+    rollOffsetDegrees * DEGREES_TO_RADIANS,
+  );
+  const tuningRotation = new Quat();
+  tuningRotation.mul2(yawRotation, pitchRotation);
+  tuningRotation.mul(rollRotation);
+  const result = new Quat();
+  result.mul2(tuningRotation, baseRotation);
+  return result;
 }
 
 function getSeatHandSlotOffsetAlongPlayerRight(
