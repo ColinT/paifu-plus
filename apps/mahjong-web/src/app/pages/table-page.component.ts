@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,6 +24,13 @@ import {
   getClaimActionDisplayLabel,
   getClaimActionTrackKey,
 } from '../core/get-claim-action-display-label';
+import {
+  getTableOpenMeldTowardSeatAlignmentPresetLabel,
+  getTableOpenMeldTowardSeatEdgeAlignment,
+  setTableOpenMeldTowardSeatEdgeAlignment,
+  TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
+  type TableOpenMeldTowardSeatAlignmentPreset,
+} from '@paifu/playcanvas-table';
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
@@ -65,6 +73,16 @@ export class TablePageComponent implements AfterViewInit {
   readonly claimActionLabel = getClaimActionDisplayLabel;
   readonly claimActionTrackKey = getClaimActionTrackKey;
 
+  readonly openMeldAlignmentPresets = TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS;
+  readonly openMeldAlignmentPresetLabel = getTableOpenMeldTowardSeatAlignmentPresetLabel;
+  private readonly openMeldTowardSeatAlignmentRevision = signal(0);
+  readonly openMeldTowardSeatAlignmentLabel = computed(() => {
+    this.openMeldTowardSeatAlignmentRevision();
+    return getTableOpenMeldTowardSeatAlignmentPresetLabel(
+      getTableOpenMeldTowardSeatEdgeAlignment(),
+    );
+  });
+
   readonly statusLine = computed(() => {
     const link = this.room.roomLink();
     const matchHand = this.shownMatchHand();
@@ -103,5 +121,19 @@ export class TablePageComponent implements AfterViewInit {
 
   onClaimAction(action: GameAction): void {
     this.room.submitClaimAction(action);
+  }
+
+  isOpenMeldAlignmentPresetActive(preset: TableOpenMeldTowardSeatAlignmentPreset): boolean {
+    const current = getTableOpenMeldTowardSeatEdgeAlignment();
+    return current.faceUp === preset.faceUp && current.calledInPlane === preset.calledInPlane;
+  }
+
+  onOpenMeldAlignmentPreset(preset: TableOpenMeldTowardSeatAlignmentPreset): void {
+    setTableOpenMeldTowardSeatEdgeAlignment({
+      faceUp: preset.faceUp,
+      calledInPlane: preset.calledInPlane,
+    });
+    this.openMeldTowardSeatAlignmentRevision.update((revision) => revision + 1);
+    this.tableBridge.refreshTableViewModel();
   }
 }

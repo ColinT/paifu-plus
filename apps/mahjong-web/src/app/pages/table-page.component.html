@@ -2,6 +2,29 @@
   <a [routerLink]="['/room', roomId()]">← Room</a>
   <span>{{ statusLine() }}</span>
 </header>
+<details class="open-meld-alignment-picker">
+  <summary>Open meld toward-seat alignment (pick one)</summary>
+  <p class="open-meld-alignment-picker__hint">
+    Current:
+    {{ openMeldTowardSeatAlignmentLabel() }}
+  </p>
+  <div
+    class="open-meld-alignment-picker__buttons"
+    role="group"
+    aria-label="Toward-seat edge alignments"
+  >
+    @for (preset of openMeldAlignmentPresets; track preset.presetId) {
+      <button
+        type="button"
+        class="open-meld-alignment-picker__button"
+        [class.open-meld-alignment-picker__button--active]="isOpenMeldAlignmentPresetActive(preset)"
+        (click)="onOpenMeldAlignmentPreset(preset)"
+      >
+        {{ openMeldAlignmentPresetLabel(preset) }}
+      </button>
+    }
+  </div>
+</details>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
   @if (claimWindowActions().length > 0) {

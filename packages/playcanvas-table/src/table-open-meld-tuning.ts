@@ -8,7 +8,7 @@ export type TableOpenMeldTuningValues = Record<TableOpenMeldTuningKey, number>;
 function createDefaultTableOpenMeldTuning(): TableOpenMeldTuningValues {
   return {
     [TableOpenMeldTuningKey.AlongPlayerRight]: 0,
-    [TableOpenMeldTuningKey.AlongTowardSeat]: 0,
+    [TableOpenMeldTuningKey.AlongTowardSeat]: -0.2,
   };
 }
 

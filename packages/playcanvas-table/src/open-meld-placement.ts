@@ -20,7 +20,7 @@ import {
 import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
 import {
   getOpenMeldTileCenterAlongTowardSeatFromBackEdge,
-  OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT,
+  getTableOpenMeldTowardSeatEdgeAlignment,
 } from './table-open-meld-toward-seat-edge.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
 
@@ -52,10 +52,11 @@ export function getOpenMeldTileCenterAlongTowardSeat(
   rowTowardSeatBackEdge: number,
   orientation: TableOpenMeldTileOrientation,
 ): number {
+  const edgeAlignment = getTableOpenMeldTowardSeatEdgeAlignment();
   const edgeReference =
     orientation === TableOpenMeldTileOrientation.CalledInPlane
-      ? OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.calledInPlane
-      : OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.faceUp;
+      ? edgeAlignment.calledInPlane
+      : edgeAlignment.faceUp;
   return getOpenMeldTileCenterAlongTowardSeatFromBackEdge(rowTowardSeatBackEdge, edgeReference);
 }
 
@@ -81,9 +82,9 @@ function getOpenMeldRowTowardSeatBackEdge(
 ): number {
   const handTuning = getTableSeatHandTuningValues();
   const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
-  const handRowCenterAlongTowardSeat =
+  const handRowAlongTowardSeat =
     handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
-  return handRowCenterAlongTowardSeat - DISCARD_TILE_WORLD_DEPTH * 0.5 + meldAlongTowardSeatTuning;
+  return handRowAlongTowardSeat + meldAlongTowardSeatTuning;
 }
 
 export function getOpenMeldSetSpanAlongPlayerRight(

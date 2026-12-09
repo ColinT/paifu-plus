@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-  OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT,
+  getTableOpenMeldTowardSeatEdgeAlignment,
+  TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
   TableOpenMeldTowardSeatEdgeReference,
 } from '../src/table-open-meld-toward-seat-edge.js';
 
 describe('table open meld toward-seat edge', () => {
-  it('uses face-up back + half depth and rotated back - half width', () => {
-    expect(OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.faceUp).toBe(
-      TableOpenMeldTowardSeatEdgeReference.BackEdgePlusHalfDepth,
-    );
-    expect(OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.calledInPlane).toBe(
+  it('lists all face-up and rotated edge alignment combinations', () => {
+    expect(TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS).toHaveLength(16);
+  });
+
+  it('defaults to face-up back + half depth and rotated back - half width', () => {
+    const alignment = getTableOpenMeldTowardSeatEdgeAlignment();
+    expect(alignment.faceUp).toBe(TableOpenMeldTowardSeatEdgeReference.BackEdgePlusHalfDepth);
+    expect(alignment.calledInPlane).toBe(
       TableOpenMeldTowardSeatEdgeReference.BackEdgeMinusHalfWidth,
     );
   });

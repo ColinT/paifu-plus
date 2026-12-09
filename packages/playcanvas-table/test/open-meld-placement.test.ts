@@ -9,14 +9,8 @@ import {
   getOpenMeldTileFootprintAlongPlayerRight,
   getOpenMeldTileCenterAlongTowardSeat,
 } from '../src/open-meld-placement.js';
-import {
-  getSeatHandSlotOffsetAlongPlayerRight,
-  getSeatHandTileCenterWorldXZ,
-} from '../src/seat-hand-placement.js';
-import {
-  DISCARD_TILE_WORLD_DEPTH,
-  DISCARD_TILE_WORLD_WIDTH,
-} from '../src/discard-pond-placement.js';
+import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
+import { DISCARD_TILE_WORLD_WIDTH } from '../src/discard-pond-placement.js';
 import { MeldKind } from '@paifu/game-protocol';
 import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
 
@@ -103,48 +97,6 @@ describe('open meld placement', () => {
     expect(centerDistance01).toBeGreaterThanOrEqual(minCenterDistance01 - 1e-6);
     expect(centerDistance12).toBeGreaterThanOrEqual(minCenterDistance12 - 1e-6);
     expect(centerDistance01).toBeLessThan(minCenterDistance01 + 0.01);
-  });
-
-  it('lines face-up meld center along toward-seat with the hand row center', () => {
-    const seatIndex = 0;
-    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
-    const concealedCount = 11;
-    const normalHandSize = 14;
-    const meld: TableOpenMeld = {
-      kind: MeldKind.Pon,
-      tiles: [
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-      ],
-    };
-    const meldCenter = getOpenMeldTileCenterWorldXZ(
-      seat.x,
-      seat.z,
-      seatIndex,
-      meld,
-      0,
-      [],
-      concealedCount,
-      normalHandSize,
-      normalHandSize,
-    );
-    const handCenter = getSeatHandTileCenterWorldXZ(
-      seat.x,
-      seat.z,
-      seatIndex,
-      0,
-      concealedCount,
-      concealedCount >= normalHandSize,
-      normalHandSize,
-      normalHandSize,
-    );
-    const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
-    const meldAlongTowardSeat =
-      (meldCenter.x - seat.x) * basis.towardSeat.x + (meldCenter.z - seat.z) * basis.towardSeat.z;
-    const handAlongTowardSeat =
-      (handCenter.x - seat.x) * basis.towardSeat.x + (handCenter.z - seat.z) * basis.towardSeat.z;
-    expect(meldAlongTowardSeat).toBeCloseTo(handAlongTowardSeat, 5);
   });
 
   it('places the meld row outside the hand player-right edge', () => {
