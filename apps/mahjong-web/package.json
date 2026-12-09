@@ -30,6 +30,7 @@
     "@paifu/local-development": "*",
     "@paifu/playcanvas-table": "*",
     "@paifu/rulesets": "*",
+    "@paifu/tiles": "*",
     "playcanvas": "^2.24.3",
     "firebase": "^12.18.0",
     "rxjs": "~7.8.0",

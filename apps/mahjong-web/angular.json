@@ -23,6 +23,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "preserveSymlinks": true,
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -71,9 +72,7 @@
             },
             "development": {
               "buildTarget": "mahjong-web:build:development",
-              "prebundle": {
-                "exclude": ["@paifu/playcanvas-table"]
-              }
+              "prebundle": false
             }
           },
           "defaultConfiguration": "development"
