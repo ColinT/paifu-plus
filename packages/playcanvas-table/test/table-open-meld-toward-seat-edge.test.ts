@@ -1,23 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
+  OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT,
   TableOpenMeldTowardSeatEdgeReference,
 } from '../src/table-open-meld-toward-seat-edge.js';
 
 describe('table open meld toward-seat edge', () => {
-  it('lists all face-up and rotated edge alignment combinations', () => {
-    expect(TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS).toHaveLength(16);
-    const presetIds = new Set(
-      TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS.map((preset) => preset.presetId),
+  it('uses face-up back + half depth and rotated back - half width', () => {
+    expect(OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.faceUp).toBe(
+      TableOpenMeldTowardSeatEdgeReference.BackEdgePlusHalfDepth,
     );
-    expect(presetIds.size).toBe(16);
-    for (const faceUp of Object.values(TableOpenMeldTowardSeatEdgeReference)) {
-      for (const calledInPlane of Object.values(TableOpenMeldTowardSeatEdgeReference)) {
-        const match = TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS.find(
-          (preset) => preset.faceUp === faceUp && preset.calledInPlane === calledInPlane,
-        );
-        expect(match).toBeDefined();
-      }
-    }
+    expect(OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.calledInPlane).toBe(
+      TableOpenMeldTowardSeatEdgeReference.BackEdgeMinusHalfWidth,
+    );
   });
 });

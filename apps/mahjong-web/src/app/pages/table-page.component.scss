@@ -14,56 +14,6 @@
   padding: 0 0 0.5rem;
 }
 
-.open-meld-alignment-picker {
-  flex-shrink: 0;
-  margin: 0 0 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 0.35rem;
-  background: rgb(24 28 34 / 90%);
-  color: #d8dde3;
-  font-size: 0.8rem;
-
-  summary {
-    cursor: pointer;
-    user-select: none;
-  }
-
-  &__hint {
-    margin: 0.5rem 0 0.35rem;
-    color: #a8b0ba;
-    font-size: 0.78rem;
-  }
-
-  &__buttons {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 0.35rem;
-    margin-top: 0.35rem;
-  }
-
-  &__button {
-    padding: 0.35rem 0.5rem;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 0.25rem;
-    background: rgb(36 42 50);
-    color: #e4e8ed;
-    cursor: pointer;
-    font-size: 0.72rem;
-    line-height: 1.25;
-    text-align: left;
-
-    &:hover {
-      border-color: rgb(120 160 220 / 45%);
-    }
-
-    &--active {
-      border-color: rgb(100 170 255 / 75%);
-      background: rgb(44 62 88);
-    }
-  }
-}
-
 .table-canvas-wrap {
   position: relative;
   flex: 1;

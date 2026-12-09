@@ -28,13 +28,8 @@ export {
   type TableOpenMeldTuningValues,
 } from './table-open-meld-tuning.js';
 export {
-  getTableOpenMeldTowardSeatAlignmentPresetLabel,
-  getTableOpenMeldTowardSeatEdgeAlignment,
-  getTableOpenMeldTowardSeatEdgeShortLabel,
-  setTableOpenMeldTowardSeatEdgeAlignment,
-  TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
+  OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT,
   TableOpenMeldTowardSeatEdgeReference,
-  type TableOpenMeldTowardSeatAlignmentPreset,
   type TableOpenMeldTowardSeatEdgeAlignment,
 } from './table-open-meld-toward-seat-edge.js';
 export { getOpenMeldCalledTileIndex } from './get-open-meld-called-tile-index.js';

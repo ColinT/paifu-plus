@@ -20,7 +20,7 @@ import {
 import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
 import {
   getOpenMeldTileCenterAlongTowardSeatFromBackEdge,
-  getTableOpenMeldTowardSeatEdgeAlignment,
+  OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT,
 } from './table-open-meld-toward-seat-edge.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
 
@@ -52,12 +52,38 @@ export function getOpenMeldTileCenterAlongTowardSeat(
   rowTowardSeatBackEdge: number,
   orientation: TableOpenMeldTileOrientation,
 ): number {
-  const edgeAlignment = getTableOpenMeldTowardSeatEdgeAlignment();
   const edgeReference =
     orientation === TableOpenMeldTileOrientation.CalledInPlane
-      ? edgeAlignment.calledInPlane
-      : edgeAlignment.faceUp;
+      ? OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.calledInPlane
+      : OPEN_MELD_TOWARD_SEAT_EDGE_ALIGNMENT.faceUp;
   return getOpenMeldTileCenterAlongTowardSeatFromBackEdge(rowTowardSeatBackEdge, edgeReference);
+}
+
+function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
+  slotCount: number,
+  isTsumoSlot: boolean,
+  layoutReferenceSlotCount: number,
+  normalHandSize: number,
+): number {
+  const rightHandTileCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
+    0,
+    slotCount,
+    isTsumoSlot,
+    layoutReferenceSlotCount,
+    normalHandSize,
+  );
+  return rightHandTileCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
+}
+
+function getOpenMeldRowTowardSeatBackEdge(
+  compassSeatIndex: number,
+  meldAlongTowardSeatTuning: number,
+): number {
+  const handTuning = getTableSeatHandTuningValues();
+  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const handRowCenterAlongTowardSeat =
+    handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
+  return handRowCenterAlongTowardSeat - DISCARD_TILE_WORLD_DEPTH * 0.5 + meldAlongTowardSeatTuning;
 }
 
 export function getOpenMeldSetSpanAlongPlayerRight(
@@ -100,12 +126,14 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
 }
 
 function getOpenMeldSetStartAlongPlayerRight(
-  rightHandAlongPlayerRight: number,
+  handRowPlayerRightEdgeAlongPlayerRight: number,
   meldTuningAlongPlayerRight: number,
   priorMeldsInSeat: readonly TableOpenMeld[],
 ): number {
   let meldSetStart =
-    rightHandAlongPlayerRight + OPEN_MELD_GAP_BEYOND_HAND_ROW + meldTuningAlongPlayerRight;
+    handRowPlayerRightEdgeAlongPlayerRight +
+    OPEN_MELD_GAP_BEYOND_HAND_ROW +
+    meldTuningAlongPlayerRight;
   for (const priorMeld of priorMeldsInSeat) {
     meldSetStart +=
       getOpenMeldSetSpanAlongPlayerRight(priorMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
@@ -126,8 +154,7 @@ export function getOpenMeldTileCenterWorldXZ(
 ): { readonly x: number; readonly z: number } {
   const slotCount = Math.max(concealedLayoutSlotCount, 1);
   const isTsumoSlot = slotCount >= normalHandSize;
-  const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-    0,
+  const handRowPlayerRightEdgeAlongPlayerRight = getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
     slotCount,
     isTsumoSlot,
     layoutReferenceSlotCount,
@@ -135,7 +162,7 @@ export function getOpenMeldTileCenterWorldXZ(
   );
   const meldTuning = getTableOpenMeldTuningValues();
   const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
-    rightHandAlongPlayerRight,
+    handRowPlayerRightEdgeAlongPlayerRight,
     meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
     priorMeldsInSeat,
   );
@@ -144,14 +171,13 @@ export function getOpenMeldTileCenterWorldXZ(
     getOpenMeldTileCenterOffsetAlongPlayerRightInSet(meld.tiles, tileIndexInMeld);
 
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const handTuning = getTableSeatHandTuningValues();
   const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
   const alongPlayerRight =
     tileAlongPlayerRight + seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
-  const rowTowardSeatBackEdge =
-    handTuning.rowOffsetAlongTowardSeat +
-    seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat] +
-    meldTuning[TableOpenMeldTuningKey.AlongTowardSeat];
+  const rowTowardSeatBackEdge = getOpenMeldRowTowardSeatBackEdge(
+    compassSeatIndex,
+    meldTuning[TableOpenMeldTuningKey.AlongTowardSeat],
+  );
   const meldTile = meld.tiles[tileIndexInMeld];
   if (meldTile === undefined) {
     throw new Error('open meld tile index is out of range');
