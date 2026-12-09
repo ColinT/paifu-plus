@@ -8,6 +8,7 @@ import {
   StandardMaterial,
   Vec3,
 } from 'playcanvas';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 
@@ -50,7 +51,7 @@ export function createTableCompassSeatAnchors(
 
     const marker = new Entity('marker');
     const meshInstance = new MeshInstance(cylinderMesh, createColoredMaterial(new Color(1, 1, 1)));
-    marker.addComponent('render', { meshInstances: [meshInstance] });
+    marker.addComponent(PlayCanvasEntityComponentName.Render, { meshInstances: [meshInstance] });
     marker.setLocalScale(0.6, 0.08, 0.6);
     anchor.addChild(marker);
 

@@ -12,6 +12,8 @@ export interface MatchRuleset {
    * separated draw / tsumo slot). Used for deals and default UI layout — not a cap after kan or kita.
    */
   readonly normalHandSize: number;
+  /** Six-sided dice rolled to determine the wall break point (standard yonma riichi: 2). */
+  readonly diceCount: number;
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly matchEngine: MatchEnginePolicy;

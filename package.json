@@ -26,6 +26,7 @@
     "format:check": "prettier --check .",
     "check:editorconfig": "editorconfig-checker",
     "check:no-string-unions": "node scripts/check-no-string-literal-unions.mjs",
+    "check:no-numeric-enums": "node scripts/check-no-numeric-enums.mjs",
     "check:naming": "node scripts/check-naming-conventions.mjs",
     "smoke:game-server": "node scripts/smoke-game-server.mjs",
     "prepare": "husky"

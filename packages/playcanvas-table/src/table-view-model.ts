@@ -28,11 +28,24 @@ export type TableSeatView = {
   readonly discards: readonly TableDiscardPondTile[];
 };
 
+/** Six-sided dice rolled this hand to determine the wall break point. */
+export type TableDiceRoll = {
+  readonly values: readonly number[];
+  readonly total: number;
+};
+
 export type TableCompassCenter = {
   /** Center title, e.g. round wind and hand index within the round. */
   readonly roundTitle: string;
   readonly riichiSticks: number;
   readonly wallRemaining: number;
+  readonly diceRoll: TableDiceRoll;
+};
+
+/** Where the dice roll broke the combined wall ring (compass seat index: 0=East .. 3=North). */
+export type TableWallBreak = {
+  readonly brokenCompassSeatIndex: number;
+  readonly stackIndexFromPlayerRight: number;
 };
 
 /** Host-neutral snapshot for the 3D table (no Angular / WebSocket types). */
@@ -41,6 +54,7 @@ export type TableViewModel = {
   readonly phaseLabel: string;
   readonly selfOriginalSeat: OriginalSeat | null;
   readonly compassCenter: TableCompassCenter;
+  readonly wallBreak: TableWallBreak;
   /** Ruleset baseline full-hand concealed count (not an upper bound after kan or kita). */
   readonly normalHandSize: number;
   readonly rulesetId: string;

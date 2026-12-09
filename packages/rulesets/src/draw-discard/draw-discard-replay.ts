@@ -65,6 +65,8 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     honba: deal.honba,
     riichiSticks: deal.riichiSticks,
     dealerOriginalSeat,
+    diceRoll: deal.diceRoll,
+    wallBreak: deal.wallBreak,
     players,
     wall: [...deal.wall],
     deadWall: [],

@@ -3,12 +3,16 @@ import type { TileId } from '@paifu/tiles';
 import { ORIGINAL_SEATS_COMPASS_ORDER } from './seats/original-seat.js';
 import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
+import type { DiceRoll } from './dice-roll.js';
+import type { WallBreak } from './wall-break.js';
 
 function kyokuBase(kyoku: KyokuState): {
   round: number;
   honba: number;
   riichiSticks: number;
   dealerOriginalSeat: KyokuState['dealerOriginalSeat'];
+  diceRoll: DiceRoll;
+  wallBreak: WallBreak;
   doraIndicators: readonly TileId[];
   wallRemaining: number;
 } {
@@ -17,6 +21,8 @@ function kyokuBase(kyoku: KyokuState): {
     honba: kyoku.honba,
     riichiSticks: kyoku.riichiSticks,
     dealerOriginalSeat: kyoku.dealerOriginalSeat,
+    diceRoll: kyoku.diceRoll,
+    wallBreak: kyoku.wallBreak,
     doraIndicators: [...kyoku.doraIndicators],
     wallRemaining: kyoku.wall.length,
   };

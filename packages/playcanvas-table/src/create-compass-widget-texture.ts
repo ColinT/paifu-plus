@@ -6,6 +6,9 @@ import {
   COMPASS_WIDGET_CORNER_CUT_PX,
   COMPASS_WIDGET_DEALER_MARKER_INSET_FROM_BADGE_CORNER_PX,
   COMPASS_WIDGET_DEALER_MARKER_RADIUS_PX,
+  COMPASS_WIDGET_DICE_ROLL_CENTER_Y_OFFSET_PX,
+  COMPASS_WIDGET_DICE_ROLL_FONT_SIZE_PX,
+  COMPASS_WIDGET_DICE_ROLL_FONT_WEIGHT,
   COMPASS_WIDGET_PANEL_INSET_PX,
   COMPASS_WIDGET_PANEL_STROKE_WIDTH_PX,
   COMPASS_WIDGET_RIICHI_LABEL_FONT_SIZE_PX,
@@ -38,11 +41,13 @@ import {
   type CompassWidgetSlotLayoutPx,
 } from './compass-widget-texture-dimensions.js';
 import { TableCompassWidgetSlot } from './table-compass-widget-slot.js';
+import type { TableDiceRoll } from './table-view-model.js';
 
 const COMPASS_WIDGET_PANEL_FILL = '#16181e';
 const COMPASS_WIDGET_PANEL_STROKE = 'rgba(255, 255, 255, 0.14)';
 const COMPASS_WIDGET_ROUND_TITLE_COLOR = '#5aa2e8';
 const COMPASS_WIDGET_WALL_COUNT_COLOR = '#5aa2e8';
+const COMPASS_WIDGET_DICE_ROLL_COLOR = '#ece2cc';
 const COMPASS_WIDGET_SCORE_COLOR_SELF = '#e8c862';
 const COMPASS_WIDGET_SCORE_COLOR_OPPONENT = '#ece2cc';
 const COMPASS_WIDGET_FONT_FAMILY = 'system-ui, Segoe UI, sans-serif';
@@ -75,6 +80,7 @@ export function createCompassWidgetTexture(
 
   drawCompassWidgetPanel(context);
   drawCompassWidgetCenter(context, widget.roundTitle, widget.wallRemaining);
+  drawCompassWidgetDiceRoll(context, widget.diceRoll);
   drawCompassWidgetRiichiSticks(context, widget.riichiSticks);
 
   for (const slot of [
@@ -147,6 +153,22 @@ function drawCompassWidgetCenter(
     `× ${wallRemaining}`,
     center,
     center + COMPASS_WIDGET_WALL_COUNT_CENTER_Y_OFFSET_PX,
+  );
+}
+
+function drawCompassWidgetDiceRoll(
+  context: CanvasRenderingContext2D,
+  diceRoll: TableDiceRoll,
+): void {
+  const center = COMPASS_WIDGET_TEXTURE_CENTER_PX;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillStyle = COMPASS_WIDGET_DICE_ROLL_COLOR;
+  context.font = `${COMPASS_WIDGET_DICE_ROLL_FONT_WEIGHT} ${COMPASS_WIDGET_DICE_ROLL_FONT_SIZE_PX}px ${COMPASS_WIDGET_FONT_FAMILY}`;
+  context.fillText(
+    `⚅ ${diceRoll.values.join(' + ')} = ${diceRoll.total}`,
+    center,
+    center + COMPASS_WIDGET_DICE_ROLL_CENTER_Y_OFFSET_PX,
   );
 }
 

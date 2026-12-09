@@ -9,14 +9,15 @@ import {
 import type { TileId } from '@paifu/game-protocol';
 import {
   createDiscardPondTileFaceMaterial,
-  getDiscardTileSideCaramelColor,
-  getDiscardTileSideCreamColor,
   setDiscardPondTileFaceMaterial,
-  setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
 import {
+  applyDiscardPondTileBodyMaterials,
+  type DiscardPondTileBodyMaterials,
+} from './discard-pond-tile-body-materials.js';
+import {
   createDiscardPondTile3D,
-  createSharedDiscardPondTileMeshes,
+  type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
@@ -31,6 +32,7 @@ type DiscardPondPoolSlot = {
   readonly discardIndex: number;
   readonly entity: Entity;
   readonly topFaceEntity: Entity;
+  readonly bodyMaterials: DiscardPondTileBodyMaterials;
   tileId: TileId | undefined;
   displayLabel: string;
   isTsumogiri: boolean;
@@ -46,9 +48,9 @@ export function createTableDiscardPonds(
   application: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
+  sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(application);
 
   function getSeatPosition(seatIndex: number): Vec3 {
     return COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
@@ -71,6 +73,7 @@ export function createTableDiscardPonds(
       discardIndex,
       entity: build.root,
       topFaceEntity: build.topFaceEntity,
+      bodyMaterials: build.bodyMaterials,
       tileId: undefined,
       displayLabel: '',
       isTsumogiri: false,
@@ -156,22 +159,7 @@ export function createTableDiscardPonds(
       if (poolSlot.faceMaterial !== undefined) {
         setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
       }
-      let bodyRender: Entity['render'] = undefined;
-      for (const child of poolSlot.entity.children) {
-        if (child instanceof Entity && child.name === 'body') {
-          bodyRender = child.render;
-          break;
-        }
-      }
-      const bodyMeshInstances = bodyRender?.meshInstances ?? [];
-      const caramelMaterial = bodyMeshInstances[0]?.material;
-      if (caramelMaterial instanceof StandardMaterial) {
-        setHandTileSolidColorMaterial(caramelMaterial, getDiscardTileSideCaramelColor());
-      }
-      const creamMaterial = bodyMeshInstances[1]?.material;
-      if (creamMaterial instanceof StandardMaterial) {
-        setHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
-      }
+      applyDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
     }
   }
 

@@ -5,10 +5,29 @@ export const DEFAULT_DISCARD_POND_GAP_BEYOND_COMPASS_WIDGET = 0.1;
 export const DEFAULT_DISCARD_TILE_TSUMOGIRI_FACE_EMISSIVE_GAIN = 0.85;
 
 export enum TableDiscardAlignmentSeatIndex {
-  East = 0,
-  South = 1,
-  West = 2,
-  North = 3,
+  East = 'east',
+  South = 'south',
+  West = 'west',
+  North = 'north',
+}
+
+/** Index by raw compass seat index (0=East, 1=South, 2=West, 3=North). */
+const TABLE_DISCARD_ALIGNMENT_SEAT_INDICES_IN_COMPASS_ORDER: readonly TableDiscardAlignmentSeatIndex[] =
+  [
+    TableDiscardAlignmentSeatIndex.East,
+    TableDiscardAlignmentSeatIndex.South,
+    TableDiscardAlignmentSeatIndex.West,
+    TableDiscardAlignmentSeatIndex.North,
+  ];
+
+function getTableDiscardAlignmentSeatIndexForCompassSeatIndex(
+  compassSeatIndex: number,
+): TableDiscardAlignmentSeatIndex {
+  const seatIndex = TABLE_DISCARD_ALIGNMENT_SEAT_INDICES_IN_COMPASS_ORDER[compassSeatIndex];
+  if (seatIndex === undefined) {
+    throw new Error(`Compass seat index ${compassSeatIndex} is out of range.`);
+  }
+  return seatIndex;
 }
 
 export enum TableDiscardAlignmentSeatOffsetKey {
@@ -62,17 +81,9 @@ export function getTableDiscardAlignmentTuningValues(): TableDiscardAlignmentTun
 }
 
 export function getTableDiscardAlignmentSeatOffsetsForSeat(
-  seatIndex: number,
+  compassSeatIndex: number,
 ): TableDiscardAlignmentSeatOffsets {
   const values = getTableDiscardAlignmentTuningValues();
-  if (seatIndex === TableDiscardAlignmentSeatIndex.South) {
-    return values.seatOffsets[TableDiscardAlignmentSeatIndex.South];
-  }
-  if (seatIndex === TableDiscardAlignmentSeatIndex.West) {
-    return values.seatOffsets[TableDiscardAlignmentSeatIndex.West];
-  }
-  if (seatIndex === TableDiscardAlignmentSeatIndex.North) {
-    return values.seatOffsets[TableDiscardAlignmentSeatIndex.North];
-  }
-  return values.seatOffsets[TableDiscardAlignmentSeatIndex.East];
+  const seatIndex = getTableDiscardAlignmentSeatIndexForCompassSeatIndex(compassSeatIndex);
+  return values.seatOffsets[seatIndex];
 }

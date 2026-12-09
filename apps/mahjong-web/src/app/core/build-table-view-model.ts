@@ -56,6 +56,13 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     roundTitle: `${roundWindLabel} ${handInRound}`,
     riichiSticks: kyoku.riichiSticks,
     wallRemaining: kyoku.wallRemaining,
+    diceRoll: { values: kyoku.diceRoll.values, total: kyoku.diceRoll.total },
+  };
+  const wallBreak = {
+    brokenCompassSeatIndex: ORIGINAL_SEATS_COMPASS_ORDER.indexOf(
+      kyoku.wallBreak.brokenOriginalSeat,
+    ),
+    stackIndexFromPlayerRight: kyoku.wallBreak.stackIndexFromPlayerRight,
   };
 
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
@@ -99,6 +106,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     phaseLabel: matchHand.kyoku.phase,
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,
+    wallBreak,
     normalHandSize,
     rulesetId: snapshot.rulesetId,
     tileCatalog: snapshot.tileCatalog,

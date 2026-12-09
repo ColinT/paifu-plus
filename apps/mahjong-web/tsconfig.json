@@ -14,14 +14,21 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "@paifu/array": ["../../packages/array/src/index.ts"],
       "@paifu/game-protocol": ["../../packages/game-protocol/src/index.ts"],
+      "@paifu/http": ["../../packages/http/src/index.ts"],
       "@paifu/local-development": ["../../packages/local-development/src/index.ts"],
       "@paifu/oauth-exchange/exchange-oauth-sign-in-contract": [
         "../../packages/oauth-exchange/src/exchange-oauth-sign-in-contract.ts"
       ],
       "@paifu/oauth-exchange/exchange-oauth-sign-in-request-payload": [
         "../../packages/oauth-exchange/src/exchange-oauth-sign-in-request-payload.ts"
-      ]
+      ],
+      "@paifu/parse": ["../../packages/parse/src/index.ts"],
+      "@paifu/playcanvas-table": ["../../packages/playcanvas-table/src/index.ts"],
+      "@paifu/riichi-core": ["../../packages/riichi-core/src/index.ts"],
+      "@paifu/rulesets": ["../../packages/rulesets/src/index.ts"],
+      "@paifu/tiles": ["../../packages/tiles/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

@@ -3,6 +3,7 @@ import { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { HandEnd } from './parse-hand-end.js';
 import { parseHandEndInCatalog } from './parse-hand-end.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
@@ -18,11 +19,25 @@ export type KyokuLastDiscard = {
   readonly seat: OriginalSeat;
 };
 
+/** Six-sided dice rolled to determine the wall break point. */
+export type KyokuDiceRoll = {
+  readonly values: readonly number[];
+  readonly total: number;
+};
+
+/** Where the dice roll broke the combined wall ring (perimeter order East, North, West, South). */
+export type KyokuWallBreak = {
+  readonly brokenOriginalSeat: OriginalSeat;
+  readonly stackIndexFromPlayerRight: number;
+};
+
 type KyokuBase = {
   readonly round: number;
   readonly honba: number;
   readonly riichiSticks: number;
   readonly dealerOriginalSeat: OriginalSeat;
+  readonly diceRoll: KyokuDiceRoll;
+  readonly wallBreak: KyokuWallBreak;
   readonly doraIndicators: readonly TileId[];
   readonly wallRemaining: number;
 };
@@ -67,6 +82,8 @@ function parseKyokuBase(
       record['dealerOriginalSeat'],
       `kyoku.dealerOriginalSeat must be one of: ${originalSeatsAllowed}`,
     ),
+    diceRoll: parseKyokuDiceRoll(record['diceRoll']),
+    wallBreak: parseKyokuWallBreak(record['wallBreak'], originalSeatsAllowed),
     doraIndicators: parseKyokuDoraIndicators(record['doraIndicators'], catalog, tileIdsAllowed),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
@@ -91,6 +108,28 @@ function parseKyokuDoraIndicators(
       (tileId) => `kyoku.doraIndicators[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
+}
+
+function parseKyokuDiceRoll(raw: unknown): KyokuDiceRoll {
+  const diceRollRecord = parseRecordOrThrow(raw, 'kyoku.diceRoll must be an object');
+  return {
+    values: parseNumberArrayOrThrow(diceRollRecord['values'], 'kyoku.diceRoll.values'),
+    total: parseNumberOrThrow(diceRollRecord['total'], 'kyoku.diceRoll.total must be a number'),
+  };
+}
+
+function parseKyokuWallBreak(raw: unknown, originalSeatsAllowed: string): KyokuWallBreak {
+  const wallBreakRecord = parseRecordOrThrow(raw, 'kyoku.wallBreak must be an object');
+  return {
+    brokenOriginalSeat: parseOriginalSeat(
+      wallBreakRecord['brokenOriginalSeat'],
+      `kyoku.wallBreak.brokenOriginalSeat must be one of: ${originalSeatsAllowed}`,
+    ),
+    stackIndexFromPlayerRight: parseNumberOrThrow(
+      wallBreakRecord['stackIndexFromPlayerRight'],
+      'kyoku.wallBreak.stackIndexFromPlayerRight must be a number',
+    ),
+  };
 }
 
 function parseKyokuLastDiscard(raw: unknown, catalog: TileCatalogMembership): KyokuLastDiscard {

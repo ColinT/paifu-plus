@@ -20,6 +20,7 @@ import {
   createTableFeltFaceMaterial,
   setTableFeltFaceMaterial,
 } from './hand-tile-materials.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { TableCompassWidgetSlot } from './table-compass-widget-slot.js';
 import { TABLE_COMPASS_WIDGET_WORLD_HALF_EXTENT, TABLE_FELT_TOP_Y } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
@@ -82,6 +83,8 @@ function getCompassWidgetModelKey(widgetModel: TableCompassWidgetModel): string 
     widgetModel.roundTitle,
     widgetModel.wallRemaining,
     widgetModel.riichiSticks,
+    widgetModel.diceRoll.values.join(','),
+    widgetModel.diceRoll.total,
     TableCompassWidgetSlot.Bottom,
     serializeSeatSlot(widgetModel.slots[TableCompassWidgetSlot.Bottom]),
     TableCompassWidgetSlot.Right,
@@ -118,7 +121,9 @@ function createCompassWidgetPlane(application: AppBase, root: Entity): CompassWi
     }),
   );
   const material = createHandTileSolidColorMaterial(new Color(0.1, 0.11, 0.13));
-  entity.addComponent('render', { meshInstances: [new MeshInstance(mesh, material)] });
+  entity.addComponent(PlayCanvasEntityComponentName.Render, {
+    meshInstances: [new MeshInstance(mesh, material)],
+  });
   root.addChild(entity);
   return {
     entity,

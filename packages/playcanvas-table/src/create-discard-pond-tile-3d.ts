@@ -1,9 +1,14 @@
 import { type AppBase, Entity, MeshInstance, type Mesh } from 'playcanvas';
+import { createHandTileTopCreamMaterial } from './hand-tile-materials.js';
 import {
-  createDiscardTileSideCaramelMaterial,
-  createDiscardTileSideCreamMaterial,
-  createHandTileTopCreamMaterial,
-} from './hand-tile-materials.js';
+  createDiscardPondTileBodyMaterials,
+  type DiscardPondTileBodyMaterials,
+} from './discard-pond-tile-body-materials.js';
+import {
+  DiscardPondTileRootEntityName,
+  FaceDownBevelTileChildEntityName,
+} from './face-down-bevel-tile-entity-name.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
@@ -12,15 +17,18 @@ import {
 } from './table-world-layout.js';
 
 /** Tiny lift for depth bias; cap shares the wall footprint so gaps stay invisible. */
-const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
+export const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
+  readonly bodyEntity: Entity;
   readonly topFaceEntity: Entity;
+  readonly bodyMaterials: DiscardPondTileBodyMaterials;
 };
 
 export type SharedDiscardPondTileMeshes = {
   readonly lowerBodyMesh: Mesh;
+  readonly bottomBodyMesh: Mesh;
   readonly upperBodyMesh: Mesh;
   readonly topFaceMesh: Mesh;
 };
@@ -30,25 +38,27 @@ export function createDiscardPondTile3D(
   sharedMeshes: SharedDiscardPondTileMeshes,
 ): DiscardPondTile3DBuild {
   void application;
-  const root = new Entity('discard-tile-3d');
+  const root = new Entity(DiscardPondTileRootEntityName.Root);
+  const bodyMaterials = createDiscardPondTileBodyMaterials();
 
-  const bodyEntity = new Entity('body');
-  bodyEntity.addComponent('render', {
+  const bodyEntity = new Entity(FaceDownBevelTileChildEntityName.Body);
+  bodyEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [
-      new MeshInstance(sharedMeshes.lowerBodyMesh, createDiscardTileSideCaramelMaterial()),
-      new MeshInstance(sharedMeshes.upperBodyMesh, createDiscardTileSideCreamMaterial()),
+      new MeshInstance(sharedMeshes.lowerBodyMesh, bodyMaterials.sideCaramelMaterial),
+      new MeshInstance(sharedMeshes.bottomBodyMesh, bodyMaterials.sideCaramelMaterial),
+      new MeshInstance(sharedMeshes.upperBodyMesh, bodyMaterials.sideCreamMaterial),
     ],
   });
   root.addChild(bodyEntity);
 
-  const topFaceEntity = new Entity('top-face');
+  const topFaceEntity = new Entity(FaceDownBevelTileChildEntityName.TopFace);
   topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
-  topFaceEntity.addComponent('render', {
+  topFaceEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, createHandTileTopCreamMaterial())],
   });
   root.addChild(topFaceEntity);
 
-  return { root, topFaceEntity };
+  return { root, bodyEntity, topFaceEntity, bodyMaterials };
 }
 
 /**
@@ -66,6 +76,7 @@ export function createSharedDiscardPondTileMeshes(
   );
   return {
     lowerBodyMesh: banded.lowerMesh,
+    bottomBodyMesh: banded.bottomMesh,
     upperBodyMesh: banded.upperMesh,
     topFaceMesh: banded.topFaceMesh,
   };

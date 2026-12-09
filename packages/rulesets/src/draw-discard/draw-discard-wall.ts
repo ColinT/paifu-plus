@@ -11,17 +11,25 @@ import {
   type MatchTileset,
   type TileId,
 } from '@paifu/riichi-core';
+import { rollDice } from './dice-roll.js';
+import { computeWallBreak, rotateWallToLiveStart, WALL_TILES_PER_STACK } from './wall-break.js';
 
 /** One live wall only (no dead wall / dora) for the draw-discard demo. */
 export function generateDrawDiscardDeal(params: {
   tileset: MatchTileset;
   seed: string;
   normalHandSize: number;
+  diceCount: number;
 }): DealKyokuEvent {
   const catalog = params.tileset.catalog;
   const dealerOriginalSeat = OriginalSeat.East;
-  const shuffled = shuffleWall([...params.tileset.wall], seededRandom(params.seed));
-  let liveWall = shuffled;
+  const random = seededRandom(params.seed);
+  const diceRoll = rollDice(params.diceCount, random);
+  const shuffled = shuffleWall([...params.tileset.wall], random);
+  const stacksPerSide =
+    shuffled.length / (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
+  const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
+  let liveWall = rotateWallToLiveStart(shuffled, wallBreak, stacksPerSide);
   const concealed: Partial<Record<OriginalSeat, TileId[]>> = {};
 
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
@@ -43,6 +51,8 @@ export function generateDrawDiscardDeal(params: {
     roundIndex: 0,
     honba: 0,
     riichiSticks: 0,
+    diceRoll,
+    wallBreak,
     concealed,
     wall: liveWall,
     deadWall: [],

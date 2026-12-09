@@ -21,7 +21,10 @@ import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
+import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
+import { createTableWall } from './create-table-wall.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
   createHandTileSolidColorMaterial,
   getTableLightingTuningValues,
@@ -32,10 +35,11 @@ import {
   createDefaultTableLightingTuning,
 } from './table-lighting-tuning.js';
 import {
-  TABLE_CAMERA_FOV,
-  TABLE_CAMERA_POSITION,
-  TABLE_WORLD_EXTENT,
-} from './table-world-layout.js';
+  applyTableCameraFramingForCompassSeatIndex,
+  getCompassSeatIndexForOriginalSeat,
+} from './table-camera-framing.js';
+import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
+import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 
 export type TableSceneOptions = {
@@ -66,6 +70,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   applyTableLightingToPlayCanvasScene(app, lightingTuning);
 
   const tableCamera = createCamera(app, lightingTuning);
+  let selfCompassSeatIndex = 0;
+  applyTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
@@ -88,7 +94,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   let hoveredHandTileIndex: number | undefined;
 
-  const discardPonds = createTableDiscardPonds(app, tileTextureCache, compassSeats.getSeatAnchor);
+  const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
+  const discardPonds = createTableDiscardPonds(
+    app,
+    tileTextureCache,
+    compassSeats.getSeatAnchor,
+    sharedDiscardMeshes,
+  );
+  const tableWall = createTableWall(app, sharedDiscardMeshes, compassSeats.getSeatAnchor);
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -114,10 +127,27 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
   resizeObserver.observe(canvas);
 
+  function applyTableCameraView(): void {
+    applyTableCameraFramingForCompassSeatIndex(
+      tableCamera,
+      selfCompassSeatIndex,
+      getTableCameraTuningValues(),
+    );
+  }
+
   const syncViewModel = (viewModel: TableViewModel): void => {
+    selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
+    applyTableCameraView();
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
+    discardPonds.setDiscardPondFaceMaterials();
+    tableWall.setWallBreak(
+      viewModel.wallBreak.brokenCompassSeatIndex,
+      viewModel.wallBreak.stackIndexFromPlayerRight,
+    );
+    tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
+    tableWall.setWallTileMaterials();
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);
@@ -142,7 +172,7 @@ function createMeshEntity(
 ): Entity {
   const meshInstance = new MeshInstance(mesh, material);
   const entity = new Entity(name);
-  entity.addComponent('render', { meshInstances: [meshInstance] });
+  entity.addComponent(PlayCanvasEntityComponentName.Render, { meshInstances: [meshInstance] });
   return entity;
 }
 
@@ -151,14 +181,12 @@ function createCamera(
   tuning: ReturnType<typeof createDefaultTableLightingTuning>,
 ): Entity {
   const camera = new Entity('camera');
-  camera.addComponent('camera', {
+  camera.addComponent(PlayCanvasEntityComponentName.Camera, {
     clearColor: new Color(tuning.cameraClearRed, tuning.cameraClearGreen, tuning.cameraClearBlue),
-    fov: TABLE_CAMERA_FOV,
+    fov: getTableCameraTuningValues()[TableCameraTuningKey.FieldOfViewDegrees],
     nearClip: 0.1,
     farClip: 100,
   });
-  camera.setPosition(TABLE_CAMERA_POSITION.x, TABLE_CAMERA_POSITION.y, TABLE_CAMERA_POSITION.z);
-  camera.lookAt(0, 0, 0);
   app.root.addChild(camera);
   return camera;
 }

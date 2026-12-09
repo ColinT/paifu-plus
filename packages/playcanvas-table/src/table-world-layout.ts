@@ -22,8 +22,10 @@ export const TABLE_SURFACE_THICKNESS = 0.15;
 
 export { TABLE_FELT_TOP_Y };
 
-export const TABLE_CAMERA_POSITION = new Vec3(0, 5.6, 4.35);
-export const TABLE_CAMERA_FOV = 36;
+export {
+  getTableCameraLookAtForCompassSeatIndex,
+  getTableCameraWorldPositionForCompassSeatIndex,
+} from './table-camera-framing.js';
 
 /**
  * Compass seats: East, South, West, North (matches {@link ORIGINAL_SEATS_COMPASS_ORDER} index).

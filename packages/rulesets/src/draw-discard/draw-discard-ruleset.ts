@@ -10,6 +10,7 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   tileset: ladderYonmaDrawDiscardTileset(),
   seatCount: 4,
   normalHandSize: 14,
+  diceCount: 2,
   startingScore: 25_000,
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
   matchEngine: drawDiscardMatchEngine,

@@ -1,3 +1,4 @@
+export { getFirebaseAuth, initializeFirebaseAdmin } from './initialize-firebase-admin.js';
 export { AuthenticationProviderId } from './authentication-provider-id.js';
 export { AuthProviderLinkState, buildAuthProviderLinkSlug } from './auth-provider-link-record.js';
 export {
