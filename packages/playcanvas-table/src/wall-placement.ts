@@ -1,6 +1,5 @@
 import { Vec3 } from 'playcanvas';
 import {
-  getDiscardColumnPitchWorld,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
 } from './discard-pond-placement.js';
@@ -39,8 +38,6 @@ export const WALL_INNER_FACE_FROM_ORIGIN = 2;
 export const WALL_CENTERLINE_FROM_ORIGIN =
   WALL_INNER_FACE_FROM_ORIGIN + WALL_TILE_WORLD_DEPTH * 0.5;
 
-const WALL_LAYER_GAP = 0.0005;
-
 export const WALL_TILE_LAYER_BOTTOM = 0;
 
 export const WALL_TILE_LAYER_TOP = 1;
@@ -49,7 +46,7 @@ export const WALL_TILE_LAYER_TOP = 1;
 export const WALL_TILE_CARAMEL_UP_PITCH_DEGREES = 180;
 
 export function getWallStackPitchWorld(): number {
-  return getDiscardColumnPitchWorld();
+  return WALL_TILE_WORLD_WIDTH;
 }
 
 /**
@@ -92,7 +89,7 @@ export function getWallTileWorldY(layerIndex: number): number {
     TABLE_FELT_TOP_Y +
     DISCARD_TILE_FELT_SURFACE_CLEARANCE +
     WALL_TILE_STACK_LAYER_STEP +
-    layerIndex * (WALL_TILE_STACK_LAYER_STEP + WALL_LAYER_GAP)
+    layerIndex * WALL_TILE_STACK_LAYER_STEP
   );
 }
 
@@ -115,6 +112,6 @@ export function getWallTileLocalPosition(
   const feltLocalY =
     getDiscardPondTileFeltLocalY(seatPosition.y) +
     WALL_TILE_STACK_LAYER_STEP +
-    layerIndex * (WALL_TILE_STACK_LAYER_STEP + WALL_LAYER_GAP);
+    layerIndex * WALL_TILE_STACK_LAYER_STEP;
   return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
 }
