@@ -99,8 +99,8 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     stackIndexFromPlayerRight: kyoku.wallBreak.stackIndexFromPlayerRight,
   };
 
-  const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
-    const seatState = snapshot.seats[seatIndex];
+  const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, compassSeatIndex) => {
+    const seatState = snapshot.seats[compassSeatIndex];
     const seatWind = getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat);
     const seatWindLabel = getWindDisplayLabel(seatWind);
     const isDealer = originalSeat === kyoku.dealerOriginalSeat;
@@ -136,7 +136,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       isOccupied: true,
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
-      openMelds: mapPlayerOpenMeldsForTable(seatState.player),
+      openMelds: mapPlayerOpenMeldsForTable(seatState.player, compassSeatIndex),
     };
   });
 

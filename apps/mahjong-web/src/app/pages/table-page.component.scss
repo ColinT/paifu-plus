@@ -14,6 +14,35 @@
   padding: 0 0 0.5rem;
 }
 
+.open-meld-debug {
+  flex-shrink: 0;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.35rem;
+  background: rgb(24 28 34 / 90%);
+  color: #d8dde3;
+  font-size: 0.85rem;
+
+  summary {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+
+  input[type='range'] {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
 .table-canvas-wrap {
   position: relative;
   flex: 1;

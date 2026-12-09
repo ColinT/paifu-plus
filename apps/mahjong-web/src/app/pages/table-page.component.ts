@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,6 +24,11 @@ import {
   getClaimActionDisplayLabel,
   getClaimActionTrackKey,
 } from '../core/get-claim-action-display-label';
+import {
+  getTableOpenMeldTuningValues,
+  setTableOpenMeldTuningValues,
+  TableOpenMeldTuningKey,
+} from '@paifu/playcanvas-table';
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
@@ -65,6 +71,13 @@ export class TablePageComponent implements AfterViewInit {
   readonly claimActionLabel = getClaimActionDisplayLabel;
   readonly claimActionTrackKey = getClaimActionTrackKey;
 
+  readonly openMeldAlongPlayerRight = signal(
+    getTableOpenMeldTuningValues()[TableOpenMeldTuningKey.AlongPlayerRight],
+  );
+  readonly openMeldAlongTowardSeat = signal(
+    getTableOpenMeldTuningValues()[TableOpenMeldTuningKey.AlongTowardSeat],
+  );
+
   readonly statusLine = computed(() => {
     const link = this.room.roomLink();
     const matchHand = this.shownMatchHand();
@@ -103,5 +116,27 @@ export class TablePageComponent implements AfterViewInit {
 
   onClaimAction(action: GameAction): void {
     this.room.submitClaimAction(action);
+  }
+
+  onOpenMeldAlongPlayerRightInput(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    const value = Number(input.value);
+    this.openMeldAlongPlayerRight.set(value);
+    setTableOpenMeldTuningValues({ [TableOpenMeldTuningKey.AlongPlayerRight]: value });
+    this.tableBridge.refreshTableViewModel();
+  }
+
+  onOpenMeldAlongTowardSeatInput(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    const value = Number(input.value);
+    this.openMeldAlongTowardSeat.set(value);
+    setTableOpenMeldTuningValues({ [TableOpenMeldTuningKey.AlongTowardSeat]: value });
+    this.tableBridge.refreshTableViewModel();
   }
 }

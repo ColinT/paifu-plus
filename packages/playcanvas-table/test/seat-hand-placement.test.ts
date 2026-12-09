@@ -43,7 +43,7 @@ describe('seat hand placement', () => {
       const lowestLocalY = getSeatHandTileLowestLocalYAfterRotation(rotation);
       const expectedFeltLocalY = getDiscardPondTileFeltLocalY(seat.y);
       expect(feltLocalY + lowestLocalY).toBeCloseTo(expectedFeltLocalY, 5);
-      const localPosition = getSeatHandTileLocalPosition(seat, seatIndex, 0, 13, true);
+      const localPosition = getSeatHandTileLocalPosition(seat, seatIndex, 0, 13, true, 14, 14);
       const worldFootY = seat.y + localPosition.y + lowestLocalY;
       expect(worldFootY).toBeGreaterThanOrEqual(TABLE_FELT_TOP_Y - 1e-4);
     }
@@ -51,7 +51,7 @@ describe('seat hand placement', () => {
 
   it('anchors the hand row at the compass seat, not at the table center', () => {
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
-    const center = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true);
+    const center = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true, 14, 14);
     const distanceFromSeat = Math.hypot(center.x - east.x, center.z - east.z);
     expect(distanceFromSeat).toBeGreaterThan(0.2);
     expect(Math.hypot(center.x, center.z)).toBeGreaterThan(WALL_INNER_FACE_FROM_ORIGIN + 0.5);
@@ -81,7 +81,7 @@ describe('seat hand placement', () => {
     const defaults = createDefaultTableSeatHandTuning();
     replaceTableSeatHandTuningForTest(defaults);
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
-    const before = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true);
+    const before = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true, 14, 14);
     const shiftedSeatPlacementByCompassIndex = defaults.seatPlacementByCompassIndex.map(
       (placement, index) =>
         index === 0
@@ -92,15 +92,23 @@ describe('seat hand placement', () => {
       ...defaults,
       seatPlacementByCompassIndex: shiftedSeatPlacementByCompassIndex,
     });
-    const after = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true);
+    const after = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true, 14, 14);
     expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(0.1);
     replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());
+  });
+
+  it('keeps the player-left tile fixed when the concealed count shrinks', () => {
+    const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
+    const fullHandLeft = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 13, 14, true, 14, 14);
+    const shorterHandLeft = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 9, 10, true, 14, 14);
+    expect(shorterHandLeft.x).toBeCloseTo(fullHandLeft.x, 5);
+    expect(shorterHandLeft.z).toBeCloseTo(fullHandLeft.z, 5);
   });
 
   it('keeps each seat hand outside the wall ring', () => {
     for (let seatIndex = 0; seatIndex < COMPASS_SEAT_WORLD_POSITIONS.length; seatIndex += 1) {
       const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
-      const center = getSeatHandTileCenterWorldXZ(seat.x, seat.z, seatIndex, 0, 13, true);
+      const center = getSeatHandTileCenterWorldXZ(seat.x, seat.z, seatIndex, 0, 13, true, 14, 14);
       const radiusFromOrigin = Math.hypot(center.x, center.z);
       expect(radiusFromOrigin).toBeGreaterThan(WALL_INNER_FACE_FROM_ORIGIN + 0.4);
     }

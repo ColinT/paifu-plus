@@ -2,6 +2,33 @@
   <a [routerLink]="['/room', roomId()]">← Room</a>
   <span>{{ statusLine() }}</span>
 </header>
+<details class="open-meld-debug">
+  <summary>Open meld layout (debug)</summary>
+  <label>
+    Along player right
+    <input
+      type="range"
+      min="-1.5"
+      max="1.5"
+      step="0.01"
+      [value]="openMeldAlongPlayerRight()"
+      (input)="onOpenMeldAlongPlayerRightInput($event)"
+    />
+    {{ openMeldAlongPlayerRight().toFixed(2) }}
+  </label>
+  <label>
+    Along toward seat
+    <input
+      type="range"
+      min="-1.5"
+      max="1.5"
+      step="0.01"
+      [value]="openMeldAlongTowardSeat()"
+      (input)="onOpenMeldAlongTowardSeatInput($event)"
+    />
+    {{ openMeldAlongTowardSeat().toFixed(2) }}
+  </label>
+</details>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
   @if (claimWindowActions().length > 0) {

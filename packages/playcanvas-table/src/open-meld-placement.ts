@@ -5,9 +5,11 @@ import {
 } from './table-seat-planar-geometry.js';
 import {
   DISCARD_TILE_PITCH_ALONG_ROW,
+  DISCARD_TILE_WORLD_DEPTH,
   getDiscardColumnPitchWorld,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
+  getDiscardRowPitchWorld,
 } from './discard-pond-placement.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from './seat-hand-placement.js';
 import {
@@ -15,17 +17,15 @@ import {
   getTableSeatHandTuningValues,
   TableSeatHandSeatTuningKey,
 } from './table-seat-hand-tuning.js';
+import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
 
 const OPEN_MELD_TILES_PER_SET = 3;
 
-/** Gap between the concealed hand row and the nearest open meld (world units). */
 const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 
-/** Gap between consecutive open meld sets along the hand row. */
 const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 
-/** In-plane yaw added for the called discard tile (same face-up pose as pond tiles). */
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
 export function getOpenMeldTileCenterWorldXZ(
@@ -35,6 +35,7 @@ export function getOpenMeldTileCenterWorldXZ(
   meldIndex: number,
   tileIndexInMeld: number,
   concealedLayoutSlotCount: number,
+  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
   const columnPitch = getDiscardColumnPitchWorld();
@@ -44,12 +45,16 @@ export function getOpenMeldTileCenterWorldXZ(
     0,
     slotCount,
     isTsumoSlot,
+    layoutReferenceSlotCount,
+    normalHandSize,
   );
+  const meldTuning = getTableOpenMeldTuningValues();
   const meldSetWidth = OPEN_MELD_TILES_PER_SET * columnPitch;
   const meldSetNearHandAlongPlayerRight =
     rightHandAlongPlayerRight +
     OPEN_MELD_GAP_BEYOND_HAND_ROW +
-    meldIndex * (meldSetWidth + OPEN_MELD_GAP_BETWEEN_SETS);
+    meldIndex * (meldSetWidth + OPEN_MELD_GAP_BETWEEN_SETS) +
+    meldTuning[TableOpenMeldTuningKey.AlongPlayerRight];
   const tileAlongPlayerRight = meldSetNearHandAlongPlayerRight + tileIndexInMeld * columnPitch;
 
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
@@ -57,8 +62,13 @@ export function getOpenMeldTileCenterWorldXZ(
   const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
   const alongPlayerRight =
     tileAlongPlayerRight + seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
-  const alongTowardSeat =
-    handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
+  const rowTowardSeatBackEdge =
+    handTuning.rowOffsetAlongTowardSeat +
+    seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat] +
+    meldTuning[TableOpenMeldTuningKey.AlongTowardSeat];
+  const rowPitch = getDiscardRowPitchWorld();
+  const tileHalfDepthAlongTowardSeat = DISCARD_TILE_WORLD_DEPTH * 0.5;
+  const alongTowardSeat = rowTowardSeatBackEdge + tileHalfDepthAlongTowardSeat;
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
     x: seatPositionX + planarOffset.x,
@@ -72,6 +82,7 @@ export function getOpenMeldTileLocalPosition(
   meldIndex: number,
   tileIndexInMeld: number,
   concealedLayoutSlotCount: number,
+  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): Vec3 {
   const center = getOpenMeldTileCenterWorldXZ(
@@ -81,6 +92,7 @@ export function getOpenMeldTileLocalPosition(
     meldIndex,
     tileIndexInMeld,
     concealedLayoutSlotCount,
+    layoutReferenceSlotCount,
     normalHandSize,
   );
   return new Vec3(

@@ -15,6 +15,8 @@ describe('open meld placement', () => {
       0,
       concealedCount,
       isTsumoSlot,
+      normalHandSize,
+      normalHandSize,
     );
     const meldNearHand = getOpenMeldTileCenterWorldXZ(
       seat.x,
@@ -23,6 +25,7 @@ describe('open meld placement', () => {
       0,
       0,
       concealedCount,
+      normalHandSize,
       normalHandSize,
     );
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);

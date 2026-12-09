@@ -148,6 +148,7 @@ export function createTableSeatOpenMelds(
         tileIndex,
         concealedLayoutSlotCount,
         normalHandSize,
+        normalHandSize,
       ),
     );
     const euler = getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation);

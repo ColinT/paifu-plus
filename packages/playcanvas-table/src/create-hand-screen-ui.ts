@@ -43,7 +43,7 @@ type HandScreenPoolSlot = {
 export type HandScreenUiSetup = {
   /** Grows the slot pool to at least {@link handSlotPoolSize}; never shrinks. */
   readonly ensureHandSlotPoolCapacity: (handSlotPoolSize: number) => void;
-  readonly setHandTiles: (handTiles: readonly TableHandTile[]) => void;
+  readonly setHandTiles: (handTiles: readonly TableHandTile[], normalHandSize: number) => void;
   readonly updateHover: (hoveredHandTileIndex: number | undefined) => void;
   readonly setHandUiAppearance: () => void;
 };
@@ -165,8 +165,8 @@ export function createHandScreenUi(
     });
   };
 
-  const setHandTiles = (handTiles: readonly TableHandTile[]): void => {
-    const centerPositionsPx = getHandUiSlotCenterPositionsPx(handTiles);
+  const setHandTiles = (handTiles: readonly TableHandTile[], normalHandSize: number): void => {
+    const centerPositionsPx = getHandUiSlotCenterPositionsPx(handTiles, normalHandSize);
     handTiles.forEach((handTile, index) => {
       const poolSlot = pool[index];
       if (poolSlot === undefined) {

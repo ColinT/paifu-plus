@@ -110,6 +110,7 @@ export function createTableSeatHands(
     seatPosition: Vec3,
     slotCount: number,
     isTsumoSlot: boolean,
+    normalHandSize: number,
   ): void {
     poolSlot.entity.setLocalPosition(
       getSeatHandTileLocalPosition(
@@ -118,6 +119,8 @@ export function createTableSeatHands(
         poolSlot.slotIndex,
         slotCount,
         isTsumoSlot,
+        normalHandSize,
+        normalHandSize,
       ),
     );
     const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
@@ -163,7 +166,14 @@ export function createTableSeatHands(
         const poolSlot = ensurePoolSlot(seatIndex, slotIndex);
         applyConcealedSlotToPoolSlot(poolSlot, concealedSlot);
         poolSlot.entity.enabled = true;
-        applyHandTransform(poolSlot, seatIndex, seatPosition, slotCount, isTsumoSlot);
+        applyHandTransform(
+          poolSlot,
+          seatIndex,
+          seatPosition,
+          slotCount,
+          isTsumoSlot,
+          normalHandSize,
+        );
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {

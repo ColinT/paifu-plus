@@ -165,7 +165,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
-    handScreenUi.setHandTiles(viewModel.handTiles);
+    handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);
     handScreenUi.updateHover(hoveredHandTileIndex);
   };
 
