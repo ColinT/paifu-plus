@@ -6,11 +6,13 @@ import {
 import {
   DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_WORLD_DEPTH,
+  DISCARD_TILE_WORLD_WIDTH,
   getDiscardColumnPitchWorld,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
   getDiscardRowPitchWorld,
 } from './discard-pond-placement.js';
+import type { TableOpenMeld, TableOpenMeldTile } from './table-view-model.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from './seat-hand-placement.js';
 import {
   getTableSeatHandSeatTuningPlacement,
@@ -20,25 +22,90 @@ import {
 import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
 
-const OPEN_MELD_TILES_PER_SET = 3;
-
 const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 
 const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
+function getOpenMeldGapAlongPlayerRight(): number {
+  return getDiscardColumnPitchWorld() - DISCARD_TILE_WORLD_WIDTH;
+}
+
+/** Footprint extent along the hand row when the tile is laid on the felt. */
+export function getOpenMeldTileFootprintAlongPlayerRight(
+  orientation: TableOpenMeldTileOrientation,
+): number {
+  if (orientation === TableOpenMeldTileOrientation.CalledInPlane) {
+    return DISCARD_TILE_WORLD_DEPTH;
+  }
+  return DISCARD_TILE_WORLD_WIDTH;
+}
+
+export function getOpenMeldSetSpanAlongPlayerRight(
+  meldTiles: readonly Pick<TableOpenMeldTile, 'orientation'>[],
+): number {
+  if (meldTiles.length === 0) {
+    return 0;
+  }
+  const gap = getOpenMeldGapAlongPlayerRight();
+  let leadingEdge = 0;
+  for (let tileIndex = 0; tileIndex < meldTiles.length; tileIndex += 1) {
+    const extent = getOpenMeldTileFootprintAlongPlayerRight(meldTiles[tileIndex]!.orientation);
+    const center = leadingEdge + extent * 0.5;
+    leadingEdge = center + extent * 0.5;
+    if (tileIndex < meldTiles.length - 1) {
+      leadingEdge += gap;
+    }
+  }
+  return leadingEdge;
+}
+
+export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
+  meldTiles: readonly Pick<TableOpenMeldTile, 'orientation'>[],
+  tileIndexInMeld: number,
+): number {
+  const gap = getOpenMeldGapAlongPlayerRight();
+  let leadingEdge = 0;
+  for (let tileIndex = 0; tileIndex < meldTiles.length; tileIndex += 1) {
+    const extent = getOpenMeldTileFootprintAlongPlayerRight(meldTiles[tileIndex]!.orientation);
+    const center = leadingEdge + extent * 0.5;
+    if (tileIndex === tileIndexInMeld) {
+      return center;
+    }
+    leadingEdge = center + extent * 0.5;
+    if (tileIndex < meldTiles.length - 1) {
+      leadingEdge += gap;
+    }
+  }
+  throw new Error('open meld tile index is out of range');
+}
+
+function getOpenMeldSetStartAlongPlayerRight(
+  rightHandAlongPlayerRight: number,
+  meldTuningAlongPlayerRight: number,
+  priorMeldsInSeat: readonly TableOpenMeld[],
+): number {
+  let meldSetStart =
+    rightHandAlongPlayerRight + OPEN_MELD_GAP_BEYOND_HAND_ROW + meldTuningAlongPlayerRight;
+  for (const priorMeld of priorMeldsInSeat) {
+    meldSetStart +=
+      getOpenMeldSetSpanAlongPlayerRight(priorMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
+  }
+  return meldSetStart;
+}
+
 export function getOpenMeldTileCenterWorldXZ(
   seatPositionX: number,
   seatPositionZ: number,
   compassSeatIndex: number,
-  meldIndex: number,
+  meld: TableOpenMeld,
   tileIndexInMeld: number,
+  priorMeldsInSeat: readonly TableOpenMeld[],
   concealedLayoutSlotCount: number,
   layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
-  const columnPitch = getDiscardColumnPitchWorld();
   const slotCount = Math.max(concealedLayoutSlotCount, 1);
   const isTsumoSlot = slotCount >= normalHandSize;
   const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
@@ -49,13 +116,14 @@ export function getOpenMeldTileCenterWorldXZ(
     normalHandSize,
   );
   const meldTuning = getTableOpenMeldTuningValues();
-  const meldSetWidth = OPEN_MELD_TILES_PER_SET * columnPitch;
-  const meldSetNearHandAlongPlayerRight =
-    rightHandAlongPlayerRight +
-    OPEN_MELD_GAP_BEYOND_HAND_ROW +
-    meldIndex * (meldSetWidth + OPEN_MELD_GAP_BETWEEN_SETS) +
-    meldTuning[TableOpenMeldTuningKey.AlongPlayerRight];
-  const tileAlongPlayerRight = meldSetNearHandAlongPlayerRight + tileIndexInMeld * columnPitch;
+  const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
+    rightHandAlongPlayerRight,
+    meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
+    priorMeldsInSeat,
+  );
+  const tileAlongPlayerRight =
+    meldSetStartAlongPlayerRight +
+    getOpenMeldTileCenterOffsetAlongPlayerRightInSet(meld.tiles, tileIndexInMeld);
 
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const handTuning = getTableSeatHandTuningValues();
@@ -79,8 +147,9 @@ export function getOpenMeldTileCenterWorldXZ(
 export function getOpenMeldTileLocalPosition(
   seatPosition: Vec3,
   compassSeatIndex: number,
-  meldIndex: number,
+  meld: TableOpenMeld,
   tileIndexInMeld: number,
+  priorMeldsInSeat: readonly TableOpenMeld[],
   concealedLayoutSlotCount: number,
   layoutReferenceSlotCount: number,
   normalHandSize: number,
@@ -89,8 +158,9 @@ export function getOpenMeldTileLocalPosition(
     seatPosition.x,
     seatPosition.z,
     compassSeatIndex,
-    meldIndex,
+    meld,
     tileIndexInMeld,
+    priorMeldsInSeat,
     concealedLayoutSlotCount,
     layoutReferenceSlotCount,
     normalHandSize,

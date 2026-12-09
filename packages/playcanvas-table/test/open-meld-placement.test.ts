@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { TileId } from '@paifu/tiles';
 import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
-import { getOpenMeldTileCenterWorldXZ } from '../src/open-meld-placement.js';
+import {
+  getOpenMeldSetSpanAlongPlayerRight,
+  getOpenMeldTileCenterOffsetAlongPlayerRightInSet,
+  getOpenMeldTileCenterWorldXZ,
+  getOpenMeldTileFootprintAlongPlayerRight,
+} from '../src/open-meld-placement.js';
+import { getDiscardColumnPitchWorld } from '../src/discard-pond-placement.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
+import { MeldKind } from '@paifu/game-protocol';
+import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
 
 describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
@@ -18,12 +27,21 @@ describe('open meld placement', () => {
       normalHandSize,
       normalHandSize,
     );
+    const meld: TableOpenMeld = {
+      kind: MeldKind.Pon,
+      tiles: [
+        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    };
     const meldNearHand = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
       seatIndex,
+      meld,
       0,
-      0,
+      [],
       concealedCount,
       normalHandSize,
       normalHandSize,
@@ -37,5 +55,44 @@ describe('open meld placement', () => {
     const offsetZ = meldNearHand.z - handCenter.z;
     const alongPlayerRight = offsetX * basis.playerRight.x + offsetZ * basis.playerRight.z;
     expect(alongPlayerRight).toBeGreaterThan(0.05);
+  });
+
+  it('widens spacing when the called tile is rotated in the row', () => {
+    const faceUpOnly = {
+      kind: MeldKind.Chi,
+      tiles: [
+        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man2, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man3, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    } satisfies TableOpenMeld;
+    const withRotatedCenter = {
+      kind: MeldKind.Chi,
+      tiles: [
+        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        {
+          tileId: TileId.Man2,
+          displayLabel: '',
+          orientation: TableOpenMeldTileOrientation.CalledInPlane,
+        },
+        { tileId: TileId.Man3, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    } satisfies TableOpenMeld;
+    const uniformSpan = getOpenMeldSetSpanAlongPlayerRight(faceUpOnly.tiles);
+    const rotatedSpan = getOpenMeldSetSpanAlongPlayerRight(withRotatedCenter.tiles);
+    expect(rotatedSpan).toBeGreaterThan(uniformSpan);
+
+    const pitch = getDiscardColumnPitchWorld();
+    const center0 = getOpenMeldTileCenterOffsetAlongPlayerRightInSet(withRotatedCenter.tiles, 0);
+    const center1 = getOpenMeldTileCenterOffsetAlongPlayerRightInSet(withRotatedCenter.tiles, 1);
+    const center2 = getOpenMeldTileCenterOffsetAlongPlayerRightInSet(withRotatedCenter.tiles, 2);
+    const gap01 = center1 - center0;
+    const gap12 = center2 - center1;
+    const minGap01 =
+      getOpenMeldTileFootprintAlongPlayerRight(TableOpenMeldTileOrientation.FaceUp) * 0.5 +
+      getOpenMeldTileFootprintAlongPlayerRight(TableOpenMeldTileOrientation.CalledInPlane) * 0.5;
+    expect(gap01).toBeGreaterThanOrEqual(minGap01 - 1e-6);
+    expect(gap01).toBeGreaterThan(pitch * 0.9);
+    expect(gap12).toBeGreaterThan(pitch * 0.9);
   });
 });

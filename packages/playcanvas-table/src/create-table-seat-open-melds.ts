@@ -130,11 +130,11 @@ export function createTableSeatOpenMelds(
     poolSlot: OpenMeldPoolSlot,
     meld: TableOpenMeld,
     tileIndex: number,
+    priorMeldsInSeat: readonly TableOpenMeld[],
     compassSeatIndex: number,
     seatPosition: Vec3,
     concealedLayoutSlotCount: number,
     normalHandSize: number,
-    meldIndex: number,
   ): void {
     const meldTile = meld.tiles[tileIndex];
     if (meldTile === undefined) {
@@ -144,8 +144,9 @@ export function createTableSeatOpenMelds(
       getOpenMeldTileLocalPosition(
         seatPosition,
         compassSeatIndex,
-        meldIndex,
+        meld,
         tileIndex,
+        priorMeldsInSeat,
         concealedLayoutSlotCount,
         normalHandSize,
         normalHandSize,
@@ -181,6 +182,7 @@ export function createTableSeatOpenMelds(
         normalHandSize,
       );
       openMelds.forEach((meld, meldIndex) => {
+        const priorMeldsInSeat = openMelds.slice(0, meldIndex);
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.tileId = meldTile.tileId;
@@ -190,11 +192,11 @@ export function createTableSeatOpenMelds(
             poolSlot,
             meld,
             tileIndex,
+            priorMeldsInSeat,
             seatIndex,
             seatPosition,
             concealedLayoutSlotCount,
             normalHandSize,
-            meldIndex,
           );
           syncSlotTexture(poolSlot);
         });
