@@ -16,6 +16,7 @@ export const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
+  readonly bodyEntity: Entity;
   readonly topFaceEntity: Entity;
 };
 
@@ -50,7 +51,7 @@ export function createDiscardPondTile3D(
   });
   root.addChild(topFaceEntity);
 
-  return { root, topFaceEntity };
+  return { root, bodyEntity, topFaceEntity };
 }
 
 /**

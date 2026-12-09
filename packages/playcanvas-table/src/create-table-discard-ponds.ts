@@ -29,6 +29,7 @@ type DiscardPondPoolSlot = {
   readonly seatIndex: number;
   readonly discardIndex: number;
   readonly entity: Entity;
+  readonly bodyEntity: Entity;
   readonly topFaceEntity: Entity;
   tileId: TileId | undefined;
   displayLabel: string;
@@ -69,6 +70,7 @@ export function createTableDiscardPonds(
       seatIndex,
       discardIndex,
       entity: build.root,
+      bodyEntity: build.bodyEntity,
       topFaceEntity: build.topFaceEntity,
       tileId: undefined,
       displayLabel: '',
@@ -155,7 +157,7 @@ export function createTableDiscardPonds(
       if (poolSlot.faceMaterial !== undefined) {
         setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
       }
-      const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.entity);
+      const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.bodyEntity);
       applyDiscardPondTileBodyMaterials(bodyMaterials.caramelMaterial, bodyMaterials.creamMaterial);
     }
   }

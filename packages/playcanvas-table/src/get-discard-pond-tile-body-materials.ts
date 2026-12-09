@@ -1,17 +1,10 @@
 import { Entity, StandardMaterial } from 'playcanvas';
 
-export function getDiscardPondTileBodyMaterials(tileRoot: Entity): {
+export function getDiscardPondTileBodyMaterials(bodyEntity: Entity): {
   readonly caramelMaterial: StandardMaterial | undefined;
   readonly creamMaterial: StandardMaterial | undefined;
 } {
-  let bodyRender: Entity['render'] = undefined;
-  for (const child of tileRoot.children) {
-    if (child instanceof Entity && child.name === 'body') {
-      bodyRender = child.render;
-      break;
-    }
-  }
-  const bodyMeshInstances = bodyRender?.meshInstances ?? [];
+  const bodyMeshInstances = bodyEntity.render?.meshInstances ?? [];
   const caramelMaterial = bodyMeshInstances[0]?.material;
   const creamMaterial = bodyMeshInstances[1]?.material;
   return {
