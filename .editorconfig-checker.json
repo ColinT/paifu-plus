@@ -1,0 +1,9 @@
+{
+  "Exclude": [
+    "(^|/)apps/paifu-plus/",
+    "(^|/)tools/video-transcribe/",
+    "(^|/)\\.claude/",
+    "(^|/)dist/",
+    "(^|/)\\.angular/"
+  ]
+}

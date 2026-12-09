@@ -31,8 +31,17 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "editorconfig-checker": "^4.0.2",
+    "editorconfig-checker": "^6.2.0",
     "husky": "^9.1.7",
     "prettier": "^3.8.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7",
+    "istanbul-lib-instrument": {
+      "@babel/core": "7.29.17"
+    },
+    "postcss": "8.5.34",
+    "terser": "5.51.4",
+    "vite@6.4.3": "6.4.6"
   }
 }

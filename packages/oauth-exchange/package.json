@@ -12,7 +12,7 @@
   "dependencies": {
     "@paifu/http": "*",
     "@paifu/parse": "*",
-    "firebase-admin": "^13.6.0",
+    "firebase-admin": "^14.6.0",
     "google-auth-library": "^10.3.0"
   },
   "devDependencies": {
