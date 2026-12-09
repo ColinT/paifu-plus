@@ -1,5 +1,5 @@
-import { type AppBase, Entity, type StandardMaterial } from 'playcanvas';
-import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
+import { type AppBase, Entity, type StandardMaterial, type Vec3 } from 'playcanvas';
+import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
   getDiscardPondTileEulerAnglesForSeat,
@@ -12,8 +12,7 @@ import {
 import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   getWallDrawOrderIndex,
-  getWallStackCenterWorldXZ,
-  getWallTileWorldY,
+  getWallTileLocalPosition,
   isWallSlotRemaining,
   WALL_SIDE_COUNT,
   WALL_STACKS_PER_SIDE,
@@ -32,11 +31,22 @@ export type TableWallSetup = {
   readonly setWallTileMaterials: () => void;
 };
 
-export function createTableWall(application: AppBase): TableWallSetup {
-  const root = new Entity('table-wall');
-  application.root.addChild(root);
+function applyWallTileTransform(
+  entity: Entity,
+  seatPosition: Vec3,
+  stackIndex: number,
+  layerIndex: number,
+): void {
+  entity.setLocalPosition(getWallTileLocalPosition(seatPosition, stackIndex, layerIndex));
+  const euler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
+  entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
+}
 
-  const sharedMeshes = createSharedDiscardPondTileMeshes(application);
+export function createTableWall(
+  application: AppBase,
+  sharedDiscardMeshes: SharedDiscardPondTileMeshes,
+  getSeatAnchor: (seatIndex: number) => Entity,
+): TableWallSetup {
   const pool: WallPoolSlot[] = [];
   const layers = [WALL_TILE_LAYER_BOTTOM, WALL_TILE_LAYER_TOP];
 
@@ -45,17 +55,15 @@ export function createTableWall(application: AppBase): TableWallSetup {
     if (seatPosition === undefined) {
       throw new Error(`Wall side index ${sideIndex} is out of range.`);
     }
-    const eulerAngles = getDiscardPondTileEulerAnglesForSeat(seatPosition);
+    const seatAnchor = getSeatAnchor(sideIndex);
     for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
-      const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
       for (const layerIndex of layers) {
-        const build = createWallTile3D(application, sharedMeshes);
+        const build = createWallTile3D(application, sharedDiscardMeshes);
         const entity = build.root;
         entity.name = `wall-${sideIndex}-${stackIndex}-${layerIndex}`;
         entity.enabled = false;
-        entity.setPosition(center.x, getWallTileWorldY(layerIndex), center.z);
-        entity.setEulerAngles(eulerAngles.x, eulerAngles.y, eulerAngles.z);
-        root.addChild(entity);
+        applyWallTileTransform(entity, seatPosition, stackIndex, layerIndex);
+        seatAnchor.addChild(entity);
         pool.push({
           drawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           entity,

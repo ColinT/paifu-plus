@@ -190,6 +190,10 @@ export function getDiscardTileTopLeftOffsetFromCenterLocal(
   return { localX: -halfWidth, localZ: -halfDepth };
 }
 
+export function getDiscardPondTileFeltLocalY(seatPositionY: number): number {
+  return TABLE_FELT_TOP_Y - seatPositionY + DISCARD_TILE_FELT_SURFACE_CLEARANCE;
+}
+
 export function getDiscardPondTileLocalPosition(
   seatIndex: number,
   seatPosition: Vec3,
@@ -203,7 +207,7 @@ export function getDiscardPondTileLocalPosition(
   );
   return new Vec3(
     center.x - seatPosition.x,
-    TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_FELT_SURFACE_CLEARANCE,
+    getDiscardPondTileFeltLocalY(seatPosition.y),
     center.z - seatPosition.z,
   );
 }

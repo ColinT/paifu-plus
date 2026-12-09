@@ -15,7 +15,7 @@ import {
 import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   createDiscardPondTile3D,
-  createSharedDiscardPondTileMeshes,
+  type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
@@ -45,9 +45,9 @@ export function createTableDiscardPonds(
   application: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
+  sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(application);
 
   function getSeatPosition(seatIndex: number): Vec3 {
     return COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;

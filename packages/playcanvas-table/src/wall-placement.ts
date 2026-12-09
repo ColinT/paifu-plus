@@ -1,3 +1,8 @@
+import { Vec3 } from 'playcanvas';
+import {
+  getDiscardColumnPitchWorld,
+  getDiscardPondTileFeltLocalY,
+} from './discard-pond-placement.js';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
@@ -33,8 +38,6 @@ export const WALL_INNER_FACE_FROM_ORIGIN = 2;
 export const WALL_CENTERLINE_FROM_ORIGIN =
   WALL_INNER_FACE_FROM_ORIGIN + WALL_TILE_WORLD_DEPTH * 0.5;
 
-const WALL_STACK_GAP = 0.004;
-
 const WALL_LAYER_GAP = 0.0005;
 
 export const WALL_TILE_LAYER_BOTTOM = 0;
@@ -42,7 +45,7 @@ export const WALL_TILE_LAYER_BOTTOM = 0;
 export const WALL_TILE_LAYER_TOP = 1;
 
 export function getWallStackPitchWorld(): number {
-  return WALL_TILE_WORLD_WIDTH + WALL_STACK_GAP;
+  return getDiscardColumnPitchWorld();
 }
 
 /**
@@ -86,4 +89,17 @@ export function getWallTileWorldY(layerIndex: number): number {
     DISCARD_TILE_FELT_SURFACE_CLEARANCE +
     layerIndex * (WALL_TILE_STACK_LAYER_STEP + WALL_LAYER_GAP)
   );
+}
+
+/** Local position under a compass seat anchor; matches discard pond transform conventions. */
+export function getWallTileLocalPosition(
+  seatPosition: Vec3,
+  stackIndex: number,
+  layerIndex: number,
+): Vec3 {
+  const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
+  const feltLocalY =
+    getDiscardPondTileFeltLocalY(seatPosition.y) +
+    layerIndex * (WALL_TILE_STACK_LAYER_STEP + WALL_LAYER_GAP);
+  return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
 }

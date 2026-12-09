@@ -21,6 +21,7 @@ import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
+import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createTableWall } from './create-table-wall.js';
 import {
@@ -89,8 +90,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   let hoveredHandTileIndex: number | undefined;
 
-  const discardPonds = createTableDiscardPonds(app, tileTextureCache, compassSeats.getSeatAnchor);
-  const tableWall = createTableWall(app);
+  const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
+  const discardPonds = createTableDiscardPonds(
+    app,
+    tileTextureCache,
+    compassSeats.getSeatAnchor,
+    sharedDiscardMeshes,
+  );
+  const tableWall = createTableWall(app, sharedDiscardMeshes, compassSeats.getSeatAnchor);
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
