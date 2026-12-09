@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import admin from 'firebase-admin';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
+import { getAuth, type Auth } from 'firebase-admin/auth';
 import { gameServerRoot } from './environment/game-server-paths.js';
 
 let isInitialized = false;
@@ -10,10 +11,10 @@ export interface FirebaseAdminCredentials {
   serviceAccountPath: string | null;
 }
 
-function loadServiceAccount(credentials: FirebaseAdminCredentials): admin.ServiceAccount | null {
+function loadServiceAccount(credentials: FirebaseAdminCredentials): ServiceAccount | null {
   const inlineJson = credentials.serviceAccountJson?.trim();
   if (inlineJson) {
-    return JSON.parse(inlineJson) as admin.ServiceAccount;
+    return JSON.parse(inlineJson) as ServiceAccount;
   }
 
   const serviceAccountPath = credentials.serviceAccountPath?.trim();
@@ -24,11 +25,11 @@ function loadServiceAccount(credentials: FirebaseAdminCredentials): admin.Servic
   const resolvedPath = isAbsolute(serviceAccountPath)
     ? serviceAccountPath
     : resolve(gameServerRoot, serviceAccountPath);
-  return JSON.parse(readFileSync(resolvedPath, 'utf8')) as admin.ServiceAccount;
+  return JSON.parse(readFileSync(resolvedPath, 'utf8')) as ServiceAccount;
 }
 
 export function initializeFirebaseAdmin(credentials: FirebaseAdminCredentials): boolean {
-  if (isInitialized || admin.apps.length > 0) {
+  if (isInitialized || getApps().length > 0) {
     isInitialized = true;
     return true;
   }
@@ -38,14 +39,14 @@ export function initializeFirebaseAdmin(credentials: FirebaseAdminCredentials): 
     return false;
   }
 
-  admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+  initializeApp({ credential: cert(serviceAccount) });
   isInitialized = true;
   return true;
 }
 
-export function getFirebaseAuth(): admin.auth.Auth | null {
-  if (admin.apps.length === 0) {
+export function getFirebaseAuth(): Auth | null {
+  if (getApps().length === 0) {
     return null;
   }
-  return admin.auth();
+  return getAuth();
 }
