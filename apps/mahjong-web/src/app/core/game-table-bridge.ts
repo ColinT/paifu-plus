@@ -1,10 +1,10 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import {
-  createDefaultWallTileTuning,
+  createDefaultTableCameraTuning,
   createTableScene,
+  type TableCameraTuningValues,
+  TableCameraTuningKey,
   type TableSceneHandle,
-  type WallTileTuningValues,
-  WallTileTuningKey,
 } from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
@@ -17,7 +17,7 @@ export class GameTableBridge {
   private readonly destroyRef = inject(DestroyRef);
   private readonly room = inject(GameRoomSessionService);
   private scene: TableSceneHandle | null = null;
-  readonly wallTileTuning = signal<WallTileTuningValues>(createDefaultWallTileTuning());
+  readonly tableCameraTuning = signal<TableCameraTuningValues>(createDefaultTableCameraTuning());
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
@@ -28,7 +28,7 @@ export class GameTableBridge {
         this.room.discardTile(tileId);
       },
     });
-    this.wallTileTuning.set(this.scene.getWallTileTuningValues());
+    this.tableCameraTuning.set(this.scene.getTableCameraTuningValues());
     this.destroyRef.onDestroy(() => {
       this.scene?.destroy();
       this.scene = null;
@@ -36,22 +36,22 @@ export class GameTableBridge {
     this.pushRoomLink(this.room.roomLink());
   }
 
-  setWallTileTuningKey(key: WallTileTuningKey, value: number): void {
+  setTableCameraTuningKey(key: TableCameraTuningKey, value: number): void {
     const scene = this.scene;
     if (scene === null) {
       return;
     }
-    const next = scene.setWallTileTuningValues({ [key]: value });
-    this.wallTileTuning.set(next);
+    const next = scene.setTableCameraTuningValues({ [key]: value });
+    this.tableCameraTuning.set(next);
   }
 
-  resetWallTileTuning(): void {
+  resetTableCameraTuning(): void {
     const scene = this.scene;
     if (scene === null) {
       return;
     }
-    const next = scene.resetWallTileTuningValues();
-    this.wallTileTuning.set(next);
+    const next = scene.resetTableCameraTuningValues();
+    this.tableCameraTuning.set(next);
   }
 
   pushRoomLink(link: RoomLinkState): void {

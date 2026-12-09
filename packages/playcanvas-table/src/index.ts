@@ -11,15 +11,12 @@ export {
   type TableViewModel,
 } from './table-view-model.js';
 export {
-  createDefaultWallTileTuning,
-  getWallTileTuningValues,
-  resetWallTileTuningValues,
-  setWallTileTuningValues,
-  WallTileTuningKey,
-  WallTileTuningSliderSection,
-  WALL_TILE_TUNING_SECTION_TITLE,
-  WALL_TILE_TUNING_SLIDER_SECTION_ORDER,
-  WALL_TILE_TUNING_SLIDER_SPECS,
-  type WallTileTuningSliderSpec,
-  type WallTileTuningValues,
-} from './table-wall-tile-tuning.js';
+  createDefaultTableCameraTuning,
+  getTableCameraTuningValues,
+  resetTableCameraTuningValues,
+  setTableCameraTuningValues,
+  TABLE_CAMERA_TUNING_SLIDER_SPECS,
+  TableCameraTuningKey,
+  type TableCameraTuningSliderSpec,
+  type TableCameraTuningValues,
+} from './table-camera-tuning.js';

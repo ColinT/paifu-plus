@@ -23,7 +23,6 @@ export const TABLE_SURFACE_THICKNESS = 0.15;
 export { TABLE_FELT_TOP_Y };
 
 export {
-  TABLE_CAMERA_FOV,
   getTableCameraLookAtForCompassSeatIndex,
   getTableCameraWorldPositionForCompassSeatIndex,
 } from './table-camera-framing.js';

@@ -17,12 +17,12 @@ import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { environment } from '../../environments/environment';
-import { TableWallTileTuningDebugPanelComponent } from './table-wall-tile-tuning-debug-panel.component';
-import { WallTileTuningKey } from '@paifu/playcanvas-table';
+import { TableCameraTuningDebugPanelComponent } from './table-camera-tuning-debug-panel.component';
+import { TableCameraTuningKey } from '@paifu/playcanvas-table';
 
 @Component({
   selector: 'app-table',
-  imports: [RouterLink, TableWallTileTuningDebugPanelComponent],
+  imports: [RouterLink, TableCameraTuningDebugPanelComponent],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
@@ -34,8 +34,8 @@ export class TablePageComponent implements AfterViewInit {
   readonly room = inject(GameRoomSessionService);
 
   readonly tableCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('tableCanvas');
-  readonly showWallTileTuningDebug = !environment.production;
-  readonly wallTileTuning = this.tableBridge.wallTileTuning;
+  readonly showTableCameraTuningDebug = !environment.production;
+  readonly tableCameraTuning = this.tableBridge.tableCameraTuning;
 
   readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
 
@@ -79,11 +79,11 @@ export class TablePageComponent implements AfterViewInit {
     this.tableBridge.pushRoomLink(this.room.roomLink());
   }
 
-  onWallTileTuningChange(change: { key: WallTileTuningKey; value: number }): void {
-    this.tableBridge.setWallTileTuningKey(change.key, change.value);
+  onTableCameraTuningChange(change: { key: TableCameraTuningKey; value: number }): void {
+    this.tableBridge.setTableCameraTuningKey(change.key, change.value);
   }
 
-  onWallTileTuningReset(): void {
-    this.tableBridge.resetWallTileTuning();
+  onTableCameraTuningReset(): void {
+    this.tableBridge.resetTableCameraTuning();
   }
 }

@@ -36,16 +36,16 @@ import {
 import {
   applyTableCameraFramingForCompassSeatIndex,
   getCompassSeatIndexForOriginalSeat,
-  TABLE_CAMERA_FOV,
 } from './table-camera-framing.js';
+import {
+  getTableCameraTuningValues,
+  resetTableCameraTuningValues,
+  setTableCameraTuningValues,
+  TableCameraTuningKey,
+  type TableCameraTuningValues,
+} from './table-camera-tuning.js';
 import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
-import {
-  getWallTileTuningValues,
-  resetWallTileTuningValues,
-  setWallTileTuningValues,
-  type WallTileTuningValues,
-} from './table-wall-tile-tuning.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -56,9 +56,11 @@ export type TableSceneOptions = {
 
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
-  readonly getWallTileTuningValues: () => WallTileTuningValues;
-  readonly setWallTileTuningValues: (patch: Partial<WallTileTuningValues>) => WallTileTuningValues;
-  readonly resetWallTileTuningValues: () => WallTileTuningValues;
+  readonly getTableCameraTuningValues: () => TableCameraTuningValues;
+  readonly setTableCameraTuningValues: (
+    patch: Partial<TableCameraTuningValues>,
+  ) => TableCameraTuningValues;
+  readonly resetTableCameraTuningValues: () => TableCameraTuningValues;
   readonly destroy: () => void;
 };
 
@@ -78,7 +80,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   applyTableLightingToPlayCanvasScene(app, lightingTuning);
 
   const tableCamera = createCamera(app, lightingTuning);
-  applyTableCameraFramingForCompassSeatIndex(tableCamera, 0);
+  let selfCompassSeatIndex = 0;
+  applyTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
@@ -134,9 +137,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
   resizeObserver.observe(canvas);
 
+  function applyTableCameraView(): void {
+    applyTableCameraFramingForCompassSeatIndex(
+      tableCamera,
+      selfCompassSeatIndex,
+      getTableCameraTuningValues(),
+    );
+  }
+
   const syncViewModel = (viewModel: TableViewModel): void => {
-    const selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
-    applyTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
+    selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
+    applyTableCameraView();
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
@@ -151,15 +162,15 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   return {
     setViewModel: syncViewModel,
-    getWallTileTuningValues,
-    setWallTileTuningValues: (patch) => {
-      const values = setWallTileTuningValues(patch);
-      tableWall.setWallTileMaterials();
+    getTableCameraTuningValues,
+    setTableCameraTuningValues: (patch) => {
+      const values = setTableCameraTuningValues(patch);
+      applyTableCameraView();
       return values;
     },
-    resetWallTileTuningValues: () => {
-      const values = resetWallTileTuningValues();
-      tableWall.setWallTileMaterials();
+    resetTableCameraTuningValues: () => {
+      const values = resetTableCameraTuningValues();
+      applyTableCameraView();
       return values;
     },
     destroy: () => {
@@ -189,7 +200,7 @@ function createCamera(
   const camera = new Entity('camera');
   camera.addComponent('camera', {
     clearColor: new Color(tuning.cameraClearRed, tuning.cameraClearGreen, tuning.cameraClearBlue),
-    fov: TABLE_CAMERA_FOV,
+    fov: getTableCameraTuningValues()[TableCameraTuningKey.FieldOfViewDegrees],
     nearClip: 0.1,
     farClip: 100,
   });

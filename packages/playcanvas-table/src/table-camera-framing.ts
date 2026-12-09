@@ -3,15 +3,11 @@ import { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from '@paifu/game-protocol
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { getTableSeatViewBasisXZ } from './table-seat-planar-geometry.js';
 import { TABLE_FELT_TOP_Y } from './tile-dimensions.js';
-
-export const TABLE_CAMERA_FOV = 38;
-
-const TABLE_CAMERA_DISTANCE_BEHIND_SEAT = 1.2;
-
-const TABLE_CAMERA_HEIGHT_ABOVE_FELT = 5.4;
-
-/** Pulls the look target toward center so the seated player's wall stays in the near field. */
-const TABLE_CAMERA_LOOK_DISTANCE_TOWARD_CENTER_FROM_SEAT = 2.1;
+import {
+  getTableCameraTuningValues,
+  TableCameraTuningKey,
+  type TableCameraTuningValues,
+} from './table-camera-tuning.js';
 
 export function getCompassSeatIndexForOriginalSeat(originalSeat: OriginalSeat | null): number {
   if (originalSeat === null) {
@@ -21,32 +17,53 @@ export function getCompassSeatIndexForOriginalSeat(originalSeat: OriginalSeat | 
   return seatIndex >= 0 ? seatIndex : 0;
 }
 
-export function getTableCameraWorldPositionForCompassSeatIndex(seatIndex: number): Vec3 {
+export function getTableCameraWorldPositionForCompassSeatIndex(
+  seatIndex: number,
+  tuning: TableCameraTuningValues = getTableCameraTuningValues(),
+): Vec3 {
   const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
   const basis = getTableSeatViewBasisXZ(seatPosition.x, seatPosition.z);
+  const distanceBehindSeat = tuning[TableCameraTuningKey.DistanceBehindSeat];
   return new Vec3(
-    seatPosition.x + basis.towardSeat.x * TABLE_CAMERA_DISTANCE_BEHIND_SEAT,
-    TABLE_FELT_TOP_Y + TABLE_CAMERA_HEIGHT_ABOVE_FELT,
-    seatPosition.z + basis.towardSeat.z * TABLE_CAMERA_DISTANCE_BEHIND_SEAT,
+    seatPosition.x + basis.towardSeat.x * distanceBehindSeat,
+    TABLE_FELT_TOP_Y + tuning[TableCameraTuningKey.HeightAboveFelt],
+    seatPosition.z + basis.towardSeat.z * distanceBehindSeat,
   );
 }
 
-export function getTableCameraLookAtForCompassSeatIndex(seatIndex: number): Vec3 {
+export function getTableCameraLookAtForCompassSeatIndex(
+  seatIndex: number,
+  tuning: TableCameraTuningValues = getTableCameraTuningValues(),
+): Vec3 {
   const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
   const basis = getTableSeatViewBasisXZ(seatPosition.x, seatPosition.z);
+  const lookDistance = tuning[TableCameraTuningKey.LookDistanceTowardCenterFromSeat];
   return new Vec3(
-    seatPosition.x + basis.towardCenter.x * TABLE_CAMERA_LOOK_DISTANCE_TOWARD_CENTER_FROM_SEAT,
+    seatPosition.x + basis.towardCenter.x * lookDistance,
     TABLE_FELT_TOP_Y,
-    seatPosition.z + basis.towardCenter.z * TABLE_CAMERA_LOOK_DISTANCE_TOWARD_CENTER_FROM_SEAT,
+    seatPosition.z + basis.towardCenter.z * lookDistance,
   );
+}
+
+export function applyTableCameraFieldOfView(
+  camera: Entity,
+  tuning: TableCameraTuningValues = getTableCameraTuningValues(),
+): void {
+  const cameraComponent = camera.camera;
+  if (cameraComponent === undefined) {
+    return;
+  }
+  cameraComponent.fov = tuning[TableCameraTuningKey.FieldOfViewDegrees];
 }
 
 export function applyTableCameraFramingForCompassSeatIndex(
   camera: Entity,
   seatIndex: number,
+  tuning: TableCameraTuningValues = getTableCameraTuningValues(),
 ): void {
-  const position = getTableCameraWorldPositionForCompassSeatIndex(seatIndex);
-  const lookAt = getTableCameraLookAtForCompassSeatIndex(seatIndex);
+  applyTableCameraFieldOfView(camera, tuning);
+  const position = getTableCameraWorldPositionForCompassSeatIndex(seatIndex, tuning);
+  const lookAt = getTableCameraLookAtForCompassSeatIndex(seatIndex, tuning);
   camera.setPosition(position.x, position.y, position.z);
   camera.lookAt(lookAt.x, lookAt.y, lookAt.z);
 }
