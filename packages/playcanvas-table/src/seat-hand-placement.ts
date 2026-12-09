@@ -11,6 +11,7 @@ import {
 } from './tile-dimensions.js';
 import {
   DISCARD_TILE_LAYOUT_SCALE,
+  DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
@@ -21,26 +22,18 @@ import {
   TableSeatHandSeatTuningKey,
 } from './table-seat-hand-tuning.js';
 
-/** Match discard-pond tile footprint scale on the felt. */
-export const SEAT_HAND_TILE_WORLD_WIDTH = DISCARD_TILE_WORLD_WIDTH;
-
-export const SEAT_HAND_TILE_WORLD_FACE_HEIGHT = DISCARD_TILE_WORLD_DEPTH;
-
-export const SEAT_HAND_TILE_WORLD_THICKNESS = DISCARD_TILE_WORLD_THICKNESS;
-
-export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
-
 /** Extra gap before the tsumo slot in world units (same scale as {@link DISCARD_TILE_LAYOUT_SCALE}). */
 export const SEAT_HAND_TSUMO_SLOT_GAP_WORLD = HAND_TSUMO_SLOT_GAP_UNITS * DISCARD_TILE_LAYOUT_SCALE;
 
-const SEAT_HAND_TILE_HALF_WIDTH = SEAT_HAND_TILE_WORLD_WIDTH / 2;
+/** Opponent hands reuse {@link createSharedDiscardPondTileMeshes}; bounds use that footprint. */
+const SEAT_HAND_TILE_HALF_WIDTH = DISCARD_TILE_WORLD_WIDTH / 2;
 
-const SEAT_HAND_TILE_HALF_FACE_DEPTH = SEAT_HAND_TILE_WORLD_FACE_HEIGHT / 2;
+const SEAT_HAND_TILE_HALF_FACE_DEPTH = DISCARD_TILE_WORLD_DEPTH / 2;
 
 /** Local mesh sits on this Y at the felt-contact edge before rotation. */
 const SEAT_HAND_TILE_MESH_BOTTOM_LOCAL_Y = 0;
 
-const SEAT_HAND_TILE_MESH_TOP_LOCAL_Y = SEAT_HAND_TILE_WORLD_THICKNESS;
+const SEAT_HAND_TILE_MESH_TOP_LOCAL_Y = DISCARD_TILE_WORLD_THICKNESS;
 
 const SEAT_HAND_TILE_BOUNDING_BOX_XZ_SIGN_PAIRS: readonly (readonly [number, number])[] = [
   [-1, -1],
@@ -48,10 +41,6 @@ const SEAT_HAND_TILE_BOUNDING_BOX_XZ_SIGN_PAIRS: readonly (readonly [number, num
   [1, -1],
   [1, 1],
 ];
-
-export function getSeatHandTilePitchAlongRow(): number {
-  return SEAT_HAND_TILE_PITCH_ALONG_ROW;
-}
 
 /** PlayCanvas local euler (degrees) for a standing opponent hand tile under the seat anchor. */
 export function getSeatHandTileLocalEulerAnglesForSeat(
@@ -118,7 +107,7 @@ function getSeatHandSlotOffsetAlongPlayerRight(
   slotCount: number,
   isTsumoSlot: boolean,
 ): number {
-  const slotPitch = getSeatHandTilePitchAlongRow();
+  const slotPitch = DISCARD_TILE_PITCH_ALONG_ROW;
   const tsumoGapWorld = isTsumoSlot ? SEAT_HAND_TSUMO_SLOT_GAP_WORLD : 0;
   let rowSpan = slotCount * slotPitch;
   if (isTsumoSlot && slotCount > 1) {
