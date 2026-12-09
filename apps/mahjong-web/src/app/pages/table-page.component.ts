@@ -28,8 +28,11 @@ import {
   getTableOpenMeldTowardSeatAlignmentPresetButtonLabel,
   getTableOpenMeldTowardSeatAlignmentPresetForAlignment,
   getTableOpenMeldTowardSeatEdgeAlignment,
+  getTableOpenMeldTuningValues,
   setTableOpenMeldTowardSeatEdgeAlignment,
+  setTableOpenMeldTuningValues,
   TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
+  TableOpenMeldTuningKey,
   type TableOpenMeldTowardSeatAlignmentPreset,
 } from '@paifu/playcanvas-table';
 @Component({
@@ -73,6 +76,13 @@ export class TablePageComponent implements AfterViewInit {
 
   readonly claimActionLabel = getClaimActionDisplayLabel;
   readonly claimActionTrackKey = getClaimActionTrackKey;
+
+  readonly openMeldAlongPlayerRight = signal(
+    getTableOpenMeldTuningValues()[TableOpenMeldTuningKey.AlongPlayerRight],
+  );
+  readonly openMeldAlongTowardSeat = signal(
+    getTableOpenMeldTuningValues()[TableOpenMeldTuningKey.AlongTowardSeat],
+  );
 
   readonly openMeldAlignmentPresets = TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS;
   readonly openMeldAlignmentPresetButtonLabel =
@@ -139,6 +149,28 @@ export class TablePageComponent implements AfterViewInit {
       calledInPlane: preset.calledInPlane,
     });
     this.openMeldTowardSeatAlignmentRevision.update((revision) => revision + 1);
+    this.tableBridge.refreshTableViewModel();
+  }
+
+  onOpenMeldAlongPlayerRightInput(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    const value = Number(input.value);
+    this.openMeldAlongPlayerRight.set(value);
+    setTableOpenMeldTuningValues({ [TableOpenMeldTuningKey.AlongPlayerRight]: value });
+    this.tableBridge.refreshTableViewModel();
+  }
+
+  onOpenMeldAlongTowardSeatInput(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    const value = Number(input.value);
+    this.openMeldAlongTowardSeat.set(value);
+    setTableOpenMeldTuningValues({ [TableOpenMeldTuningKey.AlongTowardSeat]: value });
     this.tableBridge.refreshTableViewModel();
   }
 }

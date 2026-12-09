@@ -29,8 +29,28 @@
     user-select: none;
   }
 
+  &__slider {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    align-items: center;
+    margin-top: 0.5rem;
+
+    input[type='range'] {
+      flex: 1;
+      min-width: 12rem;
+    }
+  }
+
+  &__section-title {
+    margin: 0.75rem 0 0;
+    color: #c0c6ce;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
   &__hint {
-    margin: 0.5rem 0 0.35rem;
+    margin: 0.35rem 0;
     color: #a8b0ba;
     font-size: 0.78rem;
   }
