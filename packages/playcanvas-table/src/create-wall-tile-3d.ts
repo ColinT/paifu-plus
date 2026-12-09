@@ -1,9 +1,32 @@
-import { Entity, MeshInstance, type StandardMaterial } from 'playcanvas';
-import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
+import { Entity, MeshInstance, type AppBase, type Mesh, type StandardMaterial } from 'playcanvas';
+import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
+import {
+  WALL_TILE_WORLD_DEPTH,
+  WALL_TILE_WORLD_HEIGHT,
+  WALL_TILE_WORLD_WIDTH,
+} from './wall-placement.js';
 
-/** Standing concealed wall tile (no face texture). Entity origin is the felt contact. */
+export type SharedWallTileMeshes = {
+  readonly lowerBodyMesh: Mesh;
+  readonly upperBodyMesh: Mesh;
+};
+
+export function createSharedWallTileMeshes(application: AppBase): SharedWallTileMeshes {
+  const banded = createBeveledDiscardTileMeshes(
+    application.graphicsDevice,
+    WALL_TILE_WORLD_WIDTH,
+    WALL_TILE_WORLD_HEIGHT,
+    WALL_TILE_WORLD_DEPTH,
+  );
+  return {
+    lowerBodyMesh: banded.lowerMesh,
+    upperBodyMesh: banded.upperMesh,
+  };
+}
+
+/** Standing concealed wall tile (no face texture). Entity origin is the felt contact (bottom face). */
 export function createWallTile3D(
-  sharedMeshes: SharedDiscardPondTileMeshes,
+  sharedMeshes: SharedWallTileMeshes,
   caramelMaterial: StandardMaterial,
   creamMaterial: StandardMaterial,
 ): Entity {

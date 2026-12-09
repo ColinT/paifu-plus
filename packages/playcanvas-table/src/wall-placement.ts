@@ -1,8 +1,6 @@
-import { Vec3 } from 'playcanvas';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
-  getTableSeatYawDegreesFacingOrigin,
 } from './table-seat-planar-geometry.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
@@ -21,7 +19,7 @@ export const WALL_TILES_PER_STACK = 2;
 
 export const WALL_SLOT_COUNT = WALL_SIDE_COUNT * WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK;
 
-/** Match {@link createSharedDiscardPondTileMeshes}: flat width × thin height × face-depth; stand with −90° pitch. */
+/** Standing box: width along wall (X), height vertical (Y), depth toward center (Z). */
 export const WALL_TILE_WORLD_WIDTH = DISCARD_TILE_WORLD_WIDTH;
 
 export const WALL_TILE_WORLD_HEIGHT = DISCARD_TILE_WORLD_DEPTH;
@@ -89,12 +87,5 @@ export function getWallTileWorldY(layerIndex: number): number {
   );
 }
 
-export function getWallTileYawDegreesForSeat(seatPositionX: number, seatPositionZ: number): number {
-  return getTableSeatYawDegreesFacingOrigin(seatPositionX, seatPositionZ);
-}
-
-/** Stand discard pond mesh: pitch lifts face-depth vertical; yaw points the face toward center. */
-export function getWallTileEulerAnglesForSeat(seatPositionX: number, seatPositionZ: number): Vec3 {
-  const yawDegrees = getWallTileYawDegreesForSeat(seatPositionX, seatPositionZ);
-  return new Vec3(-90, yawDegrees, 0);
-}
+/** Table origin in world XZ; wall tiles {@link Entity.lookAt} here so -Z faces the center. */
+export const WALL_TILE_LOOK_AT_TARGET = { x: 0, y: 0, z: 0 } as const;

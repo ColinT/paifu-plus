@@ -3,15 +3,14 @@ import {
   createDiscardTileSideCaramelMaterial,
   createDiscardTileSideCreamMaterial,
 } from './hand-tile-materials.js';
-import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
-import { createWallTile3D } from './create-wall-tile-3d.js';
+import { createSharedWallTileMeshes, createWallTile3D } from './create-wall-tile-3d.js';
 import {
   getWallDrawOrderIndex,
   getWallStackCenterWorldXZ,
-  getWallTileEulerAnglesForSeat,
   getWallTileWorldY,
   isWallSlotRemaining,
+  WALL_TILE_LOOK_AT_TARGET,
   WALL_SIDE_COUNT,
   WALL_STACKS_PER_SIDE,
   WALL_TILE_LAYER_BOTTOM,
@@ -31,7 +30,7 @@ export function createTableWall(application: AppBase): TableWallSetup {
   const root = new Entity('table-wall');
   application.root.addChild(root);
 
-  const sharedMeshes = createSharedDiscardPondTileMeshes(application);
+  const sharedMeshes = createSharedWallTileMeshes(application);
   const caramelMaterial = createDiscardTileSideCaramelMaterial();
   const creamMaterial = createDiscardTileSideCreamMaterial();
   const pool: WallPoolSlot[] = [];
@@ -42,15 +41,15 @@ export function createTableWall(application: AppBase): TableWallSetup {
     if (seatPosition === undefined) {
       throw new Error(`Wall side index ${sideIndex} is out of range.`);
     }
-    const eulerAngles = getWallTileEulerAnglesForSeat(seatPosition.x, seatPosition.z);
     for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
       const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
       for (const layerIndex of layers) {
         const entity = createWallTile3D(sharedMeshes, caramelMaterial, creamMaterial);
         entity.name = `wall-${sideIndex}-${stackIndex}-${layerIndex}`;
         entity.enabled = false;
-        entity.setPosition(center.x, getWallTileWorldY(layerIndex), center.z);
-        entity.setEulerAngles(eulerAngles.x, eulerAngles.y, eulerAngles.z);
+        const worldY = getWallTileWorldY(layerIndex);
+        entity.setPosition(center.x, worldY, center.z);
+        entity.lookAt(WALL_TILE_LOOK_AT_TARGET.x, worldY, WALL_TILE_LOOK_AT_TARGET.z);
         root.addChild(entity);
         pool.push({
           drawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
