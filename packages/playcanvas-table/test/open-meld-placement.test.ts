@@ -26,7 +26,6 @@ describe('open meld placement', () => {
       concealedCount,
       isTsumoSlot,
       normalHandSize,
-      normalHandSize,
     );
     const meld: TableOpenMeld = {
       kind: MeldKind.Pon,
@@ -44,7 +43,6 @@ describe('open meld placement', () => {
       0,
       [],
       concealedCount,
-      normalHandSize,
       normalHandSize,
     );
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
@@ -110,7 +108,6 @@ describe('open meld placement', () => {
       concealedCount,
       isTsumoSlot,
       normalHandSize,
-      normalHandSize,
     );
     const handPlayerRightEdge = rightHandCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
     const meld: TableOpenMeld = {
@@ -129,7 +126,6 @@ describe('open meld placement', () => {
       0,
       [],
       concealedCount,
-      normalHandSize,
       normalHandSize,
     );
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);

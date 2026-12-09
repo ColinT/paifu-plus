@@ -63,14 +63,12 @@ export function getOpenMeldTileCenterAlongTowardSeat(
 function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
   slotCount: number,
   isTsumoSlot: boolean,
-  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): number {
   const rightHandTileCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
     0,
     slotCount,
     isTsumoSlot,
-    layoutReferenceSlotCount,
     normalHandSize,
   );
   return rightHandTileCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
@@ -150,7 +148,6 @@ export function getOpenMeldTileCenterWorldXZ(
   tileIndexInMeld: number,
   priorMeldsInSeat: readonly TableOpenMeld[],
   concealedLayoutSlotCount: number,
-  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
   const slotCount = Math.max(concealedLayoutSlotCount, 1);
@@ -158,7 +155,6 @@ export function getOpenMeldTileCenterWorldXZ(
   const handRowPlayerRightEdgeAlongPlayerRight = getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
     slotCount,
     isTsumoSlot,
-    layoutReferenceSlotCount,
     normalHandSize,
   );
   const meldTuning = getTableOpenMeldTuningValues();
@@ -201,7 +197,6 @@ export function getOpenMeldTileLocalPosition(
   tileIndexInMeld: number,
   priorMeldsInSeat: readonly TableOpenMeld[],
   concealedLayoutSlotCount: number,
-  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): Vec3 {
   const center = getOpenMeldTileCenterWorldXZ(
@@ -212,7 +207,6 @@ export function getOpenMeldTileLocalPosition(
     tileIndexInMeld,
     priorMeldsInSeat,
     concealedLayoutSlotCount,
-    layoutReferenceSlotCount,
     normalHandSize,
   );
   return new Vec3(

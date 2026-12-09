@@ -126,16 +126,9 @@ function getSeatHandSlotOffsetAlongPlayerRightCentered(
   return offset;
 }
 
-export function getSeatHandLeftAnchorAlongPlayerRight(
-  layoutReferenceSlotCount: number,
-  normalHandSize: number,
-): number {
-  const isTsumoLayout = layoutReferenceSlotCount >= normalHandSize;
-  return getSeatHandSlotOffsetAlongPlayerRightCentered(
-    layoutReferenceSlotCount - 1,
-    layoutReferenceSlotCount,
-    isTsumoLayout,
-  );
+/** Anchor is always a full `normalHandSize`-slot layout with its own tsumo gap. */
+export function getSeatHandLeftAnchorAlongPlayerRight(normalHandSize: number): number {
+  return getSeatHandSlotOffsetAlongPlayerRightCentered(normalHandSize - 1, normalHandSize, true);
 }
 
 /** Player-left edge stays fixed at the full-hand anchor; shorter hands shrink toward player-right. */
@@ -143,14 +136,10 @@ export function getSeatHandSlotOffsetAlongPlayerRight(
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
-  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): number {
   const slotPitch = DISCARD_TILE_PITCH_ALONG_ROW;
-  const leftAnchor = getSeatHandLeftAnchorAlongPlayerRight(
-    layoutReferenceSlotCount,
-    normalHandSize,
-  );
+  const leftAnchor = getSeatHandLeftAnchorAlongPlayerRight(normalHandSize);
   let offset = leftAnchor + (slotCount - 1 - slotIndex) * slotPitch;
   if (isTsumoSlot && slotCount > 1) {
     const halfTsumoGapWorld = SEAT_HAND_TSUMO_SLOT_GAP_WORLD / 2;
@@ -170,20 +159,14 @@ export function getSeatHandTileCenterWorldXZ(
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
-  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const handTuning = getTableSeatHandTuningValues();
   const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
   const alongPlayerRight =
-    getSeatHandSlotOffsetAlongPlayerRight(
-      slotIndex,
-      slotCount,
-      isTsumoSlot,
-      layoutReferenceSlotCount,
-      normalHandSize,
-    ) + seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
+    getSeatHandSlotOffsetAlongPlayerRight(slotIndex, slotCount, isTsumoSlot, normalHandSize) +
+    seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
   const alongTowardSeat =
     handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
@@ -199,7 +182,6 @@ export function getSeatHandTileLocalPosition(
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
-  layoutReferenceSlotCount: number,
   normalHandSize: number,
 ): Vec3 {
   const center = getSeatHandTileCenterWorldXZ(
@@ -209,7 +191,6 @@ export function getSeatHandTileLocalPosition(
     slotIndex,
     slotCount,
     isTsumoSlot,
-    layoutReferenceSlotCount,
     normalHandSize,
   );
   const feltLocalY = getSeatHandTileFeltLocalY(seatPosition, compassSeatIndex);

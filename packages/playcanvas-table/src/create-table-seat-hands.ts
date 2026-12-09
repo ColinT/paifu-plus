@@ -120,7 +120,6 @@ export function createTableSeatHands(
         slotCount,
         isTsumoSlot,
         normalHandSize,
-        normalHandSize,
       ),
     );
     const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
