@@ -1,15 +1,15 @@
+import { Vec3 } from 'playcanvas';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
   getTableSeatYawDegreesFacingOrigin,
 } from './table-seat-planar-geometry.js';
 import {
-  DISCARD_TILE_FELT_SURFACE_CLEARANCE,
-  TABLE_FELT_TOP_Y,
-  TILE_FACE_HEIGHT_UNITS,
-  TILE_FACE_WIDTH_UNITS,
-  TILE_THICKNESS_UNITS,
-} from './tile-dimensions.js';
+  DISCARD_TILE_WORLD_DEPTH,
+  DISCARD_TILE_WORLD_THICKNESS,
+  DISCARD_TILE_WORLD_WIDTH,
+} from './table-world-layout.js';
+import { DISCARD_TILE_FELT_SURFACE_CLEARANCE, TABLE_FELT_TOP_Y } from './tile-dimensions.js';
 
 /** Four walls, one in front of each compass seat. */
 export const WALL_SIDE_COUNT = 4;
@@ -21,14 +21,12 @@ export const WALL_TILES_PER_STACK = 2;
 
 export const WALL_SLOT_COUNT = WALL_SIDE_COUNT * WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK;
 
-/** Same footprint scale as discard tiles so standing wall tiles match the river. */
-const WALL_TILE_LAYOUT_SCALE = 0.26;
+/** Match {@link createSharedDiscardPondTileMeshes}: flat width × thin height × face-depth; stand with −90° pitch. */
+export const WALL_TILE_WORLD_WIDTH = DISCARD_TILE_WORLD_WIDTH;
 
-export const WALL_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * WALL_TILE_LAYOUT_SCALE;
+export const WALL_TILE_WORLD_HEIGHT = DISCARD_TILE_WORLD_DEPTH;
 
-export const WALL_TILE_WORLD_HEIGHT = TILE_FACE_HEIGHT_UNITS * WALL_TILE_LAYOUT_SCALE;
-
-export const WALL_TILE_WORLD_DEPTH = TILE_THICKNESS_UNITS * WALL_TILE_LAYOUT_SCALE;
+export const WALL_TILE_WORLD_DEPTH = DISCARD_TILE_WORLD_THICKNESS;
 
 /** Inner face of each wall, outside discard ponds (~1.5) and inside seat markers (3.15). */
 export const WALL_INNER_FACE_FROM_ORIGIN = 2;
@@ -93,4 +91,10 @@ export function getWallTileWorldY(layerIndex: number): number {
 
 export function getWallTileYawDegreesForSeat(seatPositionX: number, seatPositionZ: number): number {
   return getTableSeatYawDegreesFacingOrigin(seatPositionX, seatPositionZ);
+}
+
+/** Stand discard pond mesh: pitch lifts face-depth vertical; yaw points the face toward center. */
+export function getWallTileEulerAnglesForSeat(seatPositionX: number, seatPositionZ: number): Vec3 {
+  const yawDegrees = getWallTileYawDegreesForSeat(seatPositionX, seatPositionZ);
+  return new Vec3(-90, yawDegrees, 0);
 }
