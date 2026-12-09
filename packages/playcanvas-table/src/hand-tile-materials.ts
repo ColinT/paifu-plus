@@ -215,36 +215,6 @@ export function setDiscardPondTileFaceMaterial(
   material.update();
 }
 
-function getDiscardPondSolidFaceColor(baseColor: Color, isTsumogiri: boolean): Color {
-  const tuning = getTableLightingTuningValues();
-  const faceTint = getDiscardPondFaceEmissiveTint(isTsumogiri, tuning);
-  return new Color(baseColor.r * faceTint.r, baseColor.g * faceTint.g, baseColor.b * faceTint.b);
-}
-
-/** Concealed wall top: discard pond face emissive, no tile texture. */
-export function createDiscardPondBlankTopMaterial(): StandardMaterial {
-  const tuning = getTableLightingTuningValues();
-  const material = new StandardMaterial();
-  applyUnlitHandMaterial(material, tuning);
-  const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
-  material.diffuse = color;
-  material.emissive = color.clone();
-  material.update();
-  return material;
-}
-
-export function setDiscardPondBlankTopMaterial(material: StandardMaterial): void {
-  const tuning = getTableLightingTuningValues();
-  applyUnlitHandMaterial(material, tuning);
-  material.emissiveMap = null;
-  material.opacityMap = null;
-  material.blendType = BLEND_NORMAL;
-  const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
-  material.diffuse = color;
-  material.emissive = color.clone();
-  material.update();
-}
-
 export function applyDiscardPondTileBodyMaterials(
   caramelMaterial: StandardMaterial | undefined,
   creamMaterial: StandardMaterial | undefined,

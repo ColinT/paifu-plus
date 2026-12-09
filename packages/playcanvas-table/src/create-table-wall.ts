@@ -4,7 +4,8 @@ import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
 import {
   applyDiscardPondTileBodyMaterials,
-  setDiscardPondBlankTopMaterial,
+  HAND_TILE_TOP_CREAM_COLOR,
+  setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
 import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
@@ -79,7 +80,7 @@ export function createTableWall(
 
   function setWallTileMaterials(): void {
     for (const poolSlot of pool) {
-      setDiscardPondBlankTopMaterial(poolSlot.topFaceMaterial);
+      setHandTileSolidColorMaterial(poolSlot.topFaceMaterial, HAND_TILE_TOP_CREAM_COLOR);
       const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.entity);
       applyDiscardPondTileBodyMaterials(bodyMaterials.caramelMaterial, bodyMaterials.creamMaterial);
     }
