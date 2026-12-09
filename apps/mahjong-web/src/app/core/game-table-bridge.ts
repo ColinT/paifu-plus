@@ -1,11 +1,5 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import {
-  createDefaultTableCameraTuning,
-  createTableScene,
-  type TableCameraTuningValues,
-  TableCameraTuningKey,
-  type TableSceneHandle,
-} from '@paifu/playcanvas-table';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { createTableScene, type TableSceneHandle } from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
 import { buildTableViewModel } from './build-table-view-model.js';
@@ -17,7 +11,6 @@ export class GameTableBridge {
   private readonly destroyRef = inject(DestroyRef);
   private readonly room = inject(GameRoomSessionService);
   private scene: TableSceneHandle | null = null;
-  readonly tableCameraTuning = signal<TableCameraTuningValues>(createDefaultTableCameraTuning());
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
@@ -28,30 +21,11 @@ export class GameTableBridge {
         this.room.discardTile(tileId);
       },
     });
-    this.tableCameraTuning.set(this.scene.getTableCameraTuningValues());
     this.destroyRef.onDestroy(() => {
       this.scene?.destroy();
       this.scene = null;
     });
     this.pushRoomLink(this.room.roomLink());
-  }
-
-  setTableCameraTuningKey(key: TableCameraTuningKey, value: number): void {
-    const scene = this.scene;
-    if (scene === null) {
-      return;
-    }
-    const next = scene.setTableCameraTuningValues({ [key]: value });
-    this.tableCameraTuning.set(next);
-  }
-
-  resetTableCameraTuning(): void {
-    const scene = this.scene;
-    if (scene === null) {
-      return;
-    }
-    const next = scene.resetTableCameraTuningValues();
-    this.tableCameraTuning.set(next);
   }
 
   pushRoomLink(link: RoomLinkState): void {

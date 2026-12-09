@@ -3,12 +3,5 @@
   <span>{{ statusLine() }}</span>
 </header>
 <div class="table-canvas-wrap">
-  @if (showTableCameraTuningDebug) {
-    <app-table-camera-tuning-debug-panel
-      [tuningValues]="tableCameraTuning()"
-      (tuningChange)="onTableCameraTuningChange($event)"
-      (reset)="onTableCameraTuningReset()"
-    />
-  }
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
 </div>

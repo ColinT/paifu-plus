@@ -13,12 +13,7 @@ export {
   type TableWallBreak,
 } from './table-view-model.js';
 export {
-  createDefaultTableCameraTuning,
   getTableCameraTuningValues,
-  resetTableCameraTuningValues,
-  setTableCameraTuningValues,
-  TABLE_CAMERA_TUNING_SLIDER_SPECS,
   TableCameraTuningKey,
-  type TableCameraTuningSliderSpec,
   type TableCameraTuningValues,
 } from './table-camera-tuning.js';

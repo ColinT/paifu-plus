@@ -16,13 +16,10 @@ import {
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
-import { environment } from '../../environments/environment';
-import { TableCameraTuningDebugPanelComponent } from './table-camera-tuning-debug-panel.component';
-import { TableCameraTuningKey } from '@paifu/playcanvas-table';
 
 @Component({
   selector: 'app-table',
-  imports: [RouterLink, TableCameraTuningDebugPanelComponent],
+  imports: [RouterLink],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
@@ -34,8 +31,6 @@ export class TablePageComponent implements AfterViewInit {
   readonly room = inject(GameRoomSessionService);
 
   readonly tableCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('tableCanvas');
-  readonly showTableCameraTuningDebug = !environment.production;
-  readonly tableCameraTuning = this.tableBridge.tableCameraTuning;
 
   readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
 
@@ -77,13 +72,5 @@ export class TablePageComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     this.tableBridge.mountTableCanvas(this.tableCanvas().nativeElement);
     this.tableBridge.pushRoomLink(this.room.roomLink());
-  }
-
-  onTableCameraTuningChange(change: { key: TableCameraTuningKey; value: number }): void {
-    this.tableBridge.setTableCameraTuningKey(change.key, change.value);
-  }
-
-  onTableCameraTuningReset(): void {
-    this.tableBridge.resetTableCameraTuning();
   }
 }

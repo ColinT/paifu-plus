@@ -37,13 +37,7 @@ import {
   applyTableCameraFramingForCompassSeatIndex,
   getCompassSeatIndexForOriginalSeat,
 } from './table-camera-framing.js';
-import {
-  getTableCameraTuningValues,
-  resetTableCameraTuningValues,
-  setTableCameraTuningValues,
-  TableCameraTuningKey,
-  type TableCameraTuningValues,
-} from './table-camera-tuning.js';
+import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
 import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 
@@ -56,11 +50,6 @@ export type TableSceneOptions = {
 
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
-  readonly getTableCameraTuningValues: () => TableCameraTuningValues;
-  readonly setTableCameraTuningValues: (
-    patch: Partial<TableCameraTuningValues>,
-  ) => TableCameraTuningValues;
-  readonly resetTableCameraTuningValues: () => TableCameraTuningValues;
   readonly destroy: () => void;
 };
 
@@ -166,17 +155,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   return {
     setViewModel: syncViewModel,
-    getTableCameraTuningValues,
-    setTableCameraTuningValues: (patch) => {
-      const values = setTableCameraTuningValues(patch);
-      applyTableCameraView();
-      return values;
-    },
-    resetTableCameraTuningValues: () => {
-      const values = resetTableCameraTuningValues();
-      applyTableCameraView();
-      return values;
-    },
     destroy: () => {
       resizeObserver.disconnect();
       tileTextureCache.destroy();
