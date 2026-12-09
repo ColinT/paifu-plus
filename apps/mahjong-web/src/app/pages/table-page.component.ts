@@ -16,10 +16,12 @@ import {
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
+import { environment } from '../../environments/environment';
+import { TableSeatHandTuningDebugPanelComponent } from './table-seat-hand-tuning-debug-panel.component.js';
 
 @Component({
   selector: 'app-table',
-  imports: [RouterLink],
+  imports: [RouterLink, TableSeatHandTuningDebugPanelComponent],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
@@ -29,6 +31,7 @@ export class TablePageComponent implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly tableBridge = inject(GameTableBridge);
   readonly room = inject(GameRoomSessionService);
+  readonly isProduction = environment.production;
 
   readonly tableCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('tableCanvas');
 

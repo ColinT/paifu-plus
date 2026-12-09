@@ -18,3 +18,18 @@ export {
   TableCameraTuningKey,
   type TableCameraTuningValues,
 } from './table-camera-tuning.js';
+export {
+  getTableSeatHandSeatTuningPlacement,
+  getTableSeatHandTuningSliderSpecs,
+  getTableSeatHandTuningSliderValue,
+  getTableSeatHandTuningValues,
+  resetTableSeatHandTuning,
+  setTableSeatHandGlobalTuning,
+  setTableSeatHandSeatTuning,
+  TableSeatHandGlobalTuningKey,
+  TableSeatHandSeatTuningKey,
+  TableSeatHandTuningSliderScope,
+  type TableSeatHandTuningSliderSpec,
+  type TableSeatHandTuningValues,
+} from './table-seat-hand-tuning.js';
+export { setTableSeatHandTuningFromSlider } from './set-table-seat-hand-tuning-from-slider.js';

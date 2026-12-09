@@ -36,6 +36,11 @@ export type TableSeatHandsSetup = {
     selfCompassSeatIndex: number,
     normalHandSize: number,
   ) => void;
+  readonly refreshSeatHandTransforms: (
+    seats: readonly TableSeatView[],
+    selfCompassSeatIndex: number,
+    normalHandSize: number,
+  ) => void;
   readonly setSeatHandMaterials: () => void;
 };
 
@@ -108,15 +113,30 @@ export function createTableSeatHands(
 
   function applyHandTransform(
     poolSlot: SeatHandPoolSlot,
+    compassSeatIndex: number,
     seatPosition: Vec3,
     slotCount: number,
     isTsumoSlot: boolean,
   ): void {
     poolSlot.entity.setLocalPosition(
-      getSeatHandTileLocalPosition(seatPosition, poolSlot.slotIndex, slotCount, isTsumoSlot),
+      getSeatHandTileLocalPosition(
+        seatPosition,
+        compassSeatIndex,
+        poolSlot.slotIndex,
+        slotCount,
+        isTsumoSlot,
+      ),
     );
-    const euler = getSeatHandTileEulerAnglesForSeat(seatPosition);
+    const euler = getSeatHandTileEulerAnglesForSeat(seatPosition, compassSeatIndex);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
+  }
+
+  function refreshSeatHandTransforms(
+    seats: readonly TableSeatView[],
+    selfCompassSeatIndex: number,
+    normalHandSize: number,
+  ): void {
+    setSeatHands(seats, selfCompassSeatIndex, normalHandSize);
   }
 
   function applyConcealedSlotToPoolSlot(
@@ -158,7 +178,7 @@ export function createTableSeatHands(
         const poolSlot = ensurePoolSlot(seatIndex, slotIndex);
         applyConcealedSlotToPoolSlot(poolSlot, concealedSlot);
         poolSlot.entity.enabled = true;
-        applyHandTransform(poolSlot, seatPosition, slotCount, isTsumoSlot);
+        applyHandTransform(poolSlot, seatIndex, seatPosition, slotCount, isTsumoSlot);
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {
@@ -180,5 +200,5 @@ export function createTableSeatHands(
     }
   }
 
-  return { setSeatHands, setSeatHandMaterials };
+  return { setSeatHands, refreshSeatHandTransforms, setSeatHandMaterials };
 }

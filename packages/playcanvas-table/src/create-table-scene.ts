@@ -53,6 +53,7 @@ export type TableSceneOptions = {
 
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
+  readonly refreshSeatHandTransforms: () => void;
   readonly destroy: () => void;
 };
 
@@ -95,6 +96,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   }
 
   let hoveredHandTileIndex: number | undefined;
+  let lastViewModel: TableViewModel | null = null;
 
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
@@ -144,7 +146,19 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
   }
 
+  const refreshSeatHandTransforms = (): void => {
+    if (lastViewModel === null) {
+      return;
+    }
+    seatHands.refreshSeatHandTransforms(
+      lastViewModel.seats,
+      selfCompassSeatIndex,
+      lastViewModel.normalHandSize,
+    );
+  };
+
   const syncViewModel = (viewModel: TableViewModel): void => {
+    lastViewModel = viewModel;
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     applyTableCameraView();
     compassSeats.updateMarkers(viewModel);
@@ -167,6 +181,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   return {
     setViewModel: syncViewModel,
+    refreshSeatHandTransforms,
     destroy: () => {
       resizeObserver.disconnect();
       tileTextureCache.destroy();

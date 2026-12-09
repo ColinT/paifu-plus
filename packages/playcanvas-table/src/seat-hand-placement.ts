@@ -14,6 +14,11 @@ import {
   DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
 } from './discard-pond-placement.js';
+import {
+  getTableSeatHandSeatTuningPlacement,
+  getTableSeatHandTuningValues,
+  TableSeatHandSeatTuningKey,
+} from './table-seat-hand-tuning.js';
 
 /** Match discard-pond tile footprint scale on the felt. */
 export const SEAT_HAND_TILE_WORLD_WIDTH = DISCARD_TILE_WORLD_WIDTH;
@@ -24,12 +29,6 @@ export const SEAT_HAND_TILE_WORLD_THICKNESS = DISCARD_TILE_WORLD_THICKNESS;
 
 export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
 
-/**
- * Hand row centerline offset from seat anchor along {@link towardSeat} (past the wall, toward the
- * player). Seat markers sit at ~3.15 from center; the wall inner face is ~2.
- */
-export const SEAT_HAND_ROW_DISTANCE_FROM_SEAT_ALONG_TOWARD_SEAT = 0.35;
-
 export function getSeatHandTilePitchAlongRow(): number {
   return SEAT_HAND_TILE_PITCH_ALONG_ROW;
 }
@@ -38,10 +37,22 @@ export function getSeatHandTilePitchAlongRow(): number {
  * Standing hand tile: mesh face (+Y) pitched toward {@link towardSeat} so opponents see tile backs
  * toward the table center.
  */
-export function getSeatHandTileEulerAnglesForSeat(seatPosition: Vec3): Vec3 {
+export function getSeatHandTileEulerAnglesForSeat(
+  seatPosition: Vec3,
+  compassSeatIndex: number,
+): Vec3 {
   const basis = getTableSeatViewBasisXZ(seatPosition.x, seatPosition.z);
-  const yawDegrees = getPlanarYawDegreesFromDirection(basis.towardSeat.x, basis.towardSeat.z, 0, 0);
-  return new Vec3(-90, yawDegrees, 0);
+  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const pitchOffset = seatTuning[TableSeatHandSeatTuningKey.PitchDegrees];
+  const yawOffset = seatTuning[TableSeatHandSeatTuningKey.YawDegrees];
+  const rollOffset = seatTuning[TableSeatHandSeatTuningKey.RollDegrees];
+  const baseYawDegrees = getPlanarYawDegreesFromDirection(
+    basis.towardSeat.x,
+    basis.towardSeat.z,
+    0,
+    0,
+  );
+  return new Vec3(-90 + pitchOffset, baseYawDegrees + yawOffset, rollOffset);
 }
 
 function getSeatHandSlotOffsetAlongPlayerRight(
@@ -68,17 +79,20 @@ function getSeatHandSlotOffsetAlongPlayerRight(
 export function getSeatHandTileCenterWorldXZ(
   seatPositionX: number,
   seatPositionZ: number,
+  compassSeatIndex: number,
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const alongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(slotIndex, slotCount, isTsumoSlot);
-  const planarOffset = getPlanarWorldOffsetFromSeatBasis(
-    basis,
-    alongPlayerRight,
-    SEAT_HAND_ROW_DISTANCE_FROM_SEAT_ALONG_TOWARD_SEAT,
-  );
+  const handTuning = getTableSeatHandTuningValues();
+  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const alongPlayerRight =
+    getSeatHandSlotOffsetAlongPlayerRight(slotIndex, slotCount, isTsumoSlot) +
+    seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
+  const alongTowardSeat =
+    handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
+  const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
     x: seatPositionX + planarOffset.x,
     z: seatPositionZ + planarOffset.z,
@@ -87,6 +101,7 @@ export function getSeatHandTileCenterWorldXZ(
 
 export function getSeatHandTileLocalPosition(
   seatPosition: Vec3,
+  compassSeatIndex: number,
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
@@ -94,6 +109,7 @@ export function getSeatHandTileLocalPosition(
   const center = getSeatHandTileCenterWorldXZ(
     seatPosition.x,
     seatPosition.z,
+    compassSeatIndex,
     slotIndex,
     slotCount,
     isTsumoSlot,

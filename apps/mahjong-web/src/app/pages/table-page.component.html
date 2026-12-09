@@ -4,4 +4,7 @@
 </header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+  @if (!isProduction) {
+    <app-table-seat-hand-tuning-debug-panel />
+  }
 </div>
