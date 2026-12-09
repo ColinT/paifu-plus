@@ -38,7 +38,7 @@ export interface RoomPlayer {
   readonly displayName: string;
   readonly socket: WebSocket;
   readonly seat: number;
-  ready: boolean;
+  isReady: boolean;
 }
 
 export class LobbyRoom {
@@ -125,7 +125,7 @@ export class LobbyRoom {
     return createLeaveLobbyOk(false);
   }
 
-  setReady(connectionId: string, ready: boolean): LobbyRoomResult {
+  setReady(connectionId: string, isReady: boolean): LobbyRoomResult {
     if (this.gamePhase !== MatchGamePhase.Waiting) {
       return createLobbyRoomFail('match in progress');
     }
@@ -133,12 +133,12 @@ export class LobbyRoom {
     if (!player) {
       return createLobbyRoomFail('not seated');
     }
-    player.ready = ready;
+    player.isReady = isReady;
     const slot = this.slots[player.seat];
     if (slot.kind !== LobbySlotKind.Human) {
       throw new Error('invariant: seated player missing human slot');
     }
-    this.slots[player.seat] = { ...slot, ready };
+    this.slots[player.seat] = { ...slot, isReady };
     this.broadcastRoomState();
     return createLobbyRoomOk();
   }
@@ -280,7 +280,7 @@ export class LobbyRoom {
       connectionId,
       playerId,
       displayName,
-      ready: false,
+      isReady: false,
     };
     this.players.set(connectionId, {
       connectionId,
@@ -288,7 +288,7 @@ export class LobbyRoom {
       displayName,
       socket,
       seat,
-      ready: false,
+      isReady: false,
     });
     this.broadcastRoomState();
     this.sendMatchSnapshotToSeat(seat, socket);
@@ -343,22 +343,22 @@ export class LobbyRoom {
       if (slot.kind === LobbySlotKind.Human) {
         const player = this.players.get(slot.connectionId);
         if (player) {
-          player.ready = false;
+          player.isReady = false;
         }
       }
     }
     this.broadcastRoomState();
   }
 
-  private getSeatSnapshots(): readonly { occupied: boolean; ready: boolean }[] {
+  private getSeatSnapshots(): readonly { occupied: boolean; isReady: boolean }[] {
     return this.slots.map((slot) => {
       if (slot.kind === LobbySlotKind.Empty) {
-        return { occupied: false, ready: false };
+        return { occupied: false, isReady: false };
       }
       if (slot.kind === LobbySlotKind.Cpu) {
-        return { occupied: true, ready: true };
+        return { occupied: true, isReady: true };
       }
-      return { occupied: true, ready: slot.ready };
+      return { occupied: true, isReady: slot.isReady };
     });
   }
 
@@ -368,14 +368,14 @@ export class LobbyRoom {
         return { occupied: false };
       }
       if (slot.kind === LobbySlotKind.Cpu) {
-        return { occupied: true, kind: RoomSeatKind.Cpu, ready: true };
+        return { occupied: true, kind: RoomSeatKind.Cpu, isReady: true };
       }
       return {
         occupied: true,
         kind: RoomSeatKind.Human,
         playerId: slot.playerId,
         displayName: slot.displayName,
-        ready: slot.ready,
+        isReady: slot.isReady,
       };
     });
   }

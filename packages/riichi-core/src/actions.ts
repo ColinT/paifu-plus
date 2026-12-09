@@ -6,6 +6,6 @@ export type PlayerAction = GameAction;
 export type LegalAction = GameAction;
 
 export interface ActionResult {
-  readonly ok: boolean;
+  readonly isOk: boolean;
   readonly error?: string;
 }

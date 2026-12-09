@@ -22,9 +22,9 @@ export type Player = {
   readonly playerId: string;
   readonly displayName: string;
   readonly score: number;
-  readonly riichi: boolean;
+  readonly isRiichi: boolean;
   readonly melds: readonly Meld[];
-  readonly discards: readonly { readonly tile: TileId; readonly tsumogiri: boolean }[];
+  readonly discards: readonly { readonly tile: TileId; readonly isTsumogiri: boolean }[];
   readonly concealedCount: number;
   /** Per-slot visibility for this viewer; length must equal `concealedCount` when set. */
   readonly concealedTiles?: readonly ConcealedTileWire[];
@@ -42,7 +42,7 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     playerId: parseStringOrThrow(record['playerId'], 'player.playerId must be a string'),
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
-    riichi: parseBooleanOrThrow(record['riichi'], 'player.riichi must be a boolean'),
+    isRiichi: parseBooleanOrThrow(record['isRiichi'], 'player.isRiichi must be a boolean'),
     melds: parsePlayerMelds(record['melds'], catalog, tileIdsAllowed),
     discards: parseDiscardPond(record['discards'], catalog, tileIdsAllowed),
     concealedCount: parseNumberOrThrow(
@@ -103,9 +103,9 @@ function parsePlayerMelds(
             meldRecord['calledTileIndex'],
             `player.melds[${meldIndex}].calledTileIndex must be a number`,
           ),
-          calledTileTsumogiri: parseBooleanOrThrow(
-            meldRecord['calledTileTsumogiri'],
-            `player.melds[${meldIndex}].calledTileTsumogiri must be a boolean`,
+          isCalledTileTsumogiri: parseBooleanOrThrow(
+            meldRecord['isCalledTileTsumogiri'],
+            `player.melds[${meldIndex}].isCalledTileTsumogiri must be a boolean`,
           ),
           fromSeat: parseNumberOrThrow(
             fromSeat,
@@ -168,9 +168,9 @@ function parseDiscardPond(
         `player.discards[${index}].tile must be one of: ${tileIdsAllowed}`,
         (tileId) => `player.discards[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
       ),
-      tsumogiri: parseBooleanOrThrow(
-        discardRecord['tsumogiri'],
-        `player.discards[${index}].tsumogiri must be a boolean`,
+      isTsumogiri: parseBooleanOrThrow(
+        discardRecord['isTsumogiri'],
+        `player.discards[${index}].isTsumogiri must be a boolean`,
       ),
     };
   });

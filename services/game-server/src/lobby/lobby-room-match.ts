@@ -91,7 +91,7 @@ export function resetHumanReadyAfterHand(slots: SlotState[]): void {
   for (let index = 0; index < slots.length; index += 1) {
     const slot = slots[index]!;
     if (slot.kind === LobbySlotKind.Human) {
-      slots[index] = { ...slot, ready: false };
+      slots[index] = { ...slot, isReady: false };
     }
   }
 }

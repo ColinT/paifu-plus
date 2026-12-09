@@ -194,13 +194,13 @@ function createClaimWindowFixture(options: {
     melds: [],
     discards: [],
     lastDrawnTile: null,
-    riichi: false,
-    openRiichi: false,
-    riichiDeclaredThisTurn: false,
-    ippatsu: false,
-    menzen: true,
+    isRiichi: false,
+    isOpenRiichi: false,
+    isRiichiDeclaredThisTurn: false,
+    isIppatsu: false,
+    isMenzen: true,
   }));
-  players[options.discarder].discards.push({ tile: options.calledTile, tsumogiri: false });
+  players[options.discarder].discards.push({ tile: options.calledTile, isTsumogiri: false });
   players[OriginalSeat.South].concealed = [...options.southConcealed];
   players[OriginalSeat.West].concealed = [...options.westConcealed];
 

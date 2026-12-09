@@ -16,7 +16,7 @@
       <li>
         <strong>{{ seatLabel(seat, $index) }}</strong>
         @if (seat.occupied && seat.kind === RoomSeatKind.Human) {
-          @if (seat.ready) {
+          @if (seat.isReady) {
             (ready)
           } @else {
             (not ready)

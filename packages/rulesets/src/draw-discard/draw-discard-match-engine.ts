@@ -120,7 +120,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
     return {
       match: record.match,
-      matchContinues: false,
+      isMatchContinuing: false,
       nextKyokuEvents: [],
       handEndEvents,
     };

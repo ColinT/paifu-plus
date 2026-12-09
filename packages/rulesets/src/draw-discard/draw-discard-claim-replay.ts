@@ -167,7 +167,7 @@ function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard
     throw new Error('called tile is not the latest discard');
   }
   discarder.discards.pop();
-  return pondEntry.tsumogiri;
+  return pondEntry.isTsumogiri;
 }
 
 function applyWinningOpenCall(
@@ -180,7 +180,7 @@ function applyWinningOpenCall(
   const calledTile = lastDiscard.tile;
   const seatRelation = getOpenCallSeatRelation(winnerSeat, lastDiscard.seat);
   const calledTileSlotIndex = getCalledTileSlotIndexForSeatRelation(seatRelation);
-  const calledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);
+  const isCalledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);
   let meld: PlayerOpenMeld;
 
   if (wireAction.kind === GameActionKind.Pon) {
@@ -189,7 +189,7 @@ function applyWinningOpenCall(
       kind: MeldKind.Pon,
       tiles: [calledTile, calledTile, calledTile],
       calledTileIndex: calledTileSlotIndex,
-      calledTileTsumogiri,
+      isCalledTileTsumogiri,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else if (wireAction.kind === GameActionKind.Chi) {
@@ -203,7 +203,7 @@ function applyWinningOpenCall(
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles.tiles,
       calledTileIndex: orderedChiMeldTiles.calledTileIndex,
-      calledTileTsumogiri,
+      isCalledTileTsumogiri,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else {
@@ -211,7 +211,7 @@ function applyWinningOpenCall(
   }
 
   winner.melds = [...winner.melds, meld];
-  winner.menzen = false;
+  winner.isMenzen = false;
   winner.lastDrawnTile = null;
   winner.concealed = sortHand(state.tileCatalog, winner.concealed);
 

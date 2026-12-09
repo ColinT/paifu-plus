@@ -18,7 +18,7 @@ export interface StartMatchResult {
 
 export interface EndKyokuResult {
   readonly match: MatchContext;
-  readonly matchContinues: boolean;
+  readonly isMatchContinuing: boolean;
   readonly nextKyokuEvents: readonly KyokuEvent[];
   readonly handEndEvents: readonly KyokuEvent[];
 }

@@ -13,11 +13,11 @@ export interface PlayerState {
   discards: PondDiscard[];
   /** Tile just drawn (or rinshan); cleared after discard. */
   lastDrawnTile: TileId | null;
-  riichi: boolean;
+  isRiichi: boolean;
   /** Riichi declared while not menzen (open hand). */
-  openRiichi: boolean;
-  riichiDeclaredThisTurn: boolean;
-  ippatsu: boolean;
+  isOpenRiichi: boolean;
+  isRiichiDeclaredThisTurn: boolean;
+  isIppatsu: boolean;
   /** Locked after first discard once menzen path matters. */
-  menzen: boolean;
+  isMenzen: boolean;
 }

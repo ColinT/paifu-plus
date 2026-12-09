@@ -8,5 +8,5 @@ export function isLinkedRoomHost(room: RoomStateServerMessage): boolean {
 /** Human ready at {@link RoomStateServerMessage.selfSeat}; false for CPU or non-human seats. */
 export function isSelfReadyInLinkedRoom(room: RoomStateServerMessage): boolean {
   const seat = room.seats[room.selfSeat];
-  return seat.occupied && seat.kind === RoomSeatKind.Human ? seat.ready : false;
+  return seat.occupied && seat.kind === RoomSeatKind.Human ? seat.isReady : false;
 }

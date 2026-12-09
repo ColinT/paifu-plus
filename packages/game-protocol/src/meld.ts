@@ -8,7 +8,7 @@ export type OpenMeld = {
   /** Index within {@link tiles} of the tile actually taken from the discard. */
   readonly calledTileIndex: number;
   /** Whether the called tile was a tsumogiri discard (drawn and discarded without entering the hand). */
-  readonly calledTileTsumogiri: boolean;
+  readonly isCalledTileTsumogiri: boolean;
   readonly fromSeat: number;
 };
 

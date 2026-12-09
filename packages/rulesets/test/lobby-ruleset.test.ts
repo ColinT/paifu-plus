@@ -8,15 +8,15 @@ describe('lobby rulesets', () => {
     const ruleset = rulesetRegistry.get(RulesetId.DrawDiscardDemo);
     expect(ruleset).toBeDefined();
     const partial = [
-      { occupied: true, ready: true },
-      { occupied: true, ready: false },
-      { occupied: false, ready: false },
-      { occupied: false, ready: false },
+      { occupied: true, isReady: true },
+      { occupied: true, isReady: false },
+      { occupied: false, isReady: false },
+      { occupied: false, isReady: false },
     ];
     expect(ruleset!.isReadyToStart(partial)).toBe(false);
 
-    const ready = partial.map(() => ({ occupied: true, ready: true }));
-    expect(ruleset!.isReadyToStart(ready)).toBe(true);
-    expect(isAllOccupiedAndReady(ready)).toBe(true);
+    const allReady = partial.map(() => ({ occupied: true, isReady: true }));
+    expect(ruleset!.isReadyToStart(allReady)).toBe(true);
+    expect(isAllOccupiedAndReady(allReady)).toBe(true);
   });
 });

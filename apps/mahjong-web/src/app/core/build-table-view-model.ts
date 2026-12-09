@@ -149,7 +149,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     const discards = seatState.player.discards.map((pondEntry) => ({
       tileId: pondEntry.tile,
       displayLabel: getTileDisplayLabel(pondEntry.tile),
-      isTsumogiri: pondEntry.tsumogiri,
+      isTsumogiri: pondEntry.isTsumogiri,
     }));
     return {
       originalSeat,
@@ -158,7 +158,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       seatWind,
       seatWindLabel,
       isDealer,
-      isRiichi: seatState.player.riichi,
+      isRiichi: seatState.player.isRiichi,
       isOccupied: true,
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),

@@ -36,11 +36,11 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
     melds: [],
     discards: [],
     lastDrawnTile: null,
-    riichi: false,
-    openRiichi: false,
-    riichiDeclaredThisTurn: false,
-    ippatsu: false,
-    menzen: true,
+    isRiichi: false,
+    isOpenRiichi: false,
+    isRiichiDeclaredThisTurn: false,
+    isIppatsu: false,
+    isMenzen: true,
   };
 }
 
@@ -129,7 +129,7 @@ function applyDiscard(
   }
   const player = state.players[originalSeat];
   removeDiscardedTile(player, tile, source);
-  player.discards.push({ tile, tsumogiri: source === DiscardSource.Tsumogiri });
+  player.discards.push({ tile, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
 
   if (ruleset.openCallPolicy === null) {

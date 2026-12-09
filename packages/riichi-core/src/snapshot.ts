@@ -78,11 +78,11 @@ export function buildMatchSnapshotFromRecord(
         playerId: player.playerId,
         displayName: player.displayName,
         score: player.score,
-        riichi: player.riichi,
+        isRiichi: player.isRiichi,
         melds: player.melds.map((meld) => getSnapshotMeldForPlayerOpenMeld(meld)),
         discards: player.discards.map((pondEntry) => ({
           tile: pondEntry.tile,
-          tsumogiri: pondEntry.tsumogiri,
+          isTsumogiri: pondEntry.isTsumogiri,
         })),
         concealedCount,
         ...(originalSeat !== viewerOriginalSeat && concealedCount > 0
@@ -100,7 +100,7 @@ export function buildMatchSnapshotFromRecord(
         playerId: binding.playerId,
         displayName: binding.displayName,
         score,
-        riichi: false,
+        isRiichi: false,
         melds: [],
         discards: [],
         concealedCount: 0,

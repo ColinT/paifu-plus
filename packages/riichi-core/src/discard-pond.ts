@@ -2,9 +2,9 @@ import type { TileId } from '@paifu/tiles';
 
 export interface PondDiscard {
   tile: TileId;
-  tsumogiri: boolean;
+  isTsumogiri: boolean;
 }
 
-export function pondDiscard(tile: TileId, tsumogiri: boolean): PondDiscard {
-  return { tile, tsumogiri };
+export function pondDiscard(tile: TileId, isTsumogiri: boolean): PondDiscard {
+  return { tile, isTsumogiri };
 }
