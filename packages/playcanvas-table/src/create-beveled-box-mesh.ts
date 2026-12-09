@@ -2,6 +2,11 @@ import { BoxGeometry, Mesh, Vec3, type GraphicsDevice } from 'playcanvas';
 import { DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION } from './tile-dimensions.js';
 import type { RoundedPrismBandedWallMeshes } from './create-rounded-prism-mesh.js';
 
+export type BeveledDiscardTileMeshes = RoundedPrismBandedWallMeshes & {
+  /** Flat underside cap (normal -Y); faces up when the wall tile is flipped caramel-up. */
+  readonly bottomMesh: Mesh;
+};
+
 function getSign(value: number): number {
   return value < 0 ? -1 : 1;
 }
@@ -298,7 +303,7 @@ export function createBeveledDiscardTileMeshes(
   bevelRadiusFraction: number = DISCARD_TILE_BEVEL_RADIUS_FRACTION,
   segmentCount: number = DISCARD_TILE_BEVEL_SEGMENT_COUNT,
   caramelBandHeightFraction: number = DISCARD_TILE_SIDE_CARAMEL_BAND_HEIGHT_FRACTION,
-): RoundedPrismBandedWallMeshes {
+): BeveledDiscardTileMeshes {
   const bevelRadius = Math.min(width, height, depth) * bevelRadiusFraction;
   const soup = buildBeveledBoxTriangleSoup(width, height, depth, bevelRadius, segmentCount);
   const splitY = height * caramelBandHeightFraction;
@@ -312,6 +317,8 @@ export function createBeveledDiscardTileMeshes(
   const topPositions: number[] = [];
   const topNormals: number[] = [];
   const topUvs: number[] = [];
+  const bottomPositions: number[] = [];
+  const bottomNormals: number[] = [];
 
   for (let triangleStart = 0; triangleStart < soup.positions.length; triangleStart += 9) {
     const first = getShadedVertex(soup.positions, soup.normals, triangleStart);
@@ -336,6 +343,23 @@ export function createBeveledDiscardTileMeshes(
       continue;
     }
 
+    if (averageNormalY <= -TOP_FACE_NORMAL_Y_THRESHOLD) {
+      appendShadedTriangle(
+        bottomPositions,
+        bottomNormals,
+        undefined,
+        first,
+        second,
+        third,
+        halfWidth,
+        halfDepth,
+        width,
+        depth,
+        false,
+      );
+      continue;
+    }
+
     distributeSideTrianglesAtSplitY(
       first,
       second,
@@ -356,5 +380,6 @@ export function createBeveledDiscardTileMeshes(
     lowerMesh: buildMeshFromSoup(device, lowerPositions, lowerNormals, undefined),
     upperMesh: buildMeshFromSoup(device, upperPositions, upperNormals, undefined),
     topFaceMesh: buildMeshFromSoup(device, topPositions, topNormals, topUvs),
+    bottomMesh: buildMeshFromSoup(device, bottomPositions, bottomNormals, undefined),
   };
 }

@@ -5,6 +5,13 @@ import {
   type WallTileTuningValues,
 } from './table-wall-tile-tuning.js';
 
+export type WallTileMaterials = {
+  readonly topCaramelMaterial: StandardMaterial;
+  readonly sideCaramelMaterial: StandardMaterial;
+  readonly sideCreamMaterial: StandardMaterial;
+  readonly undersideFaceMaterial: StandardMaterial;
+};
+
 function getWallColorFromTuning(
   tuning: WallTileTuningValues,
   redKey: WallTileTuningKey,
@@ -34,75 +41,76 @@ export function applyWallTileTopCaramelMaterial(
   material: StandardMaterial,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
-  const TopCaramelColor = getWallColorFromTuning(
+  const color = getWallColorFromTuning(
     tuning,
     WallTileTuningKey.TopCaramelRed,
     WallTileTuningKey.TopCaramelGreen,
     WallTileTuningKey.TopCaramelBlue,
   );
-  applyWallUnlitSolidMaterial(material, TopCaramelColor, tuning);
+  applyWallUnlitSolidMaterial(material, color, tuning);
+}
+
+export function applyWallTileSideCaramelMaterial(
+  material: StandardMaterial,
+  tuning: WallTileTuningValues = getWallTileTuningValues(),
+): void {
+  const color = getWallColorFromTuning(
+    tuning,
+    WallTileTuningKey.SideCaramelRed,
+    WallTileTuningKey.SideCaramelGreen,
+    WallTileTuningKey.SideCaramelBlue,
+  );
+  applyWallUnlitSolidMaterial(material, color, tuning);
 }
 
 export function applyWallTileSideCreamMaterial(
   material: StandardMaterial,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
-  const SideCreamColor = getWallColorFromTuning(
+  const color = getWallColorFromTuning(
     tuning,
     WallTileTuningKey.SideCreamRed,
     WallTileTuningKey.SideCreamGreen,
     WallTileTuningKey.SideCreamBlue,
   );
-  applyWallUnlitSolidMaterial(material, SideCreamColor, tuning);
+  applyWallUnlitSolidMaterial(material, color, tuning);
 }
 
-export function applyWallTileTopFaceMaterial(
+export function applyWallTileUndersideFaceMaterial(
   material: StandardMaterial,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;
-  const topFaceColor = getWallColorFromTuning(
+  const color = getWallColorFromTuning(
     tuning,
     WallTileTuningKey.UndersideFaceRed,
     WallTileTuningKey.UndersideFaceGreen,
     WallTileTuningKey.UndersideFaceBlue,
   );
-  applyWallUnlitSolidMaterial(material, topFaceColor, tuning);
+  applyWallUnlitSolidMaterial(material, color, tuning);
 }
 
-export function createWallTileTopCaramelMaterial(
+export function createWallTileMaterials(
   tuning: WallTileTuningValues = getWallTileTuningValues(),
-): StandardMaterial {
-  const material = new StandardMaterial();
-  applyWallTileTopCaramelMaterial(material, tuning);
-  return material;
-}
-
-export function createWallTileSideCreamMaterial(
-  tuning: WallTileTuningValues = getWallTileTuningValues(),
-): StandardMaterial {
-  const material = new StandardMaterial();
-  applyWallTileSideCreamMaterial(material, tuning);
-  return material;
-}
-
-export function createWallTileTopFaceMaterial(
-  tuning: WallTileTuningValues = getWallTileTuningValues(),
-): StandardMaterial {
-  const material = new StandardMaterial();
-  applyWallTileTopFaceMaterial(material, tuning);
-  return material;
+): WallTileMaterials {
+  const materials: WallTileMaterials = {
+    topCaramelMaterial: new StandardMaterial(),
+    sideCaramelMaterial: new StandardMaterial(),
+    sideCreamMaterial: new StandardMaterial(),
+    undersideFaceMaterial: new StandardMaterial(),
+  };
+  applyWallTileMaterials(materials, tuning);
+  return materials;
 }
 
 export function applyWallTileMaterials(
-  topCaramelMaterial: StandardMaterial,
-  sideCreamMaterial: StandardMaterial,
-  topFaceMaterial: StandardMaterial,
+  materials: WallTileMaterials,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
-  applyWallTileTopCaramelMaterial(topCaramelMaterial, tuning);
-  applyWallTileSideCreamMaterial(sideCreamMaterial, tuning);
-  applyWallTileTopFaceMaterial(topFaceMaterial, tuning);
+  applyWallTileTopCaramelMaterial(materials.topCaramelMaterial, tuning);
+  applyWallTileSideCaramelMaterial(materials.sideCaramelMaterial, tuning);
+  applyWallTileSideCreamMaterial(materials.sideCreamMaterial, tuning);
+  applyWallTileUndersideFaceMaterial(materials.undersideFaceMaterial, tuning);
 }

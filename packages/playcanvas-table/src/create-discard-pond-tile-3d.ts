@@ -21,6 +21,7 @@ export type DiscardPondTile3DBuild = {
 
 export type SharedDiscardPondTileMeshes = {
   readonly lowerBodyMesh: Mesh;
+  readonly bottomBodyMesh: Mesh;
   readonly upperBodyMesh: Mesh;
   readonly topFaceMesh: Mesh;
 };
@@ -36,6 +37,7 @@ export function createDiscardPondTile3D(
   bodyEntity.addComponent('render', {
     meshInstances: [
       new MeshInstance(sharedMeshes.lowerBodyMesh, createDiscardTileSideCaramelMaterial()),
+      new MeshInstance(sharedMeshes.bottomBodyMesh, createDiscardTileSideCaramelMaterial()),
       new MeshInstance(sharedMeshes.upperBodyMesh, createDiscardTileSideCreamMaterial()),
     ],
   });
@@ -66,6 +68,7 @@ export function createSharedDiscardPondTileMeshes(
   );
   return {
     lowerBodyMesh: banded.lowerMesh,
+    bottomBodyMesh: banded.bottomMesh,
     upperBodyMesh: banded.upperMesh,
     topFaceMesh: banded.topFaceMesh,
   };
