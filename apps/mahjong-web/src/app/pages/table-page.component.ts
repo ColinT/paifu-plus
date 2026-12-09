@@ -25,7 +25,8 @@ import {
   getClaimActionTrackKey,
 } from '../core/get-claim-action-display-label';
 import {
-  getTableOpenMeldTowardSeatAlignmentPresetLabel,
+  getTableOpenMeldTowardSeatAlignmentPresetButtonLabel,
+  getTableOpenMeldTowardSeatAlignmentPresetForAlignment,
   getTableOpenMeldTowardSeatEdgeAlignment,
   setTableOpenMeldTowardSeatEdgeAlignment,
   TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
@@ -74,13 +75,17 @@ export class TablePageComponent implements AfterViewInit {
   readonly claimActionTrackKey = getClaimActionTrackKey;
 
   readonly openMeldAlignmentPresets = TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS;
-  readonly openMeldAlignmentPresetLabel = getTableOpenMeldTowardSeatAlignmentPresetLabel;
+  readonly openMeldAlignmentPresetButtonLabel =
+    getTableOpenMeldTowardSeatAlignmentPresetButtonLabel;
   private readonly openMeldTowardSeatAlignmentRevision = signal(0);
   readonly openMeldTowardSeatAlignmentLabel = computed(() => {
     this.openMeldTowardSeatAlignmentRevision();
-    return getTableOpenMeldTowardSeatAlignmentPresetLabel(
-      getTableOpenMeldTowardSeatEdgeAlignment(),
-    );
+    const alignment = getTableOpenMeldTowardSeatEdgeAlignment();
+    const preset = getTableOpenMeldTowardSeatAlignmentPresetForAlignment(alignment);
+    if (preset === undefined) {
+      return 'Unknown alignment';
+    }
+    return getTableOpenMeldTowardSeatAlignmentPresetButtonLabel(preset);
   });
 
   readonly statusLine = computed(() => {

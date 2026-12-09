@@ -65,7 +65,24 @@ export function getTableOpenMeldTowardSeatAlignmentPresetLabel(
   return `Face-up: ${getTableOpenMeldTowardSeatEdgeShortLabel(alignment.faceUp)} · Rotated: ${getTableOpenMeldTowardSeatEdgeShortLabel(alignment.calledInPlane)}`;
 }
 
+export function getTableOpenMeldTowardSeatAlignmentPresetButtonLabel(
+  preset: TableOpenMeldTowardSeatAlignmentPreset,
+): string {
+  return `${preset.displayNumber}. ${getTableOpenMeldTowardSeatAlignmentPresetLabel(preset)}`;
+}
+
+export function getTableOpenMeldTowardSeatAlignmentPresetForAlignment(
+  alignment: TableOpenMeldTowardSeatEdgeAlignment,
+): TableOpenMeldTowardSeatAlignmentPreset | undefined {
+  return TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS.find(
+    (preset) =>
+      preset.faceUp === alignment.faceUp && preset.calledInPlane === alignment.calledInPlane,
+  );
+}
+
 export type TableOpenMeldTowardSeatAlignmentPreset = TableOpenMeldTowardSeatEdgeAlignment & {
+  /** Stable 1–16 id for the alignment picker. */
+  readonly displayNumber: number;
   readonly presetId: string;
 };
 
@@ -75,13 +92,16 @@ function createPresetId(alignment: TableOpenMeldTowardSeatEdgeAlignment): string
 
 function createAllTowardSeatAlignmentPresets(): readonly TableOpenMeldTowardSeatAlignmentPreset[] {
   const presets: TableOpenMeldTowardSeatAlignmentPreset[] = [];
+  let displayNumber = 1;
   for (const faceUp of ALL_TOWARD_SEAT_EDGE_REFERENCES) {
     for (const calledInPlane of ALL_TOWARD_SEAT_EDGE_REFERENCES) {
       const alignment = { faceUp, calledInPlane };
       presets.push({
         ...alignment,
+        displayNumber,
         presetId: createPresetId(alignment),
       });
+      displayNumber += 1;
     }
   }
   return presets;

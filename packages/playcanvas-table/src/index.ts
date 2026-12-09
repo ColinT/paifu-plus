@@ -28,6 +28,8 @@ export {
   type TableOpenMeldTuningValues,
 } from './table-open-meld-tuning.js';
 export {
+  getTableOpenMeldTowardSeatAlignmentPresetButtonLabel,
+  getTableOpenMeldTowardSeatAlignmentPresetForAlignment,
   getTableOpenMeldTowardSeatAlignmentPresetLabel,
   getTableOpenMeldTowardSeatEdgeAlignment,
   getTableOpenMeldTowardSeatEdgeShortLabel,

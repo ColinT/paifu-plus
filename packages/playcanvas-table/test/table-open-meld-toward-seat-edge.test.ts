@@ -8,6 +8,8 @@ import {
 describe('table open meld toward-seat edge', () => {
   it('lists all face-up and rotated edge alignment combinations', () => {
     expect(TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS).toHaveLength(16);
+    expect(TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS[0]!.displayNumber).toBe(1);
+    expect(TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS[15]!.displayNumber).toBe(16);
   });
 
   it('defaults to face-up back + half depth and rotated back - half width', () => {
