@@ -48,10 +48,10 @@ export const TABLE_CAMERA_TUNING_SLIDER_SPECS: readonly TableCameraTuningSliderS
 
 export function createDefaultTableCameraTuning(): TableCameraTuningValues {
   return {
-    [TableCameraTuningKey.FieldOfViewDegrees]: 34,
+    [TableCameraTuningKey.FieldOfViewDegrees]: 35.5,
     [TableCameraTuningKey.DistanceBehindSeat]: 2.45,
     [TableCameraTuningKey.HeightAboveFelt]: 5.35,
-    [TableCameraTuningKey.LookDistanceTowardCenterFromSeat]: 2.6,
+    [TableCameraTuningKey.LookDistanceTowardCenterFromSeat]: 2.45,
   };
 }
 
