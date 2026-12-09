@@ -79,7 +79,7 @@ export function getHandTileColorTuningControlSpecs(): readonly HandTileColorTuni
     {
       key: HandTileColorTuningKey.BackRed,
       group: HandTileColorTuningGroup.Back,
-      label: 'Back red',
+      label: 'Flat cap red',
       min: 0,
       max: 1,
       step: 0.01,
@@ -87,7 +87,7 @@ export function getHandTileColorTuningControlSpecs(): readonly HandTileColorTuni
     {
       key: HandTileColorTuningKey.BackGreen,
       group: HandTileColorTuningGroup.Back,
-      label: 'Back green',
+      label: 'Flat cap green',
       min: 0,
       max: 1,
       step: 0.01,
@@ -95,7 +95,7 @@ export function getHandTileColorTuningControlSpecs(): readonly HandTileColorTuni
     {
       key: HandTileColorTuningKey.BackBlue,
       group: HandTileColorTuningGroup.Back,
-      label: 'Back blue',
+      label: 'Flat cap blue',
       min: 0,
       max: 1,
       step: 0.01,

@@ -7,8 +7,8 @@ import {
   type SharedSeatHandTileMeshes,
 } from './create-hand-tile-3d.js';
 import {
-  applyDiscardPondTileBodyMaterials,
-  type DiscardPondTileBodyMaterials,
+  applySeatHandTileBodyMaterials,
+  type SeatHandTileBodyMaterials,
 } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
@@ -24,7 +24,7 @@ type SeatHandPoolSlot = {
   readonly slotIndex: number;
   readonly entity: Entity;
   readonly topFaceEntity: Entity;
-  readonly bodyMaterials: DiscardPondTileBodyMaterials;
+  readonly bodyMaterials: SeatHandTileBodyMaterials;
   tileId: TileId | undefined;
   displayLabel: string;
   isHidden: boolean;
@@ -67,7 +67,7 @@ export function createTableSeatHands(
     build.root.enabled = false;
     build.root.name = `seat-hand-${seatIndex}-${slotIndex}`;
     getSeatAnchor(seatIndex).addChild(build.root);
-    applyDiscardPondTileBodyMaterials(build.bodyMaterials);
+    applySeatHandTileBodyMaterials(build.bodyMaterials);
     const poolSlot: SeatHandPoolSlot = {
       seatIndex,
       slotIndex,
@@ -223,7 +223,7 @@ export function createTableSeatHands(
       if (!poolSlot.entity.enabled) {
         continue;
       }
-      applyDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+      applySeatHandTileBodyMaterials(poolSlot.bodyMaterials);
     }
   }
 

@@ -196,9 +196,9 @@ function buildScrollSections(): readonly ColorControlSection[] {
     (spec) => spec.key !== HandTileColorTuningKey.UnlitEmissiveIntensity,
   );
   const groupTitles: Record<HandTileColorTuningGroup, string> = {
-    [HandTileColorTuningGroup.Back]: 'Back (tile face)',
+    [HandTileColorTuningGroup.Back]: 'Back flat cap',
     [HandTileColorTuningGroup.SideCaramel]: 'Side caramel band',
-    [HandTileColorTuningGroup.Cream]: 'Cream (ivory)',
+    [HandTileColorTuningGroup.Cream]: 'Face ivory (+Y cap)',
     [HandTileColorTuningGroup.Sides]: 'Side cream band',
     [HandTileColorTuningGroup.Face]: 'Textured face',
     [HandTileColorTuningGroup.Rendering]: 'Rendering',
