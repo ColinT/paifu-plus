@@ -44,16 +44,32 @@ export enum WallTileLayer {
   Top = 'top',
 }
 
-/** Y-stacking multiplier: bottom tile at height 0, top tile one step above it. */
+/** Bottom tile sits lower on the felt; top tile one stack step above it. */
+const WALL_TILE_LAYERS_IN_HEIGHT_ORDER: readonly WallTileLayer[] = [
+  WallTileLayer.Bottom,
+  WallTileLayer.Top,
+];
+
+/** Top tile is drawn from a stack first, then the bottom tile. */
+const WALL_TILE_LAYERS_IN_STACK_DRAW_ORDER: readonly WallTileLayer[] = [
+  WallTileLayer.Top,
+  WallTileLayer.Bottom,
+];
+
 function getWallTileLayerHeightOrder(layerIndex: WallTileLayer): number {
-  switch (layerIndex) {
-    case WallTileLayer.Bottom:
-      return 0;
-    case WallTileLayer.Top:
-      return 1;
-    default:
-      throw new Error(`Unhandled wall tile layer ${layerIndex as string}.`);
+  const heightOrder = WALL_TILE_LAYERS_IN_HEIGHT_ORDER.indexOf(layerIndex);
+  if (heightOrder < 0) {
+    throw new Error(`Wall tile layer ${layerIndex} is not in height order.`);
   }
+  return heightOrder;
+}
+
+function getWallTileLayerDrawOrder(layerIndex: WallTileLayer): number {
+  const drawOrder = WALL_TILE_LAYERS_IN_STACK_DRAW_ORDER.indexOf(layerIndex);
+  if (drawOrder < 0) {
+    throw new Error(`Wall tile layer ${layerIndex} is not in stack draw order.`);
+  }
+  return drawOrder;
 }
 
 /** Face-down on the felt so the caramel side band faces up (discard pond + 180° pitch). */
@@ -78,8 +94,9 @@ export function getWallSideSequenceInDrawOrder(sideIndex: number): number {
 }
 
 /**
- * Stack 0 sits at the seated player's right along the wall (live end for East). Higher indices
- * proceed clockwise along the combined wall toward the next compass side.
+ * Maps an authoring {@link stackIndex} (0 = live end at the seated player's right) to the same
+ * 0..{@link WALL_STACKS_PER_SIDE}−1 range along that axis for world placement offset math — not a
+ * separate domain tag, just reversed indexing so stack 0 anchors at player-right.
  */
 export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
   if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
@@ -89,21 +106,10 @@ export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
 }
 
 /**
- * Draw order 0 is East stack 0 top (live end at dealer's right). Then that stack's bottom, then
- * along East, then North, West, and South (back toward East).
+ * Flat 0..{@link WALL_SLOT_COUNT}−1 draw sequence: East stack 0 top (live end), that stack's
+ * bottom, then along East → North → West → South. Layer slots within a stack follow
+ * {@link WALL_TILE_LAYERS_IN_STACK_DRAW_ORDER}.
  */
-/** Order a stack's two tiles are drawn in: top first, then bottom. */
-function getWallTileLayerDrawOrder(layerIndex: WallTileLayer): number {
-  switch (layerIndex) {
-    case WallTileLayer.Top:
-      return 0;
-    case WallTileLayer.Bottom:
-      return 1;
-    default:
-      throw new Error(`Unhandled wall tile layer ${layerIndex as string}.`);
-  }
-}
-
 export function getWallDrawOrderIndex(
   sideIndex: number,
   stackIndex: number,
