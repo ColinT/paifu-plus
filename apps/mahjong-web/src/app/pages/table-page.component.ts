@@ -17,11 +17,11 @@ import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { environment } from '../../environments/environment';
-import { TableSeatHandTuningDebugPanelComponent } from './table-seat-hand-tuning-debug-panel.component.js';
+import { TableHandTileColorDebugPanelComponent } from './table-hand-tile-color-debug-panel.component.js';
 
 @Component({
   selector: 'app-table',
-  imports: [RouterLink, TableSeatHandTuningDebugPanelComponent],
+  imports: [RouterLink, TableHandTileColorDebugPanelComponent],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',

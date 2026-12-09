@@ -46,4 +46,8 @@ export class GameTableBridge {
   refreshSeatHandTransforms(): void {
     this.scene?.refreshSeatHandTransforms();
   }
+
+  refreshHandTileMaterials(): void {
+    this.scene?.refreshHandTileMaterials();
+  }
 }
