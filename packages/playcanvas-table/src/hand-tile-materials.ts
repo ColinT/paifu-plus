@@ -3,6 +3,7 @@ import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-
 import {
   getHandTileBackColorFromTuning,
   getHandTileColorTuningValue,
+  getHandTileSideCaramelColorFromTuning,
   getHandTileTopCreamColorFromTuning,
   HandTileColorTuningKey,
 } from './table-hand-tile-color-tuning.js';
@@ -111,10 +112,7 @@ function scaleHandTileColor(base: Color, gain: number): Color {
 }
 
 export function getDiscardTileSideCaramelColor(): Color {
-  return scaleHandTileColor(
-    getHandTileBackColorFromTuning(),
-    getHandTileColorTuningValue(HandTileColorTuningKey.SideCaramelGain),
-  );
+  return getHandTileSideCaramelColorFromTuning();
 }
 
 export function getDiscardTileSideCreamColor(): Color {

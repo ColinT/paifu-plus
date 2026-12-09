@@ -4,10 +4,12 @@ export enum HandTileColorTuningKey {
   BackRed = 'backRed',
   BackGreen = 'backGreen',
   BackBlue = 'backBlue',
+  SideCaramelRed = 'sideCaramelRed',
+  SideCaramelGreen = 'sideCaramelGreen',
+  SideCaramelBlue = 'sideCaramelBlue',
   CreamRed = 'creamRed',
   CreamGreen = 'creamGreen',
   CreamBlue = 'creamBlue',
-  SideCaramelGain = 'sideCaramelGain',
   SideCreamGain = 'sideCreamGain',
   FaceEmissiveRed = 'faceEmissiveRed',
   FaceEmissiveGreen = 'faceEmissiveGreen',
@@ -19,6 +21,7 @@ export type HandTileColorTuningValues = Record<HandTileColorTuningKey, number>;
 
 export enum HandTileColorTuningGroup {
   Back = 'back',
+  SideCaramel = 'sideCaramel',
   Cream = 'cream',
   Sides = 'sides',
   Face = 'face',
@@ -39,10 +42,12 @@ export function createDefaultHandTileColorTuning(): HandTileColorTuningValues {
     [HandTileColorTuningKey.BackRed]: 0.93,
     [HandTileColorTuningKey.BackGreen]: 0.78,
     [HandTileColorTuningKey.BackBlue]: 0.38,
+    [HandTileColorTuningKey.SideCaramelRed]: 0.7812,
+    [HandTileColorTuningKey.SideCaramelGreen]: 0.6552,
+    [HandTileColorTuningKey.SideCaramelBlue]: 0.3192,
     [HandTileColorTuningKey.CreamRed]: 0.97,
     [HandTileColorTuningKey.CreamGreen]: 0.95,
     [HandTileColorTuningKey.CreamBlue]: 0.9,
-    [HandTileColorTuningKey.SideCaramelGain]: 0.84,
     [HandTileColorTuningKey.SideCreamGain]: 0.76,
     [HandTileColorTuningKey.FaceEmissiveRed]: 1,
     [HandTileColorTuningKey.FaceEmissiveGreen]: 1,
@@ -96,6 +101,30 @@ export function getHandTileColorTuningControlSpecs(): readonly HandTileColorTuni
       step: 0.01,
     },
     {
+      key: HandTileColorTuningKey.SideCaramelRed,
+      group: HandTileColorTuningGroup.SideCaramel,
+      label: 'Side caramel red',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: HandTileColorTuningKey.SideCaramelGreen,
+      group: HandTileColorTuningGroup.SideCaramel,
+      label: 'Side caramel green',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: HandTileColorTuningKey.SideCaramelBlue,
+      group: HandTileColorTuningGroup.SideCaramel,
+      label: 'Side caramel blue',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
       key: HandTileColorTuningKey.CreamRed,
       group: HandTileColorTuningGroup.Cream,
       label: 'Cream red',
@@ -117,14 +146,6 @@ export function getHandTileColorTuningControlSpecs(): readonly HandTileColorTuni
       label: 'Cream blue',
       min: 0,
       max: 1,
-      step: 0.01,
-    },
-    {
-      key: HandTileColorTuningKey.SideCaramelGain,
-      group: HandTileColorTuningGroup.Sides,
-      label: 'Side caramel gain',
-      min: 0,
-      max: 1.5,
       step: 0.01,
     },
     {
@@ -185,6 +206,15 @@ export function getHandTileTopCreamColorFromTuning(): Color {
     values[HandTileColorTuningKey.CreamRed],
     values[HandTileColorTuningKey.CreamGreen],
     values[HandTileColorTuningKey.CreamBlue],
+  );
+}
+
+export function getHandTileSideCaramelColorFromTuning(): Color {
+  const values = getHandTileColorTuningValues();
+  return new Color(
+    values[HandTileColorTuningKey.SideCaramelRed],
+    values[HandTileColorTuningKey.SideCaramelGreen],
+    values[HandTileColorTuningKey.SideCaramelBlue],
   );
 }
 
