@@ -73,8 +73,17 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       slotKind: HandTileSlotKind.Concealed,
     });
   }
+  const selfSeatState =
+    snapshot.seats[ORIGINAL_SEATS_COMPASS_ORDER.indexOf(matchHand.selfOriginalSeat)];
+  const selfOpenMeldTileCount =
+    selfSeatState?.occupied === true
+      ? selfSeatState.player.melds.reduce(
+          (totalTileCount, meld) => totalTileCount + meld.tiles.length,
+          0,
+        )
+      : 0;
   const tsumoIndex = handTiles.length - 1;
-  if (handTiles.length >= normalHandSize && tsumoIndex >= 0) {
+  if (handTiles.length + selfOpenMeldTileCount >= normalHandSize && tsumoIndex >= 0) {
     const tsumoTile = handTiles[tsumoIndex];
     handTiles[tsumoIndex] = {
       ...tsumoTile,
