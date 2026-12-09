@@ -1,7 +1,11 @@
 import { Entity, MeshInstance, type StandardMaterial } from 'playcanvas';
-import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
+import {
+  DISCARD_TILE_TOP_FACE_LIFT,
+  type SharedDiscardPondTileMeshes,
+} from './create-discard-pond-tile-3d.js';
+import { createHandTileTopCreamMaterial } from './hand-tile-materials.js';
 
-/** Concealed wall tile body (no face texture). Root rotation matches discard pond. */
+/** Concealed wall tile (blank cream top). Root rotation matches discard pond. */
 export function createWallTile3D(
   sharedMeshes: SharedDiscardPondTileMeshes,
   caramelMaterial: StandardMaterial,
@@ -17,6 +21,13 @@ export function createWallTile3D(
     ],
   });
   root.addChild(bodyEntity);
+
+  const topFaceEntity = new Entity('top-face');
+  topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
+  topFaceEntity.addComponent('render', {
+    meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, createHandTileTopCreamMaterial())],
+  });
+  root.addChild(topFaceEntity);
 
   return root;
 }

@@ -12,7 +12,7 @@ import {
 } from './table-world-layout.js';
 
 /** Tiny lift for depth bias; cap shares the wall footprint so gaps stay invisible. */
-const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
+export const DISCARD_TILE_TOP_FACE_LIFT = 0.0002;
 
 export type DiscardPondTile3DBuild = {
   readonly root: Entity;
