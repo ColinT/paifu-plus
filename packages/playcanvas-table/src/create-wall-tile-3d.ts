@@ -4,15 +4,15 @@ import {
   type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
 import {
-  createWallTileSideCaramelMaterial,
   createWallTileTopCaramelMaterial,
+  createWallTileSideCreamMaterial,
   createWallTileTopFaceMaterial,
 } from './apply-wall-tile-materials.js';
 
 export type WallTile3DBuild = {
   readonly root: Entity;
-  readonly sideCaramelMaterial: StandardMaterial;
-  readonly topCaramelMaterial: StandardMaterial;
+  readonly TopCaramelMaterial: StandardMaterial;
+  readonly SideCreamMaterial: StandardMaterial;
   readonly topFaceMaterial: StandardMaterial;
 };
 
@@ -22,8 +22,8 @@ export function createWallTile3D(
   sharedMeshes: SharedDiscardPondTileMeshes,
 ): WallTile3DBuild {
   void application;
-  const sideCaramelMaterial = createWallTileSideCaramelMaterial();
-  const topCaramelMaterial = createWallTileTopCaramelMaterial();
+  const TopCaramelMaterial = createWallTileTopCaramelMaterial();
+  const SideCreamMaterial = createWallTileSideCreamMaterial();
   const topFaceMaterial = createWallTileTopFaceMaterial();
 
   const root = new Entity('wall-tile-3d');
@@ -31,8 +31,8 @@ export function createWallTile3D(
   const bodyEntity = new Entity('body');
   bodyEntity.addComponent('render', {
     meshInstances: [
-      new MeshInstance(sharedMeshes.lowerBodyMesh, sideCaramelMaterial),
-      new MeshInstance(sharedMeshes.upperBodyMesh, topCaramelMaterial),
+      new MeshInstance(sharedMeshes.lowerBodyMesh, TopCaramelMaterial),
+      new MeshInstance(sharedMeshes.upperBodyMesh, SideCreamMaterial),
     ],
   });
   root.addChild(bodyEntity);
@@ -44,5 +44,5 @@ export function createWallTile3D(
   });
   root.addChild(topFaceEntity);
 
-  return { root, sideCaramelMaterial, topCaramelMaterial, topFaceMaterial };
+  return { root, TopCaramelMaterial, SideCreamMaterial, topFaceMaterial };
 }

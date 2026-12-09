@@ -18,8 +18,8 @@ import {
 type WallPoolSlot = {
   readonly drawOrderIndex: number;
   readonly entity: Entity;
-  readonly sideCaramelMaterial: StandardMaterial;
-  readonly topCaramelMaterial: StandardMaterial;
+  readonly TopCaramelMaterial: StandardMaterial;
+  readonly SideCreamMaterial: StandardMaterial;
   readonly topFaceMaterial: StandardMaterial;
 };
 
@@ -64,8 +64,8 @@ export function createTableWall(
         pool.push({
           drawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           entity,
-          sideCaramelMaterial: build.sideCaramelMaterial,
-          topCaramelMaterial: build.topCaramelMaterial,
+          TopCaramelMaterial: build.TopCaramelMaterial,
+          SideCreamMaterial: build.SideCreamMaterial,
           topFaceMaterial: build.topFaceMaterial,
         });
       }
@@ -82,8 +82,8 @@ export function createTableWall(
     const tuning = getWallTileTuningValues();
     for (const poolSlot of pool) {
       applyWallTileMaterials(
-        poolSlot.sideCaramelMaterial,
-        poolSlot.topCaramelMaterial,
+        poolSlot.TopCaramelMaterial,
+        poolSlot.SideCreamMaterial,
         poolSlot.topFaceMaterial,
         tuning,
       );
