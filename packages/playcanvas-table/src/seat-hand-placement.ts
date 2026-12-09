@@ -24,8 +24,11 @@ export const SEAT_HAND_TILE_WORLD_THICKNESS = DISCARD_TILE_WORLD_THICKNESS;
 
 export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
 
-/** Hand row centerline offset from seat anchor along {@link towardSeat} (toward the player). */
-export const SEAT_HAND_ROW_DISTANCE_FROM_SEAT_ALONG_TOWARD_SEAT = 0.42;
+/**
+ * Hand row centerline offset from seat anchor along {@link towardSeat} (past the wall, toward the
+ * player). Seat markers sit at ~3.15 from center; the wall inner face is ~2.
+ */
+export const SEAT_HAND_ROW_DISTANCE_FROM_SEAT_ALONG_TOWARD_SEAT = 0.35;
 
 export function getSeatHandTilePitchAlongRow(): number {
   return SEAT_HAND_TILE_PITCH_ALONG_ROW;
@@ -71,11 +74,15 @@ export function getSeatHandTileCenterWorldXZ(
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const alongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(slotIndex, slotCount, isTsumoSlot);
-  return getPlanarWorldOffsetFromSeatBasis(
+  const planarOffset = getPlanarWorldOffsetFromSeatBasis(
     basis,
     alongPlayerRight,
     SEAT_HAND_ROW_DISTANCE_FROM_SEAT_ALONG_TOWARD_SEAT,
   );
+  return {
+    x: seatPositionX + planarOffset.x,
+    z: seatPositionZ + planarOffset.z,
+  };
 }
 
 export function getSeatHandTileLocalPosition(
