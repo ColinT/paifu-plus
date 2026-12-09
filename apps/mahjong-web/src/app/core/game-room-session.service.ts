@@ -12,7 +12,7 @@ import {
   ServerMessageType,
   type TileId,
 } from '@paifu/game-protocol';
-import { RulesetId } from '@paifu/rulesets';
+import { isSameGameAction, RulesetId } from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
@@ -134,9 +134,7 @@ export class GameRoomSessionService {
     if (snap.hand.kind !== MatchSnapshotHandKind.Shown) {
       return;
     }
-    const legal = snap.hand.legalActions.find((candidate) =>
-      this.isSameLegalGameAction(candidate, action),
-    );
+    const legal = snap.hand.legalActions.find((candidate) => isSameGameAction(candidate, action));
     if (legal === undefined) {
       return;
     }
@@ -151,7 +149,7 @@ export class GameRoomSessionService {
     if (!this.socket) {
       return;
     }
-    const allowed = legalActions.some((candidate) => this.isSameLegalGameAction(candidate, action));
+    const allowed = legalActions.some((candidate) => isSameGameAction(candidate, action));
     if (!allowed) {
       return;
     }
@@ -162,16 +160,6 @@ export class GameRoomSessionService {
         action,
       }),
     );
-  }
-
-  private isSameLegalGameAction(left: GameAction, right: GameAction): boolean {
-    if (left.kind !== right.kind) {
-      return false;
-    }
-    if (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) {
-      return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];
-    }
-    return true;
   }
 
   disconnect(): void {

@@ -14,3 +14,4 @@ export {
   getRedTileIdsInCatalog,
   isRedTileId,
 } from './ruleset-red-tile-ids.js';
+export { isSameGameAction } from './game-action-equality.js';

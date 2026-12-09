@@ -16,6 +16,7 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 import type { GameAction } from '@paifu/game-protocol';
+import { isSameGameAction } from '../game-action-equality.js';
 import {
   countTileInConcealed,
   getChiCallPairsFromConcealed,
@@ -248,7 +249,7 @@ export function applyClaimWindowCall(
     throw new Error('call outside claim window');
   }
   const legal = legalClaimWindowActions(state, seat, ruleset);
-  const allowed = legal.some((candidate) => tileGameActionsEqual(candidate, action));
+  const allowed = legal.some((candidate) => isSameGameAction(candidate, action));
   if (!allowed) {
     throw new Error('illegal claim window action');
   }
@@ -314,14 +315,4 @@ function tileGameActionToStoredWireAction(action: TileGameAction): GameAction {
     default:
       throw new Error(`unsupported claim window action kind ${action.kind as string}`);
   }
-}
-
-function tileGameActionsEqual(left: TileGameAction, right: TileGameAction): boolean {
-  if (left.kind !== right.kind) {
-    return false;
-  }
-  if (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) {
-    return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];
-  }
-  return true;
 }
