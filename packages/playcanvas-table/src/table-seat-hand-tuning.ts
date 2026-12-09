@@ -1,7 +1,3 @@
-export enum TableSeatHandGlobalTuningKey {
-  RowOffsetAlongTowardSeat = 'rowOffsetAlongTowardSeat',
-}
-
 export enum TableSeatHandSeatTuningKey {
   AlongPlayerRight = 'alongPlayerRight',
   AlongTowardSeat = 'alongTowardSeat',
@@ -71,39 +67,6 @@ export function getTableSeatHandSeatTuningPlacement(
     throw new Error(`Compass seat index ${compassSeatIndex} is out of range.`);
   }
   return { ...placement };
-}
-
-export function setTableSeatHandGlobalTuning(
-  key: TableSeatHandGlobalTuningKey,
-  value: number,
-): void {
-  if (key === TableSeatHandGlobalTuningKey.RowOffsetAlongTowardSeat) {
-    tableSeatHandTuningValues = {
-      ...tableSeatHandTuningValues,
-      rowOffsetAlongTowardSeat: value,
-    };
-    return;
-  }
-  throw new Error(`Unhandled seat hand global tuning key ${key as string}.`);
-}
-
-export function setTableSeatHandSeatTuning(
-  compassSeatIndex: number,
-  key: TableSeatHandSeatTuningKey,
-  value: number,
-): void {
-  const previous = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
-  const nextPlacement: TableSeatHandSeatTuningPlacement = { ...previous, [key]: value };
-  const seatPlacementByCompassIndex = [...tableSeatHandTuningValues.seatPlacementByCompassIndex];
-  seatPlacementByCompassIndex[compassSeatIndex] = nextPlacement;
-  tableSeatHandTuningValues = {
-    ...tableSeatHandTuningValues,
-    seatPlacementByCompassIndex,
-  };
-}
-
-export function resetTableSeatHandTuning(): void {
-  tableSeatHandTuningValues = createDefaultTableSeatHandTuning();
 }
 
 /** @internal test helper */

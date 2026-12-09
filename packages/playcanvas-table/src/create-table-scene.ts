@@ -94,7 +94,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   }
 
   let hoveredHandTileIndex: number | undefined;
-  let lastViewModel: TableViewModel | null = null;
 
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
@@ -144,20 +143,16 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   }
 
   const syncViewModel = (viewModel: TableViewModel): void => {
-    lastViewModel = viewModel;
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     applyTableCameraView();
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
-    discardPonds.setDiscardPondFaceMaterials();
     tableWall.setWallBreak(
       viewModel.wallBreak.brokenCompassSeatIndex,
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
-    tableWall.setWallTileMaterials();
     seatHands.setSeatHands(viewModel.seats, selfCompassSeatIndex, viewModel.normalHandSize);
-    seatHands.setSeatHandMaterials();
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);

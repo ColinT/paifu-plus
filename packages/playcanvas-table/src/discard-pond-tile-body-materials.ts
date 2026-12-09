@@ -5,9 +5,9 @@ import {
   createHandTileBackMaterial,
   getDiscardTileSideCaramelColor,
   getDiscardTileSideCreamColor,
+  getHandTileFlatBackColor,
   setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
-import { getHandTileBackColorFromTuning } from './table-hand-tile-color-tuning.js';
 
 /** Side band materials on a face-up discard / wall body mesh (lower caramel + upper cream). */
 export type DiscardPondTileBodyMaterials = {
@@ -41,5 +41,5 @@ export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
 
 export function applySeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
   applyDiscardPondTileBodyMaterials(materials);
-  setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileBackColorFromTuning());
+  setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor());
 }

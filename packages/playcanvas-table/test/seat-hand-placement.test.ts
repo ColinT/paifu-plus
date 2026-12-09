@@ -16,7 +16,6 @@ import {
   replaceTableSeatHandTuningForTest,
   TableSeatHandSeatTuningKey,
   createDefaultTableSeatHandTuning,
-  setTableSeatHandSeatTuning,
 } from '../src/table-seat-hand-tuning.js';
 
 describe('seat hand placement', () => {
@@ -62,7 +61,17 @@ describe('seat hand placement', () => {
     replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
     const before = getSeatHandTileFeltLocalY(east, 0);
-    setTableSeatHandSeatTuning(0, TableSeatHandSeatTuningKey.FeltLocalYOffset, 0.05);
+    const raised = createDefaultTableSeatHandTuning();
+    const seatPlacementByCompassIndex = raised.seatPlacementByCompassIndex.map(
+      (placement, index) =>
+        index === 0
+          ? { ...placement, [TableSeatHandSeatTuningKey.FeltLocalYOffset]: 0.05 }
+          : { ...placement },
+    );
+    replaceTableSeatHandTuningForTest({
+      ...raised,
+      seatPlacementByCompassIndex,
+    });
     const after = getSeatHandTileFeltLocalY(east, 0);
     expect(after - before).toBeCloseTo(0.05, 5);
     replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());
@@ -73,7 +82,16 @@ describe('seat hand placement', () => {
     replaceTableSeatHandTuningForTest(defaults);
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
     const before = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true);
-    setTableSeatHandSeatTuning(0, TableSeatHandSeatTuningKey.AlongPlayerRight, 0.25);
+    const shiftedSeatPlacementByCompassIndex = defaults.seatPlacementByCompassIndex.map(
+      (placement, index) =>
+        index === 0
+          ? { ...placement, [TableSeatHandSeatTuningKey.AlongPlayerRight]: 0.25 }
+          : { ...placement },
+    );
+    replaceTableSeatHandTuningForTest({
+      ...defaults,
+      seatPlacementByCompassIndex: shiftedSeatPlacementByCompassIndex,
+    });
     const after = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true);
     expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(0.1);
     replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());

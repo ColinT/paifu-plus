@@ -7,14 +7,8 @@ import {
   Vec3,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import {
-  createDiscardPondTileFaceMaterial,
-  setDiscardPondTileFaceMaterial,
-} from './hand-tile-materials.js';
-import {
-  applyDiscardPondTileBodyMaterials,
-  type DiscardPondTileBodyMaterials,
-} from './discard-pond-tile-body-materials.js';
+import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
+import { type DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -41,7 +35,6 @@ type DiscardPondPoolSlot = {
 
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
-  readonly setDiscardPondFaceMaterials: () => void;
 };
 
 export function createTableDiscardPonds(
@@ -154,14 +147,5 @@ export function createTableDiscardPonds(
     });
   }
 
-  function setDiscardPondFaceMaterials(): void {
-    for (const poolSlot of pool) {
-      if (poolSlot.faceMaterial !== undefined) {
-        setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
-      }
-      applyDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
-    }
-  }
-
-  return { setSeatDiscards, setDiscardPondFaceMaterials };
+  return { setSeatDiscards };
 }

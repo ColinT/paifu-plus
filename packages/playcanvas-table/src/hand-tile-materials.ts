@@ -1,23 +1,26 @@
 import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial, Texture } from 'playcanvas';
 import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import {
-  getHandTileBackColorFromTuning,
-  getHandTileSideCaramelColorFromTuning,
-  getHandTileTopCreamColorFromTuning,
-  HAND_TILE_FACE_EMISSIVE_RGB,
-  HAND_TILE_SIDE_CREAM_GAIN,
-  HAND_TILE_UNLIT_EMISSIVE_INTENSITY,
-} from './table-hand-tile-color-tuning.js';
-import {
   createDefaultTableLightingTuning,
   type TableLightingTuningValues,
 } from './table-lighting-tuning.js';
 
-/** Standard mahjong tile back (yellow/caramel). */
+/** Flat -Y back cap (caramel). */
 export const HAND_TILE_BACK_COLOR = new Color(0.93, 0.78, 0.38);
 
-/** Face ivory / `front.svg` cream family. */
+/** +Y face ivory / `front.svg` cream family. */
 export const HAND_TILE_TOP_CREAM_COLOR = new Color(0.97, 0.95, 0.9);
+
+/** Lower side-band caramel. */
+export const HAND_TILE_SIDE_CARAMEL_COLOR = new Color(0.7812, 0.6552, 0.3192);
+
+/** Upper side-band cream is face ivory scaled by this gain. */
+export const HAND_TILE_SIDE_CREAM_GAIN = 0.76;
+
+export const HAND_TILE_FACE_EMISSIVE_TINT = new Color(1, 1, 1);
+
+/** Shared unlit emissive intensity for hand, discard, wall, and seat tiles. */
+export const HAND_TILE_UNLIT_EMISSIVE_INTENSITY = 0.8;
 
 /** Non-discardable hand tile grey overlay. */
 export const HAND_TILE_FACE_DISABLED_TINT = new Color(0.58, 0.6, 0.64);
@@ -68,11 +71,7 @@ function getTableFeltEmissiveTint(isFullColor: boolean, tuning: TableLightingTun
 
 function getHandFaceEmissiveTint(isDiscardable: boolean): Color {
   if (isDiscardable) {
-    return new Color(
-      HAND_TILE_FACE_EMISSIVE_RGB.red,
-      HAND_TILE_FACE_EMISSIVE_RGB.green,
-      HAND_TILE_FACE_EMISSIVE_RGB.blue,
-    );
+    return HAND_TILE_FACE_EMISSIVE_TINT.clone();
   }
   return HAND_TILE_FACE_DISABLED_TINT.clone();
 }
@@ -111,19 +110,23 @@ function scaleHandTileColor(base: Color, gain: number): Color {
 }
 
 export function getDiscardTileSideCaramelColor(): Color {
-  return getHandTileSideCaramelColorFromTuning();
+  return HAND_TILE_SIDE_CARAMEL_COLOR.clone();
 }
 
 export function getDiscardTileSideCreamColor(): Color {
-  return scaleHandTileColor(getHandTileTopCreamColorFromTuning(), HAND_TILE_SIDE_CREAM_GAIN);
+  return scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, HAND_TILE_SIDE_CREAM_GAIN);
+}
+
+export function getHandTileFlatBackColor(): Color {
+  return HAND_TILE_BACK_COLOR.clone();
 }
 
 export function createHandTileBackMaterial(): StandardMaterial {
-  return createHandTileSolidColorMaterial(getHandTileBackColorFromTuning());
+  return createHandTileSolidColorMaterial(getHandTileFlatBackColor());
 }
 
 export function createHandTileTopCreamMaterial(): StandardMaterial {
-  return createHandTileSolidColorMaterial(getHandTileTopCreamColorFromTuning());
+  return createHandTileSolidColorMaterial(HAND_TILE_TOP_CREAM_COLOR);
 }
 
 export function createDiscardTileSideCaramelMaterial(): StandardMaterial {
@@ -197,17 +200,6 @@ export function createDiscardPondTileFaceMaterial(
   return material;
 }
 
-export function setDiscardPondTileFaceMaterial(
-  material: StandardMaterial,
-  isTsumogiri: boolean,
-): void {
-  applyUnlitHandMaterial(material);
-  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
-  material.diffuse = emissiveTint.clone();
-  material.emissive = emissiveTint;
-  material.update();
-}
-
 function getDiscardPondSolidFaceColor(baseColor: Color, isTsumogiri: boolean): Color {
   const faceTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
   return new Color(baseColor.r * faceTint.r, baseColor.g * faceTint.g, baseColor.b * faceTint.b);
@@ -217,7 +209,7 @@ function getDiscardPondSolidFaceColor(baseColor: Color, isTsumogiri: boolean): C
 export function createDiscardPondBlankTopMaterial(): StandardMaterial {
   const material = new StandardMaterial();
   applyUnlitHandMaterial(material);
-  const color = getDiscardPondSolidFaceColor(getHandTileTopCreamColorFromTuning(), false);
+  const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
   material.diffuse = color;
   material.emissive = color.clone();
   material.update();
@@ -229,7 +221,7 @@ export function setDiscardPondBlankTopMaterial(material: StandardMaterial): void
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;
-  const color = getDiscardPondSolidFaceColor(getHandTileTopCreamColorFromTuning(), false);
+  const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
   material.diffuse = color;
   material.emissive = color.clone();
   material.update();

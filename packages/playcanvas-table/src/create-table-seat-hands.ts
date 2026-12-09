@@ -36,7 +36,6 @@ export type TableSeatHandsSetup = {
     selfCompassSeatIndex: number,
     normalHandSize: number,
   ) => void;
-  readonly setSeatHandMaterials: () => void;
 };
 
 export function createTableSeatHands(
@@ -178,14 +177,5 @@ export function createTableSeatHands(
     });
   }
 
-  function setSeatHandMaterials(): void {
-    for (const poolSlot of pool) {
-      if (!poolSlot.entity.enabled) {
-        continue;
-      }
-      applySeatHandTileBodyMaterials(poolSlot.bodyMaterials);
-    }
-  }
-
-  return { setSeatHands, setSeatHandMaterials };
+  return { setSeatHands };
 }
