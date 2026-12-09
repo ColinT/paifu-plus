@@ -7,6 +7,7 @@ import {
   getOpenMeldTileCenterOffsetAlongPlayerRightInSet,
   getOpenMeldTileCenterWorldXZ,
   getOpenMeldTileFootprintAlongPlayerRight,
+  getOpenMeldTileHalfExtentAlongTowardSeatFromCenter,
 } from '../src/open-meld-placement.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
 import { MeldKind } from '@paifu/game-protocol';
@@ -95,5 +96,15 @@ describe('open meld placement', () => {
     expect(centerDistance01).toBeGreaterThanOrEqual(minCenterDistance01 - 1e-6);
     expect(centerDistance12).toBeGreaterThanOrEqual(minCenterDistance12 - 1e-6);
     expect(centerDistance01).toBeLessThan(minCenterDistance01 + 0.01);
+  });
+
+  it('aligns rotated tile player-facing edge with face-up meld tiles', () => {
+    const faceUpHalf = getOpenMeldTileHalfExtentAlongTowardSeatFromCenter(
+      TableOpenMeldTileOrientation.FaceUp,
+    );
+    const rotatedHalf = getOpenMeldTileHalfExtentAlongTowardSeatFromCenter(
+      TableOpenMeldTileOrientation.CalledInPlane,
+    );
+    expect(rotatedHalf).toBeLessThan(faceUpHalf);
   });
 });

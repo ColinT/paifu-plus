@@ -9,7 +9,6 @@ import {
   DISCARD_TILE_WORLD_WIDTH,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
-  getDiscardRowPitchWorld,
 } from './discard-pond-placement.js';
 import type { TableOpenMeld, TableOpenMeldTile } from './table-view-model.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from './seat-hand-placement.js';
@@ -42,6 +41,19 @@ export function getOpenMeldTileFootprintAlongPlayerRight(
     return DISCARD_TILE_WORLD_DEPTH;
   }
   return DISCARD_TILE_WORLD_WIDTH;
+}
+
+/**
+ * Distance from tile center to the player-facing (toward-seat) back edge when face-up on the felt.
+ * In-plane yaw swaps width and depth along the seat basis.
+ */
+export function getOpenMeldTileHalfExtentAlongTowardSeatFromCenter(
+  orientation: TableOpenMeldTileOrientation,
+): number {
+  if (orientation === TableOpenMeldTileOrientation.CalledInPlane) {
+    return DISCARD_TILE_WORLD_WIDTH * 0.5;
+  }
+  return DISCARD_TILE_WORLD_DEPTH * 0.5;
 }
 
 export function getOpenMeldSetSpanAlongPlayerRight(
@@ -136,9 +148,13 @@ export function getOpenMeldTileCenterWorldXZ(
     handTuning.rowOffsetAlongTowardSeat +
     seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat] +
     meldTuning[TableOpenMeldTuningKey.AlongTowardSeat];
-  const rowPitch = getDiscardRowPitchWorld();
-  const tileHalfDepthAlongTowardSeat = DISCARD_TILE_WORLD_DEPTH * 0.5;
-  const alongTowardSeat = rowTowardSeatBackEdge + tileHalfDepthAlongTowardSeat;
+  const meldTile = meld.tiles[tileIndexInMeld];
+  if (meldTile === undefined) {
+    throw new Error('open meld tile index is out of range');
+  }
+  const alongTowardSeat =
+    rowTowardSeatBackEdge +
+    getOpenMeldTileHalfExtentAlongTowardSeatFromCenter(meldTile.orientation);
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
     x: seatPositionX + planarOffset.x,
