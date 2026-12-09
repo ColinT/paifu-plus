@@ -98,7 +98,7 @@ describe('open meld placement', () => {
     expect(centerDistance01).toBeLessThan(minCenterDistance01 + 0.01);
   });
 
-  it('offsets rotated tile center to the opposite toward-seat edge alignment', () => {
+  it('uses default toward-seat edge alignment (face-up back + ½ depth, rotated back − ½ width)', () => {
     const backEdge = 0;
     const faceUpCenter = getOpenMeldTileCenterAlongTowardSeat(
       backEdge,

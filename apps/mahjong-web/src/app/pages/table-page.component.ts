@@ -25,9 +25,11 @@ import {
   getClaimActionTrackKey,
 } from '../core/get-claim-action-display-label';
 import {
-  getTableOpenMeldTuningValues,
-  setTableOpenMeldTuningValues,
-  TableOpenMeldTuningKey,
+  getTableOpenMeldTowardSeatAlignmentPresetLabel,
+  getTableOpenMeldTowardSeatEdgeAlignment,
+  setTableOpenMeldTowardSeatEdgeAlignment,
+  TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
+  type TableOpenMeldTowardSeatAlignmentPreset,
 } from '@paifu/playcanvas-table';
 @Component({
   selector: 'app-table',
@@ -71,12 +73,15 @@ export class TablePageComponent implements AfterViewInit {
   readonly claimActionLabel = getClaimActionDisplayLabel;
   readonly claimActionTrackKey = getClaimActionTrackKey;
 
-  readonly openMeldAlongPlayerRight = signal(
-    getTableOpenMeldTuningValues()[TableOpenMeldTuningKey.AlongPlayerRight],
-  );
-  readonly openMeldAlongTowardSeat = signal(
-    getTableOpenMeldTuningValues()[TableOpenMeldTuningKey.AlongTowardSeat],
-  );
+  readonly openMeldAlignmentPresets = TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS;
+  readonly openMeldAlignmentPresetLabel = getTableOpenMeldTowardSeatAlignmentPresetLabel;
+  private readonly openMeldTowardSeatAlignmentRevision = signal(0);
+  readonly openMeldTowardSeatAlignmentLabel = computed(() => {
+    this.openMeldTowardSeatAlignmentRevision();
+    return getTableOpenMeldTowardSeatAlignmentPresetLabel(
+      getTableOpenMeldTowardSeatEdgeAlignment(),
+    );
+  });
 
   readonly statusLine = computed(() => {
     const link = this.room.roomLink();
@@ -118,25 +123,17 @@ export class TablePageComponent implements AfterViewInit {
     this.room.submitClaimAction(action);
   }
 
-  onOpenMeldAlongPlayerRightInput(event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    const value = Number(input.value);
-    this.openMeldAlongPlayerRight.set(value);
-    setTableOpenMeldTuningValues({ [TableOpenMeldTuningKey.AlongPlayerRight]: value });
-    this.tableBridge.refreshTableViewModel();
+  isOpenMeldAlignmentPresetActive(preset: TableOpenMeldTowardSeatAlignmentPreset): boolean {
+    const current = getTableOpenMeldTowardSeatEdgeAlignment();
+    return current.faceUp === preset.faceUp && current.calledInPlane === preset.calledInPlane;
   }
 
-  onOpenMeldAlongTowardSeatInput(event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    const value = Number(input.value);
-    this.openMeldAlongTowardSeat.set(value);
-    setTableOpenMeldTuningValues({ [TableOpenMeldTuningKey.AlongTowardSeat]: value });
+  onOpenMeldAlignmentPreset(preset: TableOpenMeldTowardSeatAlignmentPreset): void {
+    setTableOpenMeldTowardSeatEdgeAlignment({
+      faceUp: preset.faceUp,
+      calledInPlane: preset.calledInPlane,
+    });
+    this.openMeldTowardSeatAlignmentRevision.update((revision) => revision + 1);
     this.tableBridge.refreshTableViewModel();
   }
 }
