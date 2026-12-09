@@ -1,8 +1,8 @@
 /** Wall-only defaults; not derived from hand-tile back / discard pond colors. */
 const DEFAULT_WALL_TOP_CARAMEL_COLOR = {
-  red: 0.7812,
-  green: 0.6552,
-  blue: 0.3192,
+  red: 0.85,
+  green: 0.7,
+  blue: 0.3,
 } as const;
 
 const DEFAULT_WALL_SIDE_CARAMEL_COLOR = {
