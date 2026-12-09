@@ -38,9 +38,11 @@ export const WALL_INNER_FACE_FROM_ORIGIN = 2;
 export const WALL_CENTERLINE_FROM_ORIGIN =
   WALL_INNER_FACE_FROM_ORIGIN + WALL_TILE_WORLD_DEPTH * 0.5;
 
-export const WALL_TILE_LAYER_BOTTOM = 0;
-
-export const WALL_TILE_LAYER_TOP = 1;
+/** Which of a wall stack's two tiles: the bottom tile (rendered lower) or the top tile. */
+export enum WallTileLayer {
+  Bottom = 0,
+  Top = 1,
+}
 
 /** Face-down on the felt so the caramel side band faces up (discard pond + 180° pitch). */
 export const WALL_TILE_CARAMEL_UP_PITCH_DEGREES = 180;
@@ -78,16 +80,28 @@ export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
  * Draw order 0 is East stack 0 top (live end at dealer's right). Then that stack's bottom, then
  * along East, then North, West, and South (back toward East).
  */
+/** Order a stack's two tiles are drawn in: top first, then bottom. */
+function getWallTileLayerDrawOrder(layerIndex: WallTileLayer): number {
+  switch (layerIndex) {
+    case WallTileLayer.Top:
+      return 0;
+    case WallTileLayer.Bottom:
+      return 1;
+    default:
+      throw new Error(`Unhandled wall tile layer ${layerIndex as number}.`);
+  }
+}
+
 export function getWallDrawOrderIndex(
   sideIndex: number,
   stackIndex: number,
-  layerIndex: number,
+  layerIndex: WallTileLayer,
 ): number {
   if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
     throw new Error(`Wall stack index ${stackIndex} is out of range.`);
   }
   const stackOrder = getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE + stackIndex;
-  const layerOrder = layerIndex === WALL_TILE_LAYER_TOP ? 0 : 1;
+  const layerOrder = getWallTileLayerDrawOrder(layerIndex);
   return stackOrder * WALL_TILES_PER_STACK + layerOrder;
 }
 
@@ -144,7 +158,7 @@ export function getWallStackCenterWorldXZ(
 }
 
 /** World Y of entity origin after {@link WALL_TILE_CARAMEL_UP_PITCH_DEGREES} (lowest mesh point on felt). */
-export function getWallTileWorldY(layerIndex: number): number {
+export function getWallTileWorldY(layerIndex: WallTileLayer): number {
   return (
     TABLE_FELT_TOP_Y +
     DISCARD_TILE_FELT_SURFACE_CLEARANCE +
@@ -166,7 +180,7 @@ export function getWallTileLocalEulerAngles(seatPosition: Vec3): Vec3 {
 export function getWallTileLocalPosition(
   seatPosition: Vec3,
   stackIndex: number,
-  layerIndex: number,
+  layerIndex: WallTileLayer,
 ): Vec3 {
   const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
   const feltLocalY =

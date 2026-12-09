@@ -14,8 +14,7 @@ import {
   WALL_SIDE_COUNT,
   WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
-  WALL_TILE_LAYER_BOTTOM,
-  WALL_TILE_LAYER_TOP,
+  WallTileLayer,
 } from './wall-placement.js';
 
 type WallPoolSlot = {
@@ -35,7 +34,7 @@ function applyWallTileTransform(
   entity: Entity,
   seatPosition: Vec3,
   stackIndex: number,
-  layerIndex: number,
+  layerIndex: WallTileLayer,
 ): void {
   entity.setLocalPosition(getWallTileLocalPosition(seatPosition, stackIndex, layerIndex));
   const euler = getWallTileLocalEulerAngles(seatPosition);
@@ -48,7 +47,7 @@ export function createTableWall(
   getSeatAnchor: (seatIndex: number) => Entity,
 ): TableWallSetup {
   const pool: WallPoolSlot[] = [];
-  const layers = [WALL_TILE_LAYER_BOTTOM, WALL_TILE_LAYER_TOP];
+  const layers = [WallTileLayer.Bottom, WallTileLayer.Top];
 
   for (let sideIndex = 0; sideIndex < WALL_SIDE_COUNT; sideIndex += 1) {
     const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[sideIndex];

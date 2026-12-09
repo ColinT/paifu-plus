@@ -15,10 +15,9 @@ import {
   WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
   WALL_TILES_PER_STACK,
-  WALL_TILE_LAYER_BOTTOM,
-  WALL_TILE_LAYER_TOP,
   WALL_TILE_STACK_LAYER_STEP,
   WALL_TILE_WORLD_DEPTH,
+  WallTileLayer,
 } from '../src/wall-placement.js';
 
 const EPSILON = 1e-5;
@@ -80,16 +79,16 @@ describe('wall placement', () => {
     const westCompassSeatIndex = 2;
     const northCompassSeatIndex = 3;
     const southCompassSeatIndex = 1;
-    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_TOP)).toBe(0);
-    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_BOTTOM)).toBe(1);
-    expect(getWallDrawOrderIndex(0, 1, WALL_TILE_LAYER_TOP)).toBe(2);
-    expect(getWallDrawOrderIndex(northCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
+    expect(getWallDrawOrderIndex(0, 0, WallTileLayer.Top)).toBe(0);
+    expect(getWallDrawOrderIndex(0, 0, WallTileLayer.Bottom)).toBe(1);
+    expect(getWallDrawOrderIndex(0, 1, WallTileLayer.Top)).toBe(2);
+    expect(getWallDrawOrderIndex(northCompassSeatIndex, 0, WallTileLayer.Top)).toBe(
       WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK,
     );
-    expect(getWallDrawOrderIndex(westCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
+    expect(getWallDrawOrderIndex(westCompassSeatIndex, 0, WallTileLayer.Top)).toBe(
       WALL_STACKS_PER_SIDE * 2 * WALL_TILES_PER_STACK,
     );
-    expect(getWallDrawOrderIndex(southCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
+    expect(getWallDrawOrderIndex(southCompassSeatIndex, 0, WallTileLayer.Top)).toBe(
       WALL_STACKS_PER_SIDE * 3 * WALL_TILES_PER_STACK,
     );
   });
@@ -124,11 +123,11 @@ describe('wall placement', () => {
   });
 
   it('stacks the top tile on the bottom tile', () => {
-    expect(getWallTileWorldY(WALL_TILE_LAYER_BOTTOM)).toBeLessThan(
-      getWallTileWorldY(WALL_TILE_LAYER_TOP),
+    expect(getWallTileWorldY(WallTileLayer.Bottom)).toBeLessThan(
+      getWallTileWorldY(WallTileLayer.Top),
     );
     expectNear(
-      getWallTileWorldY(WALL_TILE_LAYER_TOP) - getWallTileWorldY(WALL_TILE_LAYER_BOTTOM),
+      getWallTileWorldY(WallTileLayer.Top) - getWallTileWorldY(WallTileLayer.Bottom),
       WALL_TILE_STACK_LAYER_STEP,
       0.001,
     );
