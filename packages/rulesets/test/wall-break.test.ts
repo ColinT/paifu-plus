@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { OriginalSeat, seededRandom } from '@paifu/riichi-core';
+import type { TileId } from '@paifu/tiles';
+import { rollDice } from '../src/draw-discard/dice-roll.js';
 import {
   computeWallBreak,
   getFirstLiveStackPerimeterIndex,
-  OriginalSeat,
-  rollDice,
   rotateWallToLiveStart,
-  seededRandom,
   WALL_PERIMETER_ORIGINAL_SEATS,
-  type TileId,
-} from '@paifu/riichi-core';
+} from '../src/draw-discard/wall-break.js';
 
 describe('rollDice', () => {
   it('rolls the requested die count with values in 1..6 and sums them', () => {

@@ -1,20 +1,18 @@
 import {
-  computeWallBreak,
   drawFromWall,
   getOriginalToKyokuSeatMap,
   ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
-  rollDice,
-  rotateWallToLiveStart,
   seededRandom,
   shuffleWall,
   sortHand,
-  WALL_TILES_PER_STACK,
   KyokuEventKind,
   type DealKyokuEvent,
   type MatchTileset,
   type TileId,
 } from '@paifu/riichi-core';
+import { rollDice } from './dice-roll.js';
+import { computeWallBreak, rotateWallToLiveStart, WALL_TILES_PER_STACK } from './wall-break.js';
 
 /** One live wall only (no dead wall / dora) for the draw-discard demo. */
 export function generateDrawDiscardDeal(params: {
