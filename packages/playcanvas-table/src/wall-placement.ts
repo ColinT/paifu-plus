@@ -50,31 +50,26 @@ export function getWallStackPitchWorld(): number {
 }
 
 /**
- * Perimeter stack index along one wall for clockwise draws from the live end (East dealer's
- * right / +X on the East wall). East and West count down stack index; South and North count up.
+ * Stack 0 sits at the seated player's right along the wall (live end for East). Higher indices
+ * proceed clockwise along the combined wall toward the next compass side.
  */
-export function getWallClockwiseStackTraversalIndex(sideIndex: number, stackIndex: number): number {
+export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
   if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
     throw new Error(`Wall stack index ${stackIndex} is out of range.`);
   }
-  const countsDownAlongWall = sideIndex === 0 || sideIndex === 2;
-  if (countsDownAlongWall) {
-    return WALL_STACKS_PER_SIDE - 1 - stackIndex;
-  }
-  return stackIndex;
+  return WALL_STACKS_PER_SIDE - 1 - stackIndex;
 }
 
 /**
- * Draw order 0 is East stack 16 top (live end at dealer's right). Then that stack's bottom, then
- * along the East wall toward stack 0, then South 0→16, West 16→0, North 0→16 (clockwise).
+ * Draw order 0 is East stack 0 top (live end at dealer's right). Then that stack's bottom, then
+ * increasing stack index along East, then South, West, and North (clockwise around the table).
  */
 export function getWallDrawOrderIndex(
   sideIndex: number,
   stackIndex: number,
   layerIndex: number,
 ): number {
-  const stackOrder =
-    sideIndex * WALL_STACKS_PER_SIDE + getWallClockwiseStackTraversalIndex(sideIndex, stackIndex);
+  const stackOrder = sideIndex * WALL_STACKS_PER_SIDE + stackIndex;
   const layerOrder = layerIndex === WALL_TILE_LAYER_TOP ? 0 : 1;
   return stackOrder * WALL_TILES_PER_STACK + layerOrder;
 }
@@ -91,7 +86,8 @@ export function getWallStackCenterWorldXZ(
   seatPositionZ: number,
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const stackFromCenter = stackIndex - (WALL_STACKS_PER_SIDE - 1) / 2;
+  const stackFromCenter =
+    getWallStackIndexAlongPlayerRight(stackIndex) - (WALL_STACKS_PER_SIDE - 1) / 2;
   return getPlanarWorldOffsetFromSeatBasis(
     basis,
     stackFromCenter * getWallStackPitchWorld(),

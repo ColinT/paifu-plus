@@ -12,7 +12,6 @@ import {
   WALL_SIDE_COUNT,
   WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
-  WALL_TILES_PER_STACK,
   WALL_TILE_LAYER_BOTTOM,
   WALL_TILE_LAYER_TOP,
   WALL_TILE_STACK_LAYER_STEP,
@@ -51,29 +50,22 @@ describe('wall placement', () => {
     expectNear(center.z, 0);
   });
 
-  it('steps East stacks along playerRight (+X)', () => {
+  it('puts East stack 0 at playerRight (+X) and higher indices toward playerLeft', () => {
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
     const basis = getTableSeatViewBasisXZ(east.x, east.z);
-    const first = getWallStackCenterWorldXZ(0, east.x, east.z);
-    const second = getWallStackCenterWorldXZ(1, east.x, east.z);
+    const liveEnd = getWallStackCenterWorldXZ(0, east.x, east.z);
+    const nextAlongWall = getWallStackCenterWorldXZ(1, east.x, east.z);
     const pitch = getWallStackPitchWorld();
-    expectNear(second.x - first.x, basis.playerRight.x * pitch);
-    expectNear(second.z - first.z, basis.playerRight.z * pitch);
-    expect(first.x).toBeLessThan(second.x);
+    expect(liveEnd.x).toBeGreaterThan(nextAlongWall.x);
+    expectNear(liveEnd.x - nextAlongWall.x, basis.playerRight.x * pitch);
+    expectNear(liveEnd.z - nextAlongWall.z, basis.playerRight.z * pitch);
   });
 
-  it('draws clockwise from East stack 16 top (live end at dealer right)', () => {
-    const lastEastStack = WALL_STACKS_PER_SIDE - 1;
-    expect(getWallDrawOrderIndex(0, lastEastStack, WALL_TILE_LAYER_TOP)).toBe(0);
-    expect(getWallDrawOrderIndex(0, lastEastStack, WALL_TILE_LAYER_BOTTOM)).toBe(1);
-    expect(getWallDrawOrderIndex(0, lastEastStack - 1, WALL_TILE_LAYER_TOP)).toBe(2);
-    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_TOP)).toBe(
-      (WALL_STACKS_PER_SIDE - 1) * WALL_TILES_PER_STACK,
-    );
+  it('draws clockwise from East stack 0 top (live end at dealer right)', () => {
+    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_TOP)).toBe(0);
+    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_BOTTOM)).toBe(1);
+    expect(getWallDrawOrderIndex(0, 1, WALL_TILE_LAYER_TOP)).toBe(2);
     expect(getWallDrawOrderIndex(1, 0, WALL_TILE_LAYER_TOP)).toBe(WALL_STACKS_PER_SIDE * 2);
-    expect(getWallDrawOrderIndex(2, lastEastStack, WALL_TILE_LAYER_TOP)).toBe(
-      WALL_STACKS_PER_SIDE * 4,
-    );
   });
 
   it('hides drawn tiles from the live end as remaining shrinks', () => {
