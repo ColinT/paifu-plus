@@ -1,9 +1,6 @@
 import { type AppBase, Entity, type StandardMaterial, type Vec3 } from 'playcanvas';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
-import {
-  COMPASS_SEAT_WORLD_POSITIONS,
-  getDiscardPondTileEulerAnglesForSeat,
-} from './table-world-layout.js';
+import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
 import {
   applyDiscardPondTileBodyMaterials,
@@ -12,6 +9,7 @@ import {
 import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   getWallDrawOrderIndex,
+  getWallTileLocalEulerAngles,
   getWallTileLocalPosition,
   isWallSlotRemaining,
   WALL_SIDE_COUNT,
@@ -38,7 +36,7 @@ function applyWallTileTransform(
   layerIndex: number,
 ): void {
   entity.setLocalPosition(getWallTileLocalPosition(seatPosition, stackIndex, layerIndex));
-  const euler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
+  const euler = getWallTileLocalEulerAngles(seatPosition);
   entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
 }
 

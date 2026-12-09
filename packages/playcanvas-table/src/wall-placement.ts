@@ -1,6 +1,7 @@
 import { Vec3 } from 'playcanvas';
 import {
   getDiscardColumnPitchWorld,
+  getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
 } from './discard-pond-placement.js';
 import {
@@ -44,6 +45,9 @@ export const WALL_TILE_LAYER_BOTTOM = 0;
 
 export const WALL_TILE_LAYER_TOP = 1;
 
+/** Face-down on the felt so the caramel side band faces up (discard pond + 180° pitch). */
+export const WALL_TILE_CARAMEL_UP_PITCH_DEGREES = 180;
+
 export function getWallStackPitchWorld(): number {
   return getDiscardColumnPitchWorld();
 }
@@ -82,12 +86,22 @@ export function getWallStackCenterWorldXZ(
   );
 }
 
-/** Entity origin at felt contact, same as discard pond (mesh bottom y = 0). */
+/** World Y of entity origin after {@link WALL_TILE_CARAMEL_UP_PITCH_DEGREES} (lowest mesh point on felt). */
 export function getWallTileWorldY(layerIndex: number): number {
   return (
     TABLE_FELT_TOP_Y +
     DISCARD_TILE_FELT_SURFACE_CLEARANCE +
+    WALL_TILE_STACK_LAYER_STEP +
     layerIndex * (WALL_TILE_STACK_LAYER_STEP + WALL_LAYER_GAP)
+  );
+}
+
+export function getWallTileLocalEulerAngles(seatPosition: Vec3): Vec3 {
+  const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
+  return new Vec3(
+    WALL_TILE_CARAMEL_UP_PITCH_DEGREES + discardEuler.x,
+    discardEuler.y,
+    discardEuler.z,
   );
 }
 
@@ -100,6 +114,7 @@ export function getWallTileLocalPosition(
   const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
   const feltLocalY =
     getDiscardPondTileFeltLocalY(seatPosition.y) +
+    WALL_TILE_STACK_LAYER_STEP +
     layerIndex * (WALL_TILE_STACK_LAYER_STEP + WALL_LAYER_GAP);
   return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
 }
