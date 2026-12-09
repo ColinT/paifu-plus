@@ -12,7 +12,7 @@ export type PlayerOpenMeld = {
   readonly fromOriginalSeat: OriginalSeat;
 };
 
-export function playerOpenMeldToSnapshotMeld(meld: PlayerOpenMeld): Meld {
+export function getSnapshotMeldForPlayerOpenMeld(meld: PlayerOpenMeld): Meld {
   return {
     kind: meld.kind,
     tiles: [...meld.tiles],

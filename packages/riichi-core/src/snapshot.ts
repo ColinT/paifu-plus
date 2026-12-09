@@ -22,7 +22,7 @@ import {
 import { MatchSeatBindingKind, type MatchSeatBindings } from './match-seat-binding.js';
 import type { MatchRuleset } from './match-ruleset.js';
 import { tileGameActionToGameAction } from './wire-game-action.js';
-import { playerOpenMeldToSnapshotMeld } from './player-open-meld.js';
+import { getSnapshotMeldForPlayerOpenMeld } from './player-open-meld.js';
 
 function createEmptySnapshotSeats(): SnapshotSeatState[] {
   return [{ occupied: false }, { occupied: false }, { occupied: false }, { occupied: false }];
@@ -79,7 +79,7 @@ export function buildMatchSnapshotFromRecord(
         displayName: player.displayName,
         score: player.score,
         riichi: player.riichi,
-        melds: player.melds.map((meld) => playerOpenMeldToSnapshotMeld(meld)),
+        melds: player.melds.map((meld) => getSnapshotMeldForPlayerOpenMeld(meld)),
         discards: player.discards.map((pondEntry) => ({
           tile: pondEntry.tile,
           tsumogiri: pondEntry.tsumogiri,

@@ -265,7 +265,7 @@ export function applyClaimWindowCall(
   };
 }
 
-export function resolveClaimWindowIfReady(
+export function getStateAfterResolvingClaimWindowIfReady(
   state: KyokuState,
   ruleset: MatchRuleset,
   drawForSeat: (state: KyokuState, seat: OriginalSeat) => KyokuState,

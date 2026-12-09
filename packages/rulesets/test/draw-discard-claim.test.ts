@@ -12,7 +12,7 @@ import {
   applyClaimWindowCall,
   legalClaimWindowActions,
   openClaimWindowAfterDiscard,
-  resolveClaimWindowIfReady,
+  getStateAfterResolvingClaimWindowIfReady,
 } from '../src/draw-discard/draw-discard-claim-replay.js';
 import { getChiCallPairsFromConcealed } from '../src/draw-discard/chi-call-detection.js';
 import { drawForSeat } from '../src/draw-discard/draw-discard-replay.js';
@@ -52,7 +52,7 @@ describe('draw-discard open calls', () => {
       { kind: GameActionKind.Pass },
       drawDiscardDemoRuleset,
     );
-    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
     expect(meld!.tiles).toEqual([TileId.Man5, TileId.Man3, TileId.Man4]);
@@ -86,7 +86,7 @@ describe('draw-discard open calls', () => {
       { kind: GameActionKind.Pass },
       drawDiscardDemoRuleset,
     );
-    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.West].melds;
     expect(meld).toBeDefined();
     expect(meld!.calledTileIndex).toBe(1);
@@ -119,7 +119,7 @@ describe('draw-discard open calls', () => {
       { kind: GameActionKind.Pon },
       drawDiscardDemoRuleset,
     );
-    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.West].melds;
     expect(meld).toBeDefined();
     expect(meld!.calledTileIndex).toBe(2);
@@ -155,7 +155,7 @@ describe('draw-discard open calls', () => {
       drawDiscardDemoRuleset,
     );
 
-    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     expect(state.phase).toBe(KyokuTurnPhase.Discard);
     if (state.phase !== KyokuTurnPhase.Discard) {
       throw new Error('expected discard phase after pon');

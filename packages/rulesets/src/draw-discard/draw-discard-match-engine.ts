@@ -13,7 +13,10 @@ import {
   type TileGameAction,
 } from '@paifu/riichi-core';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
-import { legalClaimWindowActions, resolveClaimWindowIfReady } from './draw-discard-claim-replay.js';
+import {
+  legalClaimWindowActions,
+  getStateAfterResolvingClaimWindowIfReady,
+} from './draw-discard-claim-replay.js';
 import {
   drawForSeat,
   getDealerOriginalSeat,
@@ -69,7 +72,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
 
   nextImplicitAction(record, ruleset) {
     let state = replayDrawDiscardKyoku(record, ruleset);
-    state = resolveClaimWindowIfReady(state, ruleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, ruleset, drawForSeat);
     if (state.phase !== KyokuTurnPhase.ClaimWindow) {
       return null;
     }

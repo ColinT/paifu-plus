@@ -23,7 +23,7 @@ import {
   applyClaimWindowCall,
   legalClaimWindowActions,
   openClaimWindowAfterDiscard,
-  resolveClaimWindowIfReady,
+  getStateAfterResolvingClaimWindowIfReady,
 } from './draw-discard-claim-replay.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
@@ -159,7 +159,7 @@ function applyPlayerActionToState(
     action.kind === GameActionKind.Chi
   ) {
     const afterCall = applyClaimWindowCall(state, originalSeat, action, ruleset);
-    return resolveClaimWindowIfReady(afterCall, ruleset, drawForSeat);
+    return getStateAfterResolvingClaimWindowIfReady(afterCall, ruleset, drawForSeat);
   }
   throw new Error(`unsupported action ${action.kind as string}`);
 }
