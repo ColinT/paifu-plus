@@ -25,14 +25,3 @@ export {
   DEFAULT_SEAT_HAND_STANDING_PITCH_DEGREES,
   DEFAULT_SEAT_HAND_YAW_OFFSET_FROM_DISCARD_POND_DEGREES,
 } from './table-seat-hand-tuning.js';
-export {
-  getHandTileColorTuningControlSpecs,
-  getHandTileColorTuningValue,
-  getHandTileColorTuningValues,
-  HandTileColorTuningGroup,
-  HandTileColorTuningKey,
-  resetHandTileColorTuning,
-  setHandTileColorTuningValue,
-  type HandTileColorTuningControlSpec,
-  type HandTileColorTuningValues,
-} from './table-hand-tile-color-tuning.js';

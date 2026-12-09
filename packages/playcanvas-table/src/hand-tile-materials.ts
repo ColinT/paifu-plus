@@ -2,10 +2,11 @@ import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial, Texture } from 'p
 import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import {
   getHandTileBackColorFromTuning,
-  getHandTileColorTuningValue,
   getHandTileSideCaramelColorFromTuning,
   getHandTileTopCreamColorFromTuning,
-  HandTileColorTuningKey,
+  HAND_TILE_FACE_EMISSIVE_RGB,
+  HAND_TILE_SIDE_CREAM_GAIN,
+  HAND_TILE_UNLIT_EMISSIVE_INTENSITY,
 } from './table-hand-tile-color-tuning.js';
 import {
   createDefaultTableLightingTuning,
@@ -35,9 +36,7 @@ function applyUnlitHandMaterial(material: StandardMaterial): void {
   material.useTonemap = false;
   material.useFog = false;
   material.useSkybox = false;
-  material.emissiveIntensity = getHandTileColorTuningValue(
-    HandTileColorTuningKey.UnlitEmissiveIntensity,
-  );
+  material.emissiveIntensity = HAND_TILE_UNLIT_EMISSIVE_INTENSITY;
   material.cull = CULLFACE_NONE;
 }
 
@@ -70,9 +69,9 @@ function getTableFeltEmissiveTint(isFullColor: boolean, tuning: TableLightingTun
 function getHandFaceEmissiveTint(isDiscardable: boolean): Color {
   if (isDiscardable) {
     return new Color(
-      getHandTileColorTuningValue(HandTileColorTuningKey.FaceEmissiveRed),
-      getHandTileColorTuningValue(HandTileColorTuningKey.FaceEmissiveGreen),
-      getHandTileColorTuningValue(HandTileColorTuningKey.FaceEmissiveBlue),
+      HAND_TILE_FACE_EMISSIVE_RGB.red,
+      HAND_TILE_FACE_EMISSIVE_RGB.green,
+      HAND_TILE_FACE_EMISSIVE_RGB.blue,
     );
   }
   return HAND_TILE_FACE_DISABLED_TINT.clone();
@@ -116,10 +115,7 @@ export function getDiscardTileSideCaramelColor(): Color {
 }
 
 export function getDiscardTileSideCreamColor(): Color {
-  return scaleHandTileColor(
-    getHandTileTopCreamColorFromTuning(),
-    getHandTileColorTuningValue(HandTileColorTuningKey.SideCreamGain),
-  );
+  return scaleHandTileColor(getHandTileTopCreamColorFromTuning(), HAND_TILE_SIDE_CREAM_GAIN);
 }
 
 export function createHandTileBackMaterial(): StandardMaterial {

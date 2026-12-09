@@ -42,12 +42,4 @@ export class GameTableBridge {
     }
     scene.setViewModel(viewModel);
   }
-
-  refreshSeatHandTransforms(): void {
-    this.scene?.refreshSeatHandTransforms();
-  }
-
-  refreshHandTileMaterials(): void {
-    this.scene?.refreshHandTileMaterials();
-  }
 }

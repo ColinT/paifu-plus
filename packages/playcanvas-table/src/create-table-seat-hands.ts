@@ -36,11 +36,6 @@ export type TableSeatHandsSetup = {
     selfCompassSeatIndex: number,
     normalHandSize: number,
   ) => void;
-  readonly refreshSeatHandTransforms: (
-    seats: readonly TableSeatView[],
-    selfCompassSeatIndex: number,
-    normalHandSize: number,
-  ) => void;
   readonly setSeatHandMaterials: () => void;
 };
 
@@ -131,41 +126,6 @@ export function createTableSeatHands(
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
-  function reapplyEnabledSeatHandTransforms(
-    seats: readonly TableSeatView[],
-    selfCompassSeatIndex: number,
-    normalHandSize: number,
-  ): void {
-    for (const poolSlot of pool) {
-      if (!poolSlot.entity.enabled) {
-        continue;
-      }
-      const seatIndex = poolSlot.seatIndex;
-      if (seatIndex === selfCompassSeatIndex) {
-        continue;
-      }
-      const seat = seats[seatIndex];
-      if (seat === undefined || !seat.isOccupied) {
-        continue;
-      }
-      const slotCount = seat.concealedHand.length;
-      if (slotCount === 0) {
-        continue;
-      }
-      const isTsumoSlot = slotCount >= normalHandSize;
-      const seatPosition = getSeatPosition(seatIndex);
-      applyHandTransform(poolSlot, seatIndex, seatPosition, slotCount, isTsumoSlot);
-    }
-  }
-
-  function refreshSeatHandTransforms(
-    seats: readonly TableSeatView[],
-    selfCompassSeatIndex: number,
-    normalHandSize: number,
-  ): void {
-    reapplyEnabledSeatHandTransforms(seats, selfCompassSeatIndex, normalHandSize);
-  }
-
   function applyConcealedSlotToPoolSlot(
     poolSlot: SeatHandPoolSlot,
     concealedSlot: TableSeatConcealedSlot,
@@ -227,5 +187,5 @@ export function createTableSeatHands(
     }
   }
 
-  return { setSeatHands, refreshSeatHandTransforms, setSeatHandMaterials };
+  return { setSeatHands, setSeatHandMaterials };
 }
