@@ -22,6 +22,7 @@ import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
+import { createTableWall } from './create-table-wall.js';
 import {
   createHandTileSolidColorMaterial,
   getTableLightingTuningValues,
@@ -89,6 +90,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   let hoveredHandTileIndex: number | undefined;
 
   const discardPonds = createTableDiscardPonds(app, tileTextureCache, compassSeats.getSeatAnchor);
+  const tableWall = createTableWall(app);
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -118,6 +120,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
+    tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);
