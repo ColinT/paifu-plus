@@ -14,8 +14,8 @@ import {
   WALL_STACKS_PER_SIDE,
   WALL_TILE_LAYER_BOTTOM,
   WALL_TILE_LAYER_TOP,
+  WALL_TILE_STACK_LAYER_STEP,
   WALL_TILE_WORLD_DEPTH,
-  WALL_TILE_WORLD_HEIGHT,
 } from '../src/wall-placement.js';
 
 const EPSILON = 1e-5;
@@ -84,7 +84,7 @@ describe('wall placement', () => {
     );
     expectNear(
       getWallTileWorldY(WALL_TILE_LAYER_TOP) - getWallTileWorldY(WALL_TILE_LAYER_BOTTOM),
-      WALL_TILE_WORLD_HEIGHT,
+      WALL_TILE_STACK_LAYER_STEP,
       0.001,
     );
   });
