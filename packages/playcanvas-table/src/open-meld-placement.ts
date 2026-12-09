@@ -43,17 +43,15 @@ export function getOpenMeldTileFootprintAlongPlayerRight(
   return DISCARD_TILE_WORLD_WIDTH;
 }
 
-/**
- * Distance from tile center to the player-facing (toward-seat) back edge when face-up on the felt.
- * In-plane yaw swaps width and depth along the seat basis.
- */
-export function getOpenMeldTileHalfExtentAlongTowardSeatFromCenter(
+/** Tile center offset along toward-seat so meld tiles share one player-facing edge line. */
+export function getOpenMeldTileCenterAlongTowardSeat(
+  rowTowardSeatBackEdge: number,
   orientation: TableOpenMeldTileOrientation,
 ): number {
   if (orientation === TableOpenMeldTileOrientation.CalledInPlane) {
-    return DISCARD_TILE_WORLD_WIDTH * 0.5;
+    return rowTowardSeatBackEdge - DISCARD_TILE_WORLD_WIDTH * 0.5;
   }
-  return DISCARD_TILE_WORLD_DEPTH * 0.5;
+  return rowTowardSeatBackEdge + DISCARD_TILE_WORLD_DEPTH * 0.5;
 }
 
 export function getOpenMeldSetSpanAlongPlayerRight(
@@ -152,9 +150,10 @@ export function getOpenMeldTileCenterWorldXZ(
   if (meldTile === undefined) {
     throw new Error('open meld tile index is out of range');
   }
-  const alongTowardSeat =
-    rowTowardSeatBackEdge +
-    getOpenMeldTileHalfExtentAlongTowardSeatFromCenter(meldTile.orientation);
+  const alongTowardSeat = getOpenMeldTileCenterAlongTowardSeat(
+    rowTowardSeatBackEdge,
+    meldTile.orientation,
+  );
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
     x: seatPositionX + planarOffset.x,
