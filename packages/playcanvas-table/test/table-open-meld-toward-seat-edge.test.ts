@@ -12,9 +12,9 @@ describe('table open meld toward-seat edge', () => {
     expect(TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS[15]!.displayNumber).toBe(16);
   });
 
-  it('defaults to face-up back + half depth and rotated back - half width', () => {
+  it('defaults to preset 8: face-up back - half depth and rotated back - half width', () => {
     const alignment = getTableOpenMeldTowardSeatEdgeAlignment();
-    expect(alignment.faceUp).toBe(TableOpenMeldTowardSeatEdgeReference.BackEdgePlusHalfDepth);
+    expect(alignment.faceUp).toBe(TableOpenMeldTowardSeatEdgeReference.BackEdgeMinusHalfDepth);
     expect(alignment.calledInPlane).toBe(
       TableOpenMeldTowardSeatEdgeReference.BackEdgeMinusHalfWidth,
     );

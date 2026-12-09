@@ -109,8 +109,9 @@ function createAllTowardSeatAlignmentPresets(): readonly TableOpenMeldTowardSeat
 
 export const TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS = createAllTowardSeatAlignmentPresets();
 
+/** Preset 8: face-up back − ½ depth · rotated (called) back − ½ width. */
 const defaultTowardSeatEdgeAlignment: TableOpenMeldTowardSeatEdgeAlignment = {
-  faceUp: TableOpenMeldTowardSeatEdgeReference.BackEdgePlusHalfDepth,
+  faceUp: TableOpenMeldTowardSeatEdgeReference.BackEdgeMinusHalfDepth,
   calledInPlane: TableOpenMeldTowardSeatEdgeReference.BackEdgeMinusHalfWidth,
 };
 

@@ -140,7 +140,7 @@ describe('open meld placement', () => {
     expect(meldLeadingEdge).toBeGreaterThan(handPlayerRightEdge - 1e-5);
   });
 
-  it('uses default toward-seat edge alignment (face-up back + ½ depth, rotated back − ½ width)', () => {
+  it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {
     const backEdge = 0;
     const faceUpCenter = getOpenMeldTileCenterAlongTowardSeat(
       backEdge,
@@ -150,6 +150,7 @@ describe('open meld placement', () => {
       backEdge,
       TableOpenMeldTileOrientation.CalledInPlane,
     );
-    expect(rotatedCenter).toBeLessThan(faceUpCenter);
+    // Depth (face-up footprint) exceeds width, so the face-up half-offset is larger in magnitude.
+    expect(rotatedCenter).toBeGreaterThan(faceUpCenter);
   });
 });
