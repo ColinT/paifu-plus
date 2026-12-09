@@ -3,7 +3,7 @@ import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
-import { createDiscardPondBlankTopMaterial } from './hand-tile-materials.js';
+import { createWallTileTopMaterial } from './apply-wall-tile-materials.js';
 
 export type WallTile3DBuild = {
   readonly root: Entity;
@@ -16,7 +16,7 @@ export function createWallTile3D(
   sharedMeshes: SharedDiscardPondTileMeshes,
 ): WallTile3DBuild {
   const build = createDiscardPondTile3D(application, sharedMeshes);
-  const topFaceMaterial = createDiscardPondBlankTopMaterial();
+  const topFaceMaterial = createWallTileTopMaterial();
   const topFaceRender = build.topFaceEntity.render;
   if (topFaceRender !== undefined) {
     topFaceRender.meshInstances = [new MeshInstance(sharedMeshes.topFaceMesh, topFaceMaterial)];

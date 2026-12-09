@@ -1,5 +1,11 @@
-import { DestroyRef, Injectable, inject } from '@angular/core';
-import { createTableScene, type TableSceneHandle } from '@paifu/playcanvas-table';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import {
+  createDefaultWallTileTuning,
+  createTableScene,
+  type TableSceneHandle,
+  type WallTileTuningValues,
+  WallTileTuningKey,
+} from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
 import { buildTableViewModel } from './build-table-view-model.js';
@@ -11,6 +17,7 @@ export class GameTableBridge {
   private readonly destroyRef = inject(DestroyRef);
   private readonly room = inject(GameRoomSessionService);
   private scene: TableSceneHandle | null = null;
+  readonly wallTileTuning = signal<WallTileTuningValues>(createDefaultWallTileTuning());
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
@@ -21,11 +28,30 @@ export class GameTableBridge {
         this.room.discardTile(tileId);
       },
     });
+    this.wallTileTuning.set(this.scene.getWallTileTuningValues());
     this.destroyRef.onDestroy(() => {
       this.scene?.destroy();
       this.scene = null;
     });
     this.pushRoomLink(this.room.roomLink());
+  }
+
+  setWallTileTuningKey(key: WallTileTuningKey, value: number): void {
+    const scene = this.scene;
+    if (scene === null) {
+      return;
+    }
+    const next = scene.setWallTileTuningValues({ [key]: value });
+    this.wallTileTuning.set(next);
+  }
+
+  resetWallTileTuning(): void {
+    const scene = this.scene;
+    if (scene === null) {
+      return;
+    }
+    const next = scene.resetWallTileTuningValues();
+    this.wallTileTuning.set(next);
   }
 
   pushRoomLink(link: RoomLinkState): void {

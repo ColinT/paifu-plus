@@ -39,6 +39,12 @@ import {
   TABLE_WORLD_EXTENT,
 } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
+import {
+  getWallTileTuningValues,
+  resetWallTileTuningValues,
+  setWallTileTuningValues,
+  type WallTileTuningValues,
+} from './table-wall-tile-tuning.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -49,6 +55,9 @@ export type TableSceneOptions = {
 
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
+  readonly getWallTileTuningValues: () => WallTileTuningValues;
+  readonly setWallTileTuningValues: (patch: Partial<WallTileTuningValues>) => WallTileTuningValues;
+  readonly resetWallTileTuningValues: () => WallTileTuningValues;
   readonly destroy: () => void;
 };
 
@@ -138,6 +147,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   return {
     setViewModel: syncViewModel,
+    getWallTileTuningValues,
+    setWallTileTuningValues: (patch) => {
+      const values = setWallTileTuningValues(patch);
+      tableWall.setWallTileMaterials();
+      return values;
+    },
+    resetWallTileTuningValues: () => {
+      const values = resetWallTileTuningValues();
+      tableWall.setWallTileMaterials();
+      return values;
+    },
     destroy: () => {
       resizeObserver.disconnect();
       tileTextureCache.destroy();

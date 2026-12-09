@@ -3,9 +3,10 @@ import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
 import {
-  applyDiscardPondTileBodyMaterials,
-  setDiscardPondBlankTopMaterial,
-} from './hand-tile-materials.js';
+  applyWallTileBodyMaterials,
+  applyWallTileTopMaterial,
+} from './apply-wall-tile-materials.js';
+import { getWallTileTuningValues } from './table-wall-tile-tuning.js';
 import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   getWallDrawOrderIndex,
@@ -78,10 +79,15 @@ export function createTableWall(
   }
 
   function setWallTileMaterials(): void {
+    const tuning = getWallTileTuningValues();
     for (const poolSlot of pool) {
-      setDiscardPondBlankTopMaterial(poolSlot.topFaceMaterial);
+      applyWallTileTopMaterial(poolSlot.topFaceMaterial, tuning);
       const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.entity);
-      applyDiscardPondTileBodyMaterials(bodyMaterials.caramelMaterial, bodyMaterials.creamMaterial);
+      applyWallTileBodyMaterials(
+        bodyMaterials.caramelMaterial,
+        bodyMaterials.creamMaterial,
+        tuning,
+      );
     }
   }
 
