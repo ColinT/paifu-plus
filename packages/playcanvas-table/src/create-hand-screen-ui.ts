@@ -21,6 +21,7 @@ import {
   HAND_UI_TILE_FACE_HEIGHT_PX,
   getHandUiSlotCenterPositionsPx,
 } from './hand-screen-ui-dimensions.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import { getTableLightingTuningValues } from './hand-tile-materials.js';
 import type { TableHandTile } from './table-view-model.js';
@@ -58,7 +59,7 @@ export function createHandScreenUi(
   handlers: HandScreenUiHandlers,
 ): HandScreenUiSetup {
   const screenEntity = new Entity('hand-screen');
-  screenEntity.addComponent('screen', {
+  screenEntity.addComponent(PlayCanvasEntityComponentName.Screen, {
     screenSpace: true,
     referenceResolution: new Vec2(HAND_UI_REFERENCE_WIDTH_PX, HAND_UI_REFERENCE_HEIGHT_PX),
     scaleMode: SCALEMODE_BLEND,
@@ -69,7 +70,7 @@ export function createHandScreenUi(
 
   const createPoolSlot = (handTileIndex: number): HandScreenPoolSlot => {
     const slotEntity = new Entity(`hand-slot-${handTileIndex}`);
-    slotEntity.addComponent('element', {
+    slotEntity.addComponent(PlayCanvasEntityComponentName.Element, {
       type: ELEMENTTYPE_GROUP,
       anchor: new Vec4(0.5, 0, 0.5, 0),
       pivot: new Vec2(0.5, 0),
@@ -81,7 +82,7 @@ export function createHandScreenUi(
     screenEntity.addChild(slotEntity);
 
     const tileEntity = new Entity(`hand-tile-${handTileIndex}`);
-    tileEntity.addComponent('element', {
+    tileEntity.addComponent(PlayCanvasEntityComponentName.Element, {
       type: ELEMENTTYPE_IMAGE,
       anchor: new Vec4(0.5, 0, 0.5, 0),
       pivot: new Vec2(0.5, 0),

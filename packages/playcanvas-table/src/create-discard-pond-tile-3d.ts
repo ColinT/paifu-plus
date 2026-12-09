@@ -8,6 +8,7 @@ import {
   DiscardPondTileRootEntityName,
   FaceDownBevelTileChildEntityName,
 } from './face-down-bevel-tile-entity-name.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
 import {
   DISCARD_TILE_WORLD_DEPTH,
@@ -41,7 +42,7 @@ export function createDiscardPondTile3D(
   const bodyMaterials = createDiscardPondTileBodyMaterials();
 
   const bodyEntity = new Entity(FaceDownBevelTileChildEntityName.Body);
-  bodyEntity.addComponent('render', {
+  bodyEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [
       new MeshInstance(sharedMeshes.lowerBodyMesh, bodyMaterials.sideCaramelMaterial),
       new MeshInstance(sharedMeshes.bottomBodyMesh, bodyMaterials.sideCaramelMaterial),
@@ -52,7 +53,7 @@ export function createDiscardPondTile3D(
 
   const topFaceEntity = new Entity(FaceDownBevelTileChildEntityName.TopFace);
   topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
-  topFaceEntity.addComponent('render', {
+  topFaceEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, createHandTileTopCreamMaterial())],
   });
   root.addChild(topFaceEntity);

@@ -8,6 +8,7 @@ import {
   FaceDownBevelTileChildEntityName,
   WallTileRootEntityName,
 } from './face-down-bevel-tile-entity-name.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 
 export type WallTile3DBuild = {
   readonly root: Entity;
@@ -28,7 +29,7 @@ export function createWallTile3D(
   const root = new Entity(WallTileRootEntityName.Root);
 
   const bodyEntity = new Entity(FaceDownBevelTileChildEntityName.Body);
-  bodyEntity.addComponent('render', {
+  bodyEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [
       new MeshInstance(sharedMeshes.lowerBodyMesh, materials.sideCaramelMaterial),
       new MeshInstance(sharedMeshes.upperBodyMesh, materials.sideCreamMaterial),
@@ -39,7 +40,7 @@ export function createWallTile3D(
 
   const topFaceEntity = new Entity(FaceDownBevelTileChildEntityName.TopFace);
   topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
-  topFaceEntity.addComponent('render', {
+  topFaceEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, materials.undersideFaceMaterial)],
   });
   root.addChild(topFaceEntity);

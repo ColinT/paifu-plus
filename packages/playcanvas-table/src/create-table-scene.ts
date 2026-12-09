@@ -24,6 +24,7 @@ import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createTableWall } from './create-table-wall.js';
+import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
   createHandTileSolidColorMaterial,
   getTableLightingTuningValues,
@@ -171,7 +172,7 @@ function createMeshEntity(
 ): Entity {
   const meshInstance = new MeshInstance(mesh, material);
   const entity = new Entity(name);
-  entity.addComponent('render', { meshInstances: [meshInstance] });
+  entity.addComponent(PlayCanvasEntityComponentName.Render, { meshInstances: [meshInstance] });
   return entity;
 }
 
@@ -180,7 +181,7 @@ function createCamera(
   tuning: ReturnType<typeof createDefaultTableLightingTuning>,
 ): Entity {
   const camera = new Entity('camera');
-  camera.addComponent('camera', {
+  camera.addComponent(PlayCanvasEntityComponentName.Camera, {
     clearColor: new Color(tuning.cameraClearRed, tuning.cameraClearGreen, tuning.cameraClearBlue),
     fov: getTableCameraTuningValues()[TableCameraTuningKey.FieldOfViewDegrees],
     nearClip: 0.1,
