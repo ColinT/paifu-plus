@@ -34,10 +34,11 @@ import {
   createDefaultTableLightingTuning,
 } from './table-lighting-tuning.js';
 import {
+  applyTableCameraFramingForCompassSeatIndex,
+  getCompassSeatIndexForOriginalSeat,
   TABLE_CAMERA_FOV,
-  TABLE_CAMERA_POSITION,
-  TABLE_WORLD_EXTENT,
-} from './table-world-layout.js';
+} from './table-camera-framing.js';
+import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 import {
   getWallTileTuningValues,
@@ -77,6 +78,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   applyTableLightingToPlayCanvasScene(app, lightingTuning);
 
   const tableCamera = createCamera(app, lightingTuning);
+  applyTableCameraFramingForCompassSeatIndex(tableCamera, 0);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
@@ -133,6 +135,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeObserver.observe(canvas);
 
   const syncViewModel = (viewModel: TableViewModel): void => {
+    const selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
+    applyTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
@@ -189,8 +193,6 @@ function createCamera(
     nearClip: 0.1,
     farClip: 100,
   });
-  camera.setPosition(TABLE_CAMERA_POSITION.x, TABLE_CAMERA_POSITION.y, TABLE_CAMERA_POSITION.z);
-  camera.lookAt(0, 0, 0);
   app.root.addChild(camera);
   return camera;
 }

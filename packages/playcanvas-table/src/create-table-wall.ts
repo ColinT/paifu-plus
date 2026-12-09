@@ -68,9 +68,18 @@ export function createTableWall(
     }
   }
 
+  let wallRemainingAtHandStart: number | null = null;
+
   function setWallRemaining(wallRemaining: number): void {
+    if (wallRemainingAtHandStart === null || wallRemaining > wallRemainingAtHandStart) {
+      wallRemainingAtHandStart = wallRemaining;
+    }
+    const tilesDrawnFromLiveWall = wallRemainingAtHandStart - wallRemaining;
     for (const poolSlot of pool) {
-      poolSlot.entity.enabled = isWallSlotRemaining(poolSlot.drawOrderIndex, wallRemaining);
+      poolSlot.entity.enabled = isWallSlotRemaining(
+        poolSlot.drawOrderIndex,
+        tilesDrawnFromLiveWall,
+      );
     }
   }
 

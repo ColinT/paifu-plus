@@ -74,10 +74,13 @@ export function getWallDrawOrderIndex(
   return stackOrder * WALL_TILES_PER_STACK + layerOrder;
 }
 
-export function isWallSlotRemaining(drawOrderIndex: number, wallRemaining: number): boolean {
-  const clampedRemaining = Math.max(0, Math.min(wallRemaining, WALL_SLOT_COUNT));
-  const tilesDrawn = WALL_SLOT_COUNT - clampedRemaining;
-  return drawOrderIndex >= tilesDrawn;
+/** @param tilesDrawnFromLiveWall Tiles drawn from the live wall since this hand's deal (not deal-to-hand). */
+export function isWallSlotRemaining(
+  drawOrderIndex: number,
+  tilesDrawnFromLiveWall: number,
+): boolean {
+  const clampedDrawn = Math.max(0, Math.min(tilesDrawnFromLiveWall, WALL_SLOT_COUNT));
+  return drawOrderIndex >= clampedDrawn;
 }
 
 export function getWallStackCenterWorldXZ(

@@ -68,15 +68,14 @@ describe('wall placement', () => {
     expect(getWallDrawOrderIndex(1, 0, WALL_TILE_LAYER_TOP)).toBe(WALL_STACKS_PER_SIDE * 2);
   });
 
-  it('hides drawn tiles from the live end as remaining shrinks', () => {
-    expect(isWallSlotRemaining(0, WALL_SLOT_COUNT)).toBe(true);
-    expect(isWallSlotRemaining(WALL_SLOT_COUNT - 1, WALL_SLOT_COUNT)).toBe(true);
-    expect(isWallSlotRemaining(0, 0)).toBe(false);
-    expect(isWallSlotRemaining(WALL_SLOT_COUNT - 1, 1)).toBe(true);
-    expect(isWallSlotRemaining(WALL_SLOT_COUNT - 2, 1)).toBe(false);
-    const tilesDrawnFor83Remaining = WALL_SLOT_COUNT - 83;
-    expect(isWallSlotRemaining(tilesDrawnFor83Remaining - 1, 83)).toBe(false);
-    expect(isWallSlotRemaining(tilesDrawnFor83Remaining, 83)).toBe(true);
+  it('hides slots from the live end as tiles are drawn from the live wall this hand', () => {
+    expect(isWallSlotRemaining(0, 0)).toBe(true);
+    expect(isWallSlotRemaining(WALL_SLOT_COUNT - 1, 0)).toBe(true);
+    expect(isWallSlotRemaining(0, 1)).toBe(false);
+    expect(isWallSlotRemaining(1, 1)).toBe(true);
+    expect(isWallSlotRemaining(1, 2)).toBe(false);
+    expect(isWallSlotRemaining(52, 53)).toBe(false);
+    expect(isWallSlotRemaining(53, 53)).toBe(true);
   });
 
   it('stacks the top tile on the bottom tile', () => {
