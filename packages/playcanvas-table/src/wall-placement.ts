@@ -40,8 +40,20 @@ export const WALL_CENTERLINE_FROM_ORIGIN =
 
 /** Which of a wall stack's two tiles: the bottom tile (rendered lower) or the top tile. */
 export enum WallTileLayer {
-  Bottom = 0,
-  Top = 1,
+  Bottom = 'bottom',
+  Top = 'top',
+}
+
+/** Y-stacking multiplier: bottom tile at height 0, top tile one step above it. */
+function getWallTileLayerHeightOrder(layerIndex: WallTileLayer): number {
+  switch (layerIndex) {
+    case WallTileLayer.Bottom:
+      return 0;
+    case WallTileLayer.Top:
+      return 1;
+    default:
+      throw new Error(`Unhandled wall tile layer ${layerIndex as string}.`);
+  }
 }
 
 /** Face-down on the felt so the caramel side band faces up (discard pond + 180° pitch). */
@@ -88,7 +100,7 @@ function getWallTileLayerDrawOrder(layerIndex: WallTileLayer): number {
     case WallTileLayer.Bottom:
       return 1;
     default:
-      throw new Error(`Unhandled wall tile layer ${layerIndex as number}.`);
+      throw new Error(`Unhandled wall tile layer ${layerIndex as string}.`);
   }
 }
 
@@ -163,7 +175,7 @@ export function getWallTileWorldY(layerIndex: WallTileLayer): number {
     TABLE_FELT_TOP_Y +
     DISCARD_TILE_FELT_SURFACE_CLEARANCE +
     WALL_TILE_STACK_LAYER_STEP +
-    layerIndex * WALL_TILE_STACK_LAYER_STEP
+    getWallTileLayerHeightOrder(layerIndex) * WALL_TILE_STACK_LAYER_STEP
   );
 }
 
@@ -186,6 +198,6 @@ export function getWallTileLocalPosition(
   const feltLocalY =
     getDiscardPondTileFeltLocalY(seatPosition.y) +
     WALL_TILE_STACK_LAYER_STEP +
-    layerIndex * WALL_TILE_STACK_LAYER_STEP;
+    getWallTileLayerHeightOrder(layerIndex) * WALL_TILE_STACK_LAYER_STEP;
   return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
 }

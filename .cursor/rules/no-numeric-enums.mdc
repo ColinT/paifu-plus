@@ -1,0 +1,51 @@
+---
+description: Enums must use string values, never numeric or auto-incremented
+alwaysApply: true
+---
+
+# Enums use string values, not numbers
+
+Every `enum` member must have an explicit **string** value. Do not write a **numeric** enum
+(explicit `= 0`, `= 1`, …) or a **bare** (auto-incremented) enum.
+
+## Do
+
+```typescript
+export enum WallTileLayer {
+  Bottom = 'bottom',
+  Top = 'top',
+}
+```
+
+## Do not
+
+```typescript
+// ❌ explicit numeric values
+export enum WallTileLayer {
+  Bottom = 0,
+  Top = 1,
+}
+
+// ❌ bare members (TypeScript auto-assigns 0, 1, 2, …)
+export enum WallTileLayer {
+  Bottom,
+  Top,
+}
+```
+
+## Why
+
+Numeric enum values are an implementation detail that invites treating the enum as an index or
+doing arithmetic on it (`layerIndex * step`), which couples unrelated concerns (identity vs.
+position/order) and breaks `no-parse-enum-string-values.mdc`-style exhaustive handling. String
+values are self-describing in logs, debuggers, and wire payloads, and keep every enum consistent
+with the rest of the codebase's `string enum` convention (`ClientMessageType`, `TableCompassWidgetSlot`,
+`HandTileSlotKind`).
+
+When you need a **position or ordering** derived from an enum (array index, draw order, Y-height
+multiplier), write a separate `get*` function or `Record<Enum, number>` lookup — do not let the
+enum's own value carry that number.
+
+CI runs `npm run check:no-numeric-enums` on `packages/`, `services/`, and `apps/mahjong-web/`.
+
+Complements `enum-closed-sets-not-string-arrays.mdc` and `no-string-unions.mdc`.
