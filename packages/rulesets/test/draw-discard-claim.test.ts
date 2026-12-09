@@ -24,9 +24,10 @@ describe('draw-discard open calls', () => {
     expect(pairs).toEqual([[TileId.Man3, TileId.Man4]]);
   });
 
-  it('marks the actually-called tile as calledTileIndex, not a fixed position', () => {
-    // Called tile (Man5) is the highest rank in the sequence 3-4-5: it lands last in the
-    // rank-sorted meld tiles, at index 2 — not at a seat-direction-derived index.
+  it('always places the called tile at the kamicha slot for chi, regardless of its rank', () => {
+    // Chi can only ever be called from kamicha (see "offers chi only to kamicha" below), so the
+    // rotated tile always sits at slot 0 — even though Man5 is the highest rank in 3-4-5 and
+    // would sort last by rank alone.
     let state = createClaimWindowFixture({
       calledTile: TileId.Man5,
       discarder: OriginalSeat.East,
@@ -54,7 +55,73 @@ describe('draw-discard open calls', () => {
     state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
-    expect(meld!.tiles).toEqual([TileId.Man3, TileId.Man4, TileId.Man5]);
+    expect(meld!.tiles).toEqual([TileId.Man5, TileId.Man3, TileId.Man4]);
+    expect(meld!.calledTileIndex).toBe(0);
+  });
+
+  it('places a pon at the called-tile slot matching the discarder seat relation', () => {
+    // West pons from East: East sits two seats ahead of West in turn order, i.e. West's toimen,
+    // so the rotated tile belongs in the middle slot (index 1), not a fixed index.
+    let state = createClaimWindowFixture({
+      calledTile: TileId.Man3,
+      discarder: OriginalSeat.East,
+      southConcealed: [],
+      westConcealed: [TileId.Man3, TileId.Man3],
+    });
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.South,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pon },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    const [meld] = state.players[OriginalSeat.West].melds;
+    expect(meld).toBeDefined();
+    expect(meld!.calledTileIndex).toBe(1);
+  });
+
+  it('places a pon at the far slot when called from the caller shimocha', () => {
+    // West pons from North: North plays immediately after West in turn order, i.e. West's
+    // shimocha, so the rotated tile belongs in the far slot (index 2).
+    let state = createClaimWindowFixture({
+      calledTile: TileId.Man3,
+      discarder: OriginalSeat.North,
+      southConcealed: [],
+      westConcealed: [TileId.Man3, TileId.Man3],
+    });
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.East,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.South,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pon },
+      drawDiscardDemoRuleset,
+    );
+    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    const [meld] = state.players[OriginalSeat.West].melds;
+    expect(meld).toBeDefined();
     expect(meld!.calledTileIndex).toBe(2);
   });
 

@@ -1,5 +1,7 @@
 import { GameActionKind, KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
 import {
+  getCalledTileSlotIndexForSeatRelation,
+  getOpenCallSeatRelation,
   kyokuStateSharedFields,
   nextOriginalSeat,
   OriginalSeat,
@@ -173,6 +175,8 @@ function applyWinningOpenCall(
 ): KyokuState {
   const winner = state.players[winnerSeat];
   const calledTile = lastDiscard.tile;
+  const seatRelation = getOpenCallSeatRelation(winnerSeat, lastDiscard.seat);
+  const calledTileSlotIndex = getCalledTileSlotIndexForSeatRelation(seatRelation);
   let meld: PlayerOpenMeld;
 
   if (wireAction.kind === GameActionKind.Pon) {
@@ -180,7 +184,7 @@ function applyWinningOpenCall(
     meld = {
       kind: MeldKind.Pon,
       tiles: [calledTile, calledTile, calledTile],
-      calledTileIndex: 0,
+      calledTileIndex: calledTileSlotIndex,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else if (wireAction.kind === GameActionKind.Chi) {
@@ -189,7 +193,7 @@ function applyWinningOpenCall(
     }
     const pair = [wireAction.tiles[0]!, wireAction.tiles[1]!] as const;
     removeTilesFromConcealed(winner.concealed, pair);
-    const orderedChiMeldTiles = getOrderedChiMeldTiles(calledTile, pair);
+    const orderedChiMeldTiles = getOrderedChiMeldTiles(calledTile, pair, calledTileSlotIndex);
     meld = {
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles.tiles,

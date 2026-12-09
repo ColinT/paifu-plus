@@ -115,33 +115,31 @@ export type OrderedChiMeldTiles = {
   readonly calledTileIndex: number;
 };
 
+/**
+ * Places `calledTile` at `calledTileSlotIndex` (chosen by the discarder's seat relative to the
+ * caller — see `getCalledTileSlotIndexForSeatRelation`) and fills the remaining two slots with
+ * `pair`, which {@link getChiCallPairsFromConcealed} already returns in low-high rank order.
+ */
 export function getOrderedChiMeldTiles(
   calledTile: TileId,
   pair: readonly [TileId, TileId],
+  calledTileSlotIndex: number,
 ): OrderedChiMeldTiles {
-  for (const suitTiles of NUMBERED_SUIT_TILES) {
-    const indices = [
-      getRankIndexForChi(pair[0], suitTiles),
-      getRankIndexForChi(calledTile, suitTiles),
-      getRankIndexForChi(pair[1], suitTiles),
-    ];
-    if (indices.every((index) => index !== null)) {
-      const entries: {
-        readonly index: number;
-        readonly tile: TileId;
-        readonly isCalled: boolean;
-      }[] = [
-        { index: indices[0]!, tile: pair[0], isCalled: false },
-        { index: indices[1]!, tile: calledTile, isCalled: true },
-        { index: indices[2]!, tile: pair[1], isCalled: false },
-      ].sort((left, right) => left.index - right.index);
-      return {
-        tiles: [entries[0]!.tile, entries[1]!.tile, entries[2]!.tile],
-        calledTileIndex: entries.findIndex((entry) => entry.isCalled),
-      };
+  const otherTilesInRankOrder = [pair[0], pair[1]];
+  const tiles: TileId[] = [];
+  let otherTileIndex = 0;
+  for (let slotIndex = 0; slotIndex < 3; slotIndex += 1) {
+    if (slotIndex === calledTileSlotIndex) {
+      tiles.push(calledTile);
+    } else {
+      tiles.push(otherTilesInRankOrder[otherTileIndex]!);
+      otherTileIndex += 1;
     }
   }
-  throw new Error('chi meld tiles are not in one numbered suit');
+  return {
+    tiles: [tiles[0]!, tiles[1]!, tiles[2]!],
+    calledTileIndex: calledTileSlotIndex,
+  };
 }
 
 export function removeTilesFromConcealed(concealed: TileId[], tiles: readonly TileId[]): void {
