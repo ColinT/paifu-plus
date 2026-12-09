@@ -12,6 +12,7 @@ import {
   WALL_SIDE_COUNT,
   WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
+  WALL_TILES_PER_STACK,
   WALL_TILE_LAYER_BOTTOM,
   WALL_TILE_LAYER_TOP,
   WALL_TILE_STACK_LAYER_STEP,
@@ -61,11 +62,18 @@ describe('wall placement', () => {
     expect(first.x).toBeLessThan(second.x);
   });
 
-  it('draws East stack 0 top before its bottom, then the next stack', () => {
-    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_TOP)).toBe(0);
-    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_BOTTOM)).toBe(1);
-    expect(getWallDrawOrderIndex(0, 1, WALL_TILE_LAYER_TOP)).toBe(2);
+  it('draws clockwise from East stack 16 top (live end at dealer right)', () => {
+    const lastEastStack = WALL_STACKS_PER_SIDE - 1;
+    expect(getWallDrawOrderIndex(0, lastEastStack, WALL_TILE_LAYER_TOP)).toBe(0);
+    expect(getWallDrawOrderIndex(0, lastEastStack, WALL_TILE_LAYER_BOTTOM)).toBe(1);
+    expect(getWallDrawOrderIndex(0, lastEastStack - 1, WALL_TILE_LAYER_TOP)).toBe(2);
+    expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_TOP)).toBe(
+      (WALL_STACKS_PER_SIDE - 1) * WALL_TILES_PER_STACK,
+    );
     expect(getWallDrawOrderIndex(1, 0, WALL_TILE_LAYER_TOP)).toBe(WALL_STACKS_PER_SIDE * 2);
+    expect(getWallDrawOrderIndex(2, lastEastStack, WALL_TILE_LAYER_TOP)).toBe(
+      WALL_STACKS_PER_SIDE * 4,
+    );
   });
 
   it('hides drawn tiles from the live end as remaining shrinks', () => {
@@ -74,8 +82,9 @@ describe('wall placement', () => {
     expect(isWallSlotRemaining(0, 0)).toBe(false);
     expect(isWallSlotRemaining(WALL_SLOT_COUNT - 1, 1)).toBe(true);
     expect(isWallSlotRemaining(WALL_SLOT_COUNT - 2, 1)).toBe(false);
-    expect(isWallSlotRemaining(52, 83)).toBe(false);
-    expect(isWallSlotRemaining(53, 83)).toBe(true);
+    const tilesDrawnFor83Remaining = WALL_SLOT_COUNT - 83;
+    expect(isWallSlotRemaining(tilesDrawnFor83Remaining - 1, 83)).toBe(false);
+    expect(isWallSlotRemaining(tilesDrawnFor83Remaining, 83)).toBe(true);
   });
 
   it('stacks the top tile on the bottom tile', () => {
