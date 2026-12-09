@@ -1,19 +1,26 @@
 import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial, Texture } from 'playcanvas';
-import {
-  DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN,
-  DISCARD_TILE_SIDE_CREAM_COLOR_GAIN,
-} from './tile-dimensions.js';
 import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import {
   createDefaultTableLightingTuning,
   type TableLightingTuningValues,
 } from './table-lighting-tuning.js';
 
-/** Standard mahjong tile back (yellow/caramel). */
+/** Flat -Y back cap (caramel). */
 export const HAND_TILE_BACK_COLOR = new Color(0.93, 0.78, 0.38);
 
-/** Face ivory / `front.svg` cream family. */
+/** +Y face ivory / `front.svg` cream family. */
 export const HAND_TILE_TOP_CREAM_COLOR = new Color(0.97, 0.95, 0.9);
+
+/** Lower side-band caramel. */
+export const HAND_TILE_SIDE_CARAMEL_COLOR = new Color(0.7812, 0.6552, 0.3192);
+
+/** Upper side-band cream is face ivory scaled by this gain. */
+export const HAND_TILE_SIDE_CREAM_GAIN = 0.76;
+
+export const HAND_TILE_FACE_EMISSIVE_TINT = new Color(1, 1, 1);
+
+/** Shared unlit emissive intensity for hand, discard, wall, and seat tiles. */
+export const HAND_TILE_UNLIT_EMISSIVE_INTENSITY = 0.8;
 
 /** Non-discardable hand tile grey overlay. */
 export const HAND_TILE_FACE_DISABLED_TINT = new Color(0.58, 0.6, 0.64);
@@ -27,15 +34,12 @@ export function getTableFeltSurfaceEmissiveGain(): number {
   return getTableLightingTuningValues().feltSurfaceEmissiveGain;
 }
 
-function applyUnlitHandMaterial(
-  material: StandardMaterial,
-  tuning: TableLightingTuningValues,
-): void {
+function applyUnlitHandMaterial(material: StandardMaterial): void {
   material.useLighting = false;
   material.useTonemap = false;
   material.useFog = false;
   material.useSkybox = false;
-  material.emissiveIntensity = tuning.unlitEmissiveIntensity;
+  material.emissiveIntensity = HAND_TILE_UNLIT_EMISSIVE_INTENSITY;
   material.cull = CULLFACE_NONE;
 }
 
@@ -43,7 +47,8 @@ function applyUnlitFeltSurfaceMaterial(
   material: StandardMaterial,
   tuning: TableLightingTuningValues,
 ): void {
-  applyUnlitHandMaterial(material, tuning);
+  void tuning;
+  applyUnlitHandMaterial(material);
 }
 
 function applyAlphaFromEmissiveTexture(material: StandardMaterial, faceTexture: Texture): void {
@@ -64,22 +69,15 @@ function getTableFeltEmissiveTint(isFullColor: boolean, tuning: TableLightingTun
   );
 }
 
-function getHandFaceEmissiveTint(isDiscardable: boolean, tuning: TableLightingTuningValues): Color {
+function getHandFaceEmissiveTint(isDiscardable: boolean): Color {
   if (isDiscardable) {
-    return new Color(
-      tuning.handFaceEmissiveRed,
-      tuning.handFaceEmissiveGreen,
-      tuning.handFaceEmissiveBlue,
-    );
+    return HAND_TILE_FACE_EMISSIVE_TINT.clone();
   }
   return HAND_TILE_FACE_DISABLED_TINT.clone();
 }
 
-function getDiscardPondFaceEmissiveTint(
-  isTsumogiri: boolean,
-  tuning: TableLightingTuningValues,
-): Color {
-  const fullBrightnessTint = getHandFaceEmissiveTint(true, tuning);
+function getDiscardPondFaceEmissiveTint(isTsumogiri: boolean): Color {
+  const fullBrightnessTint = getHandFaceEmissiveTint(true);
   if (!isTsumogiri) {
     return fullBrightnessTint;
   }
@@ -92,9 +90,8 @@ function getDiscardPondFaceEmissiveTint(
 }
 
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
-  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material, tuning);
+  applyUnlitHandMaterial(material);
   material.diffuse = color;
   material.emissive = color;
   material.update();
@@ -102,8 +99,7 @@ export function createHandTileSolidColorMaterial(color: Color): StandardMaterial
 }
 
 export function setHandTileSolidColorMaterial(material: StandardMaterial, color: Color): void {
-  const tuning = getTableLightingTuningValues();
-  applyUnlitHandMaterial(material, tuning);
+  applyUnlitHandMaterial(material);
   material.diffuse = color;
   material.emissive = color;
   material.update();
@@ -114,15 +110,19 @@ function scaleHandTileColor(base: Color, gain: number): Color {
 }
 
 export function getDiscardTileSideCaramelColor(): Color {
-  return scaleHandTileColor(HAND_TILE_BACK_COLOR, DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN);
+  return HAND_TILE_SIDE_CARAMEL_COLOR.clone();
 }
 
 export function getDiscardTileSideCreamColor(): Color {
-  return scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, DISCARD_TILE_SIDE_CREAM_COLOR_GAIN);
+  return scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, HAND_TILE_SIDE_CREAM_GAIN);
+}
+
+export function getHandTileFlatBackColor(): Color {
+  return HAND_TILE_BACK_COLOR.clone();
 }
 
 export function createHandTileBackMaterial(): StandardMaterial {
-  return createHandTileSolidColorMaterial(HAND_TILE_BACK_COLOR);
+  return createHandTileSolidColorMaterial(getHandTileFlatBackColor());
 }
 
 export function createHandTileTopCreamMaterial(): StandardMaterial {
@@ -166,12 +166,11 @@ export function createHandTileFaceMaterial(
   faceTexture: Texture,
   isDiscardable: boolean,
 ): StandardMaterial {
-  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material, tuning);
+  applyUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
   applyAlphaFromEmissiveTexture(material, faceTexture);
-  const emissiveTint = getHandFaceEmissiveTint(isDiscardable, tuning);
+  const emissiveTint = getHandFaceEmissiveTint(isDiscardable);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();
@@ -179,9 +178,8 @@ export function createHandTileFaceMaterial(
 }
 
 export function setHandTileFaceMaterial(material: StandardMaterial, isDiscardable: boolean): void {
-  const tuning = getTableLightingTuningValues();
-  applyUnlitHandMaterial(material, tuning);
-  const emissiveTint = getHandFaceEmissiveTint(isDiscardable, tuning);
+  applyUnlitHandMaterial(material);
+  const emissiveTint = getHandFaceEmissiveTint(isDiscardable);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();
@@ -191,41 +189,26 @@ export function createDiscardPondTileFaceMaterial(
   faceTexture: Texture,
   isTsumogiri: boolean,
 ): StandardMaterial {
-  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material, tuning);
+  applyUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
   applyAlphaFromEmissiveTexture(material, faceTexture);
-  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri, tuning);
+  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();
   return material;
 }
 
-export function setDiscardPondTileFaceMaterial(
-  material: StandardMaterial,
-  isTsumogiri: boolean,
-): void {
-  const tuning = getTableLightingTuningValues();
-  applyUnlitHandMaterial(material, tuning);
-  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri, tuning);
-  material.diffuse = emissiveTint.clone();
-  material.emissive = emissiveTint;
-  material.update();
-}
-
 function getDiscardPondSolidFaceColor(baseColor: Color, isTsumogiri: boolean): Color {
-  const tuning = getTableLightingTuningValues();
-  const faceTint = getDiscardPondFaceEmissiveTint(isTsumogiri, tuning);
+  const faceTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
   return new Color(baseColor.r * faceTint.r, baseColor.g * faceTint.g, baseColor.b * faceTint.b);
 }
 
 /** Concealed wall top: discard pond face emissive, no tile texture. */
 export function createDiscardPondBlankTopMaterial(): StandardMaterial {
-  const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material, tuning);
+  applyUnlitHandMaterial(material);
   const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
   material.diffuse = color;
   material.emissive = color.clone();
@@ -234,8 +217,7 @@ export function createDiscardPondBlankTopMaterial(): StandardMaterial {
 }
 
 export function setDiscardPondBlankTopMaterial(material: StandardMaterial): void {
-  const tuning = getTableLightingTuningValues();
-  applyUnlitHandMaterial(material, tuning);
+  applyUnlitHandMaterial(material);
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;

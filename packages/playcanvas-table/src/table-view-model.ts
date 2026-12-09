@@ -1,5 +1,6 @@
 import type { OriginalSeat, TileId, Wind } from '@paifu/game-protocol';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
+import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 
 export type TableHandTile = {
   readonly tileId: TileId;
@@ -26,7 +27,11 @@ export type TableSeatView = {
   readonly isRiichi: boolean;
   readonly isOccupied: boolean;
   readonly discards: readonly TableDiscardPondTile[];
+  /** Opponent concealed slots for this viewer (empty for self; 3D row at the seat). */
+  readonly concealedHand: readonly TableSeatConcealedSlot[];
 };
+
+export type { TableSeatConcealedSlot };
 
 /** Six-sided dice rolled this hand to determine the wall break point. */
 export type TableDiceRoll = {

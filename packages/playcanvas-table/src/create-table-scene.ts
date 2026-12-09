@@ -23,6 +23,7 @@ import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
+import { createTableSeatHands } from './create-table-seat-hands.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
@@ -76,7 +77,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
   app.root.addChild(compassRoot);
-  const compassSeats = createTableCompassSeatAnchors(app, compassRoot);
+  const compassSeats = createTableCompassSeatAnchors(compassRoot);
   const compassHudRoot = new Entity('compass-hud');
   app.root.addChild(compassHudRoot);
   const compassDisplay = createTableCompassDisplay(app, compassHudRoot);
@@ -96,12 +97,16 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
-    app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-  const tableWall = createTableWall(app, sharedDiscardMeshes, compassSeats.getSeatAnchor);
+  const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
+  const seatHands = createTableSeatHands(
+    tileTextureCache,
+    compassSeats.getSeatAnchor,
+    sharedDiscardMeshes,
+  );
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -138,16 +143,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const syncViewModel = (viewModel: TableViewModel): void => {
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     applyTableCameraView();
-    compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
-    discardPonds.setDiscardPondFaceMaterials();
     tableWall.setWallBreak(
       viewModel.wallBreak.brokenCompassSeatIndex,
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
-    tableWall.setWallTileMaterials();
+    seatHands.setSeatHands(viewModel.seats, selfCompassSeatIndex, viewModel.normalHandSize);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);

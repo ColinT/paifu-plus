@@ -4,6 +4,7 @@ import {
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
+  type Player,
   getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
@@ -11,8 +12,40 @@ import {
   getWindDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
-import { HandTileSlotKind, type TableHandTile, type TableViewModel } from '@paifu/playcanvas-table';
+import {
+  HandTileSlotKind,
+  type TableHandTile,
+  type TableSeatConcealedSlot,
+  type TableViewModel,
+} from '@paifu/playcanvas-table';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
+
+function getTableSeatConcealedHandForPlayer(
+  player: Player,
+  isSelfSeat: boolean,
+): TableSeatConcealedSlot[] {
+  if (isSelfSeat) {
+    return [];
+  }
+  if (player.concealedTiles !== undefined) {
+    return player.concealedTiles.map((slot) => {
+      if (slot.kind === ConcealedTileVisibility.Hidden) {
+        return { kind: ConcealedTileVisibility.Hidden };
+      }
+      return {
+        kind: ConcealedTileVisibility.Shown,
+        tileId: slot.tile,
+        displayLabel: getTileDisplayLabel(slot.tile),
+      };
+    });
+  }
+  if (player.concealedCount <= 0) {
+    return [];
+  }
+  return Array.from({ length: player.concealedCount }, () => ({
+    kind: ConcealedTileVisibility.Hidden,
+  }));
+}
 
 export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | null {
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
@@ -70,6 +103,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     const seatWind = getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat);
     const seatWindLabel = getWindDisplayLabel(seatWind);
     const isDealer = originalSeat === kyoku.dealerOriginalSeat;
+    const isSelfSeat = originalSeat === matchHand.selfOriginalSeat;
     if (!seatState?.occupied) {
       return {
         originalSeat,
@@ -81,6 +115,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
         isRiichi: false,
         isOccupied: false,
         discards: [],
+        concealedHand: [],
       };
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
@@ -98,6 +133,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       isRiichi: seatState.player.riichi,
       isOccupied: true,
       discards,
+      concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
     };
   });
 

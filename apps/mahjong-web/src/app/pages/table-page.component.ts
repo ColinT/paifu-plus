@@ -16,7 +16,6 @@ import {
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
-
 @Component({
   selector: 'app-table',
   imports: [RouterLink],

@@ -1,9 +1,8 @@
-import { type AppBase, Entity, type Vec3 } from 'playcanvas';
+import { Entity, type Vec3 } from 'playcanvas';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
-import { applyWallTileMaterials, type WallTileMaterials } from './apply-wall-tile-materials.js';
-import { getWallTileTuningValues } from './table-wall-tile-tuning.js';
+import { type WallTileMaterials } from './apply-wall-tile-materials.js';
 import {
   getWallBreakRotationOffset,
   getWallDrawOrderIndex,
@@ -27,7 +26,6 @@ type WallPoolSlot = {
 export type TableWallSetup = {
   readonly setWallBreak: (breakSideIndex: number, breakStackIndexFromPlayerRight: number) => void;
   readonly setWallRemaining: (wallRemaining: number) => void;
-  readonly setWallTileMaterials: () => void;
 };
 
 function applyWallTileTransform(
@@ -42,7 +40,6 @@ function applyWallTileTransform(
 }
 
 export function createTableWall(
-  application: AppBase,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
   getSeatAnchor: (seatIndex: number) => Entity,
 ): TableWallSetup {
@@ -57,7 +54,7 @@ export function createTableWall(
     const seatAnchor = getSeatAnchor(sideIndex);
     for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
       for (const layerIndex of layers) {
-        const build = createWallTile3D(application, sharedDiscardMeshes);
+        const build = createWallTile3D(sharedDiscardMeshes);
         const entity = build.root;
         entity.name = `wall-${sideIndex}-${stackIndex}-${layerIndex}`;
         entity.enabled = false;
@@ -97,14 +94,5 @@ export function createTableWall(
     }
   }
 
-  function setWallTileMaterials(): void {
-    const tuning = getWallTileTuningValues();
-    for (const poolSlot of pool) {
-      applyWallTileMaterials(poolSlot.materials, tuning);
-    }
-  }
-
-  setWallTileMaterials();
-
-  return { setWallBreak, setWallRemaining, setWallTileMaterials };
+  return { setWallBreak, setWallRemaining };
 }

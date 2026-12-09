@@ -1,20 +1,7 @@
-import {
-  type AppBase,
-  Entity,
-  MeshInstance,
-  StandardMaterial,
-  type Texture,
-  Vec3,
-} from 'playcanvas';
+import { Entity, MeshInstance, StandardMaterial, type Texture, Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
-import {
-  createDiscardPondTileFaceMaterial,
-  setDiscardPondTileFaceMaterial,
-} from './hand-tile-materials.js';
-import {
-  applyDiscardPondTileBodyMaterials,
-  type DiscardPondTileBodyMaterials,
-} from './discard-pond-tile-body-materials.js';
+import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
+import { type DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -41,11 +28,9 @@ type DiscardPondPoolSlot = {
 
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
-  readonly setDiscardPondFaceMaterials: () => void;
 };
 
 export function createTableDiscardPonds(
-  application: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
@@ -64,7 +49,7 @@ export function createTableDiscardPonds(
       return existing;
     }
     const seatAnchor = getSeatAnchor(seatIndex);
-    const build = createDiscardPondTile3D(application, sharedDiscardMeshes);
+    const build = createDiscardPondTile3D(sharedDiscardMeshes);
     build.root.name = `discard-${seatIndex}-${discardIndex}`;
     build.root.enabled = false;
     seatAnchor.addChild(build.root);
@@ -154,14 +139,5 @@ export function createTableDiscardPonds(
     });
   }
 
-  function setDiscardPondFaceMaterials(): void {
-    for (const poolSlot of pool) {
-      if (poolSlot.faceMaterial !== undefined) {
-        setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
-      }
-      applyDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
-    }
-  }
-
-  return { setSeatDiscards, setDiscardPondFaceMaterials };
+  return { setSeatDiscards };
 }
