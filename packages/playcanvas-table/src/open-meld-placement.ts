@@ -3,12 +3,13 @@ import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
 } from './table-seat-planar-geometry.js';
-import { DISCARD_TILE_PITCH_ALONG_ROW } from './discard-pond-placement.js';
 import {
-  getSeatHandSlotOffsetAlongPlayerRight,
-  getSeatHandTileFeltLocalY,
-  getSeatHandTileLocalEulerAnglesForSeat,
-} from './seat-hand-placement.js';
+  DISCARD_TILE_PITCH_ALONG_ROW,
+  getDiscardColumnPitchWorld,
+  getDiscardPondTileEulerAnglesForSeat,
+  getDiscardPondTileFeltLocalY,
+} from './discard-pond-placement.js';
+import { getSeatHandSlotOffsetAlongPlayerRight } from './seat-hand-placement.js';
 import {
   getTableSeatHandSeatTuningPlacement,
   getTableSeatHandTuningValues,
@@ -27,8 +28,8 @@ const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 /** Nudge open melds slightly toward the table center from the concealed hand row. */
 const OPEN_MELD_EXTRA_OFFSET_TOWARD_CENTER = DISCARD_TILE_PITCH_ALONG_ROW * 0.15;
 
-/** Extra local roll (degrees) when {@link TableOpenMeldTileOrientation.CalledSideways}. */
-export const OPEN_MELD_CALLED_TILE_EXTRA_ROLL_DEGREES = 90;
+/** In-plane yaw added for the called discard tile (same face-up pose as pond tiles). */
+export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
 export function getOpenMeldTileCenterWorldXZ(
   seatPositionX: number,
@@ -39,6 +40,7 @@ export function getOpenMeldTileCenterWorldXZ(
   concealedLayoutSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
+  const columnPitch = getDiscardColumnPitchWorld();
   const slotCount = Math.max(concealedLayoutSlotCount, 1);
   const isTsumoSlot = slotCount >= normalHandSize;
   const leftHandSlotIndex = Math.max(0, slotCount - 1);
@@ -47,14 +49,13 @@ export function getOpenMeldTileCenterWorldXZ(
     slotCount,
     isTsumoSlot,
   );
-  const meldSetWidth = OPEN_MELD_TILES_PER_SET * DISCARD_TILE_PITCH_ALONG_ROW;
+  const meldSetWidth = OPEN_MELD_TILES_PER_SET * columnPitch;
   const meldSetRightAlongPlayerRight =
     leftHandAlongPlayerRight -
     OPEN_MELD_GAP_BEYOND_HAND_ROW -
     meldIndex * (meldSetWidth + OPEN_MELD_GAP_BETWEEN_SETS);
   const tileAlongPlayerRight =
-    meldSetRightAlongPlayerRight -
-    (OPEN_MELD_TILES_PER_SET - 1 - tileIndexInMeld) * DISCARD_TILE_PITCH_ALONG_ROW;
+    meldSetRightAlongPlayerRight - (OPEN_MELD_TILES_PER_SET - 1 - tileIndexInMeld) * columnPitch;
 
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const handTuning = getTableSeatHandTuningValues();
@@ -89,27 +90,32 @@ export function getOpenMeldTileLocalPosition(
     concealedLayoutSlotCount,
     normalHandSize,
   );
-  const feltLocalY = getSeatHandTileFeltLocalY(seatPosition, compassSeatIndex);
-  return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
+  return new Vec3(
+    center.x - seatPosition.x,
+    getDiscardPondTileFeltLocalY(seatPosition.y),
+    center.z - seatPosition.z,
+  );
 }
 
 export function getOpenMeldTileLocalEulerAnglesForSeat(
   seatPosition: Vec3,
-  compassSeatIndex: number,
   orientation: TableOpenMeldTileOrientation,
 ): Vec3 {
-  const standing = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
+  const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
   if (orientation === TableOpenMeldTileOrientation.Standing) {
-    return standing;
+    return discardEuler;
   }
-  return new Vec3(standing.x, standing.y, standing.z + OPEN_MELD_CALLED_TILE_EXTRA_ROLL_DEGREES);
+  return new Vec3(
+    discardEuler.x,
+    discardEuler.y + OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES,
+    discardEuler.z,
+  );
 }
 
 export function getOpenMeldTileQuaternionForSeat(
   seatPosition: Vec3,
-  compassSeatIndex: number,
   orientation: TableOpenMeldTileOrientation,
 ): Quat {
-  const euler = getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex, orientation);
+  const euler = getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, orientation);
   return new Quat().setFromEulerAngles(euler.x, euler.y, euler.z);
 }

@@ -1,14 +1,11 @@
-import { Entity, type Texture, Vec3 } from 'playcanvas';
+import { Entity, MeshInstance, StandardMaterial, type Texture, Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
-  createSeatHandTile3D,
-  setSeatHandTileTopFaceTexture,
-  type SharedSeatHandTileMeshes,
-} from './create-hand-tile-3d.js';
-import {
-  applySeatHandTileBodyMaterials,
-  type SeatHandTileBodyMaterials,
-} from './discard-pond-tile-body-materials.js';
+  createDiscardPondTile3D,
+  type SharedDiscardPondTileMeshes,
+} from './create-discard-pond-tile-3d.js';
+import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
+import { applyDiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getOpenMeldTileLocalEulerAnglesForSeat,
@@ -16,6 +13,7 @@ import {
 } from './open-meld-placement.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import type { TableOpenMeld, TableSeatView } from './table-view-model.js';
+import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 
 type OpenMeldPoolSlot = {
   readonly seatIndex: number;
@@ -23,9 +21,10 @@ type OpenMeldPoolSlot = {
   readonly tileIndex: number;
   readonly entity: Entity;
   readonly topFaceEntity: Entity;
-  readonly bodyMaterials: SeatHandTileBodyMaterials;
+  readonly bodyMaterials: DiscardPondTileBodyMaterials;
   tileId: TileId | undefined;
   displayLabel: string;
+  faceMaterial: StandardMaterial | undefined;
 };
 
 export type TableSeatOpenMeldsSetup = {
@@ -40,7 +39,7 @@ export type TableSeatOpenMeldsSetup = {
 export function createTableSeatOpenMelds(
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
-  sharedHandMeshes: SharedSeatHandTileMeshes,
+  sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableSeatOpenMeldsSetup {
   const pool: OpenMeldPoolSlot[] = [];
 
@@ -62,11 +61,11 @@ export function createTableSeatOpenMelds(
     if (existing !== undefined) {
       return existing;
     }
-    const build = createSeatHandTile3D(sharedHandMeshes);
+    const build = createDiscardPondTile3D(sharedDiscardMeshes);
     build.root.enabled = false;
     build.root.name = `open-meld-${seatIndex}-${meldIndex}-${tileIndex}`;
     getSeatAnchor(seatIndex).addChild(build.root);
-    applySeatHandTileBodyMaterials(build.bodyMaterials);
+    applyDiscardPondTileBodyMaterials(build.bodyMaterials);
     const poolSlot: OpenMeldPoolSlot = {
       seatIndex,
       meldIndex,
@@ -76,13 +75,21 @@ export function createTableSeatOpenMelds(
       bodyMaterials: build.bodyMaterials,
       tileId: undefined,
       displayLabel: '',
+      faceMaterial: undefined,
     };
     pool.push(poolSlot);
     return poolSlot;
   }
 
   function applyTextureToSlot(poolSlot: OpenMeldPoolSlot, texture: Texture): void {
-    setSeatHandTileTopFaceTexture(poolSlot.topFaceEntity, sharedHandMeshes, texture, false);
+    poolSlot.faceMaterial?.destroy();
+    const material = createDiscardPondTileFaceMaterial(texture, false);
+    poolSlot.faceMaterial = material;
+    const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
+    const topFaceRender = poolSlot.topFaceEntity.render;
+    if (topFaceRender !== undefined) {
+      topFaceRender.meshInstances = [meshInstance];
+    }
   }
 
   function syncSlotTexture(poolSlot: OpenMeldPoolSlot): void {
@@ -143,11 +150,7 @@ export function createTableSeatOpenMelds(
         normalHandSize,
       ),
     );
-    const euler = getOpenMeldTileLocalEulerAnglesForSeat(
-      seatPosition,
-      compassSeatIndex,
-      meldTile.orientation,
-    );
+    const euler = getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 

@@ -4,9 +4,10 @@ import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 
 /** How a tile in an open meld is oriented on the table. */
 export enum TableOpenMeldTileOrientation {
-  Standing = 'standing',
-  /** Laid sideways to mark the called discard (chi / pon). */
-  CalledSideways = 'calledSideways',
+  /** Face-up on the felt, same pose as discard pond tiles. */
+  FaceUp = 'faceUp',
+  /** Same as {@link FaceUp} but rotated in-plane to mark the called discard. */
+  CalledInPlane = 'calledInPlane',
 }
 
 export type TableOpenMeldTile = {

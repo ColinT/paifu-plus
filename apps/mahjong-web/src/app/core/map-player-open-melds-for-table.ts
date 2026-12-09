@@ -23,8 +23,8 @@ function mapWireMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
       displayLabel: getTileDisplayLabel(tileId),
       orientation:
         tileIndex === calledTileIndex
-          ? TableOpenMeldTileOrientation.CalledSideways
-          : TableOpenMeldTileOrientation.Standing,
+          ? TableOpenMeldTileOrientation.CalledInPlane
+          : TableOpenMeldTileOrientation.FaceUp,
     })),
   };
 }
