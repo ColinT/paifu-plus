@@ -25,9 +25,6 @@ const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 /** Gap between consecutive open meld sets along the hand row. */
 const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 
-/** Nudge open melds slightly toward the table center from the concealed hand row. */
-const OPEN_MELD_EXTRA_OFFSET_TOWARD_CENTER = DISCARD_TILE_PITCH_ALONG_ROW * 0.15;
-
 /** In-plane yaw added for the called discard tile (same face-up pose as pond tiles). */
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
@@ -43,19 +40,17 @@ export function getOpenMeldTileCenterWorldXZ(
   const columnPitch = getDiscardColumnPitchWorld();
   const slotCount = Math.max(concealedLayoutSlotCount, 1);
   const isTsumoSlot = slotCount >= normalHandSize;
-  const leftHandSlotIndex = Math.max(0, slotCount - 1);
-  const leftHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-    leftHandSlotIndex,
+  const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
+    0,
     slotCount,
     isTsumoSlot,
   );
   const meldSetWidth = OPEN_MELD_TILES_PER_SET * columnPitch;
-  const meldSetRightAlongPlayerRight =
-    leftHandAlongPlayerRight -
-    OPEN_MELD_GAP_BEYOND_HAND_ROW -
+  const meldSetNearHandAlongPlayerRight =
+    rightHandAlongPlayerRight +
+    OPEN_MELD_GAP_BEYOND_HAND_ROW +
     meldIndex * (meldSetWidth + OPEN_MELD_GAP_BETWEEN_SETS);
-  const tileAlongPlayerRight =
-    meldSetRightAlongPlayerRight - (OPEN_MELD_TILES_PER_SET - 1 - tileIndexInMeld) * columnPitch;
+  const tileAlongPlayerRight = meldSetNearHandAlongPlayerRight + tileIndexInMeld * columnPitch;
 
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const handTuning = getTableSeatHandTuningValues();
@@ -63,9 +58,7 @@ export function getOpenMeldTileCenterWorldXZ(
   const alongPlayerRight =
     tileAlongPlayerRight + seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
   const alongTowardSeat =
-    handTuning.rowOffsetAlongTowardSeat +
-    seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat] +
-    OPEN_MELD_EXTRA_OFFSET_TOWARD_CENTER;
+    handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
     x: seatPositionX + planarOffset.x,
@@ -102,7 +95,7 @@ export function getOpenMeldTileLocalEulerAnglesForSeat(
   orientation: TableOpenMeldTileOrientation,
 ): Vec3 {
   const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
-  if (orientation === TableOpenMeldTileOrientation.Standing) {
+  if (orientation === TableOpenMeldTileOrientation.FaceUp) {
     return discardEuler;
   }
   return new Vec3(
