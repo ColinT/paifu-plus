@@ -70,7 +70,7 @@ export const WALL_TILE_TUNING_SLIDER_SPECS: readonly WallTileTuningSliderSpec[] 
 
 export function createDefaultWallTileTuning(): WallTileTuningValues {
   return {
-    [WallTileTuningKey.UnlitEmissiveIntensity]: 0.8,
+    [WallTileTuningKey.UnlitEmissiveIntensity]: 1.3,
     [WallTileTuningKey.TopCreamRed]: HAND_TILE_TOP_CREAM_COLOR.r,
     [WallTileTuningKey.TopCreamGreen]: HAND_TILE_TOP_CREAM_COLOR.g,
     [WallTileTuningKey.TopCreamBlue]: HAND_TILE_TOP_CREAM_COLOR.b,
@@ -78,7 +78,7 @@ export function createDefaultWallTileTuning(): WallTileTuningValues {
     [WallTileTuningKey.TopFaceTintGreen]: 1,
     [WallTileTuningKey.TopFaceTintBlue]: 1,
     [WallTileTuningKey.SideCaramelGain]: DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN,
-    [WallTileTuningKey.SideCreamGain]: DISCARD_TILE_SIDE_CREAM_COLOR_GAIN,
+    [WallTileTuningKey.SideCreamGain]: 0.8,
   };
 }
 
