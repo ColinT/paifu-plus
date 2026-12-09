@@ -8,6 +8,7 @@ export {
   type TableDiceRoll,
   type TableDiscardPondTile,
   type TableHandTile,
+  type TableSeatConcealedSlot,
   type TableSeatView,
   type TableViewModel,
   type TableWallBreak,
