@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import {
   WALL_TILE_TUNING_SECTION_TITLE,
@@ -10,7 +9,6 @@ import {
 
 @Component({
   selector: 'app-table-wall-tile-tuning-debug-panel',
-  imports: [DecimalPipe],
   template: `
     <aside class="wall-tuning-panel" aria-label="Wall tile material debug">
       <div class="wall-tuning-panel__header">
@@ -30,9 +28,15 @@ import {
               [value]="tuningValues()[spec.key]"
               (input)="onSliderInput(spec.key, $event)"
             />
-            <span class="wall-tuning-row__value">{{
-              tuningValues()[spec.key] | number: '1.2-2'
-            }}</span>
+            <input
+              class="wall-tuning-row__number"
+              type="number"
+              [min]="spec.min"
+              [max]="spec.max"
+              [step]="spec.step"
+              [value]="tuningValues()[spec.key]"
+              (input)="onSliderInput(spec.key, $event)"
+            />
           </label>
         }
       }
@@ -104,10 +108,17 @@ import {
       width: 100%;
     }
 
-    .wall-tuning-row__value {
-      min-width: 2.5rem;
-      text-align: right;
+    .wall-tuning-row__number {
+      box-sizing: border-box;
+      width: 4.25rem;
+      padding: 0.1rem 0.25rem;
+      border: 1px solid #5a6270;
+      border-radius: 0.25rem;
+      background: #1e2228;
+      color: inherit;
+      font: inherit;
       font-variant-numeric: tabular-nums;
+      text-align: right;
     }
   `,
 })
@@ -127,7 +138,13 @@ export class TableWallTileTuningDebugPanelComponent {
     if (!(target instanceof HTMLInputElement)) {
       return;
     }
+    if (target.value.trim() === '') {
+      return;
+    }
     const value = Number(target.value);
+    if (!Number.isFinite(value)) {
+      return;
+    }
     this.tuningChange.emit({ key, value });
   }
 }
