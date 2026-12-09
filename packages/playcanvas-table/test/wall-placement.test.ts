@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
 import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 import {
+  getWallBreakRotationOffset,
   getWallDrawOrderIndex,
+  getWallSlotDrawOrderIndexFromBreak,
   getWallStackCenterWorldXZ,
   getWallStackPitchWorld,
   getWallTileWorldY,
@@ -51,6 +53,17 @@ describe('wall placement', () => {
     expectNear(center.z, 0);
   });
 
+  it('puts West stack 0 at playerRight (−X) toward North and stack 1 farther along the wall', () => {
+    const west = COMPASS_SEAT_WORLD_POSITIONS[2]!;
+    const basis = getTableSeatViewBasisXZ(west.x, west.z);
+    const northwestCorner = getWallStackCenterWorldXZ(0, west.x, west.z);
+    const nextAlongWall = getWallStackCenterWorldXZ(1, west.x, west.z);
+    const pitch = getWallStackPitchWorld();
+    expect(northwestCorner.x).toBeLessThan(nextAlongWall.x);
+    expectNear(northwestCorner.x - nextAlongWall.x, basis.playerRight.x * pitch);
+    expectNear(northwestCorner.z - nextAlongWall.z, basis.playerRight.z * pitch);
+  });
+
   it('puts East stack 0 at playerRight (+X) and higher indices toward playerLeft', () => {
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
     const basis = getTableSeatViewBasisXZ(east.x, east.z);
@@ -73,7 +86,7 @@ describe('wall placement', () => {
     expect(getWallDrawOrderIndex(northCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
       WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK,
     );
-    expect(getWallDrawOrderIndex(westCompassSeatIndex, lastStack, WALL_TILE_LAYER_TOP)).toBe(
+    expect(getWallDrawOrderIndex(westCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
       WALL_STACKS_PER_SIDE * 2 * WALL_TILES_PER_STACK,
     );
     expect(getWallDrawOrderIndex(southCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
@@ -89,6 +102,25 @@ describe('wall placement', () => {
     expect(isWallSlotRemaining(1, 2)).toBe(false);
     expect(isWallSlotRemaining(52, 53)).toBe(false);
     expect(isWallSlotRemaining(53, 53)).toBe(true);
+  });
+
+  it('rotates draw order so the wall break becomes the new live end', () => {
+    // Break on East stack 0: live wall starts at East stack 1 top (canonical index 2).
+    const rotationOffset = getWallBreakRotationOffset(0, 0);
+    expect(rotationOffset).toBe(2);
+    expect(getWallSlotDrawOrderIndexFromBreak(2, rotationOffset)).toBe(0);
+    expect(getWallSlotDrawOrderIndexFromBreak(3, rotationOffset)).toBe(1);
+    // East stack 0 (the broken stack) wraps to the very end of the draw order.
+    expect(getWallSlotDrawOrderIndexFromBreak(0, rotationOffset)).toBe(WALL_SLOT_COUNT - 2);
+    expect(getWallSlotDrawOrderIndexFromBreak(1, rotationOffset)).toBe(WALL_SLOT_COUNT - 1);
+  });
+
+  it('wraps the break rotation at the end of the perimeter back to East', () => {
+    const southCompassSeatIndex = 1;
+    const lastStack = WALL_STACKS_PER_SIDE - 1;
+    const rotationOffset = getWallBreakRotationOffset(southCompassSeatIndex, lastStack);
+    expect(rotationOffset).toBe(0);
+    expect(getWallSlotDrawOrderIndexFromBreak(0, rotationOffset)).toBe(0);
   });
 
   it('stacks the top tile on the bottom tile', () => {

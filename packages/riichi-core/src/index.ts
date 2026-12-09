@@ -39,6 +39,15 @@ export {
   roundWindSeat,
 } from './kyoku-state.js';
 export { seededRandom } from './seeded-random.js';
+export { rollDice, type DiceRoll } from './dice-roll.js';
+export {
+  computeWallBreak,
+  getFirstLiveStackPerimeterIndex,
+  rotateWallToLiveStart,
+  WALL_PERIMETER_ORIGINAL_SEATS,
+  WALL_TILES_PER_STACK,
+  type WallBreak,
+} from './wall-break.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';

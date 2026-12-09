@@ -63,21 +63,6 @@ export function getWallSideSequenceInDrawOrder(sideIndex: number): number {
   return sequenceIndex;
 }
 
-/** Stack index along one wall segment, oriented for the E → N → W → S draw path. */
-export function getWallStackTraversalIndexAlongDrawPath(
-  sideIndex: number,
-  stackIndex: number,
-): number {
-  if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
-    throw new Error(`Wall stack index ${stackIndex} is out of range.`);
-  }
-  const westCompassSeatIndex = 2;
-  if (sideIndex === westCompassSeatIndex) {
-    return WALL_STACKS_PER_SIDE - 1 - stackIndex;
-  }
-  return stackIndex;
-}
-
 /**
  * Stack 0 sits at the seated player's right along the wall (live end for East). Higher indices
  * proceed clockwise along the combined wall toward the next compass side.
@@ -98,11 +83,40 @@ export function getWallDrawOrderIndex(
   stackIndex: number,
   layerIndex: number,
 ): number {
-  const stackOrder =
-    getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE +
-    getWallStackTraversalIndexAlongDrawPath(sideIndex, stackIndex);
+  if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
+    throw new Error(`Wall stack index ${stackIndex} is out of range.`);
+  }
+  const stackOrder = getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE + stackIndex;
   const layerOrder = layerIndex === WALL_TILE_LAYER_TOP ? 0 : 1;
   return stackOrder * WALL_TILES_PER_STACK + layerOrder;
+}
+
+/**
+ * Canonical draw-order index of the first live slot after the dice-determined wall break: the
+ * stack right after {@link breakStackIndexFromPlayerRight} on {@link breakSideIndex}'s wall.
+ */
+export function getWallBreakRotationOffset(
+  breakSideIndex: number,
+  breakStackIndexFromPlayerRight: number,
+): number {
+  if (
+    breakStackIndexFromPlayerRight < 0 ||
+    breakStackIndexFromPlayerRight >= WALL_STACKS_PER_SIDE
+  ) {
+    throw new Error(`Wall break stack index ${breakStackIndexFromPlayerRight} is out of range.`);
+  }
+  const brokenStackOrder =
+    getWallSideSequenceInDrawOrder(breakSideIndex) * WALL_STACKS_PER_SIDE +
+    breakStackIndexFromPlayerRight;
+  return ((brokenStackOrder + 1) * WALL_TILES_PER_STACK) % WALL_SLOT_COUNT;
+}
+
+/** Rotates a canonical {@link getWallDrawOrderIndex} so the break's first live slot becomes 0. */
+export function getWallSlotDrawOrderIndexFromBreak(
+  canonicalDrawOrderIndex: number,
+  wallBreakRotationOffset: number,
+): number {
+  return (canonicalDrawOrderIndex - wallBreakRotationOffset + WALL_SLOT_COUNT) % WALL_SLOT_COUNT;
 }
 
 /** @param tilesDrawnFromLiveWall Tiles drawn from the live wall since this hand's deal (not deal-to-hand). */

@@ -152,6 +152,10 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
     discardPonds.setDiscardPondFaceMaterials();
+    tableWall.setWallBreak(
+      viewModel.wallBreak.brokenCompassSeatIndex,
+      viewModel.wallBreak.stackIndexFromPlayerRight,
+    );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
     tableWall.setWallTileMaterials();
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);

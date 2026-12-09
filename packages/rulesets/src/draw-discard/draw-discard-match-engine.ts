@@ -72,6 +72,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       tileset: ruleset.tileset,
       seed: params.seed,
       normalHandSize: ruleset.normalHandSize,
+      diceCount: ruleset.diceCount,
     });
     const record: MatchRecord = {
       rulesetId: ruleset.id,

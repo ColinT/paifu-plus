@@ -5,10 +5,12 @@ export {
 } from './create-table-scene.js';
 export {
   HandTileSlotKind,
+  type TableDiceRoll,
   type TableDiscardPondTile,
   type TableHandTile,
   type TableSeatView,
   type TableViewModel,
+  type TableWallBreak,
 } from './table-view-model.js';
 export {
   createDefaultTableCameraTuning,

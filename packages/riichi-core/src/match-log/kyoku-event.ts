@@ -4,6 +4,8 @@ import type { TileId } from '@paifu/tiles';
 import type { OriginalSeat } from '../seats/original-seat.js';
 import type { KyokuSeat } from '../seats/kyoku-seat.js';
 import { AbortiveDrawKind, KyokuEventKind } from './kyoku-event-kind.js';
+import type { DiceRoll } from '../dice-roll.js';
+import type { WallBreak } from '../wall-break.js';
 
 export type DealKyokuEvent = {
   readonly kind: KyokuEventKind.Deal;
@@ -12,8 +14,10 @@ export type DealKyokuEvent = {
   readonly roundIndex: number;
   readonly honba: number;
   readonly riichiSticks: number;
+  readonly diceRoll: DiceRoll;
+  readonly wallBreak: WallBreak;
   readonly concealed: Readonly<Partial<Record<OriginalSeat, readonly TileId[]>>>;
-  /** Full shuffled wall (live + dead) after initial deal extraction. */
+  /** Full shuffled wall (live + dead), rotated to start at the break, after initial deal extraction. */
   readonly wall: readonly TileId[];
   readonly deadWall: readonly TileId[];
   readonly doraIndicators: readonly TileId[];

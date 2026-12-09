@@ -3,7 +3,7 @@ import {
   TableCompassWidgetSlot,
   getTableCompassWidgetSlotsInOrder,
 } from './table-compass-widget-slot.js';
-import type { TableCompassCenter, TableSeatView } from './table-view-model.js';
+import type { TableCompassCenter, TableDiceRoll, TableSeatView } from './table-view-model.js';
 
 export type TableCompassWidgetSeatSlot = {
   readonly seatWind: Wind;
@@ -18,6 +18,7 @@ export type TableCompassWidgetModel = {
   readonly roundTitle: string;
   readonly wallRemaining: number;
   readonly riichiSticks: number;
+  readonly diceRoll: TableDiceRoll;
   readonly slots: Readonly<Record<TableCompassWidgetSlot, TableCompassWidgetSeatSlot>>;
 };
 
@@ -65,6 +66,7 @@ export function buildTableCompassWidgetModel(
     roundTitle: compassCenter.roundTitle,
     wallRemaining: compassCenter.wallRemaining,
     riichiSticks: compassCenter.riichiSticks,
+    diceRoll: compassCenter.diceRoll,
     slots,
   };
 }

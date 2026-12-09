@@ -5,7 +5,9 @@ import { createWallTile3D } from './create-wall-tile-3d.js';
 import { applyWallTileMaterials, type WallTileMaterials } from './apply-wall-tile-materials.js';
 import { getWallTileTuningValues } from './table-wall-tile-tuning.js';
 import {
+  getWallBreakRotationOffset,
   getWallDrawOrderIndex,
+  getWallSlotDrawOrderIndexFromBreak,
   getWallTileLocalEulerAngles,
   getWallTileLocalPosition,
   isWallSlotRemaining,
@@ -16,12 +18,14 @@ import {
 } from './wall-placement.js';
 
 type WallPoolSlot = {
-  readonly drawOrderIndex: number;
+  /** Fixed physical position in the perimeter ring (East stack 0 top = 0), independent of the break. */
+  readonly canonicalDrawOrderIndex: number;
   readonly entity: Entity;
   readonly materials: WallTileMaterials;
 };
 
 export type TableWallSetup = {
+  readonly setWallBreak: (breakSideIndex: number, breakStackIndexFromPlayerRight: number) => void;
   readonly setWallRemaining: (wallRemaining: number) => void;
   readonly setWallTileMaterials: () => void;
 };
@@ -60,7 +64,7 @@ export function createTableWall(
         applyWallTileTransform(entity, seatPosition, stackIndex, layerIndex);
         seatAnchor.addChild(entity);
         pool.push({
-          drawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
+          canonicalDrawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           entity,
           materials: build.materials,
         });
@@ -69,6 +73,14 @@ export function createTableWall(
   }
 
   let wallRemainingAtHandStart: number | null = null;
+  let wallBreakRotationOffset = 0;
+
+  function setWallBreak(breakSideIndex: number, breakStackIndexFromPlayerRight: number): void {
+    wallBreakRotationOffset = getWallBreakRotationOffset(
+      breakSideIndex,
+      breakStackIndexFromPlayerRight,
+    );
+  }
 
   function setWallRemaining(wallRemaining: number): void {
     if (wallRemainingAtHandStart === null || wallRemaining > wallRemainingAtHandStart) {
@@ -76,10 +88,11 @@ export function createTableWall(
     }
     const tilesDrawnFromLiveWall = wallRemainingAtHandStart - wallRemaining;
     for (const poolSlot of pool) {
-      poolSlot.entity.enabled = isWallSlotRemaining(
-        poolSlot.drawOrderIndex,
-        tilesDrawnFromLiveWall,
+      const drawOrderIndex = getWallSlotDrawOrderIndexFromBreak(
+        poolSlot.canonicalDrawOrderIndex,
+        wallBreakRotationOffset,
       );
+      poolSlot.entity.enabled = isWallSlotRemaining(drawOrderIndex, tilesDrawnFromLiveWall);
     }
   }
 
@@ -92,5 +105,5 @@ export function createTableWall(
 
   setWallTileMaterials();
 
-  return { setWallRemaining, setWallTileMaterials };
+  return { setWallBreak, setWallRemaining, setWallTileMaterials };
 }

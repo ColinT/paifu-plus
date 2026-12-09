@@ -82,6 +82,8 @@ function getCompassWidgetModelKey(widgetModel: TableCompassWidgetModel): string 
     widgetModel.roundTitle,
     widgetModel.wallRemaining,
     widgetModel.riichiSticks,
+    widgetModel.diceRoll.values.join(','),
+    widgetModel.diceRoll.total,
     TableCompassWidgetSlot.Bottom,
     serializeSeatSlot(widgetModel.slots[TableCompassWidgetSlot.Bottom]),
     TableCompassWidgetSlot.Right,

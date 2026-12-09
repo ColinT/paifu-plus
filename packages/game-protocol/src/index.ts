@@ -25,6 +25,8 @@ export {
   type HandEndWin,
   type HandEndYakuLine,
   type KyokuLastDiscard,
+  type KyokuDiceRoll,
+  type KyokuWallBreak,
   type Kyoku,
   type Meld,
   type OpenMeld,

@@ -6,6 +6,8 @@ import type { KyokuPlayers } from './kyoku-players.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-seat.js';
 import type { HandEndSummary } from './hand-end-summary.js';
 import type { GameAction } from '@paifu/game-protocol';
+import type { DiceRoll } from './dice-roll.js';
+import type { WallBreak } from './wall-break.js';
 
 export type KyokuLastDiscard = {
   readonly tile: TileId;
@@ -27,6 +29,8 @@ export type KyokuStateShared = {
   honba: number;
   riichiSticks: number;
   dealerOriginalSeat: OriginalSeat;
+  diceRoll: DiceRoll;
+  wallBreak: WallBreak;
   players: KyokuPlayers;
   wall: TileId[];
   deadWall: TileId[];
@@ -59,6 +63,8 @@ export function kyokuStateSharedFields(state: KyokuState): KyokuStateShared {
     honba: state.honba,
     riichiSticks: state.riichiSticks,
     dealerOriginalSeat: state.dealerOriginalSeat,
+    diceRoll: state.diceRoll,
+    wallBreak: state.wallBreak,
     players: state.players,
     wall: state.wall,
     deadWall: state.deadWall,

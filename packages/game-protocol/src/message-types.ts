@@ -36,7 +36,7 @@ export { Yaku } from './yaku.js';
 
 export type { Meld, OpenMeld, AnkanMeld } from './meld.js';
 export type { Player } from './parse-player.js';
-export type { Kyoku, KyokuLastDiscard } from './parse-kyoku.js';
+export type { Kyoku, KyokuLastDiscard, KyokuDiceRoll, KyokuWallBreak } from './parse-kyoku.js';
 export type { MatchSnapshot } from './parse-match-snapshot.js';
 
 export type { AuthenticateClientMessage } from './parse-authenticate-client-message.js';
