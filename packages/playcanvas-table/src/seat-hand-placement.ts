@@ -2,8 +2,8 @@ import { Quat, Vec3 } from 'playcanvas';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
-  getPlanarYawDegreesFromDirection,
 } from './table-seat-planar-geometry.js';
+import { getDiscardPondTileEulerAnglesForSeat } from './discard-pond-placement.js';
 import {
   DISCARD_TILE_FELT_SURFACE_CLEARANCE,
   HAND_TSUMO_SLOT_GAP_UNITS,
@@ -31,16 +31,17 @@ export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
 
 const DEGREES_TO_RADIANS = Math.PI / 180;
 
+/** Standing pitch so the flat top face (+Y) lies in the seat plane; 180° yaw flips pond-facing-in to toward-seat. */
 const SEAT_HAND_STANDING_PITCH_DEGREES = -90;
+const SEAT_HAND_FACE_OUTWARD_YAW_OFFSET_DEGREES = 180;
 
 export function getSeatHandTilePitchAlongRow(): number {
   return SEAT_HAND_TILE_PITCH_ALONG_ROW;
 }
 
 /**
- * Standing hand tile: mesh face (+Y) pitched toward {@link towardSeat} so opponents see tile backs
- * toward the table center. Tuning offsets use seat-planar axes (not Euler addends) so debug sliders
- * stay intuitive at standing pitch.
+ * Standing hand tile: discard-pond footprint, pitched to stand on the felt edge, yaw flipped so the
+ * tile face (+Y) points outward along {@link towardSeat} (away from table center).
  */
 export function getSeatHandTileQuaternionForSeat(
   seatPosition: Vec3,
@@ -51,16 +52,11 @@ export function getSeatHandTileQuaternionForSeat(
   const pitchOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.PitchDegrees];
   const yawOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.YawDegrees];
   const rollOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.RollDegrees];
-  const baseYawDegrees = getPlanarYawDegreesFromDirection(
-    basis.towardSeat.x,
-    basis.towardSeat.z,
-    0,
-    0,
-  );
+  const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
   const baseRotation = new Quat().setFromEulerAngles(
-    SEAT_HAND_STANDING_PITCH_DEGREES,
-    baseYawDegrees,
-    0,
+    SEAT_HAND_STANDING_PITCH_DEGREES + discardEuler.x,
+    discardEuler.y + SEAT_HAND_FACE_OUTWARD_YAW_OFFSET_DEGREES,
+    discardEuler.z,
   );
   const worldUp = new Vec3(0, 1, 0);
   const playerRightAxis = new Vec3(basis.playerRight.x, 0, basis.playerRight.z);

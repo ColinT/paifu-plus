@@ -1,6 +1,11 @@
+import { Quat, Vec3 } from 'playcanvas';
 import { describe, expect, it } from 'vitest';
+import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
-import { getSeatHandTileCenterWorldXZ } from '../src/seat-hand-placement.js';
+import {
+  getSeatHandTileCenterWorldXZ,
+  getSeatHandTileQuaternionForSeat,
+} from '../src/seat-hand-placement.js';
 import { WALL_INNER_FACE_FROM_ORIGIN } from '../src/wall-placement.js';
 import {
   replaceTableSeatHandTuningForTest,
@@ -10,6 +15,22 @@ import {
 } from '../src/table-seat-hand-tuning.js';
 
 describe('seat hand placement', () => {
+  it('faces the tile top toward the seat (outward from the table)', () => {
+    for (let seatIndex = 0; seatIndex < COMPASS_SEAT_WORLD_POSITIONS.length; seatIndex += 1) {
+      const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+      const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
+      const rotation = getSeatHandTileQuaternionForSeat(seat, seatIndex);
+      const faceNormal = new Vec3();
+      rotation.transformVector(Vec3.UP, faceNormal);
+      const planarLength = Math.hypot(faceNormal.x, faceNormal.z);
+      expect(planarLength).toBeGreaterThan(0.5);
+      const alignment =
+        (faceNormal.x / planarLength) * basis.towardSeat.x +
+        (faceNormal.z / planarLength) * basis.towardSeat.z;
+      expect(alignment).toBeGreaterThan(0.9);
+    }
+  });
+
   it('anchors the hand row at the compass seat, not at the table center', () => {
     const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
     const center = getSeatHandTileCenterWorldXZ(east.x, east.z, 0, 0, 13, true);
