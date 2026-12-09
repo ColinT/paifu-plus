@@ -1,38 +1,17 @@
-import { Entity, MeshInstance, type AppBase, type Mesh, type StandardMaterial } from 'playcanvas';
-import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
-import {
-  WALL_TILE_WORLD_DEPTH,
-  WALL_TILE_WORLD_HEIGHT,
-  WALL_TILE_WORLD_WIDTH,
-} from './wall-placement.js';
+import { Entity, MeshInstance, type StandardMaterial } from 'playcanvas';
+import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
+import { WALL_TILE_BODY_STAND_PITCH_DEGREES } from './wall-placement.js';
 
-export type SharedWallTileMeshes = {
-  readonly lowerBodyMesh: Mesh;
-  readonly upperBodyMesh: Mesh;
-};
-
-export function createSharedWallTileMeshes(application: AppBase): SharedWallTileMeshes {
-  const banded = createBeveledDiscardTileMeshes(
-    application.graphicsDevice,
-    WALL_TILE_WORLD_WIDTH,
-    WALL_TILE_WORLD_HEIGHT,
-    WALL_TILE_WORLD_DEPTH,
-  );
-  return {
-    lowerBodyMesh: banded.lowerMesh,
-    upperBodyMesh: banded.upperMesh,
-  };
-}
-
-/** Standing concealed wall tile (no face texture). Entity origin is the felt contact (bottom face). */
+/** Standing concealed wall tile (no face texture). Root uses discard pond yaw; body pitches from face-up. */
 export function createWallTile3D(
-  sharedMeshes: SharedWallTileMeshes,
+  sharedMeshes: SharedDiscardPondTileMeshes,
   caramelMaterial: StandardMaterial,
   creamMaterial: StandardMaterial,
 ): Entity {
   const root = new Entity('wall-tile-3d');
 
   const bodyEntity = new Entity('body');
+  bodyEntity.setLocalEulerAngles(WALL_TILE_BODY_STAND_PITCH_DEGREES, 0, 0);
   bodyEntity.addComponent('render', {
     meshInstances: [
       new MeshInstance(sharedMeshes.lowerBodyMesh, caramelMaterial),

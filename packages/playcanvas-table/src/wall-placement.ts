@@ -19,12 +19,15 @@ export const WALL_TILES_PER_STACK = 2;
 
 export const WALL_SLOT_COUNT = WALL_SIDE_COUNT * WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK;
 
-/** Standing box: width along wall (X), height vertical (Y), depth toward center (Z). */
+/** Layout extents after {@link WALL_TILE_BODY_STAND_PITCH_DEGREES} on discard pond mesh. */
 export const WALL_TILE_WORLD_WIDTH = DISCARD_TILE_WORLD_WIDTH;
 
 export const WALL_TILE_WORLD_HEIGHT = DISCARD_TILE_WORLD_DEPTH;
 
 export const WALL_TILE_WORLD_DEPTH = DISCARD_TILE_WORLD_THICKNESS;
+
+/** Pitch face-up discard mesh on the tile body; parent keeps {@link getDiscardPondTileEulerAnglesForSeat}. */
+export const WALL_TILE_BODY_STAND_PITCH_DEGREES = -90;
 
 /** Inner face of each wall, outside discard ponds (~1.5) and inside seat markers (3.15). */
 export const WALL_INNER_FACE_FROM_ORIGIN = 2;
@@ -78,14 +81,13 @@ export function getWallStackCenterWorldXZ(
   );
 }
 
-/** Entity origin is the tile bottom (beveled mesh y ∈ [0, height]). */
+/** Parent origin: pitched discard mesh lowest world Y sits on the felt (see body stand pitch). */
 export function getWallTileWorldY(layerIndex: number): number {
+  const standPivotYOffset = WALL_TILE_WORLD_HEIGHT * 0.5;
   return (
     TABLE_FELT_TOP_Y +
     DISCARD_TILE_FELT_SURFACE_CLEARANCE +
+    standPivotYOffset +
     layerIndex * (WALL_TILE_WORLD_HEIGHT + WALL_LAYER_GAP)
   );
 }
-
-/** Table origin in world XZ; wall tiles {@link Entity.lookAt} here so -Z faces the center. */
-export const WALL_TILE_LOOK_AT_TARGET = { x: 0, y: 0, z: 0 } as const;
