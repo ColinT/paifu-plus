@@ -61,11 +61,23 @@ describe('wall placement', () => {
     expectNear(liveEnd.z - nextAlongWall.z, basis.playerRight.z * pitch);
   });
 
-  it('draws clockwise from East stack 0 top (live end at dealer right)', () => {
+  it('draws East stack 0 top then East → North → West → South', () => {
+    const lastStack = WALL_STACKS_PER_SIDE - 1;
+    const westCompassSeatIndex = 2;
+    const northCompassSeatIndex = 3;
+    const southCompassSeatIndex = 1;
     expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_TOP)).toBe(0);
     expect(getWallDrawOrderIndex(0, 0, WALL_TILE_LAYER_BOTTOM)).toBe(1);
     expect(getWallDrawOrderIndex(0, 1, WALL_TILE_LAYER_TOP)).toBe(2);
-    expect(getWallDrawOrderIndex(1, 0, WALL_TILE_LAYER_TOP)).toBe(WALL_STACKS_PER_SIDE * 2);
+    expect(getWallDrawOrderIndex(northCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
+      WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK,
+    );
+    expect(getWallDrawOrderIndex(westCompassSeatIndex, lastStack, WALL_TILE_LAYER_TOP)).toBe(
+      WALL_STACKS_PER_SIDE * 2 * WALL_TILES_PER_STACK,
+    );
+    expect(getWallDrawOrderIndex(southCompassSeatIndex, 0, WALL_TILE_LAYER_TOP)).toBe(
+      WALL_STACKS_PER_SIDE * 3 * WALL_TILES_PER_STACK,
+    );
   });
 
   it('hides slots from the live end as tiles are drawn from the live wall this hand', () => {

@@ -50,6 +50,35 @@ export function getWallStackPitchWorld(): number {
 }
 
 /**
+ * Perimeter draw sequence at each compass seat index ({@link COMPASS_SEAT_WORLD_POSITIONS}):
+ * East (0), North (3), West (2), South (1).
+ */
+export const WALL_COMPASS_SEAT_INDICES_IN_DRAW_ORDER: readonly number[] = [0, 3, 2, 1];
+
+export function getWallSideSequenceInDrawOrder(sideIndex: number): number {
+  const sequenceIndex = WALL_COMPASS_SEAT_INDICES_IN_DRAW_ORDER.indexOf(sideIndex);
+  if (sequenceIndex < 0) {
+    throw new Error(`Wall side index ${sideIndex} is not in perimeter draw order.`);
+  }
+  return sequenceIndex;
+}
+
+/** Stack index along one wall segment, oriented for the E → N → W → S draw path. */
+export function getWallStackTraversalIndexAlongDrawPath(
+  sideIndex: number,
+  stackIndex: number,
+): number {
+  if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
+    throw new Error(`Wall stack index ${stackIndex} is out of range.`);
+  }
+  const westCompassSeatIndex = 2;
+  if (sideIndex === westCompassSeatIndex) {
+    return WALL_STACKS_PER_SIDE - 1 - stackIndex;
+  }
+  return stackIndex;
+}
+
+/**
  * Stack 0 sits at the seated player's right along the wall (live end for East). Higher indices
  * proceed clockwise along the combined wall toward the next compass side.
  */
@@ -62,14 +91,16 @@ export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
 
 /**
  * Draw order 0 is East stack 0 top (live end at dealer's right). Then that stack's bottom, then
- * increasing stack index along East, then South, West, and North (clockwise around the table).
+ * along East, then North, West, and South (back toward East).
  */
 export function getWallDrawOrderIndex(
   sideIndex: number,
   stackIndex: number,
   layerIndex: number,
 ): number {
-  const stackOrder = sideIndex * WALL_STACKS_PER_SIDE + stackIndex;
+  const stackOrder =
+    getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE +
+    getWallStackTraversalIndexAlongDrawPath(sideIndex, stackIndex);
   const layerOrder = layerIndex === WALL_TILE_LAYER_TOP ? 0 : 1;
   return stackOrder * WALL_TILES_PER_STACK + layerOrder;
 }
