@@ -118,13 +118,60 @@ export class GameRoomSessionService {
       (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileId,
     );
     if (!legal || legal.kind !== GameActionKind.Discard) return;
+    this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, legal);
+  }
+
+  submitClaimAction(action: GameAction): void {
+    const link = this.roomLink();
+    if (
+      !this.socket ||
+      link.kind !== RoomLinkKind.Linked ||
+      link.hand.kind !== HandViewKind.Shown
+    ) {
+      return;
+    }
+    const snap = link.hand.snapshot;
+    if (snap.hand.kind !== MatchSnapshotHandKind.Shown) {
+      return;
+    }
+    const legal = snap.hand.legalActions.find((candidate) =>
+      this.isSameLegalGameAction(candidate, action),
+    );
+    if (legal === undefined) {
+      return;
+    }
+    this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, legal);
+  }
+
+  private sendGameActionIfLegal(
+    roomId: string,
+    legalActions: readonly GameAction[],
+    action: GameAction,
+  ): void {
+    if (!this.socket) {
+      return;
+    }
+    const allowed = legalActions.some((candidate) => this.isSameLegalGameAction(candidate, action));
+    if (!allowed) {
+      return;
+    }
     this.socket.send(
       encodeJson({
         type: ClientMessageType.GameAction,
-        roomId: link.room.roomId,
-        action: legal,
+        roomId,
+        action,
       }),
     );
+  }
+
+  private isSameLegalGameAction(left: GameAction, right: GameAction): boolean {
+    if (left.kind !== right.kind) {
+      return false;
+    }
+    if (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) {
+      return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];
+    }
+    return true;
   }
 
   disconnect(): void {

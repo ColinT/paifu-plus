@@ -9,13 +9,20 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  GameActionKind,
+  KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
+  type GameAction,
   type MatchSnapshotHandShown,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
+import {
+  getClaimActionDisplayLabel,
+  getClaimActionTrackKey,
+} from '../core/get-claim-action-display-label';
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
@@ -42,11 +49,32 @@ export class TablePageComponent implements AfterViewInit {
     return matchHand.kind === MatchSnapshotHandKind.Shown ? matchHand : undefined;
   });
 
+  readonly claimWindowActions = computed((): readonly GameAction[] => {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.ClaimWindow) {
+      return [];
+    }
+    return matchHand.legalActions.filter(
+      (action) =>
+        action.kind === GameActionKind.Pass ||
+        action.kind === GameActionKind.Pon ||
+        action.kind === GameActionKind.Chi,
+    );
+  });
+
+  readonly claimActionLabel = getClaimActionDisplayLabel;
+  readonly claimActionTrackKey = getClaimActionTrackKey;
+
   readonly statusLine = computed(() => {
     const link = this.room.roomLink();
     const matchHand = this.shownMatchHand();
     if (matchHand !== undefined) {
-      return `Phase: ${matchHand.kyoku.phase} · Seat: ${matchHand.selfOriginalSeat}`;
+      const claimCount = this.claimWindowActions().length;
+      const claimHint =
+        matchHand.kyoku.phase === KyokuTurnPhase.ClaimWindow && claimCount > 0
+          ? ` · ${claimCount} call option(s)`
+          : '';
+      return `Phase: ${matchHand.kyoku.phase} · Seat: ${matchHand.selfOriginalSeat}${claimHint}`;
     }
     if (link.kind === RoomLinkKind.Linked && link.room.gamePhase === MatchGamePhase.Playing) {
       return 'Syncing match…';
@@ -71,5 +99,9 @@ export class TablePageComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     this.tableBridge.mountTableCanvas(this.tableCanvas().nativeElement);
     this.tableBridge.pushRoomLink(this.room.roomLink());
+  }
+
+  onClaimAction(action: GameAction): void {
+    this.room.submitClaimAction(action);
   }
 }

@@ -4,4 +4,13 @@
 </header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+  @if (claimWindowActions().length > 0) {
+    <div class="claim-actions" role="toolbar" aria-label="Open meld calls">
+      @for (action of claimWindowActions(); track claimActionTrackKey(action)) {
+        <button type="button" class="claim-action" (click)="onClaimAction(action)">
+          {{ claimActionLabel(action) }}
+        </button>
+      }
+    </div>
+  }
 </div>
