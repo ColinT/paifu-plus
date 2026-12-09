@@ -1,6 +1,7 @@
 import { type Meld } from './meld.js';
 import { MeldKind } from './meld-kind.js';
 import {
+  parseBooleanOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
@@ -41,7 +42,7 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     playerId: parseStringOrThrow(record['playerId'], 'player.playerId must be a string'),
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
-    riichi: record['riichi'] === true,
+    riichi: parseBooleanOrThrow(record['riichi'], 'player.riichi must be a boolean'),
     melds: parsePlayerMelds(record['melds'], catalog, tileIdsAllowed),
     discards: parseDiscardPond(record['discards'], catalog, tileIdsAllowed),
     concealedCount: parseNumberOrThrow(
@@ -102,7 +103,10 @@ function parsePlayerMelds(
             meldRecord['calledTileIndex'],
             `player.melds[${meldIndex}].calledTileIndex must be a number`,
           ),
-          calledTileTsumogiri: meldRecord['calledTileTsumogiri'] === true,
+          calledTileTsumogiri: parseBooleanOrThrow(
+            meldRecord['calledTileTsumogiri'],
+            `player.melds[${meldIndex}].calledTileTsumogiri must be a boolean`,
+          ),
           fromSeat: parseNumberOrThrow(
             fromSeat,
             `player.melds[${meldIndex}].fromSeat must be a number`,
@@ -164,7 +168,10 @@ function parseDiscardPond(
         `player.discards[${index}].tile must be one of: ${tileIdsAllowed}`,
         (tileId) => `player.discards[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
       ),
-      tsumogiri: discardRecord['tsumogiri'] === true,
+      tsumogiri: parseBooleanOrThrow(
+        discardRecord['tsumogiri'],
+        `player.discards[${index}].tsumogiri must be a boolean`,
+      ),
     };
   });
 }
