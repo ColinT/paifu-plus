@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import { GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { OriginalSeat, sortHand } from '@paifu/riichi-core';
+import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
 
 describe('draw-discard match engine', () => {
@@ -32,10 +32,38 @@ describe('draw-discard match engine', () => {
     expect(dealerBody).toEqual(sortHand(state.tileCatalog, dealerBody));
 
     let guard = 0;
-    while (state.phase !== KyokuTurnPhase.Ended && guard < 200) {
+    while (state.phase !== KyokuTurnPhase.Ended && guard < 400) {
       guard += 1;
+      const implicit = engine.nextImplicitAction(record, drawDiscardDemoRuleset);
+      if (implicit !== null) {
+        record = { ...record, kyokuLog: [...record.kyokuLog, implicit] };
+        state = engine.project(record, drawDiscardDemoRuleset);
+        continue;
+      }
+      if (state.phase === KyokuTurnPhase.ClaimWindow) {
+        for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+          const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
+          const passAction = legal.find((action) => action.kind === GameActionKind.Pass);
+          if (passAction === undefined) {
+            continue;
+          }
+          const applied = engine.applyPlayerAction(
+            record,
+            originalSeat,
+            passAction,
+            drawDiscardDemoRuleset,
+          );
+          expect(applied.ok).toBe(true);
+          if (!applied.ok) {
+            break;
+          }
+          record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
+        }
+        state = engine.project(record, drawDiscardDemoRuleset);
+        continue;
+      }
       if (state.phase !== KyokuTurnPhase.Discard) {
-        break;
+        continue;
       }
       const originalSeat = state.turnOriginalSeat;
       const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);

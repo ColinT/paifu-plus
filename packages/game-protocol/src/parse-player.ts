@@ -1,7 +1,6 @@
 import { type Meld } from './meld.js';
 import { MeldKind } from './meld-kind.js';
 import {
-  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
@@ -43,7 +42,7 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
     riichi: record['riichi'] === true,
-    melds: parsePlayerMelds(record['melds']),
+    melds: parsePlayerMelds(record['melds'], catalog, tileIdsAllowed),
     discards: parseDiscardPond(record['discards'], catalog, tileIdsAllowed),
     concealedCount: parseNumberOrThrow(
       record['concealedCount'],
@@ -53,14 +52,30 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
   };
 }
 
-function parsePlayerMelds(raw: unknown): readonly Meld[] {
+function parsePlayerMelds(
+  raw: unknown,
+  catalog: TileCatalogMembership,
+  tileIdsAllowed: string,
+): readonly Meld[] {
   if (!Array.isArray(raw)) {
     throw new Error('player.melds must be an array');
   }
   const meldKindsAllowed = stringEnumAllowedList(MeldKind);
   return raw.map((entry, meldIndex) => {
     const meldRecord = parseRecordOrThrow(entry, `player.melds[${meldIndex}] must be an object`);
-    const tiles = parseNumberArrayOrThrow(meldRecord['tiles'], `player.melds[${meldIndex}].tiles`);
+    const tilesRaw = meldRecord['tiles'];
+    if (!Array.isArray(tilesRaw)) {
+      throw new Error(`player.melds[${meldIndex}].tiles must be an array`);
+    }
+    const tiles = tilesRaw.map((tileEntry, tileIndex) =>
+      parseWireTileIdInCatalog(
+        tileEntry,
+        catalog,
+        `player.melds[${meldIndex}].tiles[${tileIndex}] must be one of: ${tileIdsAllowed}`,
+        (tileId) =>
+          `player.melds[${meldIndex}].tiles[${tileIndex}] id "${tileId}" is not in snapshot.tileCatalog`,
+      ),
+    );
     const kind = parseStringFromEnumOrThrow(
       meldRecord['kind'],
       MeldKind,

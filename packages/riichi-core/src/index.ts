@@ -11,6 +11,7 @@ export type { MatchTileset } from './match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
+export type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 export {
   MatchSeatBindingKind,
   mapMatchSeatBindings,
@@ -27,6 +28,7 @@ export {
 } from './discard-source-validation.js';
 export type { PlayerAction, LegalAction, ActionResult } from './actions.js';
 export * from './player-state.js';
+export type { PlayerOpenMeld } from './player-open-meld.js';
 export type {
   ExhaustiveDrawProgress,
   KyokuLastDiscard,

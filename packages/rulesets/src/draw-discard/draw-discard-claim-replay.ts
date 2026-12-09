@@ -1,0 +1,316 @@
+import { GameActionKind, KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
+import {
+  kyokuStateSharedFields,
+  nextOriginalSeat,
+  OriginalSeat,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  sortHand,
+  type KyokuLastDiscard,
+  type KyokuState,
+  type MatchOpenCallPolicy,
+  type MatchRuleset,
+  type PlayerOpenMeld,
+  type TileGameAction,
+  type TileId,
+} from '@paifu/riichi-core';
+import type { GameAction } from '@paifu/game-protocol';
+import {
+  countTileInConcealed,
+  getChiCallPairsFromConcealed,
+  getOrderedChiMeldTiles,
+  removeTilesFromConcealed,
+} from './chi-call-detection.js';
+
+const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
+
+function getOpenCallPolicy(ruleset: MatchRuleset): MatchOpenCallPolicy | null {
+  return ruleset.openCallPolicy;
+}
+
+function isCallKindEnabled(
+  policy: MatchOpenCallPolicy,
+  kind: GameActionKind.Pon | GameActionKind.Chi,
+): boolean {
+  return policy.callKindPriorityHighestFirst.includes(kind);
+}
+
+function getClaimSeatsInResponseOrder(lastDiscarder: OriginalSeat): OriginalSeat[] {
+  const seats: OriginalSeat[] = [];
+  let seat = nextOriginalSeat(lastDiscarder);
+  for (let index = 0; index < NON_DISCARDER_SEAT_COUNT; index += 1) {
+    seats.push(seat);
+    seat = nextOriginalSeat(seat);
+  }
+  return seats;
+}
+
+function getSeatResponseOrderFromDiscarder(
+  lastDiscarder: OriginalSeat,
+  seat: OriginalSeat,
+): number {
+  const seatsInOrder = getClaimSeatsInResponseOrder(lastDiscarder);
+  const orderIndex = seatsInOrder.indexOf(seat);
+  if (orderIndex < 0) {
+    throw new Error('seat is not eligible to respond in claim window');
+  }
+  return orderIndex;
+}
+
+function hasSeatRespondedToClaimWindow(state: KyokuState, seat: OriginalSeat): boolean {
+  return state.claimPasses.has(seat) || state.claimWindowCalls.has(seat);
+}
+
+function allClaimSeatsResponded(state: KyokuState, lastDiscarder: OriginalSeat): boolean {
+  return getClaimSeatsInResponseOrder(lastDiscarder).every((seat) =>
+    hasSeatRespondedToClaimWindow(state, seat),
+  );
+}
+
+function clearClaimWindowFields(state: KyokuState): ReturnType<typeof kyokuStateSharedFields> {
+  return {
+    ...kyokuStateSharedFields(state),
+    claimPasses: new Set(),
+    claimWindowCalls: new Map(),
+    pendingClaims: [],
+  };
+}
+
+function canSeatCallChi(lastDiscarder: OriginalSeat, seat: OriginalSeat): boolean {
+  return seat === nextOriginalSeat(lastDiscarder);
+}
+
+export function openClaimWindowAfterDiscard(
+  state: KyokuState,
+  discarder: OriginalSeat,
+  tile: TileId,
+): KyokuState {
+  return {
+    ...clearClaimWindowFields(state),
+    phase: KyokuTurnPhase.ClaimWindow,
+    lastDiscard: { seat: discarder, tile },
+  };
+}
+
+export function legalClaimWindowActions(
+  state: KyokuState,
+  seat: OriginalSeat,
+  ruleset: MatchRuleset,
+): TileGameAction[] {
+  if (state.phase !== KyokuTurnPhase.ClaimWindow) {
+    return [];
+  }
+  const policy = getOpenCallPolicy(ruleset);
+  if (policy === null) {
+    return [];
+  }
+  const lastDiscard = state.lastDiscard;
+  if (lastDiscard.seat === seat) {
+    return [];
+  }
+  if (hasSeatRespondedToClaimWindow(state, seat)) {
+    return [];
+  }
+
+  const actions: TileGameAction[] = [{ kind: GameActionKind.Pass }];
+  const player = state.players[seat];
+  const calledTile = lastDiscard.tile;
+
+  if (
+    isCallKindEnabled(policy, GameActionKind.Pon) &&
+    countTileInConcealed(player.concealed, calledTile) >= 2
+  ) {
+    actions.push({ kind: GameActionKind.Pon });
+  }
+
+  if (isCallKindEnabled(policy, GameActionKind.Chi) && canSeatCallChi(lastDiscard.seat, seat)) {
+    for (const pair of getChiCallPairsFromConcealed(player.concealed, calledTile)) {
+      actions.push({ kind: GameActionKind.Chi, tiles: pair });
+    }
+  }
+
+  return actions;
+}
+
+function getCallKindPriorityRank(policy: MatchOpenCallPolicy, kind: GameActionKind): number {
+  const index = policy.callKindPriorityHighestFirst.indexOf(kind);
+  return index < 0 ? Number.POSITIVE_INFINITY : index;
+}
+
+function getWinningClaimSeat(
+  state: KyokuState,
+  lastDiscard: KyokuLastDiscard,
+  policy: MatchOpenCallPolicy,
+): OriginalSeat | null {
+  let winningSeat: OriginalSeat | null = null;
+  let winningPriority = Number.POSITIVE_INFINITY;
+  let winningOrder = Number.POSITIVE_INFINITY;
+  for (const [seat, wireAction] of state.claimWindowCalls.entries()) {
+    const priority = getCallKindPriorityRank(policy, wireAction.kind);
+    const order = getSeatResponseOrderFromDiscarder(lastDiscard.seat, seat);
+    if (priority < winningPriority || (priority === winningPriority && order < winningOrder)) {
+      winningSeat = seat;
+      winningPriority = priority;
+      winningOrder = order;
+    }
+  }
+  return winningSeat;
+}
+
+function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard): void {
+  const discarder = state.players[lastDiscard.seat];
+  const pondEntry = discarder.discards[discarder.discards.length - 1];
+  if (pondEntry === undefined || pondEntry.tile !== lastDiscard.tile) {
+    throw new Error('called tile is not the latest discard');
+  }
+  discarder.discards.pop();
+}
+
+function applyWinningOpenCall(
+  state: KyokuState,
+  winnerSeat: OriginalSeat,
+  wireAction: GameAction,
+  lastDiscard: KyokuLastDiscard,
+): KyokuState {
+  const winner = state.players[winnerSeat];
+  const calledTile = lastDiscard.tile;
+  let meld: PlayerOpenMeld;
+
+  if (wireAction.kind === GameActionKind.Pon) {
+    removeTilesFromConcealed(winner.concealed, [calledTile, calledTile]);
+    meld = {
+      kind: MeldKind.Pon,
+      tiles: [calledTile, calledTile, calledTile],
+      fromOriginalSeat: lastDiscard.seat,
+    };
+  } else if (wireAction.kind === GameActionKind.Chi) {
+    if (wireAction.tiles.length !== 2) {
+      throw new Error('chi action must include two concealed tiles');
+    }
+    const pair = [wireAction.tiles[0]!, wireAction.tiles[1]!] as const;
+    removeTilesFromConcealed(winner.concealed, pair);
+    meld = {
+      kind: MeldKind.Chi,
+      tiles: getOrderedChiMeldTiles(calledTile, pair),
+      fromOriginalSeat: lastDiscard.seat,
+    };
+  } else {
+    throw new Error(`unsupported open call kind ${wireAction.kind as string}`);
+  }
+
+  popLastDiscardFromPond(state, lastDiscard);
+  winner.melds = [...winner.melds, meld];
+  winner.menzen = false;
+  winner.lastDrawnTile = null;
+  winner.concealed = sortHand(state.tileCatalog, winner.concealed);
+
+  return {
+    ...clearClaimWindowFields(state),
+    phase: KyokuTurnPhase.Discard,
+    turnOriginalSeat: winnerSeat,
+  };
+}
+
+export function applyClaimWindowPass(state: KyokuState, seat: OriginalSeat): KyokuState {
+  if (state.phase !== KyokuTurnPhase.ClaimWindow) {
+    throw new Error('pass outside claim window');
+  }
+  if (state.lastDiscard.seat === seat) {
+    throw new Error('discarder cannot pass on own discard');
+  }
+  const nextPasses = new Set(state.claimPasses);
+  nextPasses.add(seat);
+  return {
+    ...kyokuStateSharedFields(state),
+    phase: KyokuTurnPhase.ClaimWindow,
+    lastDiscard: state.lastDiscard,
+    claimPasses: nextPasses,
+  };
+}
+
+export function applyClaimWindowCall(
+  state: KyokuState,
+  seat: OriginalSeat,
+  action: TileGameAction,
+  ruleset: MatchRuleset,
+): KyokuState {
+  if (state.phase !== KyokuTurnPhase.ClaimWindow) {
+    throw new Error('call outside claim window');
+  }
+  const legal = legalClaimWindowActions(state, seat, ruleset);
+  const allowed = legal.some((candidate) => tileGameActionsEqual(candidate, action));
+  if (!allowed) {
+    throw new Error('illegal claim window action');
+  }
+  if (action.kind === GameActionKind.Pass) {
+    return applyClaimWindowPass(state, seat);
+  }
+  const nextCalls = new Map(state.claimWindowCalls);
+  nextCalls.set(seat, tileGameActionToStoredWireAction(action));
+  return {
+    ...kyokuStateSharedFields(state),
+    phase: KyokuTurnPhase.ClaimWindow,
+    lastDiscard: state.lastDiscard,
+    claimWindowCalls: nextCalls,
+  };
+}
+
+export function resolveClaimWindowIfReady(
+  state: KyokuState,
+  ruleset: MatchRuleset,
+  drawForSeat: (state: KyokuState, seat: OriginalSeat) => KyokuState,
+): KyokuState {
+  if (state.phase !== KyokuTurnPhase.ClaimWindow) {
+    return state;
+  }
+  const policy = getOpenCallPolicy(ruleset);
+  if (policy === null) {
+    throw new Error('claim window without open call policy');
+  }
+  const lastDiscard = state.lastDiscard;
+  if (!allClaimSeatsResponded(state, lastDiscard.seat)) {
+    return state;
+  }
+
+  const winningSeat = getWinningClaimSeat(state, lastDiscard, policy);
+  if (winningSeat === null) {
+    const afterPass = clearClaimWindowFields(state);
+    const nextSeat = nextOriginalSeat(lastDiscard.seat);
+    return drawForSeat(
+      {
+        ...afterPass,
+        phase: KyokuTurnPhase.Draw,
+        turnOriginalSeat: lastDiscard.seat,
+      },
+      nextSeat,
+    );
+  }
+
+  const wireAction = state.claimWindowCalls.get(winningSeat);
+  if (wireAction === undefined) {
+    throw new Error('winning claim seat missing call action');
+  }
+  return applyWinningOpenCall(state, winningSeat, wireAction, lastDiscard);
+}
+
+function tileGameActionToStoredWireAction(action: TileGameAction): GameAction {
+  switch (action.kind) {
+    case GameActionKind.Chi:
+      return { kind: GameActionKind.Chi, tiles: [action.tiles[0], action.tiles[1]] };
+    case GameActionKind.Pon:
+      return { kind: GameActionKind.Pon };
+    case GameActionKind.Pass:
+      return { kind: GameActionKind.Pass };
+    default:
+      throw new Error(`unsupported claim window action kind ${action.kind as string}`);
+  }
+}
+
+function tileGameActionsEqual(left: TileGameAction, right: TileGameAction): boolean {
+  if (left.kind !== right.kind) {
+    return false;
+  }
+  if (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) {
+    return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];
+  }
+  return true;
+}
