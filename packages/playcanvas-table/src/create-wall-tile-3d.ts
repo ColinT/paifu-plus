@@ -1,4 +1,4 @@
-import { type AppBase, Entity, MeshInstance } from 'playcanvas';
+import { Entity, MeshInstance } from 'playcanvas';
 import {
   DISCARD_TILE_TOP_FACE_LIFT,
   type SharedDiscardPondTileMeshes,
@@ -19,11 +19,7 @@ export type WallTile3DBuild = {
  * Same meshes as discard pond; four independent wall materials: top caramel (flat cap), side
  * caramel (band), side cream (upper sides), underside face (hidden cap).
  */
-export function createWallTile3D(
-  application: AppBase,
-  sharedMeshes: SharedDiscardPondTileMeshes,
-): WallTile3DBuild {
-  void application;
+export function createWallTile3D(sharedMeshes: SharedDiscardPondTileMeshes): WallTile3DBuild {
   const materials = createWallTileMaterials();
 
   const root = new Entity(WallTileRootEntityName.Root);

@@ -34,10 +34,8 @@ export type SharedDiscardPondTileMeshes = {
 };
 
 export function createDiscardPondTile3D(
-  application: AppBase,
   sharedMeshes: SharedDiscardPondTileMeshes,
 ): DiscardPondTile3DBuild {
-  void application;
   const root = new Entity(DiscardPondTileRootEntityName.Root);
   const bodyMaterials = createDiscardPondTileBodyMaterials();
 

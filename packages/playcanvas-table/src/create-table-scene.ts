@@ -77,7 +77,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
   app.root.addChild(compassRoot);
-  const compassSeats = createTableCompassSeatAnchors(app, compassRoot);
+  const compassSeats = createTableCompassSeatAnchors(compassRoot);
   const compassHudRoot = new Entity('compass-hud');
   app.root.addChild(compassHudRoot);
   const compassDisplay = createTableCompassDisplay(app, compassHudRoot);
@@ -97,14 +97,12 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
-    app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-  const tableWall = createTableWall(app, sharedDiscardMeshes, compassSeats.getSeatAnchor);
+  const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
-    app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,

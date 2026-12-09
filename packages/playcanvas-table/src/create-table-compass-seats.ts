@@ -1,4 +1,4 @@
-import { type AppBase, Entity, Vec3 } from 'playcanvas';
+import { Entity, Vec3 } from 'playcanvas';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 
 export const COMPASS_SEAT_COUNT = COMPASS_SEAT_WORLD_POSITIONS.length;
@@ -7,11 +7,7 @@ export type TableCompassSeatAnchors = {
   readonly getSeatAnchor: (seatIndex: number) => Entity;
 };
 
-export function createTableCompassSeatAnchors(
-  application: AppBase,
-  root: Entity,
-): TableCompassSeatAnchors {
-  void application;
+export function createTableCompassSeatAnchors(root: Entity): TableCompassSeatAnchors {
   const seatAnchors: Entity[] = [];
 
   for (let seatIndex = 0; seatIndex < COMPASS_SEAT_COUNT; seatIndex += 1) {

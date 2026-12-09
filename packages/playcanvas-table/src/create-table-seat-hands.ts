@@ -1,4 +1,4 @@
-import { type AppBase, Entity, type Texture, Vec3 } from 'playcanvas';
+import { Entity, type Texture, Vec3 } from 'playcanvas';
 import { ConcealedTileVisibility, type TileId } from '@paifu/game-protocol';
 import {
   createSeatHandTile3D,
@@ -39,7 +39,6 @@ export type TableSeatHandsSetup = {
 };
 
 export function createTableSeatHands(
-  application: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
   sharedHandMeshes: SharedSeatHandTileMeshes,
@@ -57,7 +56,7 @@ export function createTableSeatHands(
     if (existing !== undefined) {
       return existing;
     }
-    const build = createSeatHandTile3D(application, sharedHandMeshes);
+    const build = createSeatHandTile3D(sharedHandMeshes);
     build.root.enabled = false;
     build.root.name = `seat-hand-${seatIndex}-${slotIndex}`;
     getSeatAnchor(seatIndex).addChild(build.root);

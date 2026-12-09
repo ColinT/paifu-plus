@@ -1,4 +1,4 @@
-import { type AppBase, Entity, MeshInstance, type Texture } from 'playcanvas';
+import { Entity, MeshInstance, type Texture } from 'playcanvas';
 import {
   DISCARD_TILE_TOP_FACE_LIFT,
   type SharedDiscardPondTileMeshes,
@@ -23,11 +23,7 @@ export type SeatHandTile3DBuild = {
   readonly topFaceEntity: Entity;
 };
 
-export function createSeatHandTile3D(
-  application: AppBase,
-  sharedMeshes: SharedSeatHandTileMeshes,
-): SeatHandTile3DBuild {
-  void application;
+export function createSeatHandTile3D(sharedMeshes: SharedSeatHandTileMeshes): SeatHandTile3DBuild {
   const bodyMaterials = createSeatHandTileBodyMaterials();
   const root = new Entity('seat-hand-tile-3d');
 

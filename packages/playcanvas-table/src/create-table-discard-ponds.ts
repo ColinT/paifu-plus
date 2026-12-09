@@ -1,11 +1,4 @@
-import {
-  type AppBase,
-  Entity,
-  MeshInstance,
-  StandardMaterial,
-  type Texture,
-  Vec3,
-} from 'playcanvas';
+import { Entity, MeshInstance, StandardMaterial, type Texture, Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { type DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
@@ -38,7 +31,6 @@ export type TableDiscardPondsSetup = {
 };
 
 export function createTableDiscardPonds(
-  application: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
@@ -57,7 +49,7 @@ export function createTableDiscardPonds(
       return existing;
     }
     const seatAnchor = getSeatAnchor(seatIndex);
-    const build = createDiscardPondTile3D(application, sharedDiscardMeshes);
+    const build = createDiscardPondTile3D(sharedDiscardMeshes);
     build.root.name = `discard-${seatIndex}-${discardIndex}`;
     build.root.enabled = false;
     seatAnchor.addChild(build.root);
