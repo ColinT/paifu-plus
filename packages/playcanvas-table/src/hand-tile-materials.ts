@@ -245,18 +245,6 @@ export function setDiscardPondBlankTopMaterial(material: StandardMaterial): void
   material.update();
 }
 
-export function applyDiscardPondTileBodyMaterials(
-  caramelMaterial: StandardMaterial | undefined,
-  creamMaterial: StandardMaterial | undefined,
-): void {
-  if (caramelMaterial instanceof StandardMaterial) {
-    setHandTileSolidColorMaterial(caramelMaterial, getDiscardTileSideCaramelColor());
-  }
-  if (creamMaterial instanceof StandardMaterial) {
-    setHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
-  }
-}
-
 export function createHandStripBackdropMaterial(color: Color): StandardMaterial {
   return createHandTileSolidColorMaterial(color);
 }

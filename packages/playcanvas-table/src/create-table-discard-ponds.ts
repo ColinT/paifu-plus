@@ -8,11 +8,13 @@ import {
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
-  applyDiscardPondTileBodyMaterials,
   createDiscardPondTileFaceMaterial,
   setDiscardPondTileFaceMaterial,
 } from './hand-tile-materials.js';
-import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
+import {
+  applyDiscardPondTileBodyMaterials,
+  type DiscardPondTileBodyMaterials,
+} from './discard-pond-tile-body-materials.js';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -29,8 +31,8 @@ type DiscardPondPoolSlot = {
   readonly seatIndex: number;
   readonly discardIndex: number;
   readonly entity: Entity;
-  readonly bodyEntity: Entity;
   readonly topFaceEntity: Entity;
+  readonly bodyMaterials: DiscardPondTileBodyMaterials;
   tileId: TileId | undefined;
   displayLabel: string;
   isTsumogiri: boolean;
@@ -70,8 +72,8 @@ export function createTableDiscardPonds(
       seatIndex,
       discardIndex,
       entity: build.root,
-      bodyEntity: build.bodyEntity,
       topFaceEntity: build.topFaceEntity,
+      bodyMaterials: build.bodyMaterials,
       tileId: undefined,
       displayLabel: '',
       isTsumogiri: false,
@@ -157,8 +159,7 @@ export function createTableDiscardPonds(
       if (poolSlot.faceMaterial !== undefined) {
         setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
       }
-      const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.bodyEntity);
-      applyDiscardPondTileBodyMaterials(bodyMaterials.caramelMaterial, bodyMaterials.creamMaterial);
+      applyDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
     }
   }
 
