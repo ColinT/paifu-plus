@@ -60,12 +60,12 @@ export function getSeatHandTileQuaternionForSeat(
  */
 export function getSeatHandTileLowestLocalYAfterRotation(rotation: Quat): number {
   const halfWidth = SEAT_HAND_TILE_WORLD_WIDTH * 0.5;
-  const halfDepth = SEAT_HAND_TILE_WORLD_THICKNESS * 0.5;
-  const faceHeight = SEAT_HAND_TILE_WORLD_FACE_HEIGHT;
+  const halfDepth = SEAT_HAND_TILE_WORLD_FACE_HEIGHT * 0.5;
+  const meshVerticalExtent = SEAT_HAND_TILE_WORLD_THICKNESS;
   const corner = new Vec3();
   const rotated = new Vec3();
   let lowestY = Number.POSITIVE_INFINITY;
-  const heightLevels = [0, faceHeight];
+  const heightLevels = [0, meshVerticalExtent];
   const horizontalSigns: readonly (readonly [number, number])[] = [
     [-1, -1],
     [-1, 1],

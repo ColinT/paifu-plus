@@ -23,7 +23,6 @@ import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
-import { createSharedSeatHandTileMeshes } from './create-hand-tile-3d.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
@@ -106,12 +105,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     sharedDiscardMeshes,
   );
   const tableWall = createTableWall(app, sharedDiscardMeshes, compassSeats.getSeatAnchor);
-  const sharedSeatHandMeshes = createSharedSeatHandTileMeshes(app);
   const seatHands = createTableSeatHands(
     app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
-    sharedSeatHandMeshes,
+    sharedDiscardMeshes,
   );
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {

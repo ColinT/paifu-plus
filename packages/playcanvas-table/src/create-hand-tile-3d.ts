@@ -1,5 +1,8 @@
-import { type AppBase, Entity, MeshInstance, type Mesh, type Texture } from 'playcanvas';
-import { createBeveledDiscardTileMeshes } from './create-beveled-box-mesh.js';
+import { type AppBase, Entity, MeshInstance, type Texture } from 'playcanvas';
+import {
+  DISCARD_TILE_TOP_FACE_LIFT,
+  type SharedDiscardPondTileMeshes,
+} from './create-discard-pond-tile-3d.js';
 import {
   createDiscardPondTileBodyMaterials,
   type DiscardPondTileBodyMaterials,
@@ -7,39 +10,15 @@ import {
 import { FaceDownBevelTileChildEntityName } from './face-down-bevel-tile-entity-name.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { createHandTileBackMaterial, createHandTileFaceMaterial } from './hand-tile-materials.js';
-import {
-  SEAT_HAND_TILE_WORLD_FACE_HEIGHT,
-  SEAT_HAND_TILE_WORLD_THICKNESS,
-  SEAT_HAND_TILE_WORLD_WIDTH,
-} from './seat-hand-placement.js';
 
-export type SharedSeatHandTileMeshes = {
-  readonly lowerBodyMesh: Mesh;
-  readonly bottomBodyMesh: Mesh;
-  readonly upperBodyMesh: Mesh;
-  readonly topFaceMesh: Mesh;
-};
+/** Same meshes as discard pond and wall (face-up footprint; rotation stands the tile). */
+export type SharedSeatHandTileMeshes = SharedDiscardPondTileMeshes;
 
 export type SeatHandTile3DBuild = {
   readonly root: Entity;
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
   readonly topFaceEntity: Entity;
 };
-
-export function createSharedSeatHandTileMeshes(application: AppBase): SharedSeatHandTileMeshes {
-  const banded = createBeveledDiscardTileMeshes(
-    application.graphicsDevice,
-    SEAT_HAND_TILE_WORLD_WIDTH,
-    SEAT_HAND_TILE_WORLD_FACE_HEIGHT,
-    SEAT_HAND_TILE_WORLD_THICKNESS,
-  );
-  return {
-    lowerBodyMesh: banded.lowerMesh,
-    bottomBodyMesh: banded.bottomMesh,
-    upperBodyMesh: banded.upperMesh,
-    topFaceMesh: banded.topFaceMesh,
-  };
-}
 
 export function createSeatHandTile3D(
   application: AppBase,
@@ -60,6 +39,7 @@ export function createSeatHandTile3D(
   root.addChild(bodyEntity);
 
   const topFaceEntity = new Entity(FaceDownBevelTileChildEntityName.TopFace);
+  topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
   const backMaterial = createHandTileBackMaterial();
   topFaceEntity.addComponent(PlayCanvasEntityComponentName.Render, {
     meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, backMaterial)],

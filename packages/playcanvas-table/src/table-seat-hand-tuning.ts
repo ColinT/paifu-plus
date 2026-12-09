@@ -23,7 +23,7 @@ const COMPASS_SEAT_COUNT = 4;
 /** Negative pulls the row toward the table center (just outside the wall). */
 const DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT = -0.3;
 
-/** Local X pitch after standing the discard-pond footprint on edge (PlayCanvas entity euler). */
+/** Local X pitch on the shared discard-pond mesh (-90° stands the thin edge; top face leaves the felt plane). */
 export const DEFAULT_SEAT_HAND_STANDING_PITCH_DEGREES = -90;
 
 /** Added to discard-pond tile yaw; 180° flips pond-facing-center to toward-seat. */
