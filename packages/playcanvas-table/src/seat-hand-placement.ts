@@ -55,6 +55,41 @@ export function getSeatHandTileQuaternionForSeat(
   return new Quat().setFromEulerAngles(euler.x, euler.y, euler.z);
 }
 
+/**
+ * Lowest local Y among box corners after rotation; mesh sits on y ∈ [0, face height] with X/Z centered.
+ */
+export function getSeatHandTileLowestLocalYAfterRotation(rotation: Quat): number {
+  const halfWidth = SEAT_HAND_TILE_WORLD_WIDTH * 0.5;
+  const halfDepth = SEAT_HAND_TILE_WORLD_THICKNESS * 0.5;
+  const faceHeight = SEAT_HAND_TILE_WORLD_FACE_HEIGHT;
+  const corner = new Vec3();
+  const rotated = new Vec3();
+  let lowestY = Number.POSITIVE_INFINITY;
+  const heightLevels = [0, faceHeight];
+  const horizontalSigns: readonly (readonly [number, number])[] = [
+    [-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, 1],
+  ];
+  for (const height of heightLevels) {
+    for (const [signX, signZ] of horizontalSigns) {
+      corner.set(signX * halfWidth, height, signZ * halfDepth);
+      rotation.transformVector(corner, rotated);
+      if (rotated.y < lowestY) {
+        lowestY = rotated.y;
+      }
+    }
+  }
+  return lowestY;
+}
+
+export function getSeatHandTileFeltLocalY(seatPosition: Vec3, compassSeatIndex: number): number {
+  const rotation = getSeatHandTileQuaternionForSeat(seatPosition, compassSeatIndex);
+  const lowestLocalY = getSeatHandTileLowestLocalYAfterRotation(rotation);
+  return TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_FELT_SURFACE_CLEARANCE - lowestLocalY;
+}
+
 function getSeatHandSlotOffsetAlongPlayerRight(
   slotIndex: number,
   slotCount: number,
@@ -114,10 +149,6 @@ export function getSeatHandTileLocalPosition(
     slotCount,
     isTsumoSlot,
   );
-  const feltLocalY =
-    TABLE_FELT_TOP_Y -
-    seatPosition.y +
-    DISCARD_TILE_FELT_SURFACE_CLEARANCE +
-    SEAT_HAND_TILE_WORLD_FACE_HEIGHT * 0.5;
+  const feltLocalY = getSeatHandTileFeltLocalY(seatPosition, compassSeatIndex);
   return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
 }

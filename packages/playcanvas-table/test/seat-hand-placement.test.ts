@@ -2,8 +2,13 @@ import { Quat, Vec3 } from 'playcanvas';
 import { describe, expect, it } from 'vitest';
 import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
+import { getDiscardPondTileFeltLocalY } from '../src/discard-pond-placement.js';
+import { TABLE_FELT_TOP_Y } from '../src/tile-dimensions.js';
 import {
   getSeatHandTileCenterWorldXZ,
+  getSeatHandTileFeltLocalY,
+  getSeatHandTileLocalPosition,
+  getSeatHandTileLowestLocalYAfterRotation,
   getSeatHandTileQuaternionForSeat,
 } from '../src/seat-hand-placement.js';
 import { WALL_INNER_FACE_FROM_ORIGIN } from '../src/wall-placement.js';
@@ -28,6 +33,20 @@ describe('seat hand placement', () => {
         (faceNormal.x / planarLength) * basis.towardSeat.x +
         (faceNormal.z / planarLength) * basis.towardSeat.z;
       expect(alignment).toBeGreaterThan(0.9);
+    }
+  });
+
+  it('rests the lowest mesh point on the felt for each compass seat orientation', () => {
+    for (let seatIndex = 0; seatIndex < COMPASS_SEAT_WORLD_POSITIONS.length; seatIndex += 1) {
+      const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+      const feltLocalY = getSeatHandTileFeltLocalY(seat, seatIndex);
+      const rotation = getSeatHandTileQuaternionForSeat(seat, seatIndex);
+      const lowestLocalY = getSeatHandTileLowestLocalYAfterRotation(rotation);
+      const expectedFeltLocalY = getDiscardPondTileFeltLocalY(seat.y);
+      expect(feltLocalY + lowestLocalY).toBeCloseTo(expectedFeltLocalY, 5);
+      const localPosition = getSeatHandTileLocalPosition(seat, seatIndex, 0, 13, true);
+      const worldFootY = seat.y + localPosition.y + lowestLocalY;
+      expect(worldFootY).toBeGreaterThanOrEqual(TABLE_FELT_TOP_Y - 1e-4);
     }
   });
 
