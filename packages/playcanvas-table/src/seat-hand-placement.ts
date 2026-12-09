@@ -29,55 +29,30 @@ export const SEAT_HAND_TILE_WORLD_THICKNESS = DISCARD_TILE_WORLD_THICKNESS;
 
 export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
 
-const DEGREES_TO_RADIANS = Math.PI / 180;
-
-/** Standing pitch so the flat top face (+Y) lies in the seat plane; 180° yaw flips pond-facing-in to toward-seat. */
-const SEAT_HAND_STANDING_PITCH_DEGREES = -90;
-const SEAT_HAND_FACE_OUTWARD_YAW_OFFSET_DEGREES = 180;
-
 export function getSeatHandTilePitchAlongRow(): number {
   return SEAT_HAND_TILE_PITCH_ALONG_ROW;
 }
 
-/**
- * Standing hand tile: discard-pond footprint, pitched to stand on the felt edge, yaw flipped so the
- * tile face (+Y) points outward along {@link towardSeat} (away from table center).
- */
+/** PlayCanvas local euler (degrees) for a standing opponent hand tile under the seat anchor. */
+export function getSeatHandTileLocalEulerAnglesForSeat(
+  seatPosition: Vec3,
+  compassSeatIndex: number,
+): Vec3 {
+  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
+  return new Vec3(
+    seatTuning[TableSeatHandSeatTuningKey.StandingPitchDegrees] + discardEuler.x,
+    discardEuler.y + seatTuning[TableSeatHandSeatTuningKey.YawOffsetFromDiscardPondDegrees],
+    seatTuning[TableSeatHandSeatTuningKey.RollDegrees] + discardEuler.z,
+  );
+}
+
 export function getSeatHandTileQuaternionForSeat(
   seatPosition: Vec3,
   compassSeatIndex: number,
 ): Quat {
-  const basis = getTableSeatViewBasisXZ(seatPosition.x, seatPosition.z);
-  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
-  const pitchOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.PitchDegrees];
-  const yawOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.YawDegrees];
-  const rollOffsetDegrees = seatTuning[TableSeatHandSeatTuningKey.RollDegrees];
-  const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
-  const baseRotation = new Quat().setFromEulerAngles(
-    SEAT_HAND_STANDING_PITCH_DEGREES + discardEuler.x,
-    discardEuler.y + SEAT_HAND_FACE_OUTWARD_YAW_OFFSET_DEGREES,
-    discardEuler.z,
-  );
-  const worldUp = new Vec3(0, 1, 0);
-  const playerRightAxis = new Vec3(basis.playerRight.x, 0, basis.playerRight.z);
-  playerRightAxis.normalize();
-  const towardSeatAxis = new Vec3(basis.towardSeat.x, 0, basis.towardSeat.z);
-  towardSeatAxis.normalize();
-  const yawRotation = new Quat().setFromAxisAngle(worldUp, yawOffsetDegrees * DEGREES_TO_RADIANS);
-  const pitchRotation = new Quat().setFromAxisAngle(
-    playerRightAxis,
-    pitchOffsetDegrees * DEGREES_TO_RADIANS,
-  );
-  const rollRotation = new Quat().setFromAxisAngle(
-    towardSeatAxis,
-    rollOffsetDegrees * DEGREES_TO_RADIANS,
-  );
-  const tuningRotation = new Quat();
-  tuningRotation.mul2(yawRotation, pitchRotation);
-  tuningRotation.mul(rollRotation);
-  const result = new Quat();
-  result.mul2(tuningRotation, baseRotation);
-  return result;
+  const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
+  return new Quat().setFromEulerAngles(euler.x, euler.y, euler.z);
 }
 
 function getSeatHandSlotOffsetAlongPlayerRight(

@@ -12,8 +12,8 @@ import {
 } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
+  getSeatHandTileLocalEulerAnglesForSeat,
   getSeatHandTileLocalPosition,
-  getSeatHandTileQuaternionForSeat,
 } from './seat-hand-placement.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
@@ -127,9 +127,8 @@ export function createTableSeatHands(
         isTsumoSlot,
       ),
     );
-    poolSlot.entity.setLocalRotation(
-      getSeatHandTileQuaternionForSeat(seatPosition, compassSeatIndex),
-    );
+    const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
+    poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
   function reapplyEnabledSeatHandTransforms(

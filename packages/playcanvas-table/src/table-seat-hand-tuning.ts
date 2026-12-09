@@ -5,8 +5,8 @@ export enum TableSeatHandGlobalTuningKey {
 export enum TableSeatHandSeatTuningKey {
   AlongPlayerRight = 'alongPlayerRight',
   AlongTowardSeat = 'alongTowardSeat',
-  PitchDegrees = 'pitchDegrees',
-  YawDegrees = 'yawDegrees',
+  StandingPitchDegrees = 'standingPitchDegrees',
+  YawOffsetFromDiscardPondDegrees = 'yawOffsetFromDiscardPondDegrees',
   RollDegrees = 'rollDegrees',
 }
 
@@ -22,13 +22,22 @@ const COMPASS_SEAT_COUNT = 4;
 /** Negative pulls the row toward the table center (just outside the wall). */
 const DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT = -0.3;
 
-function createZeroSeatPlacement(): TableSeatHandSeatTuningPlacement {
+/** Local X pitch after standing the discard-pond footprint on edge (PlayCanvas entity euler). */
+export const DEFAULT_SEAT_HAND_STANDING_PITCH_DEGREES = -90;
+
+/** Added to discard-pond tile yaw; 180° flips pond-facing-center to toward-seat. */
+export const DEFAULT_SEAT_HAND_YAW_OFFSET_FROM_DISCARD_POND_DEGREES = 180;
+
+export const DEFAULT_SEAT_HAND_ROLL_DEGREES = 0;
+
+function createDefaultSeatPlacement(): TableSeatHandSeatTuningPlacement {
   return {
     [TableSeatHandSeatTuningKey.AlongPlayerRight]: 0,
     [TableSeatHandSeatTuningKey.AlongTowardSeat]: 0,
-    [TableSeatHandSeatTuningKey.PitchDegrees]: 0,
-    [TableSeatHandSeatTuningKey.YawDegrees]: 0,
-    [TableSeatHandSeatTuningKey.RollDegrees]: 0,
+    [TableSeatHandSeatTuningKey.StandingPitchDegrees]: DEFAULT_SEAT_HAND_STANDING_PITCH_DEGREES,
+    [TableSeatHandSeatTuningKey.YawOffsetFromDiscardPondDegrees]:
+      DEFAULT_SEAT_HAND_YAW_OFFSET_FROM_DISCARD_POND_DEGREES,
+    [TableSeatHandSeatTuningKey.RollDegrees]: DEFAULT_SEAT_HAND_ROLL_DEGREES,
   };
 }
 
@@ -36,7 +45,7 @@ export function createDefaultTableSeatHandTuning(): TableSeatHandTuningValues {
   return {
     rowOffsetAlongTowardSeat: DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT,
     seatPlacementByCompassIndex: Array.from({ length: COMPASS_SEAT_COUNT }, () =>
-      createZeroSeatPlacement(),
+      createDefaultSeatPlacement(),
     ),
   };
 }
@@ -100,8 +109,15 @@ export enum TableSeatHandTuningSliderScope {
   Seat = 'seat',
 }
 
+export enum TableSeatHandTuningSliderGroup {
+  Global = 'global',
+  Placement = 'placement',
+  Orientation = 'orientation',
+}
+
 export type TableSeatHandTuningSliderSpec = {
   readonly scope: TableSeatHandTuningSliderScope;
+  readonly group: TableSeatHandTuningSliderGroup;
   readonly globalKey?: TableSeatHandGlobalTuningKey;
   readonly seatKey?: TableSeatHandSeatTuningKey;
   readonly label: string;
@@ -114,6 +130,7 @@ export function getTableSeatHandTuningSliderSpecs(): readonly TableSeatHandTunin
   return [
     {
       scope: TableSeatHandTuningSliderScope.Global,
+      group: TableSeatHandTuningSliderGroup.Global,
       globalKey: TableSeatHandGlobalTuningKey.RowOffsetAlongTowardSeat,
       label: 'Row offset along toward seat (negative = toward wall)',
       min: -1.2,
@@ -122,6 +139,7 @@ export function getTableSeatHandTuningSliderSpecs(): readonly TableSeatHandTunin
     },
     {
       scope: TableSeatHandTuningSliderScope.Seat,
+      group: TableSeatHandTuningSliderGroup.Placement,
       seatKey: TableSeatHandSeatTuningKey.AlongPlayerRight,
       label: 'Along player right',
       min: -0.8,
@@ -130,6 +148,7 @@ export function getTableSeatHandTuningSliderSpecs(): readonly TableSeatHandTunin
     },
     {
       scope: TableSeatHandTuningSliderScope.Seat,
+      group: TableSeatHandTuningSliderGroup.Placement,
       seatKey: TableSeatHandSeatTuningKey.AlongTowardSeat,
       label: 'Along toward seat',
       min: -0.8,
@@ -138,27 +157,30 @@ export function getTableSeatHandTuningSliderSpecs(): readonly TableSeatHandTunin
     },
     {
       scope: TableSeatHandTuningSliderScope.Seat,
-      seatKey: TableSeatHandSeatTuningKey.PitchDegrees,
-      label: 'Pitch offset (degrees)',
-      min: -45,
-      max: 45,
-      step: 0.5,
+      group: TableSeatHandTuningSliderGroup.Orientation,
+      seatKey: TableSeatHandSeatTuningKey.StandingPitchDegrees,
+      label: 'Orientation pitch (local X; stand on edge)',
+      min: -180,
+      max: 180,
+      step: 1,
     },
     {
       scope: TableSeatHandTuningSliderScope.Seat,
-      seatKey: TableSeatHandSeatTuningKey.YawDegrees,
-      label: 'Yaw offset (degrees)',
-      min: -45,
-      max: 45,
-      step: 0.5,
+      group: TableSeatHandTuningSliderGroup.Orientation,
+      seatKey: TableSeatHandSeatTuningKey.YawOffsetFromDiscardPondDegrees,
+      label: 'Orientation yaw (+ discard pond yaw)',
+      min: -180,
+      max: 180,
+      step: 1,
     },
     {
       scope: TableSeatHandTuningSliderScope.Seat,
+      group: TableSeatHandTuningSliderGroup.Orientation,
       seatKey: TableSeatHandSeatTuningKey.RollDegrees,
-      label: 'Roll offset (degrees)',
-      min: -45,
-      max: 45,
-      step: 0.5,
+      label: 'Orientation roll (local Z)',
+      min: -180,
+      max: 180,
+      step: 1,
     },
   ];
 }
