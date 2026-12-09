@@ -5,10 +5,10 @@ const DEFAULT_WALL_SIDE_CARAMEL_COLOR = {
   blue: 0.3192,
 } as const;
 
-const DEFAULT_WALL_SIDE_TOP_COLOR = {
-  red: 0.776,
-  green: 0.76,
-  blue: 0.72,
+const DEFAULT_WALL_TOP_CARAMEL_COLOR = {
+  red: 0.82,
+  green: 0.69,
+  blue: 0.34,
 } as const;
 
 const DEFAULT_WALL_TOP_FACE_COLOR = {
@@ -17,17 +17,24 @@ const DEFAULT_WALL_TOP_FACE_COLOR = {
   blue: 0.9,
 } as const;
 
+export enum WallTileTuningSliderSection {
+  Emissive = 'emissive',
+  SideCaramel = 'sideCaramel',
+  TopCaramel = 'topCaramel',
+  TopFace = 'topFace',
+}
+
 export enum WallTileTuningKey {
   UnlitEmissiveIntensity = 'unlitEmissiveIntensity',
   SideCaramelRed = 'sideCaramelRed',
   SideCaramelGreen = 'sideCaramelGreen',
   SideCaramelBlue = 'sideCaramelBlue',
-  TopRed = 'topRed',
-  TopGreen = 'topGreen',
-  TopBlue = 'topBlue',
-  SideTopRed = 'sideTopRed',
-  SideTopGreen = 'sideTopGreen',
-  SideTopBlue = 'sideTopBlue',
+  TopCaramelRed = 'topCaramelRed',
+  TopCaramelGreen = 'topCaramelGreen',
+  TopCaramelBlue = 'topCaramelBlue',
+  TopFaceRed = 'topFaceRed',
+  TopFaceGreen = 'topFaceGreen',
+  TopFaceBlue = 'topFaceBlue',
 }
 
 export type WallTileTuningValues = Record<WallTileTuningKey, number>;
@@ -35,40 +42,107 @@ export type WallTileTuningValues = Record<WallTileTuningKey, number>;
 export type WallTileTuningSliderSpec = {
   readonly key: WallTileTuningKey;
   readonly label: string;
+  readonly section: WallTileTuningSliderSection;
   readonly min: number;
   readonly max: number;
   readonly step: number;
 };
 
+export const WALL_TILE_TUNING_SLIDER_SECTION_ORDER: readonly WallTileTuningSliderSection[] = [
+  WallTileTuningSliderSection.Emissive,
+  WallTileTuningSliderSection.SideCaramel,
+  WallTileTuningSliderSection.TopCaramel,
+  WallTileTuningSliderSection.TopFace,
+];
+
+export const WALL_TILE_TUNING_SECTION_TITLE: Record<WallTileTuningSliderSection, string> = {
+  [WallTileTuningSliderSection.Emissive]: 'Emissive',
+  [WallTileTuningSliderSection.SideCaramel]: 'Side caramel',
+  [WallTileTuningSliderSection.TopCaramel]: 'Top caramel',
+  [WallTileTuningSliderSection.TopFace]: 'Top face cream',
+};
+
 export const WALL_TILE_TUNING_SLIDER_SPECS: readonly WallTileTuningSliderSpec[] = [
   {
     key: WallTileTuningKey.UnlitEmissiveIntensity,
-    label: 'Emissive intensity',
+    label: 'Intensity',
+    section: WallTileTuningSliderSection.Emissive,
     min: 0,
     max: 2,
     step: 0.01,
   },
-  { key: WallTileTuningKey.SideCaramelRed, label: 'Side caramel red', min: 0, max: 1, step: 0.01 },
+  {
+    key: WallTileTuningKey.SideCaramelRed,
+    label: 'Red',
+    section: WallTileTuningSliderSection.SideCaramel,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
   {
     key: WallTileTuningKey.SideCaramelGreen,
-    label: 'Side caramel green',
+    label: 'Green',
+    section: WallTileTuningSliderSection.SideCaramel,
     min: 0,
     max: 1,
     step: 0.01,
   },
   {
     key: WallTileTuningKey.SideCaramelBlue,
-    label: 'Side caramel blue',
+    label: 'Blue',
+    section: WallTileTuningSliderSection.SideCaramel,
     min: 0,
     max: 1,
     step: 0.01,
   },
-  { key: WallTileTuningKey.SideTopRed, label: 'Side top red', min: 0, max: 1, step: 0.01 },
-  { key: WallTileTuningKey.SideTopGreen, label: 'Side top green', min: 0, max: 1, step: 0.01 },
-  { key: WallTileTuningKey.SideTopBlue, label: 'Side top blue', min: 0, max: 1, step: 0.01 },
-  { key: WallTileTuningKey.TopRed, label: 'Top face red', min: 0, max: 1, step: 0.01 },
-  { key: WallTileTuningKey.TopGreen, label: 'Top face green', min: 0, max: 1, step: 0.01 },
-  { key: WallTileTuningKey.TopBlue, label: 'Top face blue', min: 0, max: 1, step: 0.01 },
+  {
+    key: WallTileTuningKey.TopCaramelRed,
+    label: 'Red',
+    section: WallTileTuningSliderSection.TopCaramel,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
+  {
+    key: WallTileTuningKey.TopCaramelGreen,
+    label: 'Green',
+    section: WallTileTuningSliderSection.TopCaramel,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
+  {
+    key: WallTileTuningKey.TopCaramelBlue,
+    label: 'Blue',
+    section: WallTileTuningSliderSection.TopCaramel,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
+  {
+    key: WallTileTuningKey.TopFaceRed,
+    label: 'Red',
+    section: WallTileTuningSliderSection.TopFace,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
+  {
+    key: WallTileTuningKey.TopFaceGreen,
+    label: 'Green',
+    section: WallTileTuningSliderSection.TopFace,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
+  {
+    key: WallTileTuningKey.TopFaceBlue,
+    label: 'Blue',
+    section: WallTileTuningSliderSection.TopFace,
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
 ];
 
 export function createDefaultWallTileTuning(): WallTileTuningValues {
@@ -77,12 +151,12 @@ export function createDefaultWallTileTuning(): WallTileTuningValues {
     [WallTileTuningKey.SideCaramelRed]: DEFAULT_WALL_SIDE_CARAMEL_COLOR.red,
     [WallTileTuningKey.SideCaramelGreen]: DEFAULT_WALL_SIDE_CARAMEL_COLOR.green,
     [WallTileTuningKey.SideCaramelBlue]: DEFAULT_WALL_SIDE_CARAMEL_COLOR.blue,
-    [WallTileTuningKey.SideTopRed]: DEFAULT_WALL_SIDE_TOP_COLOR.red,
-    [WallTileTuningKey.SideTopGreen]: DEFAULT_WALL_SIDE_TOP_COLOR.green,
-    [WallTileTuningKey.SideTopBlue]: DEFAULT_WALL_SIDE_TOP_COLOR.blue,
-    [WallTileTuningKey.TopRed]: DEFAULT_WALL_TOP_FACE_COLOR.red,
-    [WallTileTuningKey.TopGreen]: DEFAULT_WALL_TOP_FACE_COLOR.green,
-    [WallTileTuningKey.TopBlue]: DEFAULT_WALL_TOP_FACE_COLOR.blue,
+    [WallTileTuningKey.TopCaramelRed]: DEFAULT_WALL_TOP_CARAMEL_COLOR.red,
+    [WallTileTuningKey.TopCaramelGreen]: DEFAULT_WALL_TOP_CARAMEL_COLOR.green,
+    [WallTileTuningKey.TopCaramelBlue]: DEFAULT_WALL_TOP_CARAMEL_COLOR.blue,
+    [WallTileTuningKey.TopFaceRed]: DEFAULT_WALL_TOP_FACE_COLOR.red,
+    [WallTileTuningKey.TopFaceGreen]: DEFAULT_WALL_TOP_FACE_COLOR.green,
+    [WallTileTuningKey.TopFaceBlue]: DEFAULT_WALL_TOP_FACE_COLOR.blue,
   };
 }
 

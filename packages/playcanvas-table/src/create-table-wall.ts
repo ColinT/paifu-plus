@@ -2,12 +2,8 @@ import { type AppBase, Entity, type StandardMaterial, type Vec3 } from 'playcanv
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
-import {
-  applyWallTileBodyMaterials,
-  applyWallTileTopMaterial,
-} from './apply-wall-tile-materials.js';
+import { applyWallTileMaterials } from './apply-wall-tile-materials.js';
 import { getWallTileTuningValues } from './table-wall-tile-tuning.js';
-import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   getWallDrawOrderIndex,
   getWallTileLocalEulerAngles,
@@ -22,6 +18,8 @@ import {
 type WallPoolSlot = {
   readonly drawOrderIndex: number;
   readonly entity: Entity;
+  readonly sideCaramelMaterial: StandardMaterial;
+  readonly topCaramelMaterial: StandardMaterial;
   readonly topFaceMaterial: StandardMaterial;
 };
 
@@ -66,6 +64,8 @@ export function createTableWall(
         pool.push({
           drawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           entity,
+          sideCaramelMaterial: build.sideCaramelMaterial,
+          topCaramelMaterial: build.topCaramelMaterial,
           topFaceMaterial: build.topFaceMaterial,
         });
       }
@@ -81,11 +81,10 @@ export function createTableWall(
   function setWallTileMaterials(): void {
     const tuning = getWallTileTuningValues();
     for (const poolSlot of pool) {
-      applyWallTileTopMaterial(poolSlot.topFaceMaterial, tuning);
-      const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.entity);
-      applyWallTileBodyMaterials(
-        bodyMaterials.caramelMaterial,
-        bodyMaterials.creamMaterial,
+      applyWallTileMaterials(
+        poolSlot.sideCaramelMaterial,
+        poolSlot.topCaramelMaterial,
+        poolSlot.topFaceMaterial,
         tuning,
       );
     }

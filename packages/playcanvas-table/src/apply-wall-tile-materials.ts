@@ -30,7 +30,33 @@ function applyWallUnlitSolidMaterial(
   material.update();
 }
 
-export function applyWallTileTopMaterial(
+export function applyWallTileSideCaramelMaterial(
+  material: StandardMaterial,
+  tuning: WallTileTuningValues = getWallTileTuningValues(),
+): void {
+  const sideCaramelColor = getWallColorFromTuning(
+    tuning,
+    WallTileTuningKey.SideCaramelRed,
+    WallTileTuningKey.SideCaramelGreen,
+    WallTileTuningKey.SideCaramelBlue,
+  );
+  applyWallUnlitSolidMaterial(material, sideCaramelColor, tuning);
+}
+
+export function applyWallTileTopCaramelMaterial(
+  material: StandardMaterial,
+  tuning: WallTileTuningValues = getWallTileTuningValues(),
+): void {
+  const topCaramelColor = getWallColorFromTuning(
+    tuning,
+    WallTileTuningKey.TopCaramelRed,
+    WallTileTuningKey.TopCaramelGreen,
+    WallTileTuningKey.TopCaramelBlue,
+  );
+  applyWallUnlitSolidMaterial(material, topCaramelColor, tuning);
+}
+
+export function applyWallTileTopFaceMaterial(
   material: StandardMaterial,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
@@ -39,58 +65,44 @@ export function applyWallTileTopMaterial(
   material.blendType = BLEND_NORMAL;
   const topFaceColor = getWallColorFromTuning(
     tuning,
-    WallTileTuningKey.TopRed,
-    WallTileTuningKey.TopGreen,
-    WallTileTuningKey.TopBlue,
+    WallTileTuningKey.TopFaceRed,
+    WallTileTuningKey.TopFaceGreen,
+    WallTileTuningKey.TopFaceBlue,
   );
   applyWallUnlitSolidMaterial(material, topFaceColor, tuning);
-}
-
-export function createWallTileTopMaterial(
-  tuning: WallTileTuningValues = getWallTileTuningValues(),
-): StandardMaterial {
-  const material = new StandardMaterial();
-  applyWallTileTopMaterial(material, tuning);
-  return material;
 }
 
 export function createWallTileSideCaramelMaterial(
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): StandardMaterial {
   const material = new StandardMaterial();
-  applyWallTileBodyMaterials(material, undefined, tuning);
+  applyWallTileSideCaramelMaterial(material, tuning);
   return material;
 }
 
-export function createWallTileSideTopMaterial(
+export function createWallTileTopCaramelMaterial(
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): StandardMaterial {
   const material = new StandardMaterial();
-  applyWallTileBodyMaterials(undefined, material, tuning);
+  applyWallTileTopCaramelMaterial(material, tuning);
   return material;
 }
 
-export function applyWallTileBodyMaterials(
-  caramelMaterial: StandardMaterial | undefined,
-  creamMaterial: StandardMaterial | undefined,
+export function createWallTileTopFaceMaterial(
+  tuning: WallTileTuningValues = getWallTileTuningValues(),
+): StandardMaterial {
+  const material = new StandardMaterial();
+  applyWallTileTopFaceMaterial(material, tuning);
+  return material;
+}
+
+export function applyWallTileMaterials(
+  sideCaramelMaterial: StandardMaterial,
+  topCaramelMaterial: StandardMaterial,
+  topFaceMaterial: StandardMaterial,
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
-  if (caramelMaterial instanceof StandardMaterial) {
-    const sideCaramelColor = getWallColorFromTuning(
-      tuning,
-      WallTileTuningKey.SideCaramelRed,
-      WallTileTuningKey.SideCaramelGreen,
-      WallTileTuningKey.SideCaramelBlue,
-    );
-    applyWallUnlitSolidMaterial(caramelMaterial, sideCaramelColor, tuning);
-  }
-  if (creamMaterial instanceof StandardMaterial) {
-    const sideTopColor = getWallColorFromTuning(
-      tuning,
-      WallTileTuningKey.SideTopRed,
-      WallTileTuningKey.SideTopGreen,
-      WallTileTuningKey.SideTopBlue,
-    );
-    applyWallUnlitSolidMaterial(creamMaterial, sideTopColor, tuning);
-  }
+  applyWallTileSideCaramelMaterial(sideCaramelMaterial, tuning);
+  applyWallTileTopCaramelMaterial(topCaramelMaterial, tuning);
+  applyWallTileTopFaceMaterial(topFaceMaterial, tuning);
 }

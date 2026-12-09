@@ -1,6 +1,8 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import {
+  WALL_TILE_TUNING_SECTION_TITLE,
+  WALL_TILE_TUNING_SLIDER_SECTION_ORDER,
   WALL_TILE_TUNING_SLIDER_SPECS,
   WallTileTuningKey,
   type WallTileTuningValues,
@@ -15,21 +17,24 @@ import {
         <strong>Wall tile tuning</strong>
         <button type="button" (click)="reset.emit()">Reset</button>
       </div>
-      @for (spec of sliderSpecs; track spec.key) {
-        <label class="wall-tuning-row">
-          <span class="wall-tuning-row__label">{{ spec.label }}</span>
-          <input
-            type="range"
-            [min]="spec.min"
-            [max]="spec.max"
-            [step]="spec.step"
-            [value]="tuningValues()[spec.key]"
-            (input)="onSliderInput(spec.key, $event)"
-          />
-          <span class="wall-tuning-row__value">{{
-            tuningValues()[spec.key] | number: '1.2-2'
-          }}</span>
-        </label>
+      @for (section of sliderSections; track section.section) {
+        <h3 class="wall-tuning-section-title">{{ section.title }}</h3>
+        @for (spec of section.specs; track spec.key) {
+          <label class="wall-tuning-row">
+            <span class="wall-tuning-row__label">{{ spec.label }}</span>
+            <input
+              type="range"
+              [min]="spec.min"
+              [max]="spec.max"
+              [step]="spec.step"
+              [value]="tuningValues()[spec.key]"
+              (input)="onSliderInput(spec.key, $event)"
+            />
+            <span class="wall-tuning-row__value">{{
+              tuningValues()[spec.key] | number: '1.2-2'
+            }}</span>
+          </label>
+        }
       }
     </aside>
   `,
@@ -59,6 +64,19 @@ import {
       justify-content: space-between;
       gap: 0.5rem;
       margin-bottom: 0.15rem;
+    }
+
+    .wall-tuning-section-title {
+      margin: 0.35rem 0 0;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #aeb4bd;
+    }
+
+    .wall-tuning-section-title:first-of-type {
+      margin-top: 0;
     }
 
     .wall-tuning-panel__header button {
@@ -98,7 +116,11 @@ export class TableWallTileTuningDebugPanelComponent {
   readonly tuningChange = output<{ key: WallTileTuningKey; value: number }>();
   readonly reset = output<void>();
 
-  readonly sliderSpecs = WALL_TILE_TUNING_SLIDER_SPECS;
+  readonly sliderSections = WALL_TILE_TUNING_SLIDER_SECTION_ORDER.map((section) => ({
+    section,
+    title: WALL_TILE_TUNING_SECTION_TITLE[section],
+    specs: WALL_TILE_TUNING_SLIDER_SPECS.filter((spec) => spec.section === section),
+  }));
 
   onSliderInput(key: WallTileTuningKey, event: Event): void {
     const target = event.target;
