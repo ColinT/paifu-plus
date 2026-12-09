@@ -12,6 +12,7 @@ import {
   getWallTileLocalPosition,
   isWallSlotRemaining,
   WALL_SIDE_COUNT,
+  WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
   WALL_TILE_LAYER_BOTTOM,
   WALL_TILE_LAYER_TOP,
@@ -72,7 +73,6 @@ export function createTableWall(
     }
   }
 
-  let wallRemainingAtHandStart: number | null = null;
   let wallBreakRotationOffset = 0;
 
   function setWallBreak(breakSideIndex: number, breakStackIndexFromPlayerRight: number): void {
@@ -82,11 +82,13 @@ export function createTableWall(
     );
   }
 
+  /**
+   * @param wallRemaining Live tiles left to draw, counting from right after the break (same
+   * number as `kyoku.wallRemaining`); the dealt starting hands are already drawn from that point,
+   * so the wall shows missing tiles starting at the break as soon as the hand is dealt.
+   */
   function setWallRemaining(wallRemaining: number): void {
-    if (wallRemainingAtHandStart === null || wallRemaining > wallRemainingAtHandStart) {
-      wallRemainingAtHandStart = wallRemaining;
-    }
-    const tilesDrawnFromLiveWall = wallRemainingAtHandStart - wallRemaining;
+    const tilesDrawnFromLiveWall = WALL_SLOT_COUNT - wallRemaining;
     for (const poolSlot of pool) {
       const drawOrderIndex = getWallSlotDrawOrderIndexFromBreak(
         poolSlot.canonicalDrawOrderIndex,
