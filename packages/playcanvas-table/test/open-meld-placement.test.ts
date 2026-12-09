@@ -8,7 +8,6 @@ import {
   getOpenMeldTileCenterWorldXZ,
   getOpenMeldTileFootprintAlongPlayerRight,
 } from '../src/open-meld-placement.js';
-import { getDiscardColumnPitchWorld } from '../src/discard-pond-placement.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
 import { MeldKind } from '@paifu/game-protocol';
 import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
@@ -82,17 +81,19 @@ describe('open meld placement', () => {
     const rotatedSpan = getOpenMeldSetSpanAlongPlayerRight(withRotatedCenter.tiles);
     expect(rotatedSpan).toBeGreaterThan(uniformSpan);
 
-    const pitch = getDiscardColumnPitchWorld();
     const center0 = getOpenMeldTileCenterOffsetAlongPlayerRightInSet(withRotatedCenter.tiles, 0);
     const center1 = getOpenMeldTileCenterOffsetAlongPlayerRightInSet(withRotatedCenter.tiles, 1);
     const center2 = getOpenMeldTileCenterOffsetAlongPlayerRightInSet(withRotatedCenter.tiles, 2);
-    const gap01 = center1 - center0;
-    const gap12 = center2 - center1;
-    const minGap01 =
+    const centerDistance01 = center1 - center0;
+    const centerDistance12 = center2 - center1;
+    const minCenterDistance01 =
       getOpenMeldTileFootprintAlongPlayerRight(TableOpenMeldTileOrientation.FaceUp) * 0.5 +
       getOpenMeldTileFootprintAlongPlayerRight(TableOpenMeldTileOrientation.CalledInPlane) * 0.5;
-    expect(gap01).toBeGreaterThanOrEqual(minGap01 - 1e-6);
-    expect(gap01).toBeGreaterThan(pitch * 0.9);
-    expect(gap12).toBeGreaterThan(pitch * 0.9);
+    const minCenterDistance12 =
+      getOpenMeldTileFootprintAlongPlayerRight(TableOpenMeldTileOrientation.CalledInPlane) * 0.5 +
+      getOpenMeldTileFootprintAlongPlayerRight(TableOpenMeldTileOrientation.FaceUp) * 0.5;
+    expect(centerDistance01).toBeGreaterThanOrEqual(minCenterDistance01 - 1e-6);
+    expect(centerDistance12).toBeGreaterThanOrEqual(minCenterDistance12 - 1e-6);
+    expect(centerDistance01).toBeLessThan(minCenterDistance01 + 0.01);
   });
 });

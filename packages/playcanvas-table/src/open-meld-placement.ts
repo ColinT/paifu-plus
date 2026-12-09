@@ -7,7 +7,6 @@ import {
   DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_WIDTH,
-  getDiscardColumnPitchWorld,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
   getDiscardRowPitchWorld,
@@ -28,8 +27,11 @@ const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
+/** Tight gap between tiles in one open meld (discard ponds use a wider column pitch). */
+const OPEN_MELD_TILE_GAP_ALONG_PLAYER_RIGHT = 0.001;
+
 function getOpenMeldGapAlongPlayerRight(): number {
-  return getDiscardColumnPitchWorld() - DISCARD_TILE_WORLD_WIDTH;
+  return OPEN_MELD_TILE_GAP_ALONG_PLAYER_RIGHT;
 }
 
 /** Footprint extent along the hand row when the tile is laid on the felt. */
