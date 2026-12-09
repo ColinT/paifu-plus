@@ -1,8 +1,5 @@
-import { HAND_TILE_BACK_COLOR, HAND_TILE_TOP_CREAM_COLOR } from './hand-tile-materials.js';
-import {
-  DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN,
-  DISCARD_TILE_SIDE_CREAM_COLOR_GAIN,
-} from './tile-dimensions.js';
+import { HAND_TILE_TOP_CREAM_COLOR } from './hand-tile-materials.js';
+import { DISCARD_TILE_SIDE_CARAMEL_COLOR_GAIN } from './tile-dimensions.js';
 
 export enum WallTileTuningKey {
   UnlitEmissiveIntensity = 'unlitEmissiveIntensity',
