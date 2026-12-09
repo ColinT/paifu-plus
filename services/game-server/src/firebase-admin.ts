@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
-import { getAuth, type Auth } from 'firebase-admin/auth';
+import type { ServiceAccount } from 'firebase-admin/app';
+import {
+  getFirebaseAuth,
+  initializeFirebaseAdmin as initializeOAuthExchangeFirebaseAdmin,
+} from '@paifu/oauth-exchange';
 import { gameServerRoot } from './environment/game-server-paths.js';
 
-let isInitialized = false;
+export { getFirebaseAuth };
 
 export interface FirebaseAdminCredentials {
   serviceAccountJson: string | null;
@@ -29,24 +32,9 @@ function loadServiceAccount(credentials: FirebaseAdminCredentials): ServiceAccou
 }
 
 export function initializeFirebaseAdmin(credentials: FirebaseAdminCredentials): boolean {
-  if (isInitialized || getApps().length > 0) {
-    isInitialized = true;
-    return true;
-  }
-
   const serviceAccount = loadServiceAccount(credentials);
   if (!serviceAccount) {
     return false;
   }
-
-  initializeApp({ credential: cert(serviceAccount) });
-  isInitialized = true;
-  return true;
-}
-
-export function getFirebaseAuth(): Auth | null {
-  if (getApps().length === 0) {
-    return null;
-  }
-  return getAuth();
+  return initializeOAuthExchangeFirebaseAdmin(serviceAccount);
 }

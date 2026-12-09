@@ -1,6 +1,6 @@
 import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
+import { FirebaseApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { provideRouter } from '@angular/router';
 import { isFirebaseConfigured } from '../environments/firebase';
@@ -11,7 +11,10 @@ import { TwitchAuthenticationProvider } from './core/authentication/twitch-authe
 import { routes } from './app.routes';
 
 const firebaseProviders = isFirebaseConfigured
-  ? [provideFirebaseApp(() => initializeApp(environment.firebase)), provideAuth(() => getAuth())]
+  ? [
+      provideFirebaseApp(() => initializeApp(environment.firebase)),
+      provideAuth(() => getAuth(inject(FirebaseApp))),
+    ]
   : [];
 
 export const appConfig: ApplicationConfig = {
