@@ -1,26 +1,17 @@
 import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
-import { HAND_TILE_BACK_COLOR, HAND_TILE_TOP_CREAM_COLOR } from './hand-tile-materials.js';
 import {
   getWallTileTuningValues,
   WallTileTuningKey,
   type WallTileTuningValues,
 } from './table-wall-tile-tuning.js';
 
-function scaleColor(base: Color, gain: number): Color {
-  return new Color(base.r * gain, base.g * gain, base.b * gain);
-}
-
-function getWallTopFaceColor(tuning: WallTileTuningValues): Color {
-  const base = new Color(
-    tuning[WallTileTuningKey.TopCreamRed],
-    tuning[WallTileTuningKey.TopCreamGreen],
-    tuning[WallTileTuningKey.TopCreamBlue],
-  );
-  return new Color(
-    base.r * tuning[WallTileTuningKey.TopFaceTintRed],
-    base.g * tuning[WallTileTuningKey.TopFaceTintGreen],
-    base.b * tuning[WallTileTuningKey.TopFaceTintBlue],
-  );
+function getWallColorFromTuning(
+  tuning: WallTileTuningValues,
+  redKey: WallTileTuningKey,
+  greenKey: WallTileTuningKey,
+  blueKey: WallTileTuningKey,
+): Color {
+  return new Color(tuning[redKey], tuning[greenKey], tuning[blueKey]);
 }
 
 function applyWallUnlitSolidMaterial(
@@ -46,7 +37,13 @@ export function applyWallTileTopMaterial(
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;
-  applyWallUnlitSolidMaterial(material, getWallTopFaceColor(tuning), tuning);
+  const topFaceColor = getWallColorFromTuning(
+    tuning,
+    WallTileTuningKey.TopRed,
+    WallTileTuningKey.TopGreen,
+    WallTileTuningKey.TopBlue,
+  );
+  applyWallUnlitSolidMaterial(material, topFaceColor, tuning);
 }
 
 export function createWallTileTopMaterial(
@@ -63,17 +60,21 @@ export function applyWallTileBodyMaterials(
   tuning: WallTileTuningValues = getWallTileTuningValues(),
 ): void {
   if (caramelMaterial instanceof StandardMaterial) {
-    applyWallUnlitSolidMaterial(
-      caramelMaterial,
-      scaleColor(HAND_TILE_BACK_COLOR, tuning[WallTileTuningKey.SideCaramelGain]),
+    const sideCaramelColor = getWallColorFromTuning(
       tuning,
+      WallTileTuningKey.SideCaramelRed,
+      WallTileTuningKey.SideCaramelGreen,
+      WallTileTuningKey.SideCaramelBlue,
     );
+    applyWallUnlitSolidMaterial(caramelMaterial, sideCaramelColor, tuning);
   }
   if (creamMaterial instanceof StandardMaterial) {
-    applyWallUnlitSolidMaterial(
-      creamMaterial,
-      scaleColor(HAND_TILE_TOP_CREAM_COLOR, tuning[WallTileTuningKey.SideCreamGain]),
+    const sideTopColor = getWallColorFromTuning(
       tuning,
+      WallTileTuningKey.SideTopRed,
+      WallTileTuningKey.SideTopGreen,
+      WallTileTuningKey.SideTopBlue,
     );
+    applyWallUnlitSolidMaterial(creamMaterial, sideTopColor, tuning);
   }
 }
