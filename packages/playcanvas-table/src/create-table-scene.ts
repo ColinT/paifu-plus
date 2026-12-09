@@ -24,6 +24,7 @@ import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
+import { createTableSeatOpenMelds } from './create-table-seat-open-melds.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
@@ -107,6 +108,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
+  const seatOpenMelds = createTableSeatOpenMelds(
+    tileTextureCache,
+    compassSeats.getSeatAnchor,
+    sharedDiscardMeshes,
+  );
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
@@ -151,6 +157,12 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
     seatHands.setSeatHands(viewModel.seats, selfCompassSeatIndex, viewModel.normalHandSize);
+    seatOpenMelds.setSeatOpenMelds(
+      viewModel.seats,
+      selfCompassSeatIndex,
+      viewModel.handTiles.length,
+      viewModel.normalHandSize,
+    );
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);

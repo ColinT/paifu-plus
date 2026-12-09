@@ -1,6 +1,24 @@
-import type { OriginalSeat, TileId, Wind } from '@paifu/game-protocol';
+import { MeldKind, type OriginalSeat, type TileId, type Wind } from '@paifu/game-protocol';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
+
+/** How a tile in an open meld is oriented on the table. */
+export enum TableOpenMeldTileOrientation {
+  Standing = 'standing',
+  /** Laid sideways to mark the called discard (chi / pon). */
+  CalledSideways = 'calledSideways',
+}
+
+export type TableOpenMeldTile = {
+  readonly tileId: TileId;
+  readonly displayLabel: string;
+  readonly orientation: TableOpenMeldTileOrientation;
+};
+
+export type TableOpenMeld = {
+  readonly kind: MeldKind.Chi | MeldKind.Pon;
+  readonly tiles: readonly TableOpenMeldTile[];
+};
 
 export type TableHandTile = {
   readonly tileId: TileId;
@@ -29,6 +47,8 @@ export type TableSeatView = {
   readonly discards: readonly TableDiscardPondTile[];
   /** Opponent concealed slots for this viewer (empty for self; 3D row at the seat). */
   readonly concealedHand: readonly TableSeatConcealedSlot[];
+  /** Face-up open melds beside the hand row (all seats, including self). */
+  readonly openMelds: readonly TableOpenMeld[];
 };
 
 export type { TableSeatConcealedSlot };

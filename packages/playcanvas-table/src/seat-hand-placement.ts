@@ -102,7 +102,7 @@ function getSeatHandRowRightEndCenterOffset(rowSpan: number, slotPitch: number):
   return (rowSpan - slotPitch) / 2;
 }
 
-function getSeatHandSlotOffsetAlongPlayerRight(
+export function getSeatHandSlotOffsetAlongPlayerRight(
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,

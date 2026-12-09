@@ -19,6 +19,7 @@ import {
   type TableViewModel,
 } from '@paifu/playcanvas-table';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
+import { mapPlayerOpenMeldsForTable } from './map-player-open-melds-for-table.js';
 
 function getTableSeatConcealedHandForPlayer(
   player: Player,
@@ -116,6 +117,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
         isOccupied: false,
         discards: [],
         concealedHand: [],
+        openMelds: [],
       };
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
@@ -134,6 +136,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       isOccupied: true,
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
+      openMelds: mapPlayerOpenMeldsForTable(seatState.player),
     };
   });
 

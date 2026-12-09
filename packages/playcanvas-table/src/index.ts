@@ -5,9 +5,12 @@ export {
 } from './create-table-scene.js';
 export {
   HandTileSlotKind,
+  TableOpenMeldTileOrientation,
   type TableDiceRoll,
   type TableDiscardPondTile,
   type TableHandTile,
+  type TableOpenMeld,
+  type TableOpenMeldTile,
   type TableSeatConcealedSlot,
   type TableSeatView,
   type TableViewModel,
