@@ -51,7 +51,7 @@ export function createDefaultTableCameraTuning(): TableCameraTuningValues {
     [TableCameraTuningKey.FieldOfViewDegrees]: 34,
     [TableCameraTuningKey.DistanceBehindSeat]: 2.45,
     [TableCameraTuningKey.HeightAboveFelt]: 5.35,
-    [TableCameraTuningKey.LookDistanceTowardCenterFromSeat]: 2.7,
+    [TableCameraTuningKey.LookDistanceTowardCenterFromSeat]: 2.6,
   };
 }
 
