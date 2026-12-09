@@ -120,7 +120,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.updateMarkers(viewModel);
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
+    discardPonds.setDiscardPondFaceMaterials();
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
+    tableWall.setWallTileMaterials();
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles);

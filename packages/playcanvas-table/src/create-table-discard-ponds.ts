@@ -8,12 +8,11 @@ import {
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
+  applyDiscardPondTileBodyMaterials,
   createDiscardPondTileFaceMaterial,
-  getDiscardTileSideCaramelColor,
-  getDiscardTileSideCreamColor,
   setDiscardPondTileFaceMaterial,
-  setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
+import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   createDiscardPondTile3D,
   createSharedDiscardPondTileMeshes,
@@ -156,22 +155,8 @@ export function createTableDiscardPonds(
       if (poolSlot.faceMaterial !== undefined) {
         setDiscardPondTileFaceMaterial(poolSlot.faceMaterial, poolSlot.isTsumogiri);
       }
-      let bodyRender: Entity['render'] = undefined;
-      for (const child of poolSlot.entity.children) {
-        if (child instanceof Entity && child.name === 'body') {
-          bodyRender = child.render;
-          break;
-        }
-      }
-      const bodyMeshInstances = bodyRender?.meshInstances ?? [];
-      const caramelMaterial = bodyMeshInstances[0]?.material;
-      if (caramelMaterial instanceof StandardMaterial) {
-        setHandTileSolidColorMaterial(caramelMaterial, getDiscardTileSideCaramelColor());
-      }
-      const creamMaterial = bodyMeshInstances[1]?.material;
-      if (creamMaterial instanceof StandardMaterial) {
-        setHandTileSolidColorMaterial(creamMaterial, getDiscardTileSideCreamColor());
-      }
+      const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.entity);
+      applyDiscardPondTileBodyMaterials(bodyMaterials.caramelMaterial, bodyMaterials.creamMaterial);
     }
   }
 

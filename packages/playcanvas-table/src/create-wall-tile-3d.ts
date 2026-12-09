@@ -1,33 +1,26 @@
-import { Entity, MeshInstance, type StandardMaterial } from 'playcanvas';
+import { type AppBase, Entity, MeshInstance, type StandardMaterial } from 'playcanvas';
 import {
-  DISCARD_TILE_TOP_FACE_LIFT,
+  createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
-import { createHandTileTopCreamMaterial } from './hand-tile-materials.js';
+import { createDiscardPondBlankTopMaterial } from './hand-tile-materials.js';
 
-/** Concealed wall tile (blank cream top). Root rotation matches discard pond. */
+export type WallTile3DBuild = {
+  readonly root: Entity;
+  readonly topFaceMaterial: StandardMaterial;
+};
+
+/** Same mesh and body materials as discard pond; blank top uses pond face emissive. */
 export function createWallTile3D(
+  application: AppBase,
   sharedMeshes: SharedDiscardPondTileMeshes,
-  caramelMaterial: StandardMaterial,
-  creamMaterial: StandardMaterial,
-): Entity {
-  const root = new Entity('wall-tile-3d');
-
-  const bodyEntity = new Entity('body');
-  bodyEntity.addComponent('render', {
-    meshInstances: [
-      new MeshInstance(sharedMeshes.lowerBodyMesh, caramelMaterial),
-      new MeshInstance(sharedMeshes.upperBodyMesh, creamMaterial),
-    ],
-  });
-  root.addChild(bodyEntity);
-
-  const topFaceEntity = new Entity('top-face');
-  topFaceEntity.setLocalPosition(0, DISCARD_TILE_TOP_FACE_LIFT, 0);
-  topFaceEntity.addComponent('render', {
-    meshInstances: [new MeshInstance(sharedMeshes.topFaceMesh, createHandTileTopCreamMaterial())],
-  });
-  root.addChild(topFaceEntity);
-
-  return root;
+): WallTile3DBuild {
+  const build = createDiscardPondTile3D(application, sharedMeshes);
+  const topFaceMaterial = createDiscardPondBlankTopMaterial();
+  const topFaceRender = build.topFaceEntity.render;
+  if (topFaceRender !== undefined) {
+    topFaceRender.meshInstances = [new MeshInstance(sharedMeshes.topFaceMesh, topFaceMaterial)];
+  }
+  build.root.name = 'wall-tile-3d';
+  return { root: build.root, topFaceMaterial };
 }

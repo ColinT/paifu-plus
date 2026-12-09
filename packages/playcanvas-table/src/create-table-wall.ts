@@ -1,14 +1,15 @@
-import { type AppBase, Entity } from 'playcanvas';
-import {
-  createDiscardTileSideCaramelMaterial,
-  createDiscardTileSideCreamMaterial,
-} from './hand-tile-materials.js';
+import { type AppBase, Entity, type StandardMaterial } from 'playcanvas';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
   getDiscardPondTileEulerAnglesForSeat,
 } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
+import {
+  applyDiscardPondTileBodyMaterials,
+  setDiscardPondBlankTopMaterial,
+} from './hand-tile-materials.js';
+import { getDiscardPondTileBodyMaterials } from './get-discard-pond-tile-body-materials.js';
 import {
   getWallDrawOrderIndex,
   getWallStackCenterWorldXZ,
@@ -23,10 +24,12 @@ import {
 type WallPoolSlot = {
   readonly drawOrderIndex: number;
   readonly entity: Entity;
+  readonly topFaceMaterial: StandardMaterial;
 };
 
 export type TableWallSetup = {
   readonly setWallRemaining: (wallRemaining: number) => void;
+  readonly setWallTileMaterials: () => void;
 };
 
 export function createTableWall(application: AppBase): TableWallSetup {
@@ -34,8 +37,6 @@ export function createTableWall(application: AppBase): TableWallSetup {
   application.root.addChild(root);
 
   const sharedMeshes = createSharedDiscardPondTileMeshes(application);
-  const caramelMaterial = createDiscardTileSideCaramelMaterial();
-  const creamMaterial = createDiscardTileSideCreamMaterial();
   const pool: WallPoolSlot[] = [];
   const layers = [WALL_TILE_LAYER_BOTTOM, WALL_TILE_LAYER_TOP];
 
@@ -48,7 +49,8 @@ export function createTableWall(application: AppBase): TableWallSetup {
     for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
       const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
       for (const layerIndex of layers) {
-        const entity = createWallTile3D(sharedMeshes, caramelMaterial, creamMaterial);
+        const build = createWallTile3D(application, sharedMeshes);
+        const entity = build.root;
         entity.name = `wall-${sideIndex}-${stackIndex}-${layerIndex}`;
         entity.enabled = false;
         entity.setPosition(center.x, getWallTileWorldY(layerIndex), center.z);
@@ -57,6 +59,7 @@ export function createTableWall(application: AppBase): TableWallSetup {
         pool.push({
           drawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           entity,
+          topFaceMaterial: build.topFaceMaterial,
         });
       }
     }
@@ -68,5 +71,15 @@ export function createTableWall(application: AppBase): TableWallSetup {
     }
   }
 
-  return { setWallRemaining };
+  function setWallTileMaterials(): void {
+    for (const poolSlot of pool) {
+      setDiscardPondBlankTopMaterial(poolSlot.topFaceMaterial);
+      const bodyMaterials = getDiscardPondTileBodyMaterials(poolSlot.entity);
+      applyDiscardPondTileBodyMaterials(bodyMaterials.caramelMaterial, bodyMaterials.creamMaterial);
+    }
+  }
+
+  setWallTileMaterials();
+
+  return { setWallRemaining, setWallTileMaterials };
 }
