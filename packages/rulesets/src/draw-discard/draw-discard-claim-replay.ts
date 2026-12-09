@@ -158,13 +158,15 @@ function getWinningClaimSeat(
   return winningSeat;
 }
 
-function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard): void {
+/** Pops the claimed tile off the discarder's pond and reports whether it was a tsumogiri discard. */
+function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard): boolean {
   const discarder = state.players[lastDiscard.seat];
   const pondEntry = discarder.discards[discarder.discards.length - 1];
   if (pondEntry === undefined || pondEntry.tile !== lastDiscard.tile) {
     throw new Error('called tile is not the latest discard');
   }
   discarder.discards.pop();
+  return pondEntry.tsumogiri;
 }
 
 function applyWinningOpenCall(
@@ -177,6 +179,7 @@ function applyWinningOpenCall(
   const calledTile = lastDiscard.tile;
   const seatRelation = getOpenCallSeatRelation(winnerSeat, lastDiscard.seat);
   const calledTileSlotIndex = getCalledTileSlotIndexForSeatRelation(seatRelation);
+  const calledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);
   let meld: PlayerOpenMeld;
 
   if (wireAction.kind === GameActionKind.Pon) {
@@ -185,6 +188,7 @@ function applyWinningOpenCall(
       kind: MeldKind.Pon,
       tiles: [calledTile, calledTile, calledTile],
       calledTileIndex: calledTileSlotIndex,
+      calledTileTsumogiri,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else if (wireAction.kind === GameActionKind.Chi) {
@@ -198,13 +202,13 @@ function applyWinningOpenCall(
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles.tiles,
       calledTileIndex: orderedChiMeldTiles.calledTileIndex,
+      calledTileTsumogiri,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else {
     throw new Error(`unsupported open call kind ${wireAction.kind as string}`);
   }
 
-  popLastDiscardFromPond(state, lastDiscard);
   winner.melds = [...winner.melds, meld];
   winner.menzen = false;
   winner.lastDrawnTile = null;

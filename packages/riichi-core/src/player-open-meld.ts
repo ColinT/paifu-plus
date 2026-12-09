@@ -7,6 +7,8 @@ export type PlayerOpenMeld = {
   readonly tiles: readonly [TileId, TileId, TileId];
   /** Index within {@link tiles} of the tile actually taken from the discard. */
   readonly calledTileIndex: number;
+  /** Whether the called tile was a tsumogiri discard (drawn and discarded without entering the hand). */
+  readonly calledTileTsumogiri: boolean;
   readonly fromOriginalSeat: OriginalSeat;
 };
 
@@ -15,6 +17,7 @@ export function playerOpenMeldToSnapshotMeld(meld: PlayerOpenMeld): Meld {
     kind: meld.kind,
     tiles: [...meld.tiles],
     calledTileIndex: meld.calledTileIndex,
+    calledTileTsumogiri: meld.calledTileTsumogiri,
     fromSeat: originalSeatOrdinal(meld.fromOriginalSeat),
   };
 }

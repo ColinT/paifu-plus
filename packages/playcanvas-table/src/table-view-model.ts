@@ -14,6 +14,8 @@ export type TableOpenMeldTile = {
   readonly tileId: TileId;
   readonly displayLabel: string;
   readonly orientation: TableOpenMeldTileOrientation;
+  /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
+  readonly isTsumogiri: boolean;
 };
 
 export type TableOpenMeld = {

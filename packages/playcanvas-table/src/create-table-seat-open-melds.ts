@@ -24,6 +24,7 @@ type OpenMeldPoolSlot = {
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
   tileId: TileId | undefined;
   displayLabel: string;
+  isTsumogiri: boolean;
   faceMaterial: StandardMaterial | undefined;
 };
 
@@ -75,6 +76,7 @@ export function createTableSeatOpenMelds(
       bodyMaterials: build.bodyMaterials,
       tileId: undefined,
       displayLabel: '',
+      isTsumogiri: false,
       faceMaterial: undefined,
     };
     pool.push(poolSlot);
@@ -83,7 +85,7 @@ export function createTableSeatOpenMelds(
 
   function applyTextureToSlot(poolSlot: OpenMeldPoolSlot, texture: Texture): void {
     poolSlot.faceMaterial?.destroy();
-    const material = createDiscardPondTileFaceMaterial(texture, false);
+    const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
     poolSlot.faceMaterial = material;
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
     const topFaceRender = poolSlot.topFaceEntity.render;
@@ -187,6 +189,7 @@ export function createTableSeatOpenMelds(
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.tileId = meldTile.tileId;
           poolSlot.displayLabel = meldTile.displayLabel;
+          poolSlot.isTsumogiri = meldTile.isTsumogiri;
           poolSlot.entity.enabled = true;
           applyMeldTransform(
             poolSlot,

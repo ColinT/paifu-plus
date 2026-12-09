@@ -102,6 +102,7 @@ function parsePlayerMelds(
             meldRecord['calledTileIndex'],
             `player.melds[${meldIndex}].calledTileIndex must be a number`,
           ),
+          calledTileTsumogiri: meldRecord['calledTileTsumogiri'] === true,
           fromSeat: parseNumberOrThrow(
             fromSeat,
             `player.melds[${meldIndex}].fromSeat must be a number`,

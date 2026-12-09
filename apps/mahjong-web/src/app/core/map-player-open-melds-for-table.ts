@@ -18,6 +18,7 @@ function mapWireMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
         tileIndex === calledTileIndex
           ? TableOpenMeldTileOrientation.CalledInPlane
           : TableOpenMeldTileOrientation.FaceUp,
+      isTsumogiri: tileIndex === calledTileIndex && meld.calledTileTsumogiri,
     })),
   };
 }
