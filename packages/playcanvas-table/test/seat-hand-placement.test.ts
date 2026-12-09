@@ -58,6 +58,16 @@ describe('seat hand placement', () => {
     expect(Math.hypot(center.x, center.z)).toBeGreaterThan(WALL_INNER_FACE_FROM_ORIGIN + 0.5);
   });
 
+  it('applies per-seat vertical offset on the felt', () => {
+    replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());
+    const east = COMPASS_SEAT_WORLD_POSITIONS[0]!;
+    const before = getSeatHandTileFeltLocalY(east, 0);
+    setTableSeatHandSeatTuning(0, TableSeatHandSeatTuningKey.FeltLocalYOffset, 0.05);
+    const after = getSeatHandTileFeltLocalY(east, 0);
+    expect(after - before).toBeCloseTo(0.05, 5);
+    replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());
+  });
+
   it('applies per-seat along-player-right tuning to world placement', () => {
     const defaults = createDefaultTableSeatHandTuning();
     replaceTableSeatHandTuningForTest(defaults);

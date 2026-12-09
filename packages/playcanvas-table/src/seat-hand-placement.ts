@@ -87,7 +87,15 @@ export function getSeatHandTileLowestLocalYAfterRotation(rotation: Quat): number
 export function getSeatHandTileFeltLocalY(seatPosition: Vec3, compassSeatIndex: number): number {
   const rotation = getSeatHandTileQuaternionForSeat(seatPosition, compassSeatIndex);
   const lowestLocalY = getSeatHandTileLowestLocalYAfterRotation(rotation);
-  return TABLE_FELT_TOP_Y - seatPosition.y + DISCARD_TILE_FELT_SURFACE_CLEARANCE - lowestLocalY;
+  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const feltLocalYOffset = seatTuning[TableSeatHandSeatTuningKey.FeltLocalYOffset];
+  return (
+    TABLE_FELT_TOP_Y -
+    seatPosition.y +
+    DISCARD_TILE_FELT_SURFACE_CLEARANCE -
+    lowestLocalY +
+    feltLocalYOffset
+  );
 }
 
 function getSeatHandSlotOffsetAlongPlayerRight(

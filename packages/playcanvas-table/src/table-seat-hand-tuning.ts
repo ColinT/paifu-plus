@@ -5,6 +5,7 @@ export enum TableSeatHandGlobalTuningKey {
 export enum TableSeatHandSeatTuningKey {
   AlongPlayerRight = 'alongPlayerRight',
   AlongTowardSeat = 'alongTowardSeat',
+  FeltLocalYOffset = 'feltLocalYOffset',
   StandingPitchDegrees = 'standingPitchDegrees',
   YawOffsetFromDiscardPondDegrees = 'yawOffsetFromDiscardPondDegrees',
   RollDegrees = 'rollDegrees',
@@ -34,6 +35,7 @@ function createDefaultSeatPlacement(): TableSeatHandSeatTuningPlacement {
   return {
     [TableSeatHandSeatTuningKey.AlongPlayerRight]: 0,
     [TableSeatHandSeatTuningKey.AlongTowardSeat]: 0,
+    [TableSeatHandSeatTuningKey.FeltLocalYOffset]: 0,
     [TableSeatHandSeatTuningKey.StandingPitchDegrees]: DEFAULT_SEAT_HAND_STANDING_PITCH_DEGREES,
     [TableSeatHandSeatTuningKey.YawOffsetFromDiscardPondDegrees]:
       DEFAULT_SEAT_HAND_YAW_OFFSET_FROM_DISCARD_POND_DEGREES,
@@ -154,6 +156,15 @@ export function getTableSeatHandTuningSliderSpecs(): readonly TableSeatHandTunin
       min: -0.8,
       max: 0.8,
       step: 0.01,
+    },
+    {
+      scope: TableSeatHandTuningSliderScope.Seat,
+      group: TableSeatHandTuningSliderGroup.Placement,
+      seatKey: TableSeatHandSeatTuningKey.FeltLocalYOffset,
+      label: 'Vertical offset on felt (local Y; positive = up)',
+      min: -0.25,
+      max: 0.25,
+      step: 0.005,
     },
     {
       scope: TableSeatHandTuningSliderScope.Seat,
