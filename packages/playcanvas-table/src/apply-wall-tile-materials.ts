@@ -1,5 +1,9 @@
 import { BLEND_NORMAL, Color, CULLFACE_NONE, StandardMaterial } from 'playcanvas';
 import {
+  getHandTileColorTuningValue,
+  HandTileColorTuningKey,
+} from './table-hand-tile-color-tuning.js';
+import {
   getWallTileTuningValues,
   WallTileTuningKey,
   type WallTileTuningValues,
@@ -30,7 +34,9 @@ function applyWallUnlitSolidMaterial(
   material.useTonemap = false;
   material.useFog = false;
   material.useSkybox = false;
-  material.emissiveIntensity = tuning[WallTileTuningKey.UnlitEmissiveIntensity];
+  material.emissiveIntensity = getHandTileColorTuningValue(
+    HandTileColorTuningKey.UnlitEmissiveIntensity,
+  );
   material.cull = CULLFACE_NONE;
   material.diffuse = color;
   material.emissive = color.clone();

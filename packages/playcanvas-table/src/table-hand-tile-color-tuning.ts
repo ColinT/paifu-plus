@@ -162,9 +162,9 @@ export function getHandTileColorTuningControlSpecs(): readonly HandTileColorTuni
     {
       key: HandTileColorTuningKey.UnlitEmissiveIntensity,
       group: HandTileColorTuningGroup.Rendering,
-      label: 'Unlit emissive intensity',
+      label: 'Material emission',
       min: 0,
-      max: 2,
+      max: 3,
       step: 0.01,
     },
   ];
