@@ -2,53 +2,34 @@
   <a [routerLink]="['/room', roomId()]">← Room</a>
   <span>{{ statusLine() }}</span>
 </header>
-<details class="open-meld-alignment-picker">
-  <summary>Open meld layout (debug)</summary>
-  <label class="open-meld-alignment-picker__slider">
-    Along player right
-    <input
-      type="range"
-      min="-1.5"
-      max="1.5"
-      step="0.01"
-      [value]="openMeldAlongPlayerRight()"
-      (input)="onOpenMeldAlongPlayerRightInput($event)"
-    />
-    {{ openMeldAlongPlayerRight().toFixed(2) }}
-  </label>
-  <label class="open-meld-alignment-picker__slider">
-    Along toward seat
-    <input
-      type="range"
-      min="-1.5"
-      max="1.5"
-      step="0.01"
-      [value]="openMeldAlongTowardSeat()"
-      (input)="onOpenMeldAlongTowardSeatInput($event)"
-    />
-    {{ openMeldAlongTowardSeat().toFixed(2) }}
-  </label>
-  <p class="open-meld-alignment-picker__section-title">Toward-seat edge alignment (pick one)</p>
-  <p class="open-meld-alignment-picker__hint">
-    Current:
-    {{ openMeldTowardSeatAlignmentLabel() }}
-  </p>
-  <div
-    class="open-meld-alignment-picker__buttons"
-    role="group"
-    aria-label="Toward-seat edge alignments"
-  >
-    @for (preset of openMeldAlignmentPresets; track preset.presetId) {
-      <button
-        type="button"
-        class="open-meld-alignment-picker__button"
-        [class.open-meld-alignment-picker__button--active]="isOpenMeldAlignmentPresetActive(preset)"
-        (click)="onOpenMeldAlignmentPreset(preset)"
-      >
-        {{ openMeldAlignmentPresetButtonLabel(preset) }}
-      </button>
-    }
-  </div>
+<details class="open-call-log">
+  <summary>Open call log (debug) · {{ openCallLogEntries().length }}</summary>
+  @if (openCallLogEntries().length === 0) {
+    <p class="open-call-log__empty">No open calls yet.</p>
+  } @else {
+    <table class="open-call-log__table">
+      <thead>
+        <tr>
+          <th>Seat</th>
+          <th>Kind</th>
+          <th>Tiles</th>
+          <th>Called tile</th>
+          <th>From</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of openCallLogEntries(); track entry.key) {
+          <tr>
+            <td>{{ entry.seat }}</td>
+            <td>{{ entry.kind }}</td>
+            <td>{{ entry.tilesLabel }}</td>
+            <td>{{ entry.calledTileLabel }}</td>
+            <td>{{ entry.fromSeat ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </details>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
