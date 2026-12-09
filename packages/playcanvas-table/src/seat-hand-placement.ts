@@ -10,6 +10,7 @@ import {
   TABLE_FELT_TOP_Y,
 } from './tile-dimensions.js';
 import {
+  DISCARD_TILE_LAYOUT_SCALE,
   DISCARD_TILE_WORLD_DEPTH,
   DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
@@ -28,6 +29,25 @@ export const SEAT_HAND_TILE_WORLD_FACE_HEIGHT = DISCARD_TILE_WORLD_DEPTH;
 export const SEAT_HAND_TILE_WORLD_THICKNESS = DISCARD_TILE_WORLD_THICKNESS;
 
 export const SEAT_HAND_TILE_PITCH_ALONG_ROW = SEAT_HAND_TILE_WORLD_WIDTH;
+
+/** Extra gap before the tsumo slot in world units (same scale as {@link DISCARD_TILE_LAYOUT_SCALE}). */
+export const SEAT_HAND_TSUMO_SLOT_GAP_WORLD = HAND_TSUMO_SLOT_GAP_UNITS * DISCARD_TILE_LAYOUT_SCALE;
+
+const SEAT_HAND_TILE_HALF_WIDTH = SEAT_HAND_TILE_WORLD_WIDTH / 2;
+
+const SEAT_HAND_TILE_HALF_FACE_DEPTH = SEAT_HAND_TILE_WORLD_FACE_HEIGHT / 2;
+
+/** Local mesh sits on this Y at the felt-contact edge before rotation. */
+const SEAT_HAND_TILE_MESH_BOTTOM_LOCAL_Y = 0;
+
+const SEAT_HAND_TILE_MESH_TOP_LOCAL_Y = SEAT_HAND_TILE_WORLD_THICKNESS;
+
+const SEAT_HAND_TILE_BOUNDING_BOX_XZ_SIGN_PAIRS: readonly (readonly [number, number])[] = [
+  [-1, -1],
+  [-1, 1],
+  [1, -1],
+  [1, 1],
+];
 
 export function getSeatHandTilePitchAlongRow(): number {
   return SEAT_HAND_TILE_PITCH_ALONG_ROW;
@@ -59,22 +79,13 @@ export function getSeatHandTileQuaternionForSeat(
  * Lowest local Y among box corners after rotation; mesh sits on y ∈ [0, face height] with X/Z centered.
  */
 export function getSeatHandTileLowestLocalYAfterRotation(rotation: Quat): number {
-  const halfWidth = SEAT_HAND_TILE_WORLD_WIDTH * 0.5;
-  const halfDepth = SEAT_HAND_TILE_WORLD_FACE_HEIGHT * 0.5;
-  const meshVerticalExtent = SEAT_HAND_TILE_WORLD_THICKNESS;
   const corner = new Vec3();
   const rotated = new Vec3();
   let lowestY = Number.POSITIVE_INFINITY;
-  const heightLevels = [0, meshVerticalExtent];
-  const horizontalSigns: readonly (readonly [number, number])[] = [
-    [-1, -1],
-    [-1, 1],
-    [1, -1],
-    [1, 1],
-  ];
+  const heightLevels = [SEAT_HAND_TILE_MESH_BOTTOM_LOCAL_Y, SEAT_HAND_TILE_MESH_TOP_LOCAL_Y];
   for (const height of heightLevels) {
-    for (const [signX, signZ] of horizontalSigns) {
-      corner.set(signX * halfWidth, height, signZ * halfDepth);
+    for (const [signX, signZ] of SEAT_HAND_TILE_BOUNDING_BOX_XZ_SIGN_PAIRS) {
+      corner.set(signX * SEAT_HAND_TILE_HALF_WIDTH, height, signZ * SEAT_HAND_TILE_HALF_FACE_DEPTH);
       rotation.transformVector(corner, rotated);
       if (rotated.y < lowestY) {
         lowestY = rotated.y;
@@ -98,23 +109,30 @@ export function getSeatHandTileFeltLocalY(seatPosition: Vec3, compassSeatIndex: 
   );
 }
 
+function getSeatHandRowRightEndCenterOffset(rowSpan: number, slotPitch: number): number {
+  return (rowSpan - slotPitch) / 2;
+}
+
 function getSeatHandSlotOffsetAlongPlayerRight(
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
 ): number {
-  const pitch = getSeatHandTilePitchAlongRow();
-  const tsumoGap = HAND_TSUMO_SLOT_GAP_UNITS * 0.26;
-  let span = slotCount * pitch;
+  const slotPitch = getSeatHandTilePitchAlongRow();
+  const tsumoGapWorld = isTsumoSlot ? SEAT_HAND_TSUMO_SLOT_GAP_WORLD : 0;
+  let rowSpan = slotCount * slotPitch;
   if (isTsumoSlot && slotCount > 1) {
-    span += tsumoGap;
+    rowSpan += tsumoGapWorld;
   }
-  const rightEndOffset = span * 0.5 - pitch * 0.5;
-  let offset = rightEndOffset - slotIndex * pitch;
-  if (isTsumoSlot && slotIndex === slotCount - 1) {
-    offset += tsumoGap * 0.5;
-  } else if (isTsumoSlot && slotIndex < slotCount - 1) {
-    offset -= tsumoGap * 0.5;
+  const rightEndCenterOffset = getSeatHandRowRightEndCenterOffset(rowSpan, slotPitch);
+  let offset = rightEndCenterOffset - slotIndex * slotPitch;
+  if (isTsumoSlot && slotCount > 1) {
+    const halfTsumoGapWorld = tsumoGapWorld / 2;
+    if (slotIndex === slotCount - 1) {
+      offset += halfTsumoGapWorld;
+    } else {
+      offset -= halfTsumoGapWorld;
+    }
   }
   return offset;
 }

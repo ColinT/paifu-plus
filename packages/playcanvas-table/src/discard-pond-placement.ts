@@ -48,7 +48,8 @@ export function getDiscardPondGridColumnRow(discardIndex: number): DiscardPondGr
   };
 }
 
-const DISCARD_TILE_LAYOUT_SCALE = 0.26;
+/** World size multiplier for 3D discard, wall, and opponent-hand tiles on the table. */
+export const DISCARD_TILE_LAYOUT_SCALE = 0.26;
 
 export const DISCARD_TILE_WORLD_WIDTH = TILE_FACE_WIDTH_UNITS * DISCARD_TILE_LAYOUT_SCALE;
 
