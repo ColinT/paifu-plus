@@ -39,7 +39,6 @@ export {
   type TableOpenMeldTowardSeatAlignmentPreset,
   type TableOpenMeldTowardSeatEdgeAlignment,
 } from './table-open-meld-toward-seat-edge.js';
-export { getOpenMeldCalledTileIndex } from './get-open-meld-called-tile-index.js';
 export { getSeatHandTileLocalEulerAnglesForSeat } from './seat-hand-placement.js';
 export { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 export {

@@ -24,6 +24,40 @@ describe('draw-discard open calls', () => {
     expect(pairs).toEqual([[TileId.Man3, TileId.Man4]]);
   });
 
+  it('marks the actually-called tile as calledTileIndex, not a fixed position', () => {
+    // Called tile (Man5) is the highest rank in the sequence 3-4-5: it lands last in the
+    // rank-sorted meld tiles, at index 2 — not at a seat-direction-derived index.
+    let state = createClaimWindowFixture({
+      calledTile: TileId.Man5,
+      discarder: OriginalSeat.East,
+      southConcealed: [TileId.Man3, TileId.Man4],
+      westConcealed: [],
+    });
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.South,
+      { kind: GameActionKind.Chi, tiles: [TileId.Man3, TileId.Man4] },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = resolveClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    const [meld] = state.players[OriginalSeat.South].melds;
+    expect(meld).toBeDefined();
+    expect(meld!.tiles).toEqual([TileId.Man3, TileId.Man4, TileId.Man5]);
+    expect(meld!.calledTileIndex).toBe(2);
+  });
+
   it('resolves pon over chi when both seats call', () => {
     let state = createClaimWindowFixture({
       calledTile: TileId.Man3,

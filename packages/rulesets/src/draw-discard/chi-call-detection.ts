@@ -109,10 +109,16 @@ export function getChiCallPairsFromConcealed(
   return pairs;
 }
 
+export type OrderedChiMeldTiles = {
+  readonly tiles: readonly [TileId, TileId, TileId];
+  /** Index within {@link tiles} of the tile actually taken from the discard. */
+  readonly calledTileIndex: number;
+};
+
 export function getOrderedChiMeldTiles(
   calledTile: TileId,
   pair: readonly [TileId, TileId],
-): [TileId, TileId, TileId] {
+): OrderedChiMeldTiles {
   for (const suitTiles of NUMBERED_SUIT_TILES) {
     const indices = [
       getRankIndexForChi(pair[0], suitTiles),
@@ -120,12 +126,19 @@ export function getOrderedChiMeldTiles(
       getRankIndexForChi(pair[1], suitTiles),
     ];
     if (indices.every((index) => index !== null)) {
-      const entries: { readonly index: number; readonly tile: TileId }[] = [
-        { index: indices[0]!, tile: pair[0] },
-        { index: indices[1]!, tile: calledTile },
-        { index: indices[2]!, tile: pair[1] },
+      const entries: {
+        readonly index: number;
+        readonly tile: TileId;
+        readonly isCalled: boolean;
+      }[] = [
+        { index: indices[0]!, tile: pair[0], isCalled: false },
+        { index: indices[1]!, tile: calledTile, isCalled: true },
+        { index: indices[2]!, tile: pair[1], isCalled: false },
       ].sort((left, right) => left.index - right.index);
-      return [entries[0]!.tile, entries[1]!.tile, entries[2]!.tile];
+      return {
+        tiles: [entries[0]!.tile, entries[1]!.tile, entries[2]!.tile],
+        calledTileIndex: entries.findIndex((entry) => entry.isCalled),
+      };
     }
   }
   throw new Error('chi meld tiles are not in one numbered suit');

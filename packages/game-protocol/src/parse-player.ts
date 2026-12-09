@@ -98,6 +98,10 @@ function parsePlayerMelds(
         return {
           kind,
           tiles,
+          calledTileIndex: parseNumberOrThrow(
+            meldRecord['calledTileIndex'],
+            `player.melds[${meldIndex}].calledTileIndex must be a number`,
+          ),
           fromSeat: parseNumberOrThrow(
             fromSeat,
             `player.melds[${meldIndex}].fromSeat must be a number`,

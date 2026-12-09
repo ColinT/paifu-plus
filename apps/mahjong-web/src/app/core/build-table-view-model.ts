@@ -136,7 +136,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       isOccupied: true,
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
-      openMelds: mapPlayerOpenMeldsForTable(seatState.player, compassSeatIndex),
+      openMelds: mapPlayerOpenMeldsForTable(seatState.player),
     };
   });
 

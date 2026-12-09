@@ -180,6 +180,7 @@ function applyWinningOpenCall(
     meld = {
       kind: MeldKind.Pon,
       tiles: [calledTile, calledTile, calledTile],
+      calledTileIndex: 0,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else if (wireAction.kind === GameActionKind.Chi) {
@@ -188,9 +189,11 @@ function applyWinningOpenCall(
     }
     const pair = [wireAction.tiles[0]!, wireAction.tiles[1]!] as const;
     removeTilesFromConcealed(winner.concealed, pair);
+    const orderedChiMeldTiles = getOrderedChiMeldTiles(calledTile, pair);
     meld = {
       kind: MeldKind.Chi,
-      tiles: getOrderedChiMeldTiles(calledTile, pair),
+      tiles: orderedChiMeldTiles.tiles,
+      calledTileIndex: orderedChiMeldTiles.calledTileIndex,
       fromOriginalSeat: lastDiscard.seat,
     };
   } else {

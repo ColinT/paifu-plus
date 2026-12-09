@@ -5,6 +5,8 @@ import type { TileId } from '@paifu/tiles';
 export type OpenMeld = {
   readonly kind: MeldKind.Chi | MeldKind.Pon | MeldKind.Daiminkan | MeldKind.Kakan;
   readonly tiles: readonly TileId[];
+  /** Index within {@link tiles} of the tile actually taken from the discard. */
+  readonly calledTileIndex: number;
   readonly fromSeat: number;
 };
 
