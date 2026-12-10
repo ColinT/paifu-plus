@@ -129,6 +129,7 @@ function applyDiscard(
   }
   const player = state.players[originalSeat];
   removeDiscardedTile(player, tile, source);
+  player.concealed = sortHand(state.tileCatalog, player.concealed);
   player.discards.push({ tile, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
 
