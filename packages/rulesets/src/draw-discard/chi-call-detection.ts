@@ -1,4 +1,5 @@
 import { TileId } from '@paifu/tiles';
+import type { OrderedMeldTiles } from './open-call-meld-tiles.js';
 
 /** A chi sequence's slot: the tile id(s) that can fill it (the rank-5 slot also accepts red). */
 type ChiSequenceSlotOptions = readonly TileId[];
@@ -50,14 +51,6 @@ function getConcealedTileForSlot(
   return slotOptions.find((tile) => concealedHasTile(concealed, tile)) ?? null;
 }
 
-function removeOneTileCopy(concealed: TileId[], tile: TileId): void {
-  const index = concealed.indexOf(tile);
-  if (index < 0) {
-    throw new Error('chi pair tile missing from concealed hand');
-  }
-  concealed.splice(index, 1);
-}
-
 /** Distinct hand pairs that complete a chi with `calledTile`, in low-high pair order. */
 export function getChiCallPairsFromConcealed(
   concealed: readonly TileId[],
@@ -86,44 +79,11 @@ export function getChiCallPairsFromConcealed(
   return pairs;
 }
 
-export type OrderedChiMeldTiles = {
-  readonly tiles: readonly [TileId, TileId, TileId];
-  /** Index within {@link tiles} of the tile actually taken from the discard. */
-  readonly calledTileIndex: number;
-};
-
-/**
- * Places `calledTile` at `calledTileSlotIndex` (chosen by the discarder's seat relative to the
- * caller — see `getCalledTileSlotIndexForSeatRelation`) and fills the remaining two slots with
- * `pair`, which {@link getChiCallPairsFromConcealed} already returns in low-high rank order.
- */
-export function getOrderedChiMeldTiles(
-  calledTile: TileId,
-  pair: readonly [TileId, TileId],
-  calledTileSlotIndex: number,
-): OrderedChiMeldTiles {
-  const otherTilesInRankOrder = [pair[0], pair[1]];
-  const tiles: TileId[] = [];
-  let otherTileIndex = 0;
-  for (let slotIndex = 0; slotIndex < 3; slotIndex += 1) {
-    if (slotIndex === calledTileSlotIndex) {
-      tiles.push(calledTile);
-    } else {
-      tiles.push(otherTilesInRankOrder[otherTileIndex]!);
-      otherTileIndex += 1;
-    }
-  }
-  return {
-    tiles: [tiles[0]!, tiles[1]!, tiles[2]!],
-    calledTileIndex: calledTileSlotIndex,
-  };
-}
-
 /** Called tile placed at its natural rank position among `pair`, for rulesets that don't rotate. */
 export function getRankOrderedChiMeldTiles(
   calledTile: TileId,
   pair: readonly [TileId, TileId],
-): OrderedChiMeldTiles {
+): OrderedMeldTiles {
   const remainingTiles = new Set<TileId>([pair[0], pair[1], calledTile]);
   for (const sequence of CHI_SEQUENCES) {
     const matchedTiles: TileId[] = [];
@@ -143,10 +103,4 @@ export function getRankOrderedChiMeldTiles(
     };
   }
   throw new Error('chi meld tiles do not form a sequence');
-}
-
-export function removeTilesFromConcealed(concealed: TileId[], tiles: readonly TileId[]): void {
-  for (const tile of tiles) {
-    removeOneTileCopy(concealed, tile);
-  }
 }
