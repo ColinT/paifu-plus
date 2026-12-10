@@ -7,6 +7,7 @@ import {
   OriginalSeat,
   type KyokuState,
 } from '@paifu/riichi-core';
+import { OpenCallTilePlacementMode, type MatchRuleset } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import {
   applyClaimWindowCall,
@@ -14,14 +15,41 @@ import {
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
 } from '../src/draw-discard/draw-discard-claim-replay.js';
-import { getChiCallPairsFromConcealed } from '../src/draw-discard/chi-call-detection.js';
+import {
+  getChiCallPairsFromConcealed,
+  getRankOrderedChiMeldTiles,
+} from '../src/draw-discard/chi-call-detection.js';
 import { drawForSeat } from '../src/draw-discard/draw-discard-replay.js';
+
+/** Same ruleset, but open-call melds never rotate or special-case the called tile's position. */
+const unrotatedOpenCallRuleset: MatchRuleset = {
+  ...drawDiscardDemoRuleset,
+  openCallPolicy: {
+    ...drawDiscardDemoRuleset.openCallPolicy!,
+    tilePlacementMode: OpenCallTilePlacementMode.Unrotated,
+  },
+};
 
 describe('draw-discard open calls', () => {
   it('finds chi pairs for a numbered called tile', () => {
     const concealed = [TileId.Man3, TileId.Man4, TileId.Pin9];
     const pairs = getChiCallPairsFromConcealed(concealed, TileId.Man5);
     expect(pairs).toEqual([[TileId.Man3, TileId.Man4]]);
+  });
+
+  it('orders an unrotated chi meld by rank, regardless of which tile was called', () => {
+    expect(getRankOrderedChiMeldTiles(TileId.Man5, [TileId.Man3, TileId.Man4])).toEqual({
+      tiles: [TileId.Man3, TileId.Man4, TileId.Man5],
+      calledTileIndex: 2,
+    });
+    expect(getRankOrderedChiMeldTiles(TileId.Man3, [TileId.Man4, TileId.Man5])).toEqual({
+      tiles: [TileId.Man3, TileId.Man4, TileId.Man5],
+      calledTileIndex: 0,
+    });
+    expect(getRankOrderedChiMeldTiles(TileId.Man4, [TileId.Man3, TileId.Man5])).toEqual({
+      tiles: [TileId.Man3, TileId.Man4, TileId.Man5],
+      calledTileIndex: 1,
+    });
   });
 
   it('places the called tile at the kamicha slot for chi, regardless of its rank', () => {
@@ -60,6 +88,41 @@ describe('draw-discard open calls', () => {
     expect(meld).toBeDefined();
     expect(meld!.tiles).toEqual([TileId.Man5, TileId.Man3, TileId.Man4]);
     expect(meld!.calledTileIndex).toBe(0);
+  });
+
+  it('places the chi meld in rank order when the ruleset does not rotate called tiles', () => {
+    // Same scenario as "places the called tile at the kamicha slot for chi" above, but on a
+    // ruleset whose open-call policy is Unrotated: the meld is laid out purely by rank (Man5 is
+    // highest, so it lands last), not by the discarder's seat relation to the caller.
+    let state = createClaimWindowFixture({
+      calledTile: TileId.Man5,
+      discarder: OriginalSeat.East,
+      southConcealed: [TileId.Man3, TileId.Man4],
+      westConcealed: [],
+    });
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.South,
+      { kind: GameActionKind.Chi, tiles: [TileId.Man3, TileId.Man4] },
+      unrotatedOpenCallRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pass },
+      unrotatedOpenCallRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      unrotatedOpenCallRuleset,
+    );
+    state = getStateAfterResolvingClaimWindowIfReady(state, unrotatedOpenCallRuleset, drawForSeat);
+    const [meld] = state.players[OriginalSeat.South].melds;
+    expect(meld).toBeDefined();
+    expect(meld!.tiles).toEqual([TileId.Man3, TileId.Man4, TileId.Man5]);
+    expect(meld!.calledTileIndex).toBe(2);
   });
 
   it('places a pon at the called-tile slot matching the discarder seat relation', () => {

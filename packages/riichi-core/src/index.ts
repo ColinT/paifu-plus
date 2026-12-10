@@ -12,6 +12,7 @@ export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
 export type { MatchOpenCallPolicy } from './match-open-call-policy.js';
+export { OpenCallTilePlacementMode } from './open-call-tile-placement-mode.js';
 export {
   MatchSeatBindingKind,
   mapMatchSeatBindings,

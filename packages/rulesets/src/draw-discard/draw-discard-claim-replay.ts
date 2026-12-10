@@ -4,6 +4,7 @@ import {
   getOpenCallSeatRelation,
   kyokuStateSharedFields,
   nextOriginalSeat,
+  OpenCallTilePlacementMode,
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
   sortHand,
@@ -21,6 +22,7 @@ import {
   countTileInConcealed,
   getChiCallPairsFromConcealed,
   getOrderedChiMeldTiles,
+  getRankOrderedChiMeldTiles,
   removeTilesFromConcealed,
 } from './chi-call-detection.js';
 
@@ -170,25 +172,36 @@ function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard
   return pondEntry.isTsumogiri;
 }
 
+function getCalledTileSlotIndexForRotatedPlacement(
+  winnerSeat: OriginalSeat,
+  fromSeat: OriginalSeat,
+): number {
+  const seatRelation = getOpenCallSeatRelation(winnerSeat, fromSeat);
+  return getCalledTileSlotIndexForSeatRelation(seatRelation);
+}
+
 function applyWinningOpenCall(
   state: KyokuState,
   winnerSeat: OriginalSeat,
   wireAction: GameAction,
   lastDiscard: KyokuLastDiscard,
+  tilePlacementMode: OpenCallTilePlacementMode,
 ): KyokuState {
   const winner = state.players[winnerSeat];
   const calledTile = lastDiscard.tile;
-  const seatRelation = getOpenCallSeatRelation(winnerSeat, lastDiscard.seat);
-  const calledTileSlotIndex = getCalledTileSlotIndexForSeatRelation(seatRelation);
   const isCalledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);
   let meld: PlayerOpenMeld;
 
   if (wireAction.kind === GameActionKind.Pon) {
     removeTilesFromConcealed(winner.concealed, [calledTile, calledTile]);
+    const calledTileIndex =
+      tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
+        ? getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat)
+        : 0;
     meld = {
       kind: MeldKind.Pon,
       tiles: [calledTile, calledTile, calledTile],
-      calledTileIndex: calledTileSlotIndex,
+      calledTileIndex,
       isCalledTileTsumogiri,
       fromOriginalSeat: lastDiscard.seat,
     };
@@ -198,7 +211,14 @@ function applyWinningOpenCall(
     }
     const pair = [wireAction.tiles[0]!, wireAction.tiles[1]!] as const;
     removeTilesFromConcealed(winner.concealed, pair);
-    const orderedChiMeldTiles = getOrderedChiMeldTiles(calledTile, pair, calledTileSlotIndex);
+    const orderedChiMeldTiles =
+      tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
+        ? getOrderedChiMeldTiles(
+            calledTile,
+            pair,
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
+          )
+        : getRankOrderedChiMeldTiles(calledTile, pair);
     meld = {
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles.tiles,
@@ -301,7 +321,13 @@ export function getStateAfterResolvingClaimWindowIfReady(
   if (wireAction === undefined) {
     throw new Error('winning claim seat missing call action');
   }
-  return applyWinningOpenCall(state, winningSeat, wireAction, lastDiscard);
+  return applyWinningOpenCall(
+    state,
+    winningSeat,
+    wireAction,
+    lastDiscard,
+    policy.tilePlacementMode,
+  );
 }
 
 function tileGameActionToStoredWireAction(action: TileGameAction): GameAction {

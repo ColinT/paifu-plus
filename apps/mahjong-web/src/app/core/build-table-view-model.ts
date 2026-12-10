@@ -20,7 +20,10 @@ import {
   type TableSeatConcealedSlot,
   type TableViewModel,
 } from '@paifu/playcanvas-table';
-import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
+import {
+  getNormalHandSizeForRulesetId,
+  getOpenCallTilePlacementModeForRulesetId,
+} from '@paifu/rulesets';
 import { mapPlayerOpenMeldsForTable } from './map-player-open-melds-for-table.js';
 
 function isKanMeld(meld: Meld): boolean {
@@ -72,6 +75,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   }
   const matchHand = snapshot.hand;
   const normalHandSize = getNormalHandSizeForRulesetId(snapshot.rulesetId);
+  const openCallTilePlacementMode = getOpenCallTilePlacementModeForRulesetId(snapshot.rulesetId);
   const legalDiscardTiles = new Set<TileId>();
   for (const action of matchHand.legalActions) {
     if (action.kind === GameActionKind.Discard) {
@@ -162,7 +166,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       isOccupied: true,
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
-      openMelds: mapPlayerOpenMeldsForTable(seatState.player),
+      openMelds: mapPlayerOpenMeldsForTable(seatState.player, openCallTilePlacementMode),
     };
   });
 

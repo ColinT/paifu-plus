@@ -1,9 +1,11 @@
 export {
   getNormalHandSizeForRulesetId,
+  getOpenCallTilePlacementModeForRulesetId,
   rulesetRegistry,
   type GameRulesetRegistration,
 } from './registry.js';
 export { RulesetId } from './ruleset-id.js';
+export { OpenCallTilePlacementMode } from '@paifu/riichi-core';
 export {
   drawDiscardDemoRuleset,
   drawDiscardDemoDisplayName,

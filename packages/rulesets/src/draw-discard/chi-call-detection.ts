@@ -142,6 +142,30 @@ export function getOrderedChiMeldTiles(
   };
 }
 
+/** Called tile placed at its natural rank position among `pair`, for rulesets that don't rotate. */
+export function getRankOrderedChiMeldTiles(
+  calledTile: TileId,
+  pair: readonly [TileId, TileId],
+): OrderedChiMeldTiles {
+  const candidates: readonly TileId[] = [pair[0], pair[1], calledTile];
+  for (const suitTiles of NUMBERED_SUIT_TILES) {
+    const rankIndexesByTile = new Map(
+      candidates.map((tile) => [tile, getRankIndexForChi(tile, suitTiles)] as const),
+    );
+    if ([...rankIndexesByTile.values()].some((rankIndex) => rankIndex === null)) {
+      continue;
+    }
+    const sortedTiles = [...candidates].sort(
+      (left, right) => rankIndexesByTile.get(left)! - rankIndexesByTile.get(right)!,
+    );
+    return {
+      tiles: [sortedTiles[0]!, sortedTiles[1]!, sortedTiles[2]!],
+      calledTileIndex: sortedTiles.indexOf(calledTile),
+    };
+  }
+  throw new Error('chi meld tiles are not all in the same numbered suit');
+}
+
 export function removeTilesFromConcealed(concealed: TileId[], tiles: readonly TileId[]): void {
   for (const tile of tiles) {
     removeOneTileCopy(concealed, tile);
