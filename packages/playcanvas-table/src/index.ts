@@ -27,18 +27,6 @@ export {
   TableOpenMeldTuningKey,
   type TableOpenMeldTuningValues,
 } from './table-open-meld-tuning.js';
-export {
-  getTableOpenMeldTowardSeatAlignmentPresetButtonLabel,
-  getTableOpenMeldTowardSeatAlignmentPresetForAlignment,
-  getTableOpenMeldTowardSeatAlignmentPresetLabel,
-  getTableOpenMeldTowardSeatEdgeAlignment,
-  getTableOpenMeldTowardSeatEdgeShortLabel,
-  setTableOpenMeldTowardSeatEdgeAlignment,
-  TABLE_OPEN_MELD_TOWARD_SEAT_ALIGNMENT_PRESETS,
-  TableOpenMeldTowardSeatEdgeReference,
-  type TableOpenMeldTowardSeatAlignmentPreset,
-  type TableOpenMeldTowardSeatEdgeAlignment,
-} from './table-open-meld-toward-seat-edge.js';
 export { getSeatHandTileLocalEulerAnglesForSeat } from './seat-hand-placement.js';
 export { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 export {

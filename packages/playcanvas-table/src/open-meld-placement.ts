@@ -18,10 +18,6 @@ import {
   TableSeatHandSeatTuningKey,
 } from './table-seat-hand-tuning.js';
 import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
-import {
-  getOpenMeldTileCenterAlongTowardSeatFromBackEdge,
-  getTableOpenMeldTowardSeatEdgeAlignment,
-} from './table-open-meld-toward-seat-edge.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
 
 const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
@@ -52,12 +48,10 @@ export function getOpenMeldTileCenterAlongTowardSeat(
   rowTowardSeatBackEdge: number,
   orientation: TableOpenMeldTileOrientation,
 ): number {
-  const edgeAlignment = getTableOpenMeldTowardSeatEdgeAlignment();
-  const edgeReference =
-    orientation === TableOpenMeldTileOrientation.CalledInPlane
-      ? edgeAlignment.calledInPlane
-      : edgeAlignment.faceUp;
-  return getOpenMeldTileCenterAlongTowardSeatFromBackEdge(rowTowardSeatBackEdge, edgeReference);
+  if (orientation === TableOpenMeldTileOrientation.CalledInPlane) {
+    return rowTowardSeatBackEdge - DISCARD_TILE_WORLD_WIDTH * 0.5;
+  }
+  return rowTowardSeatBackEdge - DISCARD_TILE_WORLD_DEPTH * 0.5;
 }
 
 function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
