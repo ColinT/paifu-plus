@@ -118,18 +118,25 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
   throw new Error('open meld tile index is out of range');
 }
 
+/**
+ * Melds lay out outside-in in call order: the most recently called meld sits right next to the
+ * hand row, and each earlier meld is pushed one span further out to make room, so scanning from
+ * the outer edge toward the hand reads oldest to newest. `meldsNearerHandInSeat` is every meld in
+ * this seat called after the one being placed — the melds already occupying the space between the
+ * hand row and this one.
+ */
 function getOpenMeldSetStartAlongPlayerRight(
   handRowPlayerRightEdgeAlongPlayerRight: number,
   meldTuningAlongPlayerRight: number,
-  priorMeldsInSeat: readonly TableOpenMeld[],
+  meldsNearerHandInSeat: readonly TableOpenMeld[],
 ): number {
   let meldSetStart =
     handRowPlayerRightEdgeAlongPlayerRight +
     OPEN_MELD_GAP_BEYOND_HAND_ROW +
     meldTuningAlongPlayerRight;
-  for (const priorMeld of priorMeldsInSeat) {
+  for (const nearerMeld of meldsNearerHandInSeat) {
     meldSetStart +=
-      getOpenMeldSetSpanAlongPlayerRight(priorMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
+      getOpenMeldSetSpanAlongPlayerRight(nearerMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
   }
   return meldSetStart;
 }
@@ -140,7 +147,7 @@ export function getOpenMeldTileCenterWorldXZ(
   compassSeatIndex: number,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
-  priorMeldsInSeat: readonly TableOpenMeld[],
+  meldsNearerHandInSeat: readonly TableOpenMeld[],
   concealedLayoutSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
@@ -155,7 +162,7 @@ export function getOpenMeldTileCenterWorldXZ(
   const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
     handRowPlayerRightEdgeAlongPlayerRight,
     meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
-    priorMeldsInSeat,
+    meldsNearerHandInSeat,
   );
   const tileAlongPlayerRight =
     meldSetStartAlongPlayerRight +
@@ -189,7 +196,7 @@ export function getOpenMeldTileLocalPosition(
   compassSeatIndex: number,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
-  priorMeldsInSeat: readonly TableOpenMeld[],
+  meldsNearerHandInSeat: readonly TableOpenMeld[],
   concealedLayoutSlotCount: number,
   normalHandSize: number,
 ): Vec3 {
@@ -199,7 +206,7 @@ export function getOpenMeldTileLocalPosition(
     compassSeatIndex,
     meld,
     tileIndexInMeld,
-    priorMeldsInSeat,
+    meldsNearerHandInSeat,
     concealedLayoutSlotCount,
     normalHandSize,
   );

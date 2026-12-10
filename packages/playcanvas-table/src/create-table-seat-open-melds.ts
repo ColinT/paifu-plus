@@ -132,7 +132,7 @@ export function createTableSeatOpenMelds(
     poolSlot: OpenMeldPoolSlot,
     meld: TableOpenMeld,
     tileIndex: number,
-    priorMeldsInSeat: readonly TableOpenMeld[],
+    meldsNearerHandInSeat: readonly TableOpenMeld[],
     compassSeatIndex: number,
     seatPosition: Vec3,
     concealedLayoutSlotCount: number,
@@ -148,7 +148,7 @@ export function createTableSeatOpenMelds(
         compassSeatIndex,
         meld,
         tileIndex,
-        priorMeldsInSeat,
+        meldsNearerHandInSeat,
         concealedLayoutSlotCount,
         normalHandSize,
       ),
@@ -183,7 +183,9 @@ export function createTableSeatOpenMelds(
         normalHandSize,
       );
       openMelds.forEach((meld, meldIndex) => {
-        const priorMeldsInSeat = openMelds.slice(0, meldIndex);
+        // Melds called later sit nearer the hand, so this meld's set starts beyond the span of
+        // every meld called after it — see getOpenMeldSetStartAlongPlayerRight.
+        const meldsNearerHandInSeat = openMelds.slice(meldIndex + 1);
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.tileId = meldTile.tileId;
@@ -194,7 +196,7 @@ export function createTableSeatOpenMelds(
             poolSlot,
             meld,
             tileIndex,
-            priorMeldsInSeat,
+            meldsNearerHandInSeat,
             seatIndex,
             seatPosition,
             concealedLayoutSlotCount,
