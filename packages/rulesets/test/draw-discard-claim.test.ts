@@ -24,10 +24,13 @@ describe('draw-discard open calls', () => {
     expect(pairs).toEqual([[TileId.Man3, TileId.Man4]]);
   });
 
-  it('always places the called tile at the kamicha slot for chi, regardless of its rank', () => {
-    // Chi can only ever be called from kamicha (see "offers chi only to kamicha" below), so the
-    // rotated tile always sits at slot 0 — even though Man5 is the highest rank in 3-4-5 and
-    // would sort last by rank alone.
+  it('places the called tile at the kamicha slot for chi, regardless of its rank', () => {
+    // The called-tile slot comes from the discarder's seat relation to the caller (kamicha →
+    // slot 0, toimen → slot 1, shimocha → slot 2), not the tile's rank — see
+    // getCalledTileSlotIndexForSeatRelation. This ruleset's canSeatCallChi only lets kamicha call
+    // chi (see "offers chi only to kamicha" below), so kamicha is the only relation exercised
+    // here; Man5 is the highest rank in 3-4-5 and would sort last by rank alone, but still lands
+    // at slot 0 because that's where kamicha's tile belongs.
     let state = createClaimWindowFixture({
       calledTile: TileId.Man5,
       discarder: OriginalSeat.East,
@@ -165,7 +168,7 @@ describe('draw-discard open calls', () => {
     expect(state.players[OriginalSeat.East].discards).toHaveLength(0);
   });
 
-  it('offers chi only to kamicha', () => {
+  it('offers chi only to kamicha (ruleset policy — canSeatCallChi, not a placement rule)', () => {
     const state = createClaimWindowFixture({
       calledTile: TileId.Man3,
       discarder: OriginalSeat.East,
