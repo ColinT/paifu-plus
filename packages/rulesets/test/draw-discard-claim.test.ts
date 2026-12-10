@@ -4,10 +4,11 @@ import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
   defaultChiitoitsuMode,
+  OpenCallTilePlacementMode,
   OriginalSeat,
   type KyokuState,
+  type MatchRuleset,
 } from '@paifu/riichi-core';
-import { OpenCallTilePlacementMode, type MatchRuleset } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import {
   applyClaimWindowCall,
@@ -35,6 +36,16 @@ describe('draw-discard open calls', () => {
     const concealed = [TileId.Man3, TileId.Man4, TileId.Pin9];
     const pairs = getChiCallPairsFromConcealed(concealed, TileId.Man5);
     expect(pairs).toEqual([[TileId.Man3, TileId.Man4]]);
+  });
+
+  it('never matches a red five against another suit when finding chi pairs', () => {
+    // A red 5 pin must not be treated as a rank-4 tile in the sou or man suit.
+    const concealed = [TileId.Sou3, TileId.Sou4, TileId.Man3, TileId.Man4];
+    expect(getChiCallPairsFromConcealed(concealed, TileId.Pin5Red)).toEqual([]);
+  });
+
+  it('never orders a red five into an unrotated meld from another suit', () => {
+    expect(() => getRankOrderedChiMeldTiles(TileId.Pin5Red, [TileId.Sou3, TileId.Sou4])).toThrow();
   });
 
   it('orders an unrotated chi meld by rank, regardless of which tile was called', () => {

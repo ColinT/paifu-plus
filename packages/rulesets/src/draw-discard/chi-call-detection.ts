@@ -1,67 +1,53 @@
 import { TileId } from '@paifu/tiles';
 
-const MAN_TILES_IN_RANK_ORDER: readonly TileId[] = [
-  TileId.Man1,
-  TileId.Man2,
-  TileId.Man3,
-  TileId.Man4,
-  TileId.Man5,
-  TileId.Man6,
-  TileId.Man7,
-  TileId.Man8,
-  TileId.Man9,
+/** A chi sequence's slot: the tile id(s) that can fill it (the rank-5 slot also accepts red). */
+type ChiSequenceSlotOptions = readonly TileId[];
+
+/** One of the 21 possible three-tile chi sequences, low-to-high rank, explicitly enumerated. */
+type ChiSequence = readonly [
+  ChiSequenceSlotOptions,
+  ChiSequenceSlotOptions,
+  ChiSequenceSlotOptions,
 ];
 
-const PIN_TILES_IN_RANK_ORDER: readonly TileId[] = [
-  TileId.Pin1,
-  TileId.Pin2,
-  TileId.Pin3,
-  TileId.Pin4,
-  TileId.Pin5,
-  TileId.Pin6,
-  TileId.Pin7,
-  TileId.Pin8,
-  TileId.Pin9,
+/**
+ * Every chi sequence a hand can ever form, written out explicitly rather than derived from rank
+ * arithmetic. The rank-5 slot in each suit accepts either the plain five or the red five.
+ */
+const CHI_SEQUENCES: readonly ChiSequence[] = [
+  [[TileId.Man1], [TileId.Man2], [TileId.Man3]],
+  [[TileId.Man2], [TileId.Man3], [TileId.Man4]],
+  [[TileId.Man3], [TileId.Man4], [TileId.Man5, TileId.Man5Red]],
+  [[TileId.Man4], [TileId.Man5, TileId.Man5Red], [TileId.Man6]],
+  [[TileId.Man5, TileId.Man5Red], [TileId.Man6], [TileId.Man7]],
+  [[TileId.Man6], [TileId.Man7], [TileId.Man8]],
+  [[TileId.Man7], [TileId.Man8], [TileId.Man9]],
+  [[TileId.Pin1], [TileId.Pin2], [TileId.Pin3]],
+  [[TileId.Pin2], [TileId.Pin3], [TileId.Pin4]],
+  [[TileId.Pin3], [TileId.Pin4], [TileId.Pin5, TileId.Pin5Red]],
+  [[TileId.Pin4], [TileId.Pin5, TileId.Pin5Red], [TileId.Pin6]],
+  [[TileId.Pin5, TileId.Pin5Red], [TileId.Pin6], [TileId.Pin7]],
+  [[TileId.Pin6], [TileId.Pin7], [TileId.Pin8]],
+  [[TileId.Pin7], [TileId.Pin8], [TileId.Pin9]],
+  [[TileId.Sou1], [TileId.Sou2], [TileId.Sou3]],
+  [[TileId.Sou2], [TileId.Sou3], [TileId.Sou4]],
+  [[TileId.Sou3], [TileId.Sou4], [TileId.Sou5, TileId.Sou5Red]],
+  [[TileId.Sou4], [TileId.Sou5, TileId.Sou5Red], [TileId.Sou6]],
+  [[TileId.Sou5, TileId.Sou5Red], [TileId.Sou6], [TileId.Sou7]],
+  [[TileId.Sou6], [TileId.Sou7], [TileId.Sou8]],
+  [[TileId.Sou7], [TileId.Sou8], [TileId.Sou9]],
 ];
-
-const SOU_TILES_IN_RANK_ORDER: readonly TileId[] = [
-  TileId.Sou1,
-  TileId.Sou2,
-  TileId.Sou3,
-  TileId.Sou4,
-  TileId.Sou5,
-  TileId.Sou6,
-  TileId.Sou7,
-  TileId.Sou8,
-  TileId.Sou9,
-];
-
-const NUMBERED_SUIT_TILES: readonly (readonly TileId[])[] = [
-  MAN_TILES_IN_RANK_ORDER,
-  PIN_TILES_IN_RANK_ORDER,
-  SOU_TILES_IN_RANK_ORDER,
-];
-
-const RED_TILE_RANK_INDEX: Partial<Record<TileId, number>> = {
-  [TileId.Man5Red]: 4,
-  [TileId.Pin5Red]: 4,
-  [TileId.Sou5Red]: 4,
-};
-
-function getRankIndexForChi(calledTile: TileId, suitTiles: readonly TileId[]): number | null {
-  const directIndex = suitTiles.indexOf(calledTile);
-  if (directIndex >= 0) {
-    return directIndex;
-  }
-  const redIndex = RED_TILE_RANK_INDEX[calledTile];
-  if (redIndex === undefined) {
-    return null;
-  }
-  return redIndex;
-}
 
 function concealedHasTile(concealed: readonly TileId[], tile: TileId): boolean {
   return concealed.includes(tile);
+}
+
+/** Which tile from `slotOptions` is actually present in `concealed`, or `null` if none are. */
+function getConcealedTileForSlot(
+  concealed: readonly TileId[],
+  slotOptions: ChiSequenceSlotOptions,
+): TileId | null {
+  return slotOptions.find((tile) => concealedHasTile(concealed, tile)) ?? null;
 }
 
 function removeOneTileCopy(concealed: TileId[], tile: TileId): void {
@@ -79,32 +65,23 @@ export function getChiCallPairsFromConcealed(
 ): readonly (readonly [TileId, TileId])[] {
   const pairs: (readonly [TileId, TileId])[] = [];
   const seenPairKeys = new Set<string>();
-  for (const suitTiles of NUMBERED_SUIT_TILES) {
-    const calledIndex = getRankIndexForChi(calledTile, suitTiles);
-    if (calledIndex === null) {
+  for (const sequence of CHI_SEQUENCES) {
+    const calledSlotIndex = sequence.findIndex((slotOptions) => slotOptions.includes(calledTile));
+    if (calledSlotIndex < 0) {
       continue;
     }
-    const neighborPatterns: readonly (readonly [number, number])[] = [
-      [calledIndex - 2, calledIndex - 1],
-      [calledIndex - 1, calledIndex + 1],
-      [calledIndex + 1, calledIndex + 2],
-    ];
-    for (const [leftIndex, rightIndex] of neighborPatterns) {
-      if (leftIndex < 0 || rightIndex >= suitTiles.length) {
-        continue;
-      }
-      const leftTile = suitTiles[leftIndex]!;
-      const rightTile = suitTiles[rightIndex]!;
-      if (!concealedHasTile(concealed, leftTile) || !concealedHasTile(concealed, rightTile)) {
-        continue;
-      }
-      const pairKey = `${leftTile}\0${rightTile}`;
-      if (seenPairKeys.has(pairKey)) {
-        continue;
-      }
-      seenPairKeys.add(pairKey);
-      pairs.push([leftTile, rightTile]);
+    const otherSlots = sequence.filter((_slotOptions, index) => index !== calledSlotIndex);
+    const leftTile = getConcealedTileForSlot(concealed, otherSlots[0]!);
+    const rightTile = getConcealedTileForSlot(concealed, otherSlots[1]!);
+    if (leftTile === null || rightTile === null) {
+      continue;
     }
+    const pairKey = `${leftTile}\0${rightTile}`;
+    if (seenPairKeys.has(pairKey)) {
+      continue;
+    }
+    seenPairKeys.add(pairKey);
+    pairs.push([leftTile, rightTile]);
   }
   return pairs;
 }
@@ -147,23 +124,25 @@ export function getRankOrderedChiMeldTiles(
   calledTile: TileId,
   pair: readonly [TileId, TileId],
 ): OrderedChiMeldTiles {
-  const candidates: readonly TileId[] = [pair[0], pair[1], calledTile];
-  for (const suitTiles of NUMBERED_SUIT_TILES) {
-    const rankIndexesByTile = new Map(
-      candidates.map((tile) => [tile, getRankIndexForChi(tile, suitTiles)] as const),
-    );
-    if ([...rankIndexesByTile.values()].some((rankIndex) => rankIndex === null)) {
+  const remainingTiles = new Set<TileId>([pair[0], pair[1], calledTile]);
+  for (const sequence of CHI_SEQUENCES) {
+    const matchedTiles: TileId[] = [];
+    for (const slotOptions of sequence) {
+      const matchedTile = slotOptions.find((tile) => remainingTiles.has(tile));
+      if (matchedTile === undefined) {
+        break;
+      }
+      matchedTiles.push(matchedTile);
+    }
+    if (matchedTiles.length !== 3) {
       continue;
     }
-    const sortedTiles = [...candidates].sort(
-      (left, right) => rankIndexesByTile.get(left)! - rankIndexesByTile.get(right)!,
-    );
     return {
-      tiles: [sortedTiles[0]!, sortedTiles[1]!, sortedTiles[2]!],
-      calledTileIndex: sortedTiles.indexOf(calledTile),
+      tiles: [matchedTiles[0]!, matchedTiles[1]!, matchedTiles[2]!],
+      calledTileIndex: matchedTiles.indexOf(calledTile),
     };
   }
-  throw new Error('chi meld tiles are not all in the same numbered suit');
+  throw new Error('chi meld tiles do not form a sequence');
 }
 
 export function removeTilesFromConcealed(concealed: TileId[], tiles: readonly TileId[]): void {
