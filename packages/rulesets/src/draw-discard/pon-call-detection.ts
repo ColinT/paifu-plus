@@ -1,3 +1,5 @@
+import { MeldedTileOrigin } from '@paifu/game-protocol';
+import type { PlayerMeldedTile, TileCatalog } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 
 /**
@@ -26,4 +28,22 @@ export function getPonTilesFromConcealed(
     return null;
   }
   return [matchingConcealedTiles[0]!, matchingConcealedTiles[1]!];
+}
+
+/**
+ * Pon's three tiles share a rank, so there is no rank order to place them in the way a chi's
+ * three different ranks can — but they are not necessarily visually identical (a red five sorts
+ * differently from a plain five). Order by the ruleset's own tile catalog so that ordering is a
+ * property of the tile itself, not of which copy happened to be the discarder's called tile.
+ */
+export function getCatalogOrderedPonMeldTiles(
+  catalog: TileCatalog,
+  calledTile: PlayerMeldedTile,
+  otherTiles: readonly [TileId, TileId],
+): readonly PlayerMeldedTile[] {
+  const meldedTiles: PlayerMeldedTile[] = [
+    calledTile,
+    ...otherTiles.map((tile): PlayerMeldedTile => ({ origin: MeldedTileOrigin.FromHand, tile })),
+  ];
+  return meldedTiles.slice().sort((left, right) => catalog.compare(left.tile, right.tile));
 }

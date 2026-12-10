@@ -21,7 +21,7 @@ import type { GameAction } from '@paifu/game-protocol';
 import { isSameGameAction } from '../game-action-equality.js';
 import { getChiCallPairsFromConcealed, getRankOrderedChiMeldTiles } from './chi-call-detection.js';
 import { getOrderedMeldTiles, removeTilesFromConcealed } from './open-call-meld-tiles.js';
-import { getPonTilesFromConcealed } from './pon-call-detection.js';
+import { getCatalogOrderedPonMeldTiles, getPonTilesFromConcealed } from './pon-call-detection.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -201,15 +201,17 @@ function applyWinningOpenCall(
       throw new Error('pon action requires two matching concealed tiles');
     }
     removeTilesFromConcealed(winner.concealed, concealedPonTiles);
-    // A pon's three tiles are rank-identical, so "unrotated" placement has no natural order —
-    // the called tile is simply appended last.
-    const ponCalledTileSlotIndex =
+    const orderedPonMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
-        ? getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat)
-        : 2;
+        ? getOrderedMeldTiles(
+            calledTile,
+            concealedPonTiles,
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
+          )
+        : getCatalogOrderedPonMeldTiles(state.tileCatalog, calledTile, concealedPonTiles);
     meld = {
       kind: MeldKind.Pon,
-      tiles: getOrderedMeldTiles(calledTile, concealedPonTiles, ponCalledTileSlotIndex),
+      tiles: orderedPonMeldTiles,
     };
   } else if (wireAction.kind === GameActionKind.Chi) {
     if (wireAction.tiles.length !== 2) {

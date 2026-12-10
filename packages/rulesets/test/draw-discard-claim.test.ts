@@ -174,6 +174,45 @@ describe('draw-discard open calls', () => {
     ]);
   });
 
+  it('orders an unrotated pon by the tile catalog, not by appending the called tile last', () => {
+    // Pon's three tiles share a rank, so there is no rank-order basis for placement the way chi
+    // has — but they are not visually identical (Man5Red reads differently from Man5), so the
+    // ruleset's own tile catalog, not "called tile goes last", decides where each copy lands.
+    let state = createClaimWindowFixture({
+      calledTile: TileId.Man5Red,
+      discarder: OriginalSeat.East,
+      southConcealed: [TileId.Man5, TileId.Man5],
+      westConcealed: [],
+    });
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.South,
+      { kind: GameActionKind.Pon },
+      unrotatedOpenCallRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pass },
+      unrotatedOpenCallRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      unrotatedOpenCallRuleset,
+    );
+    state = getStateAfterResolvingClaimWindowIfReady(state, unrotatedOpenCallRuleset, drawForSeat);
+    const [meld] = state.players[OriginalSeat.South].melds;
+    expect(meld).toBeDefined();
+    // Man5Red sorts after Man5 in the catalog regardless of which copy was the called tile.
+    expect(meld!.tiles).toEqual([
+      fromHand(TileId.Man5),
+      fromHand(TileId.Man5),
+      fromDiscard(TileId.Man5Red, false, OriginalSeat.East),
+    ]);
+  });
+
   it('finds a pon using a concealed red five, not just an exact tile match', () => {
     expect(getPonTilesFromConcealed([TileId.Man5, TileId.Man5Red], TileId.Man5)).toEqual([
       TileId.Man5,
