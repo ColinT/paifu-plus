@@ -19,12 +19,16 @@ import {
 import type { GameAction } from '@paifu/game-protocol';
 import { isSameGameAction } from '../game-action-equality.js';
 import {
-  countTileInConcealed,
   getChiCallPairsFromConcealed,
   getOrderedChiMeldTiles,
   getRankOrderedChiMeldTiles,
   removeTilesFromConcealed,
 } from './chi-call-detection.js';
+import {
+  getOrderedPonMeldTiles,
+  getPonTilesFromConcealed,
+  getUnorderedPonMeldTiles,
+} from './pon-call-detection.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -122,7 +126,7 @@ export function legalClaimWindowActions(
 
   if (
     isCallKindEnabled(policy, GameActionKind.Pon) &&
-    countTileInConcealed(player.concealed, calledTile) >= 2
+    getPonTilesFromConcealed(player.concealed, calledTile) !== null
   ) {
     actions.push({ kind: GameActionKind.Pon });
   }
@@ -193,15 +197,23 @@ function applyWinningOpenCall(
   let meld: PlayerOpenMeld;
 
   if (wireAction.kind === GameActionKind.Pon) {
-    removeTilesFromConcealed(winner.concealed, [calledTile, calledTile]);
-    const calledTileIndex =
+    const concealedPonTiles = getPonTilesFromConcealed(winner.concealed, calledTile);
+    if (concealedPonTiles === null) {
+      throw new Error('pon action requires two matching concealed tiles');
+    }
+    removeTilesFromConcealed(winner.concealed, concealedPonTiles);
+    const orderedPonMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
-        ? getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat)
-        : 0;
+        ? getOrderedPonMeldTiles(
+            calledTile,
+            concealedPonTiles,
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
+          )
+        : getUnorderedPonMeldTiles(calledTile, concealedPonTiles);
     meld = {
       kind: MeldKind.Pon,
-      tiles: [calledTile, calledTile, calledTile],
-      calledTileIndex,
+      tiles: orderedPonMeldTiles.tiles,
+      calledTileIndex: orderedPonMeldTiles.calledTileIndex,
       isCalledTileTsumogiri,
       fromOriginalSeat: lastDiscard.seat,
     };

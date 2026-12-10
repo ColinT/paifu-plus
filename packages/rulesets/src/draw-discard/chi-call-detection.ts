@@ -150,13 +150,3 @@ export function removeTilesFromConcealed(concealed: TileId[], tiles: readonly Ti
     removeOneTileCopy(concealed, tile);
   }
 }
-
-export function countTileInConcealed(concealed: readonly TileId[], tile: TileId): number {
-  let count = 0;
-  for (const entry of concealed) {
-    if (entry === tile) {
-      count += 1;
-    }
-  }
-  return count;
-}

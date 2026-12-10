@@ -20,6 +20,7 @@ import {
   getChiCallPairsFromConcealed,
   getRankOrderedChiMeldTiles,
 } from '../src/draw-discard/chi-call-detection.js';
+import { getPonTilesFromConcealed } from '../src/draw-discard/pon-call-detection.js';
 import { drawForSeat } from '../src/draw-discard/draw-discard-replay.js';
 
 /** Same ruleset, but open-call melds never rotate or special-case the called tile's position. */
@@ -134,6 +135,53 @@ describe('draw-discard open calls', () => {
     expect(meld).toBeDefined();
     expect(meld!.tiles).toEqual([TileId.Man3, TileId.Man4, TileId.Man5]);
     expect(meld!.calledTileIndex).toBe(2);
+  });
+
+  it('finds a pon using a concealed red five, not just an exact tile match', () => {
+    expect(getPonTilesFromConcealed([TileId.Man5, TileId.Man5Red], TileId.Man5)).toEqual([
+      TileId.Man5,
+      TileId.Man5Red,
+    ]);
+    expect(getPonTilesFromConcealed([TileId.Man5, TileId.Man5], TileId.Man5Red)).toEqual([
+      TileId.Man5,
+      TileId.Man5,
+    ]);
+  });
+
+  it('never matches a concealed red five against another suit for pon', () => {
+    expect(getPonTilesFromConcealed([TileId.Sou5Red, TileId.Pin5], TileId.Man5)).toBeNull();
+  });
+
+  it('pons using a concealed red five and includes it in the meld tiles', () => {
+    let state = createClaimWindowFixture({
+      calledTile: TileId.Man5,
+      discarder: OriginalSeat.East,
+      southConcealed: [TileId.Man5, TileId.Man5Red],
+      westConcealed: [],
+    });
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.South,
+      { kind: GameActionKind.Pon },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    const [meld] = state.players[OriginalSeat.South].melds;
+    expect(meld).toBeDefined();
+    expect(meld!.tiles).toContain(TileId.Man5Red);
+    expect(state.players[OriginalSeat.South].concealed).toEqual([]);
   });
 
   it('places a pon at the called-tile slot matching the discarder seat relation', () => {
