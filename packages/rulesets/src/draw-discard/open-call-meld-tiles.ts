@@ -1,36 +1,30 @@
+import { MeldedTileOrigin } from '@paifu/game-protocol';
+import type { PlayerMeldedTile } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
-/** An open-call meld's three tiles, and which one was taken from the discard. */
-export type OrderedMeldTiles = {
-  readonly tiles: readonly [TileId, TileId, TileId];
-  /** Index within {@link tiles} of the tile actually taken from the discard. */
-  readonly calledTileIndex: number;
-};
-
 /**
- * Places `calledTile` at `calledTileSlotIndex` and fills the remaining two slots with
- * `otherTiles`, in the order given. Shared by chi and pon — neither cares which meld kind it's
+ * Places `calledTile` (already tagged {@link MeldedTileOrigin.FromDiscard}) at
+ * `calledTileSlotIndex` and fills the remaining slots with `otherTiles`, tagging each as
+ * {@link MeldedTileOrigin.FromHand}. Shared by chi and pon — neither cares which meld kind it's
  * building, only where the called tile goes.
  */
 export function getOrderedMeldTiles(
-  calledTile: TileId,
-  otherTiles: readonly [TileId, TileId],
+  calledTile: PlayerMeldedTile,
+  otherTiles: readonly TileId[],
   calledTileSlotIndex: number,
-): OrderedMeldTiles {
-  const tiles: TileId[] = [];
+): readonly PlayerMeldedTile[] {
+  const tiles: PlayerMeldedTile[] = [];
   let otherTileIndex = 0;
-  for (let slotIndex = 0; slotIndex < 3; slotIndex += 1) {
+  const slotCount = otherTiles.length + 1;
+  for (let slotIndex = 0; slotIndex < slotCount; slotIndex += 1) {
     if (slotIndex === calledTileSlotIndex) {
       tiles.push(calledTile);
     } else {
-      tiles.push(otherTiles[otherTileIndex]!);
+      tiles.push({ origin: MeldedTileOrigin.FromHand, tile: otherTiles[otherTileIndex]! });
       otherTileIndex += 1;
     }
   }
-  return {
-    tiles: [tiles[0]!, tiles[1]!, tiles[2]!],
-    calledTileIndex: calledTileSlotIndex,
-  };
+  return tiles;
 }
 
 function removeOneTileCopy(concealed: TileId[], tile: TileId): void {

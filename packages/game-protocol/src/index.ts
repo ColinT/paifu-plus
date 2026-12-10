@@ -29,8 +29,8 @@ export {
   type KyokuWallBreak,
   type Kyoku,
   type Meld,
-  type OpenMeld,
-  type AnkanMeld,
+  MeldedTileOrigin,
+  type MeldedTile,
   type Player,
   type MatchSnapshot,
   type MatchSnapshotServerMessage,
@@ -53,6 +53,7 @@ export {
   concealedTilesAllShown,
   parseConcealedTileWire,
 } from './concealed-tile-wire.js';
+export { parseMeldedTile } from './melded-tile.js';
 export type {
   MatchSnapshotHand,
   MatchSnapshotHandAbsent,

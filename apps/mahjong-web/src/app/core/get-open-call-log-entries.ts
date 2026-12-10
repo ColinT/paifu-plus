@@ -1,4 +1,6 @@
 import {
+  ConcealedTileVisibility,
+  MeldedTileOrigin,
   MeldKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   getTileDisplayLabel,
@@ -6,6 +8,17 @@ import {
   type MatchSnapshot,
   type OriginalSeat,
 } from '@paifu/game-protocol';
+
+/** The tile id for one meld tile's display, or `?` while hidden to this viewer. */
+function getMeldedTileDisplayLabel(meldedTile: Meld['tiles'][number]): string {
+  if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
+    return getTileDisplayLabel(meldedTile.tile);
+  }
+  if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+    return '?';
+  }
+  return getTileDisplayLabel(meldedTile.tile.tile);
+}
 
 /** One row in the open call log debug panel. */
 export type OpenCallLogEntry = {
@@ -22,12 +35,15 @@ function getOpenCallLogEntryForMeld(
   meld: Meld,
   meldIndex: number,
 ): OpenCallLogEntry {
-  const tilesLabel = meld.tiles.map((tileId) => getTileDisplayLabel(tileId)).join(' ');
-  const isOpenMeld = meld.kind !== MeldKind.Ankan;
-  const calledTileLabel = isOpenMeld
-    ? `${getTileDisplayLabel(meld.tiles[meld.calledTileIndex]!)} (index ${meld.calledTileIndex})`
-    : '—';
-  const fromSeat = isOpenMeld ? ORIGINAL_SEATS_COMPASS_ORDER[meld.fromSeat] : undefined;
+  const tilesLabel = meld.tiles
+    .map((meldedTile) => getMeldedTileDisplayLabel(meldedTile))
+    .join(' ');
+  const calledTile = meld.tiles.find(
+    (meldedTile) => meldedTile.origin === MeldedTileOrigin.FromDiscard,
+  );
+  const calledTileLabel = calledTile !== undefined ? getTileDisplayLabel(calledTile.tile) : '—';
+  const fromSeat =
+    calledTile !== undefined ? ORIGINAL_SEATS_COMPASS_ORDER[calledTile.fromSeat] : undefined;
   return {
     key: `${seat}-${meldIndex}-${meld.kind}`,
     seat,

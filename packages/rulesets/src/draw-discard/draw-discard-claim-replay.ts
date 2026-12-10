@@ -1,4 +1,4 @@
-import { GameActionKind, KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
+import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin, MeldKind } from '@paifu/game-protocol';
 import {
   getCalledTileSlotIndexForSeatRelation,
   getOpenCallSeatRelation,
@@ -12,6 +12,7 @@ import {
   type KyokuState,
   type MatchOpenCallPolicy,
   type MatchRuleset,
+  type PlayerMeldedTile,
   type PlayerOpenMeld,
   type TileGameAction,
   type TileId,
@@ -184,12 +185,18 @@ function applyWinningOpenCall(
   tilePlacementMode: OpenCallTilePlacementMode,
 ): KyokuState {
   const winner = state.players[winnerSeat];
-  const calledTile = lastDiscard.tile;
+  const calledTileId = lastDiscard.tile;
   const isCalledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);
+  const calledTile: PlayerMeldedTile = {
+    origin: MeldedTileOrigin.FromDiscard,
+    tile: calledTileId,
+    isTsumogiri: isCalledTileTsumogiri,
+    fromOriginalSeat: lastDiscard.seat,
+  };
   let meld: PlayerOpenMeld;
 
   if (wireAction.kind === GameActionKind.Pon) {
-    const concealedPonTiles = getPonTilesFromConcealed(winner.concealed, calledTile);
+    const concealedPonTiles = getPonTilesFromConcealed(winner.concealed, calledTileId);
     if (concealedPonTiles === null) {
       throw new Error('pon action requires two matching concealed tiles');
     }
@@ -200,17 +207,9 @@ function applyWinningOpenCall(
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat)
         : 2;
-    const orderedPonMeldTiles = getOrderedMeldTiles(
-      calledTile,
-      concealedPonTiles,
-      ponCalledTileSlotIndex,
-    );
     meld = {
       kind: MeldKind.Pon,
-      tiles: orderedPonMeldTiles.tiles,
-      calledTileIndex: orderedPonMeldTiles.calledTileIndex,
-      isCalledTileTsumogiri,
-      fromOriginalSeat: lastDiscard.seat,
+      tiles: getOrderedMeldTiles(calledTile, concealedPonTiles, ponCalledTileSlotIndex),
     };
   } else if (wireAction.kind === GameActionKind.Chi) {
     if (wireAction.tiles.length !== 2) {
@@ -228,10 +227,7 @@ function applyWinningOpenCall(
         : getRankOrderedChiMeldTiles(calledTile, pair);
     meld = {
       kind: MeldKind.Chi,
-      tiles: orderedChiMeldTiles.tiles,
-      calledTileIndex: orderedChiMeldTiles.calledTileIndex,
-      isCalledTileTsumogiri,
-      fromOriginalSeat: lastDiscard.seat,
+      tiles: orderedChiMeldTiles,
     };
   } else {
     throw new Error(`unsupported open call kind ${wireAction.kind as string}`);

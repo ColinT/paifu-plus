@@ -1,5 +1,6 @@
+import { MeldedTileOrigin } from '@paifu/game-protocol';
+import type { PlayerMeldedTile } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
-import type { OrderedMeldTiles } from './open-call-meld-tiles.js';
 
 /** A chi sequence's slot: the tile id(s) that can fill it (the rank-5 slot also accepts red). */
 type ChiSequenceSlotOptions = readonly TileId[];
@@ -79,12 +80,17 @@ export function getChiCallPairsFromConcealed(
   return pairs;
 }
 
-/** Called tile placed at its natural rank position among `pair`, for rulesets that don't rotate. */
+/**
+ * Called tile placed at its natural rank position among `pair`, for rulesets that don't rotate.
+ * `calledTile` is already tagged {@link MeldedTileOrigin.FromDiscard}; the two hand tiles are
+ * tagged {@link MeldedTileOrigin.FromHand} in rank order around it.
+ */
 export function getRankOrderedChiMeldTiles(
-  calledTile: TileId,
+  calledTile: PlayerMeldedTile,
   pair: readonly [TileId, TileId],
-): OrderedMeldTiles {
-  const remainingTiles = new Set<TileId>([pair[0], pair[1], calledTile]);
+): readonly PlayerMeldedTile[] {
+  const calledTileId = calledTile.tile;
+  const remainingTiles = new Set<TileId>([pair[0], pair[1], calledTileId]);
   for (const sequence of CHI_SEQUENCES) {
     const matchedTiles: TileId[] = [];
     for (const slotOptions of sequence) {
@@ -97,10 +103,9 @@ export function getRankOrderedChiMeldTiles(
     if (matchedTiles.length !== 3) {
       continue;
     }
-    return {
-      tiles: [matchedTiles[0]!, matchedTiles[1]!, matchedTiles[2]!],
-      calledTileIndex: matchedTiles.indexOf(calledTile),
-    };
+    return matchedTiles.map((tile) =>
+      tile === calledTileId ? calledTile : { origin: MeldedTileOrigin.FromHand, tile },
+    );
   }
   throw new Error('chi meld tiles do not form a sequence');
 }

@@ -1,23 +1,53 @@
-import { MeldKind, type Meld } from '@paifu/game-protocol';
+import {
+  ConcealedTileVisibility,
+  MeldKind,
+  MeldedTileOrigin,
+  type Meld,
+  type MeldedTile,
+} from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import { originalSeatOrdinal, type OriginalSeat } from './seats/original-seat.js';
 
+/**
+ * Domain-level counterpart of {@link MeldedTile}: the server always knows every tile, so
+ * from-hand/added tiles are a plain {@link TileId}, not a per-viewer {@link ConcealedTileWire}.
+ * Concealment is applied only when converting to the wire {@link Meld} for a given viewer.
+ */
+export type PlayerMeldedTile =
+  | { readonly origin: MeldedTileOrigin.FromHand; readonly tile: TileId }
+  | {
+      readonly origin: MeldedTileOrigin.FromDiscard;
+      readonly tile: TileId;
+      readonly isTsumogiri: boolean;
+      readonly fromOriginalSeat: OriginalSeat;
+    }
+  | { readonly origin: MeldedTileOrigin.Added; readonly tile: TileId };
+
 export type PlayerOpenMeld = {
   readonly kind: MeldKind.Chi | MeldKind.Pon;
-  readonly tiles: readonly [TileId, TileId, TileId];
-  /** Index within {@link tiles} of the tile actually taken from the discard. */
-  readonly calledTileIndex: number;
-  /** Whether the called tile was a tsumogiri discard (drawn and discarded without entering the hand). */
-  readonly isCalledTileTsumogiri: boolean;
-  readonly fromOriginalSeat: OriginalSeat;
+  readonly tiles: readonly PlayerMeldedTile[];
 };
+
+/**
+ * Chi/pon tiles are always shown to every viewer today — no ruleset yet builds an ankan/kakan
+ * through this domain type, so the hidden path on {@link MeldedTile.FromHand} is unreachable but
+ * typed for when it is.
+ */
+function getSnapshotMeldedTile(tile: PlayerMeldedTile): MeldedTile {
+  if (tile.origin === MeldedTileOrigin.FromDiscard) {
+    return {
+      origin: tile.origin,
+      tile: tile.tile,
+      isTsumogiri: tile.isTsumogiri,
+      fromSeat: originalSeatOrdinal(tile.fromOriginalSeat),
+    };
+  }
+  return { origin: tile.origin, tile: { kind: ConcealedTileVisibility.Shown, tile: tile.tile } };
+}
 
 export function getSnapshotMeldForPlayerOpenMeld(meld: PlayerOpenMeld): Meld {
   return {
     kind: meld.kind,
-    tiles: [...meld.tiles],
-    calledTileIndex: meld.calledTileIndex,
-    isCalledTileTsumogiri: meld.isCalledTileTsumogiri,
-    fromSeat: originalSeatOrdinal(meld.fromOriginalSeat),
+    tiles: meld.tiles.map(getSnapshotMeldedTile),
   };
 }

@@ -1,21 +1,13 @@
 import { MeldKind } from './meld-kind.js';
-import type { TileId } from '@paifu/tiles';
+import type { MeldedTile } from './melded-tile.js';
 
-/** Open meld (tile taken from another seat's discard). */
-export type OpenMeld = {
-  readonly kind: MeldKind.Chi | MeldKind.Pon | MeldKind.Daiminkan | MeldKind.Kakan;
-  readonly tiles: readonly TileId[];
-  /** Index within {@link tiles} of the tile actually taken from the discard. */
-  readonly calledTileIndex: number;
-  /** Whether the called tile was a tsumogiri discard (drawn and discarded without entering the hand). */
-  readonly isCalledTileTsumogiri: boolean;
-  readonly fromSeat: number;
+/**
+ * A chi, pon, daiminkan, kakan, or ankan. Every kind is this one shape — they differ only in
+ * which {@link MeldedTile.origin} tags appear: chi/pon are 2×from-hand + 1×from-discard,
+ * daiminkan is 3×from-hand + 1×from-discard, kakan is 2×from-hand + 1×from-discard (the frozen
+ * original pon call) + 1×added, and ankan is 4×from-hand with no from-discard tile at all.
+ */
+export type Meld = {
+  readonly kind: MeldKind;
+  readonly tiles: readonly MeldedTile[];
 };
-
-/** Closed kan — no called discard. */
-export type AnkanMeld = {
-  readonly kind: MeldKind.Ankan;
-  readonly tiles: readonly TileId[];
-};
-
-export type Meld = OpenMeld | AnkanMeld;

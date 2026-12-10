@@ -1,19 +1,53 @@
-import { MeldKind, getTileDisplayLabel, type Meld, type Player } from '@paifu/game-protocol';
-import { TableOpenMeldTileOrientation, type TableOpenMeld } from '@paifu/playcanvas-table';
+import {
+  ConcealedTileVisibility,
+  MeldedTileOrigin,
+  MeldKind,
+  getTileDisplayLabel,
+  type Meld,
+  type MeldedTile,
+  type Player,
+} from '@paifu/game-protocol';
+import {
+  TableOpenMeldTileOrientation,
+  type TableOpenMeld,
+  type TableOpenMeldTile,
+} from '@paifu/playcanvas-table';
 import { OpenCallTilePlacementMode } from '@paifu/rulesets';
 
 function getTableOpenMeldTileOrientation(
-  tileIndex: number,
-  calledTileIndex: number,
+  isFromDiscard: boolean,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeldTileOrientation {
-  if (
-    tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated &&
-    tileIndex === calledTileIndex
-  ) {
+  if (tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated && isFromDiscard) {
     return TableOpenMeldTileOrientation.CalledInPlane;
   }
   return TableOpenMeldTileOrientation.FaceUp;
+}
+
+/** `null` when a from-hand/added tile is hidden to this viewer — not representable on the table. */
+function getTableOpenMeldTileForMeldedTile(
+  meldedTile: MeldedTile,
+  tilePlacementMode: OpenCallTilePlacementMode,
+): TableOpenMeldTile | null {
+  if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
+    const tileId = meldedTile.tile;
+    return {
+      tileId,
+      displayLabel: getTileDisplayLabel(tileId),
+      orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
+      isTsumogiri: meldedTile.isTsumogiri,
+    };
+  }
+  if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+    return null;
+  }
+  const tileId = meldedTile.tile.tile;
+  return {
+    tileId,
+    displayLabel: getTileDisplayLabel(tileId),
+    orientation: getTableOpenMeldTileOrientation(false, tilePlacementMode),
+    isTsumogiri: false,
+  };
 }
 
 function mapWireMeldToTableOpenMeld(
@@ -26,16 +60,15 @@ function mapWireMeldToTableOpenMeld(
   if (meld.tiles.length !== 3) {
     return null;
   }
-  const calledTileIndex = meld.calledTileIndex;
-  return {
-    kind: meld.kind,
-    tiles: meld.tiles.map((tileId, tileIndex) => ({
-      tileId,
-      displayLabel: getTileDisplayLabel(tileId),
-      orientation: getTableOpenMeldTileOrientation(tileIndex, calledTileIndex, tilePlacementMode),
-      isTsumogiri: tileIndex === calledTileIndex && meld.isCalledTileTsumogiri,
-    })),
-  };
+  const tiles: TableOpenMeldTile[] = [];
+  for (const meldedTile of meld.tiles) {
+    const tableTile = getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode);
+    if (tableTile === null) {
+      return null;
+    }
+    tiles.push(tableTile);
+  }
+  return { kind: meld.kind, tiles };
 }
 
 export function mapPlayerOpenMeldsForTable(

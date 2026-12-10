@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
@@ -8,6 +8,7 @@ import {
   OriginalSeat,
   type KyokuState,
   type MatchRuleset,
+  type PlayerMeldedTile,
 } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import {
@@ -32,6 +33,29 @@ const unrotatedOpenCallRuleset: MatchRuleset = {
   },
 };
 
+function fromHand(tile: TileId): PlayerMeldedTile {
+  return { origin: MeldedTileOrigin.FromHand, tile };
+}
+
+function fromDiscard(
+  tile: TileId,
+  isTsumogiri: boolean,
+  fromOriginalSeat: OriginalSeat,
+): PlayerMeldedTile {
+  return { origin: MeldedTileOrigin.FromDiscard, tile, isTsumogiri, fromOriginalSeat };
+}
+
+/** Finds the {@link MeldedTileOrigin.FromDiscard} tile within a meld's tiles, for assertions. */
+function getCalledTileFromMeldTiles(
+  tiles: readonly PlayerMeldedTile[],
+): Extract<PlayerMeldedTile, { origin: MeldedTileOrigin.FromDiscard }> {
+  const calledTile = tiles.find((tile) => tile.origin === MeldedTileOrigin.FromDiscard);
+  if (calledTile === undefined || calledTile.origin !== MeldedTileOrigin.FromDiscard) {
+    throw new Error('meld has no from-discard tile');
+  }
+  return calledTile;
+}
+
 describe('draw-discard open calls', () => {
   it('finds chi pairs for a numbered called tile', () => {
     const concealed = [TileId.Man3, TileId.Man4, TileId.Pin9];
@@ -46,22 +70,29 @@ describe('draw-discard open calls', () => {
   });
 
   it('never orders a red five into an unrotated meld from another suit', () => {
-    expect(() => getRankOrderedChiMeldTiles(TileId.Pin5Red, [TileId.Sou3, TileId.Sou4])).toThrow();
+    const calledPin5Red = fromDiscard(TileId.Pin5Red, false, OriginalSeat.East);
+    expect(() => getRankOrderedChiMeldTiles(calledPin5Red, [TileId.Sou3, TileId.Sou4])).toThrow();
   });
 
   it('orders an unrotated chi meld by rank, regardless of which tile was called', () => {
-    expect(getRankOrderedChiMeldTiles(TileId.Man5, [TileId.Man3, TileId.Man4])).toEqual({
-      tiles: [TileId.Man3, TileId.Man4, TileId.Man5],
-      calledTileIndex: 2,
-    });
-    expect(getRankOrderedChiMeldTiles(TileId.Man3, [TileId.Man4, TileId.Man5])).toEqual({
-      tiles: [TileId.Man3, TileId.Man4, TileId.Man5],
-      calledTileIndex: 0,
-    });
-    expect(getRankOrderedChiMeldTiles(TileId.Man4, [TileId.Man3, TileId.Man5])).toEqual({
-      tiles: [TileId.Man3, TileId.Man4, TileId.Man5],
-      calledTileIndex: 1,
-    });
+    const calledMan5 = fromDiscard(TileId.Man5, false, OriginalSeat.East);
+    const calledMan3 = fromDiscard(TileId.Man3, false, OriginalSeat.East);
+    const calledMan4 = fromDiscard(TileId.Man4, false, OriginalSeat.East);
+    expect(getRankOrderedChiMeldTiles(calledMan5, [TileId.Man3, TileId.Man4])).toEqual([
+      fromHand(TileId.Man3),
+      fromHand(TileId.Man4),
+      calledMan5,
+    ]);
+    expect(getRankOrderedChiMeldTiles(calledMan3, [TileId.Man4, TileId.Man5])).toEqual([
+      calledMan3,
+      fromHand(TileId.Man4),
+      fromHand(TileId.Man5),
+    ]);
+    expect(getRankOrderedChiMeldTiles(calledMan4, [TileId.Man3, TileId.Man5])).toEqual([
+      fromHand(TileId.Man3),
+      calledMan4,
+      fromHand(TileId.Man5),
+    ]);
   });
 
   it('places the called tile at the kamicha slot for chi, regardless of its rank', () => {
@@ -98,8 +129,11 @@ describe('draw-discard open calls', () => {
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
-    expect(meld!.tiles).toEqual([TileId.Man5, TileId.Man3, TileId.Man4]);
-    expect(meld!.calledTileIndex).toBe(0);
+    expect(meld!.tiles).toEqual([
+      fromDiscard(TileId.Man5, false, OriginalSeat.East),
+      fromHand(TileId.Man3),
+      fromHand(TileId.Man4),
+    ]);
   });
 
   it('places the chi meld in rank order when the ruleset does not rotate called tiles', () => {
@@ -133,8 +167,11 @@ describe('draw-discard open calls', () => {
     state = getStateAfterResolvingClaimWindowIfReady(state, unrotatedOpenCallRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
-    expect(meld!.tiles).toEqual([TileId.Man3, TileId.Man4, TileId.Man5]);
-    expect(meld!.calledTileIndex).toBe(2);
+    expect(meld!.tiles).toEqual([
+      fromHand(TileId.Man3),
+      fromHand(TileId.Man4),
+      fromDiscard(TileId.Man5, false, OriginalSeat.East),
+    ]);
   });
 
   it('finds a pon using a concealed red five, not just an exact tile match', () => {
@@ -180,7 +217,7 @@ describe('draw-discard open calls', () => {
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
-    expect(meld!.tiles).toContain(TileId.Man5Red);
+    expect(meld!.tiles.map((tile) => tile.tile)).toContain(TileId.Man5Red);
     expect(state.players[OriginalSeat.South].concealed).toEqual([]);
   });
 
@@ -214,7 +251,7 @@ describe('draw-discard open calls', () => {
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.West].melds;
     expect(meld).toBeDefined();
-    expect(meld!.calledTileIndex).toBe(1);
+    expect(meld!.tiles.indexOf(getCalledTileFromMeldTiles(meld!.tiles))).toBe(1);
   });
 
   it('places a pon at the far slot when called from the caller shimocha', () => {
@@ -247,7 +284,7 @@ describe('draw-discard open calls', () => {
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.West].melds;
     expect(meld).toBeDefined();
-    expect(meld!.calledTileIndex).toBe(2);
+    expect(meld!.tiles.indexOf(getCalledTileFromMeldTiles(meld!.tiles))).toBe(2);
   });
 
   it('resolves pon over chi when both seats call', () => {

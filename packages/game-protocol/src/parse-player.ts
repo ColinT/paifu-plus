@@ -1,5 +1,6 @@
 import { type Meld } from './meld.js';
 import { MeldKind } from './meld-kind.js';
+import { MeldedTileOrigin, parseMeldedTile } from './melded-tile.js';
 import {
   parseBooleanOrThrow,
   parseNumberOrThrow,
@@ -62,58 +63,35 @@ function parsePlayerMelds(
     throw new Error('player.melds must be an array');
   }
   const meldKindsAllowed = stringEnumAllowedList(MeldKind);
+  const meldedTileOriginsAllowed = stringEnumAllowedList(MeldedTileOrigin);
+  const concealedTileKindsAllowed = stringEnumAllowedList(ConcealedTileVisibility);
   return raw.map((entry, meldIndex) => {
     const meldRecord = parseRecordOrThrow(entry, `player.melds[${meldIndex}] must be an object`);
-    const tilesRaw = meldRecord['tiles'];
-    if (!Array.isArray(tilesRaw)) {
-      throw new Error(`player.melds[${meldIndex}].tiles must be an array`);
-    }
-    const tiles = tilesRaw.map((tileEntry, tileIndex) =>
-      parseWireTileIdInCatalog(
-        tileEntry,
-        catalog,
-        `player.melds[${meldIndex}].tiles[${tileIndex}] must be one of: ${tileIdsAllowed}`,
-        (tileId) =>
-          `player.melds[${meldIndex}].tiles[${tileIndex}] id "${tileId}" is not in snapshot.tileCatalog`,
-      ),
-    );
     const kind = parseStringFromEnumOrThrow(
       meldRecord['kind'],
       MeldKind,
       `player.melds[${meldIndex}].kind must be one of: ${meldKindsAllowed}`,
     );
-    switch (kind) {
-      case MeldKind.Ankan:
-        if (meldRecord['fromSeat'] !== undefined && meldRecord['fromSeat'] !== null) {
-          throw new Error(`player.melds[${meldIndex}].fromSeat must not be set for ankan`);
-        }
-        return { kind, tiles };
-      case MeldKind.Chi:
-      case MeldKind.Pon:
-      case MeldKind.Daiminkan:
-      case MeldKind.Kakan: {
-        const fromSeat = meldRecord['fromSeat'];
-        if (fromSeat === undefined || fromSeat === null) {
-          throw new Error(`player.melds[${meldIndex}].fromSeat is required for open melds`);
-        }
-        return {
-          kind,
-          tiles,
-          calledTileIndex: parseNumberOrThrow(
-            meldRecord['calledTileIndex'],
-            `player.melds[${meldIndex}].calledTileIndex must be a number`,
-          ),
-          isCalledTileTsumogiri: parseBooleanOrThrow(
-            meldRecord['isCalledTileTsumogiri'],
-            `player.melds[${meldIndex}].isCalledTileTsumogiri must be a boolean`,
-          ),
-          fromSeat: parseNumberOrThrow(
-            fromSeat,
-            `player.melds[${meldIndex}].fromSeat must be a number`,
-          ),
-        };
-      }
+    const tilesRaw = meldRecord['tiles'];
+    if (!Array.isArray(tilesRaw)) {
+      throw new Error(`player.melds[${meldIndex}].tiles must be an array`);
     }
+    const tiles = tilesRaw.map((tileEntry, tileIndex) =>
+      parseMeldedTile(
+        tileEntry,
+        catalog,
+        `player.melds[${meldIndex}].tiles[${tileIndex}] must be an object`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].origin must be one of: ${meldedTileOriginsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be an object`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tile.kind must be one of: ${concealedTileKindsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be one of: ${tileIdsAllowed}`,
+        (tileId) =>
+          `player.melds[${meldIndex}].tiles[${tileIndex}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].isTsumogiri must be a boolean`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].fromSeat must be a number`,
+      ),
+    );
+    return { kind, tiles };
   });
 }
 

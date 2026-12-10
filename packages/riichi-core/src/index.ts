@@ -29,7 +29,7 @@ export {
 } from './discard-source-validation.js';
 export type { PlayerAction, LegalAction, ActionResult } from './actions.js';
 export * from './player-state.js';
-export type { PlayerOpenMeld } from './player-open-meld.js';
+export type { PlayerOpenMeld, PlayerMeldedTile } from './player-open-meld.js';
 export type {
   ExhaustiveDrawProgress,
   KyokuLastDiscard,

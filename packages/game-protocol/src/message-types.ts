@@ -34,7 +34,9 @@ export type { GameAction } from './game-action.js';
 export type { HandEnd, HandEndWin, HandEndYakuLine } from './parse-hand-end.js';
 export { Yaku } from './yaku.js';
 
-export type { Meld, OpenMeld, AnkanMeld } from './meld.js';
+export type { Meld } from './meld.js';
+export { MeldedTileOrigin } from './melded-tile.js';
+export type { MeldedTile } from './melded-tile.js';
 export type { Player } from './parse-player.js';
 export type { Kyoku, KyokuLastDiscard, KyokuDiceRoll, KyokuWallBreak } from './parse-kyoku.js';
 export type { MatchSnapshot } from './parse-match-snapshot.js';
