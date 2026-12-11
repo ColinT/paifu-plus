@@ -1,4 +1,4 @@
-import { Entity, MeshInstance, StandardMaterial, type Texture, Vec3 } from 'playcanvas';
+import { Entity, MeshInstance, StandardMaterial, Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import {
   createDiscardPondTile3D,
@@ -15,6 +15,21 @@ import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import type { TableOpenMeld, TableSeatView } from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 
+/** Whether a pool slot currently renders a meld tile or sits inactive (pool slots are reused). */
+enum OpenMeldPoolSlotAssignmentKind {
+  Empty = 'empty',
+  Assigned = 'assigned',
+}
+
+type OpenMeldPoolSlotAssignment =
+  | { readonly kind: OpenMeldPoolSlotAssignmentKind.Empty }
+  | {
+      readonly kind: OpenMeldPoolSlotAssignmentKind.Assigned;
+      readonly tileId: TileId;
+      readonly isTsumogiri: boolean;
+      readonly faceMaterial: StandardMaterial;
+    };
+
 type OpenMeldPoolSlot = {
   readonly seatIndex: number;
   readonly meldIndex: number;
@@ -22,9 +37,7 @@ type OpenMeldPoolSlot = {
   readonly entity: Entity;
   readonly topFaceEntity: Entity;
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
-  tileId: TileId | undefined;
-  isTsumogiri: boolean;
-  faceMaterial: StandardMaterial | undefined;
+  assignment: OpenMeldPoolSlotAssignment;
 };
 
 export type TableSeatOpenMeldsSetup = {
@@ -74,36 +87,46 @@ export function createTableSeatOpenMelds(
       entity: build.root,
       topFaceEntity: build.topFaceEntity,
       bodyMaterials: build.bodyMaterials,
-      tileId: undefined,
-      isTsumogiri: false,
-      faceMaterial: undefined,
+      assignment: { kind: OpenMeldPoolSlotAssignmentKind.Empty },
     };
     pool.push(poolSlot);
     return poolSlot;
   }
 
-  function applyTextureToSlot(poolSlot: OpenMeldPoolSlot, texture: Texture): void {
-    poolSlot.faceMaterial?.destroy();
-    const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
-    poolSlot.faceMaterial = material;
-    const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
-    const topFaceRender = poolSlot.topFaceEntity.render;
-    if (topFaceRender !== undefined) {
-      topFaceRender.meshInstances = [meshInstance];
+  /** Destroys any material the slot currently owns and marks it inactive. */
+  function clearPoolSlot(poolSlot: OpenMeldPoolSlot): void {
+    if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
+      poolSlot.assignment.faceMaterial.destroy();
     }
+    poolSlot.entity.enabled = false;
+    poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Empty };
   }
 
   /** All tile textures are preloaded before any view model is applied — see createTableScene. */
-  function syncSlotTexture(poolSlot: OpenMeldPoolSlot): void {
-    const tileId = poolSlot.tileId;
-    if (tileId === undefined) {
-      return;
+  function assignTileToPoolSlot(
+    poolSlot: OpenMeldPoolSlot,
+    tileId: TileId,
+    isTsumogiri: boolean,
+  ): void {
+    if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
+      poolSlot.assignment.faceMaterial.destroy();
     }
     const texture = tileTextureCache.getLoadedTileFace(tileId);
     if (texture === undefined) {
       throw new Error(`open meld tile texture for "${tileId}" was not preloaded`);
     }
-    applyTextureToSlot(poolSlot, texture);
+    const faceMaterial = createDiscardPondTileFaceMaterial(texture, isTsumogiri);
+    const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
+    const topFaceRender = poolSlot.topFaceEntity.render;
+    if (topFaceRender !== undefined) {
+      topFaceRender.meshInstances = [meshInstance];
+    }
+    poolSlot.assignment = {
+      kind: OpenMeldPoolSlotAssignmentKind.Assigned,
+      tileId,
+      isTsumogiri,
+      faceMaterial,
+    };
   }
 
   function getConcealedLayoutSlotCount(
@@ -162,8 +185,7 @@ export function createTableSeatOpenMelds(
       if (!seat.isOccupied) {
         for (const poolSlot of pool) {
           if (poolSlot.seatIndex === seatIndex) {
-            poolSlot.entity.enabled = false;
-            poolSlot.tileId = undefined;
+            clearPoolSlot(poolSlot);
           }
         }
         return;
@@ -183,8 +205,6 @@ export function createTableSeatOpenMelds(
         const meldsNearerHandInSeat = openMelds.slice(meldIndex + 1);
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
-          poolSlot.tileId = meldTile.tileId;
-          poolSlot.isTsumogiri = meldTile.isTsumogiri;
           poolSlot.entity.enabled = true;
           applyMeldTransform(
             poolSlot,
@@ -196,7 +216,7 @@ export function createTableSeatOpenMelds(
             concealedLayoutSlotCount,
             normalHandSize,
           );
-          syncSlotTexture(poolSlot);
+          assignTileToPoolSlot(poolSlot, meldTile.tileId, meldTile.isTsumogiri);
         });
       });
       for (const poolSlot of pool) {
@@ -204,14 +224,12 @@ export function createTableSeatOpenMelds(
           continue;
         }
         if (poolSlot.meldIndex >= openMelds.length) {
-          poolSlot.entity.enabled = false;
-          poolSlot.tileId = undefined;
+          clearPoolSlot(poolSlot);
           continue;
         }
         const meld = openMelds[poolSlot.meldIndex];
         if (meld === undefined || poolSlot.tileIndex >= meld.tiles.length) {
-          poolSlot.entity.enabled = false;
-          poolSlot.tileId = undefined;
+          clearPoolSlot(poolSlot);
         }
       }
     });
