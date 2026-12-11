@@ -171,13 +171,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
-    seatHands.setSeatHands(viewModel.seats, selfCompassSeatIndex, viewModel.normalHandSize);
-    seatOpenMelds.setAllSeatsOpenMelds(
-      viewModel.seats,
-      selfCompassSeatIndex,
-      viewModel.handTiles.length,
-      viewModel.normalHandSize,
-    );
+    seatHands.setSeatHands(viewModel.seats, viewModel.normalHandSize);
+    seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.normalHandSize);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);

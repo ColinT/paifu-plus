@@ -30,11 +30,7 @@ type SeatHandPoolSlot = {
 };
 
 export type TableSeatHandsSetup = {
-  readonly setSeatHands: (
-    seats: readonly TableSeatView[],
-    selfCompassSeatIndex: number,
-    normalHandSize: number,
-  ) => void;
+  readonly setSeatHands: (seats: readonly TableSeatView[], normalHandSize: number) => void;
 };
 
 export function createTableSeatHands(
@@ -133,13 +129,9 @@ export function createTableSeatHands(
     poolSlot.tileId = concealedSlot.tileId;
   }
 
-  function setSeatHands(
-    seats: readonly TableSeatView[],
-    selfCompassSeatIndex: number,
-    normalHandSize: number,
-  ): void {
+  function setSeatHands(seats: readonly TableSeatView[], normalHandSize: number): void {
     seats.forEach((seat, seatIndex) => {
-      if (!seat.isOccupied || seatIndex === selfCompassSeatIndex) {
+      if (!seat.isOccupied || seat.isSelfSeat) {
         for (const poolSlot of pool) {
           if (poolSlot.seatIndex === seatIndex) {
             poolSlot.entity.enabled = false;

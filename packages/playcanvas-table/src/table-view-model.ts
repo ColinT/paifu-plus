@@ -44,9 +44,17 @@ export type TableSeatView = {
   readonly isDealer: boolean;
   readonly isRiichi: boolean;
   readonly isOccupied: boolean;
+  /** True for the viewer's own seat (self renders a 2D hand screen, not a 3D concealed row). */
+  readonly isSelfSeat: boolean;
   readonly discards: readonly TableDiscardPondTile[];
   /** Opponent concealed slots for this viewer (empty for self; 3D row at the seat). */
   readonly concealedHand: readonly TableSeatConcealedSlot[];
+  /**
+   * Concealed tile count to lay open melds out against (self: real hand tile count, since
+   * `concealedHand` is empty for self; opponents: `concealedHand.length`, or a tiles-remaining
+   * estimate once concealedHand is empty too).
+   */
+  readonly concealedSlotCountForOpenMeldLayout: number;
   /** Face-up open melds beside the hand row (all seats, including self). */
   readonly openMelds: readonly TableOpenMeld[];
 };
