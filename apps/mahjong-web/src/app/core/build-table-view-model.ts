@@ -8,7 +8,6 @@ import {
   getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
-  getTileDisplayLabel,
   getWindDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
@@ -40,7 +39,6 @@ function getTableSeatConcealedHandForPlayer(
       return {
         kind: ConcealedTileVisibility.Shown,
         tileId: slot.tile,
-        displayLabel: getTileDisplayLabel(slot.tile),
       };
     });
   }
@@ -73,7 +71,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     }
     handTiles.push({
       tileId: slot.tile,
-      displayLabel: getTileDisplayLabel(slot.tile),
       isDiscardable: legalDiscardTiles.has(slot.tile),
       slotKind: HandTileSlotKind.Concealed,
     });
@@ -135,7 +132,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
       tileId: pondEntry.tile,
-      displayLabel: getTileDisplayLabel(pondEntry.tile),
       isTsumogiri: pondEntry.isTsumogiri,
     }));
     return {

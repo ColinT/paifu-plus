@@ -36,7 +36,6 @@ type HandScreenPoolSlot = {
   readonly tileEntity: Entity;
   isActive: boolean;
   tileId: TileId | undefined;
-  displayLabel: string;
   isDiscardable: boolean;
 };
 
@@ -100,7 +99,6 @@ export function createHandScreenUi(
       tileEntity,
       isActive: false,
       tileId: undefined,
-      displayLabel: '',
       isDiscardable: false,
     };
 
@@ -135,9 +133,8 @@ export function createHandScreenUi(
   };
 
   /**
-   * Applies the sprite for a pool slot's current `tileId`, synchronously if already cached.
-   * If not yet loaded, kicks off a background load and patches the texture in place once it
-   * resolves, guarded against the slot having since been reassigned to a different tile.
+   * Applies the sprite for a pool slot's current `tileId`. All tile textures are preloaded before
+   * any view model is applied — see createTableScene — so this is always a synchronous cache hit.
    */
   const applyTileTexture = (poolSlot: HandScreenPoolSlot): void => {
     const tileId = poolSlot.tileId;
@@ -148,21 +145,11 @@ export function createHandScreenUi(
     if (tileElement === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedHandSprite(tileId);
-    if (cachedTexture !== undefined) {
-      tileElement.texture = cachedTexture;
-      return;
+    const texture = tileTextureCache.getLoadedHandSprite(tileId);
+    if (texture === undefined) {
+      throw new Error(`hand tile texture for "${tileId}" was not preloaded`);
     }
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, poolSlot.displayLabel).then((texture) => {
-      if (poolSlot.tileId !== tileId) {
-        // This slot has since been reassigned to a different tile; do not stomp it.
-        return;
-      }
-      const latestTileElement = poolSlot.tileEntity.element;
-      if (latestTileElement !== undefined) {
-        latestTileElement.texture = texture;
-      }
-    });
+    tileElement.texture = texture;
   };
 
   const setHandTiles = (handTiles: readonly TableHandTile[], normalHandSize: number): void => {
@@ -174,7 +161,6 @@ export function createHandScreenUi(
       }
       poolSlot.isActive = true;
       poolSlot.tileId = handTile.tileId;
-      poolSlot.displayLabel = handTile.displayLabel;
       poolSlot.isDiscardable = handTile.isDiscardable;
       poolSlot.slotEntity.enabled = true;
       poolSlot.slotEntity.setLocalPosition(

@@ -30,9 +30,9 @@ describe('open meld placement', () => {
     const meld: TableOpenMeld = {
       kind: MeldKind.Pon,
       tiles: [
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
     };
     const meldNearHand = getOpenMeldTileCenterWorldXZ(
@@ -60,21 +60,20 @@ describe('open meld placement', () => {
     const faceUpOnly = {
       kind: MeldKind.Chi,
       tiles: [
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man2, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man3, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man2, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man3, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
     } satisfies TableOpenMeld;
     const withRotatedCenter = {
       kind: MeldKind.Chi,
       tiles: [
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
         {
           tileId: TileId.Man2,
-          displayLabel: '',
           orientation: TableOpenMeldTileOrientation.CalledInPlane,
         },
-        { tileId: TileId.Man3, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man3, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
     } satisfies TableOpenMeld;
     const uniformSpan = getOpenMeldSetSpanAlongPlayerRight(faceUpOnly.tiles);
@@ -113,9 +112,9 @@ describe('open meld placement', () => {
     const meld: TableOpenMeld = {
       kind: MeldKind.Pon,
       tiles: [
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId: TileId.Man1, displayLabel: '', orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
     };
     const meldNearHand = getOpenMeldTileCenterWorldXZ(

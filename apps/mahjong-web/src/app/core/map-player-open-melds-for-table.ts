@@ -2,7 +2,6 @@ import {
   ConcealedTileVisibility,
   MeldedTileOrigin,
   MeldKind,
-  getTileDisplayLabel,
   type Meld,
   type MeldedTile,
   type Player,
@@ -33,7 +32,6 @@ function getTableOpenMeldTileForMeldedTile(
     const tileId = meldedTile.tile;
     return {
       tileId,
-      displayLabel: getTileDisplayLabel(tileId),
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
       isTsumogiri: meldedTile.isTsumogiri,
     };
@@ -44,7 +42,6 @@ function getTableOpenMeldTileForMeldedTile(
   const tileId = meldedTile.tile.tile;
   return {
     tileId,
-    displayLabel: getTileDisplayLabel(tileId),
     orientation: getTableOpenMeldTileOrientation(false, tilePlacementMode),
     isTsumogiri: false,
   };

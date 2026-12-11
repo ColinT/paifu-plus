@@ -23,7 +23,6 @@ type OpenMeldPoolSlot = {
   readonly topFaceEntity: Entity;
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
   tileId: TileId | undefined;
-  displayLabel: string;
   isTsumogiri: boolean;
   faceMaterial: StandardMaterial | undefined;
 };
@@ -75,7 +74,6 @@ export function createTableSeatOpenMelds(
       topFaceEntity: build.topFaceEntity,
       bodyMaterials: build.bodyMaterials,
       tileId: undefined,
-      displayLabel: '',
       isTsumogiri: false,
       faceMaterial: undefined,
     };
@@ -94,21 +92,17 @@ export function createTableSeatOpenMelds(
     }
   }
 
+  /** All tile textures are preloaded before any view model is applied — see createTableScene. */
   function syncSlotTexture(poolSlot: OpenMeldPoolSlot): void {
     const tileId = poolSlot.tileId;
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedTileFace(tileId);
-    if (cachedTexture !== undefined) {
-      applyTextureToSlot(poolSlot, cachedTexture);
+    const texture = tileTextureCache.getLoadedTileFace(tileId);
+    if (texture === undefined) {
+      throw new Error(`open meld tile texture for "${tileId}" was not preloaded`);
     }
-    void tileTextureCache.ensureLoaded(tileId, poolSlot.displayLabel).then((texture) => {
-      if (poolSlot.tileId !== tileId) {
-        return;
-      }
-      applyTextureToSlot(poolSlot, texture);
-    });
+    applyTextureToSlot(poolSlot, texture);
   }
 
   function getConcealedLayoutSlotCount(
@@ -189,7 +183,6 @@ export function createTableSeatOpenMelds(
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.tileId = meldTile.tileId;
-          poolSlot.displayLabel = meldTile.displayLabel;
           poolSlot.isTsumogiri = meldTile.isTsumogiri;
           poolSlot.entity.enabled = true;
           applyMeldTransform(

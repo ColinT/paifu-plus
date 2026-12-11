@@ -91,78 +91,6 @@ function stripRgbWhereFullyTransparent(canvas: HTMLCanvasElement): void {
   context.putImageData(imageData, 0, 0);
 }
 
-function buildFlippedTopLipBandFromHand(handSpriteCanvas: HTMLCanvasElement): HTMLCanvasElement {
-  const lipHeightPx = HAND_TILE_SPRITE_TOP_LIP_PX;
-  const lipFlipCanvas = document.createElement('canvas');
-  lipFlipCanvas.width = PAIFU_TILE_FRONT_WIDTH;
-  lipFlipCanvas.height = lipHeightPx;
-  const lipFlipContext = create2dCanvasContext(lipFlipCanvas);
-  if (lipFlipContext === null) {
-    throw new Error('2d canvas context is required for discard pond sprites');
-  }
-  lipFlipContext.clearRect(0, 0, lipFlipCanvas.width, lipFlipCanvas.height);
-  lipFlipContext.translate(0, lipHeightPx);
-  lipFlipContext.scale(1, -1);
-  lipFlipContext.drawImage(
-    handSpriteCanvas,
-    0,
-    0,
-    PAIFU_TILE_FRONT_WIDTH,
-    lipHeightPx,
-    0,
-    0,
-    PAIFU_TILE_FRONT_WIDTH,
-    lipHeightPx,
-  );
-  return lipFlipCanvas;
-}
-
-function buildDiscardPondCanvasFromHand(handSpriteCanvas: HTMLCanvasElement): HTMLCanvasElement {
-  const lipHeightPx = HAND_TILE_SPRITE_TOP_LIP_PX;
-  const faceHeightPx = PAIFU_TILE_FRONT_HEIGHT;
-  const spriteHeight = faceHeightPx + lipHeightPx;
-
-  const pondCanvas = document.createElement('canvas');
-  pondCanvas.width = PAIFU_TILE_FRONT_WIDTH;
-  pondCanvas.height = spriteHeight;
-  const pondContext = create2dCanvasContext(pondCanvas);
-  if (pondContext === null) {
-    throw new Error('2d canvas context is required for discard pond sprites');
-  }
-  pondContext.clearRect(0, 0, pondCanvas.width, pondCanvas.height);
-
-  const lipFlipCanvas = buildFlippedTopLipBandFromHand(handSpriteCanvas);
-
-  pondContext.drawImage(
-    handSpriteCanvas,
-    0,
-    lipHeightPx,
-    PAIFU_TILE_FRONT_WIDTH,
-    faceHeightPx,
-    0,
-    0,
-    PAIFU_TILE_FRONT_WIDTH,
-    faceHeightPx,
-  );
-  pondContext.drawImage(lipFlipCanvas, 0, faceHeightPx, PAIFU_TILE_FRONT_WIDTH, lipHeightPx);
-
-  pondContext.globalCompositeOperation = 'destination-in';
-  pondContext.drawImage(
-    handSpriteCanvas,
-    0,
-    0,
-    PAIFU_TILE_FRONT_WIDTH,
-    handSpriteCanvas.height,
-    0,
-    -lipHeightPx,
-    PAIFU_TILE_FRONT_WIDTH,
-    handSpriteCanvas.height,
-  );
-  pondContext.globalCompositeOperation = 'source-over';
-
-  return pondCanvas;
-}
-
 /**
  * Extra height above the face so caramel/cream layers can stack with y-offsets (same footprint as
  * `front.svg`, masked to its rounded shape).
@@ -184,14 +112,8 @@ export type PaifuTileTextureCache = {
    * need to `await` a texture before patching the scene.
    */
   readonly getLoadedHandSprite: (tileId: TileId) => Texture | undefined;
-  /** Flat face (`front.svg` + suit); no hand-row caramel lip — for discard ponds on the felt. */
+  /** Flat face (`front.svg` + suit); no hand-row caramel lip — for discard ponds and open melds. */
   readonly getLoadedTileFace: (tileId: TileId) => Texture | undefined;
-  /** Face-up discard on the felt: face top in texture + caramel strip on texture bottom (seat side). */
-  readonly ensureDiscardPondSpriteLoaded: (
-    tileId: TileId,
-    displayLabel: string,
-  ) => Promise<Texture>;
-  readonly getLoadedDiscardPondSprite: (tileId: TileId) => Texture | undefined;
   readonly destroy: () => void;
 };
 
@@ -205,8 +127,6 @@ export function createPaifuTileTextureCache(
   /** Populated once a hand sprite's promise resolves, so later lookups can be synchronous. */
   const resolvedHandSprites = new Map<TileId, Texture>();
   const resolvedTileFaces = new Map<TileId, Texture>();
-  const discardPondSpriteCache = new Map<TileId, Promise<Texture>>();
-  const resolvedDiscardPondSprites = new Map<TileId, Texture>();
   const ownedTextures: Texture[] = [];
 
   const loadHtmlImage = (url: string): Promise<HTMLImageElement> =>
@@ -409,15 +329,6 @@ export function createPaifuTileTextureCache(
     return createTextureFromCanvas(canvas);
   };
 
-  const composeDiscardPondTileTexture = async (
-    tileId: TileId,
-    displayLabel: string,
-  ): Promise<Texture> => {
-    const handSpriteCanvas = await ensureHandRasterCanvas(tileId, displayLabel);
-    const pondCanvas = buildDiscardPondCanvasFromHand(handSpriteCanvas);
-    return createTextureFromCanvas(pondCanvas);
-  };
-
   return {
     ensureLoaded: (tileId, displayLabel) => {
       const cached = cache.get(tileId);
@@ -471,32 +382,6 @@ export function createPaifuTileTextureCache(
     },
     getLoadedHandSprite: (tileId) => resolvedHandSprites.get(tileId),
     getLoadedTileFace: (tileId) => resolvedTileFaces.get(tileId),
-    ensureDiscardPondSpriteLoaded: (tileId, displayLabel) => {
-      const cached = discardPondSpriteCache.get(tileId);
-      if (cached !== undefined) {
-        return cached;
-      }
-      const pending = composeDiscardPondTileTexture(tileId, displayLabel)
-        .then((texture) => {
-          resolvedDiscardPondSprites.set(tileId, texture);
-          return texture;
-        })
-        .catch((loadError) => {
-          discardPondSpriteCache.delete(tileId);
-          console.warn('Paifu discard pond sprite load failed; using text fallback.', {
-            tileId,
-            tileAssetBaseUrl,
-            loadError,
-          });
-          const fallbackTexture = createTileLabelTexture(graphicsDevice, displayLabel);
-          ownedTextures.push(fallbackTexture);
-          resolvedDiscardPondSprites.set(tileId, fallbackTexture);
-          return fallbackTexture;
-        });
-      discardPondSpriteCache.set(tileId, pending);
-      return pending;
-    },
-    getLoadedDiscardPondSprite: (tileId) => resolvedDiscardPondSprites.get(tileId),
     destroy: () => {
       for (const texture of ownedTextures) {
         texture.destroy();
@@ -507,8 +392,6 @@ export function createPaifuTileTextureCache(
       handRasterCanvasCache.clear();
       resolvedHandSprites.clear();
       resolvedTileFaces.clear();
-      discardPondSpriteCache.clear();
-      resolvedDiscardPondSprites.clear();
     },
   };
 }

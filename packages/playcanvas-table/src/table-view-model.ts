@@ -12,7 +12,6 @@ export enum TableOpenMeldTileOrientation {
 
 export type TableOpenMeldTile = {
   readonly tileId: TileId;
-  readonly displayLabel: string;
   readonly orientation: TableOpenMeldTileOrientation;
   /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
   readonly isTsumogiri: boolean;
@@ -25,7 +24,6 @@ export type TableOpenMeld = {
 
 export type TableHandTile = {
   readonly tileId: TileId;
-  readonly displayLabel: string;
   readonly isDiscardable: boolean;
   readonly slotKind: HandTileSlotKind;
 };
@@ -34,7 +32,6 @@ export { HandTileSlotKind };
 
 export type TableDiscardPondTile = {
   readonly tileId: TileId;
-  readonly displayLabel: string;
   readonly isTsumogiri: boolean;
 };
 

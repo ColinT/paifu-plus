@@ -87,12 +87,27 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  // Prewarm hand sprites and flat faces so hand UI and discard ponds rarely wait on texture loads.
-  for (const tileId of Object.values(TileId)) {
-    const displayLabel = getTileDisplayLabel(tileId);
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel);
-    void tileTextureCache.ensureLoaded(tileId, displayLabel);
-  }
+  // Preload every hand sprite and flat face up front. `setViewModel` defers applying any view
+  // model until this resolves, so hand UI, discard ponds, and open melds can assume
+  // `getLoadedHandSprite`/`getLoadedTileFace` are always already populated — no in-place texture
+  // patching once a tile is on the table.
+  const texturesReadyPromise = Promise.all(
+    Object.values(TileId).flatMap((tileId) => {
+      const displayLabel = getTileDisplayLabel(tileId);
+      return [
+        tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel),
+        tileTextureCache.ensureLoaded(tileId, displayLabel),
+      ];
+    }),
+  ).then(() => {});
+  let texturesReady = false;
+  let pendingViewModel: TableViewModel | null = null;
+  void texturesReadyPromise.then(() => {
+    texturesReady = true;
+    if (pendingViewModel !== null) {
+      applyViewModel(pendingViewModel);
+    }
+  });
 
   let hoveredHandTileIndex: number | undefined;
 
@@ -146,7 +161,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
   }
 
-  const syncViewModel = (viewModel: TableViewModel): void => {
+  function applyViewModel(viewModel: TableViewModel): void {
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     applyTableCameraView();
     compassDisplay.update(viewModel);
@@ -167,7 +182,15 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);
     handScreenUi.updateHover(hoveredHandTileIndex);
-  };
+  }
+
+  /** Defers applying `viewModel` until every tile texture has finished preloading. */
+  function syncViewModel(viewModel: TableViewModel): void {
+    pendingViewModel = viewModel;
+    if (texturesReady) {
+      applyViewModel(viewModel);
+    }
+  }
 
   return {
     setViewModel: syncViewModel,

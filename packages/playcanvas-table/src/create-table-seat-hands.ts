@@ -26,7 +26,6 @@ type SeatHandPoolSlot = {
   readonly topFaceEntity: Entity;
   readonly bodyMaterials: SeatHandTileBodyMaterials;
   tileId: TileId | undefined;
-  displayLabel: string;
   isHidden: boolean;
 };
 
@@ -68,7 +67,6 @@ export function createTableSeatHands(
       topFaceEntity: build.topFaceEntity,
       bodyMaterials: build.bodyMaterials,
       tileId: undefined,
-      displayLabel: '',
       isHidden: true,
     };
     pool.push(poolSlot);
@@ -83,6 +81,7 @@ export function createTableSeatHands(
     setSeatHandTileTopFaceTexture(poolSlot.topFaceEntity, sharedHandMeshes, texture, false);
   }
 
+  /** All tile textures are preloaded before any view model is applied — see createTableScene. */
   function syncSlotTexture(poolSlot: SeatHandPoolSlot): void {
     if (poolSlot.isHidden) {
       applyHiddenFace(poolSlot);
@@ -92,16 +91,11 @@ export function createTableSeatHands(
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedHandSprite(tileId);
-    if (cachedTexture !== undefined) {
-      applyTextureToSlot(poolSlot, cachedTexture);
+    const texture = tileTextureCache.getLoadedHandSprite(tileId);
+    if (texture === undefined) {
+      throw new Error(`seat hand tile texture for "${tileId}" was not preloaded`);
     }
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, poolSlot.displayLabel).then((texture) => {
-      if (poolSlot.tileId !== tileId || poolSlot.isHidden) {
-        return;
-      }
-      applyTextureToSlot(poolSlot, texture);
-    });
+    applyTextureToSlot(poolSlot, texture);
   }
 
   function applyHandTransform(
@@ -133,12 +127,10 @@ export function createTableSeatHands(
     if (concealedSlot.kind === ConcealedTileVisibility.Hidden) {
       poolSlot.isHidden = true;
       poolSlot.tileId = undefined;
-      poolSlot.displayLabel = '';
       return;
     }
     poolSlot.isHidden = false;
     poolSlot.tileId = concealedSlot.tileId;
-    poolSlot.displayLabel = concealedSlot.displayLabel;
   }
 
   function setSeatHands(

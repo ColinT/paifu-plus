@@ -7,5 +7,4 @@ export type TableSeatConcealedSlot =
   | {
       readonly kind: ConcealedTileVisibility.Shown;
       readonly tileId: TileId;
-      readonly displayLabel: string;
     };
