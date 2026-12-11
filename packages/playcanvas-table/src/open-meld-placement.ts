@@ -54,15 +54,17 @@ export function getOpenMeldTileCenterAlongTowardSeat(
   return rowTowardSeatBackEdge - DISCARD_TILE_WORLD_DEPTH * 0.5;
 }
 
-function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
-  slotCount: number,
-  isTsumoSlot: boolean,
-  normalHandSize: number,
-): number {
+/**
+ * Melds anchor to where a full concealed hand's player-right-most tile would sit: a fixed,
+ * table-relative position derived only from the ruleset's normal hand size. This deliberately
+ * ignores the seat's live concealed tile count, so open melds stay put as tiles get melded away
+ * instead of sliding inward to track the shrinking concealed row.
+ */
+function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize: number): number {
   const rightHandTileCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
     0,
-    slotCount,
-    isTsumoSlot,
+    normalHandSize,
+    true,
     normalHandSize,
   );
   return rightHandTileCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
@@ -148,16 +150,10 @@ export function getOpenMeldTileCenterWorldXZ(
   meld: TableOpenMeld,
   tileIndexInMeld: number,
   meldsNearerHandInSeat: readonly TableOpenMeld[],
-  concealedLayoutSlotCount: number,
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
-  const slotCount = Math.max(concealedLayoutSlotCount, 1);
-  const isTsumoSlot = slotCount >= normalHandSize;
-  const handRowPlayerRightEdgeAlongPlayerRight = getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(
-    slotCount,
-    isTsumoSlot,
-    normalHandSize,
-  );
+  const handRowPlayerRightEdgeAlongPlayerRight =
+    getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize);
   const meldTuning = getTableOpenMeldTuningValues();
   const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
     handRowPlayerRightEdgeAlongPlayerRight,
@@ -197,7 +193,6 @@ export function getOpenMeldTileLocalPosition(
   meld: TableOpenMeld,
   tileIndexInMeld: number,
   meldsNearerHandInSeat: readonly TableOpenMeld[],
-  concealedLayoutSlotCount: number,
   normalHandSize: number,
 ): Vec3 {
   const center = getOpenMeldTileCenterWorldXZ(
@@ -207,7 +202,6 @@ export function getOpenMeldTileLocalPosition(
     meld,
     tileIndexInMeld,
     meldsNearerHandInSeat,
-    concealedLayoutSlotCount,
     normalHandSize,
   );
   return new Vec3(

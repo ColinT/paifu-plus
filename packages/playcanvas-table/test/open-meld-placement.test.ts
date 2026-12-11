@@ -18,13 +18,11 @@ describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
     const seatIndex = 0;
     const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
-    const concealedCount = 13;
     const normalHandSize = 14;
-    const isTsumoSlot = concealedCount >= normalHandSize;
     const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
       0,
-      concealedCount,
-      isTsumoSlot,
+      normalHandSize,
+      true,
       normalHandSize,
     );
     const meld: TableOpenMeld = {
@@ -42,7 +40,6 @@ describe('open meld placement', () => {
       meld,
       0,
       [],
-      concealedCount,
       normalHandSize,
     );
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
@@ -99,13 +96,11 @@ describe('open meld placement', () => {
   it('places the meld row outside the hand player-right edge', () => {
     const seatIndex = 0;
     const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
-    const concealedCount = 11;
     const normalHandSize = 14;
-    const isTsumoSlot = concealedCount >= normalHandSize;
     const rightHandCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
       0,
-      concealedCount,
-      isTsumoSlot,
+      normalHandSize,
+      true,
       normalHandSize,
     );
     const handPlayerRightEdge = rightHandCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
@@ -124,7 +119,6 @@ describe('open meld placement', () => {
       meld,
       0,
       [],
-      concealedCount,
       normalHandSize,
     );
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);

@@ -11,6 +11,7 @@ import {
   getOpenMeldTileLocalEulerAnglesForSeat,
   getOpenMeldTileLocalPosition,
 } from './open-meld-placement.js';
+import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import type { TableOpenMeld, TableSeatView } from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
@@ -42,7 +43,7 @@ type OpenMeldPoolSlot = {
 
 export type TableSeatOpenMeldsSetup = {
   /** Updates every seat's open melds in one pass (not one seat — see `seats`). */
-  readonly setAllSeatsOpenMelds: (seats: readonly TableSeatView[], normalHandSize: number) => void;
+  readonly setAllSeatsOpenMelds: (seats: readonly TableSeatView[], rulesetId: string) => void;
 };
 
 export function createTableSeatOpenMelds(
@@ -131,7 +132,6 @@ export function createTableSeatOpenMelds(
     meldsNearerHandInSeat: readonly TableOpenMeld[],
     compassSeatIndex: number,
     seatPosition: Vec3,
-    concealedLayoutSlotCount: number,
     normalHandSize: number,
   ): void {
     const meldTile = meld.tiles[tileIndex];
@@ -145,7 +145,6 @@ export function createTableSeatOpenMelds(
         meld,
         tileIndex,
         meldsNearerHandInSeat,
-        concealedLayoutSlotCount,
         normalHandSize,
       ),
     );
@@ -153,7 +152,8 @@ export function createTableSeatOpenMelds(
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
-  function setAllSeatsOpenMelds(seats: readonly TableSeatView[], normalHandSize: number): void {
+  function setAllSeatsOpenMelds(seats: readonly TableSeatView[], rulesetId: string): void {
+    const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
     seats.forEach((seat, seatIndex) => {
       if (!seat.isOccupied) {
         for (const poolSlot of pool) {
@@ -165,7 +165,6 @@ export function createTableSeatOpenMelds(
       }
       const openMelds = seat.openMelds;
       const seatPosition = getSeatPosition(seatIndex);
-      const concealedLayoutSlotCount = Math.max(seat.concealedSlotCountForOpenMeldLayout, 1);
       openMelds.forEach((meld, meldIndex) => {
         // Melds called later sit nearer the hand, so this meld's set starts beyond the span of
         // every meld called after it — see getOpenMeldSetStartAlongPlayerRight.
@@ -180,7 +179,6 @@ export function createTableSeatOpenMelds(
             meldsNearerHandInSeat,
             seatIndex,
             seatPosition,
-            concealedLayoutSlotCount,
             normalHandSize,
           );
           assignTileToPoolSlot(poolSlot, meldTile.tileId, meldTile.isTsumogiri);

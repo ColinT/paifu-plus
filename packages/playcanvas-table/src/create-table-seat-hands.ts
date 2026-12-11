@@ -1,5 +1,6 @@
 import { Entity, type Texture, Vec3 } from 'playcanvas';
 import { ConcealedTileVisibility, type TileId } from '@paifu/game-protocol';
+import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import {
   createSeatHandTile3D,
   setSeatHandTileTopFaceHidden,
@@ -30,7 +31,7 @@ type SeatHandPoolSlot = {
 };
 
 export type TableSeatHandsSetup = {
-  readonly setSeatHands: (seats: readonly TableSeatView[], normalHandSize: number) => void;
+  readonly setSeatHands: (seats: readonly TableSeatView[], rulesetId: string) => void;
 };
 
 export function createTableSeatHands(
@@ -129,7 +130,8 @@ export function createTableSeatHands(
     poolSlot.tileId = concealedSlot.tileId;
   }
 
-  function setSeatHands(seats: readonly TableSeatView[], normalHandSize: number): void {
+  function setSeatHands(seats: readonly TableSeatView[], rulesetId: string): void {
+    const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
     seats.forEach((seat, seatIndex) => {
       if (!seat.isOccupied || seat.isSelfSeat) {
         for (const poolSlot of pool) {

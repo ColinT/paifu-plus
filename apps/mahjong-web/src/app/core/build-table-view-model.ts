@@ -50,28 +50,6 @@ function getTableSeatConcealedHandForPlayer(
   }));
 }
 
-/**
- * Concealed tile count to lay this seat's open melds out against — self's `concealedHand` is
- * always empty (self renders a 2D hand screen instead), so self uses its real hand tile count;
- * opponents use their concealed row length, or a tiles-remaining estimate once that's empty too.
- */
-function getConcealedSlotCountForOpenMeldLayout(
-  isSelfSeat: boolean,
-  selfHandTileCount: number,
-  concealedHandLength: number,
-  openMeldCount: number,
-  normalHandSize: number,
-): number {
-  if (isSelfSeat) {
-    return Math.max(selfHandTileCount, 1);
-  }
-  if (concealedHandLength > 0) {
-    return concealedHandLength;
-  }
-  const meldTileCount = openMeldCount * 3;
-  return Math.max(normalHandSize - meldTileCount, 1);
-}
-
 export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | null {
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
     return null;
@@ -150,7 +128,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
         isSelfSeat,
         discards: [],
         concealedHand: [],
-        concealedSlotCountForOpenMeldLayout: 0,
         openMelds: [],
       };
     }
@@ -158,15 +135,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       tileId: pondEntry.tile,
       isTsumogiri: pondEntry.isTsumogiri,
     }));
-    const concealedHand = getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat);
-    const openMelds = mapPlayerOpenMeldsForTable(seatState.player, openCallTilePlacementMode);
-    const concealedSlotCountForOpenMeldLayout = getConcealedSlotCountForOpenMeldLayout(
-      isSelfSeat,
-      handTiles.length,
-      concealedHand.length,
-      openMelds.length,
-      normalHandSize,
-    );
     return {
       originalSeat,
       displayName: seatState.player.displayName,
@@ -178,9 +146,8 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       isOccupied: true,
       isSelfSeat,
       discards,
-      concealedHand,
-      concealedSlotCountForOpenMeldLayout,
-      openMelds,
+      concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
+      openMelds: mapPlayerOpenMeldsForTable(seatState.player, openCallTilePlacementMode),
     };
   });
 
