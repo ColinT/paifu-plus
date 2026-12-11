@@ -83,11 +83,7 @@ export function createTableDiscardPonds(
     if (tileId === undefined) {
       return;
     }
-    const texture = tileTextureCache.getLoadedTileFace(tileId);
-    if (texture === undefined) {
-      throw new Error(`discard tile texture for "${tileId}" was not preloaded`);
-    }
-    applyTextureToSlot(poolSlot, texture);
+    applyTextureToSlot(poolSlot, tileTextureCache.getLoadedTileFace(tileId));
   }
 
   function applyDiscardTransform(

@@ -145,11 +145,7 @@ export function createHandScreenUi(
     if (tileElement === undefined) {
       return;
     }
-    const texture = tileTextureCache.getLoadedHandSprite(tileId);
-    if (texture === undefined) {
-      throw new Error(`hand tile texture for "${tileId}" was not preloaded`);
-    }
-    tileElement.texture = texture;
+    tileElement.texture = tileTextureCache.getLoadedHandSprite(tileId);
   };
 
   const setHandTiles = (handTiles: readonly TableHandTile[], normalHandSize: number): void => {

@@ -88,11 +88,7 @@ export function createTableSeatHands(
     if (tileId === undefined) {
       return;
     }
-    const texture = tileTextureCache.getLoadedHandSprite(tileId);
-    if (texture === undefined) {
-      throw new Error(`seat hand tile texture for "${tileId}" was not preloaded`);
-    }
-    applyTextureToSlot(poolSlot, texture);
+    applyTextureToSlot(poolSlot, tileTextureCache.getLoadedHandSprite(tileId));
   }
 
   function applyHandTransform(

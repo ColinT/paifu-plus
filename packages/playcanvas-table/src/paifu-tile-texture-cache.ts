@@ -107,13 +107,13 @@ export type PaifuTileTextureCache = {
   /** Face + painted top lip for screen UI (taller canvas). */
   readonly ensureHandSpriteLoaded: (tileId: TileId, displayLabel: string) => Promise<Texture>;
   /**
-   * Synchronous lookup for a hand sprite that has already finished loading. Returns `undefined`
-   * while the load is still in flight (or has not been requested yet) so hand UI updates never
-   * need to `await` a texture before patching the scene.
+   * Synchronous lookup for a hand sprite. `createTableScene` preloads every tile id up front and
+   * defers applying any view model until that finishes, so every tile id is always already
+   * resolved here — throws if that invariant is broken instead of returning `undefined`.
    */
-  readonly getLoadedHandSprite: (tileId: TileId) => Texture | undefined;
+  readonly getLoadedHandSprite: (tileId: TileId) => Texture;
   /** Flat face (`front.svg` + suit); no hand-row caramel lip — for discard ponds and open melds. */
-  readonly getLoadedTileFace: (tileId: TileId) => Texture | undefined;
+  readonly getLoadedTileFace: (tileId: TileId) => Texture;
   readonly destroy: () => void;
 };
 
@@ -380,8 +380,20 @@ export function createPaifuTileTextureCache(
       handSpriteCache.set(tileId, pending);
       return pending;
     },
-    getLoadedHandSprite: (tileId) => resolvedHandSprites.get(tileId),
-    getLoadedTileFace: (tileId) => resolvedTileFaces.get(tileId),
+    getLoadedHandSprite: (tileId) => {
+      const texture = resolvedHandSprites.get(tileId);
+      if (texture === undefined) {
+        throw new Error(`Hand sprite texture for "${tileId}" was not preloaded`);
+      }
+      return texture;
+    },
+    getLoadedTileFace: (tileId) => {
+      const texture = resolvedTileFaces.get(tileId);
+      if (texture === undefined) {
+        throw new Error(`Tile face texture for "${tileId}" was not preloaded`);
+      }
+      return texture;
+    },
     destroy: () => {
       for (const texture of ownedTextures) {
         texture.destroy();

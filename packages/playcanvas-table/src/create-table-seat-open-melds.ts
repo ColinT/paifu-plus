@@ -108,9 +108,6 @@ export function createTableSeatOpenMelds(
       poolSlot.assignment.faceMaterial.destroy();
     }
     const texture = tileTextureCache.getLoadedTileFace(tileId);
-    if (texture === undefined) {
-      throw new Error(`open meld tile texture for "${tileId}" was not preloaded`);
-    }
     const faceMaterial = createDiscardPondTileFaceMaterial(texture, isTsumogiri);
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
     const topFaceRender = poolSlot.topFaceEntity.render;
