@@ -34,7 +34,7 @@ export function getTableFeltSurfaceEmissiveGain(): number {
   return getTableLightingTuningValues().feltSurfaceEmissiveGain;
 }
 
-function applyUnlitHandMaterial(material: StandardMaterial): void {
+function setUnlitHandMaterial(material: StandardMaterial): void {
   material.useLighting = false;
   material.useTonemap = false;
   material.useFog = false;
@@ -43,15 +43,15 @@ function applyUnlitHandMaterial(material: StandardMaterial): void {
   material.cull = CULLFACE_NONE;
 }
 
-function applyUnlitFeltSurfaceMaterial(
+function setUnlitFeltSurfaceMaterial(
   material: StandardMaterial,
   tuning: TableLightingTuningValues,
 ): void {
   void tuning;
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
 }
 
-function applyAlphaFromEmissiveTexture(material: StandardMaterial, faceTexture: Texture): void {
+function setAlphaFromEmissiveTexture(material: StandardMaterial, faceTexture: Texture): void {
   material.blendType = BLEND_NORMAL;
   material.opacityMap = faceTexture;
   material.opacityMapChannel = 'a';
@@ -91,7 +91,7 @@ function getDiscardPondFaceEmissiveTint(isTsumogiri: boolean): Color {
 
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   material.diffuse = color;
   material.emissive = color;
   material.update();
@@ -99,7 +99,7 @@ export function createHandTileSolidColorMaterial(color: Color): StandardMaterial
 }
 
 export function setHandTileSolidColorMaterial(material: StandardMaterial, color: Color): void {
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   material.diffuse = color;
   material.emissive = color;
   material.update();
@@ -143,9 +143,9 @@ export function createTableFeltFaceMaterial(
 ): StandardMaterial {
   const tuning = getTableLightingTuningValues();
   const material = new StandardMaterial();
-  applyUnlitFeltSurfaceMaterial(material, tuning);
+  setUnlitFeltSurfaceMaterial(material, tuning);
   material.emissiveMap = faceTexture;
-  applyAlphaFromEmissiveTexture(material, faceTexture);
+  setAlphaFromEmissiveTexture(material, faceTexture);
   const emissiveTint = getTableFeltEmissiveTint(isFullColor, tuning);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
@@ -155,7 +155,7 @@ export function createTableFeltFaceMaterial(
 
 export function setTableFeltFaceMaterial(material: StandardMaterial, isFullColor: boolean): void {
   const tuning = getTableLightingTuningValues();
-  applyUnlitFeltSurfaceMaterial(material, tuning);
+  setUnlitFeltSurfaceMaterial(material, tuning);
   const emissiveTint = getTableFeltEmissiveTint(isFullColor, tuning);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
@@ -167,9 +167,9 @@ export function createHandTileFaceMaterial(
   isDiscardable: boolean,
 ): StandardMaterial {
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
-  applyAlphaFromEmissiveTexture(material, faceTexture);
+  setAlphaFromEmissiveTexture(material, faceTexture);
   const emissiveTint = getHandFaceEmissiveTint(isDiscardable);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
@@ -178,7 +178,7 @@ export function createHandTileFaceMaterial(
 }
 
 export function setHandTileFaceMaterial(material: StandardMaterial, isDiscardable: boolean): void {
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   const emissiveTint = getHandFaceEmissiveTint(isDiscardable);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
@@ -190,9 +190,9 @@ export function createDiscardPondTileFaceMaterial(
   isTsumogiri: boolean,
 ): StandardMaterial {
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
-  applyAlphaFromEmissiveTexture(material, faceTexture);
+  setAlphaFromEmissiveTexture(material, faceTexture);
   const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
@@ -208,7 +208,7 @@ function getDiscardPondSolidFaceColor(baseColor: Color, isTsumogiri: boolean): C
 /** Concealed wall top: discard pond face emissive, no tile texture. */
 export function createDiscardPondBlankTopMaterial(): StandardMaterial {
   const material = new StandardMaterial();
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
   material.diffuse = color;
   material.emissive = color.clone();
@@ -217,7 +217,7 @@ export function createDiscardPondBlankTopMaterial(): StandardMaterial {
 }
 
 export function setDiscardPondBlankTopMaterial(material: StandardMaterial): void {
-  applyUnlitHandMaterial(material);
+  setUnlitHandMaterial(material);
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;

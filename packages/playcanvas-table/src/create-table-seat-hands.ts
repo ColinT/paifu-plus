@@ -8,7 +8,7 @@ import {
   type SharedSeatHandTileMeshes,
 } from './create-hand-tile-3d.js';
 import {
-  applySeatHandTileBodyMaterials,
+  setSeatHandTileBodyMaterials,
   type SeatHandTileBodyMaterials,
 } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
@@ -56,7 +56,7 @@ export function createTableSeatHands(
     build.root.enabled = false;
     build.root.name = `seat-hand-${seatIndex}-${slotIndex}`;
     getSeatAnchor(seatIndex).addChild(build.root);
-    applySeatHandTileBodyMaterials(build.bodyMaterials);
+    setSeatHandTileBodyMaterials(build.bodyMaterials);
     const poolSlot: SeatHandPoolSlot = {
       seatIndex,
       slotIndex,
@@ -70,28 +70,28 @@ export function createTableSeatHands(
     return poolSlot;
   }
 
-  function applyHiddenFace(poolSlot: SeatHandPoolSlot): void {
+  function setHiddenFace(poolSlot: SeatHandPoolSlot): void {
     setSeatHandTileTopFaceHidden(poolSlot.topFaceEntity, sharedHandMeshes);
   }
 
-  function applyTextureToSlot(poolSlot: SeatHandPoolSlot, texture: Texture): void {
+  function setSlotTexture(poolSlot: SeatHandPoolSlot, texture: Texture): void {
     setSeatHandTileTopFaceTexture(poolSlot.topFaceEntity, sharedHandMeshes, texture, false);
   }
 
   /** All tile textures are preloaded before any view model is applied — see createTableScene. */
   function syncSlotTexture(poolSlot: SeatHandPoolSlot): void {
     if (poolSlot.isHidden) {
-      applyHiddenFace(poolSlot);
+      setHiddenFace(poolSlot);
       return;
     }
     const tileId = poolSlot.tileId;
     if (tileId === undefined) {
       return;
     }
-    applyTextureToSlot(poolSlot, tileTextureCache.getLoadedHandSprite(tileId));
+    setSlotTexture(poolSlot, tileTextureCache.getLoadedHandSprite(tileId));
   }
 
-  function applyHandTransform(
+  function setHandTransform(
     poolSlot: SeatHandPoolSlot,
     compassSeatIndex: number,
     seatPosition: Vec3,
@@ -113,7 +113,7 @@ export function createTableSeatHands(
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
-  function applyConcealedSlotToPoolSlot(
+  function setConcealedSlotToPoolSlot(
     poolSlot: SeatHandPoolSlot,
     concealedSlot: TableSeatConcealedSlot,
   ): void {
@@ -145,16 +145,9 @@ export function createTableSeatHands(
       const seatPosition = getSeatPosition(seatIndex);
       concealedHand.forEach((concealedSlot, slotIndex) => {
         const poolSlot = ensurePoolSlot(seatIndex, slotIndex);
-        applyConcealedSlotToPoolSlot(poolSlot, concealedSlot);
+        setConcealedSlotToPoolSlot(poolSlot, concealedSlot);
         poolSlot.entity.enabled = true;
-        applyHandTransform(
-          poolSlot,
-          seatIndex,
-          seatPosition,
-          slotCount,
-          isTsumoSlot,
-          normalHandSize,
-        );
+        setHandTransform(poolSlot, seatIndex, seatPosition, slotCount, isTsumoSlot, normalHandSize);
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {

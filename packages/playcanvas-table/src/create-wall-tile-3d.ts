@@ -3,7 +3,7 @@ import {
   DISCARD_TILE_TOP_FACE_LIFT,
   type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
-import { createWallTileMaterials, type WallTileMaterials } from './apply-wall-tile-materials.js';
+import { createWallTileMaterials, type WallTileMaterials } from './set-wall-tile-materials.js';
 import {
   FaceDownBevelTileChildEntityName,
   WallTileRootEntityName,

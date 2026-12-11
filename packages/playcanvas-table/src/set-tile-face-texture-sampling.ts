@@ -12,7 +12,7 @@ const TILE_FACE_TEXTURE_MAX_ANISOTROPY = 8;
  * Discards draw tile faces very small on screen; without mipmaps the default sampler minifies
  * to a blocky nearest-like look. Linear + mip chain keeps SVG edges smooth.
  */
-export function applyTileFaceTextureSampling(
+export function setTileFaceTextureSampling(
   texture: Texture,
   graphicsDevice: GraphicsDevice,
 ): void {

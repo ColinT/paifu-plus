@@ -16,7 +16,7 @@ export type WallTileMaterials = {
   readonly undersideFaceMaterial: StandardMaterial;
 };
 
-function applyWallUnlitSolidMaterial(material: StandardMaterial, color: Color): void {
+function setWallUnlitSolidMaterial(material: StandardMaterial, color: Color): void {
   material.useLighting = false;
   material.useTonemap = false;
   material.useFog = false;
@@ -28,23 +28,23 @@ function applyWallUnlitSolidMaterial(material: StandardMaterial, color: Color): 
   material.update();
 }
 
-export function applyWallTileTopCaramelMaterial(material: StandardMaterial): void {
-  applyWallUnlitSolidMaterial(material, WALL_TOP_CARAMEL_COLOR);
+export function setWallTileTopCaramelMaterial(material: StandardMaterial): void {
+  setWallUnlitSolidMaterial(material, WALL_TOP_CARAMEL_COLOR);
 }
 
-export function applyWallTileSideCaramelMaterial(material: StandardMaterial): void {
-  applyWallUnlitSolidMaterial(material, WALL_SIDE_CARAMEL_COLOR);
+export function setWallTileSideCaramelMaterial(material: StandardMaterial): void {
+  setWallUnlitSolidMaterial(material, WALL_SIDE_CARAMEL_COLOR);
 }
 
-export function applyWallTileSideCreamMaterial(material: StandardMaterial): void {
-  applyWallUnlitSolidMaterial(material, WALL_SIDE_CREAM_COLOR);
+export function setWallTileSideCreamMaterial(material: StandardMaterial): void {
+  setWallUnlitSolidMaterial(material, WALL_SIDE_CREAM_COLOR);
 }
 
-export function applyWallTileUndersideFaceMaterial(material: StandardMaterial): void {
+export function setWallTileUndersideFaceMaterial(material: StandardMaterial): void {
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;
-  applyWallUnlitSolidMaterial(material, WALL_UNDERSIDE_FACE_COLOR);
+  setWallUnlitSolidMaterial(material, WALL_UNDERSIDE_FACE_COLOR);
 }
 
 export function createWallTileMaterials(): WallTileMaterials {
@@ -54,13 +54,13 @@ export function createWallTileMaterials(): WallTileMaterials {
     sideCreamMaterial: new StandardMaterial(),
     undersideFaceMaterial: new StandardMaterial(),
   };
-  applyWallTileMaterials(materials);
+  setWallTileMaterials(materials);
   return materials;
 }
 
-export function applyWallTileMaterials(materials: WallTileMaterials): void {
-  applyWallTileTopCaramelMaterial(materials.topCaramelMaterial);
-  applyWallTileSideCaramelMaterial(materials.sideCaramelMaterial);
-  applyWallTileSideCreamMaterial(materials.sideCreamMaterial);
-  applyWallTileUndersideFaceMaterial(materials.undersideFaceMaterial);
+export function setWallTileMaterials(materials: WallTileMaterials): void {
+  setWallTileTopCaramelMaterial(materials.topCaramelMaterial);
+  setWallTileSideCaramelMaterial(materials.sideCaramelMaterial);
+  setWallTileSideCreamMaterial(materials.sideCreamMaterial);
+  setWallTileUndersideFaceMaterial(materials.undersideFaceMaterial);
 }

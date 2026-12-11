@@ -1,7 +1,7 @@
 import { PIXELFORMAT_RGBA8, Texture, type GraphicsDevice } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { getTileFaceAssetBasename } from '@paifu/tiles';
-import { applyTileFaceTextureSampling } from './apply-tile-face-texture-sampling.js';
+import { setTileFaceTextureSampling } from './set-tile-face-texture-sampling.js';
 import { createTileLabelTexture } from './create-tile-label-texture.js';
 import {
   HAND_TILE_SPRITE_CARAMEL_BAND_HEIGHT_FRACTION,
@@ -229,7 +229,7 @@ export function createPaifuTileTextureCache(
       format: PIXELFORMAT_RGBA8,
       mipmaps: true,
     });
-    applyTileFaceTextureSampling(texture, graphicsDevice);
+    setTileFaceTextureSampling(texture, graphicsDevice);
     texture.setSource(canvas);
     ownedTextures.push(texture);
     return texture;

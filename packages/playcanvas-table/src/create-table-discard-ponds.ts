@@ -66,7 +66,7 @@ export function createTableDiscardPonds(
     return poolSlot;
   }
 
-  function applyTextureToSlot(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
+  function setSlotTexture(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
     poolSlot.faceMaterial?.destroy();
     const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
     poolSlot.faceMaterial = material;
@@ -83,10 +83,10 @@ export function createTableDiscardPonds(
     if (tileId === undefined) {
       return;
     }
-    applyTextureToSlot(poolSlot, tileTextureCache.getLoadedTileFace(tileId));
+    setSlotTexture(poolSlot, tileTextureCache.getLoadedTileFace(tileId));
   }
 
-  function applyDiscardTransform(
+  function setDiscardTransform(
     poolSlot: DiscardPondPoolSlot,
     seatIndex: number,
     seatPosition: Vec3,
@@ -116,7 +116,7 @@ export function createTableDiscardPonds(
         poolSlot.tileId = discard.tileId;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
-        applyDiscardTransform(poolSlot, seatIndex, seatPosition, discardIndex);
+        setDiscardTransform(poolSlot, seatIndex, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {

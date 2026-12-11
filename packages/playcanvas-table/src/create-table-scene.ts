@@ -34,11 +34,11 @@ import {
 } from './hand-tile-materials.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
-  applyTableLightingToPlayCanvasScene,
+  setTableLightingToPlayCanvasScene,
   createDefaultTableLightingTuning,
 } from './table-lighting-tuning.js';
 import {
-  applyTableCameraFramingForCompassSeatIndex,
+  setTableCameraFramingForCompassSeatIndex,
   getCompassSeatIndexForOriginalSeat,
 } from './table-camera-framing.js';
 import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
@@ -70,11 +70,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.start();
 
   const lightingTuning = createDefaultTableLightingTuning();
-  applyTableLightingToPlayCanvasScene(app, lightingTuning);
+  setTableLightingToPlayCanvasScene(app, lightingTuning);
 
   const tableCamera = createCamera(app, lightingTuning);
   let selfCompassSeatIndex = 0;
-  applyTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
+  setTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
@@ -88,8 +88,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  // Preload every hand sprite and flat face up front. `setViewModel` defers applying any view
-  // model until this resolves, so hand UI, discard ponds, and open melds can assume
+  // Preload every hand sprite and flat face up front. `setViewModel` defers setting any view
+  // model on the scene until this resolves, so hand UI, discard ponds, and open melds can assume
   // `getLoadedHandSprite`/`getLoadedTileFace` are always already populated — no in-place texture
   // patching once a tile is on the table.
   const texturesReady$ = new BehaviorSubject(false);
@@ -110,7 +110,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     latestViewModel$,
   ]).subscribe(([texturesReady, viewModel]) => {
     if (texturesReady && viewModel !== null) {
-      applyViewModel(viewModel);
+      setSceneForViewModel(viewModel);
     }
   });
 
@@ -158,17 +158,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
   resizeObserver.observe(canvas);
 
-  function applyTableCameraView(): void {
-    applyTableCameraFramingForCompassSeatIndex(
+  function setTableCameraView(): void {
+    setTableCameraFramingForCompassSeatIndex(
       tableCamera,
       selfCompassSeatIndex,
       getTableCameraTuningValues(),
     );
   }
 
-  function applyViewModel(viewModel: TableViewModel): void {
+  function setSceneForViewModel(viewModel: TableViewModel): void {
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
-    applyTableCameraView();
+    setTableCameraView();
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
     tableWall.setWallBreak(
@@ -184,7 +184,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     handScreenUi.updateHover(hoveredHandTileIndex);
   }
 
-  /** Defers applying `viewModel` until every tile texture has finished preloading. */
+  /** Defers setting `viewModel` on the scene until every tile texture has finished preloading. */
   function syncViewModel(viewModel: TableViewModel): void {
     latestViewModel$.next(viewModel);
   }

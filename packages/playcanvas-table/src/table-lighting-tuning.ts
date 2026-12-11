@@ -47,7 +47,7 @@ export function createDefaultTableLightingTuning(): TableLightingTuningValues {
   };
 }
 
-export function applyTableLightingToPlayCanvasScene(
+export function setTableLightingToPlayCanvasScene(
   application: AppBase,
   tuning: TableLightingTuningValues,
 ): void {

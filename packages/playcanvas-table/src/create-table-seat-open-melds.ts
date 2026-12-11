@@ -5,7 +5,7 @@ import {
   type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
-import { applyDiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
+import { setDiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getOpenMeldTileLocalEulerAnglesForSeat,
@@ -75,7 +75,7 @@ export function createTableSeatOpenMelds(
     build.root.enabled = false;
     build.root.name = `open-meld-${seatIndex}-${meldIndex}-${tileIndex}`;
     getSeatAnchor(seatIndex).addChild(build.root);
-    applyDiscardPondTileBodyMaterials(build.bodyMaterials);
+    setDiscardPondTileBodyMaterials(build.bodyMaterials);
     const poolSlot: OpenMeldPoolSlot = {
       seatIndex,
       meldIndex,
@@ -122,7 +122,7 @@ export function createTableSeatOpenMelds(
     };
   }
 
-  function applyMeldTransform(
+  function setMeldTransform(
     poolSlot: OpenMeldPoolSlot,
     meld: TableOpenMeld,
     tileIndex: number,
@@ -169,7 +169,7 @@ export function createTableSeatOpenMelds(
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.entity.enabled = true;
-          applyMeldTransform(
+          setMeldTransform(
             poolSlot,
             meld,
             tileIndex,
