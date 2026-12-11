@@ -18,6 +18,7 @@ import {
   ElementInput,
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
+import { BehaviorSubject, combineLatest, type Subscription } from 'rxjs';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
@@ -91,7 +92,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   // model until this resolves, so hand UI, discard ponds, and open melds can assume
   // `getLoadedHandSprite`/`getLoadedTileFace` are always already populated — no in-place texture
   // patching once a tile is on the table.
-  const texturesReadyPromise = Promise.all(
+  const texturesReady$ = new BehaviorSubject(false);
+  void Promise.all(
     Object.values(TileId).flatMap((tileId) => {
       const displayLabel = getTileDisplayLabel(tileId);
       return [
@@ -99,14 +101,18 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         tileTextureCache.ensureLoaded(tileId, displayLabel),
       ];
     }),
-  ).then(() => {});
-  let texturesReady = false;
-  let pendingViewModel: TableViewModel | null = null;
-  void texturesReadyPromise.then(() => {
-    texturesReady = true;
-    if (pendingViewModel !== null) {
-      applyViewModel(pendingViewModel);
+  ).then(() => {
+    texturesReady$.next(true);
+  });
+  const latestViewModel$ = new BehaviorSubject<TableViewModel | null>(null);
+  const viewModelSubscription: Subscription = combineLatest([
+    texturesReady$,
+    latestViewModel$,
+  ]).subscribe(([texturesReady, viewModel]) => {
+    if (!texturesReady || viewModel === null) {
+      return;
     }
+    applyViewModel(viewModel);
   });
 
   let hoveredHandTileIndex: number | undefined;
@@ -181,15 +187,13 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   /** Defers applying `viewModel` until every tile texture has finished preloading. */
   function syncViewModel(viewModel: TableViewModel): void {
-    pendingViewModel = viewModel;
-    if (texturesReady) {
-      applyViewModel(viewModel);
-    }
+    latestViewModel$.next(viewModel);
   }
 
   return {
     setViewModel: syncViewModel,
     destroy: () => {
+      viewModelSubscription.unsubscribe();
       resizeObserver.disconnect();
       tileTextureCache.destroy();
       app.destroy();
