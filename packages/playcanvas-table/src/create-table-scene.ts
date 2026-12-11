@@ -109,10 +109,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     texturesReady$,
     latestViewModel$,
   ]).subscribe(([texturesReady, viewModel]) => {
-    if (!texturesReady || viewModel === null) {
-      return;
+    if (texturesReady && viewModel !== null) {
+      applyViewModel(viewModel);
     }
-    applyViewModel(viewModel);
   });
 
   let hoveredHandTileIndex: number | undefined;
