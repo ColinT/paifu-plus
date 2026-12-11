@@ -2,35 +2,6 @@
   <a [routerLink]="['/room', roomId()]">← Room</a>
   <span>{{ statusLine() }}</span>
 </header>
-<details class="open-call-log">
-  <summary>Open call log (debug) · {{ openCallLogEntries().length }}</summary>
-  @if (openCallLogEntries().length === 0) {
-    <p class="open-call-log__empty">No open calls yet.</p>
-  } @else {
-    <table class="open-call-log__table">
-      <thead>
-        <tr>
-          <th>Seat</th>
-          <th>Kind</th>
-          <th>Tiles</th>
-          <th>Called tile</th>
-          <th>From</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (entry of openCallLogEntries(); track entry.key) {
-          <tr>
-            <td>{{ entry.seat }}</td>
-            <td>{{ entry.kind }}</td>
-            <td>{{ entry.tilesLabel }}</td>
-            <td>{{ entry.calledTileLabel }}</td>
-            <td>{{ entry.fromSeat ?? '—' }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-</details>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
   @if (claimWindowActions().length > 0) {

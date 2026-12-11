@@ -14,51 +14,6 @@
   padding: 0 0 0.5rem;
 }
 
-.open-call-log {
-  flex-shrink: 0;
-  margin: 0 0 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 0.35rem;
-  background: rgb(24 28 34 / 90%);
-  color: #d8dde3;
-  font-size: 0.8rem;
-
-  summary {
-    cursor: pointer;
-    user-select: none;
-  }
-
-  &__empty {
-    margin: 0.5rem 0 0;
-    color: #a8b0ba;
-    font-size: 0.78rem;
-  }
-
-  &__table {
-    width: 100%;
-    margin-top: 0.5rem;
-    border-collapse: collapse;
-    font-size: 0.78rem;
-
-    th,
-    td {
-      padding: 0.25rem 0.5rem;
-      border-bottom: 1px solid rgb(255 255 255 / 10%);
-      text-align: left;
-    }
-
-    th {
-      color: #a8b0ba;
-      font-weight: 600;
-    }
-
-    td {
-      color: #e4e8ed;
-    }
-  }
-}
-
 .table-canvas-wrap {
   position: relative;
   flex: 1;

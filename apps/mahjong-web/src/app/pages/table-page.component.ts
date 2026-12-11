@@ -24,7 +24,6 @@ import {
   getClaimActionDisplayLabel,
   getClaimActionTrackKey,
 } from '../core/get-claim-action-display-label';
-import { getOpenCallLogEntries } from '../core/get-open-call-log-entries';
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
@@ -57,11 +56,6 @@ export class TablePageComponent implements AfterViewInit {
     }
     const matchHand = snapshot.hand;
     return matchHand.kind === MatchSnapshotHandKind.Shown ? matchHand : undefined;
-  });
-
-  readonly openCallLogEntries = computed(() => {
-    const snapshot = this.shownMatchSnapshot();
-    return snapshot === undefined ? [] : getOpenCallLogEntries(snapshot);
   });
 
   readonly claimWindowActions = computed((): readonly GameAction[] => {
