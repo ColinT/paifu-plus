@@ -172,7 +172,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
     seatHands.setSeatHands(viewModel.seats, selfCompassSeatIndex, viewModel.normalHandSize);
-    seatOpenMelds.setSeatOpenMelds(
+    seatOpenMelds.setAllSeatsOpenMelds(
       viewModel.seats,
       selfCompassSeatIndex,
       viewModel.handTiles.length,

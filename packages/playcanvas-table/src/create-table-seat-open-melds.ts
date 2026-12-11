@@ -28,7 +28,8 @@ type OpenMeldPoolSlot = {
 };
 
 export type TableSeatOpenMeldsSetup = {
-  readonly setSeatOpenMelds: (
+  /** Updates every seat's open melds in one pass (not one seat — see `seats`). */
+  readonly setAllSeatsOpenMelds: (
     seats: readonly TableSeatView[],
     selfCompassSeatIndex: number,
     selfHandTileCount: number,
@@ -151,7 +152,7 @@ export function createTableSeatOpenMelds(
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
-  function setSeatOpenMelds(
+  function setAllSeatsOpenMelds(
     seats: readonly TableSeatView[],
     selfCompassSeatIndex: number,
     selfHandTileCount: number,
@@ -216,5 +217,5 @@ export function createTableSeatOpenMelds(
     });
   }
 
-  return { setSeatOpenMelds };
+  return { setAllSeatsOpenMelds };
 }
