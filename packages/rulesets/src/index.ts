@@ -1,4 +1,5 @@
 export {
+  getCompleteHandSizeForRulesetId,
   getNormalHandSizeForRulesetId,
   getOpenCallTilePlacementModeForRulesetId,
   rulesetRegistry,

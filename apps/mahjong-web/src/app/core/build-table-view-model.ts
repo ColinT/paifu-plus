@@ -2,10 +2,8 @@ import {
   ConcealedTileVisibility,
   GameActionKind,
   MatchSnapshotHandKind,
-  MeldKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
-  type Meld,
   type Player,
   getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
@@ -21,26 +19,11 @@ import {
   type TableViewModel,
 } from '@paifu/playcanvas-table';
 import {
+  getCompleteHandSizeForRulesetId,
   getNormalHandSizeForRulesetId,
   getOpenCallTilePlacementModeForRulesetId,
 } from '@paifu/rulesets';
 import { mapPlayerOpenMeldsForTable } from './map-player-open-melds-for-table.js';
-
-function isKanMeld(meld: Meld): boolean {
-  return (
-    meld.kind === MeldKind.Ankan || meld.kind === MeldKind.Daiminkan || meld.kind === MeldKind.Kakan
-  );
-}
-
-/**
- * A kan meld holds 4 tiles instead of 3, growing a player's complete hand by one tile beyond
- * {@link getNormalHandSizeForRulesetId} per kan called — the ruleset's normal-hand-size baseline
- * is not a cap after kan.
- */
-function getCompleteHandSizeForPlayerMelds(normalHandSize: number, melds: readonly Meld[]): number {
-  const kanCount = melds.filter(isKanMeld).length;
-  return normalHandSize + kanCount;
-}
 
 function getTableSeatConcealedHandForPlayer(
   player: Player,
@@ -102,7 +85,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     (totalTileCount, meld) => totalTileCount + meld.tiles.length,
     0,
   );
-  const selfCompleteHandSize = getCompleteHandSizeForPlayerMelds(normalHandSize, selfMelds);
+  const selfCompleteHandSize = getCompleteHandSizeForRulesetId(snapshot.rulesetId, selfMelds);
   const tsumoIndex = handTiles.length - 1;
   if (handTiles.length + selfOpenMeldTileCount >= selfCompleteHandSize && tsumoIndex >= 0) {
     const tsumoTile = handTiles[tsumoIndex];

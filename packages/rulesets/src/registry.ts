@@ -1,3 +1,4 @@
+import type { Meld } from '@paifu/game-protocol';
 import { OpenCallTilePlacementMode, type MatchRuleset } from '@paifu/riichi-core';
 import {
   drawDiscardDemoDisplayName,
@@ -44,6 +45,20 @@ export function getNormalHandSizeForRulesetId(rulesetId: string): number {
     throw new Error(`Unknown ruleset id "${rulesetId}"`);
   }
   return registration.matchRuleset.normalHandSize;
+}
+
+/**
+ * Complete (pre-win, concealed + melded) tile count for a hand holding `melds`, per this
+ * ruleset's {@link MatchRuleset.getCompleteHandSizeForMelds} — not just {@link normalHandSize}
+ * plus a hardcoded kan count, since which meld kinds grow a hand (and by how much) varies by
+ * ruleset (e.g. Chinese flowers, sanma kita).
+ */
+export function getCompleteHandSizeForRulesetId(rulesetId: string, melds: readonly Meld[]): number {
+  const registration = rulesetRegistry.get(rulesetId);
+  if (registration === undefined) {
+    throw new Error(`Unknown ruleset id "${rulesetId}"`);
+  }
+  return registration.matchRuleset.getCompleteHandSizeForMelds(melds);
 }
 
 /**
