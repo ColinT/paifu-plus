@@ -163,9 +163,11 @@ export function createTableSeatOpenMelds(
       const openMelds = seat.openMelds;
       const seatPosition = getSeatPosition(seatIndex);
       openMelds.forEach((meld, meldIndex) => {
-        // Melds called later sit nearer the hand, so this meld's set starts beyond the span of
-        // every meld called after it — see getOpenMeldSetStartAlongPlayerRight.
-        const meldsNearerHandInSeat = openMelds.slice(meldIndex + 1);
+        // The first-called meld sits right next to the hand row and stays there; each later meld
+        // is pushed one span further out, beyond the span of every meld called before it — see
+        // getOpenMeldSetStartAlongPlayerRight. This keeps every already-placed meld fixed in
+        // place as new melds are called, instead of shifting outward (and off the table).
+        const meldsNearerHandInSeat = openMelds.slice(0, meldIndex);
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.entity.enabled = true;

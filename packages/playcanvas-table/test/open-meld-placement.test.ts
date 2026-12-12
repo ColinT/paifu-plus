@@ -129,6 +129,71 @@ describe('open meld placement', () => {
     expect(meldLeadingEdge).toBeGreaterThan(handPlayerRightEdge - 1e-5);
   });
 
+  it('keeps the first-called meld fixed in place once a later meld is called', () => {
+    const seatIndex = 0;
+    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const normalHandSize = 14;
+    const firstMeld: TableOpenMeld = {
+      kind: MeldKind.Pon,
+      tiles: [
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    };
+    const secondMeld: TableOpenMeld = {
+      kind: MeldKind.Pon,
+      tiles: [
+        { tileId: TileId.Man9, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man9, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man9, orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    };
+
+    // Right after the first meld is called: only it is on the table.
+    const firstMeldAloneCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      firstMeld,
+      0,
+      [],
+      normalHandSize,
+    );
+
+    // After a second meld is called, the first meld is still placed with meldIndex 0 and no
+    // melds called before it — its position must not change.
+    const firstMeldAfterSecondCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      firstMeld,
+      0,
+      [],
+      normalHandSize,
+    );
+    expect(firstMeldAfterSecondCenter).toEqual(firstMeldAloneCenter);
+
+    // The second meld (called after the first) sits further from the hand than the first.
+    const secondMeldCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      secondMeld,
+      0,
+      [firstMeld],
+      normalHandSize,
+    );
+    const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
+    const firstAlongPlayerRight =
+      (firstMeldAloneCenter.x - seat.x) * basis.playerRight.x +
+      (firstMeldAloneCenter.z - seat.z) * basis.playerRight.z;
+    const secondAlongPlayerRight =
+      (secondMeldCenter.x - seat.x) * basis.playerRight.x +
+      (secondMeldCenter.z - seat.z) * basis.playerRight.z;
+    expect(secondAlongPlayerRight).toBeGreaterThan(firstAlongPlayerRight);
+  });
+
   it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {
     const backEdge = 0;
     const faceUpCenter = getOpenMeldTileCenterAlongTowardSeat(

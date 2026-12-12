@@ -121,11 +121,12 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
 }
 
 /**
- * Melds lay out outside-in in call order: the most recently called meld sits right next to the
- * hand row, and each earlier meld is pushed one span further out to make room, so scanning from
- * the outer edge toward the hand reads oldest to newest. `meldsNearerHandInSeat` is every meld in
- * this seat called after the one being placed — the melds already occupying the space between the
- * hand row and this one.
+ * Melds lay out inside-out in call order: the first-called meld sits right next to the hand row
+ * and stays there for the rest of the hand, and each later meld is pushed one span further out,
+ * so scanning from the hand toward the outer edge reads oldest to newest. This keeps every
+ * already-placed meld fixed as new melds are called, instead of shifting outward (and off the
+ * table) every time. `meldsNearerHandInSeat` is every meld in this seat called before the one
+ * being placed — the melds already occupying the space between the hand row and this one.
  */
 function getOpenMeldSetStartAlongPlayerRight(
   handRowPlayerRightEdgeAlongPlayerRight: number,
