@@ -7,8 +7,30 @@
   @if (claimWindowActions().length > 0) {
     <div class="claim-actions" role="toolbar" aria-label="Open meld calls">
       @for (action of claimWindowActions(); track claimActionTrackKey(action)) {
-        <button type="button" class="claim-action" (click)="onClaimAction(action)">
-          {{ claimActionLabel(action) }}
+        <button
+          type="button"
+          class="claim-action"
+          [class.claim-action-pass]="action.kind === gameActionKind.Pass"
+          (click)="onClaimAction(action)"
+          [attr.aria-label]="action.kind"
+        >
+          @if (action.kind === gameActionKind.Pass) {
+            <span class="claim-pass-icon" aria-hidden="true"></span>
+          } @else {
+            @for (previewTile of getPreviewTilesForClaimAction(action); track $index) {
+              <span class="claim-tile">
+                <span
+                  class="claim-tile-face"
+                  [style.background-image]="
+                    'url(' + getTileFaceImageUrl(previewTile.tileId) + '), url(/tiles/front.svg)'
+                  "
+                ></span>
+                @if (previewTile.isCalledTile) {
+                  <span class="claim-tile-called-indicator" aria-hidden="true"></span>
+                }
+              </span>
+            }
+          }
         </button>
       }
     </div>

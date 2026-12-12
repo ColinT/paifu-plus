@@ -45,7 +45,8 @@
 .claim-actions {
   position: absolute;
   right: 0.75rem;
-  bottom: 0.75rem;
+  /* Sits above the 2D hand row (bottom-anchored inside the canvas), clear of its hover lift. */
+  bottom: 20%;
   left: 0.75rem;
   display: flex;
   flex-wrap: wrap;
@@ -55,17 +56,65 @@
 }
 
 .claim-action {
-  padding: 0.45rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.4rem 0.6rem;
   border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 0.35rem;
   background: rgb(20 24 28 / 88%);
-  color: #f2f4f6;
   cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
 
   &:hover {
     background: rgb(36 44 52 / 92%);
+    border-color: #f2d93f;
   }
+}
+
+.claim-action-pass {
+  padding: 0.55rem 0.9rem;
+}
+
+/* Same two-layer (face symbol over tile body) image technique as the paifu-plus log viewer. */
+.claim-tile {
+  position: relative;
+  display: inline-flex;
+}
+
+.claim-tile-face {
+  display: block;
+  width: 33px;
+  height: 44px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 74%, contain;
+}
+
+/* A flat copy of the 3D latest-discard indicator (bright cyan floating diamond) over the
+   called tile, so the claim popup shows which tile in the shape was the one discarded. */
+.claim-tile-called-indicator {
+  position: absolute;
+  top: -0.4rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: translateX(-50%) rotate(45deg);
+  background: #49d6f2;
+  border: 1px solid #fff;
+  border-radius: 1px;
+}
+
+/* Non-tile "no call" icon for Pass: a plain forbidden-sign circle, not text. */
+.claim-pass-icon {
+  display: block;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid #f2f4f6;
+  border-radius: 50%;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    #f2f4f6 calc(50% - 1px) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
 }
