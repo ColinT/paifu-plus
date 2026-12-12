@@ -141,18 +141,23 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-  const handScreenUi = createHandScreenUi(app, tileTextureCache, {
-    onDiscardTileId: (tileId) => {
-      options.onDiscardTile?.(tileId);
+  const handScreenUi = createHandScreenUi(
+    app,
+    tileTextureCache,
+    {
+      onDiscardTileId: (tileId) => {
+        options.onDiscardTile?.(tileId);
+      },
+      onHoverHandTileIndex: (handTileIndex) => {
+        if (handTileIndex === hoveredHandTileIndex) {
+          return;
+        }
+        hoveredHandTileIndex = handTileIndex;
+        handScreenUi.updateHover(hoveredHandTileIndex);
+      },
     },
-    onHoverHandTileIndex: (handTileIndex) => {
-      if (handTileIndex === hoveredHandTileIndex) {
-        return;
-      }
-      hoveredHandTileIndex = handTileIndex;
-      handScreenUi.updateHover(hoveredHandTileIndex);
-    },
-  });
+    tileMoveAnimator,
+  );
 
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));
