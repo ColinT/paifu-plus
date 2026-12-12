@@ -18,52 +18,54 @@ function pushFlatTriangle(
 }
 
 /**
- * Low-poly rhomboid (diamond footprint, four corners pointing north/east/south/west) extruded
- * into a thin prism: flat top and bottom diamond faces plus four slanted side walls, each a
- * single flat-shaded quad. Built the same way as {@link createBeveledDiscardTileMeshes} — a
- * manual triangle soup with per-face normals, not a shared-vertex mesh.
+ * Low-poly rhomboid (diamond silhouette, standing upright with its long axis vertical: points at
+ * top/bottom/left/right) extruded into a thin prism along the depth (Z) axis: flat front and back
+ * diamond faces plus four slanted side walls, each a single flat-shaded quad. Built the same way
+ * as {@link createBeveledDiscardTileMeshes} — a manual triangle soup with per-face normals, not a
+ * shared-vertex mesh.
  */
 export function createRhomboidIndicatorMesh(
   device: GraphicsDevice,
-  pointToPointWidth: number,
-  pointToPointDepth: number,
+  width: number,
+  height: number,
   thickness: number,
 ): Mesh {
-  const halfWidth = pointToPointWidth * 0.5;
-  const halfDepth = pointToPointDepth * 0.5;
+  const halfWidth = width * 0.5;
+  const halfHeight = height * 0.5;
+  const halfThickness = thickness * 0.5;
 
-  const topNorth = new Vec3(0, thickness, -halfDepth);
-  const topEast = new Vec3(halfWidth, thickness, 0);
-  const topSouth = new Vec3(0, thickness, halfDepth);
-  const topWest = new Vec3(-halfWidth, thickness, 0);
-  const bottomNorth = new Vec3(0, 0, -halfDepth);
-  const bottomEast = new Vec3(halfWidth, 0, 0);
-  const bottomSouth = new Vec3(0, 0, halfDepth);
-  const bottomWest = new Vec3(-halfWidth, 0, 0);
+  const topFront = new Vec3(0, halfHeight, halfThickness);
+  const rightFront = new Vec3(halfWidth, 0, halfThickness);
+  const bottomFront = new Vec3(0, -halfHeight, halfThickness);
+  const leftFront = new Vec3(-halfWidth, 0, halfThickness);
+  const topBack = new Vec3(0, halfHeight, -halfThickness);
+  const rightBack = new Vec3(halfWidth, 0, -halfThickness);
+  const bottomBack = new Vec3(0, -halfHeight, -halfThickness);
+  const leftBack = new Vec3(-halfWidth, 0, -halfThickness);
 
   const positions: number[] = [];
   const normals: number[] = [];
 
-  // Top diamond (normal +Y).
-  pushFlatTriangle(positions, normals, topNorth, topSouth, topEast);
-  pushFlatTriangle(positions, normals, topNorth, topWest, topSouth);
+  // Front diamond (normal +Z).
+  pushFlatTriangle(positions, normals, topFront, bottomFront, rightFront);
+  pushFlatTriangle(positions, normals, topFront, leftFront, bottomFront);
 
-  // Bottom diamond (normal -Y).
-  pushFlatTriangle(positions, normals, bottomNorth, bottomEast, bottomSouth);
-  pushFlatTriangle(positions, normals, bottomNorth, bottomSouth, bottomWest);
+  // Back diamond (normal -Z).
+  pushFlatTriangle(positions, normals, topBack, rightBack, bottomBack);
+  pushFlatTriangle(positions, normals, topBack, bottomBack, leftBack);
 
-  // Four slanted side walls, going north -> east -> south -> west -> north.
-  const corners: readonly [top: Vec3, bottom: Vec3][] = [
-    [topNorth, bottomNorth],
-    [topEast, bottomEast],
-    [topSouth, bottomSouth],
-    [topWest, bottomWest],
+  // Four slanted side walls, going top -> right -> bottom -> left -> top.
+  const corners: readonly [front: Vec3, back: Vec3][] = [
+    [topFront, topBack],
+    [rightFront, rightBack],
+    [bottomFront, bottomBack],
+    [leftFront, leftBack],
   ];
   for (let cornerIndex = 0; cornerIndex < corners.length; cornerIndex += 1) {
-    const [topCurrent, bottomCurrent] = corners[cornerIndex]!;
-    const [topNext, bottomNext] = corners[(cornerIndex + 1) % corners.length]!;
-    pushFlatTriangle(positions, normals, topCurrent, topNext, bottomNext);
-    pushFlatTriangle(positions, normals, topCurrent, bottomNext, bottomCurrent);
+    const [frontCurrent, backCurrent] = corners[cornerIndex]!;
+    const [frontNext, backNext] = corners[(cornerIndex + 1) % corners.length]!;
+    pushFlatTriangle(positions, normals, frontCurrent, frontNext, backNext);
+    pushFlatTriangle(positions, normals, frontCurrent, backNext, backCurrent);
   }
 
   const indices = Array.from({ length: positions.length / 3 }, (_entry, index) => index);
