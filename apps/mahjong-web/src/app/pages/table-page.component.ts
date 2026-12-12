@@ -63,12 +63,21 @@ export class TablePageComponent implements AfterViewInit {
     if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.ClaimWindow) {
       return [];
     }
-    return matchHand.legalActions.filter(
+    const actions = matchHand.legalActions.filter(
       (action) =>
         action.kind === GameActionKind.Pass ||
         action.kind === GameActionKind.Pon ||
         action.kind === GameActionKind.Chi,
     );
+    const hasRealCallOption = actions.some(
+      (action) => action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi,
+    );
+    // Pass is always legal during a claim window, even with nothing to call — don't pop up a
+    // choice when passing is the only option.
+    if (!hasRealCallOption) {
+      return [];
+    }
+    return actions;
   });
 
   readonly claimActionLabel = getClaimActionDisplayLabel;
