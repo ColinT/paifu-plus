@@ -20,6 +20,8 @@ export interface MatchRuleset {
   /** When set, discards open a claim window with these call kinds and priority. */
   readonly openCallPolicy: MatchOpenCallPolicy | null;
   readonly matchEngine: MatchEnginePolicy;
+  /** How long a CPU seat pauses before each of its actions, so the table reads as "thinking". */
+  readonly cpuMoveDelayMilliseconds: number;
   /**
    * Complete (pre-win, concealed + melded) tile count for a hand holding `melds`. Chi/pon trade
    * three concealed tiles for an open group of the same three, so they never change this — but

@@ -8,6 +8,7 @@ import {
   FITMODE_STRETCH,
   SCALEMODE_BLEND,
   Vec2,
+  Vec3,
   Vec4,
 } from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
@@ -25,9 +26,15 @@ import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-nam
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import { getTableLightingTuningValues } from './hand-tile-materials.js';
 import type { TableHandTile } from './table-view-model.js';
+import type { TileMoveAnimator } from './tile-move-animator.js';
 
 /** Slight dim for tiles that cannot be discarded this turn (face stays full color). */
 const HAND_TILE_NON_DISCARDABLE_OPACITY = 0.88;
+
+/** A newly drawn hand tile flies in from further along the player's right over this long. */
+const HAND_UI_DRAWN_TILE_FLY_IN_DURATION_SECONDS = 0.35;
+/** Starting offset (screen px, further player-right) for a newly drawn hand tile's fly-in. */
+const HAND_UI_DRAWN_TILE_FLY_IN_OFFSET_PX = 140;
 
 /** One persistent slot in the hand row. Created once; every snapshot only mutates fields below. */
 type HandScreenPoolSlot = {
@@ -56,6 +63,7 @@ export function createHandScreenUi(
   application: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   handlers: HandScreenUiHandlers,
+  tileMoveAnimator: TileMoveAnimator,
 ): HandScreenUiSetup {
   const screenEntity = new Entity('hand-screen');
   screenEntity.addComponent(PlayCanvasEntityComponentName.Screen, {
@@ -155,6 +163,7 @@ export function createHandScreenUi(
       if (poolSlot === undefined) {
         return;
       }
+      const wasAlreadyActive = poolSlot.isActive;
       poolSlot.isActive = true;
       poolSlot.tileId = handTile.tileId;
       poolSlot.isDiscardable = handTile.isDiscardable;
@@ -164,6 +173,18 @@ export function createHandScreenUi(
         HAND_UI_SLOT_BOTTOM_PADDING_PX,
         0,
       );
+      if (!wasAlreadyActive) {
+        const finalPosition = poolSlot.slotEntity.getLocalPosition();
+        tileMoveAnimator.animateEntityIn(
+          poolSlot.slotEntity,
+          new Vec3(
+            finalPosition.x + HAND_UI_DRAWN_TILE_FLY_IN_OFFSET_PX,
+            finalPosition.y,
+            finalPosition.z,
+          ),
+          HAND_UI_DRAWN_TILE_FLY_IN_DURATION_SECONDS,
+        );
+      }
       const tileElement = poolSlot.tileEntity.element;
       if (tileElement !== undefined) {
         tileElement.opacity = handTile.isDiscardable ? 1 : HAND_TILE_NON_DISCARDABLE_OPACITY;

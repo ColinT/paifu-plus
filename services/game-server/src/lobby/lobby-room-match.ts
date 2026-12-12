@@ -96,18 +96,19 @@ export function resetHumanReadyAfterHand(slots: SlotState[]): void {
   }
 }
 
-export function runMatchAutomation(options: {
+export async function runMatchAutomation(options: {
   readonly ruleset: GameRulesetRegistration;
   readonly slots: readonly SlotState[];
   getActiveHand: () => ActiveHandState;
   setActiveHand: (activeHand: ActiveHandState) => void;
   readonly gamePhase: MatchGamePhase;
-}): void {
+  readonly onCpuActionApplied: () => Promise<void> | void;
+}): Promise<void> {
   if (options.gamePhase !== MatchGamePhase.Playing) {
     return;
   }
   const matchRuleset = options.ruleset.matchRuleset;
-  runCpuDiscardTurns({
+  await runCpuDiscardTurns({
     slots: options.slots,
     matchRuleset,
     getRecord: () => {
@@ -120,5 +121,6 @@ export function runMatchAutomation(options: {
     appendEvents: (events) => {
       options.setActiveHand(appendKyokuLogEvents(options.getActiveHand(), events));
     },
+    onCpuActionApplied: options.onCpuActionApplied,
   });
 }

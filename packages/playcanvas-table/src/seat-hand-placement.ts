@@ -132,7 +132,11 @@ export function getSeatHandLeftAnchorAlongPlayerRight(normalHandSize: number): n
   return getSeatHandSlotOffsetAlongPlayerRightCentered(normalHandSize - 1, normalHandSize, true);
 }
 
-/** Player-left edge stays fixed at the full-hand anchor; shorter hands shrink toward player-right. */
+/**
+ * Player-left edge (slot 0) stays fixed at the full-hand anchor; the row grows toward
+ * player-right as more tiles are held, with the newest (tsumo) slot — the last index — ending up
+ * furthest player-right, separated by a gap, matching the 2D hand UI convention.
+ */
 export function getSeatHandSlotOffsetAlongPlayerRight(
   slotIndex: number,
   slotCount: number,
@@ -141,7 +145,7 @@ export function getSeatHandSlotOffsetAlongPlayerRight(
 ): number {
   const slotPitch = DISCARD_TILE_PITCH_ALONG_ROW;
   const leftAnchor = getSeatHandLeftAnchorAlongPlayerRight(normalHandSize);
-  let offset = leftAnchor + (slotCount - 1 - slotIndex) * slotPitch;
+  let offset = leftAnchor + slotIndex * slotPitch;
   if (isTsumoSlot && slotCount > 1) {
     const halfTsumoGapWorld = SEAT_HAND_TSUMO_SLOT_GAP_WORLD / 2;
     if (slotIndex === slotCount - 1) {

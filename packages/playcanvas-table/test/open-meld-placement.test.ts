@@ -20,7 +20,7 @@ describe('open meld placement', () => {
     const seat = getCompassSeatWorldPosition(originalSeat);
     const normalHandSize = 14;
     const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-      0,
+      normalHandSize - 1,
       normalHandSize,
       true,
       normalHandSize,
@@ -98,7 +98,7 @@ describe('open meld placement', () => {
     const seat = getCompassSeatWorldPosition(originalSeat);
     const normalHandSize = 14;
     const rightHandCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-      0,
+      normalHandSize - 1,
       normalHandSize,
       true,
       normalHandSize,
@@ -221,7 +221,7 @@ describe('open meld placement', () => {
       normalHandSize,
     );
     const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-      0,
+      normalHandSize - 1,
       normalHandSize,
       true,
       normalHandSize,

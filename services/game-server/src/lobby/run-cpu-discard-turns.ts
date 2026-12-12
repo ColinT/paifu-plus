@@ -10,6 +10,7 @@ import {
   type TileGameAction,
 } from '@paifu/riichi-core';
 import { getRandomArrayElement } from '@paifu/array';
+import { delayMilliseconds } from './delay-milliseconds.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 
@@ -31,21 +32,22 @@ function pickCpuCallAction(legal: readonly TileGameAction[]): TileGameAction {
   return legal[0]!;
 }
 
-export function runCpuDiscardTurns(options: {
+export async function runCpuDiscardTurns(options: {
   readonly slots: readonly SlotState[];
   readonly matchRuleset: MatchRuleset;
   readonly getRecord: () => MatchRecord;
   readonly appendEvents: (events: readonly KyokuEvent[]) => void;
-}): void {
+  /** Invoked after each CPU-attributed action is applied, before the pacing delay. */
+  readonly onCpuActionApplied: () => Promise<void> | void;
+}): Promise<void> {
   const engine = options.matchRuleset.matchEngine;
+  const cpuMoveDelayMilliseconds = options.matchRuleset.cpuMoveDelayMilliseconds;
   for (let guard = 0; guard < MAX_CPU_TURN_GUARD; guard += 1) {
     let record = options.getRecord();
-    let progressed = false;
 
     const implicitAction = engine.nextImplicitAction(record, options.matchRuleset);
     if (implicitAction !== null) {
       options.appendEvents([implicitAction]);
-      progressed = true;
       continue;
     }
 
@@ -56,6 +58,7 @@ export function runCpuDiscardTurns(options: {
     }
 
     if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
+      let progressed = false;
       for (let chairIndex = 0; chairIndex < options.slots.length; chairIndex += 1) {
         if (options.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) {
           continue;
@@ -83,6 +86,8 @@ export function runCpuDiscardTurns(options: {
         }
         options.appendEvents(applied.events);
         progressed = true;
+        await options.onCpuActionApplied();
+        await delayMilliseconds(cpuMoveDelayMilliseconds);
       }
       if (progressed) {
         continue;
@@ -102,6 +107,10 @@ export function runCpuDiscardTurns(options: {
     if (legal.length === 0) {
       return;
     }
+    // Surface the draw itself as a visible step before deciding what to discard, so clients can
+    // animate the drawn tile arriving before the (separately paced) discard.
+    await options.onCpuActionApplied();
+    await delayMilliseconds(cpuMoveDelayMilliseconds);
     const action = getRandomArrayElement(legal);
     const applied = engine.applyPlayerAction(
       record,
@@ -113,5 +122,7 @@ export function runCpuDiscardTurns(options: {
       return;
     }
     options.appendEvents(applied.events);
+    await options.onCpuActionApplied();
+    await delayMilliseconds(cpuMoveDelayMilliseconds);
   }
 }

@@ -6,6 +6,7 @@ import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.j
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
 const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
+const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
 /** One-kyoku draw/discard with chi and pon calls (no wins or payments yet). */
 export const drawDiscardDemoRuleset: MatchRuleset = {
@@ -17,6 +18,7 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   startingScore: 25_000,
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
   openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
+  cpuMoveDelayMilliseconds: DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS,
   matchEngine: drawDiscardMatchEngine,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);

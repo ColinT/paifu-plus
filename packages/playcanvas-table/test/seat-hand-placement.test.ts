@@ -98,13 +98,13 @@ describe('seat hand placement', () => {
     replaceTableSeatHandTuningForTest(createDefaultTableSeatHandTuning());
   });
 
-  it('keeps the player-left tile fixed when the concealed count shrinks', () => {
+  it('keeps the player-left tile (slot 0) fixed when the concealed count shrinks', () => {
     const east = getCompassSeatWorldPosition(OriginalSeat.East);
     const fullHandLeft = getSeatHandTileCenterWorldXZ(
       east.x,
       east.z,
       OriginalSeat.East,
-      13,
+      0,
       14,
       true,
       14,
@@ -113,13 +113,32 @@ describe('seat hand placement', () => {
       east.x,
       east.z,
       OriginalSeat.East,
-      9,
+      0,
       10,
       true,
       14,
     );
     expect(shorterHandLeft.x).toBeCloseTo(fullHandLeft.x, 5);
     expect(shorterHandLeft.z).toBeCloseTo(fullHandLeft.z, 5);
+  });
+
+  it('separates the newest (tsumo) tile on the player-right end of the hand', () => {
+    const east = getCompassSeatWorldPosition(OriginalSeat.East);
+    const basis = getTableSeatViewBasisXZ(east.x, east.z);
+    function alongPlayerRightOf(center: { x: number; z: number }): number {
+      return (center.x - east.x) * basis.playerRight.x + (center.z - east.z) * basis.playerRight.z;
+    }
+    const secondToLast = getSeatHandTileCenterWorldXZ(
+      east.x,
+      east.z,
+      OriginalSeat.East,
+      12,
+      14,
+      true,
+      14,
+    );
+    const tsumo = getSeatHandTileCenterWorldXZ(east.x, east.z, OriginalSeat.East, 13, 14, true, 14);
+    expect(alongPlayerRightOf(tsumo)).toBeGreaterThan(alongPlayerRightOf(secondToLast));
   });
 
   it('keeps each seat hand outside the wall ring', () => {

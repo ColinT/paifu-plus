@@ -45,6 +45,7 @@ import { setTableCameraFramingForOriginalSeat } from './table-camera-framing.js'
 import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
 import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
+import { createTileMoveAnimator } from './tile-move-animator.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -119,36 +120,44 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   let hoveredHandTileIndex: number | undefined;
 
+  const tileMoveAnimator = createTileMoveAnimator(app);
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
     app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
+    tileMoveAnimator,
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
+    tileMoveAnimator,
   );
   const seatOpenMelds = createTableSeatOpenMelds(
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-  const handScreenUi = createHandScreenUi(app, tileTextureCache, {
-    onDiscardTileId: (tileId) => {
-      options.onDiscardTile?.(tileId);
+  const handScreenUi = createHandScreenUi(
+    app,
+    tileTextureCache,
+    {
+      onDiscardTileId: (tileId) => {
+        options.onDiscardTile?.(tileId);
+      },
+      onHoverHandTileIndex: (handTileIndex) => {
+        if (handTileIndex === hoveredHandTileIndex) {
+          return;
+        }
+        hoveredHandTileIndex = handTileIndex;
+        handScreenUi.updateHover(hoveredHandTileIndex);
+      },
     },
-    onHoverHandTileIndex: (handTileIndex) => {
-      if (handTileIndex === hoveredHandTileIndex) {
-        return;
-      }
-      hoveredHandTileIndex = handTileIndex;
-      handScreenUi.updateHover(hoveredHandTileIndex);
-    },
-  });
+    tileMoveAnimator,
+  );
 
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));

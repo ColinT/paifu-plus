@@ -57,6 +57,11 @@ export type TableSeatView = {
   readonly concealedHand: readonly TableSeatConcealedSlot[];
   /** Face-up open melds beside the hand row (all seats, including self). */
   readonly openMelds: readonly TableOpenMeld[];
+  /**
+   * True when this seat is about to discard because it just won an open call, not because it
+   * drew a tile — suppresses the tsumo gap / draw-in treatment on the last concealed slot.
+   */
+  readonly isAwaitingDiscardAfterCall: boolean;
 };
 
 export type { TableSeatConcealedSlot };

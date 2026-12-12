@@ -33,6 +33,7 @@ function occupiedSeat(
     })),
     concealedHand: [],
     openMelds,
+    isAwaitingDiscardAfterCall: false,
   };
 }
 
@@ -50,6 +51,7 @@ function vacantSeat(originalSeat: OriginalSeat): TableSeatView {
     discards: [],
     concealedHand: [],
     openMelds: [],
+    isAwaitingDiscardAfterCall: false,
   };
 }
 
