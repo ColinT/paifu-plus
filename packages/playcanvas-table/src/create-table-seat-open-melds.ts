@@ -44,6 +44,12 @@ type OpenMeldPoolSlot = {
 export type TableSeatOpenMeldsSetup = {
   /** Updates every seat's open melds in one pass (not one seat — see `seats`). */
   readonly setAllSeatsOpenMelds: (seats: readonly TableSeatView[], rulesetId: string) => void;
+  /** Read-only pool slot lookup for {@link setLatestDiscardIndicatorAnchor}. */
+  readonly getOpenMeldPoolSlotEntity: (
+    seatIndex: number,
+    meldIndex: number,
+    tileIndex: number,
+  ) => Entity | undefined;
 };
 
 export function createTableSeatOpenMelds(
@@ -199,5 +205,18 @@ export function createTableSeatOpenMelds(
     });
   }
 
-  return { setAllSeatsOpenMelds };
+  function getOpenMeldPoolSlotEntity(
+    seatIndex: number,
+    meldIndex: number,
+    tileIndex: number,
+  ): Entity | undefined {
+    return pool.find(
+      (slot) =>
+        slot.seatIndex === seatIndex &&
+        slot.meldIndex === meldIndex &&
+        slot.tileIndex === tileIndex,
+    )?.entity;
+  }
+
+  return { setAllSeatsOpenMelds, getOpenMeldPoolSlotEntity };
 }

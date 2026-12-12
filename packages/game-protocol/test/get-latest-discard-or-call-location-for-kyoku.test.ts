@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { getLatestDiscardOriginalSeatForKyoku, type Kyoku } from '../src/index.js';
+import { getLatestDiscardOrCallLocationForKyoku, type Kyoku } from '../src/index.js';
 import { KyokuTurnPhase } from '../src/kyoku-turn-phase.js';
 import { OriginalSeat } from '../src/original-seat.js';
 import { ExhaustiveDrawDeclarationStatus } from '../src/exhaustive-draw-declaration-status.js';
+import { LatestDiscardOrCallLocationKind } from '../src/parse-kyoku.js';
 
 function createKyokuBase() {
   return {
@@ -18,28 +19,35 @@ function createKyokuBase() {
   };
 }
 
-describe('getLatestDiscardOriginalSeatForKyoku', () => {
+describe('getLatestDiscardOrCallLocationForKyoku', () => {
   it('returns null while waiting for the hand to deal', () => {
     const kyoku: Kyoku = { ...createKyokuBase(), phase: KyokuTurnPhase.Waiting };
-    expect(getLatestDiscardOriginalSeatForKyoku(kyoku)).toBeNull();
+    expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toBeNull();
   });
 
-  it('returns the seat before turnOriginalSeat during Draw', () => {
+  it('returns null during Draw before the first discard of the hand', () => {
     const kyoku: Kyoku = {
       ...createKyokuBase(),
       phase: KyokuTurnPhase.Draw,
       turnOriginalSeat: OriginalSeat.South,
+      latestDiscardOrCall: null,
     };
-    expect(getLatestDiscardOriginalSeatForKyoku(kyoku)).toBe(OriginalSeat.East);
+    expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toBeNull();
   });
 
-  it('returns the seat before turnOriginalSeat during Discard, wrapping from East to North', () => {
+  it('reads latestDiscardOrCall directly during Draw/Discard instead of guessing from turnOriginalSeat', () => {
+    // East discarded, West called pon on it: turnOriginalSeat is now West (not East's clockwise
+    // neighbor), so the tile's location has to be carried on kyoku rather than derived.
     const kyoku: Kyoku = {
       ...createKyokuBase(),
       phase: KyokuTurnPhase.Discard,
-      turnOriginalSeat: OriginalSeat.East,
+      turnOriginalSeat: OriginalSeat.West,
+      latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: OriginalSeat.West },
     };
-    expect(getLatestDiscardOriginalSeatForKyoku(kyoku)).toBe(OriginalSeat.North);
+    expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toEqual({
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: OriginalSeat.West,
+    });
   });
 
   it('returns the exact discarder during ClaimWindow', () => {
@@ -48,7 +56,10 @@ describe('getLatestDiscardOriginalSeatForKyoku', () => {
       phase: KyokuTurnPhase.ClaimWindow,
       lastDiscard: { tileId: TileId.Man1, seat: OriginalSeat.West },
     };
-    expect(getLatestDiscardOriginalSeatForKyoku(kyoku)).toBe(OriginalSeat.West);
+    expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toEqual({
+      kind: LatestDiscardOrCallLocationKind.Pond,
+      seat: OriginalSeat.West,
+    });
   });
 
   it('returns null during ExhaustiveDraw', () => {
@@ -63,6 +74,6 @@ describe('getLatestDiscardOriginalSeatForKyoku', () => {
         ExhaustiveDrawDeclarationStatus.Pending,
       ],
     };
-    expect(getLatestDiscardOriginalSeatForKyoku(kyoku)).toBeNull();
+    expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toBeNull();
   });
 });

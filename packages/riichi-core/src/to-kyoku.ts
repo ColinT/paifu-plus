@@ -35,9 +35,19 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
     case KyokuTurnPhase.Waiting:
       return { ...base, phase: KyokuTurnPhase.Waiting };
     case KyokuTurnPhase.Draw:
-      return { ...base, phase: KyokuTurnPhase.Draw, turnOriginalSeat: kyoku.turnOriginalSeat };
+      return {
+        ...base,
+        phase: KyokuTurnPhase.Draw,
+        turnOriginalSeat: kyoku.turnOriginalSeat,
+        latestDiscardOrCall: kyoku.latestDiscardOrCall,
+      };
     case KyokuTurnPhase.Discard:
-      return { ...base, phase: KyokuTurnPhase.Discard, turnOriginalSeat: kyoku.turnOriginalSeat };
+      return {
+        ...base,
+        phase: KyokuTurnPhase.Discard,
+        turnOriginalSeat: kyoku.turnOriginalSeat,
+        latestDiscardOrCall: kyoku.latestDiscardOrCall,
+      };
     case KyokuTurnPhase.ExhaustiveDraw: {
       const declarationStatuses = ORIGINAL_SEATS_COMPASS_ORDER.map(
         (originalSeat) => kyoku.exhaustiveDraw.declarations[originalSeat],

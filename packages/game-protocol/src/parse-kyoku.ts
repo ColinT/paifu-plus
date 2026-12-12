@@ -10,7 +10,7 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseOriginalSeat } from './parse-original-seat.js';
-import { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from './original-seat.js';
+import { OriginalSeat } from './original-seat.js';
 import { TileId } from '@paifu/tiles';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
@@ -18,6 +18,18 @@ export type KyokuLastDiscard = {
   readonly tileId: TileId;
   readonly seat: OriginalSeat;
 };
+
+/** Where the single most recently discarded tile sits right now. */
+export enum LatestDiscardOrCallLocationKind {
+  /** Still sitting in the discarder's pond, uncalled. */
+  Pond = 'pond',
+  /** Claimed into an open meld; the called tile is in this seat's newest meld. */
+  Meld = 'meld',
+}
+
+export type LatestDiscardOrCallLocation =
+  | { readonly kind: LatestDiscardOrCallLocationKind.Pond; readonly seat: OriginalSeat }
+  | { readonly kind: LatestDiscardOrCallLocationKind.Meld; readonly seat: OriginalSeat };
 
 /** Six-sided dice rolled to determine the wall break point. */
 export type KyokuDiceRoll = {
@@ -44,10 +56,17 @@ type KyokuBase = {
 
 export type Kyoku =
   | (KyokuBase & { readonly phase: KyokuTurnPhase.Waiting })
-  | (KyokuBase & { readonly phase: KyokuTurnPhase.Draw; readonly turnOriginalSeat: OriginalSeat })
+  | (KyokuBase & {
+      readonly phase: KyokuTurnPhase.Draw;
+      readonly turnOriginalSeat: OriginalSeat;
+      /** `null` only before the very first discard of the hand. */
+      readonly latestDiscardOrCall: LatestDiscardOrCallLocation | null;
+    })
   | (KyokuBase & {
       readonly phase: KyokuTurnPhase.Discard;
       readonly turnOriginalSeat: OriginalSeat;
+      /** `null` only before the very first discard of the hand. */
+      readonly latestDiscardOrCall: LatestDiscardOrCallLocation | null;
     })
   | (KyokuBase & {
       readonly phase: KyokuTurnPhase.ClaimWindow;
@@ -150,6 +169,24 @@ function parseKyokuLastDiscard(raw: unknown, catalog: TileCatalogMembership): Ky
   };
 }
 
+function parseLatestDiscardOrCallLocation(raw: unknown): LatestDiscardOrCallLocation | null {
+  if (raw === undefined || raw === null) {
+    return null;
+  }
+  const record = parseRecordOrThrow(raw, 'kyoku.latestDiscardOrCall must be an object');
+  const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
+  const kind = parseStringFromEnumOrThrow(
+    record['kind'],
+    LatestDiscardOrCallLocationKind,
+    `kyoku.latestDiscardOrCall.kind must be one of: ${stringEnumAllowedList(LatestDiscardOrCallLocationKind)}`,
+  );
+  const seat = parseOriginalSeat(
+    record['seat'],
+    `kyoku.latestDiscardOrCall.seat must be one of: ${originalSeatsAllowed}`,
+  );
+  return { kind, seat };
+}
+
 function requireTurnOriginalSeat(record: Record<string, unknown>, phase: string): OriginalSeat {
   const turnOriginalSeat = record['turnOriginalSeat'];
   if (turnOriginalSeat === undefined || turnOriginalSeat === null) {
@@ -190,13 +227,23 @@ export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku 
       rejectFieldIfPresent(record, 'handEnd', phase);
       rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
-      return { ...base, phase, turnOriginalSeat: requireTurnOriginalSeat(record, phase) };
+      return {
+        ...base,
+        phase,
+        turnOriginalSeat: requireTurnOriginalSeat(record, phase),
+        latestDiscardOrCall: parseLatestDiscardOrCallLocation(record['latestDiscardOrCall']),
+      };
     case KyokuTurnPhase.Discard:
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
       rejectFieldIfPresent(record, 'declarationOriginalSeat', phase);
       rejectFieldIfPresent(record, 'declarationStatuses', phase);
-      return { ...base, phase, turnOriginalSeat: requireTurnOriginalSeat(record, phase) };
+      return {
+        ...base,
+        phase,
+        turnOriginalSeat: requireTurnOriginalSeat(record, phase),
+        latestDiscardOrCall: parseLatestDiscardOrCallLocation(record['latestDiscardOrCall']),
+      };
     case KyokuTurnPhase.ExhaustiveDraw: {
       rejectFieldIfPresent(record, 'lastDiscard', phase);
       rejectFieldIfPresent(record, 'handEnd', phase);
@@ -259,31 +306,25 @@ export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku 
   }
 }
 
-function getPrecedingOriginalSeatInCompassOrder(originalSeat: OriginalSeat): OriginalSeat {
-  const seatCount = ORIGINAL_SEATS_COMPASS_ORDER.length;
-  const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(originalSeat);
-  const precedingSeat = ORIGINAL_SEATS_COMPASS_ORDER[(seatIndex - 1 + seatCount) % seatCount];
-  if (precedingSeat === undefined) {
-    throw new Error(`Original seat "${originalSeat}" is not in compass order.`);
-  }
-  return precedingSeat;
-}
-
 /**
- * Best-known seat for "whoever discarded most recently", derived purely from the current
- * `kyoku` (no snapshot-to-snapshot history, so it stays correct even when several turns are
- * coalesced into one client render). Exact during {@link KyokuTurnPhase.ClaimWindow}
- * (`lastDiscard.seat`); otherwise the seat immediately before `turnOriginalSeat` in standard
- * clockwise turn order, which is right except immediately after an out-of-turn call. `null`
- * when there is no current turn context (before the hand deals, or once it has ended).
+ * Where the single most recently discarded tile sits right now (pond, or once claimed, an open
+ * meld), read directly off the authoritative `kyoku` (no snapshot-to-snapshot history, so it
+ * stays correct even when several turns are coalesced into one client render). Exact during
+ * {@link KyokuTurnPhase.ClaimWindow} (always still in the discarder's pond at that point); during
+ * {@link KyokuTurnPhase.Draw} / {@link KyokuTurnPhase.Discard} it is carried on `kyoku` itself,
+ * since the seat immediately before `turnOriginalSeat` is only the discarder when nobody called
+ * — the call winner can be any seat, not just the discarder's clockwise neighbor. `null` when
+ * there is no discard yet this hand, or once the hand has ended.
  */
-export function getLatestDiscardOriginalSeatForKyoku(kyoku: Kyoku): OriginalSeat | null {
+export function getLatestDiscardOrCallLocationForKyoku(
+  kyoku: Kyoku,
+): LatestDiscardOrCallLocation | null {
   switch (kyoku.phase) {
     case KyokuTurnPhase.ClaimWindow:
-      return kyoku.lastDiscard.seat;
+      return { kind: LatestDiscardOrCallLocationKind.Pond, seat: kyoku.lastDiscard.seat };
     case KyokuTurnPhase.Draw:
     case KyokuTurnPhase.Discard:
-      return getPrecedingOriginalSeatInCompassOrder(kyoku.turnOriginalSeat);
+      return kyoku.latestDiscardOrCall;
     case KyokuTurnPhase.Waiting:
     case KyokuTurnPhase.ExhaustiveDraw:
     case KyokuTurnPhase.Ended:

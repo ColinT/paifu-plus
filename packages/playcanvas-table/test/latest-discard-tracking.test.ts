@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { OriginalSeat, Wind } from '@paifu/game-protocol';
+import {
+  LatestDiscardOrCallLocationKind,
+  MeldKind,
+  OriginalSeat,
+  Wind,
+} from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
-import { getLatestDiscardLocation } from '../src/latest-discard-tracking.js';
-import type { TableSeatView } from '../src/table-view-model.js';
+import {
+  getLatestDiscardIndicatorAnchor,
+  LatestDiscardIndicatorAnchorKind,
+} from '../src/latest-discard-tracking.js';
+import { TableOpenMeldTileOrientation, type TableSeatView } from '../src/table-view-model.js';
 
-function occupiedSeat(originalSeat: OriginalSeat, discardCount: number): TableSeatView {
+function occupiedSeat(
+  originalSeat: OriginalSeat,
+  discardCount: number,
+  openMelds: TableSeatView['openMelds'] = [],
+): TableSeatView {
   return {
     originalSeat,
     displayName: 'Player',
@@ -20,7 +32,7 @@ function occupiedSeat(originalSeat: OriginalSeat, discardCount: number): TableSe
       isTsumogiri: false,
     })),
     concealedHand: [],
-    openMelds: [],
+    openMelds,
   };
 }
 
@@ -41,7 +53,7 @@ function vacantSeat(originalSeat: OriginalSeat): TableSeatView {
   };
 }
 
-describe('getLatestDiscardLocation', () => {
+describe('getLatestDiscardIndicatorAnchor', () => {
   it('returns null when there is no hint', () => {
     const seats = [
       occupiedSeat(OriginalSeat.East, 1),
@@ -49,30 +61,41 @@ describe('getLatestDiscardLocation', () => {
       occupiedSeat(OriginalSeat.West, 1),
       occupiedSeat(OriginalSeat.North, 1),
     ];
-    expect(getLatestDiscardLocation(seats, null)).toBeNull();
+    expect(getLatestDiscardIndicatorAnchor(seats, null)).toBeNull();
   });
 
-  it('points at the hinted seat\u2019s most recent discard', () => {
+  it('points at the hinted seat\u2019s most recent discard for a pond location', () => {
     const seats = [
       occupiedSeat(OriginalSeat.East, 2),
       occupiedSeat(OriginalSeat.South, 5),
       occupiedSeat(OriginalSeat.West, 1),
       occupiedSeat(OriginalSeat.North, 1),
     ];
-    expect(getLatestDiscardLocation(seats, OriginalSeat.South)).toEqual({
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Pond,
+        seat: OriginalSeat.South,
+      }),
+    ).toEqual({
+      kind: LatestDiscardIndicatorAnchorKind.Pond,
       seatIndex: 1,
       discardIndex: 4,
     });
   });
 
-  it('returns null when the hinted seat has not discarded yet (e.g. the very first turn)', () => {
+  it('returns null for a pond location when the hinted seat has not discarded yet', () => {
     const seats = [
       occupiedSeat(OriginalSeat.East, 0),
       occupiedSeat(OriginalSeat.South, 0),
       occupiedSeat(OriginalSeat.West, 0),
       occupiedSeat(OriginalSeat.North, 0),
     ];
-    expect(getLatestDiscardLocation(seats, OriginalSeat.North)).toBeNull();
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Pond,
+        seat: OriginalSeat.North,
+      }),
+    ).toBeNull();
   });
 
   it('returns null when the hinted seat is vacant', () => {
@@ -82,21 +105,86 @@ describe('getLatestDiscardLocation', () => {
       occupiedSeat(OriginalSeat.West, 1),
       occupiedSeat(OriginalSeat.North, 1),
     ];
-    expect(getLatestDiscardLocation(seats, OriginalSeat.South)).toBeNull();
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Pond,
+        seat: OriginalSeat.South,
+      }),
+    ).toBeNull();
   });
 
   it('stays correct even when several turns are batched into one snapshot', () => {
-    // Every seat grew by more than one since the viewer's last render, but the hint still
-    // points at exactly one real discard: no history or diffing is needed.
     const seats = [
       occupiedSeat(OriginalSeat.East, 6),
       occupiedSeat(OriginalSeat.South, 6),
       occupiedSeat(OriginalSeat.West, 6),
       occupiedSeat(OriginalSeat.North, 7),
     ];
-    expect(getLatestDiscardLocation(seats, OriginalSeat.North)).toEqual({
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Pond,
+        seat: OriginalSeat.North,
+      }),
+    ).toEqual({
+      kind: LatestDiscardIndicatorAnchorKind.Pond,
       seatIndex: 3,
       discardIndex: 6,
     });
+  });
+
+  it('points at the called tile inside the hinted seat\u2019s newest meld for a meld location', () => {
+    const seats = [
+      occupiedSeat(OriginalSeat.East, 3),
+      occupiedSeat(OriginalSeat.South, 2),
+      occupiedSeat(OriginalSeat.West, 2, [
+        {
+          kind: MeldKind.Pon,
+          tiles: [
+            {
+              tileId: TileId.Man1,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Man1,
+              orientation: TableOpenMeldTileOrientation.CalledInPlane,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Man1,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+            },
+          ],
+        },
+      ]),
+      occupiedSeat(OriginalSeat.North, 1),
+    ];
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: OriginalSeat.West,
+      }),
+    ).toEqual({
+      kind: LatestDiscardIndicatorAnchorKind.Meld,
+      seatIndex: 2,
+      meldIndex: 0,
+      tileIndex: 1,
+    });
+  });
+
+  it('returns null for a meld location when the hinted seat has no open melds yet', () => {
+    const seats = [
+      occupiedSeat(OriginalSeat.East, 3),
+      occupiedSeat(OriginalSeat.South, 2),
+      occupiedSeat(OriginalSeat.West, 2),
+      occupiedSeat(OriginalSeat.North, 1),
+    ];
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: OriginalSeat.West,
+      }),
+    ).toBeNull();
   });
 });

@@ -8,11 +8,13 @@ import {
   OriginalSeat,
   gameActionFromWire,
   kyokuStateSharedFields,
+  LatestDiscardOrCallLocationKind,
   removeDiscardedTile,
   sortHand,
   type DealKyokuEvent,
   type KyokuState,
   KyokuEventKind,
+  type LatestDiscardOrCallLocation,
   type MatchRecord,
   type PlayerState,
   type MatchRuleset,
@@ -81,6 +83,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     uraIndicators: [],
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: dealerOriginalSeat,
+    latestDiscardOrCall: null,
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
@@ -99,7 +102,11 @@ function endExhaustive(state: KyokuState): KyokuState {
   };
 }
 
-function drawForSeat(state: KyokuState, originalSeat: OriginalSeat): KyokuState {
+function drawForSeat(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  latestDiscardOrCall: LatestDiscardOrCallLocation | null,
+): KyokuState {
   if (state.wall.length === 0) {
     return endExhaustive(state);
   }
@@ -114,6 +121,7 @@ function drawForSeat(state: KyokuState, originalSeat: OriginalSeat): KyokuState 
     wall: drawn.remaining,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
+    latestDiscardOrCall,
   };
 }
 
@@ -134,12 +142,17 @@ function applyDiscard(
   player.lastDrawnTile = null;
 
   if (ruleset.openCallPolicy === null) {
+    const latestDiscardOrCall: LatestDiscardOrCallLocation = {
+      kind: LatestDiscardOrCallLocationKind.Pond,
+      seat: originalSeat,
+    };
     const afterDiscard: KyokuState = {
       ...kyokuStateSharedFields(state),
       phase: KyokuTurnPhase.Draw,
       turnOriginalSeat: originalSeat,
+      latestDiscardOrCall,
     };
-    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat));
+    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall);
   }
 
   return openClaimWindowAfterDiscard(state, originalSeat, tile);

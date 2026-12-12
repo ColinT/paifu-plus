@@ -33,9 +33,19 @@ function cloneKyokuState(state: KyokuState): KyokuState {
     case KyokuTurnPhase.Waiting:
       return { ...base, phase: KyokuTurnPhase.Waiting };
     case KyokuTurnPhase.Draw:
-      return { ...base, phase: KyokuTurnPhase.Draw, turnOriginalSeat: state.turnOriginalSeat };
+      return {
+        ...base,
+        phase: KyokuTurnPhase.Draw,
+        turnOriginalSeat: state.turnOriginalSeat,
+        latestDiscardOrCall: state.latestDiscardOrCall,
+      };
     case KyokuTurnPhase.Discard:
-      return { ...base, phase: KyokuTurnPhase.Discard, turnOriginalSeat: state.turnOriginalSeat };
+      return {
+        ...base,
+        phase: KyokuTurnPhase.Discard,
+        turnOriginalSeat: state.turnOriginalSeat,
+        latestDiscardOrCall: state.latestDiscardOrCall,
+      };
     case KyokuTurnPhase.ClaimWindow:
       return { ...base, phase: KyokuTurnPhase.ClaimWindow, lastDiscard: { ...state.lastDiscard } };
     case KyokuTurnPhase.ExhaustiveDraw:

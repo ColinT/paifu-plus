@@ -24,9 +24,17 @@ import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
-import { createLatestDiscardIndicatorDebugPanel } from './create-latest-discard-indicator-debug-panel.js';
+import {
+  createLatestDiscardIndicatorDebugPanel,
+  type LatestDiscardIndicatorDebugState,
+} from './create-latest-discard-indicator-debug-panel.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
 import { createTableSeatOpenMelds } from './create-table-seat-open-melds.js';
+import {
+  getLatestDiscardIndicatorAnchor,
+  setLatestDiscardIndicatorAnchor,
+  type LatestDiscardIndicatorAnchor,
+} from './latest-discard-tracking.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
@@ -126,12 +134,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-  const latestDiscardIndicatorDebugPanel = createLatestDiscardIndicatorDebugPanel(
-    app,
-    canvas,
-    discardPonds.latestDiscardIndicator,
-    discardPonds.getDebugState,
-  );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
     tileTextureCache,
@@ -142,6 +144,19 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
+  );
+  let latestDiscardIndicatorAnchor: LatestDiscardIndicatorAnchor | null = null;
+  function getLatestDiscardIndicatorDebugState(): LatestDiscardIndicatorDebugState {
+    return {
+      latestDiscardAnchor: latestDiscardIndicatorAnchor,
+      poolSlotCount: discardPonds.getDebugState().poolSlotCount,
+    };
+  }
+  const latestDiscardIndicatorDebugPanel = createLatestDiscardIndicatorDebugPanel(
+    app,
+    canvas,
+    discardPonds.latestDiscardIndicator,
+    getLatestDiscardIndicatorDebugState,
   );
 
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
@@ -180,7 +195,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     setTableCameraView();
     compassDisplay.update(viewModel);
-    discardPonds.setSeatDiscards(viewModel.seats, viewModel.latestDiscardOriginalSeat);
+    discardPonds.setSeatDiscards(viewModel.seats);
     tableWall.setWallBreak(
       viewModel.wallBreak.brokenCompassSeatIndex,
       viewModel.wallBreak.stackIndexFromPlayerRight,
@@ -188,6 +203,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
     seatHands.setSeatHands(viewModel.seats, viewModel.rulesetId);
     seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
+    // Resolved after both pools update above, since the anchor may point at either one.
+    latestDiscardIndicatorAnchor = getLatestDiscardIndicatorAnchor(
+      viewModel.seats,
+      viewModel.latestDiscardOrCall,
+    );
+    setLatestDiscardIndicatorAnchor(
+      discardPonds.latestDiscardIndicator,
+      latestDiscardIndicatorAnchor,
+      discardPonds.getDiscardPoolSlotEntity,
+      seatOpenMelds.getOpenMeldPoolSlotEntity,
+    );
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);

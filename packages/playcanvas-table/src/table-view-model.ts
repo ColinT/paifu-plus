@@ -1,4 +1,10 @@
-import { MeldKind, type OriginalSeat, type TileId, type Wind } from '@paifu/game-protocol';
+import {
+  MeldKind,
+  type LatestDiscardOrCallLocation,
+  type OriginalSeat,
+  type TileId,
+  type Wind,
+} from '@paifu/game-protocol';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 
@@ -88,6 +94,6 @@ export type TableViewModel = {
   readonly tileCatalog: readonly TileId[];
   readonly handTiles: readonly TableHandTile[];
   readonly seats: readonly TableSeatView[];
-  /** Best-known seat for "whoever discarded most recently"; see {@link getLatestDiscardOriginalSeatForKyoku}. */
-  readonly latestDiscardOriginalSeat: OriginalSeat | null;
+  /** Where the single most recently discarded tile sits; see {@link getLatestDiscardOrCallLocationForKyoku}. */
+  readonly latestDiscardOrCall: LatestDiscardOrCallLocation | null;
 };

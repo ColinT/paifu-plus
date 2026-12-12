@@ -1,29 +1,112 @@
-import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from '@paifu/game-protocol';
-import type { TableSeatView } from './table-view-model.js';
+import {
+  LatestDiscardOrCallLocationKind,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  type LatestDiscardOrCallLocation,
+} from '@paifu/game-protocol';
+import type { Entity } from 'playcanvas';
+import { TableOpenMeldTileOrientation, type TableSeatView } from './table-view-model.js';
+import type { LatestDiscardIndicator } from './create-latest-discard-indicator.js';
 
-/** Which pool slot the floating indicator currently marks; `null` when no discard is known. */
-export type LatestDiscardLocation = {
-  readonly seatIndex: number;
-  readonly discardIndex: number;
-} | null;
+/** Which pool slot the floating indicator currently marks. */
+export enum LatestDiscardIndicatorAnchorKind {
+  /** Sitting in the discarder's pond, uncalled. */
+  Pond = 'pond',
+  /** Claimed into an open meld; anchored to the called tile inside that seat's newest meld. */
+  Meld = 'meld',
+}
+
+export type LatestDiscardIndicatorAnchor =
+  | {
+      readonly kind: LatestDiscardIndicatorAnchorKind.Pond;
+      readonly seatIndex: number;
+      readonly discardIndex: number;
+    }
+  | {
+      readonly kind: LatestDiscardIndicatorAnchorKind.Meld;
+      readonly seatIndex: number;
+      readonly meldIndex: number;
+      readonly tileIndex: number;
+    };
 
 /**
- * Resolves {@link TableViewModel.latestDiscardOriginalSeat} to a concrete pool slot in the
- * current `seats`, purely from this one snapshot (no history across renders, so it stays correct
- * even when several turns are coalesced into one client update). `null` when there is no hint,
- * the hinted seat is unoccupied, or it has not discarded yet (e.g. the very first turn of a hand).
+ * Resolves {@link TableViewModel.latestDiscardOrCall} to a concrete pool slot in the current
+ * `seats`, purely from this one snapshot (no history across renders, so it stays correct even
+ * when several turns are coalesced into one client update). `null` when there is no hint, the
+ * hinted seat is unoccupied, or the hinted location has nothing to point at yet (e.g. the very
+ * first turn of a hand, or a meld that has not reached this client yet).
  */
-export function getLatestDiscardLocation(
+export function getLatestDiscardIndicatorAnchor(
   seats: readonly TableSeatView[],
-  latestDiscardOriginalSeat: OriginalSeat | null,
-): LatestDiscardLocation {
-  if (latestDiscardOriginalSeat === null) {
+  latestDiscardOrCall: LatestDiscardOrCallLocation | null,
+): LatestDiscardIndicatorAnchor | null {
+  if (latestDiscardOrCall === null) {
     return null;
   }
-  const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(latestDiscardOriginalSeat);
+  const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(latestDiscardOrCall.seat);
   const seat = seats[seatIndex];
-  if (seat === undefined || !seat.isOccupied || seat.discards.length === 0) {
+  if (seat === undefined || !seat.isOccupied) {
     return null;
   }
-  return { seatIndex, discardIndex: seat.discards.length - 1 };
+  switch (latestDiscardOrCall.kind) {
+    case LatestDiscardOrCallLocationKind.Pond: {
+      if (seat.discards.length === 0) {
+        return null;
+      }
+      return {
+        kind: LatestDiscardIndicatorAnchorKind.Pond,
+        seatIndex,
+        discardIndex: seat.discards.length - 1,
+      };
+    }
+    case LatestDiscardOrCallLocationKind.Meld: {
+      const meldIndex = seat.openMelds.length - 1;
+      const meld = seat.openMelds[meldIndex];
+      if (meld === undefined) {
+        return null;
+      }
+      const tileIndex = meld.tiles.findIndex(
+        (tile) => tile.orientation === TableOpenMeldTileOrientation.CalledInPlane,
+      );
+      if (tileIndex < 0) {
+        return null;
+      }
+      return { kind: LatestDiscardIndicatorAnchorKind.Meld, seatIndex, meldIndex, tileIndex };
+    }
+    default: {
+      const _exhaustive: never = latestDiscardOrCall;
+      throw new Error(`latestDiscardOrCall invariant: unknown kind ${String(_exhaustive)}`);
+    }
+  }
+}
+
+/**
+ * Reparents the floating indicator onto whichever pool slot {@link anchor} points at (a discard
+ * pond tile, or a called tile inside an open meld), and hides it when there is nothing to anchor
+ * to. The two lookups stay separate because discard ponds and open melds are independent pool
+ * modules — see {@link createTableDiscardPonds} and {@link createTableSeatOpenMelds}.
+ */
+export function setLatestDiscardIndicatorAnchor(
+  indicator: LatestDiscardIndicator,
+  anchor: LatestDiscardIndicatorAnchor | null,
+  getDiscardPoolSlotEntity: (seatIndex: number, discardIndex: number) => Entity | undefined,
+  getOpenMeldPoolSlotEntity: (
+    seatIndex: number,
+    meldIndex: number,
+    tileIndex: number,
+  ) => Entity | undefined,
+): void {
+  if (anchor === null) {
+    indicator.entity.enabled = false;
+    return;
+  }
+  const poolSlotEntity =
+    anchor.kind === LatestDiscardIndicatorAnchorKind.Pond
+      ? getDiscardPoolSlotEntity(anchor.seatIndex, anchor.discardIndex)
+      : getOpenMeldPoolSlotEntity(anchor.seatIndex, anchor.meldIndex, anchor.tileIndex);
+  if (poolSlotEntity === undefined) {
+    indicator.entity.enabled = false;
+    return;
+  }
+  poolSlotEntity.addChild(indicator.entity);
+  indicator.entity.enabled = true;
 }

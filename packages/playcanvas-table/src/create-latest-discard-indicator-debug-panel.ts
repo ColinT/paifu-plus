@@ -4,7 +4,15 @@ import {
   type LatestDiscardIndicator,
   type LatestDiscardIndicatorTuning,
 } from './create-latest-discard-indicator.js';
-import type { TableDiscardPondsDebugState } from './create-table-discard-ponds.js';
+import {
+  LatestDiscardIndicatorAnchorKind,
+  type LatestDiscardIndicatorAnchor,
+} from './latest-discard-tracking.js';
+
+export type LatestDiscardIndicatorDebugState = {
+  readonly latestDiscardAnchor: LatestDiscardIndicatorAnchor | null;
+  readonly poolSlotCount: number;
+};
 
 type LatestDiscardIndicatorSliderField = {
   readonly key: keyof LatestDiscardIndicatorTuning;
@@ -39,7 +47,7 @@ export function createLatestDiscardIndicatorDebugPanel(
   app: AppBase,
   canvas: HTMLCanvasElement,
   indicator: LatestDiscardIndicator,
-  getDiscardPondsDebugState: () => TableDiscardPondsDebugState,
+  getDebugState: () => LatestDiscardIndicatorDebugState,
 ): LatestDiscardIndicatorDebugPanel {
   const panel = document.createElement('div');
   panel.style.position = 'fixed';
@@ -70,10 +78,14 @@ export function createLatestDiscardIndicatorDebugPanel(
     const position = entity.getPosition();
     const parentName = entity.parent?.name ?? '(unparented)';
     const coordinates = `${position.x.toFixed(2)}, ${position.y.toFixed(2)}, ${position.z.toFixed(2)}`;
-    const debugState = getDiscardPondsDebugState();
-    const location = debugState.latestDiscardLocation;
+    const debugState = getDebugState();
+    const anchor = debugState.latestDiscardAnchor;
     const locationText =
-      location === null ? 'null' : `seat ${location.seatIndex}, discard ${location.discardIndex}`;
+      anchor === null
+        ? 'null'
+        : anchor.kind === LatestDiscardIndicatorAnchorKind.Pond
+          ? `pond: seat ${anchor.seatIndex}, discard ${anchor.discardIndex}`
+          : `meld: seat ${anchor.seatIndex}, meld ${anchor.meldIndex}, tile ${anchor.tileIndex}`;
     return [
       `enabled: ${entity.enabled}`,
       `parent: ${parentName}`,
