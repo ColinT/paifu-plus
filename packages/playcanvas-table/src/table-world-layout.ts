@@ -1,5 +1,7 @@
 import { Vec3 } from 'playcanvas';
+import type { OriginalSeat } from '@paifu/game-protocol';
 import { TABLE_FELT_TOP_Y } from './tile-dimensions.js';
+import { getCompassOrderIndexForOriginalSeat } from './original-seat-compass-order.js';
 
 export {
   COMPASS_WIDGET_CORNER_CUT_TEXTURE_FRACTION,
@@ -23,8 +25,8 @@ export const TABLE_SURFACE_THICKNESS = 0.15;
 export { TABLE_FELT_TOP_Y };
 
 export {
-  getTableCameraLookAtForCompassSeatIndex,
-  getTableCameraWorldPositionForCompassSeatIndex,
+  getTableCameraLookAtForOriginalSeat,
+  getTableCameraWorldPositionForOriginalSeat,
 } from './table-camera-framing.js';
 
 /**
@@ -37,3 +39,9 @@ export const COMPASS_SEAT_WORLD_POSITIONS: readonly Vec3[] = [
   new Vec3(0, 0.2, -3.15),
   new Vec3(-3.15, 0.2, 0),
 ];
+
+/** World position of `originalSeat`'s compass chair — see {@link COMPASS_SEAT_WORLD_POSITIONS}. */
+export function getCompassSeatWorldPosition(originalSeat: OriginalSeat): Vec3 {
+  const index = getCompassOrderIndexForOriginalSeat(originalSeat);
+  return COMPASS_SEAT_WORLD_POSITIONS[index]!;
+}

@@ -1,5 +1,5 @@
 import { Entity, type Texture, Vec3 } from 'playcanvas';
-import { ConcealedTileVisibility, type TileId } from '@paifu/game-protocol';
+import { ConcealedTileVisibility, OriginalSeat, type TileId } from '@paifu/game-protocol';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import {
   createSeatHandTile3D,
@@ -16,12 +16,12 @@ import {
   getSeatHandTileLocalEulerAnglesForSeat,
   getSeatHandTileLocalPosition,
 } from './seat-hand-placement.js';
-import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
+import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 import type { TableSeatView } from './table-view-model.js';
 
 type SeatHandPoolSlot = {
-  readonly seatIndex: number;
+  readonly originalSeat: OriginalSeat;
   readonly slotIndex: number;
   readonly entity: Entity;
   readonly topFaceEntity: Entity;
@@ -36,29 +36,25 @@ export type TableSeatHandsSetup = {
 
 export function createTableSeatHands(
   tileTextureCache: PaifuTileTextureCache,
-  getSeatAnchor: (seatIndex: number) => Entity,
+  getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedHandMeshes: SharedSeatHandTileMeshes,
 ): TableSeatHandsSetup {
   const pool: SeatHandPoolSlot[] = [];
 
-  function getSeatPosition(seatIndex: number): Vec3 {
-    return COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
-  }
-
-  function ensurePoolSlot(seatIndex: number, slotIndex: number): SeatHandPoolSlot {
+  function ensurePoolSlot(originalSeat: OriginalSeat, slotIndex: number): SeatHandPoolSlot {
     const existing = pool.find(
-      (slot) => slot.seatIndex === seatIndex && slot.slotIndex === slotIndex,
+      (slot) => slot.originalSeat === originalSeat && slot.slotIndex === slotIndex,
     );
     if (existing !== undefined) {
       return existing;
     }
     const build = createSeatHandTile3D(sharedHandMeshes);
     build.root.enabled = false;
-    build.root.name = `seat-hand-${seatIndex}-${slotIndex}`;
-    getSeatAnchor(seatIndex).addChild(build.root);
+    build.root.name = `seat-hand-${originalSeat}-${slotIndex}`;
+    getSeatAnchor(originalSeat).addChild(build.root);
     setSeatHandTileBodyMaterials(build.bodyMaterials);
     const poolSlot: SeatHandPoolSlot = {
-      seatIndex,
+      originalSeat,
       slotIndex,
       entity: build.root,
       topFaceEntity: build.topFaceEntity,
@@ -93,7 +89,7 @@ export function createTableSeatHands(
 
   function setHandTransform(
     poolSlot: SeatHandPoolSlot,
-    compassSeatIndex: number,
+    originalSeat: OriginalSeat,
     seatPosition: Vec3,
     slotCount: number,
     isTsumoSlot: boolean,
@@ -102,14 +98,14 @@ export function createTableSeatHands(
     poolSlot.entity.setLocalPosition(
       getSeatHandTileLocalPosition(
         seatPosition,
-        compassSeatIndex,
+        originalSeat,
         poolSlot.slotIndex,
         slotCount,
         isTsumoSlot,
         normalHandSize,
       ),
     );
-    const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
+    const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, originalSeat);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
@@ -128,10 +124,11 @@ export function createTableSeatHands(
 
   function setSeatHands(seats: readonly TableSeatView[], rulesetId: string): void {
     const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
-    seats.forEach((seat, seatIndex) => {
+    seats.forEach((seat) => {
+      const originalSeat = seat.originalSeat;
       if (!seat.isOccupied || seat.isSelfSeat) {
         for (const poolSlot of pool) {
-          if (poolSlot.seatIndex === seatIndex) {
+          if (poolSlot.originalSeat === originalSeat) {
             poolSlot.entity.enabled = false;
             poolSlot.tileId = undefined;
             poolSlot.isHidden = true;
@@ -142,16 +139,23 @@ export function createTableSeatHands(
       const concealedHand = seat.concealedHand;
       const slotCount = concealedHand.length;
       const isTsumoSlot = slotCount >= normalHandSize;
-      const seatPosition = getSeatPosition(seatIndex);
+      const seatPosition = getCompassSeatWorldPosition(originalSeat);
       concealedHand.forEach((concealedSlot, slotIndex) => {
-        const poolSlot = ensurePoolSlot(seatIndex, slotIndex);
+        const poolSlot = ensurePoolSlot(originalSeat, slotIndex);
         setConcealedSlotToPoolSlot(poolSlot, concealedSlot);
         poolSlot.entity.enabled = true;
-        setHandTransform(poolSlot, seatIndex, seatPosition, slotCount, isTsumoSlot, normalHandSize);
+        setHandTransform(
+          poolSlot,
+          originalSeat,
+          seatPosition,
+          slotCount,
+          isTsumoSlot,
+          normalHandSize,
+        );
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {
-        if (poolSlot.seatIndex === seatIndex && poolSlot.slotIndex >= slotCount) {
+        if (poolSlot.originalSeat === originalSeat && poolSlot.slotIndex >= slotCount) {
           poolSlot.entity.enabled = false;
           poolSlot.tileId = undefined;
           poolSlot.isHidden = true;

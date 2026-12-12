@@ -1,4 +1,5 @@
 import { Quat, Vec3 } from 'playcanvas';
+import type { OriginalSeat } from '@paifu/game-protocol';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
@@ -72,10 +73,9 @@ function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize: numbe
 
 /**
  * Fixed table-relative anchor for the first-called meld's outer (away-from-hand) edge: the hand
- * row's player-right edge, plus a base gap, plus
- * {@link TableOpenMeldTuningKey.AlongPlayerRight} (live-tunable — see the open meld alignment
- * debug panel). Deliberately independent of how many melds this seat has actually called, so the
- * corner never moves as new melds come in — see {@link getOpenMeldSetStartAlongPlayerRight}.
+ * row's player-right edge, plus a base gap, plus {@link TableOpenMeldTuningKey.AlongPlayerRight}.
+ * Deliberately independent of how many melds this seat has actually called, so the corner never
+ * moves as new melds come in — see {@link getOpenMeldSetStartAlongPlayerRight}.
  */
 function getOpenMeldCornerAlongPlayerRight(
   normalHandSize: number,
@@ -91,11 +91,11 @@ function getOpenMeldCornerAlongPlayerRight(
 }
 
 function getOpenMeldRowTowardSeatBackEdge(
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
   meldAlongTowardSeatTuning: number,
 ): number {
   const handTuning = getTableSeatHandTuningValues();
-  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const seatTuning = getTableSeatHandSeatTuningPlacement(originalSeat);
   const handRowAlongTowardSeat =
     handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
   return handRowAlongTowardSeat + meldAlongTowardSeatTuning;
@@ -166,7 +166,7 @@ function getOpenMeldSetStartAlongPlayerRight(
 export function getOpenMeldTileCenterWorldXZ(
   seatPositionX: number,
   seatPositionZ: number,
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
   earlierCalledMeldsInSeat: readonly TableOpenMeld[],
@@ -187,11 +187,11 @@ export function getOpenMeldTileCenterWorldXZ(
     getOpenMeldTileCenterOffsetAlongPlayerRightInSet(meld.tiles, tileIndexInMeld);
 
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const seatTuning = getTableSeatHandSeatTuningPlacement(originalSeat);
   const alongPlayerRight =
     tileAlongPlayerRight + seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
   const rowTowardSeatBackEdge = getOpenMeldRowTowardSeatBackEdge(
-    compassSeatIndex,
+    originalSeat,
     meldTuning[TableOpenMeldTuningKey.AlongTowardSeat],
   );
   const meldTile = meld.tiles[tileIndexInMeld];
@@ -211,7 +211,7 @@ export function getOpenMeldTileCenterWorldXZ(
 
 export function getOpenMeldTileLocalPosition(
   seatPosition: Vec3,
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
   earlierCalledMeldsInSeat: readonly TableOpenMeld[],
@@ -220,7 +220,7 @@ export function getOpenMeldTileLocalPosition(
   const center = getOpenMeldTileCenterWorldXZ(
     seatPosition.x,
     seatPosition.z,
-    compassSeatIndex,
+    originalSeat,
     meld,
     tileIndexInMeld,
     earlierCalledMeldsInSeat,

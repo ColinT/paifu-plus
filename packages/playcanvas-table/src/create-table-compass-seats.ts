@@ -1,27 +1,28 @@
-import { Entity, Vec3 } from 'playcanvas';
-import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
+import { Entity } from 'playcanvas';
+import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from '@paifu/game-protocol';
+import { getCompassSeatWorldPosition } from './table-world-layout.js';
 
-export const COMPASS_SEAT_COUNT = COMPASS_SEAT_WORLD_POSITIONS.length;
+export const COMPASS_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length;
 
 export type TableCompassSeatAnchors = {
-  readonly getSeatAnchor: (seatIndex: number) => Entity;
+  readonly getSeatAnchor: (originalSeat: OriginalSeat) => Entity;
 };
 
 export function createTableCompassSeatAnchors(root: Entity): TableCompassSeatAnchors {
-  const seatAnchors: Entity[] = [];
+  const seatAnchorByOriginalSeat = new Map<OriginalSeat, Entity>();
 
-  for (let seatIndex = 0; seatIndex < COMPASS_SEAT_COUNT; seatIndex += 1) {
-    const seatWorldPosition = COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? new Vec3(0, 0.2, 0);
-    const anchor = new Entity(`compass-seat-${seatIndex}`);
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const seatWorldPosition = getCompassSeatWorldPosition(originalSeat);
+    const anchor = new Entity(`compass-seat-${originalSeat}`);
     anchor.setPosition(seatWorldPosition.x, seatWorldPosition.y, seatWorldPosition.z);
     root.addChild(anchor);
-    seatAnchors.push(anchor);
+    seatAnchorByOriginalSeat.set(originalSeat, anchor);
   }
 
-  const getSeatAnchor = (seatIndex: number): Entity => {
-    const anchor = seatAnchors[seatIndex];
+  const getSeatAnchor = (originalSeat: OriginalSeat): Entity => {
+    const anchor = seatAnchorByOriginalSeat.get(originalSeat);
     if (anchor === undefined) {
-      throw new Error(`Compass seat anchor index ${seatIndex} is out of range.`);
+      throw new Error(`Compass seat anchor for ${originalSeat} is missing.`);
     }
     return anchor;
   };

@@ -104,9 +104,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     diceRoll: { values: kyoku.diceRoll.values, total: kyoku.diceRoll.total },
   };
   const wallBreak = {
-    brokenCompassSeatIndex: ORIGINAL_SEATS_COMPASS_ORDER.indexOf(
-      kyoku.wallBreak.brokenOriginalSeat,
-    ),
+    brokenOriginalSeat: kyoku.wallBreak.brokenOriginalSeat,
     stackIndexFromPlayerRight: kyoku.wallBreak.stackIndexFromPlayerRight,
   };
 

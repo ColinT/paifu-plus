@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
 import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
-import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
+import { getCompassSeatWorldPosition } from '../src/table-world-layout.js';
 import {
   getOpenMeldSetSpanAlongPlayerRight,
   getOpenMeldTileCenterOffsetAlongPlayerRightInSet,
@@ -11,13 +11,13 @@ import {
 } from '../src/open-meld-placement.js';
 import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
 import { DISCARD_TILE_WORLD_WIDTH } from '../src/discard-pond-placement.js';
-import { MeldKind } from '@paifu/game-protocol';
+import { MeldKind, OriginalSeat } from '@paifu/game-protocol';
 import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
 
 describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
-    const seatIndex = 0;
-    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const originalSeat = OriginalSeat.East;
+    const seat = getCompassSeatWorldPosition(originalSeat);
     const normalHandSize = 14;
     const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
       0,
@@ -36,7 +36,7 @@ describe('open meld placement', () => {
     const firstMeldCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
-      seatIndex,
+      originalSeat,
       meld,
       0,
       [],
@@ -94,8 +94,8 @@ describe('open meld placement', () => {
   });
 
   it('places the meld row outside the hand player-right edge', () => {
-    const seatIndex = 0;
-    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const originalSeat = OriginalSeat.East;
+    const seat = getCompassSeatWorldPosition(originalSeat);
     const normalHandSize = 14;
     const rightHandCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
       0,
@@ -115,7 +115,7 @@ describe('open meld placement', () => {
     const firstMeldCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
-      seatIndex,
+      originalSeat,
       meld,
       0,
       [],
@@ -130,8 +130,8 @@ describe('open meld placement', () => {
   });
 
   it('keeps the first-called meld fixed in place once a later meld is called', () => {
-    const seatIndex = 0;
-    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const originalSeat = OriginalSeat.East;
+    const seat = getCompassSeatWorldPosition(originalSeat);
     const normalHandSize = 14;
     const firstMeld: TableOpenMeld = {
       kind: MeldKind.Pon,
@@ -154,7 +154,7 @@ describe('open meld placement', () => {
     const firstMeldAloneCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
-      seatIndex,
+      originalSeat,
       firstMeld,
       0,
       [],
@@ -166,7 +166,7 @@ describe('open meld placement', () => {
     const firstMeldAfterSecondCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
-      seatIndex,
+      originalSeat,
       firstMeld,
       0,
       [],
@@ -179,7 +179,7 @@ describe('open meld placement', () => {
     const secondMeldCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
-      seatIndex,
+      originalSeat,
       secondMeld,
       0,
       [firstMeld],
@@ -196,8 +196,8 @@ describe('open meld placement', () => {
   });
 
   it('keeps the first-called meld fully player-right of the hand row', () => {
-    const seatIndex = 0;
-    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const originalSeat = OriginalSeat.East;
+    const seat = getCompassSeatWorldPosition(originalSeat);
     const normalHandSize = 14;
     const meld: TableOpenMeld = {
       kind: MeldKind.Pon,
@@ -214,7 +214,7 @@ describe('open meld placement', () => {
     const meldCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
-      seatIndex,
+      originalSeat,
       meld,
       0,
       [],

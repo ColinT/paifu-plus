@@ -17,7 +17,7 @@ import {
   Mouse,
   ElementInput,
 } from 'playcanvas';
-import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
+import { getTileDisplayLabel, type OriginalSeat, TileId } from '@paifu/game-protocol';
 import { BehaviorSubject, combineLatest, from, map, startWith, type Subscription } from 'rxjs';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
@@ -41,10 +41,7 @@ import {
   setTableLightingToPlayCanvasScene,
   createDefaultTableLightingTuning,
 } from './table-lighting-tuning.js';
-import {
-  setTableCameraFramingForCompassSeatIndex,
-  getCompassSeatIndexForOriginalSeat,
-} from './table-camera-framing.js';
+import { setTableCameraFramingForOriginalSeat } from './table-camera-framing.js';
 import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
 import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
@@ -77,8 +74,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   setTableLightingToPlayCanvasScene(app, lightingTuning);
 
   const tableCamera = createCamera(app, lightingTuning);
-  let selfCompassSeatIndex = 0;
-  setTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
+  let selfOriginalSeat: OriginalSeat | null = null;
+  setTableCameraFramingForOriginalSeat(tableCamera, selfOriginalSeat);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
@@ -165,20 +162,20 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   resizeObserver.observe(canvas);
 
   function setTableCameraView(): void {
-    setTableCameraFramingForCompassSeatIndex(
+    setTableCameraFramingForOriginalSeat(
       tableCamera,
-      selfCompassSeatIndex,
+      selfOriginalSeat,
       getTableCameraTuningValues(),
     );
   }
 
   function setSceneForViewModel(viewModel: TableViewModel): void {
-    selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
+    selfOriginalSeat = viewModel.selfOriginalSeat;
     setTableCameraView();
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
     tableWall.setWallBreak(
-      viewModel.wallBreak.brokenCompassSeatIndex,
+      viewModel.wallBreak.brokenOriginalSeat,
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);

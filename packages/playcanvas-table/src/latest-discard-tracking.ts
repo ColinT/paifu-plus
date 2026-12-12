@@ -1,7 +1,7 @@
 import {
   LatestDiscardOrCallLocationKind,
-  ORIGINAL_SEATS_COMPASS_ORDER,
   type LatestDiscardOrCallLocation,
+  type OriginalSeat,
 } from '@paifu/game-protocol';
 import type { Entity } from 'playcanvas';
 import { TableOpenMeldTileOrientation, type TableSeatView } from './table-view-model.js';
@@ -18,12 +18,12 @@ export enum LatestDiscardIndicatorAnchorKind {
 export type LatestDiscardIndicatorAnchor =
   | {
       readonly kind: LatestDiscardIndicatorAnchorKind.Pond;
-      readonly seatIndex: number;
+      readonly originalSeat: OriginalSeat;
       readonly discardIndex: number;
     }
   | {
       readonly kind: LatestDiscardIndicatorAnchorKind.Meld;
-      readonly seatIndex: number;
+      readonly originalSeat: OriginalSeat;
       readonly meldIndex: number;
       readonly tileIndex: number;
     };
@@ -42,8 +42,8 @@ export function getLatestDiscardIndicatorAnchor(
   if (latestDiscardOrCall === null) {
     return null;
   }
-  const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(latestDiscardOrCall.seat);
-  const seat = seats[seatIndex];
+  const originalSeat = latestDiscardOrCall.seat;
+  const seat = seats.find((candidate) => candidate.originalSeat === originalSeat);
   if (seat === undefined || !seat.isOccupied) {
     return null;
   }
@@ -54,7 +54,7 @@ export function getLatestDiscardIndicatorAnchor(
       }
       return {
         kind: LatestDiscardIndicatorAnchorKind.Pond,
-        seatIndex,
+        originalSeat,
         discardIndex: seat.discards.length - 1,
       };
     }
@@ -70,7 +70,7 @@ export function getLatestDiscardIndicatorAnchor(
       if (tileIndex < 0) {
         return null;
       }
-      return { kind: LatestDiscardIndicatorAnchorKind.Meld, seatIndex, meldIndex, tileIndex };
+      return { kind: LatestDiscardIndicatorAnchorKind.Meld, originalSeat, meldIndex, tileIndex };
     }
     default: {
       const _exhaustive: never = latestDiscardOrCall;
@@ -88,9 +88,12 @@ export function getLatestDiscardIndicatorAnchor(
 export function setLatestDiscardIndicatorAnchor(
   indicator: LatestDiscardIndicator,
   anchor: LatestDiscardIndicatorAnchor | null,
-  getDiscardPoolSlotEntity: (seatIndex: number, discardIndex: number) => Entity | undefined,
+  getDiscardPoolSlotEntity: (
+    originalSeat: OriginalSeat,
+    discardIndex: number,
+  ) => Entity | undefined,
   getOpenMeldPoolSlotEntity: (
-    seatIndex: number,
+    originalSeat: OriginalSeat,
     meldIndex: number,
     tileIndex: number,
   ) => Entity | undefined,
@@ -101,8 +104,8 @@ export function setLatestDiscardIndicatorAnchor(
   }
   const poolSlotEntity =
     anchor.kind === LatestDiscardIndicatorAnchorKind.Pond
-      ? getDiscardPoolSlotEntity(anchor.seatIndex, anchor.discardIndex)
-      : getOpenMeldPoolSlotEntity(anchor.seatIndex, anchor.meldIndex, anchor.tileIndex);
+      ? getDiscardPoolSlotEntity(anchor.originalSeat, anchor.discardIndex)
+      : getOpenMeldPoolSlotEntity(anchor.originalSeat, anchor.meldIndex, anchor.tileIndex);
   if (poolSlotEntity === undefined) {
     indicator.entity.enabled = false;
     return;

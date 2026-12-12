@@ -1,5 +1,5 @@
 import { Entity, MeshInstance, StandardMaterial, Vec3 } from 'playcanvas';
-import type { TileId } from '@paifu/game-protocol';
+import { OriginalSeat, type TileId } from '@paifu/game-protocol';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -12,7 +12,7 @@ import {
   getOpenMeldTileLocalPosition,
 } from './open-meld-placement.js';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
-import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
+import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import type { TableOpenMeld, TableSeatView } from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 
@@ -32,7 +32,7 @@ type OpenMeldPoolSlotAssignment =
     };
 
 type OpenMeldPoolSlot = {
-  readonly seatIndex: number;
+  readonly originalSeat: OriginalSeat;
   readonly meldIndex: number;
   readonly tileIndex: number;
   readonly entity: Entity;
@@ -46,7 +46,7 @@ export type TableSeatOpenMeldsSetup = {
   readonly setAllSeatsOpenMelds: (seats: readonly TableSeatView[], rulesetId: string) => void;
   /** Read-only pool slot lookup for {@link setLatestDiscardIndicatorAnchor}. */
   readonly getOpenMeldPoolSlotEntity: (
-    seatIndex: number,
+    originalSeat: OriginalSeat,
     meldIndex: number,
     tileIndex: number,
   ) => Entity | undefined;
@@ -54,23 +54,19 @@ export type TableSeatOpenMeldsSetup = {
 
 export function createTableSeatOpenMelds(
   tileTextureCache: PaifuTileTextureCache,
-  getSeatAnchor: (seatIndex: number) => Entity,
+  getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableSeatOpenMeldsSetup {
   const pool: OpenMeldPoolSlot[] = [];
 
-  function getSeatPosition(seatIndex: number): Vec3 {
-    return COMPASS_SEAT_WORLD_POSITIONS[seatIndex] ?? COMPASS_SEAT_WORLD_POSITIONS[0]!;
-  }
-
   function ensurePoolSlot(
-    seatIndex: number,
+    originalSeat: OriginalSeat,
     meldIndex: number,
     tileIndex: number,
   ): OpenMeldPoolSlot {
     const existing = pool.find(
       (slot) =>
-        slot.seatIndex === seatIndex &&
+        slot.originalSeat === originalSeat &&
         slot.meldIndex === meldIndex &&
         slot.tileIndex === tileIndex,
     );
@@ -79,11 +75,11 @@ export function createTableSeatOpenMelds(
     }
     const build = createDiscardPondTile3D(sharedDiscardMeshes);
     build.root.enabled = false;
-    build.root.name = `open-meld-${seatIndex}-${meldIndex}-${tileIndex}`;
-    getSeatAnchor(seatIndex).addChild(build.root);
+    build.root.name = `open-meld-${originalSeat}-${meldIndex}-${tileIndex}`;
+    getSeatAnchor(originalSeat).addChild(build.root);
     setDiscardPondTileBodyMaterials(build.bodyMaterials);
     const poolSlot: OpenMeldPoolSlot = {
-      seatIndex,
+      originalSeat,
       meldIndex,
       tileIndex,
       entity: build.root,
@@ -133,7 +129,7 @@ export function createTableSeatOpenMelds(
     meld: TableOpenMeld,
     tileIndex: number,
     earlierCalledMeldsInSeat: readonly TableOpenMeld[],
-    compassSeatIndex: number,
+    originalSeat: OriginalSeat,
     seatPosition: Vec3,
     normalHandSize: number,
   ): void {
@@ -144,7 +140,7 @@ export function createTableSeatOpenMelds(
     poolSlot.entity.setLocalPosition(
       getOpenMeldTileLocalPosition(
         seatPosition,
-        compassSeatIndex,
+        originalSeat,
         meld,
         tileIndex,
         earlierCalledMeldsInSeat,
@@ -157,17 +153,18 @@ export function createTableSeatOpenMelds(
 
   function setAllSeatsOpenMelds(seats: readonly TableSeatView[], rulesetId: string): void {
     const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
-    seats.forEach((seat, seatIndex) => {
+    seats.forEach((seat) => {
+      const originalSeat = seat.originalSeat;
       if (!seat.isOccupied) {
         for (const poolSlot of pool) {
-          if (poolSlot.seatIndex === seatIndex) {
+          if (poolSlot.originalSeat === originalSeat) {
             clearPoolSlot(poolSlot);
           }
         }
         return;
       }
       const openMelds = seat.openMelds;
-      const seatPosition = getSeatPosition(seatIndex);
+      const seatPosition = getCompassSeatWorldPosition(originalSeat);
       openMelds.forEach((meld, meldIndex) => {
         // The first-called meld's outer edge sits fixed at the table corner and stays there for
         // the rest of the hand; each later meld fills the space between it and the hand row, one
@@ -176,14 +173,14 @@ export function createTableSeatOpenMelds(
         // melds this seat has, so the first-called meld never shifts as new melds are called.
         const earlierCalledMeldsInSeat = openMelds.slice(0, meldIndex);
         meld.tiles.forEach((meldTile, tileIndex) => {
-          const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
+          const poolSlot = ensurePoolSlot(originalSeat, meldIndex, tileIndex);
           poolSlot.entity.enabled = true;
           setMeldTransform(
             poolSlot,
             meld,
             tileIndex,
             earlierCalledMeldsInSeat,
-            seatIndex,
+            originalSeat,
             seatPosition,
             normalHandSize,
           );
@@ -191,7 +188,7 @@ export function createTableSeatOpenMelds(
         });
       });
       for (const poolSlot of pool) {
-        if (poolSlot.seatIndex !== seatIndex) {
+        if (poolSlot.originalSeat !== originalSeat) {
           continue;
         }
         if (poolSlot.meldIndex >= openMelds.length) {
@@ -207,13 +204,13 @@ export function createTableSeatOpenMelds(
   }
 
   function getOpenMeldPoolSlotEntity(
-    seatIndex: number,
+    originalSeat: OriginalSeat,
     meldIndex: number,
     tileIndex: number,
   ): Entity | undefined {
     return pool.find(
       (slot) =>
-        slot.seatIndex === seatIndex &&
+        slot.originalSeat === originalSeat &&
         slot.meldIndex === meldIndex &&
         slot.tileIndex === tileIndex,
     )?.entity;

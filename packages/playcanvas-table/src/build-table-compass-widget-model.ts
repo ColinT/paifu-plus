@@ -1,8 +1,9 @@
-import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat, type Wind } from '@paifu/game-protocol';
+import { OriginalSeat, type Wind } from '@paifu/game-protocol';
 import {
   TableCompassWidgetSlot,
   getTableCompassWidgetSlotsInOrder,
 } from './table-compass-widget-slot.js';
+import { getOriginalSeatRotatedFrom } from './original-seat-compass-order.js';
 import type { TableCompassCenter, TableDiceRoll, TableSeatView } from './table-view-model.js';
 
 export type TableCompassWidgetSeatSlot = {
@@ -29,29 +30,21 @@ const VIEWER_SLOT_OFFSET_FROM_SELF: Readonly<Record<TableCompassWidgetSlot, numb
   [TableCompassWidgetSlot.Left]: 3,
 };
 
-function getSelfCompassSeatOrdinal(selfOriginalSeat: OriginalSeat | null): number {
-  if (selfOriginalSeat === null) {
-    return 0;
-  }
-  const ordinal = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(selfOriginalSeat);
-  if (ordinal < 0) {
-    return 0;
-  }
-  return ordinal;
-}
-
 export function buildTableCompassWidgetModel(
   selfOriginalSeat: OriginalSeat | null,
   compassCenter: TableCompassCenter,
   seats: readonly TableSeatView[],
 ): TableCompassWidgetModel {
-  const selfOrdinal = getSelfCompassSeatOrdinal(selfOriginalSeat);
+  const cameraOriginalSeat = selfOriginalSeat ?? OriginalSeat.East;
   const slots = {} as Record<TableCompassWidgetSlot, TableCompassWidgetSeatSlot>;
   for (const slot of getTableCompassWidgetSlotsInOrder()) {
-    const seatIndex = (selfOrdinal + VIEWER_SLOT_OFFSET_FROM_SELF[slot]) % 4;
-    const seat = seats[seatIndex];
+    const slotOriginalSeat = getOriginalSeatRotatedFrom(
+      cameraOriginalSeat,
+      VIEWER_SLOT_OFFSET_FROM_SELF[slot],
+    );
+    const seat = seats.find((candidate) => candidate.originalSeat === slotOriginalSeat);
     if (seat === undefined) {
-      throw new Error(`Compass seat index ${seatIndex} is missing from table seats.`);
+      throw new Error(`Seat ${slotOriginalSeat} is missing from table seats.`);
     }
     slots[slot] = {
       seatWind: seat.seatWind,
