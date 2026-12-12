@@ -2,7 +2,7 @@ import { Entity, type Vec3 } from 'playcanvas';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
-import { type WallTileMaterials } from './apply-wall-tile-materials.js';
+import { type WallTileMaterials } from './set-wall-tile-materials.js';
 import {
   getWallBreakRotationOffset,
   getWallDrawOrderIndex,
@@ -28,7 +28,7 @@ export type TableWallSetup = {
   readonly setWallRemaining: (wallRemaining: number) => void;
 };
 
-function applyWallTileTransform(
+function setWallTileTransform(
   entity: Entity,
   seatPosition: Vec3,
   stackIndex: number,
@@ -58,7 +58,7 @@ export function createTableWall(
         const entity = build.root;
         entity.name = `wall-${sideIndex}-${stackIndex}-${layerIndex}`;
         entity.enabled = false;
-        applyWallTileTransform(entity, seatPosition, stackIndex, layerIndex);
+        setWallTileTransform(entity, seatPosition, stackIndex, layerIndex);
         seatAnchor.addChild(entity);
         pool.push({
           canonicalDrawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),

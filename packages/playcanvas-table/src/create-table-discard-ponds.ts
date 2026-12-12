@@ -21,7 +21,6 @@ type DiscardPondPoolSlot = {
   readonly topFaceEntity: Entity;
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
   tileId: TileId | undefined;
-  displayLabel: string;
   isTsumogiri: boolean;
   faceMaterial: StandardMaterial | undefined;
 };
@@ -60,7 +59,6 @@ export function createTableDiscardPonds(
       topFaceEntity: build.topFaceEntity,
       bodyMaterials: build.bodyMaterials,
       tileId: undefined,
-      displayLabel: '',
       isTsumogiri: false,
       faceMaterial: undefined,
     };
@@ -68,7 +66,7 @@ export function createTableDiscardPonds(
     return poolSlot;
   }
 
-  function applyTextureToSlot(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
+  function setSlotTexture(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
     poolSlot.faceMaterial?.destroy();
     const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
     poolSlot.faceMaterial = material;
@@ -79,24 +77,16 @@ export function createTableDiscardPonds(
     }
   }
 
+  /** All tile textures are preloaded before any view model is applied — see createTableScene. */
   function syncSlotTexture(poolSlot: DiscardPondPoolSlot): void {
     const tileId = poolSlot.tileId;
     if (tileId === undefined) {
       return;
     }
-    const cachedTexture = tileTextureCache.getLoadedTileFace(tileId);
-    if (cachedTexture !== undefined) {
-      applyTextureToSlot(poolSlot, cachedTexture);
-    }
-    void tileTextureCache.ensureLoaded(tileId, poolSlot.displayLabel).then((texture) => {
-      if (poolSlot.tileId !== tileId) {
-        return;
-      }
-      applyTextureToSlot(poolSlot, texture);
-    });
+    setSlotTexture(poolSlot, tileTextureCache.getLoadedTileFace(tileId));
   }
 
-  function applyDiscardTransform(
+  function setDiscardTransform(
     poolSlot: DiscardPondPoolSlot,
     seatIndex: number,
     seatPosition: Vec3,
@@ -124,10 +114,9 @@ export function createTableDiscardPonds(
       seat.discards.forEach((discard, discardIndex) => {
         const poolSlot = ensurePoolSlot(seatIndex, discardIndex);
         poolSlot.tileId = discard.tileId;
-        poolSlot.displayLabel = discard.displayLabel;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
-        applyDiscardTransform(poolSlot, seatIndex, seatPosition, discardIndex);
+        setDiscardTransform(poolSlot, seatIndex, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
       });
       for (const poolSlot of pool) {

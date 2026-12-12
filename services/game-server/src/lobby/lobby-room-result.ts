@@ -8,7 +8,7 @@ export type KickPlayerOk = { readonly ok: true; readonly kickedConnectionId: str
 
 export type KickPlayerResult = KickPlayerOk | LobbyRoomFail;
 
-export type LeaveLobbyOk = { readonly ok: true; readonly roomEmpty: boolean };
+export type LeaveLobbyOk = { readonly ok: true; readonly isRoomEmpty: boolean };
 
 export type LeaveLobbyResult = LeaveLobbyOk | LobbyRoomFail;
 
@@ -24,6 +24,6 @@ export function createKickPlayerOk(kickedConnectionId: string): KickPlayerOk {
   return { ok: true, kickedConnectionId };
 }
 
-export function createLeaveLobbyOk(roomEmpty: boolean): LeaveLobbyOk {
-  return { ok: true, roomEmpty };
+export function createLeaveLobbyOk(isRoomEmpty: boolean): LeaveLobbyOk {
+  return { ok: true, isRoomEmpty };
 }

@@ -26,27 +26,58 @@ export const HAND_UI_HOVER_LIFT_PX =
 /** Gap between the bottom edge of the screen and the bottom edge of a hand tile slot. */
 export const HAND_UI_SLOT_BOTTOM_PADDING_PX = 24;
 
+const HAND_UI_TSUMO_GAP_PX =
+  (HAND_TSUMO_SLOT_GAP_UNITS / HAND_SLOT_PITCH_UNITS) * HAND_UI_SLOT_WIDTH_PX;
+
+function getHandUiLayoutRowLeftPositionsPx(
+  layoutSlotCount: number,
+  isTsumoGapBeforeLastSlot: boolean,
+): readonly number[] {
+  const rawPositions: number[] = [];
+  let currentX = 0;
+  for (let index = 0; index < layoutSlotCount; index += 1) {
+    rawPositions.push(currentX);
+    if (index >= layoutSlotCount - 1) {
+      break;
+    }
+    currentX += HAND_UI_SLOT_WIDTH_PX;
+    if (isTsumoGapBeforeLastSlot && index === layoutSlotCount - 2) {
+      currentX += HAND_UI_TSUMO_GAP_PX;
+    }
+  }
+  return rawPositions;
+}
+
+/** Player-left edge stays at the full-hand layout; shorter hands keep the left slots. */
 export function getHandUiSlotCenterPositionsPx(
   handTiles: readonly TableHandTile[],
+  normalHandSize: number,
 ): readonly number[] {
   if (handTiles.length === 0) {
     return [];
   }
-  const tsumoGapPx = (HAND_TSUMO_SLOT_GAP_UNITS / HAND_SLOT_PITCH_UNITS) * HAND_UI_SLOT_WIDTH_PX;
-  const rawPositions: number[] = [];
-  let currentX = 0;
-  for (let index = 0; index < handTiles.length; index++) {
-    rawPositions.push(currentX);
-    if (index >= handTiles.length - 1) {
-      break;
+  const layoutSlotCount = Math.max(normalHandSize, handTiles.length);
+  const isFullHandTsumoLayout = layoutSlotCount >= normalHandSize;
+  const fullRowLeftPositions = getHandUiLayoutRowLeftPositionsPx(
+    layoutSlotCount,
+    isFullHandTsumoLayout,
+  );
+  const rowCenterX =
+    ((fullRowLeftPositions[0] ?? 0) +
+      (fullRowLeftPositions[fullRowLeftPositions.length - 1] ?? 0)) *
+    0.5;
+  const hasTsumoGapInHand =
+    handTiles.length > 1 && handTiles[handTiles.length - 1]?.slotKind === HandTileSlotKind.Tsumo;
+  const halfTsumoGapPx = hasTsumoGapInHand ? HAND_UI_TSUMO_GAP_PX / 2 : 0;
+  return handTiles.map((handTile, index) => {
+    let centerPx = (fullRowLeftPositions[index] ?? 0) - rowCenterX;
+    if (hasTsumoGapInHand) {
+      if (index === handTiles.length - 1) {
+        centerPx += halfTsumoGapPx;
+      } else {
+        centerPx -= halfTsumoGapPx;
+      }
     }
-    currentX += HAND_UI_SLOT_WIDTH_PX;
-    if (handTiles[index + 1].slotKind === HandTileSlotKind.Tsumo) {
-      currentX += tsumoGapPx;
-    }
-  }
-  const rowStartX = rawPositions[0] ?? 0;
-  const rowEndX = rawPositions[rawPositions.length - 1] ?? 0;
-  const rowCenterX = (rowStartX + rowEndX) * 0.5;
-  return rawPositions.map((positionX) => positionX - rowCenterX);
+    return centerPx;
+  });
 }

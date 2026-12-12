@@ -20,7 +20,9 @@ Prefer **`get`** over **`read`**, **`fetch`**, or **`resolve`** for extractors. 
 
 ## Booleans (`is*`)
 
-Properties, methods, and functions returning `boolean` use **`is`** (`isReadyToStart`, `isAllOccupiedAndReady`, `isCorsOriginAllowlisted`). Wire JSON boolean fields follow the same rule.
+Properties, methods, and functions returning `boolean` use **`is`** (`isReadyToStart`, `isAllOccupiedAndReady`, `isCorsOriginAllowlisted`). Wire JSON boolean fields follow the same rule — `isReady`, `isRiichi`, `isTsumogiri`, `isCalledTileTsumogiri`, not `ready`, `riichi`, `tsumogiri`.
+
+`check:naming` enforces this on every `name: boolean;` / `readonly name: boolean;` field declaration. The only exemptions are discriminated-union tag fields already covered by `discriminated-unions-over-null.mdc` (`occupied`, `ok` — e.g. `{ ok: true } | { ok: false; message: string }`); everything else needs `is`.
 
 ## Allowed non-`get` verbs
 

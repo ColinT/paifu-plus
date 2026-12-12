@@ -19,6 +19,12 @@ import {
   type TileGameAction,
   type TileId,
 } from '@paifu/riichi-core';
+import {
+  applyClaimWindowCall,
+  legalClaimWindowActions,
+  openClaimWindowAfterDiscard,
+  getStateAfterResolvingClaimWindowIfReady,
+} from './draw-discard-claim-replay.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   return {
@@ -27,13 +33,14 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
     displayName: '',
     score,
     concealed: [],
+    melds: [],
     discards: [],
     lastDrawnTile: null,
-    riichi: false,
-    openRiichi: false,
-    riichiDeclaredThisTurn: false,
-    ippatsu: false,
-    menzen: true,
+    isRiichi: false,
+    isOpenRiichi: false,
+    isRiichiDeclaredThisTurn: false,
+    isIppatsu: false,
+    isMenzen: true,
   };
 }
 
@@ -115,22 +122,47 @@ function applyDiscard(
   originalSeat: OriginalSeat,
   tile: TileId,
   source: DiscardSource,
+  ruleset: MatchRuleset,
 ): KyokuState {
   if (state.phase !== KyokuTurnPhase.Discard) {
     throw new Error('discard outside discard phase');
   }
   const player = state.players[originalSeat];
   removeDiscardedTile(player, tile, source);
-  player.discards.push({ tile, tsumogiri: source === DiscardSource.Tsumogiri });
+  player.concealed = sortHand(state.tileCatalog, player.concealed);
+  player.discards.push({ tileId: tile, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
 
-  const afterDiscard: KyokuState = {
-    ...kyokuStateSharedFields(state),
-    phase: KyokuTurnPhase.Draw,
-    turnOriginalSeat: originalSeat,
-  };
-  const next = nextOriginalSeat(originalSeat);
-  return drawForSeat(afterDiscard, next);
+  if (ruleset.openCallPolicy === null) {
+    const afterDiscard: KyokuState = {
+      ...kyokuStateSharedFields(state),
+      phase: KyokuTurnPhase.Draw,
+      turnOriginalSeat: originalSeat,
+    };
+    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat));
+  }
+
+  return openClaimWindowAfterDiscard(state, originalSeat, tile);
+}
+
+function applyPlayerActionToState(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  action: TileGameAction,
+  ruleset: MatchRuleset,
+): KyokuState {
+  if (action.kind === GameActionKind.Discard) {
+    return applyDiscard(state, originalSeat, action.tileId, action.source, ruleset);
+  }
+  if (
+    action.kind === GameActionKind.Pass ||
+    action.kind === GameActionKind.Pon ||
+    action.kind === GameActionKind.Chi
+  ) {
+    const afterCall = applyClaimWindowCall(state, originalSeat, action, ruleset);
+    return getStateAfterResolvingClaimWindowIfReady(afterCall, ruleset, drawForSeat);
+  }
+  throw new Error(`unsupported action ${action.kind as string}`);
 }
 
 export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRuleset): KyokuState {
@@ -143,10 +175,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
   for (const event of record.kyokuLog) {
     if (event.kind === KyokuEventKind.PlayerAction) {
       const decoded = gameActionFromWire(state.tileCatalog, event.action);
-      if (decoded.kind !== GameActionKind.Discard) {
-        throw new Error(`draw-discard demo only supports discard, got ${decoded.kind}`);
-      }
-      state = applyDiscard(state, event.seat, decoded.tile, decoded.source);
+      state = applyPlayerActionToState(state, event.seat, decoded, ruleset);
       if (state.phase === KyokuTurnPhase.Ended) break;
     }
     if (event.kind === KyokuEventKind.HandEnd) {
@@ -180,9 +209,21 @@ export function legalDiscardActions(
       player.lastDrawnTile !== null && tile === player.lastDrawnTile
         ? DiscardSource.Tsumogiri
         : DiscardSource.Tedashi;
-    actions.push({ kind: GameActionKind.Discard, tile, source });
+    actions.push({ kind: GameActionKind.Discard, tileId: tile, source });
   }
   return actions;
+}
+
+export function legalDrawDiscardActions(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  ruleset: MatchRuleset,
+): TileGameAction[] {
+  const discardActions = legalDiscardActions(state, originalSeat);
+  if (discardActions.length > 0) {
+    return discardActions;
+  }
+  return legalClaimWindowActions(state, originalSeat, ruleset);
 }
 
 export function getDealerOriginalSeat(record: MatchRecord): OriginalSeat {
@@ -192,3 +233,5 @@ export function getDealerOriginalSeat(record: MatchRecord): OriginalSeat {
   }
   return deal.dealerOriginalSeat;
 }
+
+export { drawForSeat };

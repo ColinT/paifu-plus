@@ -18,12 +18,14 @@ import {
   ElementInput,
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
+import { BehaviorSubject, combineLatest, from, map, startWith, type Subscription } from 'rxjs';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
+import { createTableSeatOpenMelds } from './create-table-seat-open-melds.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
@@ -32,11 +34,11 @@ import {
 } from './hand-tile-materials.js';
 import { createPaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
-  applyTableLightingToPlayCanvasScene,
+  setTableLightingToPlayCanvasScene,
   createDefaultTableLightingTuning,
 } from './table-lighting-tuning.js';
 import {
-  applyTableCameraFramingForCompassSeatIndex,
+  setTableCameraFramingForCompassSeatIndex,
   getCompassSeatIndexForOriginalSeat,
 } from './table-camera-framing.js';
 import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
@@ -68,11 +70,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   app.start();
 
   const lightingTuning = createDefaultTableLightingTuning();
-  applyTableLightingToPlayCanvasScene(app, lightingTuning);
+  setTableLightingToPlayCanvasScene(app, lightingTuning);
 
   const tableCamera = createCamera(app, lightingTuning);
   let selfCompassSeatIndex = 0;
-  applyTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
+  setTableCameraFramingForCompassSeatIndex(tableCamera, selfCompassSeatIndex);
   configureTableCameraLayers(tableCamera);
   createTableSurface(app);
   const compassRoot = new Entity('compass-seats');
@@ -86,12 +88,33 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app.graphicsDevice,
     options.tileAssetBaseUrl ?? '/tiles',
   );
-  // Prewarm hand sprites and flat faces so hand UI and discard ponds rarely wait on texture loads.
-  for (const tileId of Object.values(TileId)) {
-    const displayLabel = getTileDisplayLabel(tileId);
-    void tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel);
-    void tileTextureCache.ensureLoaded(tileId, displayLabel);
-  }
+  // Preload every hand sprite and flat face up front. `setViewModel` defers setting any view
+  // model on the scene until this resolves, so hand UI, discard ponds, and open melds can assume
+  // `getLoadedHandSprite`/`getLoadedTileFace` are always already populated — no in-place texture
+  // patching once a tile is on the table.
+  const texturesReady$ = from(
+    Promise.all(
+      Object.values(TileId).flatMap((tileId) => {
+        const displayLabel = getTileDisplayLabel(tileId);
+        return [
+          tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel),
+          tileTextureCache.ensureLoaded(tileId, displayLabel),
+        ];
+      }),
+    ),
+  ).pipe(
+    map(() => true),
+    startWith(false),
+  );
+  const latestViewModel$ = new BehaviorSubject<TableViewModel | null>(null);
+  const viewModelSubscription: Subscription = combineLatest([
+    texturesReady$,
+    latestViewModel$,
+  ]).subscribe(([texturesReady, viewModel]) => {
+    if (texturesReady && viewModel !== null) {
+      setSceneForViewModel(viewModel);
+    }
+  });
 
   let hoveredHandTileIndex: number | undefined;
 
@@ -103,6 +126,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
+    tileTextureCache,
+    compassSeats.getSeatAnchor,
+    sharedDiscardMeshes,
+  );
+  const seatOpenMelds = createTableSeatOpenMelds(
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
@@ -132,17 +160,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
   resizeObserver.observe(canvas);
 
-  function applyTableCameraView(): void {
-    applyTableCameraFramingForCompassSeatIndex(
+  function setTableCameraView(): void {
+    setTableCameraFramingForCompassSeatIndex(
       tableCamera,
       selfCompassSeatIndex,
       getTableCameraTuningValues(),
     );
   }
 
-  const syncViewModel = (viewModel: TableViewModel): void => {
+  function setSceneForViewModel(viewModel: TableViewModel): void {
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
-    applyTableCameraView();
+    setTableCameraView();
     compassDisplay.update(viewModel);
     discardPonds.setSeatDiscards(viewModel.seats);
     tableWall.setWallBreak(
@@ -150,16 +178,23 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
-    seatHands.setSeatHands(viewModel.seats, selfCompassSeatIndex, viewModel.normalHandSize);
+    seatHands.setSeatHands(viewModel.seats, viewModel.rulesetId);
+    seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
-    handScreenUi.setHandTiles(viewModel.handTiles);
+    handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);
     handScreenUi.updateHover(hoveredHandTileIndex);
-  };
+  }
+
+  /** Defers setting `viewModel` on the scene until every tile texture has finished preloading. */
+  function syncViewModel(viewModel: TableViewModel): void {
+    latestViewModel$.next(viewModel);
+  }
 
   return {
     setViewModel: syncViewModel,
     destroy: () => {
+      viewModelSubscription.unsubscribe();
       resizeObserver.disconnect();
       tileTextureCache.destroy();
       app.destroy();

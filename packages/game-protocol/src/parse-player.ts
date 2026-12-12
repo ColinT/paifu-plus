@@ -1,7 +1,8 @@
 import { type Meld } from './meld.js';
 import { MeldKind } from './meld-kind.js';
+import { MeldedTileOrigin, parseMeldedTile } from './melded-tile.js';
 import {
-  parseNumberArrayOrThrow,
+  parseBooleanOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
@@ -22,9 +23,9 @@ export type Player = {
   readonly playerId: string;
   readonly displayName: string;
   readonly score: number;
-  readonly riichi: boolean;
+  readonly isRiichi: boolean;
   readonly melds: readonly Meld[];
-  readonly discards: readonly { readonly tile: TileId; readonly tsumogiri: boolean }[];
+  readonly discards: readonly { readonly tileId: TileId; readonly isTsumogiri: boolean }[];
   readonly concealedCount: number;
   /** Per-slot visibility for this viewer; length must equal `concealedCount` when set. */
   readonly concealedTiles?: readonly ConcealedTileWire[];
@@ -42,8 +43,8 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     playerId: parseStringOrThrow(record['playerId'], 'player.playerId must be a string'),
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
-    riichi: record['riichi'] === true,
-    melds: parsePlayerMelds(record['melds']),
+    isRiichi: parseBooleanOrThrow(record['isRiichi'], 'player.isRiichi must be a boolean'),
+    melds: parsePlayerMelds(record['melds'], catalog, tileIdsAllowed),
     discards: parseDiscardPond(record['discards'], catalog, tileIdsAllowed),
     concealedCount: parseNumberOrThrow(
       record['concealedCount'],
@@ -53,43 +54,44 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
   };
 }
 
-function parsePlayerMelds(raw: unknown): readonly Meld[] {
+function parsePlayerMelds(
+  raw: unknown,
+  catalog: TileCatalogMembership,
+  tileIdsAllowed: string,
+): readonly Meld[] {
   if (!Array.isArray(raw)) {
     throw new Error('player.melds must be an array');
   }
   const meldKindsAllowed = stringEnumAllowedList(MeldKind);
+  const meldedTileOriginsAllowed = stringEnumAllowedList(MeldedTileOrigin);
+  const concealedTileKindsAllowed = stringEnumAllowedList(ConcealedTileVisibility);
   return raw.map((entry, meldIndex) => {
     const meldRecord = parseRecordOrThrow(entry, `player.melds[${meldIndex}] must be an object`);
-    const tiles = parseNumberArrayOrThrow(meldRecord['tiles'], `player.melds[${meldIndex}].tiles`);
     const kind = parseStringFromEnumOrThrow(
       meldRecord['kind'],
       MeldKind,
       `player.melds[${meldIndex}].kind must be one of: ${meldKindsAllowed}`,
     );
-    switch (kind) {
-      case MeldKind.Ankan:
-        if (meldRecord['fromSeat'] !== undefined && meldRecord['fromSeat'] !== null) {
-          throw new Error(`player.melds[${meldIndex}].fromSeat must not be set for ankan`);
-        }
-        return { kind, tiles };
-      case MeldKind.Chi:
-      case MeldKind.Pon:
-      case MeldKind.Daiminkan:
-      case MeldKind.Kakan: {
-        const fromSeat = meldRecord['fromSeat'];
-        if (fromSeat === undefined || fromSeat === null) {
-          throw new Error(`player.melds[${meldIndex}].fromSeat is required for open melds`);
-        }
-        return {
-          kind,
-          tiles,
-          fromSeat: parseNumberOrThrow(
-            fromSeat,
-            `player.melds[${meldIndex}].fromSeat must be a number`,
-          ),
-        };
-      }
+    const tilesRaw = meldRecord['tiles'];
+    if (!Array.isArray(tilesRaw)) {
+      throw new Error(`player.melds[${meldIndex}].tiles must be an array`);
     }
+    const tiles = tilesRaw.map((tileEntry, tileIndex) =>
+      parseMeldedTile(
+        tileEntry,
+        catalog,
+        `player.melds[${meldIndex}].tiles[${tileIndex}] must be an object`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].origin must be one of: ${meldedTileOriginsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be an object`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tile.kind must be one of: ${concealedTileKindsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tileId must be one of: ${tileIdsAllowed}`,
+        (tileId) =>
+          `player.melds[${meldIndex}].tiles[${tileIndex}].tileId "${tileId}" is not in snapshot.tileCatalog`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].isTsumogiri must be a boolean`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].fromSeat must be a number`,
+      ),
+    );
+    return { kind, tiles };
   });
 }
 
@@ -112,9 +114,9 @@ function parseOptionalConcealedTiles(
       catalog,
       `player.concealedTiles[${index}] must be an object`,
       `player.concealedTiles[${index}].kind must be one of: ${kindAllowed}`,
-      `player.concealedTiles[${index}].tile must be one of: ${tileIdsAllowed}`,
+      `player.concealedTiles[${index}].tileId must be one of: ${tileIdsAllowed}`,
       (tileId) =>
-        `player.concealedTiles[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+        `player.concealedTiles[${index}].tileId "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
   const concealedCount = parseNumberOrThrow(
@@ -138,13 +140,16 @@ function parseDiscardPond(
   return raw.map((entry, index) => {
     const discardRecord = parseRecordOrThrow(entry, `player.discards[${index}] must be an object`);
     return {
-      tile: parseWireTileIdInCatalog(
-        discardRecord['tile'],
+      tileId: parseWireTileIdInCatalog(
+        discardRecord['tileId'],
         catalog,
-        `player.discards[${index}].tile must be one of: ${tileIdsAllowed}`,
-        (tileId) => `player.discards[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+        `player.discards[${index}].tileId must be one of: ${tileIdsAllowed}`,
+        (tileId) => `player.discards[${index}].tileId "${tileId}" is not in snapshot.tileCatalog`,
       ),
-      tsumogiri: discardRecord['tsumogiri'] === true,
+      isTsumogiri: parseBooleanOrThrow(
+        discardRecord['isTsumogiri'],
+        `player.discards[${index}].isTsumogiri must be a boolean`,
+      ),
     };
   });
 }

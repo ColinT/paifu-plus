@@ -1,4 +1,5 @@
-import type { MatchRuleset } from '@paifu/riichi-core';
+import type { Meld } from '@paifu/game-protocol';
+import { OpenCallTilePlacementMode, type MatchRuleset } from '@paifu/riichi-core';
 import {
   drawDiscardDemoDisplayName,
   drawDiscardDemoRuleset,
@@ -44,4 +45,36 @@ export function getNormalHandSizeForRulesetId(rulesetId: string): number {
     throw new Error(`Unknown ruleset id "${rulesetId}"`);
   }
   return registration.matchRuleset.normalHandSize;
+}
+
+/**
+ * Complete (pre-win, concealed + melded) tile count for a hand holding `melds`, per this
+ * ruleset's {@link MatchRuleset.getCompleteHandSizeForMelds} — not just {@link normalHandSize}
+ * plus a hardcoded kan count, since which meld kinds grow a hand (and by how much) varies by
+ * ruleset (e.g. Chinese flowers, sanma kita).
+ */
+export function getCompleteHandSizeForRulesetId(rulesetId: string, melds: readonly Meld[]): number {
+  const registration = rulesetRegistry.get(rulesetId);
+  if (registration === undefined) {
+    throw new Error(`Unknown ruleset id "${rulesetId}"`);
+  }
+  return registration.matchRuleset.getCompleteHandSizeForMelds(melds);
+}
+
+/**
+ * How this ruleset's open-call melds rotate and position their called tile (see
+ * `@paifu/riichi-core`). Rulesets with no open-call policy never produce open melds, so
+ * {@link OpenCallTilePlacementMode.Unrotated} is returned as an inconsequential default.
+ */
+export function getOpenCallTilePlacementModeForRulesetId(
+  rulesetId: string,
+): OpenCallTilePlacementMode {
+  const registration = rulesetRegistry.get(rulesetId);
+  if (registration === undefined) {
+    throw new Error(`Unknown ruleset id "${rulesetId}"`);
+  }
+  return (
+    registration.matchRuleset.openCallPolicy?.tilePlacementMode ??
+    OpenCallTilePlacementMode.Unrotated
+  );
 }

@@ -16,13 +16,13 @@ export type HumanRoomSeatState = {
   readonly kind: RoomSeatKind.Human;
   readonly playerId: string;
   readonly displayName: string;
-  readonly ready: boolean;
+  readonly isReady: boolean;
 };
 
 export type CpuRoomSeatState = {
   readonly occupied: true;
   readonly kind: RoomSeatKind.Cpu;
-  readonly ready: true;
+  readonly isReady: true;
 };
 
 export type RoomSeatState = EmptyRoomSeatState | HumanRoomSeatState | CpuRoomSeatState;
@@ -46,7 +46,7 @@ export function parseRoomSeatState(raw: unknown, seatPath: string): RoomSeatStat
     `Room state seat ${seatPath} field "kind" must be one of: ${stringEnumAllowedList(RoomSeatKind)}`,
   );
   if (kind === RoomSeatKind.Cpu) {
-    return { occupied: true, kind: RoomSeatKind.Cpu, ready: true };
+    return { occupied: true, kind: RoomSeatKind.Cpu, isReady: true };
   }
   return {
     occupied: true,
@@ -59,9 +59,9 @@ export function parseRoomSeatState(raw: unknown, seatPath: string): RoomSeatStat
       record['displayName'],
       roomStateSeatFieldMessage(seatPath, 'displayName', 'string'),
     ),
-    ready: parseBooleanOrThrow(
-      record['ready'],
-      roomStateSeatFieldMessage(seatPath, 'ready', 'boolean'),
+    isReady: parseBooleanOrThrow(
+      record['isReady'],
+      roomStateSeatFieldMessage(seatPath, 'isReady', 'boolean'),
     ),
   };
 }

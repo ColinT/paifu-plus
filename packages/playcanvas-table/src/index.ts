@@ -5,9 +5,12 @@ export {
 } from './create-table-scene.js';
 export {
   HandTileSlotKind,
+  TableOpenMeldTileOrientation,
   type TableDiceRoll,
   type TableDiscardPondTile,
   type TableHandTile,
+  type TableOpenMeld,
+  type TableOpenMeldTile,
   type TableSeatConcealedSlot,
   type TableSeatView,
   type TableViewModel,
@@ -18,6 +21,12 @@ export {
   TableCameraTuningKey,
   type TableCameraTuningValues,
 } from './table-camera-tuning.js';
+export {
+  getTableOpenMeldTuningValues,
+  setTableOpenMeldTuningValues,
+  TableOpenMeldTuningKey,
+  type TableOpenMeldTuningValues,
+} from './table-open-meld-tuning.js';
 export { getSeatHandTileLocalEulerAnglesForSeat } from './seat-hand-placement.js';
 export { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
 export {

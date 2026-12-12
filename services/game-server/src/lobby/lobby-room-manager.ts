@@ -92,18 +92,18 @@ export class LobbyRoomManager {
       return result;
     }
     this.connectionRooms.delete(connectionId);
-    if (result.roomEmpty) {
+    if (result.isRoomEmpty) {
       this.rooms.delete(roomId);
     }
     return result;
   }
 
-  setReady(connectionId: string, roomId: string, ready: boolean): LobbyRoomResult {
+  setReady(connectionId: string, roomId: string, isReady: boolean): LobbyRoomResult {
     const room = this.getRoom(roomId);
     if (!room) {
       return createLobbyRoomFail('room not found');
     }
-    const result = room.setReady(connectionId, ready);
+    const result = room.setReady(connectionId, isReady);
     if (!result.ok) {
       room.rejectAction(connectionId, result.message);
     }
@@ -178,7 +178,7 @@ export class LobbyRoomManager {
     }
     const result = room.leave(connectionId);
     this.connectionRooms.delete(connectionId);
-    if (result.ok && result.roomEmpty) {
+    if (result.ok && result.isRoomEmpty) {
       this.rooms.delete(roomId);
     }
   }

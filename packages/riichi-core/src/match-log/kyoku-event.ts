@@ -37,12 +37,12 @@ export type HandEndKyokuEvent = {
 
 export type DoraRevealedKyokuEvent = {
   readonly kind: KyokuEventKind.DoraRevealed;
-  readonly tile: TileId;
+  readonly tileId: TileId;
 };
 
 export type UraRevealedKyokuEvent = {
   readonly kind: KyokuEventKind.UraRevealed;
-  readonly tile: TileId;
+  readonly tileId: TileId;
 };
 
 export type AbortiveDrawKyokuEvent = {

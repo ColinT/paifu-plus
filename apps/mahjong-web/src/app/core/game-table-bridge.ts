@@ -1,5 +1,9 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
-import { createTableScene, type TableSceneHandle } from '@paifu/playcanvas-table';
+import {
+  createTableScene,
+  type TableSceneHandle,
+  type TableViewModel,
+} from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
 import { buildTableViewModel } from './build-table-view-model.js';
@@ -11,6 +15,7 @@ export class GameTableBridge {
   private readonly destroyRef = inject(DestroyRef);
   private readonly room = inject(GameRoomSessionService);
   private scene: TableSceneHandle | null = null;
+  private lastTableViewModel: TableViewModel | null = null;
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
@@ -38,6 +43,18 @@ export class GameTableBridge {
     }
     const viewModel = buildTableViewModel(link.hand.snapshot);
     if (viewModel === null) {
+      this.lastTableViewModel = null;
+      return;
+    }
+    this.lastTableViewModel = viewModel;
+    scene.setViewModel(viewModel);
+  }
+
+  /** Re-applies the last snapshot after live open-meld layout tuning changes. */
+  refreshTableViewModel(): void {
+    const scene = this.scene;
+    const viewModel = this.lastTableViewModel;
+    if (scene === null || viewModel === null) {
       return;
     }
     scene.setViewModel(viewModel);

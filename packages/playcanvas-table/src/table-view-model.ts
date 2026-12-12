@@ -1,10 +1,29 @@
-import type { OriginalSeat, TileId, Wind } from '@paifu/game-protocol';
+import { MeldKind, type OriginalSeat, type TileId, type Wind } from '@paifu/game-protocol';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 
+/** How a tile in an open meld is oriented on the table. */
+export enum TableOpenMeldTileOrientation {
+  /** Face-up on the felt, same pose as discard pond tiles. */
+  FaceUp = 'faceUp',
+  /** Same as {@link FaceUp} but rotated in-plane to mark the called discard. */
+  CalledInPlane = 'calledInPlane',
+}
+
+export type TableOpenMeldTile = {
+  readonly tileId: TileId;
+  readonly orientation: TableOpenMeldTileOrientation;
+  /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
+  readonly isTsumogiri: boolean;
+};
+
+export type TableOpenMeld = {
+  readonly kind: MeldKind.Chi | MeldKind.Pon;
+  readonly tiles: readonly TableOpenMeldTile[];
+};
+
 export type TableHandTile = {
   readonly tileId: TileId;
-  readonly displayLabel: string;
   readonly isDiscardable: boolean;
   readonly slotKind: HandTileSlotKind;
 };
@@ -13,7 +32,6 @@ export { HandTileSlotKind };
 
 export type TableDiscardPondTile = {
   readonly tileId: TileId;
-  readonly displayLabel: string;
   readonly isTsumogiri: boolean;
 };
 
@@ -26,9 +44,13 @@ export type TableSeatView = {
   readonly isDealer: boolean;
   readonly isRiichi: boolean;
   readonly isOccupied: boolean;
+  /** True for the viewer's own seat (self renders a 2D hand screen, not a 3D concealed row). */
+  readonly isSelfSeat: boolean;
   readonly discards: readonly TableDiscardPondTile[];
   /** Opponent concealed slots for this viewer (empty for self; 3D row at the seat). */
   readonly concealedHand: readonly TableSeatConcealedSlot[];
+  /** Face-up open melds beside the hand row (all seats, including self). */
+  readonly openMelds: readonly TableOpenMeld[];
 };
 
 export type { TableSeatConcealedSlot };

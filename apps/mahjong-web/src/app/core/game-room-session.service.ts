@@ -12,7 +12,7 @@ import {
   ServerMessageType,
   type TileId,
 } from '@paifu/game-protocol';
-import { RulesetId } from '@paifu/rulesets';
+import { isSameGameAction, RulesetId } from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
@@ -115,14 +115,49 @@ export class GameRoomSessionService {
       return;
     }
     const legal = snap.hand.legalActions.find(
-      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileId,
+      (action: GameAction) => action.kind === GameActionKind.Discard && action.tileId === tileId,
     );
     if (!legal || legal.kind !== GameActionKind.Discard) return;
+    this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, legal);
+  }
+
+  submitClaimAction(action: GameAction): void {
+    const link = this.roomLink();
+    if (
+      !this.socket ||
+      link.kind !== RoomLinkKind.Linked ||
+      link.hand.kind !== HandViewKind.Shown
+    ) {
+      return;
+    }
+    const snap = link.hand.snapshot;
+    if (snap.hand.kind !== MatchSnapshotHandKind.Shown) {
+      return;
+    }
+    const legal = snap.hand.legalActions.find((candidate) => isSameGameAction(candidate, action));
+    if (legal === undefined) {
+      return;
+    }
+    this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, legal);
+  }
+
+  private sendGameActionIfLegal(
+    roomId: string,
+    legalActions: readonly GameAction[],
+    action: GameAction,
+  ): void {
+    if (!this.socket) {
+      return;
+    }
+    const allowed = legalActions.some((candidate) => isSameGameAction(candidate, action));
+    if (!allowed) {
+      return;
+    }
     this.socket.send(
       encodeJson({
         type: ClientMessageType.GameAction,
-        roomId: link.room.roomId,
-        action: legal,
+        roomId,
+        action,
       }),
     );
   }

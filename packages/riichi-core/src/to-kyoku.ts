@@ -59,7 +59,7 @@ export function toKyoku(kyoku: KyokuState): Kyoku {
         ...base,
         phase: KyokuTurnPhase.ClaimWindow,
         lastDiscard: {
-          tile: kyoku.lastDiscard.tile,
+          tileId: kyoku.lastDiscard.tileId,
           seat: kyoku.lastDiscard.seat,
         },
       };

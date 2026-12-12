@@ -7,6 +7,6 @@ export type SlotState =
       readonly connectionId: string;
       readonly playerId: string;
       readonly displayName: string;
-      readonly ready: boolean;
+      readonly isReady: boolean;
     }
   | { readonly kind: LobbySlotKind.Cpu };

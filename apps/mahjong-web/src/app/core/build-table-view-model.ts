@@ -8,7 +8,6 @@ import {
   getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
-  getTileDisplayLabel,
   getWindDisplayLabel,
   type TileId,
 } from '@paifu/game-protocol';
@@ -18,7 +17,12 @@ import {
   type TableSeatConcealedSlot,
   type TableViewModel,
 } from '@paifu/playcanvas-table';
-import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
+import {
+  getCompleteHandSizeForRulesetId,
+  getNormalHandSizeForRulesetId,
+  getOpenCallTilePlacementModeForRulesetId,
+} from '@paifu/rulesets';
+import { mapPlayerOpenMeldsForTable } from './map-player-open-melds-for-table.js';
 
 function getTableSeatConcealedHandForPlayer(
   player: Player,
@@ -34,8 +38,7 @@ function getTableSeatConcealedHandForPlayer(
       }
       return {
         kind: ConcealedTileVisibility.Shown,
-        tileId: slot.tile,
-        displayLabel: getTileDisplayLabel(slot.tile),
+        tileId: slot.tileId,
       };
     });
   }
@@ -53,10 +56,11 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   }
   const matchHand = snapshot.hand;
   const normalHandSize = getNormalHandSizeForRulesetId(snapshot.rulesetId);
+  const openCallTilePlacementMode = getOpenCallTilePlacementModeForRulesetId(snapshot.rulesetId);
   const legalDiscardTiles = new Set<TileId>();
   for (const action of matchHand.legalActions) {
     if (action.kind === GameActionKind.Discard) {
-      legalDiscardTiles.add(action.tile);
+      legalDiscardTiles.add(action.tileId);
     }
   }
 
@@ -66,14 +70,21 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       continue;
     }
     handTiles.push({
-      tileId: slot.tile,
-      displayLabel: getTileDisplayLabel(slot.tile),
-      isDiscardable: legalDiscardTiles.has(slot.tile),
+      tileId: slot.tileId,
+      isDiscardable: legalDiscardTiles.has(slot.tileId),
       slotKind: HandTileSlotKind.Concealed,
     });
   }
+  const selfSeatState =
+    snapshot.seats[ORIGINAL_SEATS_COMPASS_ORDER.indexOf(matchHand.selfOriginalSeat)];
+  const selfMelds = selfSeatState?.occupied === true ? selfSeatState.player.melds : [];
+  const selfOpenMeldTileCount = selfMelds.reduce(
+    (totalTileCount, meld) => totalTileCount + meld.tiles.length,
+    0,
+  );
+  const selfCompleteHandSize = getCompleteHandSizeForRulesetId(snapshot.rulesetId, selfMelds);
   const tsumoIndex = handTiles.length - 1;
-  if (handTiles.length >= normalHandSize && tsumoIndex >= 0) {
+  if (handTiles.length + selfOpenMeldTileCount >= selfCompleteHandSize && tsumoIndex >= 0) {
     const tsumoTile = handTiles[tsumoIndex];
     handTiles[tsumoIndex] = {
       ...tsumoTile,
@@ -98,8 +109,8 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     stackIndexFromPlayerRight: kyoku.wallBreak.stackIndexFromPlayerRight,
   };
 
-  const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, seatIndex) => {
-    const seatState = snapshot.seats[seatIndex];
+  const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, compassSeatIndex) => {
+    const seatState = snapshot.seats[compassSeatIndex];
     const seatWind = getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat);
     const seatWindLabel = getWindDisplayLabel(seatWind);
     const isDealer = originalSeat === kyoku.dealerOriginalSeat;
@@ -114,14 +125,15 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
         isDealer,
         isRiichi: false,
         isOccupied: false,
+        isSelfSeat,
         discards: [],
         concealedHand: [],
+        openMelds: [],
       };
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
-      tileId: pondEntry.tile,
-      displayLabel: getTileDisplayLabel(pondEntry.tile),
-      isTsumogiri: pondEntry.tsumogiri,
+      tileId: pondEntry.tileId,
+      isTsumogiri: pondEntry.isTsumogiri,
     }));
     return {
       originalSeat,
@@ -130,10 +142,12 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       seatWind,
       seatWindLabel,
       isDealer,
-      isRiichi: seatState.player.riichi,
+      isRiichi: seatState.player.isRiichi,
       isOccupied: true,
+      isSelfSeat,
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
+      openMelds: mapPlayerOpenMeldsForTable(seatState.player, openCallTilePlacementMode),
     };
   });
 

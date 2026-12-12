@@ -11,6 +11,11 @@ const EXPORT_MISSING_GET =
 const EXPORT_LEGACY_QUERY =
   /export (async )?function (player|firebaseUser)[A-Z]|export (async )?function (lobbyRoom|leaveLobby)(Ok|Fail)\b/;
 const LOCAL_READ_FETCH = /^\s*function (read|fetch)[A-Z]/;
+/** One property/field declaration per line, e.g. `readonly riichi: boolean;` or `tsumogiri?: boolean;`. */
+const BOOLEAN_FIELD_DECLARATION =
+  /^\s*(?:readonly\s+)?([a-zA-Z_$][a-zA-Z0-9_$]*)\??:\s*boolean;\s*$/;
+/** Discriminated-union tag fields (see discriminated-unions-over-null.mdc) are not boolean flags. */
+const BOOLEAN_FIELD_NAME_ALLOWLIST = new Set(['occupied', 'ok']);
 
 async function collectTypeScriptFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -67,6 +72,19 @@ function checkLine(line, file, lineNumber, violations) {
       file,
       line: lineNumber,
       reason: 'use get* instead of read/fetch',
+      text: trimmed,
+    });
+  }
+  const booleanField = line.match(BOOLEAN_FIELD_DECLARATION);
+  if (
+    booleanField &&
+    !booleanField[1].startsWith('is') &&
+    !BOOLEAN_FIELD_NAME_ALLOWLIST.has(booleanField[1])
+  ) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason: 'boolean fields need is prefix',
       text: trimmed,
     });
   }

@@ -1,17 +1,35 @@
-import { KyokuTurnPhase } from '@paifu/game-protocol';
+import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import type { MatchRuleset } from '@paifu/riichi-core';
 import {
+  originalSeatFromCompassIndex,
   originalSeatOrdinal,
   type KyokuEvent,
   type KyokuState,
   type MatchRecord,
   type OriginalSeat,
+  type TileGameAction,
 } from '@paifu/riichi-core';
 import { getRandomArrayElement } from '@paifu/array';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 
-const MAX_CPU_TURN_GUARD = 200;
+const MAX_CPU_TURN_GUARD = 400;
+
+function pickCpuCallAction(legal: readonly TileGameAction[]): TileGameAction {
+  const ponAction = legal.find((action) => action.kind === GameActionKind.Pon);
+  if (ponAction !== undefined) {
+    return ponAction;
+  }
+  const chiAction = legal.find((action) => action.kind === GameActionKind.Chi);
+  if (chiAction !== undefined) {
+    return chiAction;
+  }
+  const passAction = legal.find((action) => action.kind === GameActionKind.Pass);
+  if (passAction !== undefined) {
+    return passAction;
+  }
+  return legal[0]!;
+}
 
 export function runCpuDiscardTurns(options: {
   readonly slots: readonly SlotState[];
@@ -21,8 +39,57 @@ export function runCpuDiscardTurns(options: {
 }): void {
   const engine = options.matchRuleset.matchEngine;
   for (let guard = 0; guard < MAX_CPU_TURN_GUARD; guard += 1) {
-    const record = options.getRecord();
+    let record = options.getRecord();
+    let progressed = false;
+
+    const implicitAction = engine.nextImplicitAction(record, options.matchRuleset);
+    if (implicitAction !== null) {
+      options.appendEvents([implicitAction]);
+      progressed = true;
+      continue;
+    }
+
+    record = options.getRecord();
     const kyoku: KyokuState = engine.project(record, options.matchRuleset);
+    if (kyoku.phase === KyokuTurnPhase.Ended) {
+      return;
+    }
+
+    if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
+      for (let chairIndex = 0; chairIndex < options.slots.length; chairIndex += 1) {
+        if (options.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) {
+          continue;
+        }
+        const originalSeat = originalSeatFromCompassIndex(chairIndex);
+        const legal = engine.legalTileActions(record, originalSeat, options.matchRuleset);
+        if (legal.length === 0) {
+          continue;
+        }
+        const hasCall =
+          legal.some((action) => action.kind === GameActionKind.Pon) ||
+          legal.some((action) => action.kind === GameActionKind.Chi);
+        if (!hasCall) {
+          continue;
+        }
+        const action = pickCpuCallAction(legal);
+        const applied = engine.applyPlayerAction(
+          record,
+          originalSeat,
+          action,
+          options.matchRuleset,
+        );
+        if (!applied.ok) {
+          continue;
+        }
+        options.appendEvents(applied.events);
+        progressed = true;
+      }
+      if (progressed) {
+        continue;
+      }
+      return;
+    }
+
     if (kyoku.phase !== KyokuTurnPhase.Discard) {
       return;
     }

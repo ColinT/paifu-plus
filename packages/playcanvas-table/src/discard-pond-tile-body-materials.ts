@@ -27,7 +27,7 @@ export function createDiscardPondTileBodyMaterials(): DiscardPondTileBodyMateria
   };
 }
 
-export function applyDiscardPondTileBodyMaterials(materials: DiscardPondTileBodyMaterials): void {
+export function setDiscardPondTileBodyMaterials(materials: DiscardPondTileBodyMaterials): void {
   setHandTileSolidColorMaterial(materials.sideCaramelMaterial, getDiscardTileSideCaramelColor());
   setHandTileSolidColorMaterial(materials.sideCreamMaterial, getDiscardTileSideCreamColor());
 }
@@ -39,7 +39,7 @@ export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
   };
 }
 
-export function applySeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
-  applyDiscardPondTileBodyMaterials(materials);
+export function setSeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
+  setDiscardPondTileBodyMaterials(materials);
   setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor());
 }

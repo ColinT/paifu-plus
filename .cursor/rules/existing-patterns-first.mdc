@@ -13,6 +13,8 @@ Compose them in domain parsers (`parseJoinRoomClientMessage`, `UserRecordPayload
 
 **Do not** add file-local coercions (`getBooleanField`, `parseBooleanField`, `parseXxxWire`) that repeat what `@paifu/parse` already does. If a primitive is missing, **add it once** in `packages/parse` (name it `parse…OrThrow`), export it, then import it.
 
+**No inline shortcuts either.** `record['riichi'] === true` or `record['tile'] !== undefined` is the same banned local coercion as a named helper — it silently maps a missing/malformed field to `false`/absent instead of throwing. Always call `parseBooleanOrThrow(record['riichi'], 'player.riichi must be a boolean')` (or the matching `*OrThrow` helper) at every trust boundary, with no exceptions for "just a boolean" or "just one field."
+
 `get*` / `is*` naming applies to domain queries and flags, not to JSON type checks — those are **`parse*`**.
 
 ## Separate `parse*` per trust boundary

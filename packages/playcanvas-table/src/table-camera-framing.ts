@@ -45,7 +45,7 @@ export function getTableCameraLookAtForCompassSeatIndex(
   );
 }
 
-export function applyTableCameraFieldOfView(
+export function setTableCameraFieldOfView(
   camera: Entity,
   tuning: TableCameraTuningValues = getTableCameraTuningValues(),
 ): void {
@@ -56,12 +56,12 @@ export function applyTableCameraFieldOfView(
   cameraComponent.fov = tuning[TableCameraTuningKey.FieldOfViewDegrees];
 }
 
-export function applyTableCameraFramingForCompassSeatIndex(
+export function setTableCameraFramingForCompassSeatIndex(
   camera: Entity,
   seatIndex: number,
   tuning: TableCameraTuningValues = getTableCameraTuningValues(),
 ): void {
-  applyTableCameraFieldOfView(camera, tuning);
+  setTableCameraFieldOfView(camera, tuning);
   const position = getTableCameraWorldPositionForCompassSeatIndex(seatIndex, tuning);
   const lookAt = getTableCameraLookAtForCompassSeatIndex(seatIndex, tuning);
   camera.setPosition(position.x, position.y, position.z);

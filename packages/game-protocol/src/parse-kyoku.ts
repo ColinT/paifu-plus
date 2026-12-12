@@ -15,7 +15,7 @@ import { TileId } from '@paifu/tiles';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
 export type KyokuLastDiscard = {
-  readonly tile: TileId;
+  readonly tileId: TileId;
   readonly seat: OriginalSeat;
 };
 
@@ -137,11 +137,11 @@ function parseKyokuLastDiscard(raw: unknown, catalog: TileCatalogMembership): Ky
   const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
   const tileIdsAllowed = stringEnumAllowedList(TileId);
   return {
-    tile: parseWireTileIdInCatalog(
-      discardRecord['tile'],
+    tileId: parseWireTileIdInCatalog(
+      discardRecord['tileId'],
       catalog,
-      `kyoku.lastDiscard.tile must be one of: ${tileIdsAllowed}`,
-      (tileId) => `kyoku.lastDiscard.tile id "${tileId}" is not in snapshot.tileCatalog`,
+      `kyoku.lastDiscard.tileId must be one of: ${tileIdsAllowed}`,
+      (tileId) => `kyoku.lastDiscard.tileId "${tileId}" is not in snapshot.tileCatalog`,
     ),
     seat: parseOriginalSeat(
       discardRecord['seat'],
