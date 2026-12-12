@@ -19,6 +19,13 @@ import {
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 import type { TableSeatView } from './table-view-model.js';
+import type { TileMoveAnimator } from './tile-move-animator.js';
+import { getWallTileLocalPosition, WallTileLayer } from './wall-placement.js';
+
+/** Drawn tiles fly in from the near wall stack over this long, instead of snapping in. */
+const DRAWN_TILE_FLY_IN_DURATION_SECONDS = 0.45;
+/** Draws come from the seat's own closest wall stack (stack 0, top layer). */
+const DRAW_SOURCE_WALL_STACK_INDEX = 0;
 
 type SeatHandPoolSlot = {
   readonly originalSeat: OriginalSeat;
@@ -38,6 +45,7 @@ export function createTableSeatHands(
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedHandMeshes: SharedSeatHandTileMeshes,
+  tileMoveAnimator: TileMoveAnimator,
 ): TableSeatHandsSetup {
   const pool: SeatHandPoolSlot[] = [];
 
@@ -142,6 +150,7 @@ export function createTableSeatHands(
       const seatPosition = getCompassSeatWorldPosition(originalSeat);
       concealedHand.forEach((concealedSlot, slotIndex) => {
         const poolSlot = ensurePoolSlot(originalSeat, slotIndex);
+        const wasAlreadyInHand = poolSlot.entity.enabled;
         setConcealedSlotToPoolSlot(poolSlot, concealedSlot);
         poolSlot.entity.enabled = true;
         setHandTransform(
@@ -153,6 +162,18 @@ export function createTableSeatHands(
           normalHandSize,
         );
         syncSlotTexture(poolSlot);
+        if (!wasAlreadyInHand) {
+          const drawFromLocalPosition = getWallTileLocalPosition(
+            seatPosition,
+            DRAW_SOURCE_WALL_STACK_INDEX,
+            WallTileLayer.Top,
+          );
+          tileMoveAnimator.animateEntityIn(
+            poolSlot.entity,
+            drawFromLocalPosition,
+            DRAWN_TILE_FLY_IN_DURATION_SECONDS,
+          );
+        }
       });
       for (const poolSlot of pool) {
         if (poolSlot.originalSeat === originalSeat && poolSlot.slotIndex >= slotCount) {

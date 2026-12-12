@@ -47,6 +47,7 @@ export class LobbyRoom {
   private gamePhase: MatchGamePhase = MatchGamePhase.Waiting;
   private activeHand: ActiveHandState = { kind: ActiveHandKind.Absent };
   private matchRevision = 0;
+  private isTableAutomationInFlight = false;
 
   constructor(
     readonly roomId: string,
@@ -235,10 +236,10 @@ export class LobbyRoom {
       return;
     }
     this.activeHand = appendKyokuLogEvents(this.activeHand, applied.events);
-    this.runTableAutomation();
     this.finishHandIfNeeded();
     this.matchRevision += 1;
     this.broadcastAll();
+    this.runTableAutomation();
   }
 
   rejectAction(connectionId: string, reason: string): void {
@@ -310,12 +311,21 @@ export class LobbyRoom {
     );
     this.gamePhase = MatchGamePhase.Playing;
     this.matchRevision += 1;
-    this.runTableAutomation();
     this.finishHandIfNeeded();
     this.broadcastAll();
+    this.runTableAutomation();
   }
 
+  /**
+   * Fire-and-forget: advances CPU seats one action at a time, broadcasting and pausing for
+   * {@link MatchRuleset.cpuMoveDelayMilliseconds} after each one so the table reads as CPU seats
+   * "thinking" rather than snapping through every pending move at once.
+   */
   private runTableAutomation(): void {
+    if (this.isTableAutomationInFlight) {
+      return;
+    }
+    this.isTableAutomationInFlight = true;
     runMatchAutomation({
       ruleset: this.ruleset,
       slots: this.slots,
@@ -324,7 +334,20 @@ export class LobbyRoom {
       setActiveHand: (activeHand) => {
         this.activeHand = activeHand;
       },
-    });
+      onCpuActionApplied: () => {
+        this.matchRevision += 1;
+        this.broadcastAll();
+      },
+    })
+      .catch((error: unknown) => {
+        console.error('CPU table automation failed', error);
+      })
+      .finally(() => {
+        this.isTableAutomationInFlight = false;
+        this.finishHandIfNeeded();
+        this.matchRevision += 1;
+        this.broadcastAll();
+      });
   }
 
   private finishHandIfNeeded(): void {

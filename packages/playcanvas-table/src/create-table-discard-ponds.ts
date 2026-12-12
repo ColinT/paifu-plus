@@ -24,6 +24,10 @@ import {
 } from './table-world-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { TableSeatView } from './table-view-model.js';
+import type { TileMoveAnimator } from './tile-move-animator.js';
+
+/** Discarded tiles fly from the hand into the pond over this long, instead of snapping in. */
+const DISCARD_TILE_FLY_IN_DURATION_SECONDS = 0.35;
 
 type DiscardPondPoolSlot = {
   readonly originalSeat: OriginalSeat;
@@ -51,6 +55,7 @@ export function createTableDiscardPonds(
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
+  tileMoveAnimator: TileMoveAnimator,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
   const latestDiscardIndicator = createLatestDiscardIndicator(app);
@@ -138,11 +143,20 @@ export function createTableDiscardPonds(
       }
       seat.discards.forEach((discard, discardIndex) => {
         const poolSlot = ensurePoolSlot(originalSeat, discardIndex);
+        const wasAlreadyOnTable = poolSlot.entity.enabled;
         poolSlot.tileId = discard.tileId;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
         setDiscardTransform(poolSlot, originalSeat, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
+        if (!wasAlreadyOnTable) {
+          const flyFromLocalPosition = new Vec3(0, poolSlot.entity.getLocalPosition().y, 0);
+          tileMoveAnimator.animateEntityIn(
+            poolSlot.entity,
+            flyFromLocalPosition,
+            DISCARD_TILE_FLY_IN_DURATION_SECONDS,
+          );
+        }
       });
       for (const poolSlot of pool) {
         if (
