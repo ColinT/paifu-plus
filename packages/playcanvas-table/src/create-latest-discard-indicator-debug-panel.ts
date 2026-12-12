@@ -20,6 +20,9 @@ const LATEST_DISCARD_INDICATOR_SLIDER_FIELDS: readonly LatestDiscardIndicatorSli
   { key: 'floatHeightFraction', label: 'Float height', min: 0, max: 4, step: 0.05 },
   { key: 'bobAmplitudeFraction', label: 'Bob amplitude', min: 0, max: 1, step: 0.01 },
   { key: 'bobAngularSpeed', label: 'Bob speed', min: 0, max: 8, step: 0.1 },
+  { key: 'hueDegrees', label: 'Hue', min: 0, max: 360, step: 1 },
+  { key: 'saturationFraction', label: 'Saturation', min: 0, max: 1, step: 0.01 },
+  { key: 'valueFraction', label: 'Value', min: 0, max: 1, step: 0.01 },
 ];
 
 export type LatestDiscardIndicatorDebugPanel = {

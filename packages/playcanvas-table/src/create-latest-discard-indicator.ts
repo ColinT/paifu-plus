@@ -1,6 +1,10 @@
-import { Color, Entity, MeshInstance, type AppBase } from 'playcanvas';
+import { Entity, MeshInstance, type AppBase } from 'playcanvas';
 import { createSquareBipyramidIndicatorMesh } from './create-square-bipyramid-indicator-mesh.js';
-import { createHandTileSolidColorMaterial } from './hand-tile-materials.js';
+import {
+  createHandTileSolidColorMaterial,
+  setHandTileSolidColorMaterial,
+} from './hand-tile-materials.js';
+import { getRgbColorFromHsv } from './hsv-color.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { DISCARD_TILE_WORLD_THICKNESS, DISCARD_TILE_WORLD_WIDTH } from './table-world-layout.js';
 
@@ -15,8 +19,15 @@ export type LatestDiscardIndicatorTuning = {
   readonly bobAmplitudeFraction: number;
   /** Bobbing angular speed, in radians per second. */
   readonly bobAngularSpeed: number;
+  /** Accent color hue, in degrees (0–360). */
+  readonly hueDegrees: number;
+  /** Accent color saturation, as a 0–1 fraction. */
+  readonly saturationFraction: number;
+  /** Accent color value (brightness), as a 0–1 fraction. */
+  readonly valueFraction: number;
 };
 
+/** Bright cyan accent by default, distinct from the felt/wood/tile cream-caramel palette. */
 export function createDefaultLatestDiscardIndicatorTuning(): LatestDiscardIndicatorTuning {
   return {
     widthFraction: 0.3,
@@ -24,11 +35,11 @@ export function createDefaultLatestDiscardIndicatorTuning(): LatestDiscardIndica
     floatHeightFraction: 1.15,
     bobAmplitudeFraction: 0.18,
     bobAngularSpeed: 2.4,
+    hueDegrees: 187,
+    saturationFraction: 0.84,
+    valueFraction: 0.95,
   };
 }
-
-/** Bright cyan accent, distinct from the felt/wood/tile cream-caramel palette. */
-const LATEST_DISCARD_INDICATOR_COLOR = new Color(0.15, 0.85, 0.95);
 
 export type LatestDiscardIndicator = {
   readonly entity: Entity;
@@ -47,12 +58,13 @@ export type LatestDiscardIndicator = {
  * bobbing motion.
  */
 export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicator {
-  const material = createHandTileSolidColorMaterial(LATEST_DISCARD_INDICATOR_COLOR);
+  let tuning = createDefaultLatestDiscardIndicatorTuning();
+  const material = createHandTileSolidColorMaterial(
+    getRgbColorFromHsv(tuning.hueDegrees, tuning.saturationFraction, tuning.valueFraction),
+  );
   const entity = new Entity('latest-discard-indicator');
   entity.addComponent(PlayCanvasEntityComponentName.Render, { meshInstances: [] });
   entity.enabled = false;
-
-  let tuning = createDefaultLatestDiscardIndicatorTuning();
 
   function rebuildMesh(): void {
     const mesh = createSquareBipyramidIndicatorMesh(
@@ -66,6 +78,13 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
     }
   }
   rebuildMesh();
+
+  function rebuildColor(): void {
+    setHandTileSolidColorMaterial(
+      material,
+      getRgbColorFromHsv(tuning.hueDegrees, tuning.saturationFraction, tuning.valueFraction),
+    );
+  }
 
   let elapsedSeconds = 0;
   function handleUpdate(deltaTimeSeconds: number): void {
@@ -84,6 +103,7 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
     setTuning: (nextTuning) => {
       tuning = nextTuning;
       rebuildMesh();
+      rebuildColor();
     },
   };
 }
