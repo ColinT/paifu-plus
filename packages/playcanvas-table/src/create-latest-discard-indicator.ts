@@ -19,9 +19,9 @@ export type LatestDiscardIndicatorTuning = {
 
 export function createDefaultLatestDiscardIndicatorTuning(): LatestDiscardIndicatorTuning {
   return {
-    widthFraction: 0.45,
+    widthFraction: 0.3,
     heightFraction: 0.85,
-    floatHeightFraction: 1.4,
+    floatHeightFraction: 1.15,
     bobAmplitudeFraction: 0.18,
     bobAngularSpeed: 2.4,
   };
