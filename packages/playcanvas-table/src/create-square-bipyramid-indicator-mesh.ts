@@ -18,29 +18,29 @@ function pushFlatTriangle(
 }
 
 /**
- * Low-poly square bipyramid: a diamond-footprint square equator (points toward +X, +Z, -X, -Z)
- * with one apex standing straight up (+Y) and one straight down (-Y) — two square pyramids glued
- * base-to-base. Unlike a flat extruded prism, every one of its eight faces is visible and
- * foreshortens correctly from any camera angle, so it reads as a solid 3D marker without needing
- * to billboard. Built the same way as {@link createBeveledDiscardTileMeshes} — a manual triangle
- * soup with per-face normals, not a shared-vertex mesh.
+ * Low-poly square bipyramid: a true square equator (same extent on X and Z, points toward
+ * +X, +Z, -X, -Z) with one apex standing straight up (+Y) and one straight down (-Y) — two square
+ * pyramids glued base-to-base. `width` sizes the square base (point-to-point, both axes equally);
+ * `height` is the top-to-bottom apex-to-apex extent. Unlike a flat extruded prism, every one of
+ * its eight faces is visible and foreshortens correctly from any camera angle, so it reads as a
+ * solid 3D marker without needing to billboard. Built the same way as
+ * {@link createBeveledDiscardTileMeshes} — a manual triangle soup with per-face normals, not a
+ * shared-vertex mesh.
  */
 export function createSquareBipyramidIndicatorMesh(
   device: GraphicsDevice,
   width: number,
   height: number,
-  thickness: number,
 ): Mesh {
-  const halfWidth = width * 0.5;
+  const halfBaseExtent = width * 0.5;
   const halfHeight = height * 0.5;
-  const halfThickness = thickness * 0.5;
 
   const apexTop = new Vec3(0, halfHeight, 0);
   const apexBottom = new Vec3(0, -halfHeight, 0);
-  const equatorFront = new Vec3(0, 0, halfThickness);
-  const equatorRight = new Vec3(halfWidth, 0, 0);
-  const equatorBack = new Vec3(0, 0, -halfThickness);
-  const equatorLeft = new Vec3(-halfWidth, 0, 0);
+  const equatorFront = new Vec3(0, 0, halfBaseExtent);
+  const equatorRight = new Vec3(halfBaseExtent, 0, 0);
+  const equatorBack = new Vec3(0, 0, -halfBaseExtent);
+  const equatorLeft = new Vec3(-halfBaseExtent, 0, 0);
 
   const equatorInOrder: readonly Vec3[] = [equatorFront, equatorRight, equatorBack, equatorLeft];
 

@@ -17,7 +17,6 @@ type LatestDiscardIndicatorSliderField = {
 const LATEST_DISCARD_INDICATOR_SLIDER_FIELDS: readonly LatestDiscardIndicatorSliderField[] = [
   { key: 'widthFraction', label: 'Width', min: 0.1, max: 1.5, step: 0.01 },
   { key: 'heightFraction', label: 'Height', min: 0.1, max: 2, step: 0.01 },
-  { key: 'thicknessFraction', label: 'Thickness', min: 0.02, max: 0.6, step: 0.01 },
   { key: 'floatHeightFraction', label: 'Float height', min: 0, max: 4, step: 0.05 },
   { key: 'bobAmplitudeFraction', label: 'Bob amplitude', min: 0, max: 1, step: 0.01 },
   { key: 'bobAngularSpeed', label: 'Bob speed', min: 0, max: 8, step: 0.1 },

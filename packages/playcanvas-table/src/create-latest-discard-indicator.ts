@@ -5,12 +5,10 @@ import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-nam
 import { DISCARD_TILE_WORLD_THICKNESS, DISCARD_TILE_WORLD_WIDTH } from './table-world-layout.js';
 
 export type LatestDiscardIndicatorTuning = {
-  /** Horizontal (left/right point-to-point) footprint, in discard-tile widths. */
+  /** Square base footprint (point-to-point, both horizontal axes equally), in discard-tile widths. */
   readonly widthFraction: number;
-  /** Vertical (top/bottom point-to-point) extent, in discard-tile widths; the long axis stands upright. */
+  /** Apex-to-apex (top/bottom point-to-point) extent, in discard-tile widths; stands upright. */
   readonly heightFraction: number;
-  /** Prism depth (front/back), in discard-tile widths. */
-  readonly thicknessFraction: number;
   /** Base gap above the discard tile's top face, in discard-tile widths, before bobbing is applied. */
   readonly floatHeightFraction: number;
   /** Bobbing amplitude, in discard-tile widths, applied on top of the base float height. */
@@ -23,7 +21,6 @@ export function createDefaultLatestDiscardIndicatorTuning(): LatestDiscardIndica
   return {
     widthFraction: 0.45,
     heightFraction: 0.85,
-    thicknessFraction: 0.14,
     floatHeightFraction: 1.4,
     bobAmplitudeFraction: 0.18,
     bobAngularSpeed: 2.4,
@@ -62,7 +59,6 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
       app.graphicsDevice,
       DISCARD_TILE_WORLD_WIDTH * tuning.widthFraction,
       DISCARD_TILE_WORLD_WIDTH * tuning.heightFraction,
-      DISCARD_TILE_WORLD_WIDTH * tuning.thicknessFraction,
     );
     const render = entity.render;
     if (render !== undefined) {
