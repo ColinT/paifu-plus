@@ -36,10 +36,6 @@ type DiscardPondPoolSlot = {
   faceMaterial: StandardMaterial | undefined;
 };
 
-export type TableDiscardPondsDebugState = {
-  readonly poolSlotCount: number;
-};
-
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
   readonly latestDiscardIndicator: LatestDiscardIndicator;
@@ -48,7 +44,6 @@ export type TableDiscardPondsSetup = {
     seatIndex: number,
     discardIndex: number,
   ) => Entity | undefined;
-  readonly getDebugState: () => TableDiscardPondsDebugState;
 };
 
 export function createTableDiscardPonds(
@@ -157,16 +152,9 @@ export function createTableDiscardPonds(
     });
   }
 
-  function getDebugState(): TableDiscardPondsDebugState {
-    return {
-      poolSlotCount: pool.length,
-    };
-  }
-
   return {
     setSeatDiscards,
     latestDiscardIndicator,
     getDiscardPoolSlotEntity,
-    getDebugState,
   };
 }

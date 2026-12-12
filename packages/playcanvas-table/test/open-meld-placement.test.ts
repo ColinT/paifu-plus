@@ -13,11 +13,6 @@ import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placemen
 import { DISCARD_TILE_WORLD_WIDTH } from '../src/discard-pond-placement.js';
 import { MeldKind } from '@paifu/game-protocol';
 import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
-import {
-  replaceTableOpenMeldTuningForTest,
-  createDefaultTableOpenMeldTuning,
-  TableOpenMeldTuningKey,
-} from '../src/table-open-meld-tuning.js';
 
 describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
@@ -200,7 +195,7 @@ describe('open meld placement', () => {
     expect(secondAlongPlayerRight).toBeLessThan(firstAlongPlayerRight);
   });
 
-  it('moves the first-called meld further from the hand as the alignment tuning increases', () => {
+  it('keeps the first-called meld fully player-right of the hand row', () => {
     const seatIndex = 0;
     const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
     const normalHandSize = 14;
@@ -216,41 +211,24 @@ describe('open meld placement', () => {
     function alongPlayerRightOf(center: { x: number; z: number }): number {
       return (center.x - seat.x) * basis.playerRight.x + (center.z - seat.z) * basis.playerRight.z;
     }
-
-    const defaultTuning = createDefaultTableOpenMeldTuning();
-    try {
-      replaceTableOpenMeldTuningForTest({
-        ...defaultTuning,
-        [TableOpenMeldTuningKey.AlongPlayerRight]: 0.5,
-      });
-      const nearCenter = getOpenMeldTileCenterWorldXZ(
-        seat.x,
-        seat.z,
-        seatIndex,
-        meld,
-        0,
-        [],
-        normalHandSize,
-      );
-
-      replaceTableOpenMeldTuningForTest({
-        ...defaultTuning,
-        [TableOpenMeldTuningKey.AlongPlayerRight]: 2.5,
-      });
-      const farCenter = getOpenMeldTileCenterWorldXZ(
-        seat.x,
-        seat.z,
-        seatIndex,
-        meld,
-        0,
-        [],
-        normalHandSize,
-      );
-
-      expect(alongPlayerRightOf(farCenter)).toBeGreaterThan(alongPlayerRightOf(nearCenter));
-    } finally {
-      replaceTableOpenMeldTuningForTest(defaultTuning);
-    }
+    const meldCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      meld,
+      0,
+      [],
+      normalHandSize,
+    );
+    const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
+      0,
+      normalHandSize,
+      true,
+      normalHandSize,
+    );
+    const handPlayerRightEdge = rightHandAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
+    const meldLeadingEdge = alongPlayerRightOf(meldCenter) - DISCARD_TILE_WORLD_WIDTH * 0.5;
+    expect(meldLeadingEdge).toBeGreaterThanOrEqual(handPlayerRightEdge - 1e-5);
   });
 
   it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {

@@ -24,17 +24,11 @@ import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
-import {
-  createLatestDiscardIndicatorDebugPanel,
-  type LatestDiscardIndicatorDebugState,
-} from './create-latest-discard-indicator-debug-panel.js';
-import { createOpenMeldAlignmentDebugPanel } from './create-open-meld-alignment-debug-panel.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
 import { createTableSeatOpenMelds } from './create-table-seat-open-melds.js';
 import {
   getLatestDiscardIndicatorAnchor,
   setLatestDiscardIndicatorAnchor,
-  type LatestDiscardIndicatorAnchor,
 } from './latest-discard-tracking.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
@@ -146,44 +140,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-  let latestDiscardIndicatorAnchor: LatestDiscardIndicatorAnchor | null = null;
-  function getLatestDiscardIndicatorDebugState(): LatestDiscardIndicatorDebugState {
-    return {
-      latestDiscardAnchor: latestDiscardIndicatorAnchor,
-      poolSlotCount: discardPonds.getDebugState().poolSlotCount,
-    };
-  }
-  const latestDiscardIndicatorDebugPanel = createLatestDiscardIndicatorDebugPanel(
-    app,
-    canvas,
-    discardPonds.latestDiscardIndicator,
-    getLatestDiscardIndicatorDebugState,
-  );
-  let lastRenderedViewModel: TableViewModel | null = null;
-  function reapplyOpenMeldAlignment(): void {
-    if (lastRenderedViewModel === null) {
-      return;
-    }
-    seatOpenMelds.setAllSeatsOpenMelds(
-      lastRenderedViewModel.seats,
-      lastRenderedViewModel.rulesetId,
-    );
-    latestDiscardIndicatorAnchor = getLatestDiscardIndicatorAnchor(
-      lastRenderedViewModel.seats,
-      lastRenderedViewModel.latestDiscardOrCall,
-    );
-    setLatestDiscardIndicatorAnchor(
-      discardPonds.latestDiscardIndicator,
-      latestDiscardIndicatorAnchor,
-      discardPonds.getDiscardPoolSlotEntity,
-      seatOpenMelds.getOpenMeldPoolSlotEntity,
-    );
-  }
-  const openMeldAlignmentDebugPanel = createOpenMeldAlignmentDebugPanel(
-    canvas,
-    reapplyOpenMeldAlignment,
-  );
-
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
       options.onDiscardTile?.(tileId);
@@ -217,7 +173,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   }
 
   function setSceneForViewModel(viewModel: TableViewModel): void {
-    lastRenderedViewModel = viewModel;
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     setTableCameraView();
     compassDisplay.update(viewModel);
@@ -230,13 +185,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     seatHands.setSeatHands(viewModel.seats, viewModel.rulesetId);
     seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
     // Resolved after both pools update above, since the anchor may point at either one.
-    latestDiscardIndicatorAnchor = getLatestDiscardIndicatorAnchor(
-      viewModel.seats,
-      viewModel.latestDiscardOrCall,
-    );
     setLatestDiscardIndicatorAnchor(
       discardPonds.latestDiscardIndicator,
-      latestDiscardIndicatorAnchor,
+      getLatestDiscardIndicatorAnchor(viewModel.seats, viewModel.latestDiscardOrCall),
       discardPonds.getDiscardPoolSlotEntity,
       seatOpenMelds.getOpenMeldPoolSlotEntity,
     );
@@ -256,8 +207,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     destroy: () => {
       viewModelSubscription.unsubscribe();
       resizeObserver.disconnect();
-      latestDiscardIndicatorDebugPanel.destroy();
-      openMeldAlignmentDebugPanel.destroy();
       tileTextureCache.destroy();
       app.destroy();
     },
