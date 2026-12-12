@@ -150,12 +150,18 @@ export function createTableDiscardPonds(
   }
 
   function setSeatDiscards(seats: readonly TableSeatView[]): void {
+    const previousCountsBeforeUpdate = [...previousDiscardCountBySeat];
     latestDiscardLocation = getNextLatestDiscardLocation(
       seats,
       previousDiscardCountBySeat,
       latestDiscardLocation,
     );
     const discardCountBySeat = getDiscardCountBySeat(seats);
+    console.debug('[latest-discard-debug]', {
+      previousDiscardCountBySeat: previousCountsBeforeUpdate,
+      discardCountBySeat,
+      latestDiscardLocation,
+    });
     seats.forEach((seat, seatIndex) => {
       previousDiscardCountBySeat[seatIndex] = discardCountBySeat[seatIndex];
       const seatPosition = getSeatPosition(seatIndex);
