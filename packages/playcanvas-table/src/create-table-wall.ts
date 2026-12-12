@@ -1,6 +1,8 @@
 import { Entity, type Vec3 } from 'playcanvas';
+import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from '@paifu/game-protocol';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
-import { COMPASS_SEAT_WORLD_POSITIONS } from './table-world-layout.js';
+import { getCompassSeatWorldPosition } from './table-world-layout.js';
+import { getCompassOrderIndexForOriginalSeat } from './original-seat-compass-order.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
 import { type WallTileMaterials } from './set-wall-tile-materials.js';
 import {
@@ -10,7 +12,6 @@ import {
   getWallTileLocalEulerAngles,
   getWallTileLocalPosition,
   isWallSlotRemaining,
-  WALL_SIDE_COUNT,
   WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
   WallTileLayer,
@@ -24,7 +25,10 @@ type WallPoolSlot = {
 };
 
 export type TableWallSetup = {
-  readonly setWallBreak: (breakSideIndex: number, breakStackIndexFromPlayerRight: number) => void;
+  readonly setWallBreak: (
+    breakOriginalSeat: OriginalSeat,
+    breakStackIndexFromPlayerRight: number,
+  ) => void;
   readonly setWallRemaining: (wallRemaining: number) => void;
 };
 
@@ -41,22 +45,20 @@ function setWallTileTransform(
 
 export function createTableWall(
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
-  getSeatAnchor: (seatIndex: number) => Entity,
+  getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
 ): TableWallSetup {
   const pool: WallPoolSlot[] = [];
   const layers = [WallTileLayer.Bottom, WallTileLayer.Top];
 
-  for (let sideIndex = 0; sideIndex < WALL_SIDE_COUNT; sideIndex += 1) {
-    const seatPosition = COMPASS_SEAT_WORLD_POSITIONS[sideIndex];
-    if (seatPosition === undefined) {
-      throw new Error(`Wall side index ${sideIndex} is out of range.`);
-    }
-    const seatAnchor = getSeatAnchor(sideIndex);
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const sideIndex = getCompassOrderIndexForOriginalSeat(originalSeat);
+    const seatPosition = getCompassSeatWorldPosition(originalSeat);
+    const seatAnchor = getSeatAnchor(originalSeat);
     for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
       for (const layerIndex of layers) {
         const build = createWallTile3D(sharedDiscardMeshes);
         const entity = build.root;
-        entity.name = `wall-${sideIndex}-${stackIndex}-${layerIndex}`;
+        entity.name = `wall-${originalSeat}-${stackIndex}-${layerIndex}`;
         entity.enabled = false;
         setWallTileTransform(entity, seatPosition, stackIndex, layerIndex);
         seatAnchor.addChild(entity);
@@ -71,9 +73,12 @@ export function createTableWall(
 
   let wallBreakRotationOffset = 0;
 
-  function setWallBreak(breakSideIndex: number, breakStackIndexFromPlayerRight: number): void {
+  function setWallBreak(
+    breakOriginalSeat: OriginalSeat,
+    breakStackIndexFromPlayerRight: number,
+  ): void {
     wallBreakRotationOffset = getWallBreakRotationOffset(
-      breakSideIndex,
+      getCompassOrderIndexForOriginalSeat(breakOriginalSeat),
       breakStackIndexFromPlayerRight,
     );
   }

@@ -1,3 +1,5 @@
+import { OriginalSeat } from '@paifu/game-protocol';
+
 export enum TableSeatHandSeatTuningKey {
   AlongPlayerRight = 'alongPlayerRight',
   AlongTowardSeat = 'alongTowardSeat',
@@ -11,10 +13,8 @@ export type TableSeatHandSeatTuningPlacement = Record<TableSeatHandSeatTuningKey
 
 export type TableSeatHandTuningValues = {
   readonly rowOffsetAlongTowardSeat: number;
-  readonly seatPlacementByCompassIndex: readonly TableSeatHandSeatTuningPlacement[];
+  readonly seatPlacementByOriginalSeat: Record<OriginalSeat, TableSeatHandSeatTuningPlacement>;
 };
-
-const COMPASS_SEAT_COUNT = 4;
 
 /** Negative pulls the row toward the table center (just outside the wall). */
 const DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT = -0.3;
@@ -39,42 +39,57 @@ function createDefaultSeatPlacement(): TableSeatHandSeatTuningPlacement {
   };
 }
 
+function createDefaultSeatPlacementRecord(): Record<
+  OriginalSeat,
+  TableSeatHandSeatTuningPlacement
+> {
+  return {
+    [OriginalSeat.East]: createDefaultSeatPlacement(),
+    [OriginalSeat.South]: createDefaultSeatPlacement(),
+    [OriginalSeat.West]: createDefaultSeatPlacement(),
+    [OriginalSeat.North]: createDefaultSeatPlacement(),
+  };
+}
+
 export function createDefaultTableSeatHandTuning(): TableSeatHandTuningValues {
   return {
     rowOffsetAlongTowardSeat: DEFAULT_ROW_OFFSET_ALONG_TOWARD_SEAT,
-    seatPlacementByCompassIndex: Array.from({ length: COMPASS_SEAT_COUNT }, () =>
-      createDefaultSeatPlacement(),
-    ),
+    seatPlacementByOriginalSeat: createDefaultSeatPlacementRecord(),
   };
 }
 
 let tableSeatHandTuningValues = createDefaultTableSeatHandTuning();
 
+function cloneSeatPlacementRecord(
+  seatPlacementByOriginalSeat: Record<OriginalSeat, TableSeatHandSeatTuningPlacement>,
+): Record<OriginalSeat, TableSeatHandSeatTuningPlacement> {
+  return {
+    [OriginalSeat.East]: { ...seatPlacementByOriginalSeat[OriginalSeat.East] },
+    [OriginalSeat.South]: { ...seatPlacementByOriginalSeat[OriginalSeat.South] },
+    [OriginalSeat.West]: { ...seatPlacementByOriginalSeat[OriginalSeat.West] },
+    [OriginalSeat.North]: { ...seatPlacementByOriginalSeat[OriginalSeat.North] },
+  };
+}
+
 export function getTableSeatHandTuningValues(): TableSeatHandTuningValues {
   return {
     rowOffsetAlongTowardSeat: tableSeatHandTuningValues.rowOffsetAlongTowardSeat,
-    seatPlacementByCompassIndex: tableSeatHandTuningValues.seatPlacementByCompassIndex.map(
-      (placement) => ({ ...placement }),
+    seatPlacementByOriginalSeat: cloneSeatPlacementRecord(
+      tableSeatHandTuningValues.seatPlacementByOriginalSeat,
     ),
   };
 }
 
 export function getTableSeatHandSeatTuningPlacement(
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
 ): TableSeatHandSeatTuningPlacement {
-  const placement = tableSeatHandTuningValues.seatPlacementByCompassIndex[compassSeatIndex];
-  if (placement === undefined) {
-    throw new Error(`Compass seat index ${compassSeatIndex} is out of range.`);
-  }
-  return { ...placement };
+  return { ...tableSeatHandTuningValues.seatPlacementByOriginalSeat[originalSeat] };
 }
 
 /** @internal test helper */
 export function replaceTableSeatHandTuningForTest(values: TableSeatHandTuningValues): void {
   tableSeatHandTuningValues = {
     rowOffsetAlongTowardSeat: values.rowOffsetAlongTowardSeat,
-    seatPlacementByCompassIndex: values.seatPlacementByCompassIndex.map((placement) => ({
-      ...placement,
-    })),
+    seatPlacementByOriginalSeat: cloneSeatPlacementRecord(values.seatPlacementByOriginalSeat),
   };
 }

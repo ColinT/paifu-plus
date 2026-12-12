@@ -1,4 +1,5 @@
 import { Quat, Vec3 } from 'playcanvas';
+import type { OriginalSeat } from '@paifu/game-protocol';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
@@ -45,9 +46,9 @@ const SEAT_HAND_TILE_BOUNDING_BOX_XZ_SIGN_PAIRS: readonly (readonly [number, num
 /** PlayCanvas local euler (degrees) for a standing opponent hand tile under the seat anchor. */
 export function getSeatHandTileLocalEulerAnglesForSeat(
   seatPosition: Vec3,
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
 ): Vec3 {
-  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const seatTuning = getTableSeatHandSeatTuningPlacement(originalSeat);
   const discardEuler = getDiscardPondTileEulerAnglesForSeat(seatPosition);
   return new Vec3(
     seatTuning[TableSeatHandSeatTuningKey.StandingPitchDegrees] + discardEuler.x,
@@ -58,9 +59,9 @@ export function getSeatHandTileLocalEulerAnglesForSeat(
 
 export function getSeatHandTileQuaternionForSeat(
   seatPosition: Vec3,
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
 ): Quat {
-  const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, compassSeatIndex);
+  const euler = getSeatHandTileLocalEulerAnglesForSeat(seatPosition, originalSeat);
   return new Quat().setFromEulerAngles(euler.x, euler.y, euler.z);
 }
 
@@ -84,10 +85,10 @@ export function getSeatHandTileLowestLocalYAfterRotation(rotation: Quat): number
   return lowestY;
 }
 
-export function getSeatHandTileFeltLocalY(seatPosition: Vec3, compassSeatIndex: number): number {
-  const rotation = getSeatHandTileQuaternionForSeat(seatPosition, compassSeatIndex);
+export function getSeatHandTileFeltLocalY(seatPosition: Vec3, originalSeat: OriginalSeat): number {
+  const rotation = getSeatHandTileQuaternionForSeat(seatPosition, originalSeat);
   const lowestLocalY = getSeatHandTileLowestLocalYAfterRotation(rotation);
-  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const seatTuning = getTableSeatHandSeatTuningPlacement(originalSeat);
   const feltLocalYOffset = seatTuning[TableSeatHandSeatTuningKey.FeltLocalYOffset];
   return (
     TABLE_FELT_TOP_Y -
@@ -155,7 +156,7 @@ export function getSeatHandSlotOffsetAlongPlayerRight(
 export function getSeatHandTileCenterWorldXZ(
   seatPositionX: number,
   seatPositionZ: number,
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
@@ -163,7 +164,7 @@ export function getSeatHandTileCenterWorldXZ(
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const handTuning = getTableSeatHandTuningValues();
-  const seatTuning = getTableSeatHandSeatTuningPlacement(compassSeatIndex);
+  const seatTuning = getTableSeatHandSeatTuningPlacement(originalSeat);
   const alongPlayerRight =
     getSeatHandSlotOffsetAlongPlayerRight(slotIndex, slotCount, isTsumoSlot, normalHandSize) +
     seatTuning[TableSeatHandSeatTuningKey.AlongPlayerRight];
@@ -178,7 +179,7 @@ export function getSeatHandTileCenterWorldXZ(
 
 export function getSeatHandTileLocalPosition(
   seatPosition: Vec3,
-  compassSeatIndex: number,
+  originalSeat: OriginalSeat,
   slotIndex: number,
   slotCount: number,
   isTsumoSlot: boolean,
@@ -187,12 +188,12 @@ export function getSeatHandTileLocalPosition(
   const center = getSeatHandTileCenterWorldXZ(
     seatPosition.x,
     seatPosition.z,
-    compassSeatIndex,
+    originalSeat,
     slotIndex,
     slotCount,
     isTsumoSlot,
     normalHandSize,
   );
-  const feltLocalY = getSeatHandTileFeltLocalY(seatPosition, compassSeatIndex);
+  const feltLocalY = getSeatHandTileFeltLocalY(seatPosition, originalSeat);
   return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
 }

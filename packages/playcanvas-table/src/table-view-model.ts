@@ -75,9 +75,9 @@ export type TableCompassCenter = {
   readonly diceRoll: TableDiceRoll;
 };
 
-/** Where the dice roll broke the combined wall ring (compass seat index: 0=East .. 3=North). */
+/** Where the dice roll broke the combined wall ring. */
 export type TableWallBreak = {
-  readonly brokenCompassSeatIndex: number;
+  readonly brokenOriginalSeat: OriginalSeat;
   readonly stackIndexFromPlayerRight: number;
 };
 

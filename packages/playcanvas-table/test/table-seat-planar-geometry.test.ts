@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
+import { ORIGINAL_SEATS_COMPASS_ORDER } from '@paifu/game-protocol';
+import { getCompassSeatWorldPosition } from '../src/table-world-layout.js';
 import {
   getTableSeatViewBasisXZ,
   getTableSeatYawDegreesFacingOrigin,
@@ -47,13 +48,11 @@ describe('rotatePlanarXzByYawDegrees', () => {
   const halfWidth = DISCARD_TILE_WORLD_WIDTH * 0.5;
   const halfDepth = DISCARD_TILE_WORLD_DEPTH * 0.5;
   const localOffset = getDiscardTileTopLeftOffsetFromCenterLocal(halfWidth, halfDepth);
-  const seatIndices = [0, 1, 2, 3] as const;
-
-  for (const seatIndex of seatIndices) {
-    it(`seat ${seatIndex} center-to-top-left matches local corner rotated by yaw`, () => {
-      const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
-      const topLeft = getDiscardTileTopLeftWorldXZ(seatIndex, 0, seat.x, seat.z);
-      const center = getDiscardTileCenterWorldXZ(seatIndex, 0, seat.x, seat.z);
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    it(`seat ${originalSeat} center-to-top-left matches local corner rotated by yaw`, () => {
+      const seat = getCompassSeatWorldPosition(originalSeat);
+      const topLeft = getDiscardTileTopLeftWorldXZ(originalSeat, 0, seat.x, seat.z);
+      const center = getDiscardTileCenterWorldXZ(originalSeat, 0, seat.x, seat.z);
       const yawDegrees = getTableSeatYawDegreesFacingOrigin(seat.x, seat.z);
       const rotated = rotatePlanarXzByYawDegrees(
         localOffset.localX,

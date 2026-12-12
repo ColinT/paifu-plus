@@ -78,7 +78,7 @@ describe('getLatestDiscardIndicatorAnchor', () => {
       }),
     ).toEqual({
       kind: LatestDiscardIndicatorAnchorKind.Pond,
-      seatIndex: 1,
+      originalSeat: OriginalSeat.South,
       discardIndex: 4,
     });
   });
@@ -127,7 +127,7 @@ describe('getLatestDiscardIndicatorAnchor', () => {
       }),
     ).toEqual({
       kind: LatestDiscardIndicatorAnchorKind.Pond,
-      seatIndex: 3,
+      originalSeat: OriginalSeat.North,
       discardIndex: 6,
     });
   });
@@ -167,7 +167,7 @@ describe('getLatestDiscardIndicatorAnchor', () => {
       }),
     ).toEqual({
       kind: LatestDiscardIndicatorAnchorKind.Meld,
-      seatIndex: 2,
+      originalSeat: OriginalSeat.West,
       meldIndex: 0,
       tileIndex: 1,
     });

@@ -1,4 +1,5 @@
 import { Vec3 } from 'playcanvas';
+import { OriginalSeat } from '@paifu/game-protocol';
 import {
   getTableDiscardAlignmentSeatOffsetsForSeat,
   getTableDiscardAlignmentTuningValues,
@@ -85,19 +86,24 @@ export {
   rotatePlanarXzByYawDegrees as rotateYawXZ,
 } from './table-seat-planar-geometry.js';
 
+type DiscardPondAnchorCornerSign = {
+  readonly signX: number;
+  readonly signZ: number;
+};
+
 /**
  * Compass chamfer corner on the seat's bottom-left (max towardSeat and max playerLeft). See plan
  * left-adjacent chamfer when facing center: E→SW, S→SE, W→NE, N→NW.
  */
-const DISCARD_POND_ANCHOR_CORNER_SIGN: readonly {
-  readonly signX: number;
-  readonly signZ: number;
-}[] = [
-  { signX: -1, signZ: 1 },
-  { signX: 1, signZ: 1 },
-  { signX: 1, signZ: -1 },
-  { signX: -1, signZ: -1 },
-];
+const DISCARD_POND_ANCHOR_CORNER_SIGN_BY_ORIGINAL_SEAT: Record<
+  OriginalSeat,
+  DiscardPondAnchorCornerSign
+> = {
+  [OriginalSeat.East]: { signX: -1, signZ: 1 },
+  [OriginalSeat.South]: { signX: 1, signZ: 1 },
+  [OriginalSeat.West]: { signX: 1, signZ: -1 },
+  [OriginalSeat.North]: { signX: -1, signZ: -1 },
+};
 
 export function getCompassChamferedCornerWorldXZ(
   cornerSignX: number,
@@ -110,18 +116,17 @@ export function getCompassChamferedCornerWorldXZ(
 }
 
 export function getDiscardPondAnchorWorldXZ(
-  seatIndex: number,
+  originalSeat: OriginalSeat,
   seatPositionX: number,
   seatPositionZ: number,
 ): {
   readonly x: number;
   readonly z: number;
 } {
-  const cornerSign =
-    DISCARD_POND_ANCHOR_CORNER_SIGN[seatIndex] ?? DISCARD_POND_ANCHOR_CORNER_SIGN[0]!;
+  const cornerSign = DISCARD_POND_ANCHOR_CORNER_SIGN_BY_ORIGINAL_SEAT[originalSeat];
   const chamfer = getCompassChamferedCornerWorldXZ(cornerSign.signX, cornerSign.signZ);
   const alignment = getTableDiscardAlignmentTuningValues();
-  const seatOffsets = getTableDiscardAlignmentSeatOffsetsForSeat(seatIndex);
+  const seatOffsets = getTableDiscardAlignmentSeatOffsetsForSeat(originalSeat);
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const seatOffset = getPlanarWorldOffsetFromSeatBasis(
     basis,
@@ -135,13 +140,13 @@ export function getDiscardPondAnchorWorldXZ(
 }
 
 export function getDiscardTileTopLeftWorldXZ(
-  seatIndex: number,
+  originalSeat: OriginalSeat,
   discardIndex: number,
   seatPositionX: number,
   seatPositionZ: number,
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
-  const anchor = getDiscardPondAnchorWorldXZ(seatIndex, seatPositionX, seatPositionZ);
+  const anchor = getDiscardPondAnchorWorldXZ(originalSeat, seatPositionX, seatPositionZ);
   const gridCell = getDiscardPondGridColumnRow(discardIndex);
   const columnPitch = getDiscardColumnPitchWorld();
   const rowPitch = getDiscardRowPitchWorld();
@@ -157,14 +162,14 @@ export function getDiscardTileTopLeftWorldXZ(
 }
 
 export function getDiscardTileCenterWorldXZ(
-  seatIndex: number,
+  originalSeat: OriginalSeat,
   discardIndex: number,
   seatPositionX: number,
   seatPositionZ: number,
 ): { readonly x: number; readonly z: number } {
   const basis = getTableSeatViewBasisXZ(seatPositionX, seatPositionZ);
   const topLeft = getDiscardTileTopLeftWorldXZ(
-    seatIndex,
+    originalSeat,
     discardIndex,
     seatPositionX,
     seatPositionZ,
@@ -196,12 +201,12 @@ export function getDiscardPondTileFeltLocalY(seatPositionY: number): number {
 }
 
 export function getDiscardPondTileLocalPosition(
-  seatIndex: number,
+  originalSeat: OriginalSeat,
   seatPosition: Vec3,
   discardIndex: number,
 ): Vec3 {
   const center = getDiscardTileCenterWorldXZ(
-    seatIndex,
+    originalSeat,
     discardIndex,
     seatPosition.x,
     seatPosition.z,
