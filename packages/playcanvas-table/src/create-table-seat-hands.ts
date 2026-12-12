@@ -146,7 +146,12 @@ export function createTableSeatHands(
       }
       const concealedHand = seat.concealedHand;
       const slotCount = concealedHand.length;
-      const isTsumoSlot = slotCount >= normalHandSize;
+      const openMeldTileCount = seat.openMelds.reduce(
+        (totalTileCount, meld) => totalTileCount + meld.tiles.length,
+        0,
+      );
+      const isTsumoSlot =
+        slotCount + openMeldTileCount >= normalHandSize && !seat.isAwaitingDiscardAfterCall;
       const seatPosition = getCompassSeatWorldPosition(originalSeat);
       concealedHand.forEach((concealedSlot, slotIndex) => {
         const poolSlot = ensurePoolSlot(originalSeat, slotIndex);

@@ -335,3 +335,25 @@ export function getLatestDiscardOrCallLocationForKyoku(
     }
   }
 }
+
+/**
+ * Whether `originalSeat` is sitting in {@link KyokuTurnPhase.Discard} right now because it just
+ * won an open call (pon / chi) — not because it drew a tile from the wall. A seat's concealed
+ * tile count plus its open-meld tile count reaches the complete hand size in both cases, so
+ * callers that render a "newly drawn" tile (tsumo gap, draw-in animation) must check this first
+ * and skip that treatment when it is `true`.
+ */
+export function getIsAwaitingDiscardAfterCallForSeat(
+  kyoku: Kyoku,
+  originalSeat: OriginalSeat,
+): boolean {
+  if (kyoku.phase !== KyokuTurnPhase.Discard || kyoku.turnOriginalSeat !== originalSeat) {
+    return false;
+  }
+  const latestDiscardOrCall = kyoku.latestDiscardOrCall;
+  return (
+    latestDiscardOrCall !== null &&
+    latestDiscardOrCall.kind === LatestDiscardOrCallLocationKind.Meld &&
+    latestDiscardOrCall.seat === originalSeat
+  );
+}

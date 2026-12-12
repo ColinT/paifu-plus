@@ -5,6 +5,7 @@ import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
   type Player,
+  getIsAwaitingDiscardAfterCallForSeat,
   getLatestDiscardOrCallLocationForKyoku,
   getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
@@ -76,6 +77,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       slotKind: HandTileSlotKind.Concealed,
     });
   }
+  const kyoku = matchHand.kyoku;
   const selfSeatState =
     snapshot.seats[ORIGINAL_SEATS_COMPASS_ORDER.indexOf(matchHand.selfOriginalSeat)];
   const selfMelds = selfSeatState?.occupied === true ? selfSeatState.player.melds : [];
@@ -84,8 +86,16 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     0,
   );
   const selfCompleteHandSize = getCompleteHandSizeForRulesetId(snapshot.rulesetId, selfMelds);
+  const isSelfAwaitingDiscardAfterCall = getIsAwaitingDiscardAfterCallForSeat(
+    kyoku,
+    matchHand.selfOriginalSeat,
+  );
   const tsumoIndex = handTiles.length - 1;
-  if (handTiles.length + selfOpenMeldTileCount >= selfCompleteHandSize && tsumoIndex >= 0) {
+  if (
+    handTiles.length + selfOpenMeldTileCount >= selfCompleteHandSize &&
+    tsumoIndex >= 0 &&
+    !isSelfAwaitingDiscardAfterCall
+  ) {
     const tsumoTile = handTiles[tsumoIndex];
     handTiles[tsumoIndex] = {
       ...tsumoTile,
@@ -93,7 +103,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     };
   }
 
-  const kyoku = matchHand.kyoku;
   const roundWind = getRoundWindForRoundIndex(kyoku.round);
   const roundWindLabel = getWindDisplayLabel(roundWind);
   const handInRound = getRoundHandDisplayNumber(kyoku.round, kyoku.dealerOriginalSeat);
@@ -114,6 +123,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     const seatWindLabel = getWindDisplayLabel(seatWind);
     const isDealer = originalSeat === kyoku.dealerOriginalSeat;
     const isSelfSeat = originalSeat === matchHand.selfOriginalSeat;
+    const isAwaitingDiscardAfterCall = getIsAwaitingDiscardAfterCallForSeat(kyoku, originalSeat);
     if (!seatState?.occupied) {
       return {
         originalSeat,
@@ -128,6 +138,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
         discards: [],
         concealedHand: [],
         openMelds: [],
+        isAwaitingDiscardAfterCall,
       };
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
@@ -147,6 +158,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       discards,
       concealedHand: getTableSeatConcealedHandForPlayer(seatState.player, isSelfSeat),
       openMelds: mapPlayerOpenMeldsForTable(seatState.player, openCallTilePlacementMode),
+      isAwaitingDiscardAfterCall,
     };
   });
 

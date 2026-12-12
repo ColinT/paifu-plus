@@ -99,6 +99,7 @@ export { parseMatchSnapshot } from './parse-match-snapshot.js';
 export { parseHandEnd, parseHandEndInCatalog } from './parse-hand-end.js';
 export {
   parseKyoku,
+  getIsAwaitingDiscardAfterCallForSeat,
   getLatestDiscardOrCallLocationForKyoku,
   LatestDiscardOrCallLocationKind,
   type LatestDiscardOrCallLocation,
