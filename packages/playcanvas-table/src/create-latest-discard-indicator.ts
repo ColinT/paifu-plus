@@ -1,5 +1,5 @@
 import { Color, Entity, MeshInstance, type AppBase } from 'playcanvas';
-import { createRhomboidIndicatorMesh } from './create-rhomboid-indicator-mesh.js';
+import { createSquareBipyramidIndicatorMesh } from './create-square-bipyramid-indicator-mesh.js';
 import { createHandTileSolidColorMaterial } from './hand-tile-materials.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { DISCARD_TILE_WORLD_THICKNESS, DISCARD_TILE_WORLD_WIDTH } from './table-world-layout.js';
@@ -40,12 +40,14 @@ export type LatestDiscardIndicator = {
 };
 
 /**
- * Small floating rhomboid (diamond prism, long axis standing vertical) that marks the single most
- * recently played discard, across every seat. It is centered on top of the discard tile and bobs
- * continuously up and down; it does not billboard, so it keeps whatever yaw the discard tile's
- * pool slot has (same as every other tile on that pond). The caller owns reparenting it onto the
- * current discard tile's pool slot and toggling {@link Entity.enabled}; this factory only builds
- * the mesh, material, entity, and bobbing motion.
+ * Small floating square bipyramid (two square pyramids glued base-to-base, apexes standing
+ * vertical) that marks the single most recently played discard, across every seat. It is
+ * centered on top of the discard tile and bobs continuously up and down; it does not billboard,
+ * so it keeps whatever yaw the discard tile's pool slot has (same as every other tile on that
+ * pond) — its square-bipyramid shape foreshortens correctly from any angle without needing to
+ * face the camera. The caller owns reparenting it onto the current discard tile's pool slot and
+ * toggling {@link Entity.enabled}; this factory only builds the mesh, material, entity, and
+ * bobbing motion.
  */
 export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicator {
   const material = createHandTileSolidColorMaterial(LATEST_DISCARD_INDICATOR_COLOR);
@@ -56,7 +58,7 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
   let tuning = createDefaultLatestDiscardIndicatorTuning();
 
   function rebuildMesh(): void {
-    const mesh = createRhomboidIndicatorMesh(
+    const mesh = createSquareBipyramidIndicatorMesh(
       app.graphicsDevice,
       DISCARD_TILE_WORLD_WIDTH * tuning.widthFraction,
       DISCARD_TILE_WORLD_WIDTH * tuning.heightFraction,

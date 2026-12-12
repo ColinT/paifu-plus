@@ -1,7 +1,7 @@
 import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from '@paifu/game-protocol';
 import type { TableSeatView } from './table-view-model.js';
 
-/** Which pool slot the floating rhomboid currently marks; `null` when no discard is known. */
+/** Which pool slot the floating indicator currently marks; `null` when no discard is known. */
 export type LatestDiscardLocation = {
   readonly seatIndex: number;
   readonly discardIndex: number;
