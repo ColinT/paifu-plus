@@ -24,6 +24,14 @@ const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 
 const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 
+/**
+ * No ruleset in this project lets a seat call more than 4 open melds (every meld replaces one of
+ * the 4 concealed sets a complete hand needs). Reserving space for this many up front — see
+ * {@link getOpenMeldCornerAlongPlayerRight} — is what keeps the first-called meld's corner anchor
+ * fixed regardless of how many melds actually end up getting called.
+ */
+const MAXIMUM_OPEN_MELD_COUNT_PER_SEAT = 4;
+
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
 /** Tight gap between tiles in one open meld (discard ponds use a wider column pitch). */
@@ -68,6 +76,32 @@ function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize: numbe
     normalHandSize,
   );
   return rightHandTileCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
+}
+
+/**
+ * Fixed table-relative anchor for the first-called meld's outer (away-from-hand) edge — a
+ * reserved distance from the hand row that fits {@link MAXIMUM_OPEN_MELD_COUNT_PER_SEAT} melds of
+ * the largest possible footprint (every real pon/chi is 3 tiles: two face-up, one rotated called
+ * tile). Reserving the worst case up front, rather than measuring this seat's actual melds, means
+ * the corner position never depends on how many melds this seat has actually called — see
+ * {@link getOpenMeldSetStartAlongPlayerRight}.
+ */
+function getOpenMeldCornerAlongPlayerRight(normalHandSize: number): number {
+  const handRowPlayerRightEdgeAlongPlayerRight =
+    getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize);
+  const maximumMeldSpan = getOpenMeldSetSpanAlongPlayerRight([
+    { orientation: TableOpenMeldTileOrientation.FaceUp },
+    { orientation: TableOpenMeldTileOrientation.CalledInPlane },
+    { orientation: TableOpenMeldTileOrientation.FaceUp },
+  ]);
+  const reservedSpanForMaximumMelds =
+    MAXIMUM_OPEN_MELD_COUNT_PER_SEAT * maximumMeldSpan +
+    (MAXIMUM_OPEN_MELD_COUNT_PER_SEAT - 1) * OPEN_MELD_GAP_BETWEEN_SETS;
+  return (
+    handRowPlayerRightEdgeAlongPlayerRight +
+    OPEN_MELD_GAP_BEYOND_HAND_ROW +
+    reservedSpanForMaximumMelds
+  );
 }
 
 function getOpenMeldRowTowardSeatBackEdge(
@@ -121,27 +155,27 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
 }
 
 /**
- * Melds lay out inside-out in call order: the first-called meld sits right next to the hand row
- * and stays there for the rest of the hand, and each later meld is pushed one span further out,
- * so scanning from the hand toward the outer edge reads oldest to newest. This keeps every
- * already-placed meld fixed as new melds are called, instead of shifting outward (and off the
- * table) every time. `meldsNearerHandInSeat` is every meld in this seat called before the one
- * being placed — the melds already occupying the space between the hand row and this one.
+ * Melds lay out outside-in in call order: the first-called meld's outer edge sits fixed at the
+ * table corner (see {@link getOpenMeldCornerAlongPlayerRight}) and stays there for the rest of
+ * the hand, and each later meld fills the space between it and the hand row, one span closer in
+ * — so scanning from the corner toward the hand reads oldest to newest. Because the corner is a
+ * fixed reservation (not derived from this seat's actual meld count), the first-called meld
+ * never moves as new melds are called. `earlierCalledMeldsInSeat` is every meld in this seat
+ * called before the one being placed — the melds already occupying the space between the corner
+ * and this one.
  */
 function getOpenMeldSetStartAlongPlayerRight(
-  handRowPlayerRightEdgeAlongPlayerRight: number,
+  cornerAlongPlayerRight: number,
   meldTuningAlongPlayerRight: number,
-  meldsNearerHandInSeat: readonly TableOpenMeld[],
+  meld: TableOpenMeld,
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
 ): number {
-  let meldSetStart =
-    handRowPlayerRightEdgeAlongPlayerRight +
-    OPEN_MELD_GAP_BEYOND_HAND_ROW +
-    meldTuningAlongPlayerRight;
-  for (const nearerMeld of meldsNearerHandInSeat) {
-    meldSetStart +=
-      getOpenMeldSetSpanAlongPlayerRight(nearerMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
+  let meldFarEdge = cornerAlongPlayerRight + meldTuningAlongPlayerRight;
+  for (const earlierMeld of earlierCalledMeldsInSeat) {
+    meldFarEdge -=
+      getOpenMeldSetSpanAlongPlayerRight(earlierMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
   }
-  return meldSetStart;
+  return meldFarEdge - getOpenMeldSetSpanAlongPlayerRight(meld.tiles);
 }
 
 export function getOpenMeldTileCenterWorldXZ(
@@ -150,16 +184,16 @@ export function getOpenMeldTileCenterWorldXZ(
   compassSeatIndex: number,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
-  meldsNearerHandInSeat: readonly TableOpenMeld[],
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
-  const handRowPlayerRightEdgeAlongPlayerRight =
-    getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize);
+  const cornerAlongPlayerRight = getOpenMeldCornerAlongPlayerRight(normalHandSize);
   const meldTuning = getTableOpenMeldTuningValues();
   const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
-    handRowPlayerRightEdgeAlongPlayerRight,
+    cornerAlongPlayerRight,
     meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
-    meldsNearerHandInSeat,
+    meld,
+    earlierCalledMeldsInSeat,
   );
   const tileAlongPlayerRight =
     meldSetStartAlongPlayerRight +
@@ -193,7 +227,7 @@ export function getOpenMeldTileLocalPosition(
   compassSeatIndex: number,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
-  meldsNearerHandInSeat: readonly TableOpenMeld[],
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
   normalHandSize: number,
 ): Vec3 {
   const center = getOpenMeldTileCenterWorldXZ(
@@ -202,7 +236,7 @@ export function getOpenMeldTileLocalPosition(
     compassSeatIndex,
     meld,
     tileIndexInMeld,
-    meldsNearerHandInSeat,
+    earlierCalledMeldsInSeat,
     normalHandSize,
   );
   return new Vec3(

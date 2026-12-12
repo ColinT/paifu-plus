@@ -132,7 +132,7 @@ export function createTableSeatOpenMelds(
     poolSlot: OpenMeldPoolSlot,
     meld: TableOpenMeld,
     tileIndex: number,
-    meldsNearerHandInSeat: readonly TableOpenMeld[],
+    earlierCalledMeldsInSeat: readonly TableOpenMeld[],
     compassSeatIndex: number,
     seatPosition: Vec3,
     normalHandSize: number,
@@ -147,7 +147,7 @@ export function createTableSeatOpenMelds(
         compassSeatIndex,
         meld,
         tileIndex,
-        meldsNearerHandInSeat,
+        earlierCalledMeldsInSeat,
         normalHandSize,
       ),
     );
@@ -169,11 +169,12 @@ export function createTableSeatOpenMelds(
       const openMelds = seat.openMelds;
       const seatPosition = getSeatPosition(seatIndex);
       openMelds.forEach((meld, meldIndex) => {
-        // The first-called meld sits right next to the hand row and stays there; each later meld
-        // is pushed one span further out, beyond the span of every meld called before it — see
-        // getOpenMeldSetStartAlongPlayerRight. This keeps every already-placed meld fixed in
-        // place as new melds are called, instead of shifting outward (and off the table).
-        const meldsNearerHandInSeat = openMelds.slice(0, meldIndex);
+        // The first-called meld's outer edge sits fixed at the table corner and stays there for
+        // the rest of the hand; each later meld fills the space between it and the hand row, one
+        // span closer in, beyond the span of every meld called before it — see
+        // getOpenMeldSetStartAlongPlayerRight. The corner position never depends on how many
+        // melds this seat has, so the first-called meld never shifts as new melds are called.
+        const earlierCalledMeldsInSeat = openMelds.slice(0, meldIndex);
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.entity.enabled = true;
@@ -181,7 +182,7 @@ export function createTableSeatOpenMelds(
             poolSlot,
             meld,
             tileIndex,
-            meldsNearerHandInSeat,
+            earlierCalledMeldsInSeat,
             seatIndex,
             seatPosition,
             normalHandSize,
