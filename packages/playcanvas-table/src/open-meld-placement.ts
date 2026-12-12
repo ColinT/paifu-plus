@@ -63,7 +63,7 @@ export function getOpenMeldTileCenterAlongTowardSeat(
  */
 function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize: number): number {
   const rightHandTileCenterAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-    0,
+    normalHandSize - 1,
     normalHandSize,
     true,
     normalHandSize,
