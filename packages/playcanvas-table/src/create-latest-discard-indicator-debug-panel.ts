@@ -1,3 +1,4 @@
+import type { AppBase } from 'playcanvas';
 import {
   createDefaultLatestDiscardIndicatorTuning,
   type LatestDiscardIndicator,
@@ -32,6 +33,7 @@ export type LatestDiscardIndicatorDebugPanel = {
  * {@link LatestDiscardIndicatorDebugPanel.destroy}.
  */
 export function createLatestDiscardIndicatorDebugPanel(
+  app: AppBase,
   canvas: HTMLCanvasElement,
   indicator: LatestDiscardIndicator,
 ): LatestDiscardIndicatorDebugPanel {
@@ -52,6 +54,27 @@ export function createLatestDiscardIndicatorDebugPanel(
   heading.style.fontWeight = 'bold';
   heading.style.marginBottom = '6px';
   panel.appendChild(heading);
+
+  const statusLine = document.createElement('div');
+  statusLine.style.marginBottom = '6px';
+  statusLine.style.opacity = '0.85';
+  statusLine.style.whiteSpace = 'pre';
+  panel.appendChild(statusLine);
+
+  function formatStatusLine(): string {
+    const entity = indicator.entity;
+    const position = entity.getPosition();
+    const parentName = entity.parent?.name ?? '(unparented)';
+    const coordinates = `${position.x.toFixed(2)}, ${position.y.toFixed(2)}, ${position.z.toFixed(2)}`;
+    return `enabled: ${entity.enabled}\nparent: ${parentName}\nworld pos: ${coordinates}`;
+  }
+
+  let statusAnimationFrameId: number | undefined;
+  function updateStatusLine(): void {
+    statusLine.textContent = formatStatusLine();
+    statusAnimationFrameId = requestAnimationFrame(updateStatusLine);
+  }
+  updateStatusLine();
 
   function getCurrentTuning(): LatestDiscardIndicatorTuning {
     return indicator.getTuning();
@@ -124,12 +147,26 @@ export function createLatestDiscardIndicatorDebugPanel(
     }
   }
 
+  const forceShowButton = document.createElement('button');
+  forceShowButton.textContent = 'Force show at table center';
+  forceShowButton.style.marginTop = '4px';
+  forceShowButton.style.marginLeft = '4px';
+  forceShowButton.addEventListener('click', () => {
+    app.root.addChild(indicator.entity);
+    indicator.entity.setPosition(0, 1, 0);
+    indicator.entity.enabled = true;
+  });
+
   panel.appendChild(resetButton);
+  panel.appendChild(forceShowButton);
   renderRows();
   (canvas.parentElement ?? document.body).appendChild(panel);
 
   return {
     destroy: () => {
+      if (statusAnimationFrameId !== undefined) {
+        cancelAnimationFrame(statusAnimationFrameId);
+      }
       panel.remove();
     },
   };

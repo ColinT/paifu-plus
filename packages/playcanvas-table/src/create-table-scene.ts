@@ -128,6 +128,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     sharedDiscardMeshes,
   );
   const latestDiscardIndicatorDebugPanel = createLatestDiscardIndicatorDebugPanel(
+    app,
     canvas,
     discardPonds.latestDiscardIndicator,
   );
