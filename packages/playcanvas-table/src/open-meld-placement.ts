@@ -24,14 +24,6 @@ const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 
 const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 
-/**
- * No ruleset in this project lets a seat call more than 4 open melds (every meld replaces one of
- * the 4 concealed sets a complete hand needs). Reserving space for this many up front — see
- * {@link getOpenMeldCornerAlongPlayerRight} — is what keeps the first-called meld's corner anchor
- * fixed regardless of how many melds actually end up getting called.
- */
-const MAXIMUM_OPEN_MELD_COUNT_PER_SEAT = 4;
-
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
 /** Tight gap between tiles in one open meld (discard ponds use a wider column pitch). */
@@ -79,28 +71,22 @@ function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize: numbe
 }
 
 /**
- * Fixed table-relative anchor for the first-called meld's outer (away-from-hand) edge — a
- * reserved distance from the hand row that fits {@link MAXIMUM_OPEN_MELD_COUNT_PER_SEAT} melds of
- * the largest possible footprint (every real pon/chi is 3 tiles: two face-up, one rotated called
- * tile). Reserving the worst case up front, rather than measuring this seat's actual melds, means
- * the corner position never depends on how many melds this seat has actually called — see
- * {@link getOpenMeldSetStartAlongPlayerRight}.
+ * Fixed table-relative anchor for the first-called meld's outer (away-from-hand) edge: the hand
+ * row's player-right edge, plus a base gap, plus
+ * {@link TableOpenMeldTuningKey.AlongPlayerRight} (live-tunable — see the open meld alignment
+ * debug panel). Deliberately independent of how many melds this seat has actually called, so the
+ * corner never moves as new melds come in — see {@link getOpenMeldSetStartAlongPlayerRight}.
  */
-function getOpenMeldCornerAlongPlayerRight(normalHandSize: number): number {
+function getOpenMeldCornerAlongPlayerRight(
+  normalHandSize: number,
+  meldTuningAlongPlayerRight: number,
+): number {
   const handRowPlayerRightEdgeAlongPlayerRight =
     getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize);
-  const maximumMeldSpan = getOpenMeldSetSpanAlongPlayerRight([
-    { orientation: TableOpenMeldTileOrientation.FaceUp },
-    { orientation: TableOpenMeldTileOrientation.CalledInPlane },
-    { orientation: TableOpenMeldTileOrientation.FaceUp },
-  ]);
-  const reservedSpanForMaximumMelds =
-    MAXIMUM_OPEN_MELD_COUNT_PER_SEAT * maximumMeldSpan +
-    (MAXIMUM_OPEN_MELD_COUNT_PER_SEAT - 1) * OPEN_MELD_GAP_BETWEEN_SETS;
   return (
     handRowPlayerRightEdgeAlongPlayerRight +
     OPEN_MELD_GAP_BEYOND_HAND_ROW +
-    reservedSpanForMaximumMelds
+    meldTuningAlongPlayerRight
   );
 }
 
@@ -166,11 +152,10 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
  */
 function getOpenMeldSetStartAlongPlayerRight(
   cornerAlongPlayerRight: number,
-  meldTuningAlongPlayerRight: number,
   meld: TableOpenMeld,
   earlierCalledMeldsInSeat: readonly TableOpenMeld[],
 ): number {
-  let meldFarEdge = cornerAlongPlayerRight + meldTuningAlongPlayerRight;
+  let meldFarEdge = cornerAlongPlayerRight;
   for (const earlierMeld of earlierCalledMeldsInSeat) {
     meldFarEdge -=
       getOpenMeldSetSpanAlongPlayerRight(earlierMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
@@ -187,11 +172,13 @@ export function getOpenMeldTileCenterWorldXZ(
   earlierCalledMeldsInSeat: readonly TableOpenMeld[],
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
-  const cornerAlongPlayerRight = getOpenMeldCornerAlongPlayerRight(normalHandSize);
   const meldTuning = getTableOpenMeldTuningValues();
+  const cornerAlongPlayerRight = getOpenMeldCornerAlongPlayerRight(
+    normalHandSize,
+    meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
+  );
   const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
     cornerAlongPlayerRight,
-    meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
     meld,
     earlierCalledMeldsInSeat,
   );

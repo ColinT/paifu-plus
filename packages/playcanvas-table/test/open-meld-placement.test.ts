@@ -13,6 +13,11 @@ import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placemen
 import { DISCARD_TILE_WORLD_WIDTH } from '../src/discard-pond-placement.js';
 import { MeldKind } from '@paifu/game-protocol';
 import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
+import {
+  replaceTableOpenMeldTuningForTest,
+  createDefaultTableOpenMeldTuning,
+  TableOpenMeldTuningKey,
+} from '../src/table-open-meld-tuning.js';
 
 describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
@@ -195,44 +200,57 @@ describe('open meld placement', () => {
     expect(secondAlongPlayerRight).toBeLessThan(firstAlongPlayerRight);
   });
 
-  it('reserves room for the maximum possible meld count, so a full 4-meld hand never overlaps the hand row', () => {
+  it('moves the first-called meld further from the hand as the alignment tuning increases', () => {
     const seatIndex = 0;
     const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
     const normalHandSize = 14;
-    const pon = (tileId: TileId): TableOpenMeld => ({
+    const meld: TableOpenMeld = {
       kind: MeldKind.Pon,
       tiles: [
-        { tileId, orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId, orientation: TableOpenMeldTileOrientation.FaceUp },
-        { tileId, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
-    });
-    const melds = [pon(TileId.Man1), pon(TileId.Man2), pon(TileId.Man3), pon(TileId.Man4)];
+    };
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
     function alongPlayerRightOf(center: { x: number; z: number }): number {
       return (center.x - seat.x) * basis.playerRight.x + (center.z - seat.z) * basis.playerRight.z;
     }
 
-    // The 4th meld called (innermost, nearest the hand) must not overlap the hand row.
-    const fourthMeldCenter = getOpenMeldTileCenterWorldXZ(
-      seat.x,
-      seat.z,
-      seatIndex,
-      melds[3]!,
-      0,
-      melds.slice(0, 3),
-      normalHandSize,
-    );
-    const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
-      0,
-      normalHandSize,
-      true,
-      normalHandSize,
-    );
-    const handPlayerRightEdge = rightHandAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
-    const fourthMeldLeadingEdge =
-      alongPlayerRightOf(fourthMeldCenter) - DISCARD_TILE_WORLD_WIDTH * 0.5;
-    expect(fourthMeldLeadingEdge).toBeGreaterThanOrEqual(handPlayerRightEdge - 1e-5);
+    const defaultTuning = createDefaultTableOpenMeldTuning();
+    try {
+      replaceTableOpenMeldTuningForTest({
+        ...defaultTuning,
+        [TableOpenMeldTuningKey.AlongPlayerRight]: 0.5,
+      });
+      const nearCenter = getOpenMeldTileCenterWorldXZ(
+        seat.x,
+        seat.z,
+        seatIndex,
+        meld,
+        0,
+        [],
+        normalHandSize,
+      );
+
+      replaceTableOpenMeldTuningForTest({
+        ...defaultTuning,
+        [TableOpenMeldTuningKey.AlongPlayerRight]: 2.5,
+      });
+      const farCenter = getOpenMeldTileCenterWorldXZ(
+        seat.x,
+        seat.z,
+        seatIndex,
+        meld,
+        0,
+        [],
+        normalHandSize,
+      );
+
+      expect(alongPlayerRightOf(farCenter)).toBeGreaterThan(alongPlayerRightOf(nearCenter));
+    } finally {
+      replaceTableOpenMeldTuningForTest(defaultTuning);
+    }
   });
 
   it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {
