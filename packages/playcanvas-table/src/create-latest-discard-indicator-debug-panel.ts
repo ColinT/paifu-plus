@@ -4,6 +4,7 @@ import {
   type LatestDiscardIndicator,
   type LatestDiscardIndicatorTuning,
 } from './create-latest-discard-indicator.js';
+import type { TableDiscardPondsDebugState } from './create-table-discard-ponds.js';
 
 type LatestDiscardIndicatorSliderField = {
   readonly key: keyof LatestDiscardIndicatorTuning;
@@ -36,6 +37,7 @@ export function createLatestDiscardIndicatorDebugPanel(
   app: AppBase,
   canvas: HTMLCanvasElement,
   indicator: LatestDiscardIndicator,
+  getDiscardPondsDebugState: () => TableDiscardPondsDebugState,
 ): LatestDiscardIndicatorDebugPanel {
   const panel = document.createElement('div');
   panel.style.position = 'fixed';
@@ -66,7 +68,21 @@ export function createLatestDiscardIndicatorDebugPanel(
     const position = entity.getPosition();
     const parentName = entity.parent?.name ?? '(unparented)';
     const coordinates = `${position.x.toFixed(2)}, ${position.y.toFixed(2)}, ${position.z.toFixed(2)}`;
-    return `enabled: ${entity.enabled}\nparent: ${parentName}\nworld pos: ${coordinates}`;
+    const debugState = getDiscardPondsDebugState();
+    const location = debugState.latestDiscardLocation;
+    const locationText =
+      location === null ? 'null' : `seat ${location.seatIndex}, discard ${location.discardIndex}`;
+    const previousCountsText = debugState.previousDiscardCountBySeat
+      .map((count) => count ?? '-')
+      .join(', ');
+    return [
+      `enabled: ${entity.enabled}`,
+      `parent: ${parentName}`,
+      `world pos: ${coordinates}`,
+      `location: ${locationText}`,
+      `prev counts: [${previousCountsText}]`,
+      `pool slots: ${debugState.poolSlotCount}`,
+    ].join('\n');
   }
 
   let statusAnimationFrameId: number | undefined;

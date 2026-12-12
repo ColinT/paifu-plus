@@ -130,6 +130,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     app,
     canvas,
     discardPonds.latestDiscardIndicator,
+    discardPonds.getDebugState,
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
