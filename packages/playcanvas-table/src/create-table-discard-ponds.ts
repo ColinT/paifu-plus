@@ -13,7 +13,10 @@ import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
 } from './create-discard-pond-tile-3d.js';
-import { createLatestDiscardIndicator } from './create-latest-discard-indicator.js';
+import {
+  createLatestDiscardIndicator,
+  type LatestDiscardIndicator,
+} from './create-latest-discard-indicator.js';
 import {
   getDiscardCountBySeat,
   getNextLatestDiscardLocation,
@@ -40,16 +43,18 @@ type DiscardPondPoolSlot = {
 
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
+  readonly latestDiscardIndicator: LatestDiscardIndicator;
 };
 
 export function createTableDiscardPonds(
   app: AppBase,
+  camera: Entity,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const latestDiscardIndicator = createLatestDiscardIndicator(app);
+  const latestDiscardIndicator = createLatestDiscardIndicator(app, camera);
   const previousDiscardCountBySeat: (number | undefined)[] = [
     undefined,
     undefined,
@@ -175,5 +180,5 @@ export function createTableDiscardPonds(
     setLatestDiscardIndicatorVisible(latestDiscardLocation);
   }
 
-  return { setSeatDiscards };
+  return { setSeatDiscards, latestDiscardIndicator };
 }

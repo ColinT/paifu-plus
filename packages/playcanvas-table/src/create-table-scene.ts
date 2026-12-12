@@ -24,6 +24,7 @@ import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
 import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
+import { createLatestDiscardIndicatorDebugPanel } from './create-latest-discard-indicator-debug-panel.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
 import { createTableSeatOpenMelds } from './create-table-seat-open-melds.js';
 import { createTableWall } from './create-table-wall.js';
@@ -121,9 +122,14 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
     app,
+    tableCamera,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
+  );
+  const latestDiscardIndicatorDebugPanel = createLatestDiscardIndicatorDebugPanel(
+    canvas,
+    discardPonds.latestDiscardIndicator,
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
@@ -197,6 +203,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     destroy: () => {
       viewModelSubscription.unsubscribe();
       resizeObserver.disconnect();
+      latestDiscardIndicatorDebugPanel.destroy();
       tileTextureCache.destroy();
       app.destroy();
     },
