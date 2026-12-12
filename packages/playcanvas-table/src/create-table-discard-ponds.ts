@@ -48,13 +48,12 @@ export type TableDiscardPondsSetup = {
 
 export function createTableDiscardPonds(
   app: AppBase,
-  camera: Entity,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (seatIndex: number) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const latestDiscardIndicator = createLatestDiscardIndicator(app, camera);
+  const latestDiscardIndicator = createLatestDiscardIndicator(app);
   const previousDiscardCountBySeat: (number | undefined)[] = [
     undefined,
     undefined,

@@ -1,7 +1,6 @@
 import { Color, Entity, MeshInstance, type AppBase } from 'playcanvas';
 import { createRhomboidIndicatorMesh } from './create-rhomboid-indicator-mesh.js';
 import { createHandTileSolidColorMaterial } from './hand-tile-materials.js';
-import { getPlanarYawDegreesFromDirection } from './table-seat-planar-geometry.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { DISCARD_TILE_WORLD_THICKNESS, DISCARD_TILE_WORLD_WIDTH } from './table-world-layout.js';
 
@@ -42,13 +41,13 @@ export type LatestDiscardIndicator = {
 
 /**
  * Small floating rhomboid (diamond prism, long axis standing vertical) that marks the single most
- * recently played discard, across every seat. It bobs continuously up and down above the discard
- * tile and yaws every frame to face the camera, so the broad face stays visible regardless of
- * which seat's pond it is parented onto. The caller owns reparenting it onto the current discard
- * tile's pool slot and toggling {@link Entity.enabled}; this factory only builds the mesh,
- * material, entity, and per-frame motion.
+ * recently played discard, across every seat. It is centered on top of the discard tile and bobs
+ * continuously up and down; it does not billboard, so it keeps whatever yaw the discard tile's
+ * pool slot has (same as every other tile on that pond). The caller owns reparenting it onto the
+ * current discard tile's pool slot and toggling {@link Entity.enabled}; this factory only builds
+ * the mesh, material, entity, and bobbing motion.
  */
-export function createLatestDiscardIndicator(app: AppBase, camera: Entity): LatestDiscardIndicator {
+export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicator {
   const material = createHandTileSolidColorMaterial(LATEST_DISCARD_INDICATOR_COLOR);
   const entity = new Entity('latest-discard-indicator');
   entity.addComponent(PlayCanvasEntityComponentName.Render, { meshInstances: [] });
@@ -78,19 +77,6 @@ export function createLatestDiscardIndicator(app: AppBase, camera: Entity): Late
     const bobAmplitude = DISCARD_TILE_WORLD_WIDTH * tuning.bobAmplitudeFraction;
     const bobOffset = bobAmplitude * Math.sin(elapsedSeconds * tuning.bobAngularSpeed);
     entity.setLocalPosition(0, baseFloatHeight + bobOffset, 0);
-
-    if (!entity.enabled) {
-      return;
-    }
-    const entityPosition = entity.getPosition();
-    const cameraPosition = camera.getPosition();
-    const yawDegrees = getPlanarYawDegreesFromDirection(
-      cameraPosition.x - entityPosition.x,
-      cameraPosition.z - entityPosition.z,
-      0,
-      0,
-    );
-    entity.setEulerAngles(0, yawDegrees, 0);
   }
   app.on('update', handleUpdate);
 

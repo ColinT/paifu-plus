@@ -122,7 +122,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
     app,
-    tableCamera,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
