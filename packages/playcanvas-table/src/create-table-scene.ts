@@ -26,6 +26,10 @@ import { createSharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d
 import { createTableDiscardPonds } from './create-table-discard-ponds.js';
 import { createTableSeatHands } from './create-table-seat-hands.js';
 import { createTableSeatOpenMelds } from './create-table-seat-open-melds.js';
+import {
+  getLatestDiscardIndicatorAnchor,
+  setLatestDiscardIndicatorAnchor,
+} from './latest-discard-tracking.js';
 import { createTableWall } from './create-table-wall.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import {
@@ -120,6 +124,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
+    app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
@@ -135,7 +140,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
   );
-
   const handScreenUi = createHandScreenUi(app, tileTextureCache, {
     onDiscardTileId: (tileId) => {
       options.onDiscardTile?.(tileId);
@@ -180,6 +184,13 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
     seatHands.setSeatHands(viewModel.seats, viewModel.rulesetId);
     seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
+    // Resolved after both pools update above, since the anchor may point at either one.
+    setLatestDiscardIndicatorAnchor(
+      discardPonds.latestDiscardIndicator,
+      getLatestDiscardIndicatorAnchor(viewModel.seats, viewModel.latestDiscardOrCall),
+      discardPonds.getDiscardPoolSlotEntity,
+      seatOpenMelds.getOpenMeldPoolSlotEntity,
+    );
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);

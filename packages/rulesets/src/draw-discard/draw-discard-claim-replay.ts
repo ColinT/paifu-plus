@@ -3,6 +3,7 @@ import {
   getCalledTileSlotIndexForSeatRelation,
   getOpenCallSeatRelation,
   kyokuStateSharedFields,
+  LatestDiscardOrCallLocationKind,
   nextOriginalSeat,
   OpenCallTilePlacementMode,
   OriginalSeat,
@@ -10,6 +11,7 @@ import {
   sortHand,
   type KyokuLastDiscard,
   type KyokuState,
+  type LatestDiscardOrCallLocation,
   type MatchOpenCallPolicy,
   type MatchRuleset,
   type PlayerMeldedTile,
@@ -244,6 +246,9 @@ function applyWinningOpenCall(
     ...clearClaimWindowFields(state),
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: winnerSeat,
+    // The called tile is still the single most recently discarded tile — it has just moved from
+    // the discarder's pond into the winner's newest meld. See LatestDiscardOrCallLocationKind.
+    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: winnerSeat },
   };
 }
 
@@ -294,7 +299,11 @@ export function applyClaimWindowCall(
 export function getStateAfterResolvingClaimWindowIfReady(
   state: KyokuState,
   ruleset: MatchRuleset,
-  drawForSeat: (state: KyokuState, seat: OriginalSeat) => KyokuState,
+  drawForSeat: (
+    state: KyokuState,
+    seat: OriginalSeat,
+    latestDiscardOrCall: LatestDiscardOrCallLocation | null,
+  ) => KyokuState,
 ): KyokuState {
   if (state.phase !== KyokuTurnPhase.ClaimWindow) {
     return state;
@@ -312,13 +321,20 @@ export function getStateAfterResolvingClaimWindowIfReady(
   if (winningSeat === null) {
     const afterPass = clearClaimWindowFields(state);
     const nextSeat = nextOriginalSeat(lastDiscard.seat);
+    // Nobody called it: the tile stays put in the discarder's pond.
+    const latestDiscardOrCall: LatestDiscardOrCallLocation = {
+      kind: LatestDiscardOrCallLocationKind.Pond,
+      seat: lastDiscard.seat,
+    };
     return drawForSeat(
       {
         ...afterPass,
         phase: KyokuTurnPhase.Draw,
         turnOriginalSeat: lastDiscard.seat,
+        latestDiscardOrCall,
       },
       nextSeat,
+      latestDiscardOrCall,
     );
   }
 

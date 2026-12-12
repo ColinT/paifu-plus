@@ -38,6 +38,10 @@ export type {
   KyokuStateShared,
 } from './kyoku-state.js';
 export {
+  LatestDiscardOrCallLocationKind,
+  type LatestDiscardOrCallLocation,
+} from '@paifu/game-protocol';
+export {
   createPendingExhaustiveDrawDeclarations,
   kyokuStateSharedFields,
   roundWindSeat,

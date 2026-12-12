@@ -33,7 +33,7 @@ describe('open meld placement', () => {
         { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
     };
-    const meldNearHand = getOpenMeldTileCenterWorldXZ(
+    const firstMeldCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
       seatIndex,
@@ -47,8 +47,8 @@ describe('open meld placement', () => {
       x: seat.x + rightHandAlongPlayerRight * basis.playerRight.x,
       z: seat.z + rightHandAlongPlayerRight * basis.playerRight.z,
     };
-    const offsetX = meldNearHand.x - handCenter.x;
-    const offsetZ = meldNearHand.z - handCenter.z;
+    const offsetX = firstMeldCenter.x - handCenter.x;
+    const offsetZ = firstMeldCenter.z - handCenter.z;
     const alongPlayerRight = offsetX * basis.playerRight.x + offsetZ * basis.playerRight.z;
     expect(alongPlayerRight).toBeGreaterThan(0.05);
   });
@@ -112,7 +112,7 @@ describe('open meld placement', () => {
         { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
       ],
     };
-    const meldNearHand = getOpenMeldTileCenterWorldXZ(
+    const firstMeldCenter = getOpenMeldTileCenterWorldXZ(
       seat.x,
       seat.z,
       seatIndex,
@@ -122,11 +122,113 @@ describe('open meld placement', () => {
       normalHandSize,
     );
     const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
-    const offsetX = meldNearHand.x - seat.x;
-    const offsetZ = meldNearHand.z - seat.z;
+    const offsetX = firstMeldCenter.x - seat.x;
+    const offsetZ = firstMeldCenter.z - seat.z;
     const meldAlongPlayerRight = offsetX * basis.playerRight.x + offsetZ * basis.playerRight.z;
     const meldLeadingEdge = meldAlongPlayerRight - DISCARD_TILE_WORLD_WIDTH * 0.5;
     expect(meldLeadingEdge).toBeGreaterThan(handPlayerRightEdge - 1e-5);
+  });
+
+  it('keeps the first-called meld fixed in place once a later meld is called', () => {
+    const seatIndex = 0;
+    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const normalHandSize = 14;
+    const firstMeld: TableOpenMeld = {
+      kind: MeldKind.Pon,
+      tiles: [
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    };
+    const secondMeld: TableOpenMeld = {
+      kind: MeldKind.Pon,
+      tiles: [
+        { tileId: TileId.Man9, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man9, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man9, orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    };
+
+    // Right after the first meld is called: only it is on the table.
+    const firstMeldAloneCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      firstMeld,
+      0,
+      [],
+      normalHandSize,
+    );
+
+    // After a second meld is called, the first meld is still placed with meldIndex 0 and no
+    // melds called before it — its position must not change.
+    const firstMeldAfterSecondCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      firstMeld,
+      0,
+      [],
+      normalHandSize,
+    );
+    expect(firstMeldAfterSecondCenter).toEqual(firstMeldAloneCenter);
+
+    // The second meld (called after the first) fills inward, closer to the hand than the first —
+    // the first-called meld stays anchored at the table corner, further from the hand.
+    const secondMeldCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      secondMeld,
+      0,
+      [firstMeld],
+      normalHandSize,
+    );
+    const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
+    const firstAlongPlayerRight =
+      (firstMeldAloneCenter.x - seat.x) * basis.playerRight.x +
+      (firstMeldAloneCenter.z - seat.z) * basis.playerRight.z;
+    const secondAlongPlayerRight =
+      (secondMeldCenter.x - seat.x) * basis.playerRight.x +
+      (secondMeldCenter.z - seat.z) * basis.playerRight.z;
+    expect(secondAlongPlayerRight).toBeLessThan(firstAlongPlayerRight);
+  });
+
+  it('keeps the first-called meld fully player-right of the hand row', () => {
+    const seatIndex = 0;
+    const seat = COMPASS_SEAT_WORLD_POSITIONS[seatIndex]!;
+    const normalHandSize = 14;
+    const meld: TableOpenMeld = {
+      kind: MeldKind.Pon,
+      tiles: [
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+        { tileId: TileId.Man1, orientation: TableOpenMeldTileOrientation.FaceUp },
+      ],
+    };
+    const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
+    function alongPlayerRightOf(center: { x: number; z: number }): number {
+      return (center.x - seat.x) * basis.playerRight.x + (center.z - seat.z) * basis.playerRight.z;
+    }
+    const meldCenter = getOpenMeldTileCenterWorldXZ(
+      seat.x,
+      seat.z,
+      seatIndex,
+      meld,
+      0,
+      [],
+      normalHandSize,
+    );
+    const rightHandAlongPlayerRight = getSeatHandSlotOffsetAlongPlayerRight(
+      0,
+      normalHandSize,
+      true,
+      normalHandSize,
+    );
+    const handPlayerRightEdge = rightHandAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
+    const meldLeadingEdge = alongPlayerRightOf(meldCenter) - DISCARD_TILE_WORLD_WIDTH * 0.5;
+    expect(meldLeadingEdge).toBeGreaterThanOrEqual(handPlayerRightEdge - 1e-5);
   });
 
   it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {

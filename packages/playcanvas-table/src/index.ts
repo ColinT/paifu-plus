@@ -23,7 +23,6 @@ export {
 } from './table-camera-tuning.js';
 export {
   getTableOpenMeldTuningValues,
-  setTableOpenMeldTuningValues,
   TableOpenMeldTuningKey,
   type TableOpenMeldTuningValues,
 } from './table-open-meld-tuning.js';

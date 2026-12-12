@@ -44,6 +44,12 @@ type OpenMeldPoolSlot = {
 export type TableSeatOpenMeldsSetup = {
   /** Updates every seat's open melds in one pass (not one seat — see `seats`). */
   readonly setAllSeatsOpenMelds: (seats: readonly TableSeatView[], rulesetId: string) => void;
+  /** Read-only pool slot lookup for {@link setLatestDiscardIndicatorAnchor}. */
+  readonly getOpenMeldPoolSlotEntity: (
+    seatIndex: number,
+    meldIndex: number,
+    tileIndex: number,
+  ) => Entity | undefined;
 };
 
 export function createTableSeatOpenMelds(
@@ -126,7 +132,7 @@ export function createTableSeatOpenMelds(
     poolSlot: OpenMeldPoolSlot,
     meld: TableOpenMeld,
     tileIndex: number,
-    meldsNearerHandInSeat: readonly TableOpenMeld[],
+    earlierCalledMeldsInSeat: readonly TableOpenMeld[],
     compassSeatIndex: number,
     seatPosition: Vec3,
     normalHandSize: number,
@@ -141,7 +147,7 @@ export function createTableSeatOpenMelds(
         compassSeatIndex,
         meld,
         tileIndex,
-        meldsNearerHandInSeat,
+        earlierCalledMeldsInSeat,
         normalHandSize,
       ),
     );
@@ -163,9 +169,12 @@ export function createTableSeatOpenMelds(
       const openMelds = seat.openMelds;
       const seatPosition = getSeatPosition(seatIndex);
       openMelds.forEach((meld, meldIndex) => {
-        // Melds called later sit nearer the hand, so this meld's set starts beyond the span of
-        // every meld called after it — see getOpenMeldSetStartAlongPlayerRight.
-        const meldsNearerHandInSeat = openMelds.slice(meldIndex + 1);
+        // The first-called meld's outer edge sits fixed at the table corner and stays there for
+        // the rest of the hand; each later meld fills the space between it and the hand row, one
+        // span closer in, beyond the span of every meld called before it — see
+        // getOpenMeldSetStartAlongPlayerRight. The corner position never depends on how many
+        // melds this seat has, so the first-called meld never shifts as new melds are called.
+        const earlierCalledMeldsInSeat = openMelds.slice(0, meldIndex);
         meld.tiles.forEach((meldTile, tileIndex) => {
           const poolSlot = ensurePoolSlot(seatIndex, meldIndex, tileIndex);
           poolSlot.entity.enabled = true;
@@ -173,7 +182,7 @@ export function createTableSeatOpenMelds(
             poolSlot,
             meld,
             tileIndex,
-            meldsNearerHandInSeat,
+            earlierCalledMeldsInSeat,
             seatIndex,
             seatPosition,
             normalHandSize,
@@ -197,5 +206,18 @@ export function createTableSeatOpenMelds(
     });
   }
 
-  return { setAllSeatsOpenMelds };
+  function getOpenMeldPoolSlotEntity(
+    seatIndex: number,
+    meldIndex: number,
+    tileIndex: number,
+  ): Entity | undefined {
+    return pool.find(
+      (slot) =>
+        slot.seatIndex === seatIndex &&
+        slot.meldIndex === meldIndex &&
+        slot.tileIndex === tileIndex,
+    )?.entity;
+  }
+
+  return { setAllSeatsOpenMelds, getOpenMeldPoolSlotEntity };
 }

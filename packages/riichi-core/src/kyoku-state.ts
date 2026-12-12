@@ -5,7 +5,7 @@ import type { TileId } from '@paifu/tiles';
 import type { KyokuPlayers } from './kyoku-players.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-seat.js';
 import type { HandEndSummary } from './hand-end-summary.js';
-import type { GameAction } from '@paifu/game-protocol';
+import type { GameAction, LatestDiscardOrCallLocation } from '@paifu/game-protocol';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
 
@@ -45,8 +45,18 @@ export type KyokuStateShared = {
 
 export type KyokuState =
   | (KyokuStateShared & { phase: KyokuTurnPhase.Waiting })
-  | (KyokuStateShared & { phase: KyokuTurnPhase.Draw; turnOriginalSeat: OriginalSeat })
-  | (KyokuStateShared & { phase: KyokuTurnPhase.Discard; turnOriginalSeat: OriginalSeat })
+  | (KyokuStateShared & {
+      phase: KyokuTurnPhase.Draw;
+      turnOriginalSeat: OriginalSeat;
+      /** `null` only before the very first discard of the hand. */
+      latestDiscardOrCall: LatestDiscardOrCallLocation | null;
+    })
+  | (KyokuStateShared & {
+      phase: KyokuTurnPhase.Discard;
+      turnOriginalSeat: OriginalSeat;
+      /** `null` only before the very first discard of the hand. */
+      latestDiscardOrCall: LatestDiscardOrCallLocation | null;
+    })
   | (KyokuStateShared & { phase: KyokuTurnPhase.ClaimWindow; lastDiscard: KyokuLastDiscard })
   | (KyokuStateShared & {
       phase: KyokuTurnPhase.ExhaustiveDraw;

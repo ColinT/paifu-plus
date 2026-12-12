@@ -70,6 +70,26 @@ function getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize: numbe
   return rightHandTileCenterAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
 }
 
+/**
+ * Fixed table-relative anchor for the first-called meld's outer (away-from-hand) edge: the hand
+ * row's player-right edge, plus a base gap, plus
+ * {@link TableOpenMeldTuningKey.AlongPlayerRight} (live-tunable — see the open meld alignment
+ * debug panel). Deliberately independent of how many melds this seat has actually called, so the
+ * corner never moves as new melds come in — see {@link getOpenMeldSetStartAlongPlayerRight}.
+ */
+function getOpenMeldCornerAlongPlayerRight(
+  normalHandSize: number,
+  meldTuningAlongPlayerRight: number,
+): number {
+  const handRowPlayerRightEdgeAlongPlayerRight =
+    getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize);
+  return (
+    handRowPlayerRightEdgeAlongPlayerRight +
+    OPEN_MELD_GAP_BEYOND_HAND_ROW +
+    meldTuningAlongPlayerRight
+  );
+}
+
 function getOpenMeldRowTowardSeatBackEdge(
   compassSeatIndex: number,
   meldAlongTowardSeatTuning: number,
@@ -121,26 +141,26 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
 }
 
 /**
- * Melds lay out outside-in in call order: the most recently called meld sits right next to the
- * hand row, and each earlier meld is pushed one span further out to make room, so scanning from
- * the outer edge toward the hand reads oldest to newest. `meldsNearerHandInSeat` is every meld in
- * this seat called after the one being placed — the melds already occupying the space between the
- * hand row and this one.
+ * Melds lay out outside-in in call order: the first-called meld's outer edge sits fixed at the
+ * table corner (see {@link getOpenMeldCornerAlongPlayerRight}) and stays there for the rest of
+ * the hand, and each later meld fills the space between it and the hand row, one span closer in
+ * — so scanning from the corner toward the hand reads oldest to newest. Because the corner is a
+ * fixed reservation (not derived from this seat's actual meld count), the first-called meld
+ * never moves as new melds are called. `earlierCalledMeldsInSeat` is every meld in this seat
+ * called before the one being placed — the melds already occupying the space between the corner
+ * and this one.
  */
 function getOpenMeldSetStartAlongPlayerRight(
-  handRowPlayerRightEdgeAlongPlayerRight: number,
-  meldTuningAlongPlayerRight: number,
-  meldsNearerHandInSeat: readonly TableOpenMeld[],
+  cornerAlongPlayerRight: number,
+  meld: TableOpenMeld,
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
 ): number {
-  let meldSetStart =
-    handRowPlayerRightEdgeAlongPlayerRight +
-    OPEN_MELD_GAP_BEYOND_HAND_ROW +
-    meldTuningAlongPlayerRight;
-  for (const nearerMeld of meldsNearerHandInSeat) {
-    meldSetStart +=
-      getOpenMeldSetSpanAlongPlayerRight(nearerMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
+  let meldFarEdge = cornerAlongPlayerRight;
+  for (const earlierMeld of earlierCalledMeldsInSeat) {
+    meldFarEdge -=
+      getOpenMeldSetSpanAlongPlayerRight(earlierMeld.tiles) + OPEN_MELD_GAP_BETWEEN_SETS;
   }
-  return meldSetStart;
+  return meldFarEdge - getOpenMeldSetSpanAlongPlayerRight(meld.tiles);
 }
 
 export function getOpenMeldTileCenterWorldXZ(
@@ -149,16 +169,18 @@ export function getOpenMeldTileCenterWorldXZ(
   compassSeatIndex: number,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
-  meldsNearerHandInSeat: readonly TableOpenMeld[],
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
   normalHandSize: number,
 ): { readonly x: number; readonly z: number } {
-  const handRowPlayerRightEdgeAlongPlayerRight =
-    getOpenMeldHandRowPlayerRightEdgeAlongPlayerRight(normalHandSize);
   const meldTuning = getTableOpenMeldTuningValues();
-  const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
-    handRowPlayerRightEdgeAlongPlayerRight,
+  const cornerAlongPlayerRight = getOpenMeldCornerAlongPlayerRight(
+    normalHandSize,
     meldTuning[TableOpenMeldTuningKey.AlongPlayerRight],
-    meldsNearerHandInSeat,
+  );
+  const meldSetStartAlongPlayerRight = getOpenMeldSetStartAlongPlayerRight(
+    cornerAlongPlayerRight,
+    meld,
+    earlierCalledMeldsInSeat,
   );
   const tileAlongPlayerRight =
     meldSetStartAlongPlayerRight +
@@ -192,7 +214,7 @@ export function getOpenMeldTileLocalPosition(
   compassSeatIndex: number,
   meld: TableOpenMeld,
   tileIndexInMeld: number,
-  meldsNearerHandInSeat: readonly TableOpenMeld[],
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
   normalHandSize: number,
 ): Vec3 {
   const center = getOpenMeldTileCenterWorldXZ(
@@ -201,7 +223,7 @@ export function getOpenMeldTileLocalPosition(
     compassSeatIndex,
     meld,
     tileIndexInMeld,
-    meldsNearerHandInSeat,
+    earlierCalledMeldsInSeat,
     normalHandSize,
   );
   return new Vec3(
