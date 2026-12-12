@@ -18,7 +18,7 @@ import {
   ElementInput,
 } from 'playcanvas';
 import { getTileDisplayLabel, TileId } from '@paifu/game-protocol';
-import { BehaviorSubject, combineLatest, type Subscription } from 'rxjs';
+import { BehaviorSubject, combineLatest, from, map, startWith, type Subscription } from 'rxjs';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
 import { createTableCompassDisplay } from './create-table-compass-display.js';
@@ -92,18 +92,20 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   // model on the scene until this resolves, so hand UI, discard ponds, and open melds can assume
   // `getLoadedHandSprite`/`getLoadedTileFace` are always already populated — no in-place texture
   // patching once a tile is on the table.
-  const texturesReady$ = new BehaviorSubject(false);
-  void Promise.all(
-    Object.values(TileId).flatMap((tileId) => {
-      const displayLabel = getTileDisplayLabel(tileId);
-      return [
-        tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel),
-        tileTextureCache.ensureLoaded(tileId, displayLabel),
-      ];
-    }),
-  ).then(() => {
-    texturesReady$.next(true);
-  });
+  const texturesReady$ = from(
+    Promise.all(
+      Object.values(TileId).flatMap((tileId) => {
+        const displayLabel = getTileDisplayLabel(tileId);
+        return [
+          tileTextureCache.ensureHandSpriteLoaded(tileId, displayLabel),
+          tileTextureCache.ensureLoaded(tileId, displayLabel),
+        ];
+      }),
+    ),
+  ).pipe(
+    map(() => true),
+    startWith(false),
+  );
   const latestViewModel$ = new BehaviorSubject<TableViewModel | null>(null);
   const viewModelSubscription: Subscription = combineLatest([
     texturesReady$,
