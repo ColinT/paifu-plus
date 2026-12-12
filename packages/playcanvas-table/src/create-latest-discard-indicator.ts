@@ -1,4 +1,4 @@
-import { Entity, MeshInstance, type AppBase } from 'playcanvas';
+import { Color, CULLFACE_FRONT, Entity, MeshInstance, type AppBase } from 'playcanvas';
 import { createSquareBipyramidIndicatorMesh } from './create-square-bipyramid-indicator-mesh.js';
 import {
   createHandTileSolidColorMaterial,
@@ -7,6 +7,14 @@ import {
 import { getRgbColorFromHsv } from './hsv-color.js';
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import { DISCARD_TILE_WORLD_THICKNESS, DISCARD_TILE_WORLD_WIDTH } from './table-world-layout.js';
+
+/**
+ * Outline hull is this fraction larger than the indicator itself; see
+ * {@link createLatestDiscardIndicator}'s inverted-hull outline.
+ */
+const OUTLINE_SCALE_FRACTION = 0.15;
+
+const OUTLINE_COLOR = new Color(1, 1, 1);
 
 export type LatestDiscardIndicatorTuning = {
   /** Square base footprint (point-to-point, both horizontal axes equally), in discard-tile widths. */
@@ -30,13 +38,13 @@ export type LatestDiscardIndicatorTuning = {
 /** Bright cyan accent by default, distinct from the felt/wood/tile cream-caramel palette. */
 export function createDefaultLatestDiscardIndicatorTuning(): LatestDiscardIndicatorTuning {
   return {
-    widthFraction: 0.3,
-    heightFraction: 0.85,
+    widthFraction: 0.35,
+    heightFraction: 1.0,
     floatHeightFraction: 1.15,
     bobAmplitudeFraction: 0.18,
     bobAngularSpeed: 2.4,
-    hueDegrees: 187,
-    saturationFraction: 0.84,
+    hueDegrees: 190,
+    saturationFraction: 0.7,
     valueFraction: 0.95,
   };
 }
@@ -62,6 +70,11 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
   const material = createHandTileSolidColorMaterial(
     getRgbColorFromHsv(tuning.hueDegrees, tuning.saturationFraction, tuning.valueFraction),
   );
+  // Inverted-hull outline: a slightly larger copy of the same mesh, culled front-face-only, so
+  // only its silhouette rim peeks out from behind the (smaller, normally culled) indicator mesh.
+  const outlineMaterial = createHandTileSolidColorMaterial(OUTLINE_COLOR);
+  outlineMaterial.cull = CULLFACE_FRONT;
+  outlineMaterial.update();
   const entity = new Entity('latest-discard-indicator');
   entity.addComponent(PlayCanvasEntityComponentName.Render, { meshInstances: [] });
   entity.enabled = false;
@@ -72,9 +85,17 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
       DISCARD_TILE_WORLD_WIDTH * tuning.widthFraction,
       DISCARD_TILE_WORLD_WIDTH * tuning.heightFraction,
     );
+    const outlineMesh = createSquareBipyramidIndicatorMesh(
+      app.graphicsDevice,
+      DISCARD_TILE_WORLD_WIDTH * tuning.widthFraction * (1 + OUTLINE_SCALE_FRACTION),
+      DISCARD_TILE_WORLD_WIDTH * tuning.heightFraction * (1 + OUTLINE_SCALE_FRACTION),
+    );
     const render = entity.render;
     if (render !== undefined) {
-      render.meshInstances = [new MeshInstance(mesh, material)];
+      render.meshInstances = [
+        new MeshInstance(outlineMesh, outlineMaterial),
+        new MeshInstance(mesh, material),
+      ];
     }
   }
   rebuildMesh();
