@@ -1,0 +1,30 @@
+---
+description: Audit a plan against always-applied workspace rules before presenting it
+alwaysApply: true
+---
+
+# Audit plans against workspace rules before presenting
+
+The `always_applied_workspace_rules` are already in context every turn — the risk is not
+missing information, it is **not actively cross-checking** a design against them before
+calling `CreatePlan`.
+
+Before finalizing a plan (and before any non-trivial design decision you type into a `CreatePlan`
+call), explicitly walk every type/signature you are proposing against the standing rules,
+especially the ones that are easy to introduce by habit from other codebases:
+
+- **`discriminated-unions-over-null.mdc`** — did you just write `T | null` (or `boolean | null`)
+  to mean "mode inactive" / "not applicable for this variant"? That needs a discriminated union
+  or a separate function instead.
+- **`no-string-unions.mdc`** / **`no-numeric-enums.mdc`** — any new closed set of values uses a
+  `string enum`, not a literal union or bare/numeric enum.
+- **`naming.mdc`** — `get*`/`is*`/`parse*`/`create*`/`set*` prefixes on every new function and
+  boolean field.
+- **`existing-patterns-first.mdc`** — new trust-boundary fields go through `@paifu/parse`
+  composed in a domain `parse*`, not a file-local coercion; separate `parse*` per trust boundary
+  instead of an optional/strict-mode flag.
+- **`enum-closed-sets-not-string-arrays.mdc`** — no parallel string arrays standing in for a
+  closed set.
+
+If a proposed signature trips one of these, fix it in the plan itself before presenting it —
+do not wait for the user to point it out.
