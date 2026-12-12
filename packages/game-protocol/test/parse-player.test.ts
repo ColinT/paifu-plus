@@ -16,20 +16,26 @@ const catalog = getTileCatalogMembership([
   TileId.Man5,
 ]);
 
-function fromHandShown(tile: TileId): unknown {
-  return { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Shown, tile } };
+function fromHandShown(tileId: TileId): unknown {
+  return {
+    origin: MeldedTileOrigin.FromHand,
+    tile: { kind: ConcealedTileVisibility.Shown, tileId },
+  };
 }
 
 function fromHandHidden(): unknown {
   return { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Hidden } };
 }
 
-function addedShown(tile: TileId): unknown {
-  return { origin: MeldedTileOrigin.Added, tile: { kind: ConcealedTileVisibility.Shown, tile } };
+function addedShown(tileId: TileId): unknown {
+  return {
+    origin: MeldedTileOrigin.Added,
+    tile: { kind: ConcealedTileVisibility.Shown, tileId },
+  };
 }
 
-function fromDiscard(tile: TileId, isTsumogiri: boolean, fromSeat: number): unknown {
-  return { origin: MeldedTileOrigin.FromDiscard, tile, isTsumogiri, fromSeat };
+function fromDiscard(tileId: TileId, isTsumogiri: boolean, fromSeat: number): unknown {
+  return { origin: MeldedTileOrigin.FromDiscard, tileId, isTsumogiri, fromSeat };
 }
 
 function basePlayerRecord(melds: readonly unknown[]): Record<string, unknown> {
@@ -66,15 +72,15 @@ describe('parsePlayer melds', () => {
         tiles: [
           {
             origin: MeldedTileOrigin.FromHand,
-            tile: { kind: ConcealedTileVisibility.Shown, tile: TileId.Man1 },
+            tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
           },
           {
             origin: MeldedTileOrigin.FromHand,
-            tile: { kind: ConcealedTileVisibility.Shown, tile: TileId.Man2 },
+            tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man2 },
           },
           {
             origin: MeldedTileOrigin.FromDiscard,
-            tile: TileId.Man3,
+            tileId: TileId.Man3,
             isTsumogiri: false,
             fromSeat: 1,
           },
@@ -139,21 +145,21 @@ describe('parsePlayer melds', () => {
       tiles: [
         {
           origin: MeldedTileOrigin.FromHand,
-          tile: { kind: ConcealedTileVisibility.Shown, tile: TileId.Man1 },
+          tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
         },
         {
           origin: MeldedTileOrigin.FromHand,
-          tile: { kind: ConcealedTileVisibility.Shown, tile: TileId.Man1 },
+          tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
         },
         {
           origin: MeldedTileOrigin.FromDiscard,
-          tile: TileId.Man1,
+          tileId: TileId.Man1,
           isTsumogiri: false,
           fromSeat: 2,
         },
         {
           origin: MeldedTileOrigin.Added,
-          tile: { kind: ConcealedTileVisibility.Shown, tile: TileId.Man1 },
+          tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
         },
       ],
     });
@@ -214,10 +220,10 @@ describe('parsePlayer melds', () => {
       catalog,
     );
     const [firstTile, secondTile, thirdTile, fourthTile] = player.melds[0]!.tiles;
-    expect(firstTile!.tile).toEqual({ kind: ConcealedTileVisibility.Shown, tile: TileId.Man1 });
+    expect(firstTile!.tile).toEqual({ kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 });
     expect(secondTile!.tile).toEqual({ kind: ConcealedTileVisibility.Hidden });
     expect(thirdTile!.tile).toEqual({ kind: ConcealedTileVisibility.Hidden });
-    expect(fourthTile!.tile).toEqual({ kind: ConcealedTileVisibility.Shown, tile: TileId.Man1 });
+    expect(fourthTile!.tile).toEqual({ kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 });
   });
 
   it('rejects a from-discard tile not in the catalog', () => {
@@ -242,7 +248,7 @@ describe('parsePlayer melds', () => {
     expect(() =>
       parsePlayer(
         basePlayerRecord([
-          { kind: MeldKind.Pon, tiles: [{ origin: 'unknown', tile: TileId.Man1 }] },
+          { kind: MeldKind.Pon, tiles: [{ origin: 'unknown', tileId: TileId.Man1 }] },
         ]),
         catalog,
       ),

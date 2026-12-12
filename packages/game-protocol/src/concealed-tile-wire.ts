@@ -5,10 +5,10 @@ import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-ti
 
 export type ConcealedTileWire =
   | { readonly kind: ConcealedTileVisibility.Hidden }
-  | { readonly kind: ConcealedTileVisibility.Shown; readonly tile: TileId };
+  | { readonly kind: ConcealedTileVisibility.Shown; readonly tileId: TileId };
 
 export function concealedTilesAllShown(tiles: readonly TileId[]): ConcealedTileWire[] {
-  return tiles.map((tile) => ({ kind: ConcealedTileVisibility.Shown, tile }));
+  return tiles.map((tileId) => ({ kind: ConcealedTileVisibility.Shown, tileId }));
 }
 
 export function concealedTilesAllHidden(length: number): ConcealedTileWire[] {
@@ -38,8 +38,8 @@ export function parseConcealedTileWire(
   }
   return {
     kind: ConcealedTileVisibility.Shown,
-    tile: parseWireTileIdInCatalog(
-      record['tile'],
+    tileId: parseWireTileIdInCatalog(
+      record['tileId'],
       catalog,
       invalidTileIdErrorMessage,
       notInCatalogErrorMessage,

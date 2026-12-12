@@ -14,16 +14,24 @@ import {
 
 /** Player intent on the authoritative match (JSON-friendly). */
 export type GameAction =
-  | { readonly kind: GameActionKind.Discard; readonly tile: TileId; readonly source: DiscardSource }
-  | { readonly kind: GameActionKind.Riichi; readonly tile: TileId; readonly source: DiscardSource }
+  | {
+      readonly kind: GameActionKind.Discard;
+      readonly tileId: TileId;
+      readonly source: DiscardSource;
+    }
+  | {
+      readonly kind: GameActionKind.Riichi;
+      readonly tileId: TileId;
+      readonly source: DiscardSource;
+    }
   | { readonly kind: GameActionKind.Tsumo }
   | { readonly kind: GameActionKind.Ron }
   | { readonly kind: GameActionKind.Pass }
   | { readonly kind: GameActionKind.Pon }
   | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [TileId, TileId] }
-  | { readonly kind: GameActionKind.Ankan; readonly tile: TileId }
+  | { readonly kind: GameActionKind.Ankan; readonly tileId: TileId }
   | { readonly kind: GameActionKind.Daiminkan }
-  | { readonly kind: GameActionKind.Kakan; readonly tile: TileId }
+  | { readonly kind: GameActionKind.Kakan; readonly tileId: TileId }
   | { readonly kind: GameActionKind.DeclareTenpai }
   | { readonly kind: GameActionKind.DeclareNoten }
   | { readonly kind: GameActionKind.Kyuushu };
@@ -47,9 +55,9 @@ export function parseGameAction(raw: unknown): GameAction {
     case GameActionKind.Riichi:
       return {
         kind,
-        tile: parseWireTileId(
-          record['tile'],
-          `Game action "${kind}" field "tile" must be one of: ${tileIdsAllowed}`,
+        tileId: parseWireTileId(
+          record['tileId'],
+          `Game action "${kind}" field "tileId" must be one of: ${tileIdsAllowed}`,
         ),
         source: parseDiscardSource(
           record['source'],
@@ -60,9 +68,9 @@ export function parseGameAction(raw: unknown): GameAction {
     case GameActionKind.Kakan:
       return {
         kind,
-        tile: parseWireTileId(
-          record['tile'],
-          `Game action "${kind}" field "tile" must be one of: ${tileIdsAllowed}`,
+        tileId: parseWireTileId(
+          record['tileId'],
+          `Game action "${kind}" field "tileId" must be one of: ${tileIdsAllowed}`,
         ),
       };
     case GameActionKind.Chi: {
@@ -113,12 +121,12 @@ export function parseGameActionInCatalog(raw: unknown, catalog: TileCatalogMembe
     case GameActionKind.Riichi:
       return {
         kind,
-        tile: parseWireTileIdInCatalog(
-          record['tile'],
+        tileId: parseWireTileIdInCatalog(
+          record['tileId'],
           catalog,
-          `Game action "${kind}" field "tile" must be one of: ${tileIdsAllowed}`,
+          `Game action "${kind}" field "tileId" must be one of: ${tileIdsAllowed}`,
           (tileId) =>
-            `Game action "${kind}" field "tile" id "${tileId}" is not in snapshot.tileCatalog`,
+            `Game action "${kind}" field "tileId" "${tileId}" is not in snapshot.tileCatalog`,
         ),
         source: parseDiscardSource(
           record['source'],
@@ -129,12 +137,12 @@ export function parseGameActionInCatalog(raw: unknown, catalog: TileCatalogMembe
     case GameActionKind.Kakan:
       return {
         kind,
-        tile: parseWireTileIdInCatalog(
-          record['tile'],
+        tileId: parseWireTileIdInCatalog(
+          record['tileId'],
           catalog,
-          `Game action "${kind}" field "tile" must be one of: ${tileIdsAllowed}`,
+          `Game action "${kind}" field "tileId" must be one of: ${tileIdsAllowed}`,
           (tileId) =>
-            `Game action "${kind}" field "tile" id "${tileId}" is not in snapshot.tileCatalog`,
+            `Game action "${kind}" field "tileId" "${tileId}" is not in snapshot.tileCatalog`,
         ),
       };
     case GameActionKind.Chi: {

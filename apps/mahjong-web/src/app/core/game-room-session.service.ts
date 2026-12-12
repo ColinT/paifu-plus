@@ -115,7 +115,7 @@ export class GameRoomSessionService {
       return;
     }
     const legal = snap.hand.legalActions.find(
-      (action: GameAction) => action.kind === GameActionKind.Discard && action.tile === tileId,
+      (action: GameAction) => action.kind === GameActionKind.Discard && action.tileId === tileId,
     );
     if (!legal || legal.kind !== GameActionKind.Discard) return;
     this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, legal);

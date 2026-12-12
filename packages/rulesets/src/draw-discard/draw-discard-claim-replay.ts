@@ -89,7 +89,7 @@ export function openClaimWindowAfterDiscard(
   return {
     ...clearClaimWindowFields(state),
     phase: KyokuTurnPhase.ClaimWindow,
-    lastDiscard: { seat: discarder, tile },
+    lastDiscard: { seat: discarder, tileId: tile },
   };
 }
 
@@ -115,7 +115,7 @@ export function legalClaimWindowActions(
 
   const actions: TileGameAction[] = [{ kind: GameActionKind.Pass }];
   const player = state.players[seat];
-  const calledTile = lastDiscard.tile;
+  const calledTile = lastDiscard.tileId;
 
   if (
     isCallKindEnabled(policy, GameActionKind.Pon) &&
@@ -162,7 +162,7 @@ function getWinningClaimSeat(
 function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard): boolean {
   const discarder = state.players[lastDiscard.seat];
   const pondEntry = discarder.discards[discarder.discards.length - 1];
-  if (pondEntry === undefined || pondEntry.tile !== lastDiscard.tile) {
+  if (pondEntry === undefined || pondEntry.tileId !== lastDiscard.tileId) {
     throw new Error('called tile is not the latest discard');
   }
   discarder.discards.pop();
@@ -185,11 +185,11 @@ function applyWinningOpenCall(
   tilePlacementMode: OpenCallTilePlacementMode,
 ): KyokuState {
   const winner = state.players[winnerSeat];
-  const calledTileId = lastDiscard.tile;
+  const calledTileId = lastDiscard.tileId;
   const isCalledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);
   const calledTile: PlayerMeldedTile = {
     origin: MeldedTileOrigin.FromDiscard,
-    tile: calledTileId,
+    tileId: calledTileId,
     isTsumogiri: isCalledTileTsumogiri,
     fromOriginalSeat: lastDiscard.seat,
   };

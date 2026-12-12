@@ -38,7 +38,7 @@ function getTableSeatConcealedHandForPlayer(
       }
       return {
         kind: ConcealedTileVisibility.Shown,
-        tileId: slot.tile,
+        tileId: slot.tileId,
       };
     });
   }
@@ -60,7 +60,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   const legalDiscardTiles = new Set<TileId>();
   for (const action of matchHand.legalActions) {
     if (action.kind === GameActionKind.Discard) {
-      legalDiscardTiles.add(action.tile);
+      legalDiscardTiles.add(action.tileId);
     }
   }
 
@@ -70,8 +70,8 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       continue;
     }
     handTiles.push({
-      tileId: slot.tile,
-      isDiscardable: legalDiscardTiles.has(slot.tile),
+      tileId: slot.tileId,
+      isDiscardable: legalDiscardTiles.has(slot.tileId),
       slotKind: HandTileSlotKind.Concealed,
     });
   }
@@ -132,7 +132,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       };
     }
     const discards = seatState.player.discards.map((pondEntry) => ({
-      tileId: pondEntry.tile,
+      tileId: pondEntry.tileId,
       isTsumogiri: pondEntry.isTsumogiri,
     }));
     return {

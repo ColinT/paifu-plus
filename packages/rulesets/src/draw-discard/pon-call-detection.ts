@@ -43,7 +43,10 @@ export function getCatalogOrderedPonMeldTiles(
 ): readonly PlayerMeldedTile[] {
   const meldedTiles: PlayerMeldedTile[] = [
     calledTile,
-    ...otherTiles.map((tile): PlayerMeldedTile => ({ origin: MeldedTileOrigin.FromHand, tile })),
+    ...otherTiles.map((tileId): PlayerMeldedTile => ({
+      origin: MeldedTileOrigin.FromHand,
+      tileId,
+    })),
   ];
-  return meldedTiles.slice().sort((left, right) => catalog.compare(left.tile, right.tile));
+  return meldedTiles.slice().sort((left, right) => catalog.compare(left.tileId, right.tileId));
 }

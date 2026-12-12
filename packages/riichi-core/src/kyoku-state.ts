@@ -10,7 +10,7 @@ import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
 
 export type KyokuLastDiscard = {
-  readonly tile: TileId;
+  readonly tileId: TileId;
   readonly seat: OriginalSeat;
 };
 

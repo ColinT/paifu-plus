@@ -33,16 +33,16 @@ const unrotatedOpenCallRuleset: MatchRuleset = {
   },
 };
 
-function fromHand(tile: TileId): PlayerMeldedTile {
-  return { origin: MeldedTileOrigin.FromHand, tile };
+function fromHand(tileId: TileId): PlayerMeldedTile {
+  return { origin: MeldedTileOrigin.FromHand, tileId };
 }
 
 function fromDiscard(
-  tile: TileId,
+  tileId: TileId,
   isTsumogiri: boolean,
   fromOriginalSeat: OriginalSeat,
 ): PlayerMeldedTile {
-  return { origin: MeldedTileOrigin.FromDiscard, tile, isTsumogiri, fromOriginalSeat };
+  return { origin: MeldedTileOrigin.FromDiscard, tileId, isTsumogiri, fromOriginalSeat };
 }
 
 /** Finds the {@link MeldedTileOrigin.FromDiscard} tile within a meld's tiles, for assertions. */
@@ -256,7 +256,7 @@ describe('draw-discard open calls', () => {
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
-    expect(meld!.tiles.map((tile) => tile.tile)).toContain(TileId.Man5Red);
+    expect(meld!.tiles.map((tile) => tile.tileId)).toContain(TileId.Man5Red);
     expect(state.players[OriginalSeat.South].concealed).toEqual([]);
   });
 
@@ -401,7 +401,7 @@ function createClaimWindowFixture(options: {
     isIppatsu: false,
     isMenzen: true,
   }));
-  players[options.discarder].discards.push({ tile: options.calledTile, isTsumogiri: false });
+  players[options.discarder].discards.push({ tileId: options.calledTile, isTsumogiri: false });
   players[OriginalSeat.South].concealed = [...options.southConcealed];
   players[OriginalSeat.West].concealed = [...options.westConcealed];
 

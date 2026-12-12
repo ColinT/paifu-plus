@@ -13,10 +13,12 @@ export function isSameGameAction(left: GameAction, right: GameAction): boolean {
   switch (left.kind) {
     case GameActionKind.Discard:
     case GameActionKind.Riichi:
-      return right.kind === left.kind && left.tile === right.tile && left.source === right.source;
+      return (
+        right.kind === left.kind && left.tileId === right.tileId && left.source === right.source
+      );
     case GameActionKind.Ankan:
     case GameActionKind.Kakan:
-      return right.kind === left.kind && left.tile === right.tile;
+      return right.kind === left.kind && left.tileId === right.tileId;
     case GameActionKind.Chi:
       return (
         right.kind === left.kind &&

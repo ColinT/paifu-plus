@@ -53,8 +53,8 @@ function parseSnapshotConcealed(
       catalog,
       `${fieldLabel}[${index}] must be an object`,
       `${fieldLabel}[${index}].kind must be one of: ${kindAllowed}`,
-      `${fieldLabel}[${index}].tile must be one of: ${tileIdsAllowed}`,
-      (tileId) => `${fieldLabel}[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+      `${fieldLabel}[${index}].tileId must be one of: ${tileIdsAllowed}`,
+      (tileId) => `${fieldLabel}[${index}].tileId "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
 }

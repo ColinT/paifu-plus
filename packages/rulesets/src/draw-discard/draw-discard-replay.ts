@@ -130,7 +130,7 @@ function applyDiscard(
   const player = state.players[originalSeat];
   removeDiscardedTile(player, tile, source);
   player.concealed = sortHand(state.tileCatalog, player.concealed);
-  player.discards.push({ tile, isTsumogiri: source === DiscardSource.Tsumogiri });
+  player.discards.push({ tileId: tile, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
 
   if (ruleset.openCallPolicy === null) {
@@ -152,7 +152,7 @@ function applyPlayerActionToState(
   ruleset: MatchRuleset,
 ): KyokuState {
   if (action.kind === GameActionKind.Discard) {
-    return applyDiscard(state, originalSeat, action.tile, action.source, ruleset);
+    return applyDiscard(state, originalSeat, action.tileId, action.source, ruleset);
   }
   if (
     action.kind === GameActionKind.Pass ||
@@ -209,7 +209,7 @@ export function legalDiscardActions(
       player.lastDrawnTile !== null && tile === player.lastDrawnTile
         ? DiscardSource.Tsumogiri
         : DiscardSource.Tedashi;
-    actions.push({ kind: GameActionKind.Discard, tile, source });
+    actions.push({ kind: GameActionKind.Discard, tileId: tile, source });
   }
   return actions;
 }

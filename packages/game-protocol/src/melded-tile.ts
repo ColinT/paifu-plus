@@ -29,7 +29,7 @@ export type MeldedTile =
   | { readonly origin: MeldedTileOrigin.FromHand; readonly tile: ConcealedTileWire }
   | {
       readonly origin: MeldedTileOrigin.FromDiscard;
-      readonly tile: TileId;
+      readonly tileId: TileId;
       readonly isTsumogiri: boolean;
       readonly fromSeat: number;
     }
@@ -56,8 +56,8 @@ export function parseMeldedTile(
   if (origin === MeldedTileOrigin.FromDiscard) {
     return {
       origin,
-      tile: parseWireTileIdInCatalog(
-        record['tile'],
+      tileId: parseWireTileIdInCatalog(
+        record['tileId'],
         catalog,
         invalidTileIdErrorMessage,
         notInCatalogErrorMessage,

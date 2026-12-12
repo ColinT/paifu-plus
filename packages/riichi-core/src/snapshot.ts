@@ -81,7 +81,7 @@ export function buildMatchSnapshotFromRecord(
         isRiichi: player.isRiichi,
         melds: player.melds.map((meld) => getSnapshotMeldForPlayerOpenMeld(meld)),
         discards: player.discards.map((pondEntry) => ({
-          tile: pondEntry.tile,
+          tileId: pondEntry.tileId,
           isTsumogiri: pondEntry.isTsumogiri,
         })),
         concealedCount,

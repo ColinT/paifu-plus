@@ -20,7 +20,7 @@ export function getOrderedMeldTiles(
     if (slotIndex === calledTileSlotIndex) {
       tiles.push(calledTile);
     } else {
-      tiles.push({ origin: MeldedTileOrigin.FromHand, tile: otherTiles[otherTileIndex]! });
+      tiles.push({ origin: MeldedTileOrigin.FromHand, tileId: otherTiles[otherTileIndex]! });
       otherTileIndex += 1;
     }
   }

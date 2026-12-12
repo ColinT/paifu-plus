@@ -89,7 +89,7 @@ export function getRankOrderedChiMeldTiles(
   calledTile: PlayerMeldedTile,
   pair: readonly [TileId, TileId],
 ): readonly PlayerMeldedTile[] {
-  const calledTileId = calledTile.tile;
+  const calledTileId = calledTile.tileId;
   const remainingTiles = new Set<TileId>([pair[0], pair[1], calledTileId]);
   for (const sequence of CHI_SEQUENCES) {
     const matchedTiles: TileId[] = [];
@@ -103,8 +103,8 @@ export function getRankOrderedChiMeldTiles(
     if (matchedTiles.length !== 3) {
       continue;
     }
-    return matchedTiles.map((tile) =>
-      tile === calledTileId ? calledTile : { origin: MeldedTileOrigin.FromHand, tile },
+    return matchedTiles.map((tileId) =>
+      tileId === calledTileId ? calledTile : { origin: MeldedTileOrigin.FromHand, tileId },
     );
   }
   throw new Error('chi meld tiles do not form a sequence');

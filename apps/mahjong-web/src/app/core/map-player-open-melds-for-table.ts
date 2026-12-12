@@ -29,7 +29,7 @@ function getTableOpenMeldTileForMeldedTile(
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeldTile | null {
   if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
-    const tileId = meldedTile.tile;
+    const tileId = meldedTile.tileId;
     return {
       tileId,
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
@@ -39,7 +39,7 @@ function getTableOpenMeldTileForMeldedTile(
   if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
     return null;
   }
-  const tileId = meldedTile.tile.tile;
+  const tileId = meldedTile.tile.tileId;
   return {
     tileId,
     orientation: getTableOpenMeldTileOrientation(false, tilePlacementMode),

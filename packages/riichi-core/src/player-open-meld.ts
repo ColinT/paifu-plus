@@ -14,14 +14,14 @@ import { originalSeatOrdinal, type OriginalSeat } from './seats/original-seat.js
  * Concealment is applied only when converting to the wire {@link Meld} for a given viewer.
  */
 export type PlayerMeldedTile =
-  | { readonly origin: MeldedTileOrigin.FromHand; readonly tile: TileId }
+  | { readonly origin: MeldedTileOrigin.FromHand; readonly tileId: TileId }
   | {
       readonly origin: MeldedTileOrigin.FromDiscard;
-      readonly tile: TileId;
+      readonly tileId: TileId;
       readonly isTsumogiri: boolean;
       readonly fromOriginalSeat: OriginalSeat;
     }
-  | { readonly origin: MeldedTileOrigin.Added; readonly tile: TileId };
+  | { readonly origin: MeldedTileOrigin.Added; readonly tileId: TileId };
 
 export type PlayerOpenMeld = {
   readonly kind: MeldKind.Chi | MeldKind.Pon;
@@ -37,12 +37,15 @@ function getSnapshotMeldedTile(tile: PlayerMeldedTile): MeldedTile {
   if (tile.origin === MeldedTileOrigin.FromDiscard) {
     return {
       origin: tile.origin,
-      tile: tile.tile,
+      tileId: tile.tileId,
       isTsumogiri: tile.isTsumogiri,
       fromSeat: originalSeatOrdinal(tile.fromOriginalSeat),
     };
   }
-  return { origin: tile.origin, tile: { kind: ConcealedTileVisibility.Shown, tile: tile.tile } };
+  return {
+    origin: tile.origin,
+    tile: { kind: ConcealedTileVisibility.Shown, tileId: tile.tileId },
+  };
 }
 
 export function getSnapshotMeldForPlayerOpenMeld(meld: PlayerOpenMeld): Meld {

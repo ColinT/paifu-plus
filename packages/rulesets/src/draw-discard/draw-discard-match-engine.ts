@@ -132,7 +132,7 @@ function tileGameActionsMatch(left: TileGameAction, right: TileGameAction): bool
     return false;
   }
   if (left.kind === GameActionKind.Discard && right.kind === GameActionKind.Discard) {
-    return left.tile === right.tile && left.source === right.source;
+    return left.tileId === right.tileId && left.source === right.source;
   }
   if (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) {
     return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];

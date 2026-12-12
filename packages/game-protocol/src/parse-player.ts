@@ -25,7 +25,7 @@ export type Player = {
   readonly score: number;
   readonly isRiichi: boolean;
   readonly melds: readonly Meld[];
-  readonly discards: readonly { readonly tile: TileId; readonly isTsumogiri: boolean }[];
+  readonly discards: readonly { readonly tileId: TileId; readonly isTsumogiri: boolean }[];
   readonly concealedCount: number;
   /** Per-slot visibility for this viewer; length must equal `concealedCount` when set. */
   readonly concealedTiles?: readonly ConcealedTileWire[];
@@ -84,9 +84,9 @@ function parsePlayerMelds(
         `player.melds[${meldIndex}].tiles[${tileIndex}].origin must be one of: ${meldedTileOriginsAllowed}`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be an object`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].tile.kind must be one of: ${concealedTileKindsAllowed}`,
-        `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be one of: ${tileIdsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].tileId must be one of: ${tileIdsAllowed}`,
         (tileId) =>
-          `player.melds[${meldIndex}].tiles[${tileIndex}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+          `player.melds[${meldIndex}].tiles[${tileIndex}].tileId "${tileId}" is not in snapshot.tileCatalog`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].isTsumogiri must be a boolean`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].fromSeat must be a number`,
       ),
@@ -114,9 +114,9 @@ function parseOptionalConcealedTiles(
       catalog,
       `player.concealedTiles[${index}] must be an object`,
       `player.concealedTiles[${index}].kind must be one of: ${kindAllowed}`,
-      `player.concealedTiles[${index}].tile must be one of: ${tileIdsAllowed}`,
+      `player.concealedTiles[${index}].tileId must be one of: ${tileIdsAllowed}`,
       (tileId) =>
-        `player.concealedTiles[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+        `player.concealedTiles[${index}].tileId "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
   const concealedCount = parseNumberOrThrow(
@@ -140,11 +140,11 @@ function parseDiscardPond(
   return raw.map((entry, index) => {
     const discardRecord = parseRecordOrThrow(entry, `player.discards[${index}] must be an object`);
     return {
-      tile: parseWireTileIdInCatalog(
-        discardRecord['tile'],
+      tileId: parseWireTileIdInCatalog(
+        discardRecord['tileId'],
         catalog,
-        `player.discards[${index}].tile must be one of: ${tileIdsAllowed}`,
-        (tileId) => `player.discards[${index}].tile id "${tileId}" is not in snapshot.tileCatalog`,
+        `player.discards[${index}].tileId must be one of: ${tileIdsAllowed}`,
+        (tileId) => `player.discards[${index}].tileId "${tileId}" is not in snapshot.tileCatalog`,
       ),
       isTsumogiri: parseBooleanOrThrow(
         discardRecord['isTsumogiri'],
