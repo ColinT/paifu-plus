@@ -5,6 +5,7 @@ import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
   type Player,
+  getLatestDiscardOriginalSeatForKyoku,
   getRoundHandDisplayNumber,
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
@@ -162,5 +163,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     tileCatalog: snapshot.tileCatalog,
     handTiles,
     seats,
+    latestDiscardOriginalSeat: getLatestDiscardOriginalSeatForKyoku(kyoku),
   };
 }

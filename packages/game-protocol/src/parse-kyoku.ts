@@ -10,7 +10,7 @@ import {
   stringEnumAllowedList,
 } from '@paifu/parse';
 import { parseOriginalSeat } from './parse-original-seat.js';
-import { OriginalSeat } from './original-seat.js';
+import { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from './original-seat.js';
 import { TileId } from '@paifu/tiles';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
 
@@ -255,6 +255,42 @@ export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku 
     default: {
       const _exhaustive: never = phase;
       throw new Error(`kyoku.phase is invalid: ${String(_exhaustive)}`);
+    }
+  }
+}
+
+function getPrecedingOriginalSeatInCompassOrder(originalSeat: OriginalSeat): OriginalSeat {
+  const seatCount = ORIGINAL_SEATS_COMPASS_ORDER.length;
+  const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(originalSeat);
+  const precedingSeat = ORIGINAL_SEATS_COMPASS_ORDER[(seatIndex - 1 + seatCount) % seatCount];
+  if (precedingSeat === undefined) {
+    throw new Error(`Original seat "${originalSeat}" is not in compass order.`);
+  }
+  return precedingSeat;
+}
+
+/**
+ * Best-known seat for "whoever discarded most recently", derived purely from the current
+ * `kyoku` (no snapshot-to-snapshot history, so it stays correct even when several turns are
+ * coalesced into one client render). Exact during {@link KyokuTurnPhase.ClaimWindow}
+ * (`lastDiscard.seat`); otherwise the seat immediately before `turnOriginalSeat` in standard
+ * clockwise turn order, which is right except immediately after an out-of-turn call. `null`
+ * when there is no current turn context (before the hand deals, or once it has ended).
+ */
+export function getLatestDiscardOriginalSeatForKyoku(kyoku: Kyoku): OriginalSeat | null {
+  switch (kyoku.phase) {
+    case KyokuTurnPhase.ClaimWindow:
+      return kyoku.lastDiscard.seat;
+    case KyokuTurnPhase.Draw:
+    case KyokuTurnPhase.Discard:
+      return getPrecedingOriginalSeatInCompassOrder(kyoku.turnOriginalSeat);
+    case KyokuTurnPhase.Waiting:
+    case KyokuTurnPhase.ExhaustiveDraw:
+    case KyokuTurnPhase.Ended:
+      return null;
+    default: {
+      const _exhaustive: never = kyoku;
+      throw new Error(`kyoku invariant: unknown phase ${String(_exhaustive)}`);
     }
   }
 }

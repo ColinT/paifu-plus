@@ -72,15 +72,11 @@ export function createLatestDiscardIndicatorDebugPanel(
     const location = debugState.latestDiscardLocation;
     const locationText =
       location === null ? 'null' : `seat ${location.seatIndex}, discard ${location.discardIndex}`;
-    const previousCountsText = debugState.previousDiscardCountBySeat
-      .map((count) => count ?? '-')
-      .join(', ');
     return [
       `enabled: ${entity.enabled}`,
       `parent: ${parentName}`,
       `world pos: ${coordinates}`,
       `location: ${locationText}`,
-      `prev counts: [${previousCountsText}]`,
       `pool slots: ${debugState.poolSlotCount}`,
     ].join('\n');
   }

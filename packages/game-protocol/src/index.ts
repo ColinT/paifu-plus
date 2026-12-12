@@ -97,7 +97,7 @@ export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameAction, parseGameActionInCatalog } from './game-action.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';
 export { parseHandEnd, parseHandEndInCatalog } from './parse-hand-end.js';
-export { parseKyoku } from './parse-kyoku.js';
+export { parseKyoku, getLatestDiscardOriginalSeatForKyoku } from './parse-kyoku.js';
 export { parsePlayer } from './parse-player.js';
 
 export { encodeJson } from './encode-json.js';

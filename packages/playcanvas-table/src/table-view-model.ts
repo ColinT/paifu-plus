@@ -88,4 +88,6 @@ export type TableViewModel = {
   readonly tileCatalog: readonly TileId[];
   readonly handTiles: readonly TableHandTile[];
   readonly seats: readonly TableSeatView[];
+  /** Best-known seat for "whoever discarded most recently"; see {@link getLatestDiscardOriginalSeatForKyoku}. */
+  readonly latestDiscardOriginalSeat: OriginalSeat | null;
 };

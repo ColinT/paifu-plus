@@ -1,69 +1,29 @@
+import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from '@paifu/game-protocol';
 import type { TableSeatView } from './table-view-model.js';
 
-/** Which pool slot the floating rhomboid currently marks; `null` when no single discard is known. */
+/** Which pool slot the floating rhomboid currently marks; `null` when no discard is known. */
 export type LatestDiscardLocation = {
   readonly seatIndex: number;
   readonly discardIndex: number;
 } | null;
 
-function getOccupiedDiscardCount(seat: TableSeatView): number {
-  return seat.isOccupied ? seat.discards.length : 0;
-}
-
 /**
- * The single seat whose discard count grew by exactly one since the previous call, or `null` when
- * no seat grew by exactly one — first load (no previous counts yet), a call just removed a pond
- * tile (a count went down), or more than one seat changed at once.
+ * Resolves {@link TableViewModel.latestDiscardOriginalSeat} to a concrete pool slot in the
+ * current `seats`, purely from this one snapshot (no history across renders, so it stays correct
+ * even when several turns are coalesced into one client update). `null` when there is no hint,
+ * the hinted seat is unoccupied, or it has not discarded yet (e.g. the very first turn of a hand).
  */
-function getSeatIndexWithOneNewDiscard(
+export function getLatestDiscardLocation(
   seats: readonly TableSeatView[],
-  previousDiscardCountBySeat: readonly (number | undefined)[],
-): number | null {
-  let onlyGrownSeatIndex: number | null = null;
-  let grownSeatCount = 0;
-  seats.forEach((seat, seatIndex) => {
-    const previousCount = previousDiscardCountBySeat[seatIndex];
-    const currentCount = getOccupiedDiscardCount(seat);
-    if (previousCount !== undefined && currentCount === previousCount + 1) {
-      grownSeatCount += 1;
-      onlyGrownSeatIndex = seatIndex;
-    }
-  });
-  return grownSeatCount === 1 ? onlyGrownSeatIndex : null;
-}
-
-function isLatestDiscardLocationStillValid(
-  location: LatestDiscardLocation,
-  seats: readonly TableSeatView[],
-): boolean {
-  if (location === null) {
-    return false;
-  }
-  const seat = seats[location.seatIndex];
-  return seat !== undefined && seat.isOccupied && location.discardIndex < seat.discards.length;
-}
-
-/**
- * Next {@link LatestDiscardLocation} marker position, diffing `seats` against each seat's
- * previous discard count. Moves to whichever seat gained exactly one discard; otherwise keeps the
- * current marker if it still points at a real discard, or clears it (ambiguous changes, a claimed
- * discard, or no history yet never show a guess).
- */
-export function getNextLatestDiscardLocation(
-  seats: readonly TableSeatView[],
-  previousDiscardCountBySeat: readonly (number | undefined)[],
-  currentLocation: LatestDiscardLocation,
+  latestDiscardOriginalSeat: OriginalSeat | null,
 ): LatestDiscardLocation {
-  const grownSeatIndex = getSeatIndexWithOneNewDiscard(seats, previousDiscardCountBySeat);
-  if (grownSeatIndex !== null) {
-    return {
-      seatIndex: grownSeatIndex,
-      discardIndex: getOccupiedDiscardCount(seats[grownSeatIndex]!) - 1,
-    };
+  if (latestDiscardOriginalSeat === null) {
+    return null;
   }
-  return isLatestDiscardLocationStillValid(currentLocation, seats) ? currentLocation : null;
-}
-
-export function getDiscardCountBySeat(seats: readonly TableSeatView[]): number[] {
-  return seats.map((seat) => getOccupiedDiscardCount(seat));
+  const seatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(latestDiscardOriginalSeat);
+  const seat = seats[seatIndex];
+  if (seat === undefined || !seat.isOccupied || seat.discards.length === 0) {
+    return null;
+  }
+  return { seatIndex, discardIndex: seat.discards.length - 1 };
 }

@@ -6,7 +6,7 @@ import {
   type Texture,
   Vec3,
 } from 'playcanvas';
-import type { TileId } from '@paifu/game-protocol';
+import type { OriginalSeat, TileId } from '@paifu/game-protocol';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { type DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import {
@@ -17,11 +17,7 @@ import {
   createLatestDiscardIndicator,
   type LatestDiscardIndicator,
 } from './create-latest-discard-indicator.js';
-import {
-  getDiscardCountBySeat,
-  getNextLatestDiscardLocation,
-  type LatestDiscardLocation,
-} from './latest-discard-tracking.js';
+import { getLatestDiscardLocation, type LatestDiscardLocation } from './latest-discard-tracking.js';
 import {
   COMPASS_SEAT_WORLD_POSITIONS,
   getDiscardPondTileEulerAnglesForSeat,
@@ -43,12 +39,14 @@ type DiscardPondPoolSlot = {
 
 export type TableDiscardPondsDebugState = {
   readonly latestDiscardLocation: LatestDiscardLocation;
-  readonly previousDiscardCountBySeat: readonly (number | undefined)[];
   readonly poolSlotCount: number;
 };
 
 export type TableDiscardPondsSetup = {
-  readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
+  readonly setSeatDiscards: (
+    seats: readonly TableSeatView[],
+    latestDiscardOriginalSeat: OriginalSeat | null,
+  ) => void;
   readonly latestDiscardIndicator: LatestDiscardIndicator;
   readonly getDebugState: () => TableDiscardPondsDebugState;
 };
@@ -61,12 +59,6 @@ export function createTableDiscardPonds(
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
   const latestDiscardIndicator = createLatestDiscardIndicator(app);
-  const previousDiscardCountBySeat: (number | undefined)[] = [
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-  ];
   let latestDiscardLocation: LatestDiscardLocation = null;
 
   function getSeatPosition(seatIndex: number): Vec3 {
@@ -149,21 +141,12 @@ export function createTableDiscardPonds(
     latestDiscardIndicator.entity.enabled = true;
   }
 
-  function setSeatDiscards(seats: readonly TableSeatView[]): void {
-    const previousCountsBeforeUpdate = [...previousDiscardCountBySeat];
-    latestDiscardLocation = getNextLatestDiscardLocation(
-      seats,
-      previousDiscardCountBySeat,
-      latestDiscardLocation,
-    );
-    const discardCountBySeat = getDiscardCountBySeat(seats);
-    console.debug('[latest-discard-debug]', {
-      previousDiscardCountBySeat: previousCountsBeforeUpdate,
-      discardCountBySeat,
-      latestDiscardLocation,
-    });
+  function setSeatDiscards(
+    seats: readonly TableSeatView[],
+    latestDiscardOriginalSeat: OriginalSeat | null,
+  ): void {
+    latestDiscardLocation = getLatestDiscardLocation(seats, latestDiscardOriginalSeat);
     seats.forEach((seat, seatIndex) => {
-      previousDiscardCountBySeat[seatIndex] = discardCountBySeat[seatIndex];
       const seatPosition = getSeatPosition(seatIndex);
       if (!seat.isOccupied) {
         for (const poolSlot of pool) {
@@ -195,7 +178,6 @@ export function createTableDiscardPonds(
   function getDebugState(): TableDiscardPondsDebugState {
     return {
       latestDiscardLocation,
-      previousDiscardCountBySeat: [...previousDiscardCountBySeat],
       poolSlotCount: pool.length,
     };
   }

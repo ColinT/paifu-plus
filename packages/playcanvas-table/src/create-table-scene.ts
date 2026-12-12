@@ -180,7 +180,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     selfCompassSeatIndex = getCompassSeatIndexForOriginalSeat(viewModel.selfOriginalSeat);
     setTableCameraView();
     compassDisplay.update(viewModel);
-    discardPonds.setSeatDiscards(viewModel.seats);
+    discardPonds.setSeatDiscards(viewModel.seats, viewModel.latestDiscardOriginalSeat);
     tableWall.setWallBreak(
       viewModel.wallBreak.brokenCompassSeatIndex,
       viewModel.wallBreak.stackIndexFromPlayerRight,
