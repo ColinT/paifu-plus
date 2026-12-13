@@ -90,6 +90,8 @@ export type TableWallBreak = {
 export type TableViewModel = {
   readonly revision: number;
   readonly phaseLabel: string;
+  /** True during a claim window — suppresses the hand row's hover lift (nothing is discardable). */
+  readonly isClaimWindowActive: boolean;
   readonly selfOriginalSeat: OriginalSeat | null;
   readonly compassCenter: TableCompassCenter;
   readonly wallBreak: TableWallBreak;

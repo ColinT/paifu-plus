@@ -95,6 +95,7 @@ export {
 } from './parse-tile-id.js';
 export { ProtocolErrorCode } from './protocol-error-code.js';
 export { parseGameAction, parseGameActionInCatalog } from './game-action.js';
+export type { GameActionCandidateTile, GameActionMeldTile } from './game-action-meld-tile.js';
 export { parseMatchSnapshot } from './parse-match-snapshot.js';
 export { parseHandEnd, parseHandEndInCatalog } from './parse-hand-end.js';
 export {

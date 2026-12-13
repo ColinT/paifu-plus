@@ -17,17 +17,32 @@ function getPonEquivalentTileOptions(tile: TileId): readonly TileId[] {
   return PON_EQUIVALENT_TILE_OPTIONS.find((options) => options.includes(tile)) ?? [tile];
 }
 
-/** The two concealed tiles (by exact id) that would complete a pon on `calledTile`, if any. */
-export function getPonTilesFromConcealed(
+/**
+ * Every distinct pair (by value, not array position) of concealed tiles that would complete a
+ * pon on `calledTile`. A hand holding three matching tiles where one is a red five (e.g.
+ * `Man5, Man5, Man5Red`) can pon two different ways — with or without revealing the red five —
+ * and each is a genuinely distinct choice the player must make, not an arbitrary pick.
+ */
+export function getPonTileCombinationsFromConcealed(
   concealed: readonly TileId[],
   calledTile: TileId,
-): readonly [TileId, TileId] | null {
+): readonly (readonly [TileId, TileId])[] {
   const equivalentOptions = getPonEquivalentTileOptions(calledTile);
   const matchingConcealedTiles = concealed.filter((tile) => equivalentOptions.includes(tile));
-  if (matchingConcealedTiles.length < 2) {
-    return null;
+  const combinations: (readonly [TileId, TileId])[] = [];
+  const seenCombinationKeys = new Set<string>();
+  for (const [firstIndex, firstTile] of matchingConcealedTiles.entries()) {
+    for (const secondTile of matchingConcealedTiles.slice(firstIndex + 1)) {
+      const pair: readonly [TileId, TileId] = [firstTile, secondTile];
+      const combinationKey = `${pair[0]}\0${pair[1]}`;
+      if (seenCombinationKeys.has(combinationKey)) {
+        continue;
+      }
+      seenCombinationKeys.add(combinationKey);
+      combinations.push(pair);
+    }
   }
-  return [matchingConcealedTiles[0]!, matchingConcealedTiles[1]!];
+  return combinations;
 }
 
 /**

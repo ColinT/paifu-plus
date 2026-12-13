@@ -20,7 +20,8 @@ export class TileCatalog {
     return this.wireOrder;
   }
 
-  resolveTileId(tileId: TileId): TileId {
+  /** Throws if `tileId` is not a member of this match's tile catalog. */
+  getTileIdInCatalog(tileId: TileId): TileId {
     const index = this.wireOrder.indexOf(tileId);
     if (index < 0) throw new Error(`unknown tile id: ${tileId}`);
     return this.wireOrder[index]!;

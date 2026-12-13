@@ -14,16 +14,15 @@ import {
   MatchGamePhase,
   MatchSnapshotHandKind,
   type GameAction,
+  type GameActionMeldTile,
   type MatchSnapshot,
   type MatchSnapshotHandShown,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
-import {
-  getClaimActionDisplayLabel,
-  getClaimActionTrackKey,
-} from '../core/get-claim-action-display-label';
+import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
+import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
@@ -80,8 +79,26 @@ export class TablePageComponent implements AfterViewInit {
     return actions;
   });
 
-  readonly claimActionLabel = getClaimActionDisplayLabel;
   readonly claimActionTrackKey = getClaimActionTrackKey;
+  readonly gameActionKind = GameActionKind;
+
+  /** True for the only kinds `claimWindowActions` ever offers besides Pass — see its filter. */
+  isMeldClaimAction(
+    action: GameAction,
+  ): action is Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }> {
+    return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi;
+  }
+
+  /** The server already resolved the resulting meld's tile shape — see `GameActionMeldTile`. */
+  getMeldTilesForClaimAction(
+    action: Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }>,
+  ): readonly GameActionMeldTile[] {
+    return action.tiles;
+  }
+
+  getTileFaceImageUrl(tileId: TileId): string {
+    return `/tiles/${getTileFaceAssetBasename(tileId)}.svg`;
+  }
 
   readonly statusLine = computed(() => {
     const link = this.room.roomLink();

@@ -119,6 +119,10 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
 
   let hoveredHandTileIndex: number | undefined;
+  // Nothing is discardable during a claim window, so suppress the hover lift entirely then —
+  // the claim popup sits above the hand, but the hand's own hover tracking has no way to know a
+  // DOM overlay is covering (or was covering, before the last mousemove) its screen position.
+  let isHandHoverSuppressed = false;
 
   const tileMoveAnimator = createTileMoveAnimator(app);
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
@@ -149,7 +153,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         options.onDiscardTile?.(tileId);
       },
       onHoverHandTileIndex: (handTileIndex) => {
-        if (handTileIndex === hoveredHandTileIndex) {
+        if (isHandHoverSuppressed || handTileIndex === hoveredHandTileIndex) {
           return;
         }
         hoveredHandTileIndex = handTileIndex;
@@ -200,6 +204,8 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
     handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);
+    isHandHoverSuppressed = viewModel.isClaimWindowActive;
+    hoveredHandTileIndex = isHandHoverSuppressed ? undefined : hoveredHandTileIndex;
     handScreenUi.updateHover(hoveredHandTileIndex);
   }
 

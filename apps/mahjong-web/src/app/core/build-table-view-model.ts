@@ -1,6 +1,7 @@
 import {
   ConcealedTileVisibility,
   GameActionKind,
+  KyokuTurnPhase,
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
@@ -165,6 +166,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   return {
     revision: snapshot.revision,
     phaseLabel: matchHand.kyoku.phase,
+    isClaimWindowActive: kyoku.phase === KyokuTurnPhase.ClaimWindow,
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,
     wallBreak,

@@ -1,6 +1,7 @@
 import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import { getStandardKanCompleteHandSizeForMelds, type MatchRuleset } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
+import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
 import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
@@ -22,6 +23,13 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   matchEngine: drawDiscardMatchEngine,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);
+  },
+  getGameActionMeldTiles(action, candidateTiles) {
+    return getDrawDiscardGameActionMeldTiles(
+      drawDiscardDemoRuleset.tileset.catalog,
+      action,
+      candidateTiles,
+    );
   },
 };
 
