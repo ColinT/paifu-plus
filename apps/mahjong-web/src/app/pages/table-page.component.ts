@@ -82,11 +82,18 @@ export class TablePageComponent implements AfterViewInit {
   readonly claimActionTrackKey = getClaimActionTrackKey;
   readonly gameActionKind = GameActionKind;
 
+  /** True for the only kinds `claimWindowActions` ever offers besides Pass — see its filter. */
+  isMeldClaimAction(
+    action: GameAction,
+  ): action is Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }> {
+    return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi;
+  }
+
   /** The server already resolved the resulting meld's tile shape — see `GameActionMeldTile`. */
-  getMeldTilesForClaimAction(action: GameAction): readonly GameActionMeldTile[] {
-    return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi
-      ? action.tiles
-      : [];
+  getMeldTilesForClaimAction(
+    action: Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }>,
+  ): readonly GameActionMeldTile[] {
+    return action.tiles;
   }
 
   getTileFaceImageUrl(tileId: TileId): string {

@@ -16,7 +16,7 @@
         >
           @if (action.kind === gameActionKind.Pass) {
             <span class="claim-pass-icon" aria-hidden="true"></span>
-          } @else {
+          } @else if (isMeldClaimAction(action)) {
             @for (meldTile of getMeldTilesForClaimAction(action); track $index) {
               <span class="claim-tile">
                 <span
