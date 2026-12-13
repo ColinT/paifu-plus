@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GameActionKind, KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
 import {
   getOriginalToKyokuSeatMap,
+  getWallLiveTileIds,
   KyokuEventKind,
   OriginalSeat,
   type DealKyokuEvent,
@@ -106,7 +107,7 @@ describe('self-turn ankan', () => {
     expect(dealer.concealedTileIds).toHaveLength(10 + 1);
     // The replacement is the top tile of the wall's tail stack — Sou1, not the literal last entry.
     expect(dealer.lastDrawnTile).toBe(TileId.Sou1);
-    expect(state.wall.liveTileIds).toEqual([TileId.Sou2]);
+    expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
     // East can still discard normally afterward.
     const legalAfterAnkan = legalDrawDiscardActions(
       state,
@@ -249,6 +250,6 @@ describe('claim-window daiminkan', () => {
     expect(south.melds[0]!.tiles).toHaveLength(4);
     expect(south.concealedTileIds).toHaveLength(1);
     expect(south.lastDrawnTile).toBe(TileId.Sou1);
-    expect(state.wall.liveTileIds).toEqual([TileId.Sou2]);
+    expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
   });
 });

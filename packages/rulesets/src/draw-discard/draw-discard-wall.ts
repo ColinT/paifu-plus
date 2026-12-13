@@ -2,6 +2,7 @@ import {
   createWall,
   drawFromWall,
   getOriginalToKyokuSeatMap,
+  getWallLiveTileIds,
   ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
   seededRandom,
@@ -30,7 +31,7 @@ export function generateDrawDiscardDeal(params: {
   const stacksPerSide =
     shuffled.length / (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
   const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
-  let wall = createWall(rotateWallToLiveStart(shuffled, wallBreak, stacksPerSide));
+  let wall = createWall(rotateWallToLiveStart(shuffled, wallBreak, stacksPerSide), wallBreak);
   const concealed: Partial<Record<OriginalSeat, TileId[]>> = {};
 
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
@@ -55,7 +56,7 @@ export function generateDrawDiscardDeal(params: {
     diceRoll,
     wallBreak,
     concealed,
-    wallTileIds: wall.liveTileIds,
+    wallTileIds: getWallLiveTileIds(wall),
     deadWallTileIds: [],
     doraIndicatorTileIds: [],
     uraIndicatorTileIds: [],

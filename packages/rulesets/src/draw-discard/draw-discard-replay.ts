@@ -12,6 +12,7 @@ import {
   defaultChiitoitsuMode,
   drawFromWall,
   drawReplacementTileFromWallBack,
+  getWallLiveTileIds,
   latestDealEvent,
   nextOriginalSeat,
   OriginalSeat,
@@ -92,9 +93,8 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     riichiSticks: deal.riichiSticks,
     dealerOriginalSeat,
     diceRoll: deal.diceRoll,
-    wallBreak: deal.wallBreak,
     players,
-    wall: createWall(deal.wallTileIds),
+    wall: createWall(deal.wallTileIds, deal.wallBreak),
     deadWallTileIds: [],
     doraIndicatorTileIds: [],
     uraIndicatorTileIds: [],
@@ -124,7 +124,7 @@ function drawForSeat(
   originalSeat: OriginalSeat,
   latestDiscardOrCall: LatestDiscardOrCallLocation | null,
 ): KyokuState {
-  if (state.wall.liveTileIds.length === 0) {
+  if (getWallLiveTileIds(state.wall).length === 0) {
     return endExhaustive(state);
   }
   const catalog = state.tileCatalog;

@@ -25,6 +25,7 @@ export {
   createWall,
   drawFromWall,
   drawReplacementTileFromWallBack,
+  getWallLiveTileIds,
   shuffleWall,
   sortHand,
   type Wall,

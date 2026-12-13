@@ -438,9 +438,11 @@ function createClaimWindowFixture(options: {
     riichiSticks: 0,
     dealerOriginalSeat: OriginalSeat.East,
     diceRoll: [1, 1],
-    wallBreak: { brokenCompassSeatIndex: 0, stackIndexFromPlayerRight: 0 },
     players,
-    wall: createWall([TileId.Pin1]),
+    wall: createWall([TileId.Pin1], {
+      brokenOriginalSeat: OriginalSeat.East,
+      stackIndexFromPlayerRight: 0,
+    }),
     deadWallTileIds: [],
     doraIndicatorTileIds: [],
     uraIndicatorTileIds: [],

@@ -1,5 +1,6 @@
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from '@paifu/tiles';
+import type { WallBreak } from './wall-break.js';
 
 export function shuffleWall(wallTileIds: readonly TileId[], random: () => number): TileId[] {
   const next = wallTileIds.slice();
@@ -10,21 +11,60 @@ export function shuffleWall(wallTileIds: readonly TileId[], random: () => number
   return next;
 }
 
+/** Physical position of a tile within its two-tile wall stack. */
+export enum WallTilePosition {
+  Top = 'top',
+  Bottom = 'bottom',
+}
+
+/** Two tiles per physical wall stack (top + bottom). */
+const WALL_TILES_PER_STACK = 2;
+
 /**
- * The live wall a kyoku draws from, plus the bookkeeping a kan replacement draw needs. This
- * ruleset has no separate dead wall (see `draw-discard-wall.ts`'s "one live wall only") — kan
- * replacement tiles are drawn from the back of this same wall — so `replacementDrawCount` lives
- * on the wall itself rather than being re-derived elsewhere (e.g. by counting kan melds across
- * every seat), the same way a physical wall's own state determines which tile is next.
+ * A single tile still in the wall, with the physical stack position it occupies. Carrying this on
+ * the tile itself (rather than inferring top/bottom from array position or a separate draw
+ * counter) is what lets {@link drawReplacementTileFromWallBack} find the correct next tile from
+ * the back without assuming anything about how the rest of the array is laid out.
  */
-export type Wall = {
-  readonly liveTileIds: readonly TileId[];
-  /** Replacement (rinshan) tiles already drawn from the back this kyoku — see {@link drawReplacementTileFromWallBack}. */
-  readonly replacementDrawCount: number;
+export type WallTile = {
+  readonly tileId: TileId;
+  readonly stackIndex: number;
+  readonly positionInStack: WallTilePosition;
+  /** Always true today (no dora-indicator reveal yet); forward-looking for that feature. */
+  readonly isConcealed: boolean;
 };
 
-export function createWall(liveTileIds: readonly TileId[]): Wall {
-  return { liveTileIds, replacementDrawCount: 0 };
+/**
+ * The live wall a kyoku draws from. This ruleset has no separate dead wall (see
+ * `draw-discard-wall.ts`'s "one live wall only") — kan replacement tiles are drawn from the back
+ * of this same wall via {@link drawReplacementTileFromWallBack}.
+ */
+export type Wall = {
+  /**
+   * Where the dice roll broke the combined wall ring — an intrinsic physical fact about this
+   * wall, not a generic turn-phase field.
+   */
+  readonly wallBreak: WallBreak;
+  readonly liveWallTiles: readonly WallTile[];
+};
+
+export function createWall(canonicalTileIds: readonly TileId[], wallBreak: WallBreak): Wall {
+  return {
+    wallBreak,
+    liveWallTiles: canonicalTileIds.map((tileId, canonicalIndex) => ({
+      tileId,
+      stackIndex: Math.floor(canonicalIndex / WALL_TILES_PER_STACK),
+      positionInStack:
+        canonicalIndex % WALL_TILES_PER_STACK === 0
+          ? WallTilePosition.Top
+          : WallTilePosition.Bottom,
+      isConcealed: true,
+    })),
+  };
+}
+
+export function getWallLiveTileIds(wall: Wall): readonly TileId[] {
+  return wall.liveWallTiles.map((wallTile) => wallTile.tileId);
 }
 
 /**
@@ -48,34 +88,43 @@ export function sortHand(
 
 /** Draw `count` tiles from the front of the live wall. Returns drawn tiles and the updated wall. */
 export function drawFromWall(wall: Wall, count: number): { drawn: TileId[]; wall: Wall } {
-  if (count > wall.liveTileIds.length) throw new Error('wall underflow');
+  if (count > wall.liveWallTiles.length) throw new Error('wall underflow');
   return {
-    drawn: wall.liveTileIds.slice(0, count),
-    wall: { ...wall, liveTileIds: wall.liveTileIds.slice(count) },
+    drawn: wall.liveWallTiles.slice(0, count).map((wallTile) => wallTile.tileId),
+    wall: { ...wall, liveWallTiles: wall.liveWallTiles.slice(count) },
   };
 }
 
 /**
- * Draws a kan's replacement tile from the back of the live wall. Tiles are physically stacked
- * two-per-stack, drawn top tile first; the back of the wall is consumed the same way, stack by
- * stack from the tail, top tile of each stack before its bottom tile. With `replacementDrawCount`
- * tiles already taken from the back, an even count means the current tail stack is still whole
- * (take its top tile, the second-to-last array entry); an odd count means the top tile of that
- * stack was already taken (take the dangling bottom tile, now the last array entry).
+ * Draws a kan's replacement tile from the back of the live wall: find the highest `stackIndex`
+ * still present, and take its top tile — or its bottom tile if the top is already gone. Searches
+ * for the stack by value rather than assuming it sits at a fixed array position (e.g. the last or
+ * second-to-last entry), so this stays correct regardless of how the rest of the array is ordered.
  */
 export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wall: Wall } {
-  if (wall.liveTileIds.length === 0) {
+  const liveWallTiles = wall.liveWallTiles;
+  if (liveWallTiles.length === 0) {
     throw new Error('wall underflow for kan replacement draw');
   }
-  const takeTopOfTailStack = wall.replacementDrawCount % 2 === 0;
-  const removalIndex = Math.max(0, wall.liveTileIds.length - (takeTopOfTailStack ? 2 : 1));
-  const drawn = wall.liveTileIds[removalIndex]!;
-  const remaining = [
-    ...wall.liveTileIds.slice(0, removalIndex),
-    ...wall.liveTileIds.slice(removalIndex + 1),
-  ];
+  const highestStackIndex = Math.max(...liveWallTiles.map((wallTile) => wallTile.stackIndex));
+  const topTileIndex = liveWallTiles.findIndex(
+    (wallTile) =>
+      wallTile.stackIndex === highestStackIndex &&
+      wallTile.positionInStack === WallTilePosition.Top,
+  );
+  const removalIndex =
+    topTileIndex >= 0
+      ? topTileIndex
+      : liveWallTiles.findIndex((wallTile) => wallTile.stackIndex === highestStackIndex);
+  const drawnWallTile = liveWallTiles[removalIndex]!;
   return {
-    drawn,
-    wall: { liveTileIds: remaining, replacementDrawCount: wall.replacementDrawCount + 1 },
+    drawn: drawnWallTile.tileId,
+    wall: {
+      ...wall,
+      liveWallTiles: [
+        ...liveWallTiles.slice(0, removalIndex),
+        ...liveWallTiles.slice(removalIndex + 1),
+      ],
+    },
   };
 }
