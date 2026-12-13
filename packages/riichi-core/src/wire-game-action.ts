@@ -99,7 +99,7 @@ function resolveNonCalledMeldTileIds(
 ): TileId[] {
   return tiles
     .filter((tile) => !tile.isCalledTile)
-    .map((tile) => catalog.resolveTileId(tile.tileId));
+    .map((tile) => catalog.getTileIdInCatalog(tile.tileId));
 }
 
 export function gameActionFromWire(catalog: TileCatalog, action: GameAction): TileGameAction {
@@ -108,12 +108,12 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
     case GameActionKind.Riichi:
       return {
         kind: action.kind,
-        tileId: catalog.resolveTileId(action.tileId),
+        tileId: catalog.getTileIdInCatalog(action.tileId),
         source: action.source,
       };
     case GameActionKind.Kakan: {
       const [addedTile] = action.tiles;
-      return { kind: action.kind, tileId: catalog.resolveTileId(addedTile!.tileId) };
+      return { kind: action.kind, tileId: catalog.getTileIdInCatalog(addedTile!.tileId) };
     }
     case GameActionKind.Pon:
     case GameActionKind.Chi: {
