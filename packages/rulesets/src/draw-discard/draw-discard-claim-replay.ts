@@ -1,5 +1,6 @@
 import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin, MeldKind } from '@paifu/game-protocol';
 import {
+  drawReplacementTileFromWallBack,
   getOpenCallSeatRelation,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
@@ -27,7 +28,6 @@ import {
 } from './open-call-meld-tiles.js';
 import { getPonTileCombinationsFromConcealed } from './pon-call-detection.js';
 import { getDaiminkanTileCombinationsFromConcealed } from './kan-call-detection.js';
-import { drawReplacementTileFromWallBack, getKanMeldCountForKyoku } from './kan-rinshan.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -257,10 +257,6 @@ function applyWinningOpenCall(
     throw new Error(`unsupported open call kind ${action.kind as string}`);
   }
 
-  // Capture before adding this kan's own meld, so the replacement draw knows how many rinshan
-  // tiles were already taken from the wall's back this kyoku — see drawReplacementTileFromWallBack.
-  const priorKanCount = getKanMeldCountForKyoku(state);
-
   winner.melds = [...winner.melds, meld];
   winner.isMenzen = false;
   winner.concealed = sortHand(state.tileCatalog, winner.concealed);
@@ -278,12 +274,12 @@ function applyWinningOpenCall(
   }
 
   // A kan always draws a replacement tile before the caller can discard.
-  const { drawn, remaining } = drawReplacementTileFromWallBack(state.wall, priorKanCount);
+  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
   winner.concealed = sortHand(state.tileCatalog, winner.concealed, drawn);
   winner.lastDrawnTile = drawn;
   return {
     ...clearClaimWindowFields(state),
-    wall: remaining,
+    wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: winnerSeat,
     latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: winnerSeat },

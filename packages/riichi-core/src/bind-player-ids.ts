@@ -20,7 +20,7 @@ function cloneKyokuState(state: KyokuState): KyokuState {
   const base = {
     ...shared,
     players,
-    wall: state.wall.slice(),
+    wall: { ...state.wall, liveTiles: state.wall.liveTiles.slice() },
     deadWall: state.deadWall.slice(),
     doraIndicators: state.doraIndicators.slice(),
     uraIndicators: state.uraIndicators.slice(),

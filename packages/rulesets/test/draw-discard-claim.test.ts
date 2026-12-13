@@ -3,6 +3,7 @@ import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin } from '@paifu/game-pr
 import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
+  createWall,
   defaultChiitoitsuMode,
   OpenCallTilePlacementMode,
   OriginalSeat,
@@ -439,7 +440,7 @@ function createClaimWindowFixture(options: {
     diceRoll: [1, 1],
     wallBreak: { brokenCompassSeatIndex: 0, stackIndexFromPlayerRight: 0 },
     players,
-    wall: [TileId.Pin1],
+    wall: createWall([TileId.Pin1]),
     deadWall: [],
     doraIndicators: [],
     uraIndicators: [],

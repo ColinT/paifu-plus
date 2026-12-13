@@ -8,8 +8,10 @@ import {
 } from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
+  createWall,
   defaultChiitoitsuMode,
   drawFromWall,
+  drawReplacementTileFromWallBack,
   latestDealEvent,
   nextOriginalSeat,
   OriginalSeat,
@@ -41,7 +43,6 @@ import {
   getKakanTileIdsForExistingPonMelds,
 } from './kan-call-detection.js';
 import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
-import { drawReplacementTileFromWallBack, getKanMeldCountForKyoku } from './kan-rinshan.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
@@ -93,7 +94,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     diceRoll: deal.diceRoll,
     wallBreak: deal.wallBreak,
     players,
-    wall: [...deal.wall],
+    wall: createWall(deal.wall),
     deadWall: [],
     doraIndicators: [],
     uraIndicators: [],
@@ -123,7 +124,7 @@ function drawForSeat(
   originalSeat: OriginalSeat,
   latestDiscardOrCall: LatestDiscardOrCallLocation | null,
 ): KyokuState {
-  if (state.wall.length === 0) {
+  if (state.wall.liveTiles.length === 0) {
     return endExhaustive(state);
   }
   const catalog = state.tileCatalog;
@@ -134,7 +135,7 @@ function drawForSeat(
   player.lastDrawnTile = tile;
   return {
     ...kyokuStateSharedFields(state),
-    wall: drawn.remaining,
+    wall: drawn.wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall,
@@ -180,7 +181,6 @@ function applySelfAnkan(
   tiles: readonly [TileId, TileId, TileId, TileId],
 ): KyokuState {
   const player = state.players[originalSeat];
-  const priorKanCount = getKanMeldCountForKyoku(state);
   removeTilesFromConcealed(player.concealed, tiles);
   const meldTiles: PlayerMeldedTile[] = tiles.map((tileId) => ({
     origin: MeldedTileOrigin.FromHand,
@@ -189,12 +189,12 @@ function applySelfAnkan(
   const meld: PlayerOpenMeld = { kind: MeldKind.Ankan, tiles: meldTiles };
   player.melds = [...player.melds, meld];
 
-  const { drawn, remaining } = drawReplacementTileFromWallBack(state.wall, priorKanCount);
+  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
   player.concealed = sortHand(state.tileCatalog, player.concealed, drawn);
   player.lastDrawnTile = drawn;
   return {
     ...kyokuStateSharedFields(state),
-    wall: remaining,
+    wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: originalSeat },
@@ -213,7 +213,6 @@ function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: T
   if (ponMeldIndex < 0 || ponMeld === undefined) {
     throw new Error('kakan has no matching pon meld');
   }
-  const priorKanCount = getKanMeldCountForKyoku(state);
   removeTilesFromConcealed(player.concealed, [tileId]);
   const upgradedMeld: PlayerOpenMeld = {
     kind: MeldKind.Kakan,
@@ -225,12 +224,12 @@ function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: T
     ...player.melds.slice(ponMeldIndex + 1),
   ];
 
-  const { drawn, remaining } = drawReplacementTileFromWallBack(state.wall, priorKanCount);
+  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
   player.concealed = sortHand(state.tileCatalog, player.concealed, drawn);
   player.lastDrawnTile = drawn;
   return {
     ...kyokuStateSharedFields(state),
-    wall: remaining,
+    wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: originalSeat },

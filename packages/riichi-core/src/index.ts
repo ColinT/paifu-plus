@@ -21,7 +21,14 @@ export {
   type MatchSeatBindings,
 } from './match-seat-binding.js';
 
-export { drawFromWall, shuffleWall, sortHand } from './wall.js';
+export {
+  createWall,
+  drawFromWall,
+  drawReplacementTileFromWallBack,
+  shuffleWall,
+  sortHand,
+  type Wall,
+} from './wall.js';
 export {
   canOfferTedashiDiscard,
   canOfferTsumogiriDiscard,

@@ -8,6 +8,7 @@ import type { HandEndSummary } from './hand-end-summary.js';
 import type { LatestDiscardOrCallLocation } from '@paifu/game-protocol';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
+import type { Wall } from './wall.js';
 import type { TileGameAction } from './wire-game-action.js';
 
 export type KyokuLastDiscard = {
@@ -33,7 +34,7 @@ export type KyokuStateShared = {
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
   players: KyokuPlayers;
-  wall: TileId[];
+  wall: Wall;
   deadWall: TileId[];
   doraIndicators: TileId[];
   uraIndicators: TileId[];
