@@ -12,7 +12,10 @@ type TaggedTile = {
 };
 
 /** Tag before sort: sorting by value first would lose track of which copy was the called one. */
-function sortTaggedTiles(taggedTiles: readonly TaggedTile[], catalog: TileCatalog): TaggedTile[] {
+function getSortedTaggedTiles(
+  taggedTiles: readonly TaggedTile[],
+  catalog: TileCatalog,
+): TaggedTile[] {
   return taggedTiles.slice().sort((left, right) => catalog.compare(left.tileId, right.tileId));
 }
 
@@ -51,7 +54,7 @@ export function getDrawDiscardGameActionMeldTiles(
         { tileId: action.tiles[1], isCalledTile: false },
         { tileId: calledTile.tileId, isCalledTile: true },
       ];
-      return toAlwaysShownMeldTiles(sortTaggedTiles(taggedTiles, catalog));
+      return toAlwaysShownMeldTiles(getSortedTaggedTiles(taggedTiles, catalog));
     }
     case GameActionKind.Daiminkan: {
       const calledTile = getCalledCandidateTile(candidateTiles);
@@ -59,14 +62,14 @@ export function getDrawDiscardGameActionMeldTiles(
         ...action.tiles.map((tileId): TaggedTile => ({ tileId, isCalledTile: false })),
         { tileId: calledTile.tileId, isCalledTile: true },
       ];
-      return toAlwaysShownMeldTiles(sortTaggedTiles(taggedTiles, catalog));
+      return toAlwaysShownMeldTiles(getSortedTaggedTiles(taggedTiles, catalog));
     }
     case GameActionKind.Ankan: {
       const taggedTiles: TaggedTile[] = action.tiles.map((tileId) => ({
         tileId,
         isCalledTile: false,
       }));
-      const sortedTiles = sortTaggedTiles(taggedTiles, catalog);
+      const sortedTiles = getSortedTaggedTiles(taggedTiles, catalog);
       return sortedTiles.map((tile, index) => ({
         ...tile,
         isConcealedFromOtherPlayers: index === 0 || index === sortedTiles.length - 1,

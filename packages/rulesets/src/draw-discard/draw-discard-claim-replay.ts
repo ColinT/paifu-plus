@@ -19,7 +19,7 @@ import {
   type TileGameAction,
   type TileId,
 } from '@paifu/riichi-core';
-import { tileGameActionsMatch } from './tile-game-action-equality.js';
+import { isSameTileGameAction } from './tile-game-action-equality.js';
 import { getChiCallPairsFromConcealed, getRankOrderedChiMeldTiles } from './chi-call-detection.js';
 import { getOrderedMeldTiles, removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import {
@@ -272,7 +272,7 @@ export function applyClaimWindowCall(
     throw new Error('call outside claim window');
   }
   const legal = legalClaimWindowActions(state, seat, ruleset);
-  const allowed = legal.some((candidate) => tileGameActionsMatch(candidate, action));
+  const allowed = legal.some((candidate) => isSameTileGameAction(candidate, action));
   if (!allowed) {
     throw new Error('illegal claim window action');
   }

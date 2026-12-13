@@ -26,7 +26,7 @@ import {
   legalDrawDiscardActions,
   replayDrawDiscardKyoku,
 } from './draw-discard-replay.js';
-import { tileGameActionsMatch } from './tile-game-action-equality.js';
+import { isSameTileGameAction } from './tile-game-action-equality.js';
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
   return legal.length === 1 && legal[0]!.kind === GameActionKind.Pass;
@@ -58,7 +58,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
   applyPlayerAction(record, seat, action, ruleset): ApplyPlayerActionResult {
     const state = replayDrawDiscardKyoku(record, ruleset);
     const legal = legalDrawDiscardActions(state, seat, ruleset);
-    const allowed = legal.some((candidate) => tileGameActionsMatch(candidate, action));
+    const allowed = legal.some((candidate) => isSameTileGameAction(candidate, action));
     if (!allowed) {
       return { ok: false, error: 'illegal action' };
     }

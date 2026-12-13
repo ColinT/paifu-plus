@@ -7,7 +7,7 @@ import type { TileGameAction } from '@paifu/riichi-core';
  * hand's matching pairs a pon uses). Shared by the self-turn engine and the claim-window replay
  * so both validate a submitted action against their own freshly computed legal set the same way.
  */
-export function tileGameActionsMatch(left: TileGameAction, right: TileGameAction): boolean {
+export function isSameTileGameAction(left: TileGameAction, right: TileGameAction): boolean {
   if (left.kind !== right.kind) {
     return false;
   }

@@ -93,13 +93,47 @@ export function getGameActionCandidateTilesForSeat(
   return candidateTiles;
 }
 
-function resolveNonCalledMeldTileIds(
+/**
+ * The player's own contributed tile ids (every wire tile not tagged called), asserted to be
+ * exactly `expectedCount` long. The wire parser only guarantees the *total* `tiles` length per
+ * kind (e.g. 3 for Pon) — not how many of those are tagged called, since that depends on the
+ * ruleset's `getGameActionMeldTiles` tagging exactly the right number. Throwing here, instead of
+ * trusting a non-null assertion per slot, surfaces that distinct invariant by name if it's ever
+ * violated, rather than silently turning a missing tile into a bogus `TileId`.
+ */
+function getNonCalledMeldTileIds(
   catalog: TileCatalog,
   tiles: readonly GameActionMeldTile[],
-): TileId[] {
-  return tiles
+  kind: GameActionKind,
+  expectedCount: 2,
+): readonly [TileId, TileId];
+function getNonCalledMeldTileIds(
+  catalog: TileCatalog,
+  tiles: readonly GameActionMeldTile[],
+  kind: GameActionKind,
+  expectedCount: 3,
+): readonly [TileId, TileId, TileId];
+function getNonCalledMeldTileIds(
+  catalog: TileCatalog,
+  tiles: readonly GameActionMeldTile[],
+  kind: GameActionKind,
+  expectedCount: 4,
+): readonly [TileId, TileId, TileId, TileId];
+function getNonCalledMeldTileIds(
+  catalog: TileCatalog,
+  tiles: readonly GameActionMeldTile[],
+  kind: GameActionKind,
+  expectedCount: number,
+): readonly TileId[] {
+  const nonCalledTileIds = tiles
     .filter((tile) => !tile.isCalledTile)
     .map((tile) => catalog.getTileIdInCatalog(tile.tileId));
+  if (nonCalledTileIds.length !== expectedCount) {
+    throw new Error(
+      `expected ${expectedCount} non-called meld tiles for a "${kind}" action, found ${nonCalledTileIds.length}`,
+    );
+  }
+  return nonCalledTileIds;
 }
 
 export function gameActionFromWire(catalog: TileCatalog, action: GameAction): TileGameAction {
@@ -116,18 +150,21 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
       return { kind: action.kind, tileId: catalog.getTileIdInCatalog(addedTile!.tileId) };
     }
     case GameActionKind.Pon:
-    case GameActionKind.Chi: {
-      const [first, second] = resolveNonCalledMeldTileIds(catalog, action.tiles);
-      return { kind: action.kind, tiles: [first!, second!] };
-    }
-    case GameActionKind.Daiminkan: {
-      const [first, second, third] = resolveNonCalledMeldTileIds(catalog, action.tiles);
-      return { kind: action.kind, tiles: [first!, second!, third!] };
-    }
-    case GameActionKind.Ankan: {
-      const [first, second, third, fourth] = resolveNonCalledMeldTileIds(catalog, action.tiles);
-      return { kind: action.kind, tiles: [first!, second!, third!, fourth!] };
-    }
+    case GameActionKind.Chi:
+      return {
+        kind: action.kind,
+        tiles: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 2),
+      };
+    case GameActionKind.Daiminkan:
+      return {
+        kind: action.kind,
+        tiles: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 3),
+      };
+    case GameActionKind.Ankan:
+      return {
+        kind: action.kind,
+        tiles: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 4),
+      };
     case GameActionKind.Tsumo:
     case GameActionKind.Ron:
     case GameActionKind.Pass:
