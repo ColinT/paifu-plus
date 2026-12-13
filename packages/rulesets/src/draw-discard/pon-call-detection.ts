@@ -31,16 +31,9 @@ export function getPonTileCombinationsFromConcealed(
   const matchingConcealedTiles = concealed.filter((tile) => equivalentOptions.includes(tile));
   const combinations: (readonly [TileId, TileId])[] = [];
   const seenCombinationKeys = new Set<string>();
-  for (let firstIndex = 0; firstIndex < matchingConcealedTiles.length; firstIndex += 1) {
-    for (
-      let secondIndex = firstIndex + 1;
-      secondIndex < matchingConcealedTiles.length;
-      secondIndex += 1
-    ) {
-      const pair: readonly [TileId, TileId] = [
-        matchingConcealedTiles[firstIndex]!,
-        matchingConcealedTiles[secondIndex]!,
-      ];
+  for (const [firstIndex, firstTile] of matchingConcealedTiles.entries()) {
+    for (const secondTile of matchingConcealedTiles.slice(firstIndex + 1)) {
+      const pair: readonly [TileId, TileId] = [firstTile, secondTile];
       const combinationKey = `${pair[0]}\0${pair[1]}`;
       if (seenCombinationKeys.has(combinationKey)) {
         continue;
