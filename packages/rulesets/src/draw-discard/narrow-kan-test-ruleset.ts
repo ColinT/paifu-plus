@@ -1,0 +1,40 @@
+import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
+import { getStandardKanCompleteHandSizeForMelds, type MatchRuleset } from '@paifu/riichi-core';
+import { RulesetId } from '../ruleset-id.js';
+import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
+import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
+import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.js';
+import { narrowKanTestDrawDiscardTileset } from './narrow-kan-test-catalog.js';
+
+const NARROW_KAN_TEST_NORMAL_HAND_SIZE = 14;
+const NARROW_KAN_TEST_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
+
+/**
+ * Same draw/discard mechanics as {@link drawDiscardDemoRuleset}, but on a narrow man-plus-honors
+ * tileset (17 catalog types instead of 37) so hands collect 3-4 matching tiles often, for
+ * exercising ankan/daiminkan/kakan without relying on a long, unlikely random draw sequence.
+ */
+export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
+  id: RulesetId.NarrowKanTestDemo,
+  tileset: narrowKanTestDrawDiscardTileset(),
+  seatCount: 4,
+  normalHandSize: NARROW_KAN_TEST_NORMAL_HAND_SIZE,
+  diceCount: 2,
+  startingScore: 25_000,
+  exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
+  openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
+  cpuMoveDelayMilliseconds: NARROW_KAN_TEST_CPU_MOVE_DELAY_MILLISECONDS,
+  matchEngine: drawDiscardMatchEngine,
+  getCompleteHandSizeForMelds(melds) {
+    return getStandardKanCompleteHandSizeForMelds(NARROW_KAN_TEST_NORMAL_HAND_SIZE, melds);
+  },
+  getGameActionMeldTiles(action, candidateTiles) {
+    return getDrawDiscardGameActionMeldTiles(
+      narrowKanTestDrawDiscardRuleset.tileset.catalog,
+      action,
+      candidateTiles,
+    );
+  },
+};
+
+export const narrowKanTestDrawDiscardDisplayName = 'Narrow kan test (man + honors, one kyoku)';

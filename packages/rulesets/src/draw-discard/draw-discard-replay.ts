@@ -1,4 +1,11 @@
-import { DiscardSource, GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import {
+  DiscardSource,
+  GameActionKind,
+  HandEndKind,
+  KyokuTurnPhase,
+  MeldedTileOrigin,
+  MeldKind,
+} from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
   defaultChiitoitsuMode,
@@ -16,6 +23,8 @@ import {
   KyokuEventKind,
   type LatestDiscardOrCallLocation,
   type MatchRecord,
+  type PlayerMeldedTile,
+  type PlayerOpenMeld,
   type PlayerState,
   type MatchRuleset,
   type TileGameAction,
@@ -27,6 +36,13 @@ import {
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
 } from './draw-discard-claim-replay.js';
+import {
+  getAnkanTileGroupsFromConcealed,
+  getKakanTileIdsForExistingPonMelds,
+} from './kan-call-detection.js';
+import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
+import { drawReplacementTileFromWallBack, getKanMeldCountForKyoku } from './kan-rinshan.js';
+import { getTileEquivalentOptions } from './tile-equivalence.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   return {
@@ -158,6 +174,69 @@ function applyDiscard(
   return openClaimWindowAfterDiscard(state, originalSeat, tile);
 }
 
+function applySelfAnkan(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tiles: readonly [TileId, TileId, TileId, TileId],
+): KyokuState {
+  const player = state.players[originalSeat];
+  const priorKanCount = getKanMeldCountForKyoku(state);
+  removeTilesFromConcealed(player.concealed, tiles);
+  const meldTiles: PlayerMeldedTile[] = tiles.map((tileId) => ({
+    origin: MeldedTileOrigin.FromHand,
+    tileId,
+  }));
+  const meld: PlayerOpenMeld = { kind: MeldKind.Ankan, tiles: meldTiles };
+  player.melds = [...player.melds, meld];
+
+  const { drawn, remaining } = drawReplacementTileFromWallBack(state.wall, priorKanCount);
+  player.concealed = sortHand(state.tileCatalog, player.concealed, drawn);
+  player.lastDrawnTile = drawn;
+  return {
+    ...kyokuStateSharedFields(state),
+    wall: remaining,
+    phase: KyokuTurnPhase.Discard,
+    turnOriginalSeat: originalSeat,
+    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: originalSeat },
+  };
+}
+
+function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: TileId): KyokuState {
+  const player = state.players[originalSeat];
+  const ponMeldIndex = player.melds.findIndex(
+    (meld) =>
+      meld.kind === MeldKind.Pon &&
+      meld.tiles[0] !== undefined &&
+      getTileEquivalentOptions(meld.tiles[0].tileId).includes(tileId),
+  );
+  const ponMeld = player.melds[ponMeldIndex];
+  if (ponMeldIndex < 0 || ponMeld === undefined) {
+    throw new Error('kakan has no matching pon meld');
+  }
+  const priorKanCount = getKanMeldCountForKyoku(state);
+  removeTilesFromConcealed(player.concealed, [tileId]);
+  const upgradedMeld: PlayerOpenMeld = {
+    kind: MeldKind.Kakan,
+    tiles: [...ponMeld.tiles, { origin: MeldedTileOrigin.Added, tileId }],
+  };
+  player.melds = [
+    ...player.melds.slice(0, ponMeldIndex),
+    upgradedMeld,
+    ...player.melds.slice(ponMeldIndex + 1),
+  ];
+
+  const { drawn, remaining } = drawReplacementTileFromWallBack(state.wall, priorKanCount);
+  player.concealed = sortHand(state.tileCatalog, player.concealed, drawn);
+  player.lastDrawnTile = drawn;
+  return {
+    ...kyokuStateSharedFields(state),
+    wall: remaining,
+    phase: KyokuTurnPhase.Discard,
+    turnOriginalSeat: originalSeat,
+    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: originalSeat },
+  };
+}
+
 function applyPlayerActionToState(
   state: KyokuState,
   originalSeat: OriginalSeat,
@@ -167,10 +246,17 @@ function applyPlayerActionToState(
   if (action.kind === GameActionKind.Discard) {
     return applyDiscard(state, originalSeat, action.tileId, action.source, ruleset);
   }
+  if (action.kind === GameActionKind.Ankan) {
+    return applySelfAnkan(state, originalSeat, action.tiles);
+  }
+  if (action.kind === GameActionKind.Kakan) {
+    return applySelfKakan(state, originalSeat, action.tileId);
+  }
   if (
     action.kind === GameActionKind.Pass ||
     action.kind === GameActionKind.Pon ||
-    action.kind === GameActionKind.Chi
+    action.kind === GameActionKind.Chi ||
+    action.kind === GameActionKind.Daiminkan
   ) {
     const afterCall = applyClaimWindowCall(state, originalSeat, action, ruleset);
     return getStateAfterResolvingClaimWindowIfReady(afterCall, ruleset, drawForSeat);
@@ -227,6 +313,23 @@ export function legalDiscardActions(
   return actions;
 }
 
+/**
+ * Ankan and kakan are self-declared on the player's own turn, not subject to the ruleset's
+ * open-call policy (that policy governs other seats calling pon/chi/daiminkan on *your*
+ * discard, not your own kan) — so these are always offered alongside a discard, every ruleset.
+ */
+function legalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+  const player = state.players[originalSeat];
+  const actions: TileGameAction[] = [];
+  for (const tiles of getAnkanTileGroupsFromConcealed(player.concealed)) {
+    actions.push({ kind: GameActionKind.Ankan, tiles });
+  }
+  for (const tileId of getKakanTileIdsForExistingPonMelds(player.concealed, player.melds)) {
+    actions.push({ kind: GameActionKind.Kakan, tileId });
+  }
+  return actions;
+}
+
 export function legalDrawDiscardActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
@@ -234,7 +337,7 @@ export function legalDrawDiscardActions(
 ): TileGameAction[] {
   const discardActions = legalDiscardActions(state, originalSeat);
   if (discardActions.length > 0) {
-    return discardActions;
+    return [...discardActions, ...legalSelfKanActions(state, originalSeat)];
   }
   return legalClaimWindowActions(state, originalSeat, ruleset);
 }

@@ -24,14 +24,14 @@ export type PlayerMeldedTile =
   | { readonly origin: MeldedTileOrigin.Added; readonly tileId: TileId };
 
 export type PlayerOpenMeld = {
-  readonly kind: MeldKind.Chi | MeldKind.Pon;
+  readonly kind: MeldKind;
   readonly tiles: readonly PlayerMeldedTile[];
 };
 
 /**
- * Chi/pon tiles are always shown to every viewer today — no ruleset yet builds an ankan/kakan
- * through this domain type, so the hidden path on {@link MeldedTile.FromHand} is unreachable but
- * typed for when it is.
+ * Every meld kind is shown fully to every viewer today, including ankan's concealed-from-others
+ * tiles — this engine has no per-viewer snapshot concealment yet, so the hidden path on
+ * {@link MeldedTile.FromHand} is unreachable but typed for when it is.
  */
 function getSnapshotMeldedTile(tile: PlayerMeldedTile): MeldedTile {
   if (tile.origin === MeldedTileOrigin.FromDiscard) {
