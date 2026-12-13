@@ -55,7 +55,11 @@ export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-
 export { toHandEnd } from './hand-end-summary.js';
 export {
   gameActionFromWire,
+  getGameActionCandidateTilesForSeat,
+  isMeldFormingTileGameAction,
   tileGameActionToGameAction,
+  tileGameActionToGameActionWithMeldTiles,
+  type MeldFormingTileGameAction,
   type TileGameAction,
 } from './wire-game-action.js';
 export { createKyokuPlayers, mapKyokuPlayers, type KyokuPlayers } from './kyoku-players.js';

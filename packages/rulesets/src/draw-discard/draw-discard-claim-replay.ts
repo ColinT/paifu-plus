@@ -19,11 +19,13 @@ import {
   type TileGameAction,
   type TileId,
 } from '@paifu/riichi-core';
-import type { GameAction } from '@paifu/game-protocol';
-import { isSameGameAction } from '../game-action-equality.js';
+import { tileGameActionsMatch } from './tile-game-action-equality.js';
 import { getChiCallPairsFromConcealed, getRankOrderedChiMeldTiles } from './chi-call-detection.js';
 import { getOrderedMeldTiles, removeTilesFromConcealed } from './open-call-meld-tiles.js';
-import { getCatalogOrderedPonMeldTiles, getPonTilesFromConcealed } from './pon-call-detection.js';
+import {
+  getCatalogOrderedPonMeldTiles,
+  getPonTileCombinationsFromConcealed,
+} from './pon-call-detection.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -119,11 +121,10 @@ export function legalClaimWindowActions(
   const player = state.players[seat];
   const calledTile = lastDiscard.tileId;
 
-  if (
-    isCallKindEnabled(policy, GameActionKind.Pon) &&
-    getPonTilesFromConcealed(player.concealed, calledTile) !== null
-  ) {
-    actions.push({ kind: GameActionKind.Pon });
+  if (isCallKindEnabled(policy, GameActionKind.Pon)) {
+    for (const tiles of getPonTileCombinationsFromConcealed(player.concealed, calledTile)) {
+      actions.push({ kind: GameActionKind.Pon, tiles });
+    }
   }
 
   if (isCallKindEnabled(policy, GameActionKind.Chi) && canSeatCallChi(lastDiscard.seat, seat)) {
@@ -148,8 +149,8 @@ function getWinningClaimSeat(
   let winningSeat: OriginalSeat | null = null;
   let winningPriority = Number.POSITIVE_INFINITY;
   let winningOrder = Number.POSITIVE_INFINITY;
-  for (const [seat, wireAction] of state.claimWindowCalls.entries()) {
-    const priority = getCallKindPriorityRank(policy, wireAction.kind);
+  for (const [seat, action] of state.claimWindowCalls.entries()) {
+    const priority = getCallKindPriorityRank(policy, action.kind);
     const order = getSeatResponseOrderFromDiscarder(lastDiscard.seat, seat);
     if (priority < winningPriority || (priority === winningPriority && order < winningOrder)) {
       winningSeat = seat;
@@ -182,7 +183,7 @@ function getCalledTileSlotIndexForRotatedPlacement(
 function applyWinningOpenCall(
   state: KyokuState,
   winnerSeat: OriginalSeat,
-  wireAction: GameAction,
+  action: TileGameAction,
   lastDiscard: KyokuLastDiscard,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): KyokuState {
@@ -197,44 +198,36 @@ function applyWinningOpenCall(
   };
   let meld: PlayerOpenMeld;
 
-  if (wireAction.kind === GameActionKind.Pon) {
-    const concealedPonTiles = getPonTilesFromConcealed(winner.concealed, calledTileId);
-    if (concealedPonTiles === null) {
-      throw new Error('pon action requires two matching concealed tiles');
-    }
-    removeTilesFromConcealed(winner.concealed, concealedPonTiles);
+  if (action.kind === GameActionKind.Pon) {
+    removeTilesFromConcealed(winner.concealed, action.tiles);
     const orderedPonMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            concealedPonTiles,
+            action.tiles,
             getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
           )
-        : getCatalogOrderedPonMeldTiles(state.tileCatalog, calledTile, concealedPonTiles);
+        : getCatalogOrderedPonMeldTiles(state.tileCatalog, calledTile, action.tiles);
     meld = {
       kind: MeldKind.Pon,
       tiles: orderedPonMeldTiles,
     };
-  } else if (wireAction.kind === GameActionKind.Chi) {
-    if (wireAction.tiles.length !== 2) {
-      throw new Error('chi action must include two concealed tiles');
-    }
-    const pair = [wireAction.tiles[0]!, wireAction.tiles[1]!] as const;
-    removeTilesFromConcealed(winner.concealed, pair);
+  } else if (action.kind === GameActionKind.Chi) {
+    removeTilesFromConcealed(winner.concealed, action.tiles);
     const orderedChiMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            pair,
+            action.tiles,
             getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
           )
-        : getRankOrderedChiMeldTiles(calledTile, pair);
+        : getRankOrderedChiMeldTiles(calledTile, action.tiles);
     meld = {
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles,
     };
   } else {
-    throw new Error(`unsupported open call kind ${wireAction.kind as string}`);
+    throw new Error(`unsupported open call kind ${action.kind as string}`);
   }
 
   winner.melds = [...winner.melds, meld];
@@ -279,7 +272,7 @@ export function applyClaimWindowCall(
     throw new Error('call outside claim window');
   }
   const legal = legalClaimWindowActions(state, seat, ruleset);
-  const allowed = legal.some((candidate) => isSameGameAction(candidate, action));
+  const allowed = legal.some((candidate) => tileGameActionsMatch(candidate, action));
   if (!allowed) {
     throw new Error('illegal claim window action');
   }
@@ -287,7 +280,7 @@ export function applyClaimWindowCall(
     return applyClaimWindowPass(state, seat);
   }
   const nextCalls = new Map(state.claimWindowCalls);
-  nextCalls.set(seat, tileGameActionToStoredWireAction(action));
+  nextCalls.set(seat, action);
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.ClaimWindow,
@@ -338,28 +331,15 @@ export function getStateAfterResolvingClaimWindowIfReady(
     );
   }
 
-  const wireAction = state.claimWindowCalls.get(winningSeat);
-  if (wireAction === undefined) {
+  const winningAction = state.claimWindowCalls.get(winningSeat);
+  if (winningAction === undefined) {
     throw new Error('winning claim seat missing call action');
   }
   return applyWinningOpenCall(
     state,
     winningSeat,
-    wireAction,
+    winningAction,
     lastDiscard,
     policy.tilePlacementMode,
   );
-}
-
-function tileGameActionToStoredWireAction(action: TileGameAction): GameAction {
-  switch (action.kind) {
-    case GameActionKind.Chi:
-      return { kind: GameActionKind.Chi, tiles: [action.tiles[0], action.tiles[1]] };
-    case GameActionKind.Pon:
-      return { kind: GameActionKind.Pon };
-    case GameActionKind.Pass:
-      return { kind: GameActionKind.Pass };
-    default:
-      throw new Error(`unsupported claim window action kind ${action.kind as string}`);
-  }
 }

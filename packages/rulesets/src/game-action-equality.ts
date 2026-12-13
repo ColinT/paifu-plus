@@ -1,10 +1,23 @@
-import { GameActionKind, type GameAction } from '@paifu/game-protocol';
+import { GameActionKind, type GameAction, type GameActionMeldTile } from '@paifu/game-protocol';
+
+/** Same tile id multiset, ignoring derived flags — those follow deterministically from identity. */
+function isSameMeldTileIdSet(
+  left: readonly GameActionMeldTile[],
+  right: readonly GameActionMeldTile[],
+): boolean {
+  if (left.length !== right.length) {
+    return false;
+  }
+  const leftTileIds = left.map((tile) => tile.tileId).sort();
+  const rightTileIds = right.map((tile) => tile.tileId).sort();
+  return leftTileIds.every((tileId, index) => tileId === rightTileIds[index]);
+}
 
 /**
  * Structural equality for two {@link GameAction} values of the same kind, comparing every field
- * that distinguishes otherwise-identical actions (e.g. the two chi tiles, or the tile targeted by
- * a kan). Used by rulesets to de-duplicate legal action lists and to validate a submitted action
- * against the ruleset-generated legal set — including future kan variants.
+ * that distinguishes otherwise-identical actions (e.g. a chi's or pon's tiles, which one of
+ * several matching combinations it chose). Used by the client to match a clicked wire action
+ * against `snapshot.hand.legalActions`.
  */
 export function isSameGameAction(left: GameAction, right: GameAction): boolean {
   if (left.kind !== right.kind) {
@@ -16,20 +29,15 @@ export function isSameGameAction(left: GameAction, right: GameAction): boolean {
       return (
         right.kind === left.kind && left.tileId === right.tileId && left.source === right.source
       );
-    case GameActionKind.Ankan:
-    case GameActionKind.Kakan:
-      return right.kind === left.kind && left.tileId === right.tileId;
+    case GameActionKind.Pon:
     case GameActionKind.Chi:
-      return (
-        right.kind === left.kind &&
-        left.tiles[0] === right.tiles[0] &&
-        left.tiles[1] === right.tiles[1]
-      );
+    case GameActionKind.Ankan:
+    case GameActionKind.Daiminkan:
+    case GameActionKind.Kakan:
+      return right.kind === left.kind && isSameMeldTileIdSet(left.tiles, right.tiles);
     case GameActionKind.Tsumo:
     case GameActionKind.Ron:
     case GameActionKind.Pass:
-    case GameActionKind.Pon:
-    case GameActionKind.Daiminkan:
     case GameActionKind.DeclareTenpai:
     case GameActionKind.DeclareNoten:
     case GameActionKind.Kyuushu:

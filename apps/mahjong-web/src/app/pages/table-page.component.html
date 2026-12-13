@@ -17,15 +17,15 @@
           @if (action.kind === gameActionKind.Pass) {
             <span class="claim-pass-icon" aria-hidden="true"></span>
           } @else {
-            @for (previewTile of getPreviewTilesForClaimAction(action); track $index) {
+            @for (meldTile of getMeldTilesForClaimAction(action); track $index) {
               <span class="claim-tile">
                 <span
                   class="claim-tile-face"
                   [style.background-image]="
-                    'url(' + getTileFaceImageUrl(previewTile.tileId) + '), url(/tiles/front.svg)'
+                    'url(' + getTileFaceImageUrl(meldTile.tileId) + '), url(/tiles/front.svg)'
                   "
                 ></span>
-                @if (previewTile.isCalledTile) {
+                @if (meldTile.isCalledTile) {
                   <span class="claim-tile-called-indicator" aria-hidden="true"></span>
                 }
               </span>

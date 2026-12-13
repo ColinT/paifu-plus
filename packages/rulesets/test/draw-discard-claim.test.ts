@@ -21,7 +21,7 @@ import {
   getChiCallPairsFromConcealed,
   getRankOrderedChiMeldTiles,
 } from '../src/draw-discard/chi-call-detection.js';
-import { getPonTilesFromConcealed } from '../src/draw-discard/pon-call-detection.js';
+import { getPonTileCombinationsFromConcealed } from '../src/draw-discard/pon-call-detection.js';
 import { drawForSeat } from '../src/draw-discard/draw-discard-replay.js';
 
 /** Same ruleset, but open-call melds never rotate or special-case the called tile's position. */
@@ -61,6 +61,16 @@ describe('draw-discard open calls', () => {
     const concealed = [TileId.Man3, TileId.Man4, TileId.Pin9];
     const pairs = getChiCallPairsFromConcealed(concealed, TileId.Man5);
     expect(pairs).toEqual([[TileId.Man3, TileId.Man4]]);
+  });
+
+  it('offers every distinct chi pair when a slot has both a plain and red five option', () => {
+    // A called Man3 completing 3-4-5 can use either the plain or red Man5 in the hand — both
+    // options must be offered, not just the first one found.
+    const concealed = [TileId.Man4, TileId.Man5, TileId.Man5Red];
+    expect(getChiCallPairsFromConcealed(concealed, TileId.Man3)).toEqual([
+      [TileId.Man4, TileId.Man5],
+      [TileId.Man4, TileId.Man5Red],
+    ]);
   });
 
   it('never matches a red five against another suit when finding chi pairs', () => {
@@ -187,7 +197,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
-      { kind: GameActionKind.Pon },
+      { kind: GameActionKind.Pon, tiles: [TileId.Man5, TileId.Man5] },
       unrotatedOpenCallRuleset,
     );
     state = applyClaimWindowCall(
@@ -214,18 +224,31 @@ describe('draw-discard open calls', () => {
   });
 
   it('finds a pon using a concealed red five, not just an exact tile match', () => {
-    expect(getPonTilesFromConcealed([TileId.Man5, TileId.Man5Red], TileId.Man5)).toEqual([
-      TileId.Man5,
-      TileId.Man5Red,
-    ]);
-    expect(getPonTilesFromConcealed([TileId.Man5, TileId.Man5], TileId.Man5Red)).toEqual([
-      TileId.Man5,
-      TileId.Man5,
-    ]);
+    expect(getPonTileCombinationsFromConcealed([TileId.Man5, TileId.Man5Red], TileId.Man5)).toEqual(
+      [[TileId.Man5, TileId.Man5Red]],
+    );
+    expect(getPonTileCombinationsFromConcealed([TileId.Man5, TileId.Man5], TileId.Man5Red)).toEqual(
+      [[TileId.Man5, TileId.Man5]],
+    );
   });
 
   it('never matches a concealed red five against another suit for pon', () => {
-    expect(getPonTilesFromConcealed([TileId.Sou5Red, TileId.Pin5], TileId.Man5)).toBeNull();
+    expect(getPonTileCombinationsFromConcealed([TileId.Sou5Red, TileId.Pin5], TileId.Man5)).toEqual(
+      [],
+    );
+  });
+
+  it('offers every distinct pon pair when an ankou holds a red five', () => {
+    // A concealed Man5/Man5/Man5Red ankou pons a called Man5 with a genuine choice: reveal the
+    // red five, or keep it hidden and pon with the two plain fives instead.
+    const combinations = getPonTileCombinationsFromConcealed(
+      [TileId.Man5, TileId.Man5, TileId.Man5Red],
+      TileId.Man5,
+    );
+    expect(combinations).toEqual([
+      [TileId.Man5, TileId.Man5],
+      [TileId.Man5, TileId.Man5Red],
+    ]);
   });
 
   it('pons using a concealed red five and includes it in the meld tiles', () => {
@@ -238,7 +261,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
-      { kind: GameActionKind.Pon },
+      { kind: GameActionKind.Pon, tiles: [TileId.Man5, TileId.Man5Red] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -278,7 +301,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
-      { kind: GameActionKind.Pon },
+      { kind: GameActionKind.Pon, tiles: [TileId.Man3, TileId.Man3] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -317,7 +340,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
-      { kind: GameActionKind.Pon },
+      { kind: GameActionKind.Pon, tiles: [TileId.Man3, TileId.Man3] },
       drawDiscardDemoRuleset,
     );
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
@@ -346,7 +369,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
-      { kind: GameActionKind.Pon },
+      { kind: GameActionKind.Pon, tiles: [TileId.Man3, TileId.Man3] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(

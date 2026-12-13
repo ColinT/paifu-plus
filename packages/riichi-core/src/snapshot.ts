@@ -21,7 +21,12 @@ import {
 } from './seats/original-seat.js';
 import { MatchSeatBindingKind, type MatchSeatBindings } from './match-seat-binding.js';
 import type { MatchRuleset } from './match-ruleset.js';
-import { tileGameActionToGameAction } from './wire-game-action.js';
+import {
+  getGameActionCandidateTilesForSeat,
+  isMeldFormingTileGameAction,
+  tileGameActionToGameAction,
+  tileGameActionToGameActionWithMeldTiles,
+} from './wire-game-action.js';
 import { getSnapshotMeldForPlayerOpenMeld } from './player-open-meld.js';
 
 function createEmptySnapshotSeats(): SnapshotSeatState[] {
@@ -117,7 +122,12 @@ export function buildMatchSnapshotFromRecord(
     kyoku.phase !== KyokuTurnPhase.Ended
   ) {
     const tileActions = engine.legalTileActions(record, viewerOriginalSeat, ruleset);
-    legalActions = tileActions.map((action) => tileGameActionToGameAction(action));
+    const candidateTiles = getGameActionCandidateTilesForSeat(kyoku, viewerOriginalSeat);
+    legalActions = tileActions.map((action) =>
+      isMeldFormingTileGameAction(action)
+        ? tileGameActionToGameActionWithMeldTiles(action, ruleset, candidateTiles)
+        : tileGameActionToGameAction(action),
+    );
   }
 
   const hand = buildMatchSnapshotHand(kyoku, viewerOriginalSeat, legalActions);

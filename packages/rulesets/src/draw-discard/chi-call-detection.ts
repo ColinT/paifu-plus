@@ -44,12 +44,16 @@ function concealedHasTile(concealed: readonly TileId[], tile: TileId): boolean {
   return concealed.includes(tile);
 }
 
-/** Which tile from `slotOptions` is actually present in `concealed`, or `null` if none are. */
-function getConcealedTileForSlot(
+/**
+ * Every distinct tile id from `slotOptions` actually present in `concealed` — a slot can have
+ * more than one option present (e.g. both the plain and red five), and each is a genuinely
+ * distinct chi the player can choose between.
+ */
+function getConcealedTilesForSlot(
   concealed: readonly TileId[],
   slotOptions: ChiSequenceSlotOptions,
-): TileId | null {
-  return slotOptions.find((tile) => concealedHasTile(concealed, tile)) ?? null;
+): readonly TileId[] {
+  return slotOptions.filter((tile) => concealedHasTile(concealed, tile));
 }
 
 /** Distinct hand pairs that complete a chi with `calledTile`, in low-high pair order. */
@@ -65,17 +69,18 @@ export function getChiCallPairsFromConcealed(
       continue;
     }
     const otherSlots = sequence.filter((_slotOptions, index) => index !== calledSlotIndex);
-    const leftTile = getConcealedTileForSlot(concealed, otherSlots[0]!);
-    const rightTile = getConcealedTileForSlot(concealed, otherSlots[1]!);
-    if (leftTile === null || rightTile === null) {
-      continue;
+    const leftTileOptions = getConcealedTilesForSlot(concealed, otherSlots[0]!);
+    const rightTileOptions = getConcealedTilesForSlot(concealed, otherSlots[1]!);
+    for (const leftTile of leftTileOptions) {
+      for (const rightTile of rightTileOptions) {
+        const pairKey = `${leftTile}\0${rightTile}`;
+        if (seenPairKeys.has(pairKey)) {
+          continue;
+        }
+        seenPairKeys.add(pairKey);
+        pairs.push([leftTile, rightTile]);
+      }
     }
-    const pairKey = `${leftTile}\0${rightTile}`;
-    if (seenPairKeys.has(pairKey)) {
-      continue;
-    }
-    seenPairKeys.add(pairKey);
-    pairs.push([leftTile, rightTile]);
   }
   return pairs;
 }

@@ -5,9 +5,10 @@ import type { TileId } from '@paifu/tiles';
 import type { KyokuPlayers } from './kyoku-players.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-seat.js';
 import type { HandEndSummary } from './hand-end-summary.js';
-import type { GameAction, LatestDiscardOrCallLocation } from '@paifu/game-protocol';
+import type { LatestDiscardOrCallLocation } from '@paifu/game-protocol';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
+import type { TileGameAction } from './wire-game-action.js';
 
 export type KyokuLastDiscard = {
   readonly tileId: TileId;
@@ -39,7 +40,7 @@ export type KyokuStateShared = {
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<OriginalSeat>;
   /** Non-pass responses on the current claim window (ron / open meld), before resolution. */
-  claimWindowCalls: Map<OriginalSeat, GameAction>;
+  claimWindowCalls: Map<OriginalSeat, TileGameAction>;
   pendingClaims: OriginalSeat[];
 };
 

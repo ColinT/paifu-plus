@@ -1,8 +1,11 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
+  getGameActionCandidateTilesForSeat,
+  isMeldFormingTileGameAction,
   ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
   tileGameActionToGameAction,
+  tileGameActionToGameActionWithMeldTiles,
   type ApplyPlayerActionResult,
   KyokuEventKind,
   type KyokuEvent,
@@ -23,6 +26,7 @@ import {
   legalDrawDiscardActions,
   replayDrawDiscardKyoku,
 } from './draw-discard-replay.js';
+import { tileGameActionsMatch } from './tile-game-action-equality.js';
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
   return legal.length === 1 && legal[0]!.kind === GameActionKind.Pass;
@@ -58,13 +62,20 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     if (!allowed) {
       return { ok: false, error: 'illegal action' };
     }
+    const wireAction = isMeldFormingTileGameAction(action)
+      ? tileGameActionToGameActionWithMeldTiles(
+          action,
+          ruleset,
+          getGameActionCandidateTilesForSeat(state, seat),
+        )
+      : tileGameActionToGameAction(action);
     return {
       ok: true,
       events: [
         {
           kind: KyokuEventKind.PlayerAction,
           seat,
-          action: tileGameActionToGameAction(action),
+          action: wireAction,
         },
       ],
     };
@@ -126,18 +137,5 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     };
   },
 };
-
-function tileGameActionsMatch(left: TileGameAction, right: TileGameAction): boolean {
-  if (left.kind !== right.kind) {
-    return false;
-  }
-  if (left.kind === GameActionKind.Discard && right.kind === GameActionKind.Discard) {
-    return left.tileId === right.tileId && left.source === right.source;
-  }
-  if (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) {
-    return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];
-  }
-  return true;
-}
 
 export { getDealerOriginalSeat };

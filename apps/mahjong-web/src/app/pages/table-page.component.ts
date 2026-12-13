@@ -14,19 +14,15 @@ import {
   MatchGamePhase,
   MatchSnapshotHandKind,
   type GameAction,
+  type GameActionMeldTile,
   type MatchSnapshot,
   type MatchSnapshotHandShown,
 } from '@paifu/game-protocol';
-import { TileCatalog } from '@paifu/riichi-core';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
-import {
-  getClaimActionPreviewTiles,
-  type ClaimActionPreviewTile,
-} from '../core/get-claim-action-preview-tiles';
-import { getTileFaceAssetBasename } from '@paifu/tiles';
+import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
 @Component({
   selector: 'app-table',
   imports: [RouterLink],
@@ -86,28 +82,14 @@ export class TablePageComponent implements AfterViewInit {
   readonly claimActionTrackKey = getClaimActionTrackKey;
   readonly gameActionKind = GameActionKind;
 
-  private readonly claimWindowTileCatalog = computed((): TileCatalog | undefined => {
-    const snapshot = this.shownMatchSnapshot();
-    if (snapshot === undefined) {
-      return undefined;
-    }
-    return new TileCatalog(snapshot.tileCatalog);
-  });
-
-  getPreviewTilesForClaimAction(action: GameAction): readonly ClaimActionPreviewTile[] {
-    const matchHand = this.shownMatchHand();
-    const tileCatalog = this.claimWindowTileCatalog();
-    if (
-      matchHand === undefined ||
-      tileCatalog === undefined ||
-      matchHand.kyoku.phase !== KyokuTurnPhase.ClaimWindow
-    ) {
-      return [];
-    }
-    return getClaimActionPreviewTiles(action, matchHand.kyoku.lastDiscard.tileId, tileCatalog);
+  /** The server already resolved the resulting meld's tile shape — see `GameActionMeldTile`. */
+  getMeldTilesForClaimAction(action: GameAction): readonly GameActionMeldTile[] {
+    return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi
+      ? action.tiles
+      : [];
   }
 
-  getTileFaceImageUrl(tileId: ClaimActionPreviewTile['tileId']): string {
+  getTileFaceImageUrl(tileId: TileId): string {
     return `/tiles/${getTileFaceAssetBasename(tileId)}.svg`;
   }
 

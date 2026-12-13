@@ -1,7 +1,13 @@
-import type { ExhaustiveDrawDeclarationMode, Meld } from '@paifu/game-protocol';
+import type {
+  ExhaustiveDrawDeclarationMode,
+  GameActionCandidateTile,
+  GameActionMeldTile,
+  Meld,
+} from '@paifu/game-protocol';
 import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 import type { MatchTileset } from './match-tileset.js';
+import type { MeldFormingTileGameAction } from './wire-game-action.js';
 
 /** Match preset for draw/discard and future full riichi (scoring hooks come in a follow-up PR). */
 export interface MatchRuleset {
@@ -30,4 +36,15 @@ export interface MatchRuleset {
    * other rulesets may grow a hand for their own meld kinds (e.g. Chinese flowers, sanma kita).
    */
   getCompleteHandSizeForMelds(melds: readonly Meld[]): number;
+  /**
+   * The wire `tiles` shape for a meld-forming action (Pon, Chi, Ankan, Daiminkan, Kakan):
+   * which of `candidateTiles` it uses, and whether each resulting tile will be shown to other
+   * players once the meld is formed. Concealment is a ruleset decision — standard riichi ankan
+   * shows 2 of 4 tiles, some Chinese rulesets show 0 of 4 — so this always goes through the
+   * ruleset, never shared/generic code.
+   */
+  getGameActionMeldTiles(
+    action: MeldFormingTileGameAction,
+    candidateTiles: readonly GameActionCandidateTile[],
+  ): readonly GameActionMeldTile[];
 }
