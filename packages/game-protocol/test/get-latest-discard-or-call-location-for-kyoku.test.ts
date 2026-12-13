@@ -14,7 +14,7 @@ function createKyokuBase() {
     dealerOriginalSeat: OriginalSeat.East,
     diceRoll: { values: [3, 4], total: 7 },
     wallBreak: { brokenOriginalSeat: OriginalSeat.East, stackIndexFromPlayerRight: 0 },
-    doraIndicators: [] as TileId[],
+    doraIndicatorTileIds: [] as TileId[],
     wallRemaining: 70,
   };
 }

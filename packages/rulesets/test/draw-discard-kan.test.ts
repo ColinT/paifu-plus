@@ -21,7 +21,7 @@ const CATALOG = drawDiscardDemoRuleset.tileset.catalog;
 
 function buildRecordWithDeal(
   concealed: Partial<Record<OriginalSeat, readonly TileId[]>>,
-  wall: readonly TileId[],
+  wallTileIds: readonly TileId[],
 ): MatchRecord {
   const dealerOriginalSeat = OriginalSeat.East;
   const deal: DealKyokuEvent = {
@@ -34,10 +34,10 @@ function buildRecordWithDeal(
     diceRoll: { values: [1, 1], total: 2 },
     wallBreak: { brokenOriginalSeat: dealerOriginalSeat, stackIndexFromPlayerRight: 0 },
     concealed,
-    wall,
-    deadWall: [],
-    doraIndicators: [],
-    uraIndicators: [],
+    wallTileIds,
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
     seed: 'kan-test-seed',
   };
   return {
@@ -82,7 +82,7 @@ describe('self-turn ankan', () => {
     if (ankan === undefined || ankan.kind !== GameActionKind.Ankan) {
       throw new Error('expected an ankan action');
     }
-    expect(ankan.tiles).toEqual([TileId.Man1, TileId.Man1, TileId.Man1, TileId.Man1]);
+    expect(ankan.tileIds).toEqual([TileId.Man1, TileId.Man1, TileId.Man1, TileId.Man1]);
 
     const applied = drawDiscardMatchEngine.applyPlayerAction(
       record,
@@ -103,7 +103,7 @@ describe('self-turn ankan', () => {
     expect(dealer.melds[0]!.kind).toBe(MeldKind.Ankan);
     expect(dealer.melds[0]!.tiles).toHaveLength(4);
     // Ankan removed 4 tiles from concealed, then drew one rinshan replacement back.
-    expect(dealer.concealed).toHaveLength(10 + 1);
+    expect(dealer.concealedTileIds).toHaveLength(10 + 1);
     // The replacement is the top tile of the wall's tail stack — Sou1, not the literal last entry.
     expect(dealer.lastDrawnTile).toBe(TileId.Sou1);
     expect(state.wall.liveTileIds).toEqual([TileId.Sou2]);
@@ -149,7 +149,7 @@ describe('self-turn kakan', () => {
     let state = applyClaimWindowCall(
       afterDiscard,
       OriginalSeat.South,
-      { kind: GameActionKind.Pon, tiles: [TileId.Man1, TileId.Man1] },
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man1, TileId.Man1] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -218,7 +218,7 @@ describe('claim-window daiminkan', () => {
     if (daiminkan === undefined || daiminkan.kind !== GameActionKind.Daiminkan) {
       throw new Error('expected a daiminkan action');
     }
-    expect(daiminkan.tiles).toEqual([TileId.Man1, TileId.Man1, TileId.Man1]);
+    expect(daiminkan.tileIds).toEqual([TileId.Man1, TileId.Man1, TileId.Man1]);
 
     let state = applyClaimWindowCall(
       afterDiscard,
@@ -247,7 +247,7 @@ describe('claim-window daiminkan', () => {
     expect(south.melds).toHaveLength(1);
     expect(south.melds[0]!.kind).toBe(MeldKind.Daiminkan);
     expect(south.melds[0]!.tiles).toHaveLength(4);
-    expect(south.concealed).toHaveLength(1);
+    expect(south.concealedTileIds).toHaveLength(1);
     expect(south.lastDrawnTile).toBe(TileId.Sou1);
     expect(state.wall.liveTileIds).toEqual([TileId.Sou2]);
   });

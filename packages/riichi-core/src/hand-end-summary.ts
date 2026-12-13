@@ -14,21 +14,21 @@ export type HandEndWinScoring = {
 export type HandEndRonWinnerSummary = {
   readonly winner: OriginalSeat;
   readonly loser: OriginalSeat;
-  readonly winningTile: TileId;
+  readonly winningTileId: TileId;
 } & HandEndWinScoring;
 
 export type HandEndSummary =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
-      readonly winningTile: TileId;
+      readonly winningTileId: TileId;
       readonly scoreDeltas: readonly [number, number, number, number];
     } & HandEndWinScoring)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
       readonly loser: OriginalSeat;
-      readonly winningTile: TileId;
+      readonly winningTileId: TileId;
       readonly scoreDeltas: readonly [number, number, number, number];
       readonly additionalRonWinners?: readonly HandEndRonWinnerSummary[];
     } & HandEndWinScoring)
@@ -44,7 +44,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
       return {
         kind: HandEndKind.Tsumo,
         winner: handEnd.winner,
-        winningTile: handEnd.winningTile,
+        winningTileId: handEnd.winningTileId,
         han: handEnd.han,
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
@@ -55,7 +55,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         kind: HandEndKind.Ron,
         winner: handEnd.winner,
         loser: handEnd.loser,
-        winningTile: handEnd.winningTile,
+        winningTileId: handEnd.winningTileId,
         han: handEnd.han,
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
@@ -63,7 +63,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         additionalRonWinners: handEnd.additionalRonWinners?.map((extra) => ({
           winner: extra.winner,
           losingSeat: extra.loser,
-          winningTile: extra.winningTile,
+          winningTileId: extra.winningTileId,
           han: extra.han,
           fu: extra.fu,
           scoreText: extra.scoreText,

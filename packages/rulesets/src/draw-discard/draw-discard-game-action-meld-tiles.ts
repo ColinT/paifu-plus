@@ -50,8 +50,8 @@ export function getDrawDiscardGameActionMeldTiles(
     case GameActionKind.Chi: {
       const calledTile = getCalledCandidateTile(candidateTiles);
       const taggedTiles: TaggedTile[] = [
-        { tileId: action.tiles[0], isCalledTile: false },
-        { tileId: action.tiles[1], isCalledTile: false },
+        { tileId: action.tileIds[0], isCalledTile: false },
+        { tileId: action.tileIds[1], isCalledTile: false },
         { tileId: calledTile.tileId, isCalledTile: true },
       ];
       return toAlwaysShownMeldTiles(getSortedTaggedTiles(taggedTiles, catalog));
@@ -59,13 +59,13 @@ export function getDrawDiscardGameActionMeldTiles(
     case GameActionKind.Daiminkan: {
       const calledTile = getCalledCandidateTile(candidateTiles);
       const taggedTiles: TaggedTile[] = [
-        ...action.tiles.map((tileId): TaggedTile => ({ tileId, isCalledTile: false })),
+        ...action.tileIds.map((tileId): TaggedTile => ({ tileId, isCalledTile: false })),
         { tileId: calledTile.tileId, isCalledTile: true },
       ];
       return toAlwaysShownMeldTiles(getSortedTaggedTiles(taggedTiles, catalog));
     }
     case GameActionKind.Ankan: {
-      const taggedTiles: TaggedTile[] = action.tiles.map((tileId) => ({
+      const taggedTiles: TaggedTile[] = action.tileIds.map((tileId) => ({
         tileId,
         isCalledTile: false,
       }));

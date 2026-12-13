@@ -18,10 +18,10 @@ export type DealKyokuEvent = {
   readonly wallBreak: WallBreak;
   readonly concealed: Readonly<Partial<Record<OriginalSeat, readonly TileId[]>>>;
   /** Full shuffled wall (live + dead), rotated to start at the break, after initial deal extraction. */
-  readonly wall: readonly TileId[];
-  readonly deadWall: readonly TileId[];
-  readonly doraIndicators: readonly TileId[];
-  readonly uraIndicators: readonly TileId[];
+  readonly wallTileIds: readonly TileId[];
+  readonly deadWallTileIds: readonly TileId[];
+  readonly doraIndicatorTileIds: readonly TileId[];
+  readonly uraIndicatorTileIds: readonly TileId[];
   readonly seed: string;
 };
 

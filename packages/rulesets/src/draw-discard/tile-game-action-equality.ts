@@ -18,17 +18,17 @@ export function isSameTileGameAction(left: TileGameAction, right: TileGameAction
     (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) ||
     (left.kind === GameActionKind.Pon && right.kind === GameActionKind.Pon)
   ) {
-    return left.tiles[0] === right.tiles[0] && left.tiles[1] === right.tiles[1];
+    return left.tileIds[0] === right.tileIds[0] && left.tileIds[1] === right.tileIds[1];
   }
   if (left.kind === GameActionKind.Daiminkan && right.kind === GameActionKind.Daiminkan) {
     return (
-      left.tiles[0] === right.tiles[0] &&
-      left.tiles[1] === right.tiles[1] &&
-      left.tiles[2] === right.tiles[2]
+      left.tileIds[0] === right.tileIds[0] &&
+      left.tileIds[1] === right.tileIds[1] &&
+      left.tileIds[2] === right.tileIds[2]
     );
   }
   if (left.kind === GameActionKind.Ankan && right.kind === GameActionKind.Ankan) {
-    return left.tiles.every((tileId, index) => tileId === right.tiles[index]);
+    return left.tileIds.every((tileId, index) => tileId === right.tileIds[index]);
   }
   if (left.kind === GameActionKind.Kakan && right.kind === GameActionKind.Kakan) {
     return left.tileId === right.tileId;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/riichi-core';
 import {
-  LADDER_YONMA_CATALOG_IDS,
+  LADDER_YONMA_CATALOG_TILE_IDS,
   LADDER_YONMA_RED_TILE_IDS,
 } from '../src/draw-discard/yonma-ladder-catalog.js';
 import {
@@ -36,9 +36,9 @@ describe('isRedTileId', () => {
 
 describe('getRedTileIdsInCatalog', () => {
   it('filters ruleset reds to catalog membership', () => {
-    expect(getRedTileIdsInCatalog(LADDER_YONMA_CATALOG_IDS, LADDER_YONMA_RED_TILE_IDS)).toEqual([
-      ...LADDER_YONMA_RED_TILE_IDS,
-    ]);
+    expect(
+      getRedTileIdsInCatalog(LADDER_YONMA_CATALOG_TILE_IDS, LADDER_YONMA_RED_TILE_IDS),
+    ).toEqual([...LADDER_YONMA_RED_TILE_IDS]);
     expect(
       getRedTileIdsInCatalog([TileId.Man1, TileId.Man5Red], LADDER_YONMA_RED_TILE_IDS),
     ).toEqual([TileId.Man5Red]);

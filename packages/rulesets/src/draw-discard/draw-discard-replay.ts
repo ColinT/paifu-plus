@@ -51,7 +51,7 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
     playerId: '',
     displayName: '',
     score,
-    concealed: [],
+    concealedTileIds: [],
     melds: [],
     discards: [],
     lastDrawnTile: null,
@@ -78,7 +78,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
   ]) {
     const tiles = deal.concealed[originalSeat];
     if (!tiles) continue;
-    players[originalSeat].concealed = [...tiles];
+    players[originalSeat].concealedTileIds = [...tiles];
     if (originalSeat === dealerOriginalSeat && tiles.length === ruleset.normalHandSize) {
       players[originalSeat].lastDrawnTile = tiles[tiles.length - 1] ?? null;
     }
@@ -94,10 +94,10 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     diceRoll: deal.diceRoll,
     wallBreak: deal.wallBreak,
     players,
-    wall: createWall(deal.wall),
-    deadWall: [],
-    doraIndicators: [],
-    uraIndicators: [],
+    wall: createWall(deal.wallTileIds),
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: dealerOriginalSeat,
     latestDiscardOrCall: null,
@@ -131,7 +131,7 @@ function drawForSeat(
   const drawn = drawFromWall(state.wall, 1);
   const tile = drawn.drawn[0]!;
   const player = state.players[originalSeat];
-  player.concealed = sortHand(catalog, player.concealed, tile);
+  player.concealedTileIds = sortHand(catalog, player.concealedTileIds, tile);
   player.lastDrawnTile = tile;
   return {
     ...kyokuStateSharedFields(state),
@@ -145,7 +145,7 @@ function drawForSeat(
 function applyDiscard(
   state: KyokuState,
   originalSeat: OriginalSeat,
-  tile: TileId,
+  tileId: TileId,
   source: DiscardSource,
   ruleset: MatchRuleset,
 ): KyokuState {
@@ -153,9 +153,9 @@ function applyDiscard(
     throw new Error('discard outside discard phase');
   }
   const player = state.players[originalSeat];
-  removeDiscardedTile(player, tile, source);
-  player.concealed = sortHand(state.tileCatalog, player.concealed);
-  player.discards.push({ tileId: tile, isTsumogiri: source === DiscardSource.Tsumogiri });
+  removeDiscardedTile(player, tileId, source);
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds);
+  player.discards.push({ tileId, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
 
   if (ruleset.openCallPolicy === null) {
@@ -172,17 +172,17 @@ function applyDiscard(
     return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall);
   }
 
-  return openClaimWindowAfterDiscard(state, originalSeat, tile);
+  return openClaimWindowAfterDiscard(state, originalSeat, tileId);
 }
 
 function applySelfAnkan(
   state: KyokuState,
   originalSeat: OriginalSeat,
-  tiles: readonly [TileId, TileId, TileId, TileId],
+  tileIds: readonly [TileId, TileId, TileId, TileId],
 ): KyokuState {
   const player = state.players[originalSeat];
-  removeTilesFromConcealed(player.concealed, tiles);
-  const meldTiles: PlayerMeldedTile[] = tiles.map((tileId) => ({
+  removeTilesFromConcealed(player.concealedTileIds, tileIds);
+  const meldTiles: PlayerMeldedTile[] = tileIds.map((tileId) => ({
     origin: MeldedTileOrigin.FromHand,
     tileId,
   }));
@@ -190,7 +190,7 @@ function applySelfAnkan(
   player.melds = [...player.melds, meld];
 
   const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
-  player.concealed = sortHand(state.tileCatalog, player.concealed, drawn);
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
   player.lastDrawnTile = drawn;
   return {
     ...kyokuStateSharedFields(state),
@@ -213,7 +213,7 @@ function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: T
   if (ponMeldIndex < 0 || ponMeld === undefined) {
     throw new Error('kakan has no matching pon meld');
   }
-  removeTilesFromConcealed(player.concealed, [tileId]);
+  removeTilesFromConcealed(player.concealedTileIds, [tileId]);
   const upgradedMeld: PlayerOpenMeld = {
     kind: MeldKind.Kakan,
     tiles: [...ponMeld.tiles, { origin: MeldedTileOrigin.Added, tileId }],
@@ -225,7 +225,7 @@ function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: T
   ];
 
   const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
-  player.concealed = sortHand(state.tileCatalog, player.concealed, drawn);
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
   player.lastDrawnTile = drawn;
   return {
     ...kyokuStateSharedFields(state),
@@ -246,7 +246,7 @@ function applyPlayerActionToState(
     return applyDiscard(state, originalSeat, action.tileId, action.source, ruleset);
   }
   if (action.kind === GameActionKind.Ankan) {
-    return applySelfAnkan(state, originalSeat, action.tiles);
+    return applySelfAnkan(state, originalSeat, action.tileIds);
   }
   if (action.kind === GameActionKind.Kakan) {
     return applySelfKakan(state, originalSeat, action.tileId);
@@ -300,14 +300,14 @@ export function legalDiscardActions(
   const player = state.players[originalSeat];
   const actions: TileGameAction[] = [];
   const seen = new Set<TileId>();
-  for (const tile of player.concealed) {
-    if (seen.has(tile)) continue;
-    seen.add(tile);
+  for (const tileId of player.concealedTileIds) {
+    if (seen.has(tileId)) continue;
+    seen.add(tileId);
     const source =
-      player.lastDrawnTile !== null && tile === player.lastDrawnTile
+      player.lastDrawnTile !== null && tileId === player.lastDrawnTile
         ? DiscardSource.Tsumogiri
         : DiscardSource.Tedashi;
-    actions.push({ kind: GameActionKind.Discard, tileId: tile, source });
+    actions.push({ kind: GameActionKind.Discard, tileId, source });
   }
   return actions;
 }
@@ -320,10 +320,10 @@ export function legalDiscardActions(
 function legalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
   const player = state.players[originalSeat];
   const actions: TileGameAction[] = [];
-  for (const tiles of getAnkanTileGroupsFromConcealed(player.concealed)) {
-    actions.push({ kind: GameActionKind.Ankan, tiles });
+  for (const tileIds of getAnkanTileGroupsFromConcealed(player.concealedTileIds)) {
+    actions.push({ kind: GameActionKind.Ankan, tileIds });
   }
-  for (const tileId of getKakanTileIdsForExistingPonMelds(player.concealed, player.melds)) {
+  for (const tileId of getKakanTileIdsForExistingPonMelds(player.concealedTileIds, player.melds)) {
     actions.push({ kind: GameActionKind.Kakan, tileId });
   }
   return actions;

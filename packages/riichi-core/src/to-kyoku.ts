@@ -13,7 +13,7 @@ function kyokuBase(kyoku: KyokuState): {
   dealerOriginalSeat: KyokuState['dealerOriginalSeat'];
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
-  doraIndicators: readonly TileId[];
+  doraIndicatorTileIds: readonly TileId[];
   wallRemaining: number;
 } {
   return {
@@ -23,7 +23,7 @@ function kyokuBase(kyoku: KyokuState): {
     dealerOriginalSeat: kyoku.dealerOriginalSeat,
     diceRoll: kyoku.diceRoll,
     wallBreak: kyoku.wallBreak,
-    doraIndicators: [...kyoku.doraIndicators],
+    doraIndicatorTileIds: [...kyoku.doraIndicatorTileIds],
     wallRemaining: kyoku.wall.liveTileIds.length,
   };
 }

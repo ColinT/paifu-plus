@@ -7,7 +7,7 @@ export const LADDER_YONMA_RED_TILE_IDS: readonly TileId[] = [
   TileId.Sou5Red,
 ];
 
-export const LADDER_YONMA_CATALOG_IDS: readonly TileId[] = [
+export const LADDER_YONMA_CATALOG_TILE_IDS: readonly TileId[] = [
   TileId.Man1,
   TileId.Man2,
   TileId.Man3,
@@ -191,7 +191,7 @@ export function ladderYonmaDrawDiscardTileset(): MatchTileset {
     throw new Error(`expected 136 wall tiles, got ${LADDER_YONMA_WALL_TILE_IDS.length}`);
   }
   return {
-    catalog: new TileCatalog(LADDER_YONMA_CATALOG_IDS),
-    wall: [...LADDER_YONMA_WALL_TILE_IDS],
+    catalog: new TileCatalog(LADDER_YONMA_CATALOG_TILE_IDS),
+    wallTileIds: [...LADDER_YONMA_WALL_TILE_IDS],
   };
 }

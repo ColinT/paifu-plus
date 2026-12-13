@@ -5,7 +5,7 @@ import { TileCatalog, TileId, type MatchTileset } from '@paifu/riichi-core';
  * instead of the ladder yonma ruleset's 37, so any given value is far more likely to show up 3
  * or 4 times in a single hand, making pon/kan opportunities common for exercising kan logic.
  */
-export const NARROW_KAN_TEST_CATALOG_IDS: readonly TileId[] = [
+export const NARROW_KAN_TEST_CATALOG_TILE_IDS: readonly TileId[] = [
   TileId.Man1,
   TileId.Man2,
   TileId.Man3,
@@ -97,7 +97,7 @@ export function narrowKanTestDrawDiscardTileset(): MatchTileset {
     throw new Error(`expected 64 wall tiles, got ${NARROW_KAN_TEST_WALL_TILE_IDS.length}`);
   }
   return {
-    catalog: new TileCatalog(NARROW_KAN_TEST_CATALOG_IDS),
-    wall: [...NARROW_KAN_TEST_WALL_TILE_IDS],
+    catalog: new TileCatalog(NARROW_KAN_TEST_CATALOG_TILE_IDS),
+    wallTileIds: [...NARROW_KAN_TEST_WALL_TILE_IDS],
   };
 }

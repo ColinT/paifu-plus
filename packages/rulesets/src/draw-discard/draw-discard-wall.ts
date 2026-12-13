@@ -26,7 +26,7 @@ export function generateDrawDiscardDeal(params: {
   const dealerOriginalSeat = OriginalSeat.East;
   const random = seededRandom(params.seed);
   const diceRoll = rollDice(params.diceCount, random);
-  const shuffled = shuffleWall([...params.tileset.wall], random);
+  const shuffled = shuffleWall([...params.tileset.wallTileIds], random);
   const stacksPerSide =
     shuffled.length / (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
   const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
@@ -55,10 +55,10 @@ export function generateDrawDiscardDeal(params: {
     diceRoll,
     wallBreak,
     concealed,
-    wall: wall.liveTileIds,
-    deadWall: [],
-    doraIndicators: [],
-    uraIndicators: [],
+    wallTileIds: wall.liveTileIds,
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
     seed: params.seed,
   };
 }

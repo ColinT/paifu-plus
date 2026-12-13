@@ -48,13 +48,16 @@ export type TileGameAction =
   | { readonly kind: GameActionKind.Tsumo }
   | { readonly kind: GameActionKind.Ron }
   | { readonly kind: GameActionKind.Pass }
-  | { readonly kind: GameActionKind.Pon; readonly tiles: readonly [TileId, TileId] }
-  | { readonly kind: GameActionKind.Chi; readonly tiles: readonly [TileId, TileId] }
+  | { readonly kind: GameActionKind.Pon; readonly tileIds: readonly [TileId, TileId] }
+  | { readonly kind: GameActionKind.Chi; readonly tileIds: readonly [TileId, TileId] }
   | {
       readonly kind: GameActionKind.Ankan;
-      readonly tiles: readonly [TileId, TileId, TileId, TileId];
+      readonly tileIds: readonly [TileId, TileId, TileId, TileId];
     }
-  | { readonly kind: GameActionKind.Daiminkan; readonly tiles: readonly [TileId, TileId, TileId] }
+  | {
+      readonly kind: GameActionKind.Daiminkan;
+      readonly tileIds: readonly [TileId, TileId, TileId];
+    }
   | { readonly kind: GameActionKind.Kakan; readonly tileId: TileId }
   | { readonly kind: GameActionKind.DeclareTenpai }
   | { readonly kind: GameActionKind.DeclareNoten }
@@ -83,10 +86,12 @@ export function getGameActionCandidateTilesForSeat(
   kyoku: KyokuState,
   seat: OriginalSeat,
 ): readonly GameActionCandidateTile[] {
-  const candidateTiles: GameActionCandidateTile[] = kyoku.players[seat].concealed.map((tileId) => ({
-    tileId,
-    isCalledTile: false,
-  }));
+  const candidateTiles: GameActionCandidateTile[] = kyoku.players[seat].concealedTileIds.map(
+    (tileId) => ({
+      tileId,
+      isCalledTile: false,
+    }),
+  );
   if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
     candidateTiles.push({ tileId: kyoku.lastDiscard.tileId, isCalledTile: true });
   }
@@ -153,17 +158,17 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
     case GameActionKind.Chi:
       return {
         kind: action.kind,
-        tiles: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 2),
+        tileIds: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 2),
       };
     case GameActionKind.Daiminkan:
       return {
         kind: action.kind,
-        tiles: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 3),
+        tileIds: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 3),
       };
     case GameActionKind.Ankan:
       return {
         kind: action.kind,
-        tiles: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 4),
+        tileIds: getNonCalledMeldTileIds(catalog, action.tiles, action.kind, 4),
       };
     case GameActionKind.Tsumo:
     case GameActionKind.Ron:

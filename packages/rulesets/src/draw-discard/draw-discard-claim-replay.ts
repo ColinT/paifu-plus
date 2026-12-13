@@ -124,20 +124,26 @@ export function legalClaimWindowActions(
   const calledTile = lastDiscard.tileId;
 
   if (isCallKindEnabled(policy, GameActionKind.Pon)) {
-    for (const tiles of getPonTileCombinationsFromConcealed(player.concealed, calledTile)) {
-      actions.push({ kind: GameActionKind.Pon, tiles });
+    for (const tileIds of getPonTileCombinationsFromConcealed(
+      player.concealedTileIds,
+      calledTile,
+    )) {
+      actions.push({ kind: GameActionKind.Pon, tileIds });
     }
   }
 
   if (isCallKindEnabled(policy, GameActionKind.Daiminkan)) {
-    for (const tiles of getDaiminkanTileCombinationsFromConcealed(player.concealed, calledTile)) {
-      actions.push({ kind: GameActionKind.Daiminkan, tiles });
+    for (const tileIds of getDaiminkanTileCombinationsFromConcealed(
+      player.concealedTileIds,
+      calledTile,
+    )) {
+      actions.push({ kind: GameActionKind.Daiminkan, tileIds });
     }
   }
 
   if (isCallKindEnabled(policy, GameActionKind.Chi) && canSeatCallChi(lastDiscard.seat, seat)) {
-    for (const pair of getChiCallPairsFromConcealed(player.concealed, calledTile)) {
-      actions.push({ kind: GameActionKind.Chi, tiles: pair });
+    for (const pair of getChiCallPairsFromConcealed(player.concealedTileIds, calledTile)) {
+      actions.push({ kind: GameActionKind.Chi, tileIds: pair });
     }
   }
 
@@ -211,43 +217,43 @@ function applyWinningOpenCall(
   let isDaiminkan = false;
 
   if (action.kind === GameActionKind.Pon) {
-    removeTilesFromConcealed(winner.concealed, action.tiles);
+    removeTilesFromConcealed(winner.concealedTileIds, action.tileIds);
     const orderedPonMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            action.tiles,
+            action.tileIds,
             getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3, ruleset),
           )
-        : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tiles);
+        : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tileIds);
     meld = {
       kind: MeldKind.Pon,
       tiles: orderedPonMeldTiles,
     };
   } else if (action.kind === GameActionKind.Chi) {
-    removeTilesFromConcealed(winner.concealed, action.tiles);
+    removeTilesFromConcealed(winner.concealedTileIds, action.tileIds);
     const orderedChiMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            action.tiles,
+            action.tileIds,
             getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3, ruleset),
           )
-        : getRankOrderedChiMeldTiles(calledTile, action.tiles);
+        : getRankOrderedChiMeldTiles(calledTile, action.tileIds);
     meld = {
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles,
     };
   } else if (action.kind === GameActionKind.Daiminkan) {
-    removeTilesFromConcealed(winner.concealed, action.tiles);
+    removeTilesFromConcealed(winner.concealedTileIds, action.tileIds);
     const orderedDaiminkanMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            action.tiles,
+            action.tileIds,
             getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 4, ruleset),
           )
-        : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tiles);
+        : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tileIds);
     meld = {
       kind: MeldKind.Daiminkan,
       tiles: orderedDaiminkanMeldTiles,
@@ -259,7 +265,7 @@ function applyWinningOpenCall(
 
   winner.melds = [...winner.melds, meld];
   winner.isMenzen = false;
-  winner.concealed = sortHand(state.tileCatalog, winner.concealed);
+  winner.concealedTileIds = sortHand(state.tileCatalog, winner.concealedTileIds);
 
   if (!isDaiminkan) {
     winner.lastDrawnTile = null;
@@ -275,7 +281,7 @@ function applyWinningOpenCall(
 
   // A kan always draws a replacement tile before the caller can discard.
   const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
-  winner.concealed = sortHand(state.tileCatalog, winner.concealed, drawn);
+  winner.concealedTileIds = sortHand(state.tileCatalog, winner.concealedTileIds, drawn);
   winner.lastDrawnTile = drawn;
   return {
     ...clearClaimWindowFields(state),

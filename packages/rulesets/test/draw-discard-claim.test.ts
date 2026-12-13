@@ -115,15 +115,15 @@ describe('draw-discard open calls', () => {
     // here; Man5 is the highest rank in 3-4-5 and would sort last by rank alone, but still lands
     // at slot 0 because that's where kamicha's tile belongs.
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man5,
+      calledTileId: TileId.Man5,
       discarder: OriginalSeat.East,
-      southConcealed: [TileId.Man3, TileId.Man4],
-      westConcealed: [],
+      southConcealedTileIds: [TileId.Man3, TileId.Man4],
+      westConcealedTileIds: [],
     });
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
-      { kind: GameActionKind.Chi, tiles: [TileId.Man3, TileId.Man4] },
+      { kind: GameActionKind.Chi, tileIds: [TileId.Man3, TileId.Man4] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -153,15 +153,15 @@ describe('draw-discard open calls', () => {
     // ruleset whose open-call policy is Unrotated: the meld is laid out purely by rank (Man5 is
     // highest, so it lands last), not by the discarder's seat relation to the caller.
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man5,
+      calledTileId: TileId.Man5,
       discarder: OriginalSeat.East,
-      southConcealed: [TileId.Man3, TileId.Man4],
-      westConcealed: [],
+      southConcealedTileIds: [TileId.Man3, TileId.Man4],
+      westConcealedTileIds: [],
     });
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
-      { kind: GameActionKind.Chi, tiles: [TileId.Man3, TileId.Man4] },
+      { kind: GameActionKind.Chi, tileIds: [TileId.Man3, TileId.Man4] },
       unrotatedOpenCallRuleset,
     );
     state = applyClaimWindowCall(
@@ -191,15 +191,15 @@ describe('draw-discard open calls', () => {
     // has — but they are not visually identical (Man5Red reads differently from Man5), so the
     // ruleset's own tile catalog, not "called tile goes last", decides where each copy lands.
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man5Red,
+      calledTileId: TileId.Man5Red,
       discarder: OriginalSeat.East,
-      southConcealed: [TileId.Man5, TileId.Man5],
-      westConcealed: [],
+      southConcealedTileIds: [TileId.Man5, TileId.Man5],
+      westConcealedTileIds: [],
     });
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
-      { kind: GameActionKind.Pon, tiles: [TileId.Man5, TileId.Man5] },
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man5, TileId.Man5] },
       unrotatedOpenCallRuleset,
     );
     state = applyClaimWindowCall(
@@ -255,15 +255,15 @@ describe('draw-discard open calls', () => {
 
   it('pons using a concealed red five and includes it in the meld tiles', () => {
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man5,
+      calledTileId: TileId.Man5,
       discarder: OriginalSeat.East,
-      southConcealed: [TileId.Man5, TileId.Man5Red],
-      westConcealed: [],
+      southConcealedTileIds: [TileId.Man5, TileId.Man5Red],
+      westConcealedTileIds: [],
     });
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
-      { kind: GameActionKind.Pon, tiles: [TileId.Man5, TileId.Man5Red] },
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man5, TileId.Man5Red] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -282,17 +282,17 @@ describe('draw-discard open calls', () => {
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
     expect(meld!.tiles.map((tile) => tile.tileId)).toContain(TileId.Man5Red);
-    expect(state.players[OriginalSeat.South].concealed).toEqual([]);
+    expect(state.players[OriginalSeat.South].concealedTileIds).toEqual([]);
   });
 
   it('places a pon at the called-tile slot matching the discarder seat relation', () => {
     // West pons from East: East sits two seats ahead of West in turn order, i.e. West's toimen,
     // so the rotated tile belongs in the middle slot (index 1), not a fixed index.
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man3,
+      calledTileId: TileId.Man3,
       discarder: OriginalSeat.East,
-      southConcealed: [],
-      westConcealed: [TileId.Man3, TileId.Man3],
+      southConcealedTileIds: [],
+      westConcealedTileIds: [TileId.Man3, TileId.Man3],
     });
     state = applyClaimWindowCall(
       state,
@@ -303,7 +303,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
-      { kind: GameActionKind.Pon, tiles: [TileId.Man3, TileId.Man3] },
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man3, TileId.Man3] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -322,10 +322,10 @@ describe('draw-discard open calls', () => {
     // West pons from North: North plays immediately after West in turn order, i.e. West's
     // shimocha, so the rotated tile belongs in the far slot (index 2).
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man3,
+      calledTileId: TileId.Man3,
       discarder: OriginalSeat.North,
-      southConcealed: [],
-      westConcealed: [TileId.Man3, TileId.Man3],
+      southConcealedTileIds: [],
+      westConcealedTileIds: [TileId.Man3, TileId.Man3],
     });
     state = applyClaimWindowCall(
       state,
@@ -342,7 +342,7 @@ describe('draw-discard open calls', () => {
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
-      { kind: GameActionKind.Pon, tiles: [TileId.Man3, TileId.Man3] },
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man3, TileId.Man3] },
       drawDiscardDemoRuleset,
     );
     state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
@@ -353,10 +353,10 @@ describe('draw-discard open calls', () => {
 
   it('resolves pon over chi when both seats call', () => {
     let state = createClaimWindowFixture({
-      calledTile: TileId.Man3,
+      calledTileId: TileId.Man3,
       discarder: OriginalSeat.East,
-      southConcealed: [TileId.Man1, TileId.Man2],
-      westConcealed: [TileId.Man3, TileId.Man3, TileId.Pin1],
+      southConcealedTileIds: [TileId.Man1, TileId.Man2],
+      westConcealedTileIds: [TileId.Man3, TileId.Man3, TileId.Pin1],
     });
 
     state = applyClaimWindowCall(
@@ -364,14 +364,14 @@ describe('draw-discard open calls', () => {
       OriginalSeat.South,
       {
         kind: GameActionKind.Chi,
-        tiles: [TileId.Man1, TileId.Man2],
+        tileIds: [TileId.Man1, TileId.Man2],
       },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
-      { kind: GameActionKind.Pon, tiles: [TileId.Man3, TileId.Man3] },
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man3, TileId.Man3] },
       drawDiscardDemoRuleset,
     );
     state = applyClaimWindowCall(
@@ -393,10 +393,10 @@ describe('draw-discard open calls', () => {
 
   it('offers chi only to kamicha (ruleset policy — canSeatCallChi, not a placement rule)', () => {
     const state = createClaimWindowFixture({
-      calledTile: TileId.Man3,
+      calledTileId: TileId.Man3,
       discarder: OriginalSeat.East,
-      southConcealed: [TileId.Man1, TileId.Man2],
-      westConcealed: [TileId.Man1, TileId.Man2],
+      southConcealedTileIds: [TileId.Man1, TileId.Man2],
+      westConcealedTileIds: [TileId.Man1, TileId.Man2],
     });
     const southLegal = legalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     const westLegal = legalClaimWindowActions(state, OriginalSeat.West, drawDiscardDemoRuleset);
@@ -406,17 +406,17 @@ describe('draw-discard open calls', () => {
 });
 
 function createClaimWindowFixture(options: {
-  readonly calledTile: TileId;
+  readonly calledTileId: TileId;
   readonly discarder: OriginalSeat;
-  readonly southConcealed: readonly TileId[];
-  readonly westConcealed: readonly TileId[];
+  readonly southConcealedTileIds: readonly TileId[];
+  readonly westConcealedTileIds: readonly TileId[];
 }): KyokuState {
   const players = createKyokuPlayers((originalSeat) => ({
     originalSeat,
     playerId: '',
     displayName: '',
     score: 25_000,
-    concealed: [],
+    concealedTileIds: [],
     melds: [],
     discards: [],
     lastDrawnTile: null,
@@ -426,9 +426,9 @@ function createClaimWindowFixture(options: {
     isIppatsu: false,
     isMenzen: true,
   }));
-  players[options.discarder].discards.push({ tileId: options.calledTile, isTsumogiri: false });
-  players[OriginalSeat.South].concealed = [...options.southConcealed];
-  players[OriginalSeat.West].concealed = [...options.westConcealed];
+  players[options.discarder].discards.push({ tileId: options.calledTileId, isTsumogiri: false });
+  players[OriginalSeat.South].concealedTileIds = [...options.southConcealedTileIds];
+  players[OriginalSeat.West].concealedTileIds = [...options.westConcealedTileIds];
 
   const base: KyokuState = {
     tileCatalog: drawDiscardDemoRuleset.tileset.catalog,
@@ -441,14 +441,14 @@ function createClaimWindowFixture(options: {
     wallBreak: { brokenCompassSeatIndex: 0, stackIndexFromPlayerRight: 0 },
     players,
     wall: createWall([TileId.Pin1]),
-    deadWall: [],
-    doraIndicators: [],
-    uraIndicators: [],
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: options.discarder,
   };
-  return openClaimWindowAfterDiscard(base, options.discarder, options.calledTile);
+  return openClaimWindowAfterDiscard(base, options.discarder, options.calledTileId);
 }

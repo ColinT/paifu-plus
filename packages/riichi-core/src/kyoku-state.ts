@@ -35,9 +35,9 @@ export type KyokuStateShared = {
   wallBreak: WallBreak;
   players: KyokuPlayers;
   wall: Wall;
-  deadWall: TileId[];
-  doraIndicators: TileId[];
-  uraIndicators: TileId[];
+  deadWallTileIds: TileId[];
+  doraIndicatorTileIds: TileId[];
+  uraIndicatorTileIds: TileId[];
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<OriginalSeat>;
   /** Non-pass responses on the current claim window (ron / open meld), before resolution. */
@@ -79,9 +79,9 @@ export function kyokuStateSharedFields(state: KyokuState): KyokuStateShared {
     wallBreak: state.wallBreak,
     players: state.players,
     wall: state.wall,
-    deadWall: state.deadWall,
-    doraIndicators: state.doraIndicators,
-    uraIndicators: state.uraIndicators,
+    deadWallTileIds: state.deadWallTileIds,
+    doraIndicatorTileIds: state.doraIndicatorTileIds,
+    uraIndicatorTileIds: state.uraIndicatorTileIds,
     claimPasses: state.claimPasses,
     claimWindowCalls: state.claimWindowCalls,
     pendingClaims: state.pendingClaims,

@@ -50,7 +50,7 @@ type KyokuBase = {
   readonly dealerOriginalSeat: OriginalSeat;
   readonly diceRoll: KyokuDiceRoll;
   readonly wallBreak: KyokuWallBreak;
-  readonly doraIndicators: readonly TileId[];
+  readonly doraIndicatorTileIds: readonly TileId[];
   readonly wallRemaining: number;
 };
 
@@ -103,7 +103,11 @@ function parseKyokuBase(
     ),
     diceRoll: parseKyokuDiceRoll(record['diceRoll']),
     wallBreak: parseKyokuWallBreak(record['wallBreak'], originalSeatsAllowed),
-    doraIndicators: parseKyokuDoraIndicators(record['doraIndicators'], catalog, tileIdsAllowed),
+    doraIndicatorTileIds: parseKyokuDoraIndicatorTileIds(
+      record['doraIndicatorTileIds'],
+      catalog,
+      tileIdsAllowed,
+    ),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
@@ -111,20 +115,21 @@ function parseKyokuBase(
   };
 }
 
-function parseKyokuDoraIndicators(
+function parseKyokuDoraIndicatorTileIds(
   raw: unknown,
   catalog: TileCatalogMembership,
   tileIdsAllowed: string,
 ): readonly TileId[] {
   if (!Array.isArray(raw)) {
-    throw new Error('kyoku.doraIndicators must be an array');
+    throw new Error('kyoku.doraIndicatorTileIds must be an array');
   }
   return raw.map((entry, index) =>
     parseWireTileIdInCatalog(
       entry,
       catalog,
-      `kyoku.doraIndicators[${index}] must be one of: ${tileIdsAllowed}`,
-      (tileId) => `kyoku.doraIndicators[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
+      `kyoku.doraIndicatorTileIds[${index}] must be one of: ${tileIdsAllowed}`,
+      (tileId) =>
+        `kyoku.doraIndicatorTileIds[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
 }

@@ -45,7 +45,7 @@ function buildMatchSnapshotHand(
   if (!kyoku || viewerOriginalSeat === null) {
     return { kind: MatchSnapshotHandKind.Absent };
   }
-  const concealed = concealedTilesAllShown(kyoku.players[viewerOriginalSeat].concealed);
+  const concealed = concealedTilesAllShown(kyoku.players[viewerOriginalSeat].concealedTileIds);
   return {
     kind: MatchSnapshotHandKind.Shown,
     kyoku: toKyoku(kyoku),
@@ -67,7 +67,7 @@ export function buildMatchSnapshotFromRecord(
 ): MatchSnapshot {
   const engine = ruleset.matchEngine;
   const catalog = record?.tileCatalog ?? ruleset.tileset.catalog;
-  const tileCatalog = [...catalog.definitionIds];
+  const tileCatalog = [...catalog.definitionTileIds];
   let kyoku: KyokuState | null = null;
   if (record && engine && record.kyokuLog.length > 0) {
     kyoku = bindPlayerIds(engine.project(record, ruleset), seatBindings);
@@ -77,7 +77,7 @@ export function buildMatchSnapshotFromRecord(
   if (kyoku) {
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
       const player = kyoku.players[originalSeat];
-      const concealedCount = player.concealed.length;
+      const concealedCount = player.concealedTileIds.length;
       setSnapshotSeatPlayer(seats, {
         originalSeat,
         playerId: player.playerId,

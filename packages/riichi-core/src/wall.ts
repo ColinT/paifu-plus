@@ -1,8 +1,8 @@
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from '@paifu/tiles';
 
-export function shuffleWall(wall: readonly TileId[], random: () => number): TileId[] {
-  const next = wall.slice();
+export function shuffleWall(wallTileIds: readonly TileId[], random: () => number): TileId[] {
+  const next = wallTileIds.slice();
   for (let shuffleIndex = next.length - 1; shuffleIndex > 0; shuffleIndex--) {
     const swapIndex = Math.floor(random() * (shuffleIndex + 1));
     [next[shuffleIndex], next[swapIndex]] = [next[swapIndex], next[shuffleIndex]];
@@ -28,19 +28,22 @@ export function createWall(liveTileIds: readonly TileId[]): Wall {
 }
 
 /**
- * Sorts concealed tiles by catalog order. With {@link separatedDrawTile}, only `concealedBody` is
- * sorted and the draw (tsumo) tile is placed after — the usual full-hand layout.
+ * Sorts concealed tiles by catalog order. With {@link separatedDrawTileId}, only
+ * `concealedBodyTileIds` is sorted and the draw (tsumo) tile is placed after — the usual
+ * full-hand layout.
  */
 export function sortHand(
   catalog: TileCatalog,
-  concealedBody: readonly TileId[],
-  separatedDrawTile?: TileId,
+  concealedBodyTileIds: readonly TileId[],
+  separatedDrawTileId?: TileId,
 ): TileId[] {
-  const sortedBody = concealedBody.slice().sort((left, right) => catalog.compare(left, right));
-  if (separatedDrawTile === undefined) {
+  const sortedBody = concealedBodyTileIds
+    .slice()
+    .sort((left, right) => catalog.compare(left, right));
+  if (separatedDrawTileId === undefined) {
     return sortedBody;
   }
-  return [...sortedBody, separatedDrawTile];
+  return [...sortedBody, separatedDrawTileId];
 }
 
 /** Draw `count` tiles from the front of the live wall. Returns drawn tiles and the updated wall. */

@@ -26,9 +26,9 @@ describe('draw-discard match engine', () => {
     expect(state.turnOriginalSeat).toBe(OriginalSeat.East);
 
     const dealer = state.players[OriginalSeat.East];
-    expect(dealer.concealed).toHaveLength(14);
-    expect(dealer.lastDrawnTile).toBe(dealer.concealed[13]);
-    const dealerBody = dealer.concealed.slice(0, 13);
+    expect(dealer.concealedTileIds).toHaveLength(14);
+    expect(dealer.lastDrawnTile).toBe(dealer.concealedTileIds[13]);
+    const dealerBody = dealer.concealedTileIds.slice(0, 13);
     expect(dealerBody).toEqual(sortHand(state.tileCatalog, dealerBody));
 
     let guard = 0;
@@ -158,7 +158,9 @@ describe('draw-discard match engine', () => {
       state = engine.project(record, drawDiscardDemoRuleset);
 
       const discarder = state.players[originalSeat];
-      expect(discarder.concealed).toEqual(sortHand(state.tileCatalog, discarder.concealed));
+      expect(discarder.concealedTileIds).toEqual(
+        sortHand(state.tileCatalog, discarder.concealedTileIds),
+      );
     }
     expect(state.phase).toBe(KyokuTurnPhase.Ended);
   });
