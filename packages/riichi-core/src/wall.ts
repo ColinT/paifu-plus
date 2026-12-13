@@ -18,13 +18,13 @@ export function shuffleWall(wall: readonly TileId[], random: () => number): Tile
  * every seat), the same way a physical wall's own state determines which tile is next.
  */
 export type Wall = {
-  readonly liveTiles: readonly TileId[];
+  readonly liveTileIds: readonly TileId[];
   /** Replacement (rinshan) tiles already drawn from the back this kyoku — see {@link drawReplacementTileFromWallBack}. */
   readonly replacementDrawCount: number;
 };
 
-export function createWall(liveTiles: readonly TileId[]): Wall {
-  return { liveTiles, replacementDrawCount: 0 };
+export function createWall(liveTileIds: readonly TileId[]): Wall {
+  return { liveTileIds, replacementDrawCount: 0 };
 }
 
 /**
@@ -45,10 +45,10 @@ export function sortHand(
 
 /** Draw `count` tiles from the front of the live wall. Returns drawn tiles and the updated wall. */
 export function drawFromWall(wall: Wall, count: number): { drawn: TileId[]; wall: Wall } {
-  if (count > wall.liveTiles.length) throw new Error('wall underflow');
+  if (count > wall.liveTileIds.length) throw new Error('wall underflow');
   return {
-    drawn: wall.liveTiles.slice(0, count),
-    wall: { ...wall, liveTiles: wall.liveTiles.slice(count) },
+    drawn: wall.liveTileIds.slice(0, count),
+    wall: { ...wall, liveTileIds: wall.liveTileIds.slice(count) },
   };
 }
 
@@ -61,18 +61,18 @@ export function drawFromWall(wall: Wall, count: number): { drawn: TileId[]; wall
  * stack was already taken (take the dangling bottom tile, now the last array entry).
  */
 export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wall: Wall } {
-  if (wall.liveTiles.length === 0) {
+  if (wall.liveTileIds.length === 0) {
     throw new Error('wall underflow for kan replacement draw');
   }
   const takeTopOfTailStack = wall.replacementDrawCount % 2 === 0;
-  const removalIndex = Math.max(0, wall.liveTiles.length - (takeTopOfTailStack ? 2 : 1));
-  const drawn = wall.liveTiles[removalIndex]!;
+  const removalIndex = Math.max(0, wall.liveTileIds.length - (takeTopOfTailStack ? 2 : 1));
+  const drawn = wall.liveTileIds[removalIndex]!;
   const remaining = [
-    ...wall.liveTiles.slice(0, removalIndex),
-    ...wall.liveTiles.slice(removalIndex + 1),
+    ...wall.liveTileIds.slice(0, removalIndex),
+    ...wall.liveTileIds.slice(removalIndex + 1),
   ];
   return {
     drawn,
-    wall: { liveTiles: remaining, replacementDrawCount: wall.replacementDrawCount + 1 },
+    wall: { liveTileIds: remaining, replacementDrawCount: wall.replacementDrawCount + 1 },
   };
 }

@@ -24,7 +24,7 @@ function kyokuBase(kyoku: KyokuState): {
     diceRoll: kyoku.diceRoll,
     wallBreak: kyoku.wallBreak,
     doraIndicators: [...kyoku.doraIndicators],
-    wallRemaining: kyoku.wall.liveTiles.length,
+    wallRemaining: kyoku.wall.liveTileIds.length,
   };
 }
 

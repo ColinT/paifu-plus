@@ -124,7 +124,7 @@ function drawForSeat(
   originalSeat: OriginalSeat,
   latestDiscardOrCall: LatestDiscardOrCallLocation | null,
 ): KyokuState {
-  if (state.wall.liveTiles.length === 0) {
+  if (state.wall.liveTileIds.length === 0) {
     return endExhaustive(state);
   }
   const catalog = state.tileCatalog;

@@ -55,7 +55,7 @@ export function generateDrawDiscardDeal(params: {
     diceRoll,
     wallBreak,
     concealed,
-    wall: wall.liveTiles,
+    wall: wall.liveTileIds,
     deadWall: [],
     doraIndicators: [],
     uraIndicators: [],

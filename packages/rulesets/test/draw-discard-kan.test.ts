@@ -106,7 +106,7 @@ describe('self-turn ankan', () => {
     expect(dealer.concealed).toHaveLength(10 + 1);
     // The replacement is the top tile of the wall's tail stack — Sou1, not the literal last entry.
     expect(dealer.lastDrawnTile).toBe(TileId.Sou1);
-    expect(state.wall.liveTiles).toEqual([TileId.Sou2]);
+    expect(state.wall.liveTileIds).toEqual([TileId.Sou2]);
     // East can still discard normally afterward.
     const legalAfterAnkan = legalDrawDiscardActions(
       state,
@@ -249,6 +249,6 @@ describe('claim-window daiminkan', () => {
     expect(south.melds[0]!.tiles).toHaveLength(4);
     expect(south.concealed).toHaveLength(1);
     expect(south.lastDrawnTile).toBe(TileId.Sou1);
-    expect(state.wall.liveTiles).toEqual([TileId.Sou2]);
+    expect(state.wall.liveTileIds).toEqual([TileId.Sou2]);
   });
 });
