@@ -84,7 +84,7 @@ export {
   getOriginalToKyokuSeatMap,
   originalSeatToKyokuSeat,
   kyokuSeatOrdinal,
-  getCalledTileSlotIndexForSeatRelation,
+  getStandardCalledTileSlotIndexForSeatRelation,
   getOpenCallSeatRelation,
   OpenCallSeatRelation,
 } from './seats/index.js';

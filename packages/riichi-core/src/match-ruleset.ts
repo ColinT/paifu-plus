@@ -7,6 +7,7 @@ import type {
 import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 import type { MatchTileset } from './match-tileset.js';
+import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
 
 /** Match preset for draw/discard and future full riichi (scoring hooks come in a follow-up PR). */
@@ -47,4 +48,16 @@ export interface MatchRuleset {
     action: MeldFormingTileGameAction,
     candidateTiles: readonly GameActionCandidateTile[],
   ): readonly GameActionMeldTile[];
+  /**
+   * Which slot of a rotated open meld (`OpenCallTilePlacementMode.SeatRelationRotated`) the
+   * called-from-discard tile occupies for a given seat relation and meld size. Call placement
+   * is a ruleset decision — standard riichi rotates kamicha/toimen/shimocha one way, some
+   * Chinese rulesets rotate differently — so this always goes through the ruleset; see
+   * `getStandardCalledTileSlotIndexForSeatRelation` for the standard riichi default most
+   * rulesets delegate to.
+   */
+  getCalledTileSlotIndexForSeatRelation(
+    relation: OpenCallSeatRelation,
+    meldTileCount: number,
+  ): number;
 }

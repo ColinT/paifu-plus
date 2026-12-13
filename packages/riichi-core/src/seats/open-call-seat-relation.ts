@@ -36,13 +36,18 @@ export function getOpenCallSeatRelation(
 }
 
 /**
- * Which slot of an open meld the rotated, called-from-discard tile occupies, so the meld
- * visually faces the seat it was taken from (kamicha → near end, toimen → second slot, shimocha
- * → far end). Toimen's slot stays fixed at index 1 regardless of meld size (standard riichi
- * convention); only the shimocha slot moves to track the meld's actual last index, so a 4-tile
+ * Standard riichi convention for which slot of an open meld the rotated, called-from-discard
+ * tile occupies, so the meld visually faces the seat it was taken from (kamicha → near end,
+ * toimen → second slot, shimocha → far end). Toimen's slot stays fixed at index 1 regardless of
+ * meld size; only the shimocha slot moves to track the meld's actual last index, so a 4-tile
  * kan rotates the same way a 3-tile pon or chi does.
+ *
+ * Call placement is a ruleset decision — other conventions (e.g. some Chinese rulesets) rotate
+ * differently — so this is a reusable default for {@link MatchRuleset.getCalledTileSlotIndexForSeatRelation}
+ * to delegate to, not something callers reach for directly; see `getStandardKanCompleteHandSizeForMelds`
+ * for the same pattern.
  */
-export function getCalledTileSlotIndexForSeatRelation(
+export function getStandardCalledTileSlotIndexForSeatRelation(
   relation: OpenCallSeatRelation,
   meldTileCount: number,
 ): number {

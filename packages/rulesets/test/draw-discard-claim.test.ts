@@ -107,8 +107,9 @@ describe('draw-discard open calls', () => {
 
   it('places the called tile at the kamicha slot for chi, regardless of its rank', () => {
     // The called-tile slot comes from the discarder's seat relation to the caller (kamicha →
-    // slot 0, toimen → slot 1, shimocha → slot 2), not the tile's rank — see
-    // getCalledTileSlotIndexForSeatRelation. This ruleset's canSeatCallChi only lets kamicha call
+    // slot 0, toimen → slot 1, shimocha → slot 2), not the tile's rank — see the ruleset's
+    // getCalledTileSlotIndexForSeatRelation (drawDiscardDemoRuleset delegates to the standard
+    // getStandardCalledTileSlotIndexForSeatRelation). This ruleset's canSeatCallChi only lets kamicha call
     // chi (see "offers chi only to kamicha" below), so kamicha is the only relation exercised
     // here; Man5 is the highest rank in 3-4-5 and would sort last by rank alone, but still lands
     // at slot 0 because that's where kamicha's tile belongs.

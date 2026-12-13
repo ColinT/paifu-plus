@@ -12,7 +12,7 @@ export {
   originalSeatToKyokuSeat,
 } from './seat-maps.js';
 export {
-  getCalledTileSlotIndexForSeatRelation,
+  getStandardCalledTileSlotIndexForSeatRelation,
   getOpenCallSeatRelation,
   OpenCallSeatRelation,
 } from './open-call-seat-relation.js';

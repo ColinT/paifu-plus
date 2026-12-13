@@ -1,6 +1,5 @@
 import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin, MeldKind } from '@paifu/game-protocol';
 import {
-  getCalledTileSlotIndexForSeatRelation,
   getOpenCallSeatRelation,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
@@ -185,9 +184,10 @@ function getCalledTileSlotIndexForRotatedPlacement(
   winnerSeat: OriginalSeat,
   fromSeat: OriginalSeat,
   meldTileCount: number,
+  ruleset: MatchRuleset,
 ): number {
   const seatRelation = getOpenCallSeatRelation(winnerSeat, fromSeat);
-  return getCalledTileSlotIndexForSeatRelation(seatRelation, meldTileCount);
+  return ruleset.getCalledTileSlotIndexForSeatRelation(seatRelation, meldTileCount);
 }
 
 function applyWinningOpenCall(
@@ -196,6 +196,7 @@ function applyWinningOpenCall(
   action: TileGameAction,
   lastDiscard: KyokuLastDiscard,
   tilePlacementMode: OpenCallTilePlacementMode,
+  ruleset: MatchRuleset,
 ): KyokuState {
   const winner = state.players[winnerSeat];
   const calledTileId = lastDiscard.tileId;
@@ -216,7 +217,7 @@ function applyWinningOpenCall(
         ? getOrderedMeldTiles(
             calledTile,
             action.tiles,
-            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3),
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3, ruleset),
           )
         : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tiles);
     meld = {
@@ -230,7 +231,7 @@ function applyWinningOpenCall(
         ? getOrderedMeldTiles(
             calledTile,
             action.tiles,
-            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3),
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3, ruleset),
           )
         : getRankOrderedChiMeldTiles(calledTile, action.tiles);
     meld = {
@@ -244,7 +245,7 @@ function applyWinningOpenCall(
         ? getOrderedMeldTiles(
             calledTile,
             action.tiles,
-            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 4),
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 4, ruleset),
           )
         : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tiles);
     meld = {
@@ -385,5 +386,6 @@ export function getStateAfterResolvingClaimWindowIfReady(
     winningAction,
     lastDiscard,
     policy.tilePlacementMode,
+    ruleset,
   );
 }
