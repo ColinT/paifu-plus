@@ -2,6 +2,7 @@ import {
   ConcealedTileVisibility,
   MeldedTileOrigin,
   MeldKind,
+  type ConcealedTileWire,
   type Meld,
   type MeldedTile,
   type Player,
@@ -54,17 +55,17 @@ function getTableOpenMeldTileForMeldedTile(
 /**
  * Ankan's two outer tiles are conventionally shown face-down, rotated sideways, regardless of the
  * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
- * self-declared from the concealed hand), this is a fixed concealed-kan convention. `null` when a
- * tile is wire-hidden. The caller has already narrowed to `FromHand` (ankan is always
- * 4×from-hand) before calling this, per `narrow-parameter-types.mdc`.
+ * self-declared from the concealed hand), this is a fixed concealed-kan convention. The caller
+ * has already narrowed to `FromHand` and `Shown` (ankan is always 4×from-hand; a wire-hidden tile
+ * drops the whole meld instead of calling this), per `narrow-parameter-types.mdc`.
  */
 function getTableOpenMeldTileForAnkanTile(
-  meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
+  meldedTile: {
+    readonly origin: MeldedTileOrigin.FromHand;
+    readonly concealedTile: Extract<ConcealedTileWire, { kind: ConcealedTileVisibility.Shown }>;
+  },
   tileIndex: number,
-): TableOpenMeldTile | null {
-  if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return null;
-  }
+): TableOpenMeldTile {
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
   return {
     tileId: meldedTile.concealedTile.tileId,
@@ -106,11 +107,15 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
     if (meldedTile.origin !== MeldedTileOrigin.FromHand) {
       return null;
     }
-    const tableTile = getTableOpenMeldTileForAnkanTile(meldedTile, tileIndex);
-    if (tableTile === null) {
+    if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
       return null;
     }
-    tiles.push(tableTile);
+    tiles.push(
+      getTableOpenMeldTileForAnkanTile(
+        { origin: meldedTile.origin, concealedTile: meldedTile.concealedTile },
+        tileIndex,
+      ),
+    );
   }
   return { kind: meld.kind, tiles };
 }
