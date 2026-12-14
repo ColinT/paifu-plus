@@ -7,6 +7,7 @@ import {
 import {
   DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_WORLD_DEPTH,
+  DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
@@ -101,43 +102,63 @@ function getOpenMeldRowTowardSeatBackEdge(
   return handRowAlongTowardSeat + meldAlongTowardSeatTuning;
 }
 
-export function getOpenMeldSetSpanAlongPlayerRight(
-  meldTiles: readonly Pick<TableOpenMeldTile, 'orientation'>[],
-): number {
-  if (meldTiles.length === 0) {
+/** A stacked tile (kakan's added 4th tile) consumes no row space — it renders above the called tile instead. */
+type OpenMeldRowTile = {
+  readonly orientation: TableOpenMeldTileOrientation;
+  readonly isStackedOnCalledTile: boolean;
+};
+
+export function getOpenMeldSetSpanAlongPlayerRight(meldTiles: readonly OpenMeldRowTile[]): number {
+  const rowTiles = meldTiles.filter((meldTile) => !meldTile.isStackedOnCalledTile);
+  if (rowTiles.length === 0) {
     return 0;
   }
   const gap = getOpenMeldGapAlongPlayerRight();
   let leadingEdge = 0;
-  for (let tileIndex = 0; tileIndex < meldTiles.length; tileIndex += 1) {
-    const extent = getOpenMeldTileFootprintAlongPlayerRight(meldTiles[tileIndex]!.orientation);
+  for (let tileIndex = 0; tileIndex < rowTiles.length; tileIndex += 1) {
+    const extent = getOpenMeldTileFootprintAlongPlayerRight(rowTiles[tileIndex]!.orientation);
     const center = leadingEdge + extent * 0.5;
     leadingEdge = center + extent * 0.5;
-    if (tileIndex < meldTiles.length - 1) {
+    if (tileIndex < rowTiles.length - 1) {
       leadingEdge += gap;
     }
   }
   return leadingEdge;
 }
 
+/**
+ * A stacked tile has no row slot of its own — it returns the offset of the called tile it
+ * stacks on instead (the first non-stacked tile with `CalledInPlane` orientation).
+ */
 export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
-  meldTiles: readonly Pick<TableOpenMeldTile, 'orientation'>[],
+  meldTiles: readonly OpenMeldRowTile[],
   tileIndexInMeld: number,
 ): number {
+  const targetTile = meldTiles[tileIndexInMeld];
+  if (targetTile === undefined) {
+    throw new Error('open meld tile index is out of range');
+  }
+  const rowTiles = meldTiles.filter((meldTile) => !meldTile.isStackedOnCalledTile);
+  const rowTileIndex = targetTile.isStackedOnCalledTile
+    ? rowTiles.findIndex(
+        (meldTile) => meldTile.orientation === TableOpenMeldTileOrientation.CalledInPlane,
+      )
+    : rowTiles.indexOf(targetTile);
+  if (rowTileIndex < 0) {
+    throw new Error('open meld has a stacked tile with no called tile to stack on');
+  }
   const gap = getOpenMeldGapAlongPlayerRight();
   let leadingEdge = 0;
-  for (let tileIndex = 0; tileIndex < meldTiles.length; tileIndex += 1) {
-    const extent = getOpenMeldTileFootprintAlongPlayerRight(meldTiles[tileIndex]!.orientation);
-    const center = leadingEdge + extent * 0.5;
-    if (tileIndex === tileIndexInMeld) {
-      return center;
-    }
+  let center = 0;
+  for (let tileIndex = 0; tileIndex <= rowTileIndex; tileIndex += 1) {
+    const extent = getOpenMeldTileFootprintAlongPlayerRight(rowTiles[tileIndex]!.orientation);
+    center = leadingEdge + extent * 0.5;
     leadingEdge = center + extent * 0.5;
-    if (tileIndex < meldTiles.length - 1) {
+    if (tileIndex < rowTileIndex) {
       leadingEdge += gap;
     }
   }
-  throw new Error('open meld tile index is out of range');
+  return center;
 }
 
 /**
@@ -226,9 +247,11 @@ export function getOpenMeldTileLocalPosition(
     earlierCalledMeldsInSeat,
     normalHandSize,
   );
+  const meldTile = meld.tiles[tileIndexInMeld];
+  const stackLift = meldTile?.isStackedOnCalledTile === true ? DISCARD_TILE_WORLD_THICKNESS : 0;
   return new Vec3(
     center.x - seatPosition.x,
-    getDiscardPondTileFeltLocalY(seatPosition.y),
+    getDiscardPondTileFeltLocalY(seatPosition.y) + stackLift,
     center.z - seatPosition.z,
   );
 }

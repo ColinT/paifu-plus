@@ -21,10 +21,14 @@ export type TableOpenMeldTile = {
   readonly orientation: TableOpenMeldTileOrientation;
   /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
   readonly isTsumogiri: boolean;
+  /** Ankan's two outer tiles — rendered with a blank face instead of the real tile texture. */
+  readonly isFaceDown: boolean;
+  /** Kakan's added (4th) tile — rendered elevated above the called tile instead of in the row. */
+  readonly isStackedOnCalledTile: boolean;
 };
 
 export type TableOpenMeld = {
-  readonly kind: MeldKind.Chi | MeldKind.Pon;
+  readonly kind: MeldKind;
   readonly tiles: readonly TableOpenMeldTile[];
 };
 

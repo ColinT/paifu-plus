@@ -34,6 +34,8 @@ function getTableOpenMeldTileForMeldedTile(
       tileId,
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
       isTsumogiri: meldedTile.isTsumogiri,
+      isFaceDown: false,
+      isStackedOnCalledTile: false,
     };
   }
   if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
@@ -44,17 +46,45 @@ function getTableOpenMeldTileForMeldedTile(
     tileId,
     orientation: getTableOpenMeldTileOrientation(false, tilePlacementMode),
     isTsumogiri: false,
+    isFaceDown: false,
+    isStackedOnCalledTile: false,
   };
 }
 
-function mapWireMeldToTableOpenMeld(
-  meld: Meld,
-  tilePlacementMode: OpenCallTilePlacementMode,
-): TableOpenMeld | null {
-  if (meld.kind !== MeldKind.Chi && meld.kind !== MeldKind.Pon) {
+/**
+ * Ankan's two outer tiles are conventionally shown face-down, rotated sideways, regardless of the
+ * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
+ * self-declared from the concealed hand), this is a fixed concealed-kan convention. `null` when a
+ * tile is wire-hidden or isn't `FromHand` (ankan is always 4×from-hand).
+ */
+function getTableOpenMeldTileForAnkanTile(
+  meldedTile: MeldedTile,
+  tileIndex: number,
+): TableOpenMeldTile | null {
+  if (meldedTile.origin !== MeldedTileOrigin.FromHand) {
     return null;
   }
-  if (meld.tiles.length !== 3) {
+  if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+    return null;
+  }
+  const isOuterTile = tileIndex === 0 || tileIndex === 3;
+  return {
+    tileId: meldedTile.tile.tileId,
+    orientation: isOuterTile
+      ? TableOpenMeldTileOrientation.CalledInPlane
+      : TableOpenMeldTileOrientation.FaceUp,
+    isTsumogiri: false,
+    isFaceDown: isOuterTile,
+    isStackedOnCalledTile: false,
+  };
+}
+
+function mapChiPonOrDaiminkanMeldToTableOpenMeld(
+  meld: Meld,
+  expectedTileCount: number,
+  tilePlacementMode: OpenCallTilePlacementMode,
+): TableOpenMeld | null {
+  if (meld.tiles.length !== expectedTileCount) {
     return null;
   }
   const tiles: TableOpenMeldTile[] = [];
@@ -66,6 +96,86 @@ function mapWireMeldToTableOpenMeld(
     tiles.push(tableTile);
   }
   return { kind: meld.kind, tiles };
+}
+
+function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
+  if (meld.tiles.length !== 4) {
+    return null;
+  }
+  const tiles: TableOpenMeldTile[] = [];
+  for (let tileIndex = 0; tileIndex < meld.tiles.length; tileIndex += 1) {
+    const tableTile = getTableOpenMeldTileForAnkanTile(meld.tiles[tileIndex]!, tileIndex);
+    if (tableTile === null) {
+      return null;
+    }
+    tiles.push(tableTile);
+  }
+  return { kind: meld.kind, tiles };
+}
+
+/**
+ * Kakan's first 3 tiles are the frozen original pon (2×from-hand + 1×from-discard, in whatever
+ * order the ruleset placed them); the 4th is the later-added tile, rendered stacked above the
+ * called tile from that embedded pon instead of taking its own row slot.
+ */
+function mapKakanMeldToTableOpenMeld(
+  meld: Meld,
+  tilePlacementMode: OpenCallTilePlacementMode,
+): TableOpenMeld | null {
+  if (meld.tiles.length !== 4) {
+    return null;
+  }
+  const calledIndex = meld.tiles
+    .slice(0, 3)
+    .findIndex((meldedTile) => meldedTile.origin === MeldedTileOrigin.FromDiscard);
+  if (calledIndex < 0) {
+    return null;
+  }
+  const ponTiles: TableOpenMeldTile[] = [];
+  for (let tileIndex = 0; tileIndex < 3; tileIndex += 1) {
+    const tableTile = getTableOpenMeldTileForMeldedTile(meld.tiles[tileIndex]!, tilePlacementMode);
+    if (tableTile === null) {
+      return null;
+    }
+    ponTiles.push(tableTile);
+  }
+  const addedMeldedTile = meld.tiles[3]!;
+  if (addedMeldedTile.origin !== MeldedTileOrigin.Added) {
+    return null;
+  }
+  if (addedMeldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+    return null;
+  }
+  const calledTile = ponTiles[calledIndex]!;
+  const addedTile: TableOpenMeldTile = {
+    tileId: addedMeldedTile.tile.tileId,
+    orientation: calledTile.orientation,
+    isTsumogiri: false,
+    isFaceDown: false,
+    isStackedOnCalledTile: true,
+  };
+  return { kind: meld.kind, tiles: [...ponTiles, addedTile] };
+}
+
+function mapWireMeldToTableOpenMeld(
+  meld: Meld,
+  tilePlacementMode: OpenCallTilePlacementMode,
+): TableOpenMeld | null {
+  switch (meld.kind) {
+    case MeldKind.Chi:
+    case MeldKind.Pon:
+      return mapChiPonOrDaiminkanMeldToTableOpenMeld(meld, 3, tilePlacementMode);
+    case MeldKind.Daiminkan:
+      return mapChiPonOrDaiminkanMeldToTableOpenMeld(meld, 4, tilePlacementMode);
+    case MeldKind.Ankan:
+      return mapAnkanMeldToTableOpenMeld(meld);
+    case MeldKind.Kakan:
+      return mapKakanMeldToTableOpenMeld(meld, tilePlacementMode);
+    default: {
+      const _exhaustive: never = meld.kind;
+      throw new Error(`unknown meld kind ${String(_exhaustive)}`);
+    }
+  }
 }
 
 export function mapPlayerOpenMeldsForTable(
