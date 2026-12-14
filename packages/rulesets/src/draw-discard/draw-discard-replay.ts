@@ -35,7 +35,7 @@ import {
 } from '@paifu/riichi-core';
 import {
   applyClaimWindowCall,
-  legalClaimWindowActions,
+  getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
 } from './draw-discard-claim-replay.js';
@@ -292,7 +292,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
   return state;
 }
 
-export function legalDiscardActions(
+export function getLegalDiscardActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
 ): TileGameAction[] {
@@ -317,7 +317,7 @@ export function legalDiscardActions(
  * open-call policy (that policy governs other seats calling pon/chi/daiminkan on *your*
  * discard, not your own kan) — so these are always offered alongside a discard, every ruleset.
  */
-function legalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+function getLegalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
   const player = state.players[originalSeat];
   const actions: TileGameAction[] = [];
   for (const tileIds of getAnkanTileGroupsFromConcealed(player.concealedTileIds)) {
@@ -329,16 +329,16 @@ function legalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): Til
   return actions;
 }
 
-export function legalDrawDiscardActions(
+export function getLegalDrawDiscardActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
   ruleset: MatchRuleset,
 ): TileGameAction[] {
-  const discardActions = legalDiscardActions(state, originalSeat);
+  const discardActions = getLegalDiscardActions(state, originalSeat);
   if (discardActions.length > 0) {
-    return [...discardActions, ...legalSelfKanActions(state, originalSeat)];
+    return [...discardActions, ...getLegalSelfKanActions(state, originalSeat)];
   }
-  return legalClaimWindowActions(state, originalSeat, ruleset);
+  return getLegalClaimWindowActions(state, originalSeat, ruleset);
 }
 
 export function getDealerOriginalSeat(record: MatchRecord): OriginalSeat {

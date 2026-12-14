@@ -99,7 +99,7 @@ export function openClaimWindowAfterDiscard(
   };
 }
 
-export function legalClaimWindowActions(
+export function getLegalClaimWindowActions(
   state: KyokuState,
   seat: OriginalSeat,
   ruleset: MatchRuleset,
@@ -318,7 +318,7 @@ export function applyClaimWindowCall(
   if (state.phase !== KyokuTurnPhase.ClaimWindow) {
     throw new Error('call outside claim window');
   }
-  const legal = legalClaimWindowActions(state, seat, ruleset);
+  const legal = getLegalClaimWindowActions(state, seat, ruleset);
   const allowed = legal.some((candidate) => isSameTileGameAction(candidate, action));
   if (!allowed) {
     throw new Error('illegal claim window action');

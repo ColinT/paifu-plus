@@ -15,7 +15,10 @@ import {
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
 } from '../src/draw-discard/draw-discard-claim-replay.js';
-import { legalDrawDiscardActions, drawForSeat } from '../src/draw-discard/draw-discard-replay.js';
+import {
+  getLegalDrawDiscardActions,
+  drawForSeat,
+} from '../src/draw-discard/draw-discard-replay.js';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
 
 const CATALOG = drawDiscardDemoRuleset.tileset.catalog;
@@ -109,7 +112,7 @@ describe('self-turn ankan', () => {
     expect(dealer.lastDrawnTile).toBe(TileId.Sou1);
     expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
     // East can still discard normally afterward.
-    const legalAfterAnkan = legalDrawDiscardActions(
+    const legalAfterAnkan = getLegalDrawDiscardActions(
       state,
       OriginalSeat.East,
       drawDiscardDemoRuleset,
@@ -172,7 +175,7 @@ describe('self-turn kakan', () => {
     expect(state.players[OriginalSeat.South].melds).toHaveLength(1);
     expect(state.players[OriginalSeat.South].melds[0]!.kind).toBe(MeldKind.Pon);
 
-    const legal = legalDrawDiscardActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    const legal = getLegalDrawDiscardActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     const kakan = legal.find((action) => action.kind === GameActionKind.Kakan);
     expect(kakan).toBeDefined();
     if (kakan === undefined || kakan.kind !== GameActionKind.Kakan) {
@@ -209,7 +212,11 @@ describe('claim-window daiminkan', () => {
     dealState.players[OriginalSeat.East].discards.push({ tileId: TileId.Man1, isTsumogiri: false });
     const afterDiscard = openClaimWindowAfterDiscard(dealState, OriginalSeat.East, TileId.Man1);
 
-    const legal = legalDrawDiscardActions(afterDiscard, OriginalSeat.South, drawDiscardDemoRuleset);
+    const legal = getLegalDrawDiscardActions(
+      afterDiscard,
+      OriginalSeat.South,
+      drawDiscardDemoRuleset,
+    );
     // Holding all 3 remaining copies, South could choose pon (keeping one concealed) or
     // daiminkan (using all 3) — both are legal; the open-call policy only decides which wins if
     // multiple seats call on the same discard (see getWinningClaimSeat / callKindPriorityHighestFirst).

@@ -17,13 +17,13 @@ import {
 } from '@paifu/riichi-core';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
 import {
-  legalClaimWindowActions,
+  getLegalClaimWindowActions,
   getStateAfterResolvingClaimWindowIfReady,
 } from './draw-discard-claim-replay.js';
 import {
   drawForSeat,
   getDealerOriginalSeat,
-  legalDrawDiscardActions,
+  getLegalDrawDiscardActions,
   replayDrawDiscardKyoku,
 } from './draw-discard-replay.js';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
@@ -42,7 +42,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     const out = new Map<OriginalSeat, readonly TileGameAction[]>();
     if (state.phase === KyokuTurnPhase.Ended) return out;
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-      const actions = legalDrawDiscardActions(state, originalSeat, ruleset);
+      const actions = getLegalDrawDiscardActions(state, originalSeat, ruleset);
       if (actions.length > 0 && !isPassOnlyLegalAction(actions)) {
         out.set(originalSeat, actions);
       }
@@ -52,12 +52,12 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
 
   legalTileActions(record, seat, ruleset) {
     const state = replayDrawDiscardKyoku(record, ruleset);
-    return legalDrawDiscardActions(state, seat, ruleset);
+    return getLegalDrawDiscardActions(state, seat, ruleset);
   },
 
   applyPlayerAction(record, seat, action, ruleset): ApplyPlayerActionResult {
     const state = replayDrawDiscardKyoku(record, ruleset);
-    const legal = legalDrawDiscardActions(state, seat, ruleset);
+    const legal = getLegalDrawDiscardActions(state, seat, ruleset);
     const allowed = legal.some((candidate) => isSameTileGameAction(candidate, action));
     if (!allowed) {
       return { ok: false, error: 'illegal action' };
@@ -88,7 +88,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       return null;
     }
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-      const legal = legalClaimWindowActions(state, originalSeat, ruleset);
+      const legal = getLegalClaimWindowActions(state, originalSeat, ruleset);
       if (!isPassOnlyLegalAction(legal)) {
         continue;
       }

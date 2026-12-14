@@ -14,7 +14,7 @@ import {
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import {
   applyClaimWindowCall,
-  legalClaimWindowActions,
+  getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
 } from '../src/draw-discard/draw-discard-claim-replay.js';
@@ -398,8 +398,12 @@ describe('draw-discard open calls', () => {
       southConcealedTileIds: [TileId.Man1, TileId.Man2],
       westConcealedTileIds: [TileId.Man1, TileId.Man2],
     });
-    const southLegal = legalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
-    const westLegal = legalClaimWindowActions(state, OriginalSeat.West, drawDiscardDemoRuleset);
+    const southLegal = getLegalClaimWindowActions(
+      state,
+      OriginalSeat.South,
+      drawDiscardDemoRuleset,
+    );
+    const westLegal = getLegalClaimWindowActions(state, OriginalSeat.West, drawDiscardDemoRuleset);
     expect(southLegal.some((action) => action.kind === GameActionKind.Chi)).toBe(true);
     expect(westLegal.some((action) => action.kind === GameActionKind.Chi)).toBe(false);
   });
