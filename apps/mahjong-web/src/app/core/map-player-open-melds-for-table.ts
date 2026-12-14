@@ -55,15 +55,13 @@ function getTableOpenMeldTileForMeldedTile(
  * Ankan's two outer tiles are conventionally shown face-down, rotated sideways, regardless of the
  * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
  * self-declared from the concealed hand), this is a fixed concealed-kan convention. `null` when a
- * tile is wire-hidden or isn't `FromHand` (ankan is always 4×from-hand).
+ * tile is wire-hidden. The caller has already narrowed to `FromHand` (ankan is always
+ * 4×from-hand) before calling this, per `narrow-parameter-types.mdc`.
  */
 function getTableOpenMeldTileForAnkanTile(
-  meldedTile: MeldedTile,
+  meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
   tileIndex: number,
 ): TableOpenMeldTile | null {
-  if (meldedTile.origin !== MeldedTileOrigin.FromHand) {
-    return null;
-  }
   if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
     return null;
   }
@@ -104,7 +102,11 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
   }
   const tiles: TableOpenMeldTile[] = [];
   for (let tileIndex = 0; tileIndex < meld.tiles.length; tileIndex += 1) {
-    const tableTile = getTableOpenMeldTileForAnkanTile(meld.tiles[tileIndex]!, tileIndex);
+    const meldedTile = meld.tiles[tileIndex]!;
+    if (meldedTile.origin !== MeldedTileOrigin.FromHand) {
+      return null;
+    }
+    const tableTile = getTableOpenMeldTileForAnkanTile(meldedTile, tileIndex);
     if (tableTile === null) {
       return null;
     }
