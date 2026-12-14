@@ -26,14 +26,14 @@ export enum MeldedTileOrigin {
  * hand wins) or shown, independently of every other tile in the meld.
  */
 export type MeldedTile =
-  | { readonly origin: MeldedTileOrigin.FromHand; readonly tile: ConcealedTileWire }
+  | { readonly origin: MeldedTileOrigin.FromHand; readonly concealedTile: ConcealedTileWire }
   | {
       readonly origin: MeldedTileOrigin.FromDiscard;
       readonly tileId: TileId;
       readonly isTsumogiri: boolean;
       readonly fromSeat: number;
     }
-  | { readonly origin: MeldedTileOrigin.Added; readonly tile: ConcealedTileWire };
+  | { readonly origin: MeldedTileOrigin.Added; readonly concealedTile: ConcealedTileWire };
 
 export function parseMeldedTile(
   raw: unknown,
@@ -68,8 +68,8 @@ export function parseMeldedTile(
   }
   return {
     origin,
-    tile: parseConcealedTileWire(
-      record['tile'],
+    concealedTile: parseConcealedTileWire(
+      record['concealedTile'],
       catalog,
       concealedTileNotObjectErrorMessage,
       concealedTileKindInvalidErrorMessage,

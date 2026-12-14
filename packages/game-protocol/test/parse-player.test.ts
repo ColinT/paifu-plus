@@ -19,18 +19,21 @@ const catalog = getTileCatalogMembership([
 function fromHandShown(tileId: TileId): unknown {
   return {
     origin: MeldedTileOrigin.FromHand,
-    tile: { kind: ConcealedTileVisibility.Shown, tileId },
+    concealedTile: { kind: ConcealedTileVisibility.Shown, tileId },
   };
 }
 
 function fromHandHidden(): unknown {
-  return { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Hidden } };
+  return {
+    origin: MeldedTileOrigin.FromHand,
+    concealedTile: { kind: ConcealedTileVisibility.Hidden },
+  };
 }
 
 function addedShown(tileId: TileId): unknown {
   return {
     origin: MeldedTileOrigin.Added,
-    tile: { kind: ConcealedTileVisibility.Shown, tileId },
+    concealedTile: { kind: ConcealedTileVisibility.Shown, tileId },
   };
 }
 
@@ -72,11 +75,11 @@ describe('parsePlayer melds', () => {
         tiles: [
           {
             origin: MeldedTileOrigin.FromHand,
-            tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
+            concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
           },
           {
             origin: MeldedTileOrigin.FromHand,
-            tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man2 },
+            concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man2 },
           },
           {
             origin: MeldedTileOrigin.FromDiscard,
@@ -145,11 +148,11 @@ describe('parsePlayer melds', () => {
       tiles: [
         {
           origin: MeldedTileOrigin.FromHand,
-          tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
+          concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
         },
         {
           origin: MeldedTileOrigin.FromHand,
-          tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
+          concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
         },
         {
           origin: MeldedTileOrigin.FromDiscard,
@@ -159,7 +162,7 @@ describe('parsePlayer melds', () => {
         },
         {
           origin: MeldedTileOrigin.Added,
-          tile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
+          concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
         },
       ],
     });
@@ -197,10 +200,22 @@ describe('parsePlayer melds', () => {
       catalog,
     );
     expect(player.melds[0]!.tiles).toEqual([
-      { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Hidden } },
-      { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Hidden } },
-      { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Hidden } },
-      { origin: MeldedTileOrigin.FromHand, tile: { kind: ConcealedTileVisibility.Hidden } },
+      {
+        origin: MeldedTileOrigin.FromHand,
+        concealedTile: { kind: ConcealedTileVisibility.Hidden },
+      },
+      {
+        origin: MeldedTileOrigin.FromHand,
+        concealedTile: { kind: ConcealedTileVisibility.Hidden },
+      },
+      {
+        origin: MeldedTileOrigin.FromHand,
+        concealedTile: { kind: ConcealedTileVisibility.Hidden },
+      },
+      {
+        origin: MeldedTileOrigin.FromHand,
+        concealedTile: { kind: ConcealedTileVisibility.Hidden },
+      },
     ]);
   });
 
@@ -220,10 +235,16 @@ describe('parsePlayer melds', () => {
       catalog,
     );
     const [firstTile, secondTile, thirdTile, fourthTile] = player.melds[0]!.tiles;
-    expect(firstTile!.tile).toEqual({ kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 });
-    expect(secondTile!.tile).toEqual({ kind: ConcealedTileVisibility.Hidden });
-    expect(thirdTile!.tile).toEqual({ kind: ConcealedTileVisibility.Hidden });
-    expect(fourthTile!.tile).toEqual({ kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 });
+    expect(firstTile!.concealedTile).toEqual({
+      kind: ConcealedTileVisibility.Shown,
+      tileId: TileId.Man1,
+    });
+    expect(secondTile!.concealedTile).toEqual({ kind: ConcealedTileVisibility.Hidden });
+    expect(thirdTile!.concealedTile).toEqual({ kind: ConcealedTileVisibility.Hidden });
+    expect(fourthTile!.concealedTile).toEqual({
+      kind: ConcealedTileVisibility.Shown,
+      tileId: TileId.Man1,
+    });
   });
 
   it('rejects a from-discard tile not in the catalog', () => {

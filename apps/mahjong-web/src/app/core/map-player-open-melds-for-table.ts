@@ -38,10 +38,10 @@ function getTableOpenMeldTileForMeldedTile(
       isStackedOnCalledTile: false,
     };
   }
-  if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+  if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return null;
   }
-  const tileId = meldedTile.tile.tileId;
+  const tileId = meldedTile.concealedTile.tileId;
   return {
     tileId,
     orientation: getTableOpenMeldTileOrientation(false, tilePlacementMode),
@@ -62,12 +62,12 @@ function getTableOpenMeldTileForAnkanTile(
   meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
   tileIndex: number,
 ): TableOpenMeldTile | null {
-  if (meldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+  if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return null;
   }
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
   return {
-    tileId: meldedTile.tile.tileId,
+    tileId: meldedTile.concealedTile.tileId,
     orientation: isOuterTile
       ? TableOpenMeldTileOrientation.CalledInPlane
       : TableOpenMeldTileOrientation.FaceUp,
@@ -145,12 +145,12 @@ function mapKakanMeldToTableOpenMeld(
   if (addedMeldedTile.origin !== MeldedTileOrigin.Added) {
     return null;
   }
-  if (addedMeldedTile.tile.kind === ConcealedTileVisibility.Hidden) {
+  if (addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return null;
   }
   const calledTile = ponTiles[calledIndex]!;
   const addedTile: TableOpenMeldTile = {
-    tileId: addedMeldedTile.tile.tileId,
+    tileId: addedMeldedTile.concealedTile.tileId,
     orientation: calledTile.orientation,
     isTsumogiri: false,
     isFaceDown: false,

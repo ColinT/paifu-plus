@@ -82,8 +82,8 @@ function parsePlayerMelds(
         catalog,
         `player.melds[${meldIndex}].tiles[${tileIndex}] must be an object`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].origin must be one of: ${meldedTileOriginsAllowed}`,
-        `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be an object`,
-        `player.melds[${meldIndex}].tiles[${tileIndex}].tile.kind must be one of: ${concealedTileKindsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].concealedTile must be an object`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].concealedTile.kind must be one of: ${concealedTileKindsAllowed}`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].tileId must be one of: ${tileIdsAllowed}`,
         (tileId) =>
           `player.melds[${meldIndex}].tiles[${tileIndex}].tileId "${tileId}" is not in snapshot.tileCatalog`,

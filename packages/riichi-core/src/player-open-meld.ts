@@ -44,7 +44,7 @@ function getSnapshotMeldedTile(tile: PlayerMeldedTile): MeldedTile {
   }
   return {
     origin: tile.origin,
-    tile: { kind: ConcealedTileVisibility.Shown, tileId: tile.tileId },
+    concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: tile.tileId },
   };
 }
 
