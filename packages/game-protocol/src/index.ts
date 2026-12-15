@@ -81,6 +81,7 @@ export {
   getWindForCompassSeatIndex,
 } from './compass-wind.js';
 export { MeldKind } from './meld-kind.js';
+export { getExpectedMeldTileCount, getExpectedMeldedTileOriginCounts } from './meld.js';
 export { GameActionKind } from './game-action-kind.js';
 export { DiscardSource } from './discard-source.js';
 export { OriginalSeat, ORIGINAL_SEATS_COMPASS_ORDER } from './original-seat.js';

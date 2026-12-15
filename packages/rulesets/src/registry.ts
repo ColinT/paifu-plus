@@ -4,6 +4,10 @@ import {
   drawDiscardDemoDisplayName,
   drawDiscardDemoRuleset,
 } from './draw-discard/draw-discard-ruleset.js';
+import {
+  narrowKanTestDrawDiscardDisplayName,
+  narrowKanTestDrawDiscardRuleset,
+} from './draw-discard/narrow-kan-test-ruleset.js';
 import { isAllOccupiedAndReady, type LobbySeatSnapshot } from './lobby-ruleset.js';
 import { RulesetId } from './ruleset-id.js';
 
@@ -26,8 +30,20 @@ const drawDiscardRegistration: GameRulesetRegistration = {
   },
 };
 
+const narrowKanTestRegistration: GameRulesetRegistration = {
+  id: RulesetId.NarrowKanTestDemo,
+  displayName: narrowKanTestDrawDiscardDisplayName,
+  seatCount: narrowKanTestDrawDiscardRuleset.seatCount,
+  matchRuleset: narrowKanTestDrawDiscardRuleset,
+  isReadyToStart(seats) {
+    if (seats.length !== this.seatCount) return false;
+    return isAllOccupiedAndReady(seats);
+  },
+};
+
 const REGISTRY: Record<string, GameRulesetRegistration> = {
   [RulesetId.DrawDiscardDemo]: drawDiscardRegistration,
+  [RulesetId.NarrowKanTestDemo]: narrowKanTestRegistration,
 };
 
 export const rulesetRegistry = {

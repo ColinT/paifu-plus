@@ -14,7 +14,7 @@ function createKyokuBase() {
     dealerOriginalSeat: OriginalSeat.East,
     diceRoll: { values: [3, 4], total: 7 },
     wallBreak: { brokenOriginalSeat: OriginalSeat.East, stackIndexFromPlayerRight: 0 },
-    doraIndicators: [] as TileId[],
+    doraIndicatorTileIds: [] as TileId[],
     wallRemaining: 70,
   };
 }
@@ -42,11 +42,16 @@ describe('getLatestDiscardOrCallLocationForKyoku', () => {
       ...createKyokuBase(),
       phase: KyokuTurnPhase.Discard,
       turnOriginalSeat: OriginalSeat.West,
-      latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: OriginalSeat.West },
+      latestDiscardOrCall: {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: OriginalSeat.West,
+        isKan: false,
+      },
     };
     expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toEqual({
       kind: LatestDiscardOrCallLocationKind.Meld,
       seat: OriginalSeat.West,
+      isKan: false,
     });
   });
 

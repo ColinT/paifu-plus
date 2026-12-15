@@ -1,5 +1,5 @@
 import { MeldedTileOrigin } from '@paifu/game-protocol';
-import type { PlayerMeldedTile } from '@paifu/riichi-core';
+import type { PlayerMeldedTile, TileCatalog } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
 /**
@@ -40,4 +40,25 @@ export function removeTilesFromConcealed(concealed: TileId[], tiles: readonly Ti
   for (const tile of tiles) {
     removeOneTileCopy(concealed, tile);
   }
+}
+
+/**
+ * Pon/daiminkan tiles share a rank, so there is no rank order to place them in the way a chi's
+ * different ranks can — but they are not necessarily visually identical (a red five sorts
+ * differently from a plain five). Order by the ruleset's own tile catalog so that ordering is a
+ * property of the tile itself, not of which copy happened to be the discarder's called tile.
+ */
+export function getCatalogOrderedMeldTiles(
+  catalog: TileCatalog,
+  calledTile: PlayerMeldedTile,
+  otherTiles: readonly TileId[],
+): readonly PlayerMeldedTile[] {
+  const meldedTiles: PlayerMeldedTile[] = [
+    calledTile,
+    ...otherTiles.map((tileId): PlayerMeldedTile => ({
+      origin: MeldedTileOrigin.FromHand,
+      tileId,
+    })),
+  ];
+  return meldedTiles.slice().sort((left, right) => catalog.compare(left.tileId, right.tileId));
 }

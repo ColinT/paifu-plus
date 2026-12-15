@@ -1,0 +1,43 @@
+---
+description: Functions accept only the input shape they actually handle, not a wider union plus defensive checks
+alwaysApply: true
+---
+
+# Narrow parameter types instead of defensive checks
+
+When a function only ever handles **one variant** of a discriminated union (or one subset of a wider type), **type the parameter as that variant** — don't accept the full union and add an early `return null` / `throw` branch for the variants it doesn't support.
+
+**Avoid**
+
+```typescript
+// Caller only ever passes FromHand tiles, but the parameter accepts the whole union.
+function getTableOpenMeldTileForAnkanTile(
+  meldedTile: MeldedTile,
+  tileIndex: number,
+): TableOpenMeldTile | null {
+  if (meldedTile.origin !== MeldedTileOrigin.FromHand) {
+    return null; // can never actually happen at the one call site
+  }
+  // ...
+}
+```
+
+**Use**
+
+```typescript
+// Parameter type itself proves the only shape this function needs to handle.
+function getTableOpenMeldTileForAnkanTile(
+  meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
+  tileIndex: number,
+): TableOpenMeldTile | null {
+  // no origin check needed — the type already guarantees FromHand
+}
+```
+
+Narrow at the **call site** (via `Extract<Union, { tag: Member }>`, a prior `if`/`switch` narrowing before the call, or a dedicated per-variant type) rather than inside the callee. This:
+
+- Removes dead/defensive branches the type checker can't actually prove reachable.
+- Makes the function signature document its real contract instead of a superset of it.
+- Still allowed: a genuine trust-boundary or truly-reachable-fallback check (e.g. `parse*` functions decoding untyped JSON) — this rule is about **internal** calls where the caller already knows the narrower type, not wire/JSON parsing.
+
+Complements `avoid-useless-checks.mdc` (don't validate what can't vary) and `discriminated-unions-over-null.mdc` (model modes with unions, then narrow to the one you need).

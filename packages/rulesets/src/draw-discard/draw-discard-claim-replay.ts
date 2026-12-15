@@ -1,6 +1,6 @@
 import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin, MeldKind } from '@paifu/game-protocol';
 import {
-  getCalledTileSlotIndexForSeatRelation,
+  drawReplacementTileFromWallBack,
   getOpenCallSeatRelation,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
@@ -21,11 +21,13 @@ import {
 } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
 import { getChiCallPairsFromConcealed, getRankOrderedChiMeldTiles } from './chi-call-detection.js';
-import { getOrderedMeldTiles, removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import {
-  getCatalogOrderedPonMeldTiles,
-  getPonTileCombinationsFromConcealed,
-} from './pon-call-detection.js';
+  getCatalogOrderedMeldTiles,
+  getOrderedMeldTiles,
+  removeTilesFromConcealed,
+} from './open-call-meld-tiles.js';
+import { getPonTileCombinationsFromConcealed } from './pon-call-detection.js';
+import { getDaiminkanTileCombinationsFromConcealed } from './kan-call-detection.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -35,7 +37,7 @@ function getOpenCallPolicy(ruleset: MatchRuleset): MatchOpenCallPolicy | null {
 
 function isCallKindEnabled(
   policy: MatchOpenCallPolicy,
-  kind: GameActionKind.Pon | GameActionKind.Chi,
+  kind: GameActionKind.Pon | GameActionKind.Chi | GameActionKind.Daiminkan,
 ): boolean {
   return policy.callKindPriorityHighestFirst.includes(kind);
 }
@@ -97,7 +99,7 @@ export function openClaimWindowAfterDiscard(
   };
 }
 
-export function legalClaimWindowActions(
+export function getLegalClaimWindowActions(
   state: KyokuState,
   seat: OriginalSeat,
   ruleset: MatchRuleset,
@@ -122,14 +124,26 @@ export function legalClaimWindowActions(
   const calledTile = lastDiscard.tileId;
 
   if (isCallKindEnabled(policy, GameActionKind.Pon)) {
-    for (const tiles of getPonTileCombinationsFromConcealed(player.concealed, calledTile)) {
-      actions.push({ kind: GameActionKind.Pon, tiles });
+    for (const tileIds of getPonTileCombinationsFromConcealed(
+      player.concealedTileIds,
+      calledTile,
+    )) {
+      actions.push({ kind: GameActionKind.Pon, tileIds });
+    }
+  }
+
+  if (isCallKindEnabled(policy, GameActionKind.Daiminkan)) {
+    for (const tileIds of getDaiminkanTileCombinationsFromConcealed(
+      player.concealedTileIds,
+      calledTile,
+    )) {
+      actions.push({ kind: GameActionKind.Daiminkan, tileIds });
     }
   }
 
   if (isCallKindEnabled(policy, GameActionKind.Chi) && canSeatCallChi(lastDiscard.seat, seat)) {
-    for (const pair of getChiCallPairsFromConcealed(player.concealed, calledTile)) {
-      actions.push({ kind: GameActionKind.Chi, tiles: pair });
+    for (const pair of getChiCallPairsFromConcealed(player.concealedTileIds, calledTile)) {
+      actions.push({ kind: GameActionKind.Chi, tileIds: pair });
     }
   }
 
@@ -175,9 +189,11 @@ function popLastDiscardFromPond(state: KyokuState, lastDiscard: KyokuLastDiscard
 function getCalledTileSlotIndexForRotatedPlacement(
   winnerSeat: OriginalSeat,
   fromSeat: OriginalSeat,
+  meldTileCount: number,
+  ruleset: MatchRuleset,
 ): number {
   const seatRelation = getOpenCallSeatRelation(winnerSeat, fromSeat);
-  return getCalledTileSlotIndexForSeatRelation(seatRelation);
+  return ruleset.getCalledTileSlotIndexForSeatRelation(seatRelation, meldTileCount);
 }
 
 function applyWinningOpenCall(
@@ -186,6 +202,7 @@ function applyWinningOpenCall(
   action: TileGameAction,
   lastDiscard: KyokuLastDiscard,
   tilePlacementMode: OpenCallTilePlacementMode,
+  ruleset: MatchRuleset,
 ): KyokuState {
   const winner = state.players[winnerSeat];
   const calledTileId = lastDiscard.tileId;
@@ -197,51 +214,89 @@ function applyWinningOpenCall(
     fromOriginalSeat: lastDiscard.seat,
   };
   let meld: PlayerOpenMeld;
+  let isDaiminkan = false;
 
   if (action.kind === GameActionKind.Pon) {
-    removeTilesFromConcealed(winner.concealed, action.tiles);
+    removeTilesFromConcealed(winner.concealedTileIds, action.tileIds);
     const orderedPonMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            action.tiles,
-            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
+            action.tileIds,
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3, ruleset),
           )
-        : getCatalogOrderedPonMeldTiles(state.tileCatalog, calledTile, action.tiles);
+        : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tileIds);
     meld = {
       kind: MeldKind.Pon,
       tiles: orderedPonMeldTiles,
     };
   } else if (action.kind === GameActionKind.Chi) {
-    removeTilesFromConcealed(winner.concealed, action.tiles);
+    removeTilesFromConcealed(winner.concealedTileIds, action.tileIds);
     const orderedChiMeldTiles =
       tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
         ? getOrderedMeldTiles(
             calledTile,
-            action.tiles,
-            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat),
+            action.tileIds,
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 3, ruleset),
           )
-        : getRankOrderedChiMeldTiles(calledTile, action.tiles);
+        : getRankOrderedChiMeldTiles(calledTile, action.tileIds);
     meld = {
       kind: MeldKind.Chi,
       tiles: orderedChiMeldTiles,
     };
+  } else if (action.kind === GameActionKind.Daiminkan) {
+    removeTilesFromConcealed(winner.concealedTileIds, action.tileIds);
+    const orderedDaiminkanMeldTiles =
+      tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
+        ? getOrderedMeldTiles(
+            calledTile,
+            action.tileIds,
+            getCalledTileSlotIndexForRotatedPlacement(winnerSeat, lastDiscard.seat, 4, ruleset),
+          )
+        : getCatalogOrderedMeldTiles(state.tileCatalog, calledTile, action.tileIds);
+    meld = {
+      kind: MeldKind.Daiminkan,
+      tiles: orderedDaiminkanMeldTiles,
+    };
+    isDaiminkan = true;
   } else {
     throw new Error(`unsupported open call kind ${action.kind as string}`);
   }
 
   winner.melds = [...winner.melds, meld];
   winner.isMenzen = false;
-  winner.lastDrawnTile = null;
-  winner.concealed = sortHand(state.tileCatalog, winner.concealed);
+  winner.concealedTileIds = sortHand(state.tileCatalog, winner.concealedTileIds);
 
+  if (!isDaiminkan) {
+    winner.lastDrawnTile = null;
+    return {
+      ...clearClaimWindowFields(state),
+      phase: KyokuTurnPhase.Discard,
+      turnOriginalSeat: winnerSeat,
+      // The called tile is still the single most recently discarded tile — it has just moved
+      // from the discarder's pond into the winner's newest meld. See LatestDiscardOrCallLocationKind.
+      latestDiscardOrCall: {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: winnerSeat,
+        isKan: false,
+      },
+    };
+  }
+
+  // A kan always draws a replacement tile before the caller can discard.
+  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
+  winner.concealedTileIds = sortHand(state.tileCatalog, winner.concealedTileIds, drawn);
+  winner.lastDrawnTile = drawn;
   return {
     ...clearClaimWindowFields(state),
+    wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: winnerSeat,
-    // The called tile is still the single most recently discarded tile — it has just moved from
-    // the discarder's pond into the winner's newest meld. See LatestDiscardOrCallLocationKind.
-    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: winnerSeat },
+    latestDiscardOrCall: {
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: winnerSeat,
+      isKan: true,
+    },
   };
 }
 
@@ -271,7 +326,7 @@ export function applyClaimWindowCall(
   if (state.phase !== KyokuTurnPhase.ClaimWindow) {
     throw new Error('call outside claim window');
   }
-  const legal = legalClaimWindowActions(state, seat, ruleset);
+  const legal = getLegalClaimWindowActions(state, seat, ruleset);
   const allowed = legal.some((candidate) => isSameTileGameAction(candidate, action));
   if (!allowed) {
     throw new Error('illegal claim window action');
@@ -341,5 +396,6 @@ export function getStateAfterResolvingClaimWindowIfReady(
     winningAction,
     lastDiscard,
     policy.tilePlacementMode,
+    ruleset,
   );
 }

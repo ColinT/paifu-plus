@@ -29,7 +29,9 @@ const MELD_TILE_COUNT_BY_KIND: Readonly<
   [GameActionKind.Chi]: 3,
   [GameActionKind.Daiminkan]: 4,
   [GameActionKind.Ankan]: 4,
-  [GameActionKind.Kakan]: 1,
+  // The full resulting meld (the embedded pon's 3 tiles plus the newly-added tile), same as
+  // every other meld-forming kind — see `GameActionMeldTile.isAddedTile`.
+  [GameActionKind.Kakan]: 4,
 };
 
 /** Player intent on the authoritative match (JSON-friendly). */
@@ -78,6 +80,10 @@ function parseGameActionMeldTileEntry(
       record['isCalledTile'],
       `Game action "${kind}" field "tiles[${index}].isCalledTile" must be a boolean`,
     ),
+    isAddedTile: parseBooleanOrThrow(
+      record['isAddedTile'],
+      `Game action "${kind}" field "tiles[${index}].isAddedTile" must be a boolean`,
+    ),
     isConcealedFromOtherPlayers: parseBooleanOrThrow(
       record['isConcealedFromOtherPlayers'],
       `Game action "${kind}" field "tiles[${index}].isConcealedFromOtherPlayers" must be a boolean`,
@@ -106,6 +112,10 @@ function parseGameActionMeldTileEntryInCatalog(
     isCalledTile: parseBooleanOrThrow(
       record['isCalledTile'],
       `Game action "${kind}" field "tiles[${index}].isCalledTile" must be a boolean`,
+    ),
+    isAddedTile: parseBooleanOrThrow(
+      record['isAddedTile'],
+      `Game action "${kind}" field "tiles[${index}].isAddedTile" must be a boolean`,
     ),
     isConcealedFromOtherPlayers: parseBooleanOrThrow(
       record['isConcealedFromOtherPlayers'],

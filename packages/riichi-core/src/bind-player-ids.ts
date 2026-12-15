@@ -9,7 +9,7 @@ import { MatchSeatBindingKind, type MatchSeatBindings } from './match-seat-bindi
 function clonePlayer(player: PlayerState): PlayerState {
   return {
     ...player,
-    concealed: player.concealed.slice(),
+    concealedTileIds: player.concealedTileIds.slice(),
     discards: player.discards.slice(),
   };
 }
@@ -20,10 +20,10 @@ function cloneKyokuState(state: KyokuState): KyokuState {
   const base = {
     ...shared,
     players,
-    wall: state.wall.slice(),
-    deadWall: state.deadWall.slice(),
-    doraIndicators: state.doraIndicators.slice(),
-    uraIndicators: state.uraIndicators.slice(),
+    wall: state.wall,
+    deadWallTileIds: state.deadWallTileIds.slice(),
+    doraIndicatorTileIds: state.doraIndicatorTileIds.slice(),
+    uraIndicatorTileIds: state.uraIndicatorTileIds.slice(),
     claimPasses: new Set(state.claimPasses),
     claimWindowCalls: new Map(state.claimWindowCalls),
     pendingClaims: state.pendingClaims.slice(),

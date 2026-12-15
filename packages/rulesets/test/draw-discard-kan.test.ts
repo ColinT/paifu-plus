@@ -1,0 +1,262 @@
+import { describe, expect, it } from 'vitest';
+import { GameActionKind, KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
+import {
+  getOriginalToKyokuSeatMap,
+  getWallLiveTileIds,
+  KyokuEventKind,
+  OriginalSeat,
+  type DealKyokuEvent,
+  type MatchRecord,
+} from '@paifu/riichi-core';
+import { TileId } from '@paifu/tiles';
+import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+import {
+  applyClaimWindowCall,
+  openClaimWindowAfterDiscard,
+  getStateAfterResolvingClaimWindowIfReady,
+} from '../src/draw-discard/draw-discard-claim-replay.js';
+import {
+  getLegalDrawDiscardActions,
+  drawForSeat,
+} from '../src/draw-discard/draw-discard-replay.js';
+import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
+
+const CATALOG = drawDiscardDemoRuleset.tileset.catalog;
+
+function buildRecordWithDeal(
+  concealed: Partial<Record<OriginalSeat, readonly TileId[]>>,
+  wallTileIds: readonly TileId[],
+): MatchRecord {
+  const dealerOriginalSeat = OriginalSeat.East;
+  const deal: DealKyokuEvent = {
+    kind: KyokuEventKind.Deal,
+    dealerOriginalSeat,
+    seatMap: getOriginalToKyokuSeatMap(dealerOriginalSeat),
+    roundIndex: 0,
+    honba: 0,
+    riichiSticks: 0,
+    diceRoll: { values: [1, 1], total: 2 },
+    wallBreak: { brokenOriginalSeat: dealerOriginalSeat, stackIndexFromPlayerRight: 0 },
+    concealed,
+    wallTileIds,
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
+    seed: 'kan-test-seed',
+  };
+  return {
+    rulesetId: drawDiscardDemoRuleset.id,
+    tileCatalog: CATALOG,
+    match: { scores: new Map(), roundIndex: 0, honba: 0, riichiSticks: 0, seed: 'kan-test-seed' },
+    kyokuLog: [deal],
+  };
+}
+
+describe('self-turn ankan', () => {
+  it('offers ankan when the dealer holds 4 matching concealed tiles, alongside discards', () => {
+    const concealed: Partial<Record<OriginalSeat, readonly TileId[]>> = {
+      [OriginalSeat.East]: [
+        TileId.Man1,
+        TileId.Man1,
+        TileId.Man1,
+        TileId.Man1,
+        TileId.Pin9,
+        TileId.Pin8,
+        TileId.Pin7,
+        TileId.Pin6,
+        TileId.Pin5,
+        TileId.Pin4,
+        TileId.Pin3,
+        TileId.Pin2,
+        TileId.Pin1,
+        TileId.Sou9,
+      ],
+      [OriginalSeat.South]: [],
+      [OriginalSeat.West]: [],
+      [OriginalSeat.North]: [],
+    };
+    const record = buildRecordWithDeal(concealed, [TileId.Sou1, TileId.Sou2]);
+    const legal = drawDiscardMatchEngine.legalTileActions(
+      record,
+      OriginalSeat.East,
+      drawDiscardDemoRuleset,
+    );
+    const ankan = legal.find((action) => action.kind === GameActionKind.Ankan);
+    expect(ankan).toBeDefined();
+    if (ankan === undefined || ankan.kind !== GameActionKind.Ankan) {
+      throw new Error('expected an ankan action');
+    }
+    expect(ankan.tileIds).toEqual([TileId.Man1, TileId.Man1, TileId.Man1, TileId.Man1]);
+
+    const applied = drawDiscardMatchEngine.applyPlayerAction(
+      record,
+      OriginalSeat.East,
+      ankan,
+      drawDiscardDemoRuleset,
+    );
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw new Error('expected ankan to apply');
+    const nextRecord = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
+    const state = drawDiscardMatchEngine.project(nextRecord, drawDiscardDemoRuleset);
+
+    expect(state.phase).toBe(KyokuTurnPhase.Discard);
+    if (state.phase !== KyokuTurnPhase.Discard) throw new Error('expected discard phase');
+    expect(state.turnOriginalSeat).toBe(OriginalSeat.East);
+    const dealer = state.players[OriginalSeat.East];
+    expect(dealer.melds).toHaveLength(1);
+    expect(dealer.melds[0]!.kind).toBe(MeldKind.Ankan);
+    expect(dealer.melds[0]!.tiles).toHaveLength(4);
+    // Ankan removed 4 tiles from concealed, then drew one rinshan replacement back.
+    expect(dealer.concealedTileIds).toHaveLength(10 + 1);
+    // The replacement is the top tile of the wall's tail stack — Sou1, not the literal last entry.
+    expect(dealer.lastDrawnTile).toBe(TileId.Sou1);
+    expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
+    // East can still discard normally afterward.
+    const legalAfterAnkan = getLegalDrawDiscardActions(
+      state,
+      OriginalSeat.East,
+      drawDiscardDemoRuleset,
+    );
+    expect(legalAfterAnkan.some((action) => action.kind === GameActionKind.Discard)).toBe(true);
+  });
+});
+
+describe('self-turn kakan', () => {
+  it('upgrades an existing pon meld to a kakan using a matching concealed tile', () => {
+    const concealed: Partial<Record<OriginalSeat, readonly TileId[]>> = {
+      [OriginalSeat.East]: [
+        TileId.Man1,
+        TileId.Pin9,
+        TileId.Pin8,
+        TileId.Pin7,
+        TileId.Pin6,
+        TileId.Pin5,
+        TileId.Pin4,
+        TileId.Pin3,
+        TileId.Pin2,
+        TileId.Pin1,
+        TileId.Sou9,
+        TileId.Sou8,
+        TileId.Sou7,
+      ],
+      [OriginalSeat.South]: [TileId.Man1, TileId.Man1, TileId.Man1],
+      [OriginalSeat.West]: [],
+      [OriginalSeat.North]: [],
+    };
+    const record = buildRecordWithDeal(concealed, [TileId.Sou1, TileId.Sou2]);
+
+    // South pons East's discarded Man1 with 2 of its 3 copies, keeping the 3rd concealed to
+    // later kakan — producing an existing pon meld to upgrade.
+    const dealState = drawDiscardMatchEngine.project(record, drawDiscardDemoRuleset);
+    dealState.players[OriginalSeat.East].discards.push({ tileId: TileId.Man1, isTsumogiri: false });
+    const afterDiscard = openClaimWindowAfterDiscard(dealState, OriginalSeat.East, TileId.Man1);
+    let state = applyClaimWindowCall(
+      afterDiscard,
+      OriginalSeat.South,
+      { kind: GameActionKind.Pon, tileIds: [TileId.Man1, TileId.Man1] },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    expect(state.phase).toBe(KyokuTurnPhase.Discard);
+    if (state.phase !== KyokuTurnPhase.Discard) throw new Error('expected discard phase');
+    expect(state.turnOriginalSeat).toBe(OriginalSeat.South);
+    expect(state.players[OriginalSeat.South].melds).toHaveLength(1);
+    expect(state.players[OriginalSeat.South].melds[0]!.kind).toBe(MeldKind.Pon);
+
+    const legal = getLegalDrawDiscardActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    const kakan = legal.find((action) => action.kind === GameActionKind.Kakan);
+    expect(kakan).toBeDefined();
+    if (kakan === undefined || kakan.kind !== GameActionKind.Kakan) {
+      throw new Error('expected a kakan action');
+    }
+    expect(kakan.tileId).toBe(TileId.Man1);
+  });
+});
+
+describe('claim-window daiminkan', () => {
+  it('calls daiminkan over pon and draws a replacement tile before discarding', () => {
+    const concealed: Partial<Record<OriginalSeat, readonly TileId[]>> = {
+      [OriginalSeat.East]: [
+        TileId.Man1,
+        TileId.Pin9,
+        TileId.Pin8,
+        TileId.Pin7,
+        TileId.Pin6,
+        TileId.Pin5,
+        TileId.Pin4,
+        TileId.Pin3,
+        TileId.Pin2,
+        TileId.Pin1,
+        TileId.Sou9,
+        TileId.Sou8,
+        TileId.Sou7,
+      ],
+      [OriginalSeat.South]: [TileId.Man1, TileId.Man1, TileId.Man1],
+      [OriginalSeat.West]: [],
+      [OriginalSeat.North]: [],
+    };
+    const record = buildRecordWithDeal(concealed, [TileId.Sou1, TileId.Sou2]);
+    const dealState = drawDiscardMatchEngine.project(record, drawDiscardDemoRuleset);
+    dealState.players[OriginalSeat.East].discards.push({ tileId: TileId.Man1, isTsumogiri: false });
+    const afterDiscard = openClaimWindowAfterDiscard(dealState, OriginalSeat.East, TileId.Man1);
+
+    const legal = getLegalDrawDiscardActions(
+      afterDiscard,
+      OriginalSeat.South,
+      drawDiscardDemoRuleset,
+    );
+    // Holding all 3 remaining copies, South could choose pon (keeping one concealed) or
+    // daiminkan (using all 3) — both are legal; the open-call policy only decides which wins if
+    // multiple seats call on the same discard (see getWinningClaimSeat / callKindPriorityHighestFirst).
+    expect(legal.some((action) => action.kind === GameActionKind.Pon)).toBe(true);
+    const daiminkan = legal.find((action) => action.kind === GameActionKind.Daiminkan);
+    expect(daiminkan).toBeDefined();
+    if (daiminkan === undefined || daiminkan.kind !== GameActionKind.Daiminkan) {
+      throw new Error('expected a daiminkan action');
+    }
+    expect(daiminkan.tileIds).toEqual([TileId.Man1, TileId.Man1, TileId.Man1]);
+
+    let state = applyClaimWindowCall(
+      afterDiscard,
+      OriginalSeat.South,
+      daiminkan,
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.West,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = applyClaimWindowCall(
+      state,
+      OriginalSeat.North,
+      { kind: GameActionKind.Pass },
+      drawDiscardDemoRuleset,
+    );
+    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+
+    expect(state.phase).toBe(KyokuTurnPhase.Discard);
+    if (state.phase !== KyokuTurnPhase.Discard) throw new Error('expected discard phase');
+    expect(state.turnOriginalSeat).toBe(OriginalSeat.South);
+    const south = state.players[OriginalSeat.South];
+    expect(south.melds).toHaveLength(1);
+    expect(south.melds[0]!.kind).toBe(MeldKind.Daiminkan);
+    expect(south.melds[0]!.tiles).toHaveLength(4);
+    expect(south.concealedTileIds).toHaveLength(1);
+    expect(south.lastDrawnTile).toBe(TileId.Sou1);
+    expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
+  });
+});

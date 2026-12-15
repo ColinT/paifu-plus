@@ -1,8 +1,18 @@
-import { DiscardSource, GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import {
+  DiscardSource,
+  GameActionKind,
+  HandEndKind,
+  KyokuTurnPhase,
+  MeldedTileOrigin,
+  MeldKind,
+} from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
+  createWall,
   defaultChiitoitsuMode,
   drawFromWall,
+  drawReplacementTileFromWallBack,
+  getWallLiveTileIds,
   latestDealEvent,
   nextOriginalSeat,
   OriginalSeat,
@@ -16,6 +26,8 @@ import {
   KyokuEventKind,
   type LatestDiscardOrCallLocation,
   type MatchRecord,
+  type PlayerMeldedTile,
+  type PlayerOpenMeld,
   type PlayerState,
   type MatchRuleset,
   type TileGameAction,
@@ -23,10 +35,16 @@ import {
 } from '@paifu/riichi-core';
 import {
   applyClaimWindowCall,
-  legalClaimWindowActions,
+  getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
 } from './draw-discard-claim-replay.js';
+import {
+  getAnkanTileGroupsFromConcealed,
+  getKakanTileIdsForExistingPonMelds,
+} from './kan-call-detection.js';
+import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
+import { getTileEquivalentOptions } from './tile-equivalence.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   return {
@@ -34,7 +52,7 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
     playerId: '',
     displayName: '',
     score,
-    concealed: [],
+    concealedTileIds: [],
     melds: [],
     discards: [],
     lastDrawnTile: null,
@@ -61,7 +79,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
   ]) {
     const tiles = deal.concealed[originalSeat];
     if (!tiles) continue;
-    players[originalSeat].concealed = [...tiles];
+    players[originalSeat].concealedTileIds = [...tiles];
     if (originalSeat === dealerOriginalSeat && tiles.length === ruleset.normalHandSize) {
       players[originalSeat].lastDrawnTile = tiles[tiles.length - 1] ?? null;
     }
@@ -75,12 +93,11 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     riichiSticks: deal.riichiSticks,
     dealerOriginalSeat,
     diceRoll: deal.diceRoll,
-    wallBreak: deal.wallBreak,
     players,
-    wall: [...deal.wall],
-    deadWall: [],
-    doraIndicators: [],
-    uraIndicators: [],
+    wall: createWall(deal.wallTileIds, deal.wallBreak),
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: dealerOriginalSeat,
     latestDiscardOrCall: null,
@@ -107,18 +124,18 @@ function drawForSeat(
   originalSeat: OriginalSeat,
   latestDiscardOrCall: LatestDiscardOrCallLocation | null,
 ): KyokuState {
-  if (state.wall.length === 0) {
+  if (getWallLiveTileIds(state.wall).length === 0) {
     return endExhaustive(state);
   }
   const catalog = state.tileCatalog;
   const drawn = drawFromWall(state.wall, 1);
   const tile = drawn.drawn[0]!;
   const player = state.players[originalSeat];
-  player.concealed = sortHand(catalog, player.concealed, tile);
+  player.concealedTileIds = sortHand(catalog, player.concealedTileIds, tile);
   player.lastDrawnTile = tile;
   return {
     ...kyokuStateSharedFields(state),
-    wall: drawn.remaining,
+    wall: drawn.wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall,
@@ -128,7 +145,7 @@ function drawForSeat(
 function applyDiscard(
   state: KyokuState,
   originalSeat: OriginalSeat,
-  tile: TileId,
+  tileId: TileId,
   source: DiscardSource,
   ruleset: MatchRuleset,
 ): KyokuState {
@@ -136,9 +153,9 @@ function applyDiscard(
     throw new Error('discard outside discard phase');
   }
   const player = state.players[originalSeat];
-  removeDiscardedTile(player, tile, source);
-  player.concealed = sortHand(state.tileCatalog, player.concealed);
-  player.discards.push({ tileId: tile, isTsumogiri: source === DiscardSource.Tsumogiri });
+  removeDiscardedTile(player, tileId, source);
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds);
+  player.discards.push({ tileId, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
 
   if (ruleset.openCallPolicy === null) {
@@ -155,7 +172,76 @@ function applyDiscard(
     return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall);
   }
 
-  return openClaimWindowAfterDiscard(state, originalSeat, tile);
+  return openClaimWindowAfterDiscard(state, originalSeat, tileId);
+}
+
+function applySelfAnkan(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tileIds: readonly [TileId, TileId, TileId, TileId],
+): KyokuState {
+  const player = state.players[originalSeat];
+  removeTilesFromConcealed(player.concealedTileIds, tileIds);
+  const meldTiles: PlayerMeldedTile[] = tileIds.map((tileId) => ({
+    origin: MeldedTileOrigin.FromHand,
+    tileId,
+  }));
+  const meld: PlayerOpenMeld = { kind: MeldKind.Ankan, tiles: meldTiles };
+  player.melds = [...player.melds, meld];
+
+  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
+  player.lastDrawnTile = drawn;
+  return {
+    ...kyokuStateSharedFields(state),
+    wall,
+    phase: KyokuTurnPhase.Discard,
+    turnOriginalSeat: originalSeat,
+    latestDiscardOrCall: {
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: originalSeat,
+      isKan: true,
+    },
+  };
+}
+
+function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: TileId): KyokuState {
+  const player = state.players[originalSeat];
+  const ponMeldIndex = player.melds.findIndex(
+    (meld) =>
+      meld.kind === MeldKind.Pon &&
+      meld.tiles[0] !== undefined &&
+      getTileEquivalentOptions(meld.tiles[0].tileId).includes(tileId),
+  );
+  const ponMeld = player.melds[ponMeldIndex];
+  if (ponMeldIndex < 0 || ponMeld === undefined) {
+    throw new Error('kakan has no matching pon meld');
+  }
+  removeTilesFromConcealed(player.concealedTileIds, [tileId]);
+  const upgradedMeld: PlayerOpenMeld = {
+    kind: MeldKind.Kakan,
+    tiles: [...ponMeld.tiles, { origin: MeldedTileOrigin.Added, tileId }],
+  };
+  player.melds = [
+    ...player.melds.slice(0, ponMeldIndex),
+    upgradedMeld,
+    ...player.melds.slice(ponMeldIndex + 1),
+  ];
+
+  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
+  player.lastDrawnTile = drawn;
+  return {
+    ...kyokuStateSharedFields(state),
+    wall,
+    phase: KyokuTurnPhase.Discard,
+    turnOriginalSeat: originalSeat,
+    latestDiscardOrCall: {
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: originalSeat,
+      isKan: true,
+    },
+  };
 }
 
 function applyPlayerActionToState(
@@ -167,10 +253,17 @@ function applyPlayerActionToState(
   if (action.kind === GameActionKind.Discard) {
     return applyDiscard(state, originalSeat, action.tileId, action.source, ruleset);
   }
+  if (action.kind === GameActionKind.Ankan) {
+    return applySelfAnkan(state, originalSeat, action.tileIds);
+  }
+  if (action.kind === GameActionKind.Kakan) {
+    return applySelfKakan(state, originalSeat, action.tileId);
+  }
   if (
     action.kind === GameActionKind.Pass ||
     action.kind === GameActionKind.Pon ||
-    action.kind === GameActionKind.Chi
+    action.kind === GameActionKind.Chi ||
+    action.kind === GameActionKind.Daiminkan
   ) {
     const afterCall = applyClaimWindowCall(state, originalSeat, action, ruleset);
     return getStateAfterResolvingClaimWindowIfReady(afterCall, ruleset, drawForSeat);
@@ -207,7 +300,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
   return state;
 }
 
-export function legalDiscardActions(
+export function getLegalDiscardActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
 ): TileGameAction[] {
@@ -215,28 +308,45 @@ export function legalDiscardActions(
   const player = state.players[originalSeat];
   const actions: TileGameAction[] = [];
   const seen = new Set<TileId>();
-  for (const tile of player.concealed) {
-    if (seen.has(tile)) continue;
-    seen.add(tile);
+  for (const tileId of player.concealedTileIds) {
+    if (seen.has(tileId)) continue;
+    seen.add(tileId);
     const source =
-      player.lastDrawnTile !== null && tile === player.lastDrawnTile
+      player.lastDrawnTile !== null && tileId === player.lastDrawnTile
         ? DiscardSource.Tsumogiri
         : DiscardSource.Tedashi;
-    actions.push({ kind: GameActionKind.Discard, tileId: tile, source });
+    actions.push({ kind: GameActionKind.Discard, tileId, source });
   }
   return actions;
 }
 
-export function legalDrawDiscardActions(
+/**
+ * Ankan and kakan are self-declared on the player's own turn, not subject to the ruleset's
+ * open-call policy (that policy governs other seats calling pon/chi/daiminkan on *your*
+ * discard, not your own kan) — so these are always offered alongside a discard, every ruleset.
+ */
+function getLegalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+  const player = state.players[originalSeat];
+  const actions: TileGameAction[] = [];
+  for (const tileIds of getAnkanTileGroupsFromConcealed(player.concealedTileIds)) {
+    actions.push({ kind: GameActionKind.Ankan, tileIds });
+  }
+  for (const tileId of getKakanTileIdsForExistingPonMelds(player.concealedTileIds, player.melds)) {
+    actions.push({ kind: GameActionKind.Kakan, tileId });
+  }
+  return actions;
+}
+
+export function getLegalDrawDiscardActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
   ruleset: MatchRuleset,
 ): TileGameAction[] {
-  const discardActions = legalDiscardActions(state, originalSeat);
+  const discardActions = getLegalDiscardActions(state, originalSeat);
   if (discardActions.length > 0) {
-    return discardActions;
+    return [...discardActions, ...getLegalSelfKanActions(state, originalSeat)];
   }
-  return legalClaimWindowActions(state, originalSeat, ruleset);
+  return getLegalClaimWindowActions(state, originalSeat, ruleset);
 }
 
 export function getDealerOriginalSeat(record: MatchRecord): OriginalSeat {

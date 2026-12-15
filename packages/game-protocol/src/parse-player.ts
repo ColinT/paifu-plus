@@ -1,6 +1,6 @@
-import { type Meld } from './meld.js';
+import { getExpectedMeldTileCount, getExpectedMeldedTileOriginCounts, type Meld } from './meld.js';
 import { MeldKind } from './meld-kind.js';
-import { MeldedTileOrigin, parseMeldedTile } from './melded-tile.js';
+import { MeldedTileOrigin, parseMeldedTile, type MeldedTile } from './melded-tile.js';
 import {
   parseBooleanOrThrow,
   parseNumberOrThrow,
@@ -76,14 +76,20 @@ function parsePlayerMelds(
     if (!Array.isArray(tilesRaw)) {
       throw new Error(`player.melds[${meldIndex}].tiles must be an array`);
     }
+    const expectedTileCount = getExpectedMeldTileCount(kind);
+    if (tilesRaw.length !== expectedTileCount) {
+      throw new Error(
+        `player.melds[${meldIndex}].tiles must have length ${expectedTileCount} for kind "${kind}"`,
+      );
+    }
     const tiles = tilesRaw.map((tileEntry, tileIndex) =>
       parseMeldedTile(
         tileEntry,
         catalog,
         `player.melds[${meldIndex}].tiles[${tileIndex}] must be an object`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].origin must be one of: ${meldedTileOriginsAllowed}`,
-        `player.melds[${meldIndex}].tiles[${tileIndex}].tile must be an object`,
-        `player.melds[${meldIndex}].tiles[${tileIndex}].tile.kind must be one of: ${concealedTileKindsAllowed}`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].concealedTile must be an object`,
+        `player.melds[${meldIndex}].tiles[${tileIndex}].concealedTile.kind must be one of: ${concealedTileKindsAllowed}`,
         `player.melds[${meldIndex}].tiles[${tileIndex}].tileId must be one of: ${tileIdsAllowed}`,
         (tileId) =>
           `player.melds[${meldIndex}].tiles[${tileIndex}].tileId "${tileId}" is not in snapshot.tileCatalog`,
@@ -91,8 +97,38 @@ function parsePlayerMelds(
         `player.melds[${meldIndex}].tiles[${tileIndex}].fromSeat must be a number`,
       ),
     );
+    validateMeldedTileOriginCounts(kind, tiles, meldIndex);
     return { kind, tiles };
   });
+}
+
+/**
+ * Every meld kind has a fixed composition of {@link MeldedTileOrigin}s (chi/pon are
+ * 2×from-hand + 1×from-discard, etc. — see the {@link Meld} doc comment). Validating this once
+ * here, at the wire boundary, means every downstream consumer of a parsed {@link Meld} can trust
+ * its shape instead of re-checking (and silently dropping malformed data) deeper in the stack.
+ */
+function validateMeldedTileOriginCounts(
+  kind: MeldKind,
+  tiles: readonly MeldedTile[],
+  meldIndex: number,
+): void {
+  const expectedCounts = getExpectedMeldedTileOriginCounts(kind);
+  const actualCounts: Record<MeldedTileOrigin, number> = {
+    [MeldedTileOrigin.FromHand]: 0,
+    [MeldedTileOrigin.FromDiscard]: 0,
+    [MeldedTileOrigin.Added]: 0,
+  };
+  for (const tile of tiles) {
+    actualCounts[tile.origin] += 1;
+  }
+  for (const origin of Object.values(MeldedTileOrigin)) {
+    if (actualCounts[origin] !== expectedCounts[origin]) {
+      throw new Error(
+        `player.melds[${meldIndex}].tiles must have exactly ${expectedCounts[origin]} tile(s) with origin "${origin}" for kind "${kind}"`,
+      );
+    }
+  }
 }
 
 function parseOptionalConcealedTiles(

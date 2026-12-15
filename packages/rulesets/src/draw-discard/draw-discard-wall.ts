@@ -1,6 +1,8 @@
 import {
+  createWall,
   drawFromWall,
   getOriginalToKyokuSeatMap,
+  getWallLiveTileIds,
   ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
   seededRandom,
@@ -25,18 +27,18 @@ export function generateDrawDiscardDeal(params: {
   const dealerOriginalSeat = OriginalSeat.East;
   const random = seededRandom(params.seed);
   const diceRoll = rollDice(params.diceCount, random);
-  const shuffled = shuffleWall([...params.tileset.wall], random);
+  const shuffled = shuffleWall([...params.tileset.wallTileIds], random);
   const stacksPerSide =
     shuffled.length / (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
   const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
-  let liveWall = rotateWallToLiveStart(shuffled, wallBreak, stacksPerSide);
+  let wall = createWall(rotateWallToLiveStart(shuffled, wallBreak, stacksPerSide), wallBreak);
   const concealed: Partial<Record<OriginalSeat, TileId[]>> = {};
 
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
     const tileCount =
       originalSeat === dealerOriginalSeat ? params.normalHandSize : params.normalHandSize - 1;
-    const draw = drawFromWall(liveWall, tileCount);
-    liveWall = draw.remaining;
+    const draw = drawFromWall(wall, tileCount);
+    wall = draw.wall;
     const drawn = draw.drawn;
     concealed[originalSeat] =
       drawn.length === params.normalHandSize
@@ -54,10 +56,10 @@ export function generateDrawDiscardDeal(params: {
     diceRoll,
     wallBreak,
     concealed,
-    wall: liveWall,
-    deadWall: [],
-    doraIndicators: [],
-    uraIndicators: [],
+    wallTileIds: getWallLiveTileIds(wall),
+    deadWallTileIds: [],
+    doraIndicatorTileIds: [],
+    uraIndicatorTileIds: [],
     seed: params.seed,
   };
 }

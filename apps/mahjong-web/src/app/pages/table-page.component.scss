@@ -6,6 +6,11 @@
   overflow: hidden;
 }
 
+/* A claim/self-kan preview tile's upright footprint — `.claim-tile-rotated` swaps these to
+  depict a tile rotated in-plane, same as the table render's `CalledInPlane` orientation. */
+$claim-tile-width: 33px;
+$claim-tile-height: 44px;
+
 .table-toolbar {
   display: flex;
   flex-shrink: 0;
@@ -75,6 +80,16 @@
   padding: 0.55rem 0.9rem;
 }
 
+/* Bottom-align every tile/slot in the resolved meld — the called tile (and a kakan stack) are
+  shorter than an upright tile's footprint once rotated, so this keeps their near edge flush
+  with the other tiles', matching the table render. No gap: the tiles sit flush against each
+  other, same as on the table. */
+.claim-meld-tiles {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+
 /* Same two-layer (face symbol over tile body) image technique as the paifu-plus log viewer. */
 .claim-tile {
   position: relative;
@@ -83,8 +98,8 @@
 
 .claim-tile-face {
   display: block;
-  width: 33px;
-  height: 44px;
+  width: $claim-tile-width;
+  height: $claim-tile-height;
   background-repeat: no-repeat;
   background-position: center;
   background-size: 74%, contain;
@@ -102,6 +117,30 @@
   background: #49d6f2;
   border: 1px solid #fff;
   border-radius: 1px;
+}
+
+/* Flat 2D copy of the 3D table's `TableOpenMeldTileOrientation.CalledInPlane` — the called tile
+  is rotated in-plane to mark it as the claimed discard, same as the table render. Swap the box's
+  width/height to the rotated footprint so the rotated face doesn't overflow the box, and
+  bottom-align it with the upright tiles in `.claim-action` (its near edge, the meld's bottom
+  edge, matches the table render). */
+.claim-tile-rotated {
+  width: $claim-tile-height;
+  height: $claim-tile-width;
+  align-items: center;
+  justify-content: center;
+}
+
+.claim-tile-rotated .claim-tile-face {
+  transform: rotate(-90deg);
+}
+
+/* Kakan preview: the called tile and its added (4th) tile occupy one slot, both rotated the
+  same way, with the added tile directly on top of the called tile it upgrades. */
+.claim-tile-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 /* Non-tile "no call" icon for Pass: a plain forbidden-sign circle, not text. */

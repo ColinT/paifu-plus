@@ -121,7 +121,8 @@ export class GameRoomSessionService {
     this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, legal);
   }
 
-  submitClaimAction(action: GameAction): void {
+  /** Validates `action` against the current `legalActions` and sends it — claim-window calls, self-kan, etc. */
+  submitGameAction(action: GameAction): void {
     const link = this.roomLink();
     if (
       !this.socket ||

@@ -7,7 +7,7 @@ import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-sea
 import type { HandEndSummary } from './hand-end-summary.js';
 import type { LatestDiscardOrCallLocation } from '@paifu/game-protocol';
 import type { DiceRoll } from './dice-roll.js';
-import type { WallBreak } from './wall-break.js';
+import type { Wall } from './wall.js';
 import type { TileGameAction } from './wire-game-action.js';
 
 export type KyokuLastDiscard = {
@@ -31,12 +31,11 @@ export type KyokuStateShared = {
   riichiSticks: number;
   dealerOriginalSeat: OriginalSeat;
   diceRoll: DiceRoll;
-  wallBreak: WallBreak;
   players: KyokuPlayers;
-  wall: TileId[];
-  deadWall: TileId[];
-  doraIndicators: TileId[];
-  uraIndicators: TileId[];
+  wall: Wall;
+  deadWallTileIds: TileId[];
+  doraIndicatorTileIds: TileId[];
+  uraIndicatorTileIds: TileId[];
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<OriginalSeat>;
   /** Non-pass responses on the current claim window (ron / open meld), before resolution. */
@@ -75,12 +74,11 @@ export function kyokuStateSharedFields(state: KyokuState): KyokuStateShared {
     riichiSticks: state.riichiSticks,
     dealerOriginalSeat: state.dealerOriginalSeat,
     diceRoll: state.diceRoll,
-    wallBreak: state.wallBreak,
     players: state.players,
     wall: state.wall,
-    deadWall: state.deadWall,
-    doraIndicators: state.doraIndicators,
-    uraIndicators: state.uraIndicators,
+    deadWallTileIds: state.deadWallTileIds,
+    doraIndicatorTileIds: state.doraIndicatorTileIds,
+    uraIndicatorTileIds: state.uraIndicatorTileIds,
     claimPasses: state.claimPasses,
     claimWindowCalls: state.claimWindowCalls,
     pendingClaims: state.pendingClaims,

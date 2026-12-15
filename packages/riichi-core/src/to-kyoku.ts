@@ -5,6 +5,7 @@ import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
+import { getWallLiveTileIds } from './wall.js';
 
 function kyokuBase(kyoku: KyokuState): {
   round: number;
@@ -13,7 +14,7 @@ function kyokuBase(kyoku: KyokuState): {
   dealerOriginalSeat: KyokuState['dealerOriginalSeat'];
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
-  doraIndicators: readonly TileId[];
+  doraIndicatorTileIds: readonly TileId[];
   wallRemaining: number;
 } {
   return {
@@ -22,9 +23,9 @@ function kyokuBase(kyoku: KyokuState): {
     riichiSticks: kyoku.riichiSticks,
     dealerOriginalSeat: kyoku.dealerOriginalSeat,
     diceRoll: kyoku.diceRoll,
-    wallBreak: kyoku.wallBreak,
-    doraIndicators: [...kyoku.doraIndicators],
-    wallRemaining: kyoku.wall.length,
+    wallBreak: kyoku.wall.wallBreak,
+    doraIndicatorTileIds: [...kyoku.doraIndicatorTileIds],
+    wallRemaining: getWallLiveTileIds(kyoku.wall).length,
   };
 }
 

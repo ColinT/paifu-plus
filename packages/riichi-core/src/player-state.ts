@@ -8,7 +8,7 @@ export interface PlayerState {
   playerId: string;
   displayName: string;
   score: number;
-  concealed: TileId[];
+  concealedTileIds: TileId[];
   melds: PlayerOpenMeld[];
   discards: PondDiscard[];
   /** Tile just drawn (or rinshan); cleared after discard. */

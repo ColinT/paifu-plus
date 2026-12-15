@@ -166,6 +166,7 @@ describe('getLatestDiscardIndicatorAnchor', () => {
       getLatestDiscardIndicatorAnchor(seats, {
         kind: LatestDiscardOrCallLocationKind.Meld,
         seat: OriginalSeat.West,
+        isKan: false,
       }),
     ).toEqual({
       kind: LatestDiscardIndicatorAnchorKind.Meld,
@@ -186,6 +187,7 @@ describe('getLatestDiscardIndicatorAnchor', () => {
       getLatestDiscardIndicatorAnchor(seats, {
         kind: LatestDiscardOrCallLocationKind.Meld,
         seat: OriginalSeat.West,
+        isKan: false,
       }),
     ).toBeNull();
   });

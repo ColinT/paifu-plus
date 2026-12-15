@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   GameActionKind,
   KyokuTurnPhase,
@@ -23,9 +24,25 @@ import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
+
+/** A slot in a meld-preview row: one tile, or (kakan only) the called tile with the added tile
+ * layered on top of it — the same pairing the 3D table render places beside each other. */
+export enum MeldPreviewSlotKind {
+  Single = 'single',
+  CalledWithAdded = 'calledWithAdded',
+}
+
+export type MeldPreviewSlot =
+  | { readonly kind: MeldPreviewSlotKind.Single; readonly tile: GameActionMeldTile }
+  | {
+      readonly kind: MeldPreviewSlotKind.CalledWithAdded;
+      readonly calledTile: GameActionMeldTile;
+      readonly addedTile: GameActionMeldTile;
+    };
+
 @Component({
   selector: 'app-table',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
@@ -66,10 +83,14 @@ export class TablePageComponent implements AfterViewInit {
       (action) =>
         action.kind === GameActionKind.Pass ||
         action.kind === GameActionKind.Pon ||
-        action.kind === GameActionKind.Chi,
+        action.kind === GameActionKind.Chi ||
+        action.kind === GameActionKind.Daiminkan,
     );
     const hasRealCallOption = actions.some(
-      (action) => action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi,
+      (action) =>
+        action.kind === GameActionKind.Pon ||
+        action.kind === GameActionKind.Chi ||
+        action.kind === GameActionKind.Daiminkan,
     );
     // Pass is always legal during a claim window, even with nothing to call — don't pop up a
     // choice when passing is the only option.
@@ -79,21 +100,99 @@ export class TablePageComponent implements AfterViewInit {
     return actions;
   });
 
+  /**
+   * Ankan/Kakan are self-declared on the player's own turn (an alternative to discarding), not
+   * claimed from another seat's discard — offered whenever legal during `Discard` phase on the
+   * self seat, same turn as the discard-tile hand interaction.
+   */
+  readonly selfKanActions = computed((): readonly GameAction[] => {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
+      return [];
+    }
+    if (matchHand.kyoku.turnOriginalSeat !== matchHand.selfOriginalSeat) {
+      return [];
+    }
+    return matchHand.legalActions.filter(
+      (action) => action.kind === GameActionKind.Ankan || action.kind === GameActionKind.Kakan,
+    );
+  });
+
   readonly claimActionTrackKey = getClaimActionTrackKey;
   readonly gameActionKind = GameActionKind;
 
-  /** True for the only kinds `claimWindowActions` ever offers besides Pass — see its filter. */
-  isMeldClaimAction(
-    action: GameAction,
-  ): action is Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }> {
-    return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi;
+  /** True for every meld-forming action kind these action bars render as a row of tiles. */
+  isMeldFormingAction(action: GameAction): action is Extract<
+    GameAction,
+    {
+      kind:
+        | GameActionKind.Pon
+        | GameActionKind.Chi
+        | GameActionKind.Ankan
+        | GameActionKind.Daiminkan
+        | GameActionKind.Kakan;
+    }
+  > {
+    return (
+      action.kind === GameActionKind.Pon ||
+      action.kind === GameActionKind.Chi ||
+      action.kind === GameActionKind.Ankan ||
+      action.kind === GameActionKind.Daiminkan ||
+      action.kind === GameActionKind.Kakan
+    );
   }
 
   /** The server already resolved the resulting meld's tile shape — see `GameActionMeldTile`. */
-  getMeldTilesForClaimAction(
-    action: Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }>,
+  getMeldTilesForAction(
+    action: Extract<
+      GameAction,
+      {
+        kind:
+          | GameActionKind.Pon
+          | GameActionKind.Chi
+          | GameActionKind.Ankan
+          | GameActionKind.Daiminkan
+          | GameActionKind.Kakan;
+      }
+    >,
   ): readonly GameActionMeldTile[] {
     return action.tiles;
+  }
+
+  readonly meldPreviewSlotKind = MeldPreviewSlotKind;
+
+  /**
+   * Lays the resolved meld's tiles out for preview: every tile gets its own slot except kakan's
+   * added tile, which pairs with the called tile it upgrades (table render places it flat
+   * beside the called tile; the 2D preview layers it on top of the called tile instead).
+   */
+  getMeldPreviewSlotsForAction(
+    action: Extract<
+      GameAction,
+      {
+        kind:
+          | GameActionKind.Pon
+          | GameActionKind.Chi
+          | GameActionKind.Ankan
+          | GameActionKind.Daiminkan
+          | GameActionKind.Kakan;
+      }
+    >,
+  ): readonly MeldPreviewSlot[] {
+    const tiles = this.getMeldTilesForAction(action);
+    const addedTile = tiles.find((tile) => tile.isAddedTile);
+    const slots: MeldPreviewSlot[] = [];
+    for (const tile of tiles) {
+      if (tile.isAddedTile) {
+        continue;
+      }
+      if (addedTile !== undefined && tile.isCalledTile) {
+        slots.push({ kind: MeldPreviewSlotKind.CalledWithAdded, calledTile: tile, addedTile });
+      } else {
+        slots.push({ kind: MeldPreviewSlotKind.Single, tile });
+      }
+    }
+    return slots;
   }
 
   getTileFaceImageUrl(tileId: TileId): string {
@@ -137,6 +236,10 @@ export class TablePageComponent implements AfterViewInit {
   }
 
   onClaimAction(action: GameAction): void {
-    this.room.submitClaimAction(action);
+    this.room.submitGameAction(action);
+  }
+
+  onSelfKanAction(action: GameAction): void {
+    this.room.submitGameAction(action);
   }
 }

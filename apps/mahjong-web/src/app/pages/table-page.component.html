@@ -16,23 +16,73 @@
         >
           @if (action.kind === gameActionKind.Pass) {
             <span class="claim-pass-icon" aria-hidden="true"></span>
-          } @else if (isMeldClaimAction(action)) {
-            @for (meldTile of getMeldTilesForClaimAction(action); track $index) {
-              <span class="claim-tile">
-                <span
-                  class="claim-tile-face"
-                  [style.background-image]="
-                    'url(' + getTileFaceImageUrl(meldTile.tileId) + '), url(/tiles/front.svg)'
-                  "
-                ></span>
-                @if (meldTile.isCalledTile) {
-                  <span class="claim-tile-called-indicator" aria-hidden="true"></span>
-                }
-              </span>
-            }
+          } @else if (isMeldFormingAction(action)) {
+            <span class="claim-meld-tiles">
+              @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
+                <ng-container
+                  *ngTemplateOutlet="meldPreviewSlotTemplate; context: { $implicit: slot }"
+                ></ng-container>
+              }
+            </span>
           }
         </button>
       }
     </div>
   }
+  @if (selfKanActions().length > 0) {
+    <div class="claim-actions" role="toolbar" aria-label="Self-declared kan">
+      @for (action of selfKanActions(); track claimActionTrackKey(action)) {
+        <button
+          type="button"
+          class="claim-action"
+          (click)="onSelfKanAction(action)"
+          [attr.aria-label]="action.kind"
+        >
+          @if (isMeldFormingAction(action)) {
+            <span class="claim-meld-tiles">
+              @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
+                <ng-container
+                  *ngTemplateOutlet="meldPreviewSlotTemplate; context: { $implicit: slot }"
+                ></ng-container>
+              }
+            </span>
+          }
+        </button>
+      }
+    </div>
+  }
+  <ng-template #meldPreviewSlotTemplate let-slot>
+    @if (slot.kind === meldPreviewSlotKind.Single) {
+      <span class="claim-tile" [class.claim-tile-rotated]="slot.tile.isCalledTile">
+        <span
+          class="claim-tile-face"
+          [style.background-image]="
+            'url(' + getTileFaceImageUrl(slot.tile.tileId) + '), url(/tiles/front.svg)'
+          "
+        ></span>
+        @if (slot.tile.isCalledTile) {
+          <span class="claim-tile-called-indicator" aria-hidden="true"></span>
+        }
+      </span>
+    } @else {
+      <span class="claim-tile-stack">
+        <span class="claim-tile claim-tile-rotated">
+          <span
+            class="claim-tile-face"
+            [style.background-image]="
+              'url(' + getTileFaceImageUrl(slot.addedTile.tileId) + '), url(/tiles/front.svg)'
+            "
+          ></span>
+        </span>
+        <span class="claim-tile claim-tile-rotated">
+          <span
+            class="claim-tile-face"
+            [style.background-image]="
+              'url(' + getTileFaceImageUrl(slot.calledTile.tileId) + '), url(/tiles/front.svg)'
+            "
+          ></span>
+        </span>
+      </span>
+    }
+  </ng-template>
 </div>

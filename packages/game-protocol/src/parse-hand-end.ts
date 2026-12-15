@@ -31,20 +31,20 @@ export type HandEndWin = {
 export type HandEndRonWinner = HandEndWin & {
   readonly winner: OriginalSeat;
   readonly losingSeat: OriginalSeat;
-  readonly winningTile: TileId;
+  readonly winningTileId: TileId;
 };
 
 export type HandEnd =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
-      readonly winningTile: TileId;
+      readonly winningTileId: TileId;
     } & HandEndWin)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
       readonly loser: OriginalSeat;
-      readonly winningTile: TileId;
+      readonly winningTileId: TileId;
       /** Additional simultaneous ron winners on the same discard. */
       readonly additionalRonWinners?: readonly HandEndRonWinner[];
     } & HandEndWin)
@@ -53,13 +53,13 @@ export type HandEnd =
       readonly tenpaiSeats: readonly OriginalSeat[];
     };
 
-type ParseWinningTile = (
+type ParseWinningTileId = (
   raw: unknown,
   invalidTileIdErrorMessage: string,
   notInCatalogErrorMessage: (tileId: TileId) => string,
 ) => TileId;
 
-function parseHandEndCore(raw: unknown, parseWinningTile: ParseWinningTile): HandEnd {
+function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -77,10 +77,10 @@ function parseHandEndCore(raw: unknown, parseWinningTile: ParseWinningTile): Han
           record['winner'],
           `handEnd.winner must be one of: ${originalSeatsAllowed}`,
         ),
-        winningTile: parseWinningTile(
-          record['winningTile'],
-          `handEnd.winningTile must be one of: ${tileIdsAllowed}`,
-          (tileId) => `handEnd.winningTile id "${tileId}" is not in snapshot.tileCatalog`,
+        winningTileId: parseWinningTileId(
+          record['winningTileId'],
+          `handEnd.winningTileId must be one of: ${tileIdsAllowed}`,
+          (tileId) => `handEnd.winningTileId id "${tileId}" is not in snapshot.tileCatalog`,
         ),
         han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
@@ -90,7 +90,7 @@ function parseHandEndCore(raw: unknown, parseWinningTile: ParseWinningTile): Han
     case HandEndKind.Ron: {
       const primary = parseRonHandEndWin(
         record,
-        parseWinningTile,
+        parseWinningTileId,
         originalSeatsAllowed,
         tileIdsAllowed,
       );
@@ -100,7 +100,7 @@ function parseHandEndCore(raw: unknown, parseWinningTile: ParseWinningTile): Han
           ? undefined
           : parseAdditionalRonWinners(
               extraRaw,
-              parseWinningTile,
+              parseWinningTileId,
               originalSeatsAllowed,
               tileIdsAllowed,
             );
@@ -108,7 +108,7 @@ function parseHandEndCore(raw: unknown, parseWinningTile: ParseWinningTile): Han
         kind,
         winner: primary.winner,
         loser: primary.losingSeat,
-        winningTile: primary.winningTile,
+        winningTileId: primary.winningTileId,
         han: primary.han,
         fu: primary.fu,
         scoreText: primary.scoreText,
@@ -154,7 +154,7 @@ export function parseHandEndInCatalog(raw: unknown, catalog: TileCatalogMembersh
 
 function parseRonHandEndWin(
   record: Record<string, unknown>,
-  parseWinningTile: ParseWinningTile,
+  parseWinningTileId: ParseWinningTileId,
   originalSeatsAllowed: string,
   tileIdsAllowed: string,
 ): HandEndRonWinner {
@@ -167,10 +167,10 @@ function parseRonHandEndWin(
       record['loser'],
       `handEnd.loser must be one of: ${originalSeatsAllowed}`,
     ),
-    winningTile: parseWinningTile(
-      record['winningTile'],
-      `handEnd.winningTile must be one of: ${tileIdsAllowed}`,
-      (tileId) => `handEnd.winningTile id "${tileId}" is not in snapshot.tileCatalog`,
+    winningTileId: parseWinningTileId(
+      record['winningTileId'],
+      `handEnd.winningTileId must be one of: ${tileIdsAllowed}`,
+      (tileId) => `handEnd.winningTileId id "${tileId}" is not in snapshot.tileCatalog`,
     ),
     han: parseNumberOrThrow(record['han'], 'handEnd.han must be a number'),
     fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
@@ -181,7 +181,7 @@ function parseRonHandEndWin(
 
 function parseAdditionalRonWinners(
   raw: unknown,
-  parseWinningTile: ParseWinningTile,
+  parseWinningTileId: ParseWinningTileId,
   originalSeatsAllowed: string,
   tileIdsAllowed: string,
 ): HandEndRonWinner[] {
@@ -204,11 +204,11 @@ function parseAdditionalRonWinners(
         loserField,
         `handEnd.additionalRonWinners[${index}].losingSeat must be one of: ${originalSeatsAllowed}`,
       ),
-      winningTile: parseWinningTile(
-        winnerRecord['winningTile'],
-        `handEnd.additionalRonWinners[${index}].winningTile must be one of: ${tileIdsAllowed}`,
+      winningTileId: parseWinningTileId(
+        winnerRecord['winningTileId'],
+        `handEnd.additionalRonWinners[${index}].winningTileId must be one of: ${tileIdsAllowed}`,
         (tileId) =>
-          `handEnd.additionalRonWinners[${index}].winningTile id "${tileId}" is not in snapshot.tileCatalog`,
+          `handEnd.additionalRonWinners[${index}].winningTileId id "${tileId}" is not in snapshot.tileCatalog`,
       ),
       han: parseNumberOrThrow(
         winnerRecord['han'],

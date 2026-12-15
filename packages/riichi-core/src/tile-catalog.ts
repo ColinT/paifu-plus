@@ -1,33 +1,33 @@
 import { TileId } from '@paifu/tiles';
 
 export class TileCatalog {
-  private readonly wireOrder: readonly TileId[];
+  private readonly wireOrderTileIds: readonly TileId[];
 
-  constructor(definitionIds: readonly TileId[]) {
+  constructor(definitionTileIds: readonly TileId[]) {
     const seen = new Set<TileId>();
-    const wireOrder: TileId[] = [];
-    for (const tileId of definitionIds) {
+    const wireOrderTileIds: TileId[] = [];
+    for (const tileId of definitionTileIds) {
       if (seen.has(tileId)) {
         throw new Error(`duplicate tile definition id: ${tileId}`);
       }
       seen.add(tileId);
-      wireOrder.push(tileId);
+      wireOrderTileIds.push(tileId);
     }
-    this.wireOrder = wireOrder;
+    this.wireOrderTileIds = wireOrderTileIds;
   }
 
-  get definitionIds(): readonly TileId[] {
-    return this.wireOrder;
+  get definitionTileIds(): readonly TileId[] {
+    return this.wireOrderTileIds;
   }
 
   /** Throws if `tileId` is not a member of this match's tile catalog. */
   getTileIdInCatalog(tileId: TileId): TileId {
-    const index = this.wireOrder.indexOf(tileId);
+    const index = this.wireOrderTileIds.indexOf(tileId);
     if (index < 0) throw new Error(`unknown tile id: ${tileId}`);
-    return this.wireOrder[index]!;
+    return this.wireOrderTileIds[index]!;
   }
 
   compare(left: TileId, right: TileId): number {
-    return this.wireOrder.indexOf(left) - this.wireOrder.indexOf(right);
+    return this.wireOrderTileIds.indexOf(left) - this.wireOrderTileIds.indexOf(right);
   }
 }
