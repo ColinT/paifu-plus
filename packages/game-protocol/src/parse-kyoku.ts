@@ -3,6 +3,7 @@ import { KyokuTurnPhase } from './kyoku-turn-phase.js';
 import type { HandEnd } from './parse-hand-end.js';
 import { parseHandEndInCatalog } from './parse-hand-end.js';
 import {
+  parseBooleanOrThrow,
   parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
@@ -29,7 +30,17 @@ export enum LatestDiscardOrCallLocationKind {
 
 export type LatestDiscardOrCallLocation =
   | { readonly kind: LatestDiscardOrCallLocationKind.Pond; readonly seat: OriginalSeat }
-  | { readonly kind: LatestDiscardOrCallLocationKind.Meld; readonly seat: OriginalSeat };
+  | {
+      readonly kind: LatestDiscardOrCallLocationKind.Meld;
+      readonly seat: OriginalSeat;
+      /**
+       * Ankan, daiminkan, and kakan all draw a replacement tile as part of forming the meld —
+       * unlike pon/chi, which form the meld entirely from the called tile plus concealed tiles.
+       * Distinguishes the two for {@link getIsAwaitingDiscardAfterCallForSeat}: only a
+       * non-kan meld leaves the caller with nothing newly drawn to show in a tsumo slot.
+       */
+      readonly isKan: boolean;
+    };
 
 /** Six-sided dice rolled to determine the wall break point. */
 export type KyokuDiceRoll = {
@@ -189,7 +200,17 @@ function parseLatestDiscardOrCallLocation(raw: unknown): LatestDiscardOrCallLoca
     record['seat'],
     `kyoku.latestDiscardOrCall.seat must be one of: ${originalSeatsAllowed}`,
   );
-  return { kind, seat };
+  if (kind === LatestDiscardOrCallLocationKind.Pond) {
+    return { kind, seat };
+  }
+  return {
+    kind,
+    seat,
+    isKan: parseBooleanOrThrow(
+      record['isKan'],
+      'kyoku.latestDiscardOrCall.isKan must be a boolean',
+    ),
+  };
 }
 
 function requireTurnOriginalSeat(record: Record<string, unknown>, phase: string): OriginalSeat {
@@ -343,10 +364,12 @@ export function getLatestDiscardOrCallLocationForKyoku(
 
 /**
  * Whether `originalSeat` is sitting in {@link KyokuTurnPhase.Discard} right now because it just
- * won an open call (pon / chi) — not because it drew a tile from the wall. A seat's concealed
- * tile count plus its open-meld tile count reaches the complete hand size in both cases, so
- * callers that render a "newly drawn" tile (tsumo gap, draw-in animation) must check this first
- * and skip that treatment when it is `true`.
+ * won an open call (pon / chi) — not because it drew a tile from the wall. Ankan, daiminkan, and
+ * kakan also leave the caller in {@link KyokuTurnPhase.Discard} with a `Meld` location, but they
+ * each draw a replacement tile ({@link LatestDiscardOrCallLocation}'s `isKan`), so they are
+ * excluded here. A seat's concealed tile count plus its open-meld tile count reaches the
+ * complete hand size in every one of these cases, so callers that render a "newly drawn" tile
+ * (tsumo gap, draw-in animation) must check this first and skip that treatment when it is `true`.
  */
 export function getIsAwaitingDiscardAfterCallForSeat(
   kyoku: Kyoku,
@@ -359,6 +382,7 @@ export function getIsAwaitingDiscardAfterCallForSeat(
   return (
     latestDiscardOrCall !== null &&
     latestDiscardOrCall.kind === LatestDiscardOrCallLocationKind.Meld &&
-    latestDiscardOrCall.seat === originalSeat
+    latestDiscardOrCall.seat === originalSeat &&
+    !latestDiscardOrCall.isKan
   );
 }

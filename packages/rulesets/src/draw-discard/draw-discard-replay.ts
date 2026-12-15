@@ -197,7 +197,11 @@ function applySelfAnkan(
     wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
-    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: originalSeat },
+    latestDiscardOrCall: {
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: originalSeat,
+      isKan: true,
+    },
   };
 }
 
@@ -232,7 +236,11 @@ function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: T
     wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
-    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: originalSeat },
+    latestDiscardOrCall: {
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: originalSeat,
+      isKan: true,
+    },
   };
 }
 

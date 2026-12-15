@@ -39,19 +39,19 @@ function getTableOpenMeldTileForMeldedTile(
       tileId: meldedTile.tileId,
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
       isTsumogiri: meldedTile.isTsumogiri,
-      isStackedOnCalledTile: false,
+      isAddedBesideCalledTile: false,
     };
   }
   const orientation = getTableOpenMeldTileOrientation(false, tilePlacementMode);
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return { isFaceDown: true, orientation, isStackedOnCalledTile: false };
+    return { isFaceDown: true, orientation, isAddedBesideCalledTile: false };
   }
   return {
     isFaceDown: false,
     tileId: meldedTile.concealedTile.tileId,
     orientation,
     isTsumogiri: false,
-    isStackedOnCalledTile: false,
+    isAddedBesideCalledTile: false,
   };
 }
 
@@ -71,14 +71,14 @@ function getTableOpenMeldTileForAnkanTile(
     ? TableOpenMeldTileOrientation.CalledInPlane
     : TableOpenMeldTileOrientation.FaceUp;
   if (isOuterTile || meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return { isFaceDown: true, orientation, isStackedOnCalledTile: false };
+    return { isFaceDown: true, orientation, isAddedBesideCalledTile: false };
   }
   return {
     isFaceDown: false,
     tileId: meldedTile.concealedTile.tileId,
     orientation,
     isTsumogiri: false,
-    isStackedOnCalledTile: false,
+    isAddedBesideCalledTile: false,
   };
 }
 
@@ -118,9 +118,9 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld {
 
 /**
  * Kakan's first 3 tiles are the frozen original pon (2×from-hand + 1×from-discard, in whatever
- * order the ruleset placed them); the 4th is the later-added tile, rendered stacked above the
- * called tile from that embedded pon instead of taking its own row slot. The wire parser has
- * already validated this exact composition (see `parse-player.ts`'s
+ * order the ruleset placed them); the 4th is the later-added tile, laid flat beside the called
+ * tile from that embedded pon (toward the table center) instead of taking its own row slot. The
+ * wire parser has already validated this exact composition (see `parse-player.ts`'s
  * `validateMeldedTileOriginCounts`), so a mismatch here means that validation is broken, not a
  * valid state for this function to handle gracefully.
  */
@@ -148,13 +148,13 @@ function mapKakanMeldToTableOpenMeld(
   const calledTile = ponTiles[calledIndex]!;
   const addedTile: TableOpenMeldTile =
     addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden
-      ? { isFaceDown: true, orientation: calledTile.orientation, isStackedOnCalledTile: true }
+      ? { isFaceDown: true, orientation: calledTile.orientation, isAddedBesideCalledTile: true }
       : {
           isFaceDown: false,
           tileId: addedMeldedTile.concealedTile.tileId,
           orientation: calledTile.orientation,
           isTsumogiri: false,
-          isStackedOnCalledTile: true,
+          isAddedBesideCalledTile: true,
         };
   return { kind: meld.kind, tiles: [...ponTiles, addedTile] };
 }

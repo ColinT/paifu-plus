@@ -42,11 +42,16 @@ describe('getLatestDiscardOrCallLocationForKyoku', () => {
       ...createKyokuBase(),
       phase: KyokuTurnPhase.Discard,
       turnOriginalSeat: OriginalSeat.West,
-      latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: OriginalSeat.West },
+      latestDiscardOrCall: {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: OriginalSeat.West,
+        isKan: false,
+      },
     };
     expect(getLatestDiscardOrCallLocationForKyoku(kyoku)).toEqual({
       kind: LatestDiscardOrCallLocationKind.Meld,
       seat: OriginalSeat.West,
+      isKan: false,
     });
   });
 

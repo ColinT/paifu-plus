@@ -275,7 +275,11 @@ function applyWinningOpenCall(
       turnOriginalSeat: winnerSeat,
       // The called tile is still the single most recently discarded tile — it has just moved
       // from the discarder's pond into the winner's newest meld. See LatestDiscardOrCallLocationKind.
-      latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: winnerSeat },
+      latestDiscardOrCall: {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: winnerSeat,
+        isKan: false,
+      },
     };
   }
 
@@ -288,7 +292,11 @@ function applyWinningOpenCall(
     wall,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: winnerSeat,
-    latestDiscardOrCall: { kind: LatestDiscardOrCallLocationKind.Meld, seat: winnerSeat },
+    latestDiscardOrCall: {
+      kind: LatestDiscardOrCallLocationKind.Meld,
+      seat: winnerSeat,
+      isKan: true,
+    },
   };
 }
 

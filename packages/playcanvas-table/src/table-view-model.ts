@@ -25,8 +25,8 @@ export type TableOpenMeldTile =
   | {
       readonly isFaceDown: true;
       readonly orientation: TableOpenMeldTileOrientation;
-      /** Kakan's added (4th) tile — rendered elevated above the called tile instead of in the row. */
-      readonly isStackedOnCalledTile: boolean;
+      /** Kakan's added (4th) tile — laid flat beside the called tile instead of in the row (no row slot of its own). */
+      readonly isAddedBesideCalledTile: boolean;
     }
   | {
       readonly isFaceDown: false;
@@ -34,7 +34,7 @@ export type TableOpenMeldTile =
       readonly orientation: TableOpenMeldTileOrientation;
       /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
       readonly isTsumogiri: boolean;
-      readonly isStackedOnCalledTile: boolean;
+      readonly isAddedBesideCalledTile: boolean;
     };
 
 export type TableOpenMeld = {

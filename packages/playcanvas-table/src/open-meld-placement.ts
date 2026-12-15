@@ -7,7 +7,6 @@ import {
 import {
   DISCARD_TILE_PITCH_ALONG_ROW,
   DISCARD_TILE_WORLD_DEPTH,
-  DISCARD_TILE_WORLD_THICKNESS,
   DISCARD_TILE_WORLD_WIDTH,
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
@@ -29,10 +28,10 @@ const OPEN_MELD_GAP_BETWEEN_SETS = DISCARD_TILE_PITCH_ALONG_ROW * 0.35;
 export const OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES = 90;
 
 /** Tight gap between tiles in one open meld (discard ponds use a wider column pitch). */
-const OPEN_MELD_TILE_GAP_ALONG_PLAYER_RIGHT = 0.001;
+const OPEN_MELD_TILE_GAP = 0.001;
 
 function getOpenMeldGapAlongPlayerRight(): number {
-  return OPEN_MELD_TILE_GAP_ALONG_PLAYER_RIGHT;
+  return OPEN_MELD_TILE_GAP;
 }
 
 /** Footprint extent along the hand row when the tile is laid on the felt. */
@@ -43,6 +42,16 @@ export function getOpenMeldTileFootprintAlongPlayerRight(
     return DISCARD_TILE_WORLD_DEPTH;
   }
   return DISCARD_TILE_WORLD_WIDTH;
+}
+
+/** Footprint extent along the toward-seat axis — the complement of {@link getOpenMeldTileFootprintAlongPlayerRight}. */
+function getOpenMeldTileFootprintAlongTowardSeat(
+  orientation: TableOpenMeldTileOrientation,
+): number {
+  if (orientation === TableOpenMeldTileOrientation.CalledInPlane) {
+    return DISCARD_TILE_WORLD_WIDTH;
+  }
+  return DISCARD_TILE_WORLD_DEPTH;
 }
 
 /** Tile center offset along toward-seat so meld tiles share one player-facing edge line. */
@@ -102,14 +111,18 @@ function getOpenMeldRowTowardSeatBackEdge(
   return handRowAlongTowardSeat + meldAlongTowardSeatTuning;
 }
 
-/** A stacked tile (kakan's added 4th tile) consumes no row space — it renders above the called tile instead. */
+/**
+ * Kakan's added (4th) tile consumes no row slot of its own along the player-right axis — it sits
+ * flat beside the called tile instead, shifted toward the table center (see
+ * {@link getOpenMeldTileCenterWorldXZ}).
+ */
 type OpenMeldRowTile = {
   readonly orientation: TableOpenMeldTileOrientation;
-  readonly isStackedOnCalledTile: boolean;
+  readonly isAddedBesideCalledTile: boolean;
 };
 
 export function getOpenMeldSetSpanAlongPlayerRight(meldTiles: readonly OpenMeldRowTile[]): number {
-  const rowTiles = meldTiles.filter((meldTile) => !meldTile.isStackedOnCalledTile);
+  const rowTiles = meldTiles.filter((meldTile) => !meldTile.isAddedBesideCalledTile);
   if (rowTiles.length === 0) {
     return 0;
   }
@@ -127,8 +140,8 @@ export function getOpenMeldSetSpanAlongPlayerRight(meldTiles: readonly OpenMeldR
 }
 
 /**
- * A stacked tile has no row slot of its own — it returns the offset of the called tile it
- * stacks on instead (the first non-stacked tile with `CalledInPlane` orientation).
+ * The added-beside tile has no row slot of its own — it returns the offset of the called tile it
+ * sits beside instead (the first non-added-beside tile with `CalledInPlane` orientation).
  */
 export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
   meldTiles: readonly OpenMeldRowTile[],
@@ -138,14 +151,14 @@ export function getOpenMeldTileCenterOffsetAlongPlayerRightInSet(
   if (targetTile === undefined) {
     throw new Error('open meld tile index is out of range');
   }
-  const rowTiles = meldTiles.filter((meldTile) => !meldTile.isStackedOnCalledTile);
-  const rowTileIndex = targetTile.isStackedOnCalledTile
+  const rowTiles = meldTiles.filter((meldTile) => !meldTile.isAddedBesideCalledTile);
+  const rowTileIndex = targetTile.isAddedBesideCalledTile
     ? rowTiles.findIndex(
         (meldTile) => meldTile.orientation === TableOpenMeldTileOrientation.CalledInPlane,
       )
     : rowTiles.indexOf(targetTile);
   if (rowTileIndex < 0) {
-    throw new Error('open meld has a stacked tile with no called tile to stack on');
+    throw new Error('open meld has an added-beside tile with no called tile to sit beside');
   }
   const gap = getOpenMeldGapAlongPlayerRight();
   let leadingEdge = 0;
@@ -219,10 +232,17 @@ export function getOpenMeldTileCenterWorldXZ(
   if (meldTile === undefined) {
     throw new Error('open meld tile index is out of range');
   }
-  const alongTowardSeat = getOpenMeldTileCenterAlongTowardSeat(
+  const calledTileAlongTowardSeat = getOpenMeldTileCenterAlongTowardSeat(
     rowTowardSeatBackEdge,
     meldTile.orientation,
   );
+  // The added-beside tile shares the called tile's row position but sits flat on its
+  // table-center side, offset by its own toward-seat footprint so the two tiles touch edge to
+  // edge without overlapping (see the module doc on `OpenMeldRowTile`).
+  const alongTowardSeat = meldTile.isAddedBesideCalledTile
+    ? calledTileAlongTowardSeat -
+      (getOpenMeldTileFootprintAlongTowardSeat(meldTile.orientation) + OPEN_MELD_TILE_GAP)
+    : calledTileAlongTowardSeat;
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
     x: seatPositionX + planarOffset.x,
@@ -247,11 +267,9 @@ export function getOpenMeldTileLocalPosition(
     earlierCalledMeldsInSeat,
     normalHandSize,
   );
-  const meldTile = meld.tiles[tileIndexInMeld];
-  const stackLift = meldTile?.isStackedOnCalledTile === true ? DISCARD_TILE_WORLD_THICKNESS : 0;
   return new Vec3(
     center.x - seatPosition.x,
-    getDiscardPondTileFeltLocalY(seatPosition.y) + stackLift,
+    getDiscardPondTileFeltLocalY(seatPosition.y),
     center.z - seatPosition.z,
   );
 }
