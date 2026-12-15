@@ -24,11 +24,23 @@ function getTableOpenMeldTileOrientation(
   return TableOpenMeldTileOrientation.FaceUp;
 }
 
-/** `null` when a from-hand/added tile is hidden to this viewer — not representable on the table. */
+/**
+ * A meld can't be shown on the table at all if any of its tiles are wire-hidden to this
+ * viewer — `mapWireMeldToTableOpenMeld` checks this once, up front, so every per-kind mapper
+ * below can assume every tile it sees is `Shown` and never needs its own hidden-tile fallback.
+ */
+function hasHiddenMeldedTile(meld: Meld): boolean {
+  return meld.tiles.some(
+    (meldedTile) =>
+      meldedTile.origin !== MeldedTileOrigin.FromDiscard &&
+      meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden,
+  );
+}
+
 function getTableOpenMeldTileForMeldedTile(
   meldedTile: MeldedTile,
   tilePlacementMode: OpenCallTilePlacementMode,
-): TableOpenMeldTile | null {
+): TableOpenMeldTile {
   if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
     const tileId = meldedTile.tileId;
     return {
@@ -40,7 +52,9 @@ function getTableOpenMeldTileForMeldedTile(
     };
   }
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return null;
+    throw new Error(
+      'melded tile must be shown; mapWireMeldToTableOpenMeld should have rejected this meld',
+    );
   }
   const tileId = meldedTile.concealedTile.tileId;
   return {
@@ -57,7 +71,7 @@ function getTableOpenMeldTileForMeldedTile(
  * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
  * self-declared from the concealed hand), this is a fixed concealed-kan convention. The caller
  * has already narrowed to `FromHand` and `Shown` (ankan is always 4×from-hand; a wire-hidden tile
- * drops the whole meld instead of calling this), per `narrow-parameter-types.mdc`.
+ * drops the whole meld before calling this), per `narrow-parameter-types.mdc`.
  */
 function getTableOpenMeldTileForAnkanTile(
   meldedTile: {
@@ -79,32 +93,29 @@ function getTableOpenMeldTileForAnkanTile(
 }
 
 /**
- * Chi/Pon/Daiminkan all map one-tile-at-a-time the same way; the wire parser has already
- * validated each kind's tile count and origin composition (see `parse-player.ts`'s
- * `validateMeldedTileOriginCounts`), so this never needs to re-check that shape itself.
+ * Chi/Pon/Daiminkan all map one-tile-at-a-time the same way. By the time this is called,
+ * `mapWireMeldToTableOpenMeld` has already validated there's no hidden tile, and the wire parser
+ * has already validated this kind's tile count and origin composition (see `parse-player.ts`'s
+ * `validateMeldedTileOriginCounts`) — this never needs to re-check either.
  */
 function mapChiPonOrDaiminkanMeldToTableOpenMeld(
   meld: Meld,
   tilePlacementMode: OpenCallTilePlacementMode,
-): TableOpenMeld | null {
-  const tiles: TableOpenMeldTile[] = [];
-  for (const meldedTile of meld.tiles) {
-    const tableTile = getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode);
-    if (tableTile === null) {
-      return null;
-    }
-    tiles.push(tableTile);
-  }
+): TableOpenMeld {
+  const tiles = meld.tiles.map((meldedTile) =>
+    getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode),
+  );
   return { kind: meld.kind, tiles };
 }
 
 /**
- * The wire parser has already validated that an ankan meld has exactly 4 from-hand tiles (see
- * `parse-player.ts`'s `validateMeldedTileOriginCounts`), so a tile with any other origin here
- * means the parser's own validation is broken, not a valid state for this function to handle
- * gracefully.
+ * By the time this is called, `mapWireMeldToTableOpenMeld` has already validated there's no
+ * hidden tile, and the wire parser has already validated that an ankan meld has exactly 4
+ * from-hand tiles (see `parse-player.ts`'s `validateMeldedTileOriginCounts`) — a tile with any
+ * other origin here means that validation is broken, not a valid state for this function to
+ * handle gracefully.
  */
-function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
+function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld {
   const tiles: TableOpenMeldTile[] = [];
   for (let tileIndex = 0; tileIndex < meld.tiles.length; tileIndex += 1) {
     const meldedTile = meld.tiles[tileIndex]!;
@@ -114,7 +125,9 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
       );
     }
     if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-      return null;
+      throw new Error(
+        'ankan meld tile must be shown; mapWireMeldToTableOpenMeld should have rejected this meld',
+      );
     }
     tiles.push(
       getTableOpenMeldTileForAnkanTile(
@@ -129,15 +142,16 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
 /**
  * Kakan's first 3 tiles are the frozen original pon (2×from-hand + 1×from-discard, in whatever
  * order the ruleset placed them); the 4th is the later-added tile, rendered stacked above the
- * called tile from that embedded pon instead of taking its own row slot. The wire parser has
- * already validated this exact composition (see `parse-player.ts`'s
- * `validateMeldedTileOriginCounts`), so a mismatch here means the parser's own validation is
- * broken, not a valid state for this function to handle gracefully.
+ * called tile from that embedded pon instead of taking its own row slot. By the time this is
+ * called, `mapWireMeldToTableOpenMeld` has already validated there's no hidden tile, and the wire
+ * parser has already validated this exact composition (see `parse-player.ts`'s
+ * `validateMeldedTileOriginCounts`) — a mismatch here means that validation is broken, not a
+ * valid state for this function to handle gracefully.
  */
 function mapKakanMeldToTableOpenMeld(
   meld: Meld,
   tilePlacementMode: OpenCallTilePlacementMode,
-): TableOpenMeld | null {
+): TableOpenMeld {
   const calledIndex = meld.tiles
     .slice(0, 3)
     .findIndex((meldedTile) => meldedTile.origin === MeldedTileOrigin.FromDiscard);
@@ -146,14 +160,9 @@ function mapKakanMeldToTableOpenMeld(
       'kakan meld must have exactly one from-discard tile among its first 3; the wire parser should have rejected this',
     );
   }
-  const ponTiles: TableOpenMeldTile[] = [];
-  for (let tileIndex = 0; tileIndex < 3; tileIndex += 1) {
-    const tableTile = getTableOpenMeldTileForMeldedTile(meld.tiles[tileIndex]!, tilePlacementMode);
-    if (tableTile === null) {
-      return null;
-    }
-    ponTiles.push(tableTile);
-  }
+  const ponTiles = meld.tiles
+    .slice(0, 3)
+    .map((meldedTile) => getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode));
   const addedMeldedTile = meld.tiles[3]!;
   if (addedMeldedTile.origin !== MeldedTileOrigin.Added) {
     throw new Error(
@@ -161,7 +170,9 @@ function mapKakanMeldToTableOpenMeld(
     );
   }
   if (addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return null;
+    throw new Error(
+      "kakan meld's 4th tile must be shown; mapWireMeldToTableOpenMeld should have rejected this meld",
+    );
   }
   const calledTile = ponTiles[calledIndex]!;
   const addedTile: TableOpenMeldTile = {
@@ -174,10 +185,14 @@ function mapKakanMeldToTableOpenMeld(
   return { kind: meld.kind, tiles: [...ponTiles, addedTile] };
 }
 
+/** `null` when any of this meld's tiles are wire-hidden to this viewer — not representable on the table. */
 function mapWireMeldToTableOpenMeld(
   meld: Meld,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeld | null {
+  if (hasHiddenMeldedTile(meld)) {
+    return null;
+  }
   switch (meld.kind) {
     case MeldKind.Chi:
     case MeldKind.Pon:
