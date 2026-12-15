@@ -57,7 +57,10 @@
 
 .claim-action {
   display: flex;
-  align-items: center;
+  /* Bottom-align every tile/slot in the row — the called tile (and a kakan stack) are shorter
+    than an upright tile's footprint once rotated, so this keeps their near edge flush with the
+    other tiles', matching the table render. */
+  align-items: flex-end;
   gap: 0.2rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid rgb(255 255 255 / 25%);
@@ -105,31 +108,27 @@
 }
 
 /* Flat 2D copy of the 3D table's `TableOpenMeldTileOrientation.CalledInPlane` — the called tile
-  is rotated in-plane to mark it as the claimed discard, same as the table render. */
+  is rotated in-plane to mark it as the claimed discard, same as the table render. Swap the box's
+  width/height to the rotated footprint so the rotated face doesn't overflow the box, and
+  bottom-align it with the upright tiles in `.claim-action` (its near edge, the meld's bottom
+  edge, matches the table render). */
+.claim-tile-rotated {
+  width: 44px;
+  height: 33px;
+  align-items: center;
+  justify-content: center;
+}
+
 .claim-tile-rotated .claim-tile-face {
-  transform: rotate(90deg);
+  transform: rotate(-90deg);
 }
 
-/* Kakan preview: the called tile and its added (4th) tile occupy one slot, with the added tile
-  layered above and to the side of the called tile — a flattened 2D stand-in for the table
-  render's flat tile placed beside the called tile toward the table center. */
+/* Kakan preview: the called tile and its added (4th) tile occupy one slot, both rotated the
+  same way, with the added tile directly on top of the called tile it upgrades. */
 .claim-tile-stack {
-  position: relative;
   display: inline-flex;
-  width: 33px;
-  height: 44px;
-}
-
-.claim-tile-stack .claim-tile {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-.claim-tile-stack .claim-tile-added {
-  top: -0.55rem;
-  left: 0.4rem;
-  z-index: 1;
+  flex-direction: column;
+  align-items: center;
 }
 
 /* Non-tile "no call" icon for Pass: a plain forbidden-sign circle, not text. */

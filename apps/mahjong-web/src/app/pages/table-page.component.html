@@ -66,18 +66,18 @@
           <span
             class="claim-tile-face"
             [style.background-image]="
+              'url(' + getTileFaceImageUrl(slot.addedTile.tileId) + '), url(/tiles/front.svg)'
+            "
+          ></span>
+        </span>
+        <span class="claim-tile claim-tile-rotated">
+          <span
+            class="claim-tile-face"
+            [style.background-image]="
               'url(' + getTileFaceImageUrl(slot.calledTile.tileId) + '), url(/tiles/front.svg)'
             "
           ></span>
           <span class="claim-tile-called-indicator" aria-hidden="true"></span>
-        </span>
-        <span class="claim-tile claim-tile-added">
-          <span
-            class="claim-tile-face"
-            [style.background-image]="
-              'url(' + getTileFaceImageUrl(slot.addedTile.tileId) + '), url(/tiles/front.svg)'
-            "
-          ></span>
         </span>
       </span>
     }
