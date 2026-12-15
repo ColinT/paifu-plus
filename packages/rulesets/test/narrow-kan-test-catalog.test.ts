@@ -1,24 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { TileId } from '@paifu/tiles';
 import {
   NARROW_KAN_TEST_CATALOG_TILE_IDS,
   narrowKanTestDrawDiscardTileset,
 } from '../src/draw-discard/narrow-kan-test-catalog.js';
 
 describe('narrowKanTestDrawDiscardTileset', () => {
-  it('builds a 64-tile wall from exactly 4 copies of each catalog value (Man5 split plain/red)', () => {
+  it('builds a 136-tile wall from exactly 8 copies of each catalog value', () => {
     const tileset = narrowKanTestDrawDiscardTileset();
-    expect(tileset.wallTileIds).toHaveLength(64);
     expect(NARROW_KAN_TEST_CATALOG_TILE_IDS).toHaveLength(17);
+    expect(tileset.wallTileIds).toHaveLength(17 * 8);
     for (const tileId of NARROW_KAN_TEST_CATALOG_TILE_IDS) {
-      if (tileId === TileId.Man5 || tileId === TileId.Man5Red) {
-        continue;
-      }
-      expect(tileset.wallTileIds.filter((wallTileId) => wallTileId === tileId)).toHaveLength(4);
+      expect(tileset.wallTileIds.filter((wallTileId) => wallTileId === tileId)).toHaveLength(8);
     }
-    const man5Count = tileset.wallTileIds.filter((tileId) => tileId === TileId.Man5).length;
-    const man5RedCount = tileset.wallTileIds.filter((tileId) => tileId === TileId.Man5Red).length;
-    expect(man5Count + man5RedCount).toBe(4);
   });
 
   it('is narrower than the ladder yonma catalog, so repeats are more frequent', () => {

@@ -66,10 +66,14 @@ export class TablePageComponent implements AfterViewInit {
       (action) =>
         action.kind === GameActionKind.Pass ||
         action.kind === GameActionKind.Pon ||
-        action.kind === GameActionKind.Chi,
+        action.kind === GameActionKind.Chi ||
+        action.kind === GameActionKind.Daiminkan,
     );
     const hasRealCallOption = actions.some(
-      (action) => action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi,
+      (action) =>
+        action.kind === GameActionKind.Pon ||
+        action.kind === GameActionKind.Chi ||
+        action.kind === GameActionKind.Daiminkan,
     );
     // Pass is always legal during a claim window, even with nothing to call — don't pop up a
     // choice when passing is the only option.
@@ -85,13 +89,23 @@ export class TablePageComponent implements AfterViewInit {
   /** True for the only kinds `claimWindowActions` ever offers besides Pass — see its filter. */
   isMeldClaimAction(
     action: GameAction,
-  ): action is Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }> {
-    return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi;
+  ): action is Extract<
+    GameAction,
+    { kind: GameActionKind.Pon | GameActionKind.Chi | GameActionKind.Daiminkan }
+  > {
+    return (
+      action.kind === GameActionKind.Pon ||
+      action.kind === GameActionKind.Chi ||
+      action.kind === GameActionKind.Daiminkan
+    );
   }
 
   /** The server already resolved the resulting meld's tile shape — see `GameActionMeldTile`. */
   getMeldTilesForClaimAction(
-    action: Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }>,
+    action: Extract<
+      GameAction,
+      { kind: GameActionKind.Pon | GameActionKind.Chi | GameActionKind.Daiminkan }
+    >,
   ): readonly GameActionMeldTile[] {
     return action.tiles;
   }
