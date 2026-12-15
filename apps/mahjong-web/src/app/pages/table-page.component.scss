@@ -6,6 +6,11 @@
   overflow: hidden;
 }
 
+/* A claim/self-kan preview tile's upright footprint — `.claim-tile-rotated` swaps these to
+  depict a tile rotated in-plane, same as the table render's `CalledInPlane` orientation. */
+$claim-tile-width: 33px;
+$claim-tile-height: 44px;
+
 .table-toolbar {
   display: flex;
   flex-shrink: 0;
@@ -93,8 +98,8 @@
 
 .claim-tile-face {
   display: block;
-  width: 33px;
-  height: 44px;
+  width: $claim-tile-width;
+  height: $claim-tile-height;
   background-repeat: no-repeat;
   background-position: center;
   background-size: 74%, contain;
@@ -120,8 +125,8 @@
   bottom-align it with the upright tiles in `.claim-action` (its near edge, the meld's bottom
   edge, matches the table render). */
 .claim-tile-rotated {
-  width: 44px;
-  height: 33px;
+  width: $claim-tile-height;
+  height: $claim-tile-width;
   align-items: center;
   justify-content: center;
 }
