@@ -11,6 +11,11 @@ export type GameActionMeldTile = {
   readonly tileId: TileId;
   /** The tile that was discarded and is being called, if any (e.g. false for every ankan tile). */
   readonly isCalledTile: boolean;
+  /**
+   * Kakan's newly-added (4th) tile — the only tile in any meld-forming action where this is
+   * `true`; false for every tile of every other kind, and for kakan's embedded-pon tiles.
+   */
+  readonly isAddedTile: boolean;
   readonly isConcealedFromOtherPlayers: boolean;
 };
 

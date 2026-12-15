@@ -123,9 +123,10 @@ export function buildMatchSnapshotFromRecord(
   ) {
     const tileActions = engine.legalTileActions(record, viewerOriginalSeat, ruleset);
     const candidateTiles = getGameActionCandidateTilesForSeat(kyoku, viewerOriginalSeat);
+    const existingMelds = kyoku.players[viewerOriginalSeat].melds;
     legalActions = tileActions.map((action) =>
       isMeldFormingTileGameAction(action)
-        ? tileGameActionToGameActionWithMeldTiles(action, ruleset, candidateTiles)
+        ? tileGameActionToGameActionWithMeldTiles(action, ruleset, candidateTiles, existingMelds)
         : tileGameActionToGameAction(action),
     );
   }

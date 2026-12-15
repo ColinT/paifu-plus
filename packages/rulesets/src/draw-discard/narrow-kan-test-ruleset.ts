@@ -32,11 +32,12 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(NARROW_KAN_TEST_NORMAL_HAND_SIZE, melds);
   },
-  getGameActionMeldTiles(action, candidateTiles) {
+  getGameActionMeldTiles(action, candidateTiles, existingMelds) {
     return getDrawDiscardGameActionMeldTiles(
       narrowKanTestDrawDiscardRuleset.tileset.catalog,
       action,
       candidateTiles,
+      existingMelds,
     );
   },
   getCalledTileSlotIndexForSeatRelation(relation, meldTileCount) {

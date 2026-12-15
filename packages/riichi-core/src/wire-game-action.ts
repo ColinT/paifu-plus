@@ -10,6 +10,7 @@ import type { TileId } from '@paifu/tiles';
 import type { TileCatalog } from './tile-catalog.js';
 import type { KyokuState } from './kyoku-state.js';
 import type { MatchRuleset } from './match-ruleset.js';
+import type { PlayerOpenMeld } from './player-open-meld.js';
 import type { OriginalSeat } from './seats/original-seat.js';
 
 /** Action kinds whose wire shape carries a ruleset-computed {@link GameActionMeldTile} array. */
@@ -151,8 +152,13 @@ export function gameActionFromWire(catalog: TileCatalog, action: GameAction): Ti
         source: action.source,
       };
     case GameActionKind.Kakan: {
-      const [addedTile] = action.tiles;
-      return { kind: action.kind, tileId: catalog.getTileIdInCatalog(addedTile!.tileId) };
+      const addedTiles = action.tiles.filter((tile) => tile.isAddedTile);
+      if (addedTiles.length !== 1) {
+        throw new Error(
+          `expected exactly 1 added tile for a "${action.kind}" action, found ${addedTiles.length}`,
+        );
+      }
+      return { kind: action.kind, tileId: catalog.getTileIdInCatalog(addedTiles[0]!.tileId) };
     }
     case GameActionKind.Pon:
     case GameActionKind.Chi:
@@ -207,6 +213,10 @@ export function tileGameActionToGameActionWithMeldTiles(
   action: MeldFormingTileGameAction,
   ruleset: MatchRuleset,
   candidateTiles: readonly GameActionCandidateTile[],
+  existingMelds: readonly PlayerOpenMeld[],
 ): GameAction {
-  return { kind: action.kind, tiles: ruleset.getGameActionMeldTiles(action, candidateTiles) };
+  return {
+    kind: action.kind,
+    tiles: ruleset.getGameActionMeldTiles(action, candidateTiles, existingMelds),
+  };
 }

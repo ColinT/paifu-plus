@@ -28,11 +28,12 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);
   },
-  getGameActionMeldTiles(action, candidateTiles) {
+  getGameActionMeldTiles(action, candidateTiles, existingMelds) {
     return getDrawDiscardGameActionMeldTiles(
       drawDiscardDemoRuleset.tileset.catalog,
       action,
       candidateTiles,
+      existingMelds,
     );
   },
   getCalledTileSlotIndexForSeatRelation(relation, meldTileCount) {

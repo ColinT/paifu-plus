@@ -1,10 +1,12 @@
 import {
   GameActionKind,
+  MeldedTileOrigin,
   type GameActionCandidateTile,
   type GameActionMeldTile,
 } from '@paifu/game-protocol';
-import type { MeldFormingTileGameAction, TileCatalog } from '@paifu/riichi-core';
+import type { MeldFormingTileGameAction, PlayerOpenMeld, TileCatalog } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
+import { getPonMeldForKakanTile } from './kan-call-detection.js';
 
 type TaggedTile = {
   readonly tileId: TileId;
@@ -20,7 +22,11 @@ function getSortedTaggedTiles(
 }
 
 function toAlwaysShownMeldTiles(taggedTiles: readonly TaggedTile[]): readonly GameActionMeldTile[] {
-  return taggedTiles.map((tile) => ({ ...tile, isConcealedFromOtherPlayers: false }));
+  return taggedTiles.map((tile) => ({
+    ...tile,
+    isAddedTile: false,
+    isConcealedFromOtherPlayers: false,
+  }));
 }
 
 function getCalledCandidateTile(
@@ -44,6 +50,7 @@ export function getDrawDiscardGameActionMeldTiles(
   catalog: TileCatalog,
   action: MeldFormingTileGameAction,
   candidateTiles: readonly GameActionCandidateTile[],
+  existingMelds: readonly PlayerOpenMeld[],
 ): readonly GameActionMeldTile[] {
   switch (action.kind) {
     case GameActionKind.Pon:
@@ -72,10 +79,28 @@ export function getDrawDiscardGameActionMeldTiles(
       const sortedTiles = getSortedTaggedTiles(taggedTiles, catalog);
       return sortedTiles.map((tile, index) => ({
         ...tile,
+        isAddedTile: false,
         isConcealedFromOtherPlayers: index === 0 || index === sortedTiles.length - 1,
       }));
     }
-    case GameActionKind.Kakan:
-      return [{ tileId: action.tileId, isCalledTile: false, isConcealedFromOtherPlayers: false }];
+    case GameActionKind.Kakan: {
+      const ponMeld = getPonMeldForKakanTile(existingMelds, action.tileId);
+      if (ponMeld === undefined) {
+        throw new Error('kakan has no matching pon meld');
+      }
+      const ponMeldTiles: readonly GameActionMeldTile[] = ponMeld.tiles.map((meldedTile) => ({
+        tileId: meldedTile.tileId,
+        isCalledTile: meldedTile.origin === MeldedTileOrigin.FromDiscard,
+        isAddedTile: false,
+        isConcealedFromOtherPlayers: false,
+      }));
+      const addedTile: GameActionMeldTile = {
+        tileId: action.tileId,
+        isCalledTile: false,
+        isAddedTile: true,
+        isConcealedFromOtherPlayers: false,
+      };
+      return [...ponMeldTiles, addedTile];
+    }
   }
 }

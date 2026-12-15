@@ -67,6 +67,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
           action,
           ruleset,
           getGameActionCandidateTilesForSeat(state, seat),
+          state.players[seat].melds,
         )
       : tileGameActionToGameAction(action);
     return {

@@ -73,3 +73,21 @@ export function getKakanTileIdsForExistingPonMelds(
   }
   return kakanTileIds;
 }
+
+/**
+ * The existing pon meld a kakan on `tileId` upgrades — the one pon whose representative tile
+ * shares `tileId`'s catalog value (e.g. a plain 5 kakan still matches a pon holding the red 5).
+ * `undefined` only when `tileId` doesn't match any pon meld, which legal-action generation
+ * should have already ruled out.
+ */
+export function getPonMeldForKakanTile(
+  melds: readonly PlayerOpenMeld[],
+  tileId: TileId,
+): PlayerOpenMeld | undefined {
+  return melds.find(
+    (meld) =>
+      meld.kind === MeldKind.Pon &&
+      meld.tiles[0] !== undefined &&
+      getTileEquivalentOptions(meld.tiles[0].tileId).includes(tileId),
+  );
+}

@@ -21,8 +21,9 @@ function meldTile(
   tileId: TileId,
   isCalledTile: boolean,
   isConcealedFromOtherPlayers = false,
+  isAddedTile = false,
 ): unknown {
-  return { tileId, isCalledTile, isConcealedFromOtherPlayers };
+  return { tileId, isCalledTile, isAddedTile, isConcealedFromOtherPlayers };
 }
 
 describe('parseGameAction', () => {
@@ -119,11 +120,24 @@ describe('parseGameAction', () => {
     });
   });
 
-  it('parses a kakan with the single added tile', () => {
-    const raw = { kind: GameActionKind.Kakan, tiles: [meldTile(TileId.Man1, false)] };
+  it('parses a kakan with the embedded pon tiles and the added tile', () => {
+    const raw = {
+      kind: GameActionKind.Kakan,
+      tiles: [
+        meldTile(TileId.Man1, false),
+        meldTile(TileId.Man1, false),
+        meldTile(TileId.Man1, true),
+        meldTile(TileId.Man1, false, false, true),
+      ],
+    };
     expect(parseGameAction(raw)).toEqual({
       kind: GameActionKind.Kakan,
-      tiles: [meldTile(TileId.Man1, false)],
+      tiles: [
+        meldTile(TileId.Man1, false),
+        meldTile(TileId.Man1, false),
+        meldTile(TileId.Man1, true),
+        meldTile(TileId.Man1, false, false, true),
+      ],
     });
   });
 

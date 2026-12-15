@@ -7,6 +7,7 @@ import type {
 import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 import type { MatchTileset } from './match-tileset.js';
+import type { PlayerOpenMeld } from './player-open-meld.js';
 import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
 
@@ -42,11 +43,14 @@ export interface MatchRuleset {
    * which of `candidateTiles` it uses, and whether each resulting tile will be shown to other
    * players once the meld is formed. Concealment is a ruleset decision — standard riichi ankan
    * shows 2 of 4 tiles, some Chinese rulesets show 0 of 4 — so this always goes through the
-   * ruleset, never shared/generic code.
+   * ruleset, never shared/generic code. `existingMelds` is this seat's current open melds —
+   * needed for Kakan, whose full resulting shape (the embedded pon's 3 tiles plus the newly
+   * added one) isn't derivable from `candidateTiles` (concealed tiles only) alone.
    */
   getGameActionMeldTiles(
     action: MeldFormingTileGameAction,
     candidateTiles: readonly GameActionCandidateTile[],
+    existingMelds: readonly PlayerOpenMeld[],
   ): readonly GameActionMeldTile[];
   /**
    * Which slot of a rotated open meld (`OpenCallTilePlacementMode.SeatRelationRotated`) the
