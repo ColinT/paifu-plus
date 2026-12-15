@@ -2,7 +2,6 @@ import {
   ConcealedTileVisibility,
   MeldedTileOrigin,
   MeldKind,
-  type ConcealedTileWire,
   type Meld,
   type MeldedTile,
   type Player,
@@ -25,43 +24,33 @@ function getTableOpenMeldTileOrientation(
 }
 
 /**
- * A meld can't be shown on the table at all if any of its tiles are wire-hidden to this
- * viewer — `mapWireMeldToTableOpenMeld` checks this once, up front, so every per-kind mapper
- * below can assume every tile it sees is `Shown` and never needs its own hidden-tile fallback.
+ * A from-discard tile was already shown face-up to the table before being called, so it always
+ * has a real identity. A from-hand/added tile renders face-down with no `tileId` when this
+ * viewer doesn't know it (wire-hidden) — the tile is still physically on the table (e.g. an
+ * opponent's concealed ankan, set aside face-down), just without a texture to put on it.
  */
-function hasHiddenMeldedTile(meld: Meld): boolean {
-  return meld.tiles.some(
-    (meldedTile) =>
-      meldedTile.origin !== MeldedTileOrigin.FromDiscard &&
-      meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden,
-  );
-}
-
 function getTableOpenMeldTileForMeldedTile(
   meldedTile: MeldedTile,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeldTile {
   if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
-    const tileId = meldedTile.tileId;
     return {
-      tileId,
+      isFaceDown: false,
+      tileId: meldedTile.tileId,
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
       isTsumogiri: meldedTile.isTsumogiri,
-      isFaceDown: false,
       isStackedOnCalledTile: false,
     };
   }
+  const orientation = getTableOpenMeldTileOrientation(false, tilePlacementMode);
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    throw new Error(
-      'melded tile must be shown; mapWireMeldToTableOpenMeld should have rejected this meld',
-    );
+    return { isFaceDown: true, orientation, isStackedOnCalledTile: false };
   }
-  const tileId = meldedTile.concealedTile.tileId;
   return {
-    tileId,
-    orientation: getTableOpenMeldTileOrientation(false, tilePlacementMode),
-    isTsumogiri: false,
     isFaceDown: false,
+    tileId: meldedTile.concealedTile.tileId,
+    orientation,
+    isTsumogiri: false,
     isStackedOnCalledTile: false,
   };
 }
@@ -69,34 +58,34 @@ function getTableOpenMeldTileForMeldedTile(
 /**
  * Ankan's two outer tiles are conventionally shown face-down, rotated sideways, regardless of the
  * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
- * self-declared from the concealed hand), this is a fixed concealed-kan convention. The caller
- * has already narrowed to `FromHand` and `Shown` (ankan is always 4×from-hand; a wire-hidden tile
- * drops the whole meld before calling this), per `narrow-parameter-types.mdc`.
+ * self-declared from the concealed hand), this is a fixed concealed-kan convention. An inner tile
+ * this viewer doesn't know (wire-hidden) also renders face-down, same as a wire-hidden tile
+ * anywhere else — it just keeps the inner, unrotated pose rather than the outer convention's.
  */
 function getTableOpenMeldTileForAnkanTile(
-  meldedTile: {
-    readonly origin: MeldedTileOrigin.FromHand;
-    readonly concealedTile: Extract<ConcealedTileWire, { kind: ConcealedTileVisibility.Shown }>;
-  },
+  meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
   tileIndex: number,
 ): TableOpenMeldTile {
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
+  const orientation = isOuterTile
+    ? TableOpenMeldTileOrientation.CalledInPlane
+    : TableOpenMeldTileOrientation.FaceUp;
+  if (isOuterTile || meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
+    return { isFaceDown: true, orientation, isStackedOnCalledTile: false };
+  }
   return {
+    isFaceDown: false,
     tileId: meldedTile.concealedTile.tileId,
-    orientation: isOuterTile
-      ? TableOpenMeldTileOrientation.CalledInPlane
-      : TableOpenMeldTileOrientation.FaceUp,
+    orientation,
     isTsumogiri: false,
-    isFaceDown: isOuterTile,
     isStackedOnCalledTile: false,
   };
 }
 
 /**
- * Chi/Pon/Daiminkan all map one-tile-at-a-time the same way. By the time this is called,
- * `mapWireMeldToTableOpenMeld` has already validated there's no hidden tile, and the wire parser
- * has already validated this kind's tile count and origin composition (see `parse-player.ts`'s
- * `validateMeldedTileOriginCounts`) — this never needs to re-check either.
+ * Chi/Pon/Daiminkan all map one-tile-at-a-time the same way. The wire parser has already
+ * validated this kind's tile count and origin composition (see `parse-player.ts`'s
+ * `validateMeldedTileOriginCounts`), so this never needs to re-check that shape itself.
  */
 function mapChiPonOrDaiminkanMeldToTableOpenMeld(
   meld: Meld,
@@ -109,11 +98,9 @@ function mapChiPonOrDaiminkanMeldToTableOpenMeld(
 }
 
 /**
- * By the time this is called, `mapWireMeldToTableOpenMeld` has already validated there's no
- * hidden tile, and the wire parser has already validated that an ankan meld has exactly 4
- * from-hand tiles (see `parse-player.ts`'s `validateMeldedTileOriginCounts`) — a tile with any
- * other origin here means that validation is broken, not a valid state for this function to
- * handle gracefully.
+ * The wire parser has already validated that an ankan meld has exactly 4 from-hand tiles (see
+ * `parse-player.ts`'s `validateMeldedTileOriginCounts`), so a tile with any other origin here
+ * means that validation is broken, not a valid state for this function to handle gracefully.
  */
 function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld {
   const tiles: TableOpenMeldTile[] = [];
@@ -124,17 +111,7 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld {
         'ankan meld tile must be from hand; the wire parser should have rejected this',
       );
     }
-    if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-      throw new Error(
-        'ankan meld tile must be shown; mapWireMeldToTableOpenMeld should have rejected this meld',
-      );
-    }
-    tiles.push(
-      getTableOpenMeldTileForAnkanTile(
-        { origin: meldedTile.origin, concealedTile: meldedTile.concealedTile },
-        tileIndex,
-      ),
-    );
+    tiles.push(getTableOpenMeldTileForAnkanTile(meldedTile, tileIndex));
   }
   return { kind: meld.kind, tiles };
 }
@@ -142,10 +119,9 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld {
 /**
  * Kakan's first 3 tiles are the frozen original pon (2×from-hand + 1×from-discard, in whatever
  * order the ruleset placed them); the 4th is the later-added tile, rendered stacked above the
- * called tile from that embedded pon instead of taking its own row slot. By the time this is
- * called, `mapWireMeldToTableOpenMeld` has already validated there's no hidden tile, and the wire
- * parser has already validated this exact composition (see `parse-player.ts`'s
- * `validateMeldedTileOriginCounts`) — a mismatch here means that validation is broken, not a
+ * called tile from that embedded pon instead of taking its own row slot. The wire parser has
+ * already validated this exact composition (see `parse-player.ts`'s
+ * `validateMeldedTileOriginCounts`), so a mismatch here means that validation is broken, not a
  * valid state for this function to handle gracefully.
  */
 function mapKakanMeldToTableOpenMeld(
@@ -169,30 +145,24 @@ function mapKakanMeldToTableOpenMeld(
       "kakan meld's 4th tile must be added; the wire parser should have rejected this",
     );
   }
-  if (addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    throw new Error(
-      "kakan meld's 4th tile must be shown; mapWireMeldToTableOpenMeld should have rejected this meld",
-    );
-  }
   const calledTile = ponTiles[calledIndex]!;
-  const addedTile: TableOpenMeldTile = {
-    tileId: addedMeldedTile.concealedTile.tileId,
-    orientation: calledTile.orientation,
-    isTsumogiri: false,
-    isFaceDown: false,
-    isStackedOnCalledTile: true,
-  };
+  const addedTile: TableOpenMeldTile =
+    addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden
+      ? { isFaceDown: true, orientation: calledTile.orientation, isStackedOnCalledTile: true }
+      : {
+          isFaceDown: false,
+          tileId: addedMeldedTile.concealedTile.tileId,
+          orientation: calledTile.orientation,
+          isTsumogiri: false,
+          isStackedOnCalledTile: true,
+        };
   return { kind: meld.kind, tiles: [...ponTiles, addedTile] };
 }
 
-/** `null` when any of this meld's tiles are wire-hidden to this viewer — not representable on the table. */
 function mapWireMeldToTableOpenMeld(
   meld: Meld,
   tilePlacementMode: OpenCallTilePlacementMode,
-): TableOpenMeld | null {
-  if (hasHiddenMeldedTile(meld)) {
-    return null;
-  }
+): TableOpenMeld {
   switch (meld.kind) {
     case MeldKind.Chi:
     case MeldKind.Pon:
@@ -213,12 +183,5 @@ export function mapPlayerOpenMeldsForTable(
   player: Player,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): readonly TableOpenMeld[] {
-  const melds: TableOpenMeld[] = [];
-  for (const wireMeld of player.melds) {
-    const tableMeld = mapWireMeldToTableOpenMeld(wireMeld, tilePlacementMode);
-    if (tableMeld !== null) {
-      melds.push(tableMeld);
-    }
-  }
-  return melds;
+  return player.melds.map((wireMeld) => mapWireMeldToTableOpenMeld(wireMeld, tilePlacementMode));
 }

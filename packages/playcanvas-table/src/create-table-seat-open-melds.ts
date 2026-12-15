@@ -1,5 +1,5 @@
 import { Entity, MeshInstance, StandardMaterial, Vec3 } from 'playcanvas';
-import { OriginalSeat, type TileId } from '@paifu/game-protocol';
+import { OriginalSeat } from '@paifu/game-protocol';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -16,7 +16,7 @@ import {
 } from './open-meld-placement.js';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
-import type { TableOpenMeld, TableSeatView } from './table-view-model.js';
+import type { TableOpenMeld, TableOpenMeldTile, TableSeatView } from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 
 /** Whether a pool slot currently renders a meld tile or sits inactive (pool slots are reused). */
@@ -29,8 +29,6 @@ type OpenMeldPoolSlotAssignment =
   | { readonly kind: OpenMeldPoolSlotAssignmentKind.Empty }
   | {
       readonly kind: OpenMeldPoolSlotAssignmentKind.Assigned;
-      readonly tileId: TileId;
-      readonly isTsumogiri: boolean;
       readonly faceMaterial: StandardMaterial;
     };
 
@@ -104,29 +102,22 @@ export function createTableSeatOpenMelds(
   }
 
   /** All tile textures are preloaded before any view model is applied — see createTableScene. */
-  function assignTileToPoolSlot(
-    poolSlot: OpenMeldPoolSlot,
-    tileId: TileId,
-    isTsumogiri: boolean,
-    isFaceDown: boolean,
-  ): void {
+  function assignTileToPoolSlot(poolSlot: OpenMeldPoolSlot, meldTile: TableOpenMeldTile): void {
     if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
       poolSlot.assignment.faceMaterial.destroy();
     }
-    const faceMaterial = isFaceDown
+    const faceMaterial = meldTile.isFaceDown
       ? createHandTileTopCreamMaterial()
-      : createDiscardPondTileFaceMaterial(tileTextureCache.getLoadedTileFace(tileId), isTsumogiri);
+      : createDiscardPondTileFaceMaterial(
+          tileTextureCache.getLoadedTileFace(meldTile.tileId),
+          meldTile.isTsumogiri,
+        );
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
     const topFaceRender = poolSlot.topFaceEntity.render;
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [meshInstance];
     }
-    poolSlot.assignment = {
-      kind: OpenMeldPoolSlotAssignmentKind.Assigned,
-      tileId,
-      isTsumogiri,
-      faceMaterial,
-    };
+    poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Assigned, faceMaterial };
   }
 
   function setMeldTransform(
@@ -189,12 +180,7 @@ export function createTableSeatOpenMelds(
             seatPosition,
             normalHandSize,
           );
-          assignTileToPoolSlot(
-            poolSlot,
-            meldTile.tileId,
-            meldTile.isTsumogiri,
-            meldTile.isFaceDown,
-          );
+          assignTileToPoolSlot(poolSlot, meldTile);
         });
       });
       for (const poolSlot of pool) {

@@ -16,16 +16,26 @@ export enum TableOpenMeldTileOrientation {
   CalledInPlane = 'calledInPlane',
 }
 
-export type TableOpenMeldTile = {
-  readonly tileId: TileId;
-  readonly orientation: TableOpenMeldTileOrientation;
-  /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
-  readonly isTsumogiri: boolean;
-  /** Ankan's two outer tiles — rendered with a blank face instead of the real tile texture. */
-  readonly isFaceDown: boolean;
-  /** Kakan's added (4th) tile — rendered elevated above the called tile instead of in the row. */
-  readonly isStackedOnCalledTile: boolean;
-};
+/**
+ * A tile is rendered face-down either by convention (ankan's two outer tiles) or because this
+ * viewer genuinely doesn't know its identity (wire-hidden) — either way there's no `tileId` to
+ * texture it with, only a blank face. A shown tile always has a real `tileId`.
+ */
+export type TableOpenMeldTile =
+  | {
+      readonly isFaceDown: true;
+      readonly orientation: TableOpenMeldTileOrientation;
+      /** Kakan's added (4th) tile — rendered elevated above the called tile instead of in the row. */
+      readonly isStackedOnCalledTile: boolean;
+    }
+  | {
+      readonly isFaceDown: false;
+      readonly tileId: TileId;
+      readonly orientation: TableOpenMeldTileOrientation;
+      /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */
+      readonly isTsumogiri: boolean;
+      readonly isStackedOnCalledTile: boolean;
+    };
 
 export type TableOpenMeld = {
   readonly kind: MeldKind;
