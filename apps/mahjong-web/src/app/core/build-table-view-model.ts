@@ -1,7 +1,6 @@
 import {
   ConcealedTileVisibility,
   GameActionKind,
-  KyokuTurnPhase,
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type MatchSnapshot,
@@ -60,10 +59,10 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   const matchHand = snapshot.hand;
   const normalHandSize = getNormalHandSizeForRulesetId(snapshot.rulesetId);
   const openCallTilePlacementMode = getOpenCallTilePlacementModeForRulesetId(snapshot.rulesetId);
-  const legalDiscardTiles = new Set<TileId>();
+  const legalDiscardTileIds: TileId[] = [];
   for (const action of matchHand.legalActions) {
     if (action.kind === GameActionKind.Discard) {
-      legalDiscardTiles.add(action.tileId);
+      legalDiscardTileIds.push(action.tileId);
     }
   }
 
@@ -74,7 +73,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     }
     handTiles.push({
       tileId: slot.tileId,
-      isDiscardable: legalDiscardTiles.has(slot.tileId),
       slotKind: HandTileSlotKind.Concealed,
     });
   }
@@ -166,7 +164,8 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   return {
     revision: snapshot.revision,
     phaseLabel: matchHand.kyoku.phase,
-    isClaimWindowActive: kyoku.phase === KyokuTurnPhase.ClaimWindow,
+    matchWallSeed: snapshot.matchWallSeed,
+    legalDiscardTileIds,
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,
     wallBreak,

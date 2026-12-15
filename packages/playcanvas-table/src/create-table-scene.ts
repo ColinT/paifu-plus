@@ -119,10 +119,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
 
   let hoveredHandTileIndex: number | undefined;
-  // Nothing is discardable during a claim window, so suppress the hover lift entirely then —
-  // the claim popup sits above the hand, but the hand's own hover tracking has no way to know a
-  // DOM overlay is covering (or was covering, before the last mousemove) its screen position.
-  let isHandHoverSuppressed = false;
 
   const tileMoveAnimator = createTileMoveAnimator(app);
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
@@ -135,6 +131,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
+    app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
@@ -153,7 +150,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
         options.onDiscardTile?.(tileId);
       },
       onHoverHandTileIndex: (handTileIndex) => {
-        if (isHandHoverSuppressed || handTileIndex === hoveredHandTileIndex) {
+        if (handTileIndex === hoveredHandTileIndex) {
           return;
         }
         hoveredHandTileIndex = handTileIndex;
@@ -186,13 +183,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     selfOriginalSeat = viewModel.selfOriginalSeat;
     setTableCameraView();
     compassDisplay.update(viewModel);
-    discardPonds.setSeatDiscards(viewModel.seats);
     tableWall.setWallBreak(
       viewModel.wallBreak.brokenOriginalSeat,
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
-    seatHands.setSeatHands(viewModel.seats, viewModel.rulesetId);
+    const opponentDiscardFlyIns = seatHands.setSeatHands(
+      viewModel.seats,
+      viewModel.rulesetId,
+      viewModel.matchWallSeed,
+    );
+    discardPonds.setSeatDiscards(viewModel.seats, opponentDiscardFlyIns);
     seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
     // Resolved after both pools update above, since the anchor may point at either one.
     setLatestDiscardIndicatorAnchor(
@@ -203,9 +204,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
     const handSlotPoolSize = Math.max(viewModel.normalHandSize, viewModel.handTiles.length);
     handScreenUi.ensureHandSlotPoolCapacity(handSlotPoolSize);
-    handScreenUi.setHandTiles(viewModel.handTiles, viewModel.normalHandSize);
-    isHandHoverSuppressed = viewModel.isClaimWindowActive;
-    hoveredHandTileIndex = isHandHoverSuppressed ? undefined : hoveredHandTileIndex;
+    handScreenUi.setHandTiles(
+      viewModel.handTiles,
+      viewModel.normalHandSize,
+      viewModel.legalDiscardTileIds,
+    );
     handScreenUi.updateHover(hoveredHandTileIndex);
   }
 

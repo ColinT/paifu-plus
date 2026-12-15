@@ -21,6 +21,8 @@ import { getTileCatalogMembership, parseWireTileCatalog } from './parse-tile-id.
 
 export type MatchSnapshot = {
   readonly rulesetId: string;
+  /** Match wall shuffle seed (same value passed to deal generation). */
+  readonly matchWallSeed: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
   /** Ordered global tile ids allowed in this match (format manifest). */
@@ -47,6 +49,10 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
 
   return {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),
+    matchWallSeed: parseStringOrThrow(
+      record['matchWallSeed'],
+      'snapshot.matchWallSeed must be a string',
+    ),
     revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
     gamePhase: parseMatchGamePhase(record['gamePhase']),
     tileCatalog,

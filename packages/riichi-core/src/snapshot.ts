@@ -135,6 +135,7 @@ export function buildMatchSnapshotFromRecord(
 
   return {
     rulesetId,
+    matchWallSeed: record?.match.seed ?? '',
     revision,
     gamePhase,
     tileCatalog,

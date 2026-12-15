@@ -69,24 +69,19 @@ function getTableFeltEmissiveTint(isFullColor: boolean, tuning: TableLightingTun
   );
 }
 
-function getHandFaceEmissiveTint(isDiscardable: boolean): Color {
-  if (isDiscardable) {
-    return HAND_TILE_FACE_EMISSIVE_TINT.clone();
+function getTsumogiriEmissiveGain(): number {
+  return getTableDiscardAlignmentTuningValues().tsumogiriFaceEmissiveGain;
+}
+
+function scaleColorForTsumogiri(base: Color, isTsumogiri: boolean): Color {
+  if (!isTsumogiri) {
+    return base.clone();
   }
-  return HAND_TILE_FACE_DISABLED_TINT.clone();
+  return scaleHandTileColor(base, getTsumogiriEmissiveGain());
 }
 
 function getDiscardPondFaceEmissiveTint(isTsumogiri: boolean): Color {
-  const fullBrightnessTint = getHandFaceEmissiveTint(true);
-  if (!isTsumogiri) {
-    return fullBrightnessTint;
-  }
-  const faceGain = getTableDiscardAlignmentTuningValues().tsumogiriFaceEmissiveGain;
-  return new Color(
-    fullBrightnessTint.r * faceGain,
-    fullBrightnessTint.g * faceGain,
-    fullBrightnessTint.b * faceGain,
-  );
+  return scaleColorForTsumogiri(HAND_TILE_FACE_EMISSIVE_TINT, isTsumogiri);
 }
 
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
@@ -109,16 +104,17 @@ function scaleHandTileColor(base: Color, gain: number): Color {
   return new Color(base.r * gain, base.g * gain, base.b * gain);
 }
 
-export function getDiscardTileSideCaramelColor(): Color {
-  return HAND_TILE_SIDE_CARAMEL_COLOR.clone();
+export function getDiscardTileSideCaramelColor(isTsumogiri = false): Color {
+  return scaleColorForTsumogiri(HAND_TILE_SIDE_CARAMEL_COLOR, isTsumogiri);
 }
 
-export function getDiscardTileSideCreamColor(): Color {
-  return scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, HAND_TILE_SIDE_CREAM_GAIN);
+export function getDiscardTileSideCreamColor(isTsumogiri = false): Color {
+  const cream = scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, HAND_TILE_SIDE_CREAM_GAIN);
+  return scaleColorForTsumogiri(cream, isTsumogiri);
 }
 
-export function getHandTileFlatBackColor(): Color {
-  return HAND_TILE_BACK_COLOR.clone();
+export function getHandTileFlatBackColor(isTsumogiri = false): Color {
+  return scaleColorForTsumogiri(HAND_TILE_BACK_COLOR, isTsumogiri);
 }
 
 export function createHandTileBackMaterial(): StandardMaterial {
@@ -162,27 +158,15 @@ export function setTableFeltFaceMaterial(material: StandardMaterial, isFullColor
   material.update();
 }
 
-export function createHandTileFaceMaterial(
-  faceTexture: Texture,
-  isDiscardable: boolean,
-): StandardMaterial {
+export function createHandTileFaceMaterial(faceTexture: Texture): StandardMaterial {
   const material = new StandardMaterial();
   setUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
   setAlphaFromEmissiveTexture(material, faceTexture);
-  const emissiveTint = getHandFaceEmissiveTint(isDiscardable);
-  material.diffuse = emissiveTint.clone();
-  material.emissive = emissiveTint;
+  material.diffuse = HAND_TILE_FACE_EMISSIVE_TINT.clone();
+  material.emissive = HAND_TILE_FACE_EMISSIVE_TINT.clone();
   material.update();
   return material;
-}
-
-export function setHandTileFaceMaterial(material: StandardMaterial, isDiscardable: boolean): void {
-  setUnlitHandMaterial(material);
-  const emissiveTint = getHandFaceEmissiveTint(isDiscardable);
-  material.diffuse = emissiveTint.clone();
-  material.emissive = emissiveTint;
-  material.update();
 }
 
 export function createDiscardPondTileFaceMaterial(

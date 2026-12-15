@@ -15,6 +15,12 @@ export type TileMoveAnimator = {
     fromLocalPosition: Vec3,
     durationSeconds: number,
   ) => void;
+  /** Ease from the entity's current local position to `toLocalPosition`. */
+  readonly animateEntityTo: (
+    entity: Entity,
+    toLocalPosition: Vec3,
+    durationSeconds: number,
+  ) => void;
 };
 
 type InFlightTileMove = {
@@ -38,13 +44,16 @@ function lerp(fromValue: number, toValue: number, progress: number): number {
 export function createTileMoveAnimator(app: AppBase): TileMoveAnimator {
   const inFlightMoves: InFlightTileMove[] = [];
 
-  function animateEntityIn(entity: Entity, fromLocalPosition: Vec3, durationSeconds: number): void {
-    const toLocalPosition = entity.getLocalPosition().clone();
-    entity.setLocalPosition(fromLocalPosition);
+  function enqueueMove(
+    entity: Entity,
+    fromLocalPosition: Vec3,
+    toLocalPosition: Vec3,
+    durationSeconds: number,
+  ): void {
     const move: InFlightTileMove = {
       entity,
       fromLocalPosition: fromLocalPosition.clone(),
-      toLocalPosition,
+      toLocalPosition: toLocalPosition.clone(),
       durationSeconds,
       elapsedSeconds: 0,
     };
@@ -54,6 +63,17 @@ export function createTileMoveAnimator(app: AppBase): TileMoveAnimator {
     } else {
       inFlightMoves.push(move);
     }
+  }
+
+  function animateEntityIn(entity: Entity, fromLocalPosition: Vec3, durationSeconds: number): void {
+    const toLocalPosition = entity.getLocalPosition().clone();
+    entity.setLocalPosition(fromLocalPosition);
+    enqueueMove(entity, fromLocalPosition, toLocalPosition, durationSeconds);
+  }
+
+  function animateEntityTo(entity: Entity, toLocalPosition: Vec3, durationSeconds: number): void {
+    const fromLocalPosition = entity.getLocalPosition().clone();
+    enqueueMove(entity, fromLocalPosition, toLocalPosition, durationSeconds);
   }
 
   function updateInFlightMoves(deltaTimeSeconds: number): void {
@@ -75,5 +95,5 @@ export function createTileMoveAnimator(app: AppBase): TileMoveAnimator {
 
   app.on('update', updateInFlightMoves);
 
-  return { animateEntityIn };
+  return { animateEntityIn, animateEntityTo };
 }

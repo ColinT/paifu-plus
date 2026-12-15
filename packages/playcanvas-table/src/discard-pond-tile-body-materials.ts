@@ -27,9 +27,18 @@ export function createDiscardPondTileBodyMaterials(): DiscardPondTileBodyMateria
   };
 }
 
-export function setDiscardPondTileBodyMaterials(materials: DiscardPondTileBodyMaterials): void {
-  setHandTileSolidColorMaterial(materials.sideCaramelMaterial, getDiscardTileSideCaramelColor());
-  setHandTileSolidColorMaterial(materials.sideCreamMaterial, getDiscardTileSideCreamColor());
+export function setDiscardPondTileBodyMaterials(
+  materials: DiscardPondTileBodyMaterials,
+  isTsumogiri = false,
+): void {
+  setHandTileSolidColorMaterial(
+    materials.sideCaramelMaterial,
+    getDiscardTileSideCaramelColor(isTsumogiri),
+  );
+  setHandTileSolidColorMaterial(
+    materials.sideCreamMaterial,
+    getDiscardTileSideCreamColor(isTsumogiri),
+  );
 }
 
 export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
@@ -39,7 +48,10 @@ export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
   };
 }
 
-export function setSeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
-  setDiscardPondTileBodyMaterials(materials);
-  setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor());
+export function setSeatHandTileBodyMaterials(
+  materials: SeatHandTileBodyMaterials,
+  isTsumogiri = false,
+): void {
+  setDiscardPondTileBodyMaterials(materials, isTsumogiri);
+  setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor(isTsumogiri));
 }

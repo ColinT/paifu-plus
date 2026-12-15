@@ -117,6 +117,8 @@ export function createTableSeatOpenMelds(
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [meshInstance];
     }
+    const isTsumogiri = meldTile.isFaceDown === false && meldTile.isTsumogiri;
+    setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials, isTsumogiri);
     poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Assigned, faceMaterial };
   }
 

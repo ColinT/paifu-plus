@@ -8,7 +8,10 @@ import {
 } from 'playcanvas';
 import { OriginalSeat, type TileId } from '@paifu/game-protocol';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
-import { type DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
+import {
+  setDiscardPondTileBodyMaterials,
+  type DiscardPondTileBodyMaterials,
+} from './discard-pond-tile-body-materials.js';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -23,11 +26,13 @@ import {
   getDiscardPondTileLocalPosition,
 } from './table-world-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
+import type { OpponentDiscardFlyIn } from './create-table-seat-hands.js';
 import type { TableSeatView } from './table-view-model.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
+import { OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS } from './opponent-hand-discard-animation-tuning.js';
 
-/** Discarded tiles fly from the hand into the pond over this long, instead of snapping in. */
-const DISCARD_TILE_FLY_IN_DURATION_SECONDS = 0.35;
+/** Self-seat discards fly from the seat anchor center over this long, instead of snapping in. */
+const SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS = 0.35;
 
 type DiscardPondPoolSlot = {
   readonly originalSeat: OriginalSeat;
@@ -41,7 +46,10 @@ type DiscardPondPoolSlot = {
 };
 
 export type TableDiscardPondsSetup = {
-  readonly setSeatDiscards: (seats: readonly TableSeatView[]) => void;
+  readonly setSeatDiscards: (
+    seats: readonly TableSeatView[],
+    opponentDiscardFlyIns?: readonly OpponentDiscardFlyIn[],
+  ) => void;
   readonly latestDiscardIndicator: LatestDiscardIndicator;
   /** Read-only pool slot lookup for {@link setLatestDiscardIndicatorAnchor}. */
   readonly getDiscardPoolSlotEntity: (
@@ -128,7 +136,20 @@ export function createTableDiscardPonds(
     )?.entity;
   }
 
-  function setSeatDiscards(seats: readonly TableSeatView[]): void {
+  function getOpponentFlyIn(
+    opponentDiscardFlyIns: readonly OpponentDiscardFlyIn[] | undefined,
+    originalSeat: OriginalSeat,
+    discardIndex: number,
+  ): OpponentDiscardFlyIn | undefined {
+    return opponentDiscardFlyIns?.find(
+      (flyIn) => flyIn.originalSeat === originalSeat && flyIn.discardIndex === discardIndex,
+    );
+  }
+
+  function setSeatDiscards(
+    seats: readonly TableSeatView[],
+    opponentDiscardFlyIns?: readonly OpponentDiscardFlyIn[],
+  ): void {
     seats.forEach((seat) => {
       const originalSeat = seat.originalSeat;
       const seatPosition = getCompassSeatWorldPosition(originalSeat);
@@ -147,14 +168,26 @@ export function createTableDiscardPonds(
         poolSlot.tileId = discard.tileId;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
+        setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials, poolSlot.isTsumogiri);
         setDiscardTransform(poolSlot, originalSeat, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
         if (!wasAlreadyOnTable) {
-          const flyFromLocalPosition = new Vec3(0, poolSlot.entity.getLocalPosition().y, 0);
+          const opponentFlyIn = getOpponentFlyIn(
+            opponentDiscardFlyIns,
+            originalSeat,
+            discardIndex,
+          );
+          const flyFromLocalPosition =
+            opponentFlyIn?.fromLocalPosition ??
+            new Vec3(0, poolSlot.entity.getLocalPosition().y, 0);
+          const flyDurationSeconds =
+            opponentFlyIn !== undefined
+              ? OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS
+              : SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS;
           tileMoveAnimator.animateEntityIn(
             poolSlot.entity,
             flyFromLocalPosition,
-            DISCARD_TILE_FLY_IN_DURATION_SECONDS,
+            flyDurationSeconds,
           );
         }
       });
