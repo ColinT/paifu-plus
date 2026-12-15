@@ -78,14 +78,15 @@ function getTableOpenMeldTileForAnkanTile(
   };
 }
 
+/**
+ * Chi/Pon/Daiminkan all map one-tile-at-a-time the same way; the wire parser has already
+ * validated each kind's tile count and origin composition (see `parse-player.ts`'s
+ * `validateMeldedTileOriginCounts`), so this never needs to re-check that shape itself.
+ */
 function mapChiPonOrDaiminkanMeldToTableOpenMeld(
   meld: Meld,
-  expectedTileCount: number,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeld | null {
-  if (meld.tiles.length !== expectedTileCount) {
-    return null;
-  }
   const tiles: TableOpenMeldTile[] = [];
   for (const meldedTile of meld.tiles) {
     const tableTile = getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode);
@@ -97,15 +98,20 @@ function mapChiPonOrDaiminkanMeldToTableOpenMeld(
   return { kind: meld.kind, tiles };
 }
 
+/**
+ * The wire parser has already validated that an ankan meld has exactly 4 from-hand tiles (see
+ * `parse-player.ts`'s `validateMeldedTileOriginCounts`), so a tile with any other origin here
+ * means the parser's own validation is broken, not a valid state for this function to handle
+ * gracefully.
+ */
 function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
-  if (meld.tiles.length !== 4) {
-    return null;
-  }
   const tiles: TableOpenMeldTile[] = [];
   for (let tileIndex = 0; tileIndex < meld.tiles.length; tileIndex += 1) {
     const meldedTile = meld.tiles[tileIndex]!;
     if (meldedTile.origin !== MeldedTileOrigin.FromHand) {
-      return null;
+      throw new Error(
+        'ankan meld tile must be from hand; the wire parser should have rejected this',
+      );
     }
     if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
       return null;
@@ -123,20 +129,22 @@ function mapAnkanMeldToTableOpenMeld(meld: Meld): TableOpenMeld | null {
 /**
  * Kakan's first 3 tiles are the frozen original pon (2×from-hand + 1×from-discard, in whatever
  * order the ruleset placed them); the 4th is the later-added tile, rendered stacked above the
- * called tile from that embedded pon instead of taking its own row slot.
+ * called tile from that embedded pon instead of taking its own row slot. The wire parser has
+ * already validated this exact composition (see `parse-player.ts`'s
+ * `validateMeldedTileOriginCounts`), so a mismatch here means the parser's own validation is
+ * broken, not a valid state for this function to handle gracefully.
  */
 function mapKakanMeldToTableOpenMeld(
   meld: Meld,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeld | null {
-  if (meld.tiles.length !== 4) {
-    return null;
-  }
   const calledIndex = meld.tiles
     .slice(0, 3)
     .findIndex((meldedTile) => meldedTile.origin === MeldedTileOrigin.FromDiscard);
   if (calledIndex < 0) {
-    return null;
+    throw new Error(
+      'kakan meld must have exactly one from-discard tile among its first 3; the wire parser should have rejected this',
+    );
   }
   const ponTiles: TableOpenMeldTile[] = [];
   for (let tileIndex = 0; tileIndex < 3; tileIndex += 1) {
@@ -148,7 +156,9 @@ function mapKakanMeldToTableOpenMeld(
   }
   const addedMeldedTile = meld.tiles[3]!;
   if (addedMeldedTile.origin !== MeldedTileOrigin.Added) {
-    return null;
+    throw new Error(
+      "kakan meld's 4th tile must be added; the wire parser should have rejected this",
+    );
   }
   if (addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return null;
@@ -171,9 +181,8 @@ function mapWireMeldToTableOpenMeld(
   switch (meld.kind) {
     case MeldKind.Chi:
     case MeldKind.Pon:
-      return mapChiPonOrDaiminkanMeldToTableOpenMeld(meld, 3, tilePlacementMode);
     case MeldKind.Daiminkan:
-      return mapChiPonOrDaiminkanMeldToTableOpenMeld(meld, 4, tilePlacementMode);
+      return mapChiPonOrDaiminkanMeldToTableOpenMeld(meld, tilePlacementMode);
     case MeldKind.Ankan:
       return mapAnkanMeldToTableOpenMeld(meld);
     case MeldKind.Kakan:
