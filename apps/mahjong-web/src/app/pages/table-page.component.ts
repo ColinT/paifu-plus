@@ -83,28 +83,60 @@ export class TablePageComponent implements AfterViewInit {
     return actions;
   });
 
+  /**
+   * Ankan/Kakan are self-declared on the player's own turn (an alternative to discarding), not
+   * claimed from another seat's discard — offered whenever legal during `Discard` phase on the
+   * self seat, same turn as the discard-tile hand interaction.
+   */
+  readonly selfKanActions = computed((): readonly GameAction[] => {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
+      return [];
+    }
+    if (matchHand.kyoku.turnOriginalSeat !== matchHand.selfOriginalSeat) {
+      return [];
+    }
+    return matchHand.legalActions.filter(
+      (action) => action.kind === GameActionKind.Ankan || action.kind === GameActionKind.Kakan,
+    );
+  });
+
   readonly claimActionTrackKey = getClaimActionTrackKey;
   readonly gameActionKind = GameActionKind;
 
-  /** True for the only kinds `claimWindowActions` ever offers besides Pass — see its filter. */
-  isMeldClaimAction(
-    action: GameAction,
-  ): action is Extract<
+  /** True for every meld-forming action kind these action bars render as a row of tiles. */
+  isMeldFormingAction(action: GameAction): action is Extract<
     GameAction,
-    { kind: GameActionKind.Pon | GameActionKind.Chi | GameActionKind.Daiminkan }
+    {
+      kind:
+        | GameActionKind.Pon
+        | GameActionKind.Chi
+        | GameActionKind.Ankan
+        | GameActionKind.Daiminkan
+        | GameActionKind.Kakan;
+    }
   > {
     return (
       action.kind === GameActionKind.Pon ||
       action.kind === GameActionKind.Chi ||
-      action.kind === GameActionKind.Daiminkan
+      action.kind === GameActionKind.Ankan ||
+      action.kind === GameActionKind.Daiminkan ||
+      action.kind === GameActionKind.Kakan
     );
   }
 
   /** The server already resolved the resulting meld's tile shape — see `GameActionMeldTile`. */
-  getMeldTilesForClaimAction(
+  getMeldTilesForAction(
     action: Extract<
       GameAction,
-      { kind: GameActionKind.Pon | GameActionKind.Chi | GameActionKind.Daiminkan }
+      {
+        kind:
+          | GameActionKind.Pon
+          | GameActionKind.Chi
+          | GameActionKind.Ankan
+          | GameActionKind.Daiminkan
+          | GameActionKind.Kakan;
+      }
     >,
   ): readonly GameActionMeldTile[] {
     return action.tiles;
@@ -151,6 +183,10 @@ export class TablePageComponent implements AfterViewInit {
   }
 
   onClaimAction(action: GameAction): void {
-    this.room.submitClaimAction(action);
+    this.room.submitGameAction(action);
+  }
+
+  onSelfKanAction(action: GameAction): void {
+    this.room.submitGameAction(action);
   }
 }

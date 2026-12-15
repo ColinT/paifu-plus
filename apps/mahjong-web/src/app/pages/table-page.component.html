@@ -16,8 +16,36 @@
         >
           @if (action.kind === gameActionKind.Pass) {
             <span class="claim-pass-icon" aria-hidden="true"></span>
-          } @else if (isMeldClaimAction(action)) {
-            @for (meldTile of getMeldTilesForClaimAction(action); track $index) {
+          } @else if (isMeldFormingAction(action)) {
+            @for (meldTile of getMeldTilesForAction(action); track $index) {
+              <span class="claim-tile">
+                <span
+                  class="claim-tile-face"
+                  [style.background-image]="
+                    'url(' + getTileFaceImageUrl(meldTile.tileId) + '), url(/tiles/front.svg)'
+                  "
+                ></span>
+                @if (meldTile.isCalledTile) {
+                  <span class="claim-tile-called-indicator" aria-hidden="true"></span>
+                }
+              </span>
+            }
+          }
+        </button>
+      }
+    </div>
+  }
+  @if (selfKanActions().length > 0) {
+    <div class="claim-actions" role="toolbar" aria-label="Self-declared kan">
+      @for (action of selfKanActions(); track claimActionTrackKey(action)) {
+        <button
+          type="button"
+          class="claim-action"
+          (click)="onSelfKanAction(action)"
+          [attr.aria-label]="action.kind"
+        >
+          @if (isMeldFormingAction(action)) {
+            @for (meldTile of getMeldTilesForAction(action); track $index) {
               <span class="claim-tile">
                 <span
                   class="claim-tile-face"
