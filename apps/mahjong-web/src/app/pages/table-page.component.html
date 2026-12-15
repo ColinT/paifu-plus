@@ -17,11 +17,13 @@
           @if (action.kind === gameActionKind.Pass) {
             <span class="claim-pass-icon" aria-hidden="true"></span>
           } @else if (isMeldFormingAction(action)) {
-            @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
-              <ng-container
-                *ngTemplateOutlet="meldPreviewSlotTemplate; context: { $implicit: slot }"
-              ></ng-container>
-            }
+            <span class="claim-meld-tiles">
+              @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
+                <ng-container
+                  *ngTemplateOutlet="meldPreviewSlotTemplate; context: { $implicit: slot }"
+                ></ng-container>
+              }
+            </span>
           }
         </button>
       }
@@ -37,11 +39,13 @@
           [attr.aria-label]="action.kind"
         >
           @if (isMeldFormingAction(action)) {
-            @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
-              <ng-container
-                *ngTemplateOutlet="meldPreviewSlotTemplate; context: { $implicit: slot }"
-              ></ng-container>
-            }
+            <span class="claim-meld-tiles">
+              @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
+                <ng-container
+                  *ngTemplateOutlet="meldPreviewSlotTemplate; context: { $implicit: slot }"
+                ></ng-container>
+              }
+            </span>
           }
         </button>
       }

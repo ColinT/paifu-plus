@@ -57,11 +57,8 @@
 
 .claim-action {
   display: flex;
-  /* Bottom-align every tile/slot in the row — the called tile (and a kakan stack) are shorter
-    than an upright tile's footprint once rotated, so this keeps their near edge flush with the
-    other tiles', matching the table render. */
-  align-items: flex-end;
-  gap: 0;
+  align-items: center;
+  gap: 0.2rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 0.35rem;
@@ -76,6 +73,16 @@
 
 .claim-action-pass {
   padding: 0.55rem 0.9rem;
+}
+
+/* Bottom-align every tile/slot in the resolved meld — the called tile (and a kakan stack) are
+  shorter than an upright tile's footprint once rotated, so this keeps their near edge flush
+  with the other tiles', matching the table render. No gap: the tiles sit flush against each
+  other, same as on the table. */
+.claim-meld-tiles {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
 }
 
 /* Same two-layer (face symbol over tile body) image technique as the paifu-plus log viewer. */
