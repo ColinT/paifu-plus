@@ -104,6 +104,34 @@
   border-radius: 1px;
 }
 
+/* Flat 2D copy of the 3D table's `TableOpenMeldTileOrientation.CalledInPlane` — the called tile
+  is rotated in-plane to mark it as the claimed discard, same as the table render. */
+.claim-tile-rotated .claim-tile-face {
+  transform: rotate(90deg);
+}
+
+/* Kakan preview: the called tile and its added (4th) tile occupy one slot, with the added tile
+  layered above and to the side of the called tile — a flattened 2D stand-in for the table
+  render's flat tile placed beside the called tile toward the table center. */
+.claim-tile-stack {
+  position: relative;
+  display: inline-flex;
+  width: 33px;
+  height: 44px;
+}
+
+.claim-tile-stack .claim-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.claim-tile-stack .claim-tile-added {
+  top: -0.55rem;
+  left: 0.4rem;
+  z-index: 1;
+}
+
 /* Non-tile "no call" icon for Pass: a plain forbidden-sign circle, not text. */
 .claim-pass-icon {
   display: block;

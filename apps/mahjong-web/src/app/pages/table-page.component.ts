@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   GameActionKind,
   KyokuTurnPhase,
@@ -23,9 +24,25 @@ import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
+
+/** A slot in a meld-preview row: one tile, or (kakan only) the called tile with the added tile
+ * layered on top of it — the same pairing the 3D table render places beside each other. */
+export enum MeldPreviewSlotKind {
+  Single = 'single',
+  CalledWithAdded = 'calledWithAdded',
+}
+
+export type MeldPreviewSlot =
+  | { readonly kind: MeldPreviewSlotKind.Single; readonly tile: GameActionMeldTile }
+  | {
+      readonly kind: MeldPreviewSlotKind.CalledWithAdded;
+      readonly calledTile: GameActionMeldTile;
+      readonly addedTile: GameActionMeldTile;
+    };
+
 @Component({
   selector: 'app-table',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
@@ -140,6 +157,42 @@ export class TablePageComponent implements AfterViewInit {
     >,
   ): readonly GameActionMeldTile[] {
     return action.tiles;
+  }
+
+  readonly meldPreviewSlotKind = MeldPreviewSlotKind;
+
+  /**
+   * Lays the resolved meld's tiles out for preview: every tile gets its own slot except kakan's
+   * added tile, which pairs with the called tile it upgrades (table render places it flat
+   * beside the called tile; the 2D preview layers it on top of the called tile instead).
+   */
+  getMeldPreviewSlotsForAction(
+    action: Extract<
+      GameAction,
+      {
+        kind:
+          | GameActionKind.Pon
+          | GameActionKind.Chi
+          | GameActionKind.Ankan
+          | GameActionKind.Daiminkan
+          | GameActionKind.Kakan;
+      }
+    >,
+  ): readonly MeldPreviewSlot[] {
+    const tiles = this.getMeldTilesForAction(action);
+    const addedTile = tiles.find((tile) => tile.isAddedTile);
+    const slots: MeldPreviewSlot[] = [];
+    for (const tile of tiles) {
+      if (tile.isAddedTile) {
+        continue;
+      }
+      if (addedTile !== undefined && tile.isCalledTile) {
+        slots.push({ kind: MeldPreviewSlotKind.CalledWithAdded, calledTile: tile, addedTile });
+      } else {
+        slots.push({ kind: MeldPreviewSlotKind.Single, tile });
+      }
+    }
+    return slots;
   }
 
   getTileFaceImageUrl(tileId: TileId): string {
