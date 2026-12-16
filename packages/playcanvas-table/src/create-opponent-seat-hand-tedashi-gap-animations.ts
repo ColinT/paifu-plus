@@ -33,12 +33,11 @@ type OpponentSeatHandTedashiGapAnimationsDependencies = {
     isTsumoLayout: boolean,
     normalHandSize: number,
   ) => Vec3;
-  readonly getHandTileLocalPosition: (
+  readonly getHandTileLocalPositionForNormalLayout: (
     originalSeat: OriginalSeat,
     seatPosition: Vec3,
     concealedTileIndex: number,
     concealedTileCount: number,
-    gapAnimation: OpponentTedashiGapAnimation | undefined,
     isTsumoLayout: boolean,
     normalHandSize: number,
   ) => Vec3;
@@ -85,12 +84,11 @@ export function createOpponentSeatHandTedashiGapAnimations(
       if (entity === undefined || !entity.enabled) {
         return;
       }
-      const collapseTarget = dependencies.getHandTileLocalPosition(
+      const collapseTarget = dependencies.getHandTileLocalPositionForNormalLayout(
         originalSeat,
         seatPosition,
         concealedTileIndex,
         concealedHand.length,
-        undefined,
         isTsumoLayout,
         gapAnimation.normalHandSize,
       );

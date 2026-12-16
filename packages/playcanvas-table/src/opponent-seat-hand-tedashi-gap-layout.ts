@@ -14,6 +14,28 @@ export type OpponentTedashiGapAnimation = {
   phaseElapsedSeconds: number;
 };
 
+export enum SeatHandLayoutKind {
+  Normal = 'normal',
+  TedashiHold = 'tedashi_hold',
+}
+
+export type SeatHandLayoutPlacement =
+  | { readonly kind: SeatHandLayoutKind.Normal; readonly concealedTileCount: number }
+  | {
+      readonly kind: SeatHandLayoutKind.TedashiHold;
+      readonly gapAnimation: OpponentTedashiGapAnimation;
+    };
+
+export function getSeatHandLayoutPlacement(
+  gapAnimation: OpponentTedashiGapAnimation | undefined,
+  concealedTileCount: number,
+): SeatHandLayoutPlacement {
+  if (gapAnimation?.phase === OpponentTedashiGapPhase.Hold) {
+    return { kind: SeatHandLayoutKind.TedashiHold, gapAnimation };
+  }
+  return { kind: SeatHandLayoutKind.Normal, concealedTileCount };
+}
+
 export function getIsTsumoLayoutForSeatHand(
   layoutSlotCount: number,
   openMeldTileCount: number,
@@ -23,38 +45,13 @@ export function getIsTsumoLayoutForSeatHand(
   return layoutSlotCount + openMeldTileCount >= normalHandSize && !isAwaitingDiscardAfterCall;
 }
 
-export function getOpponentSeatHandLayoutSlotIndexForConcealedTile(
+/** Layout index while the phantom gap is held open (caller must pass a hold-phase animation). */
+export function getOpponentSeatHandLayoutSlotIndexForTedashiHold(
   concealedTileIndex: number,
-  gapAnimation: OpponentTedashiGapAnimation | undefined,
+  holdGapAnimation: OpponentTedashiGapAnimation,
 ): number {
-  if (gapAnimation === undefined || gapAnimation.phase !== OpponentTedashiGapPhase.Hold) {
-    return concealedTileIndex;
-  }
-  if (concealedTileIndex < gapAnimation.gapSlotIndex) {
+  if (concealedTileIndex < holdGapAnimation.gapSlotIndex) {
     return concealedTileIndex;
   }
   return concealedTileIndex + 1;
-}
-
-export function getOpponentSeatHandLayoutSlotCount(
-  concealedTileCount: number,
-  gapAnimation: OpponentTedashiGapAnimation | undefined,
-): number {
-  if (gapAnimation === undefined) {
-    return concealedTileCount;
-  }
-  if (gapAnimation.phase === OpponentTedashiGapPhase.Hold) {
-    return gapAnimation.displaySlotCount;
-  }
-  return gapAnimation.finalSlotCount;
-}
-
-/** Gap animation mid-collapse is omitted from layout so tiles stay on pre-collapse targets. */
-export function getActiveOpponentTedashiGapAnimation(
-  gapAnimation: OpponentTedashiGapAnimation | undefined,
-): OpponentTedashiGapAnimation | undefined {
-  if (gapAnimation?.phase === OpponentTedashiGapPhase.Collapse) {
-    return undefined;
-  }
-  return gapAnimation;
 }

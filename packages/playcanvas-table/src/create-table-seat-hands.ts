@@ -14,12 +14,12 @@ import {
 import { createOpponentSeatHandTedashiGapAnimations } from './create-opponent-seat-hand-tedashi-gap-animations.js';
 import type { OpponentDiscardFlyIn } from './opponent-discard-fly-in.js';
 import {
-  getActiveOpponentTedashiGapAnimation,
   getIsTsumoLayoutForSeatHand,
-  getOpponentSeatHandLayoutSlotCount,
-  getOpponentSeatHandLayoutSlotIndexForConcealedTile,
+  getOpponentSeatHandLayoutSlotIndexForTedashiHold,
+  getSeatHandLayoutPlacement,
   OpponentTedashiGapPhase,
-  type OpponentTedashiGapAnimation,
+  SeatHandLayoutKind,
+  type SeatHandLayoutPlacement,
 } from './opponent-seat-hand-tedashi-gap-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
@@ -124,16 +124,25 @@ export function createTableSeatHands(
     originalSeat: OriginalSeat,
     seatPosition: Vec3,
     concealedTileIndex: number,
-    concealedTileCount: number,
-    gapAnimation: OpponentTedashiGapAnimation | undefined,
+    layout: SeatHandLayoutPlacement,
     isTsumoLayout: boolean,
     normalHandSize: number,
   ): Vec3 {
-    const layoutSlotCount = getOpponentSeatHandLayoutSlotCount(concealedTileCount, gapAnimation);
-    const layoutSlotIndex = getOpponentSeatHandLayoutSlotIndexForConcealedTile(
-      concealedTileIndex,
-      gapAnimation,
-    );
+    let layoutSlotCount: number;
+    let layoutSlotIndex: number;
+    switch (layout.kind) {
+      case SeatHandLayoutKind.Normal:
+        layoutSlotCount = layout.concealedTileCount;
+        layoutSlotIndex = concealedTileIndex;
+        break;
+      case SeatHandLayoutKind.TedashiHold:
+        layoutSlotCount = layout.gapAnimation.displaySlotCount;
+        layoutSlotIndex = getOpponentSeatHandLayoutSlotIndexForTedashiHold(
+          concealedTileIndex,
+          layout.gapAnimation,
+        );
+        break;
+    }
     return getSeatHandTileLocalPosition(
       seatPosition,
       originalSeat,
@@ -144,13 +153,30 @@ export function createTableSeatHands(
     );
   }
 
+  function getHandTileLocalPositionForNormalLayout(
+    originalSeat: OriginalSeat,
+    seatPosition: Vec3,
+    concealedTileIndex: number,
+    concealedTileCount: number,
+    isTsumoLayout: boolean,
+    normalHandSize: number,
+  ): Vec3 {
+    return getHandTileLocalPosition(
+      originalSeat,
+      seatPosition,
+      concealedTileIndex,
+      { kind: SeatHandLayoutKind.Normal, concealedTileCount },
+      isTsumoLayout,
+      normalHandSize,
+    );
+  }
+
   function setHandTransform(
     poolSlot: SeatHandPoolSlot,
     originalSeat: OriginalSeat,
     seatPosition: Vec3,
     concealedTileIndex: number,
-    concealedTileCount: number,
-    gapAnimation: OpponentTedashiGapAnimation | undefined,
+    layout: SeatHandLayoutPlacement,
     isTsumoLayout: boolean,
     normalHandSize: number,
   ): void {
@@ -159,8 +185,7 @@ export function createTableSeatHands(
         originalSeat,
         seatPosition,
         concealedTileIndex,
-        concealedTileCount,
-        gapAnimation,
+        layout,
         isTsumoLayout,
         normalHandSize,
       ),
@@ -204,7 +229,7 @@ export function createTableSeatHands(
         isTsumoLayout,
         normalHandSize,
       ),
-    getHandTileLocalPosition,
+    getHandTileLocalPositionForNormalLayout,
     getPoolSlotEntity: (originalSeat, slotIndex) =>
       ensurePoolSlot(originalSeat, slotIndex).entity,
   });
@@ -258,40 +283,41 @@ export function createTableSeatHands(
       }
 
       const currentGapAnimation = tedashiGapAnimations.getGapAnimation(originalSeat);
-      const activeGapAnimationForLayout =
-        getActiveOpponentTedashiGapAnimation(currentGapAnimation);
+      const layoutPlacement = getSeatHandLayoutPlacement(currentGapAnimation, concealedTileCount);
       const layoutIsTsumo = getIsTsumoLayoutForSeatHand(
-        getOpponentSeatHandLayoutSlotCount(concealedTileCount, activeGapAnimationForLayout),
+        concealedTileCount,
         openMeldTileCount,
         normalHandSize,
         seat.isAwaitingDiscardAfterCall,
       );
-      const useStoredTsumoLayout =
-        activeGapAnimationForLayout !== undefined &&
-        activeGapAnimationForLayout.phase === OpponentTedashiGapPhase.Hold;
+      const isTsumoLayoutForPlacement =
+        layoutPlacement.kind === SeatHandLayoutKind.TedashiHold
+          ? layoutPlacement.gapAnimation.isTsumoLayout
+          : layoutIsTsumo;
+      const isGapCollapseInProgress =
+        currentGapAnimation?.phase === OpponentTedashiGapPhase.Collapse;
 
       concealedHand.forEach((concealedSlot, concealedTileIndex) => {
         const poolSlot = ensurePoolSlot(originalSeat, concealedTileIndex);
         const wasAlreadyInHand = poolSlot.entity.enabled;
         setConcealedSlotToPoolSlot(poolSlot, concealedSlot);
         poolSlot.entity.enabled = true;
-        const isTsumoLayout = useStoredTsumoLayout
-          ? activeGapAnimationForLayout!.isTsumoLayout
-          : layoutIsTsumo;
-        if (currentGapAnimation?.phase !== OpponentTedashiGapPhase.Collapse) {
+        if (!isGapCollapseInProgress) {
           setHandTransform(
             poolSlot,
             originalSeat,
             seatPosition,
             concealedTileIndex,
-            concealedTileCount,
-            activeGapAnimationForLayout,
-            isTsumoLayout,
+            layoutPlacement,
+            isTsumoLayoutForPlacement,
             normalHandSize,
           );
         }
         syncSlotTexture(poolSlot);
-        if (!wasAlreadyInHand && activeGapAnimationForLayout === undefined) {
+        if (
+          !wasAlreadyInHand &&
+          layoutPlacement.kind === SeatHandLayoutKind.Normal
+        ) {
           const drawFromLocalPosition = getWallTileLocalPosition(
             seatPosition,
             DRAW_SOURCE_WALL_STACK_INDEX,
