@@ -1,4 +1,5 @@
-import { Color, CULLFACE_FRONT, Entity, MeshInstance, type AppBase } from 'playcanvas';
+import { Color, CULLFACE_FRONT, Entity, MeshInstance, type GraphicsDevice } from 'playcanvas';
+import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
 import { createSquareBipyramidIndicatorMesh } from './create-square-bipyramid-indicator-mesh.js';
 import { createHandTileSolidColorMaterial } from './hand-tile-materials.js';
 import { getRgbColorFromHsv } from './hsv-color.js';
@@ -46,6 +47,7 @@ const LATEST_DISCARD_INDICATOR_TUNING: LatestDiscardIndicatorTuning = {
 
 export type LatestDiscardIndicator = {
   readonly entity: Entity;
+  readonly destroy: () => void;
 };
 
 /**
@@ -58,7 +60,10 @@ export type LatestDiscardIndicator = {
  * toggling {@link Entity.enabled}; this factory only builds the mesh, material, entity, and
  * bobbing motion.
  */
-export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicator {
+export function createLatestDiscardIndicator(
+  graphicsDevice: GraphicsDevice,
+  applicationUpdate: PlayCanvasApplicationUpdateObservable,
+): LatestDiscardIndicator {
   const tuning = LATEST_DISCARD_INDICATOR_TUNING;
   const material = createHandTileSolidColorMaterial(
     getRgbColorFromHsv(tuning.hueDegrees, tuning.saturationFraction, tuning.valueFraction),
@@ -73,12 +78,12 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
   entity.enabled = false;
 
   const mesh = createSquareBipyramidIndicatorMesh(
-    app.graphicsDevice,
+    graphicsDevice,
     DISCARD_TILE_WORLD_WIDTH * tuning.widthFraction,
     DISCARD_TILE_WORLD_WIDTH * tuning.heightFraction,
   );
   const outlineMesh = createSquareBipyramidIndicatorMesh(
-    app.graphicsDevice,
+    graphicsDevice,
     DISCARD_TILE_WORLD_WIDTH * tuning.widthFraction * (1 + OUTLINE_SCALE_FRACTION),
     DISCARD_TILE_WORLD_WIDTH * tuning.heightFraction * (1 + OUTLINE_SCALE_FRACTION),
   );
@@ -99,9 +104,12 @@ export function createLatestDiscardIndicator(app: AppBase): LatestDiscardIndicat
     const bobOffset = bobAmplitude * Math.sin(elapsedSeconds * tuning.bobAngularSpeed);
     entity.setLocalPosition(0, baseFloatHeight + bobOffset, 0);
   }
-  app.on('update', handleUpdate);
+  const applicationUpdateSubscription = applicationUpdate.subscribe(handleUpdate);
 
   return {
     entity,
+    destroy: () => {
+      applicationUpdateSubscription.unsubscribe();
+    },
   };
 }

@@ -29,6 +29,7 @@ import {
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 import type { TableSeatView } from './table-view-model.js';
+import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
 import { getWallTileLocalPosition, WallTileLayer } from './wall-placement.js';
 
@@ -64,6 +65,7 @@ export type TableSeatHandsSetup = {
 };
 
 export function createTableSeatHands(
+  applicationUpdate: PlayCanvasApplicationUpdateObservable,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedHandMeshes: SharedSeatHandTileMeshes,
@@ -184,6 +186,7 @@ export function createTableSeatHands(
   }
 
   const tedashiGapAnimations = createOpponentSeatHandTedashiGapAnimations({
+    applicationUpdate,
     tileMoveAnimator,
     getDiscardFlyFromLocalPosition: (
       originalSeat,
