@@ -28,9 +28,6 @@ import { getTableLightingTuningValues } from './hand-tile-materials.js';
 import type { TableHandTile } from './table-view-model.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
 
-/** Slight dim for tiles that cannot be discarded this turn (face stays full color). */
-const HAND_TILE_NON_DISCARDABLE_OPACITY = 0.88;
-
 /** A newly drawn hand tile flies in from further along the player's right over this long. */
 const HAND_UI_DRAWN_TILE_FLY_IN_DURATION_SECONDS = 0.35;
 /** Starting offset (screen px, further player-right) for a newly drawn hand tile's fly-in. */
@@ -43,13 +40,16 @@ type HandScreenPoolSlot = {
   readonly tileEntity: Entity;
   isActive: boolean;
   tileId: TileId | undefined;
-  isDiscardable: boolean;
 };
 
 export type HandScreenUiSetup = {
   /** Grows the slot pool to at least {@link handSlotPoolSize}; never shrinks. */
   readonly ensureHandSlotPoolCapacity: (handSlotPoolSize: number) => void;
-  readonly setHandTiles: (handTiles: readonly TableHandTile[], normalHandSize: number) => void;
+  readonly setHandTiles: (
+    handTiles: readonly TableHandTile[],
+    normalHandSize: number,
+    legalDiscardTileIds: readonly TileId[],
+  ) => void;
   readonly updateHover: (hoveredHandTileIndex: number | undefined) => void;
   readonly setHandUiAppearance: () => void;
 };
@@ -74,6 +74,8 @@ export function createHandScreenUi(
     priority: 0,
   });
   application.root.addChild(screenEntity);
+
+  let legalDiscardTiles = new Set<TileId>();
 
   const createPoolSlot = (handTileIndex: number): HandScreenPoolSlot => {
     const slotEntity = new Entity(`hand-slot-${handTileIndex}`);
@@ -107,7 +109,6 @@ export function createHandScreenUi(
       tileEntity,
       isActive: false,
       tileId: undefined,
-      isDiscardable: false,
     };
 
     const slotElement = slotEntity.element;
@@ -122,10 +123,11 @@ export function createHandScreenUi(
         handlers.onHoverHandTileIndex(undefined);
       });
       slotElement.on(ElementComponent.EVENT_MOUSEDOWN, () => {
-        if (!poolSlot.isActive || !poolSlot.isDiscardable || poolSlot.tileId === undefined) {
+        const tileId = poolSlot.tileId;
+        if (!poolSlot.isActive || tileId === undefined || !legalDiscardTiles.has(tileId)) {
           return;
         }
-        handlers.onDiscardTileId(poolSlot.tileId);
+        handlers.onDiscardTileId(tileId);
       });
     }
 
@@ -156,7 +158,12 @@ export function createHandScreenUi(
     tileElement.texture = tileTextureCache.getLoadedHandSprite(tileId);
   };
 
-  const setHandTiles = (handTiles: readonly TableHandTile[], normalHandSize: number): void => {
+  const setHandTiles = (
+    handTiles: readonly TableHandTile[],
+    normalHandSize: number,
+    legalDiscardTileIds: readonly TileId[],
+  ): void => {
+    legalDiscardTiles = new Set(legalDiscardTileIds);
     const centerPositionsPx = getHandUiSlotCenterPositionsPx(handTiles, normalHandSize);
     handTiles.forEach((handTile, index) => {
       const poolSlot = pool[index];
@@ -166,7 +173,6 @@ export function createHandScreenUi(
       const wasAlreadyActive = poolSlot.isActive;
       poolSlot.isActive = true;
       poolSlot.tileId = handTile.tileId;
-      poolSlot.isDiscardable = handTile.isDiscardable;
       poolSlot.slotEntity.enabled = true;
       poolSlot.slotEntity.setLocalPosition(
         centerPositionsPx[index] ?? 0,
@@ -184,10 +190,6 @@ export function createHandScreenUi(
           ),
           HAND_UI_DRAWN_TILE_FLY_IN_DURATION_SECONDS,
         );
-      }
-      const tileElement = poolSlot.tileEntity.element;
-      if (tileElement !== undefined) {
-        tileElement.opacity = handTile.isDiscardable ? 1 : HAND_TILE_NON_DISCARDABLE_OPACITY;
       }
       applyTileTexture(poolSlot);
     });
@@ -210,11 +212,20 @@ export function createHandScreenUi(
         continue;
       }
       const isHovered = poolSlot.handTileIndex === hoveredHandTileIndex;
-      const lift = isHovered ? HAND_UI_HOVER_LIFT_PX : 0;
+      let lift: number;
+      if (isHovered) {
+        lift = HAND_UI_HOVER_LIFT_PX;
+      } else {
+        lift = 0;
+      }
       poolSlot.tileEntity.setLocalPosition(0, lift, 0);
       const tileElement = poolSlot.tileEntity.element;
       if (tileElement !== undefined) {
-        tileElement.drawOrder = isHovered ? 1000 + poolSlot.handTileIndex : poolSlot.handTileIndex;
+        if (isHovered) {
+          tileElement.drawOrder = 1000 + poolSlot.handTileIndex;
+        } else {
+          tileElement.drawOrder = poolSlot.handTileIndex;
+        }
       }
     }
     screenEntity.screen?.syncDrawOrder();
@@ -229,8 +240,7 @@ export function createHandScreenUi(
         continue;
       }
       tileElement.color = tint;
-      const baseOpacity = poolSlot.isDiscardable ? 1 : HAND_TILE_NON_DISCARDABLE_OPACITY;
-      tileElement.opacity = baseOpacity * tuning.handUiOpacity;
+      tileElement.opacity = tuning.handUiOpacity;
     }
   }
 

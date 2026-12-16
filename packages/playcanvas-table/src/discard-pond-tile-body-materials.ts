@@ -6,6 +6,9 @@ import {
   getDiscardTileSideCaramelColor,
   getDiscardTileSideCreamColor,
   getHandTileFlatBackColor,
+  getTsumogiriDiscardTileFlatBackColor,
+  getTsumogiriDiscardTileSideCaramelColor,
+  getTsumogiriDiscardTileSideCreamColor,
   setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
 
@@ -32,6 +35,19 @@ export function setDiscardPondTileBodyMaterials(materials: DiscardPondTileBodyMa
   setHandTileSolidColorMaterial(materials.sideCreamMaterial, getDiscardTileSideCreamColor());
 }
 
+export function setTsumogiriDiscardPondTileBodyMaterials(
+  materials: DiscardPondTileBodyMaterials,
+): void {
+  setHandTileSolidColorMaterial(
+    materials.sideCaramelMaterial,
+    getTsumogiriDiscardTileSideCaramelColor(),
+  );
+  setHandTileSolidColorMaterial(
+    materials.sideCreamMaterial,
+    getTsumogiriDiscardTileSideCreamColor(),
+  );
+}
+
 export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
   return {
     ...createDiscardPondTileBodyMaterials(),
@@ -42,4 +58,9 @@ export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
 export function setSeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
   setDiscardPondTileBodyMaterials(materials);
   setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor());
+}
+
+export function setTsumogiriSeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
+  setTsumogiriDiscardPondTileBodyMaterials(materials);
+  setHandTileSolidColorMaterial(materials.flatBackMaterial, getTsumogiriDiscardTileFlatBackColor());
 }

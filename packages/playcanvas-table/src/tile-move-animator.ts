@@ -1,4 +1,5 @@
-import { Entity, Vec3, type AppBase } from 'playcanvas';
+import { Entity, Vec3 } from 'playcanvas';
+import type { AnimationClock } from './animation-clock.js';
 
 /**
  * Animates a tile 3D entity's local position from an origin to wherever it was already placed
@@ -15,6 +16,13 @@ export type TileMoveAnimator = {
     fromLocalPosition: Vec3,
     durationSeconds: number,
   ) => void;
+  /** Ease from the entity's current local position to `toLocalPosition`. */
+  readonly animateEntityTo: (
+    entity: Entity,
+    toLocalPosition: Vec3,
+    durationSeconds: number,
+  ) => void;
+  readonly destroy: () => void;
 };
 
 type InFlightTileMove = {
@@ -35,16 +43,19 @@ function lerp(fromValue: number, toValue: number, progress: number): number {
   return fromValue + (toValue - fromValue) * progress;
 }
 
-export function createTileMoveAnimator(app: AppBase): TileMoveAnimator {
+export function createTileMoveAnimator(animationClock: AnimationClock): TileMoveAnimator {
   const inFlightMoves: InFlightTileMove[] = [];
 
-  function animateEntityIn(entity: Entity, fromLocalPosition: Vec3, durationSeconds: number): void {
-    const toLocalPosition = entity.getLocalPosition().clone();
-    entity.setLocalPosition(fromLocalPosition);
+  function enqueueMove(
+    entity: Entity,
+    fromLocalPosition: Vec3,
+    toLocalPosition: Vec3,
+    durationSeconds: number,
+  ): void {
     const move: InFlightTileMove = {
       entity,
       fromLocalPosition: fromLocalPosition.clone(),
-      toLocalPosition,
+      toLocalPosition: toLocalPosition.clone(),
       durationSeconds,
       elapsedSeconds: 0,
     };
@@ -54,6 +65,17 @@ export function createTileMoveAnimator(app: AppBase): TileMoveAnimator {
     } else {
       inFlightMoves.push(move);
     }
+  }
+
+  function animateEntityIn(entity: Entity, fromLocalPosition: Vec3, durationSeconds: number): void {
+    const toLocalPosition = entity.getLocalPosition().clone();
+    entity.setLocalPosition(fromLocalPosition);
+    enqueueMove(entity, fromLocalPosition, toLocalPosition, durationSeconds);
+  }
+
+  function animateEntityTo(entity: Entity, toLocalPosition: Vec3, durationSeconds: number): void {
+    const fromLocalPosition = entity.getLocalPosition().clone();
+    enqueueMove(entity, fromLocalPosition, toLocalPosition, durationSeconds);
   }
 
   function updateInFlightMoves(deltaTimeSeconds: number): void {
@@ -73,7 +95,14 @@ export function createTileMoveAnimator(app: AppBase): TileMoveAnimator {
     }
   }
 
-  app.on('update', updateInFlightMoves);
+  const applicationUpdateSubscription = animationClock.subscribeFrame(updateInFlightMoves);
 
-  return { animateEntityIn };
+  return {
+    animateEntityIn,
+    animateEntityTo,
+    destroy: () => {
+      applicationUpdateSubscription.unsubscribe();
+      inFlightMoves.length = 0;
+    },
+  };
 }

@@ -7,8 +7,12 @@ import {
 import {
   createDiscardPondTileFaceMaterial,
   createHandTileTopCreamMaterial,
+  createTsumogiriDiscardPondTileFaceMaterial,
 } from './hand-tile-materials.js';
-import { setDiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
+import {
+  setDiscardPondTileBodyMaterials,
+  setTsumogiriDiscardPondTileBodyMaterials,
+} from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getOpenMeldTileLocalEulerAnglesForSeat,
@@ -41,6 +45,21 @@ type OpenMeldPoolSlot = {
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
   assignment: OpenMeldPoolSlotAssignment;
 };
+
+function getFaceMaterialForMeldTile(
+  tileTextureCache: PaifuTileTextureCache,
+  meldTile: TableOpenMeldTile,
+): StandardMaterial {
+  if (meldTile.isFaceDown) {
+    return createHandTileTopCreamMaterial();
+  }
+  if (meldTile.isTsumogiri) {
+    return createTsumogiriDiscardPondTileFaceMaterial(
+      tileTextureCache.getLoadedTileFace(meldTile.tileId),
+    );
+  }
+  return createDiscardPondTileFaceMaterial(tileTextureCache.getLoadedTileFace(meldTile.tileId));
+}
 
 export type TableSeatOpenMeldsSetup = {
   /** Updates every seat's open melds in one pass (not one seat — see `seats`). */
@@ -106,16 +125,16 @@ export function createTableSeatOpenMelds(
     if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
       poolSlot.assignment.faceMaterial.destroy();
     }
-    const faceMaterial = meldTile.isFaceDown
-      ? createHandTileTopCreamMaterial()
-      : createDiscardPondTileFaceMaterial(
-          tileTextureCache.getLoadedTileFace(meldTile.tileId),
-          meldTile.isTsumogiri,
-        );
+    const faceMaterial = getFaceMaterialForMeldTile(tileTextureCache, meldTile);
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
     const topFaceRender = poolSlot.topFaceEntity.render;
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [meshInstance];
+    }
+    if (meldTile.isFaceDown === false && meldTile.isTsumogiri) {
+      setTsumogiriDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+    } else {
+      setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
     }
     poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Assigned, faceMaterial };
   }

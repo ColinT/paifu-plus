@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@paifu/game-protocol": "*",
+    "@paifu/riichi-core": "*",
     "@paifu/rulesets": "*",
     "@paifu/tiles": "*",
     "rxjs": "~7.8.0"

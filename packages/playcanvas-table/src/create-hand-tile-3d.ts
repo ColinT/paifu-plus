@@ -51,9 +51,8 @@ export function setSeatHandTileTopFaceTexture(
   topFaceEntity: Entity,
   sharedMeshes: SharedSeatHandTileMeshes,
   texture: Texture,
-  isDiscardable: boolean,
 ): void {
-  const material = createHandTileFaceMaterial(texture, isDiscardable);
+  const material = createHandTileFaceMaterial(texture);
   const topFaceRender = topFaceEntity.render;
   if (topFaceRender !== undefined) {
     topFaceRender.meshInstances = [new MeshInstance(sharedMeshes.topFaceMesh, material)];

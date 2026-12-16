@@ -133,7 +133,7 @@ export function buildMatchSnapshotFromRecord(
 
   const hand = buildMatchSnapshotHand(kyoku, viewerOriginalSeat, legalActions);
 
-  return {
+  const snapshot: MatchSnapshot = {
     rulesetId,
     revision,
     gamePhase,
@@ -142,4 +142,13 @@ export function buildMatchSnapshotFromRecord(
     seats,
     hand,
   };
+
+  if (record !== null && hand.kind === MatchSnapshotHandKind.Shown) {
+    return {
+      ...snapshot,
+      opponentTedashiAnimationSeed: record.match.opponentTedashiAnimationSeed,
+    };
+  }
+
+  return snapshot;
 }

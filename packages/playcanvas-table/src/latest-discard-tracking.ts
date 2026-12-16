@@ -1,5 +1,6 @@
 import {
   LatestDiscardOrCallLocationKind,
+  MeldKind,
   type LatestDiscardOrCallLocation,
   type OriginalSeat,
 } from '@paifu/game-protocol';
@@ -64,6 +65,9 @@ export function getLatestDiscardIndicatorAnchor(
       if (meld === undefined) {
         return null;
       }
+      if (latestDiscardOrCall.isKan && meld.kind !== MeldKind.Daiminkan) {
+        return null;
+      }
       const tileIndex = meld.tiles.findIndex(
         (tile) => tile.orientation === TableOpenMeldTileOrientation.CalledInPlane,
       );
@@ -102,10 +106,16 @@ export function setLatestDiscardIndicatorAnchor(
     indicator.entity.enabled = false;
     return;
   }
-  const poolSlotEntity =
-    anchor.kind === LatestDiscardIndicatorAnchorKind.Pond
-      ? getDiscardPoolSlotEntity(anchor.originalSeat, anchor.discardIndex)
-      : getOpenMeldPoolSlotEntity(anchor.originalSeat, anchor.meldIndex, anchor.tileIndex);
+  let poolSlotEntity: Entity | undefined;
+  if (anchor.kind === LatestDiscardIndicatorAnchorKind.Pond) {
+    poolSlotEntity = getDiscardPoolSlotEntity(anchor.originalSeat, anchor.discardIndex);
+  } else {
+    poolSlotEntity = getOpenMeldPoolSlotEntity(
+      anchor.originalSeat,
+      anchor.meldIndex,
+      anchor.tileIndex,
+    );
+  }
   if (poolSlotEntity === undefined) {
     indicator.entity.enabled = false;
     return;

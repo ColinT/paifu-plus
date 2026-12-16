@@ -16,6 +16,9 @@ especially the ones that are easy to introduce by habit from other codebases:
 - **`discriminated-unions-over-null.mdc`** — did you just write `T | null` (or `boolean | null`)
   to mean "mode inactive" / "not applicable for this variant"? That needs a discriminated union
   or a separate function instead.
+- **`narrow-parameter-types.mdc`** — optional/`undefined` parameters that only trigger an
+  immediate default return? Callers should branch (or use a tagged layout union), not pass
+  `undefined` for a no-op.
 - **`no-string-unions.mdc`** / **`no-numeric-enums.mdc`** — any new closed set of values uses a
   `string enum`, not a literal union or bare/numeric enum.
 - **`naming.mdc`** — `get*`/`is*`/`parse*`/`create*`/`set*` prefixes on every new function and

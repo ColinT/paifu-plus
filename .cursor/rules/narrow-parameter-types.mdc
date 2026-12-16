@@ -40,4 +40,37 @@ Narrow at the **call site** (via `Extract<Union, { tag: Member }>`, a prior `if`
 - Makes the function signature document its real contract instead of a superset of it.
 - Still allowed: a genuine trust-boundary or truly-reachable-fallback check (e.g. `parse*` functions decoding untyped JSON) — this rule is about **internal** calls where the caller already knows the narrower type, not wire/JSON parsing.
 
+## Do not pass `undefined` for a no-op variant
+
+If `undefined` (or an optional parameter) means “skip this work” and the function body immediately returns a default, **the caller must branch** and either call a narrower helper or skip the call — do not pass `undefined` through the signature.
+
+**Avoid**
+
+```typescript
+function layoutSlotIndex(index: number, gap: Gap | undefined): number {
+  if (gap === undefined) {
+    return index;
+  }
+  return index + gap.offset;
+}
+
+layoutSlotIndex(tileIndex, maybeGap); // undefined path is a no-op
+```
+
+**Use**
+
+```typescript
+function layoutSlotIndexForGap(index: number, gap: Gap): number {
+  return index + gap.offset;
+}
+
+if (gap === undefined) {
+  placeAt(tileIndex);
+} else {
+  placeAt(layoutSlotIndexForGap(tileIndex, gap));
+}
+```
+
+Prefer a **discriminated union** at the call site (`{ kind: Normal } | { kind: WithGap; gap }`) and `switch` inside one placement function when several modes share wiring — not an optional that reproduces “normal” as the default path inside every helper.
+
 Complements `avoid-useless-checks.mdc` (don't validate what can't vary) and `discriminated-unions-over-null.mdc` (model modes with unions, then narrow to the one you need).

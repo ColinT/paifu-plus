@@ -14,7 +14,7 @@ describe('draw-discard match engine', () => {
       [OriginalSeat.North, 25_000],
     ]);
     const started = engine.startMatch(
-      { seed: 'test-seed', startingScores },
+      { seed: 'test-seed', opponentTedashiAnimationSeed: 'test-tedashi-animation', startingScores },
       drawDiscardDemoRuleset,
     );
     let record = { ...started.record, kyokuLog: [...started.events] };
@@ -95,7 +95,11 @@ describe('draw-discard match engine', () => {
       [OriginalSeat.North, 25_000],
     ]);
     const started = engine.startMatch(
-      { seed: 'tedashi-sort-seed', startingScores },
+      {
+        seed: 'tedashi-sort-seed',
+        opponentTedashiAnimationSeed: 'tedashi-sort-animation',
+        startingScores,
+      },
       drawDiscardDemoRuleset,
     );
     let record = { ...started.record, kyokuLog: [...started.events] };

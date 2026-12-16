@@ -44,7 +44,6 @@ export type TableOpenMeld = {
 
 export type TableHandTile = {
   readonly tileId: TileId;
-  readonly isDiscardable: boolean;
   readonly slotKind: HandTileSlotKind;
 };
 
@@ -104,8 +103,8 @@ export type TableWallBreak = {
 export type TableViewModel = {
   readonly revision: number;
   readonly phaseLabel: string;
-  /** True during a claim window — suppresses the hand row's hover lift (nothing is discardable). */
-  readonly isClaimWindowActive: boolean;
+  readonly opponentTedashiAnimationSeed: string;
+  readonly legalDiscardTileIds: readonly TileId[];
   readonly selfOriginalSeat: OriginalSeat | null;
   readonly compassCenter: TableCompassCenter;
   readonly wallBreak: TableWallBreak;

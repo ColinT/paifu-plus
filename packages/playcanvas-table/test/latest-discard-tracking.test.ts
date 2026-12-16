@@ -176,6 +176,69 @@ describe('getLatestDiscardIndicatorAnchor', () => {
     });
   });
 
+  it('returns null for a kan meld location other than a fresh daiminkan (e.g. kakan)', () => {
+    const seats = [
+      occupiedSeat(OriginalSeat.East, 1),
+      occupiedSeat(OriginalSeat.South, 1, [
+        {
+          kind: MeldKind.Chi,
+          tiles: [
+            {
+              tileId: TileId.Man2,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Man3,
+              orientation: TableOpenMeldTileOrientation.CalledInPlane,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Man4,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+            },
+          ],
+        },
+        {
+          kind: MeldKind.Kakan,
+          tiles: [
+            {
+              tileId: TileId.Pin1,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Pin1,
+              orientation: TableOpenMeldTileOrientation.CalledInPlane,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Pin1,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+            },
+            {
+              tileId: TileId.Pin1,
+              orientation: TableOpenMeldTileOrientation.FaceUp,
+              isTsumogiri: false,
+              isAddedBesideCalledTile: true,
+            },
+          ],
+        },
+      ]),
+      occupiedSeat(OriginalSeat.West, 1),
+      occupiedSeat(OriginalSeat.North, 1),
+    ];
+    expect(
+      getLatestDiscardIndicatorAnchor(seats, {
+        kind: LatestDiscardOrCallLocationKind.Meld,
+        seat: OriginalSeat.South,
+        isKan: true,
+      }),
+    ).toBeNull();
+  });
+
   it('returns null for a meld location when the hinted seat has no open melds yet', () => {
     const seats = [
       occupiedSeat(OriginalSeat.East, 3),

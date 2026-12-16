@@ -118,6 +118,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         honba: 0,
         riichiSticks: 0,
         seed: params.seed,
+        opponentTedashiAnimationSeed: params.opponentTedashiAnimationSeed,
       },
       kyokuLog: [],
     };

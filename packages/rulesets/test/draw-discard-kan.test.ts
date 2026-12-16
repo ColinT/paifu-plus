@@ -47,7 +47,14 @@ function buildRecordWithDeal(
   return {
     rulesetId: drawDiscardDemoRuleset.id,
     tileCatalog: CATALOG,
-    match: { scores: new Map(), roundIndex: 0, honba: 0, riichiSticks: 0, seed: 'kan-test-seed' },
+    match: {
+      scores: new Map(),
+      roundIndex: 0,
+      honba: 0,
+      riichiSticks: 0,
+      seed: 'kan-test-seed',
+      opponentTedashiAnimationSeed: 'kan-test-tedashi-animation',
+    },
     kyokuLog: [deal],
   };
 }
