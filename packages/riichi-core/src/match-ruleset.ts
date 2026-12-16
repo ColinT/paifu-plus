@@ -10,6 +10,7 @@ import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 import type { MatchTileset } from './match-tileset.js';
 import type { PlayerOpenMeld } from './player-open-meld.js';
+import type { OriginalSeat } from './seats/original-seat.js';
 import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
 
@@ -60,6 +61,16 @@ export interface MatchRuleset {
     candidateTiles: readonly GameActionCandidateTile[],
     existingMelds: readonly PlayerOpenMeld[],
   ): readonly GameActionMeldTile[];
+  /**
+   * Open meld wire shape for {@link match_snapshot} seats, redacted for `viewerOriginalSeat`
+   * (null = spectator — same concealment as a seated non-owner). Own concealed hand tiles belong
+   * on `snapshot.hand.concealed`, not on seat `player` fields.
+   */
+  getSnapshotMeldForViewer(
+    meld: PlayerOpenMeld,
+    meldOwnerOriginalSeat: OriginalSeat,
+    viewerOriginalSeat: OriginalSeat | null,
+  ): Meld;
   /**
    * Which slot of a rotated open meld (`OpenCallTilePlacementMode.SeatRelationRotated`) the
    * called-from-discard tile occupies for a given seat relation and meld size. Call placement

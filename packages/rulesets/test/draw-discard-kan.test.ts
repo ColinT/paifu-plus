@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { GameActionKind, KyokuTurnPhase, MeldKind } from '@paifu/game-protocol';
 import {
+  ConcealedTileVisibility,
+  GameActionKind,
+  KyokuTurnPhase,
+  MatchGamePhase,
+  MatchSnapshotHandKind,
+  MeldKind,
+  MeldedTileOrigin,
+} from '@paifu/game-protocol';
+import {
+  buildMatchSnapshotFromRecord,
   getOriginalToKyokuSeatMap,
   getWallLiveTileIds,
   KyokuEventKind,
+  mapMatchSeatBindings,
+  MatchSeatBindingKind,
   OriginalSeat,
   type DealKyokuEvent,
   type MatchRecord,
@@ -125,6 +136,64 @@ describe('self-turn ankan', () => {
       narrowKanTestDrawDiscardRuleset,
     );
     expect(legalAfterAnkan.some((action) => action.kind === GameActionKind.Discard)).toBe(true);
+
+    const seatBindings = mapMatchSeatBindings(() => ({
+      kind: MatchSeatBindingKind.Bound,
+      playerId: 'player',
+      displayName: 'Player',
+    }));
+    const eastSnapshot = buildMatchSnapshotFromRecord(
+      narrowKanTestDrawDiscardRuleset.id,
+      1,
+      MatchGamePhase.InHand,
+      seatBindings,
+      nextRecord,
+      OriginalSeat.East,
+      narrowKanTestDrawDiscardRuleset,
+    );
+    const southSnapshot = buildMatchSnapshotFromRecord(
+      narrowKanTestDrawDiscardRuleset.id,
+      1,
+      MatchGamePhase.InHand,
+      seatBindings,
+      nextRecord,
+      OriginalSeat.South,
+      narrowKanTestDrawDiscardRuleset,
+    );
+    const eastSeatOnEastView = eastSnapshot.seats[0]!;
+    const eastSeatOnSouthView = southSnapshot.seats[0]!;
+    if (!eastSeatOnEastView.occupied || !eastSeatOnSouthView.occupied) {
+      throw new Error('expected east seat occupied');
+    }
+    const ownerAnkan = eastSeatOnEastView.player.melds[0]!.tiles;
+    expect(ownerAnkan.every((tile) => tile.origin === MeldedTileOrigin.FromHand)).toBe(true);
+    expect(
+      ownerAnkan.every(
+        (tile) =>
+          tile.origin === MeldedTileOrigin.FromHand &&
+          tile.concealedTile.kind === ConcealedTileVisibility.Shown,
+      ),
+    ).toBe(true);
+    const opponentAnkan = eastSeatOnSouthView.player.melds[0]!.tiles;
+    const hiddenCount = opponentAnkan.filter(
+      (tile) =>
+        tile.origin === MeldedTileOrigin.FromHand &&
+        tile.concealedTile.kind === ConcealedTileVisibility.Hidden,
+    ).length;
+    expect(hiddenCount).toBe(2);
+    expect(eastSnapshot.hand.kind).toBe(MatchSnapshotHandKind.Shown);
+    if (eastSnapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
+      throw new Error('expected shown hand');
+    }
+    expect(
+      eastSnapshot.hand.concealed.every((slot) => slot.kind === ConcealedTileVisibility.Shown),
+    ).toBe(true);
+    expect(eastSeatOnSouthView.player.concealedTiles).toHaveLength(dealer.concealedTileIds.length);
+    expect(
+      eastSeatOnSouthView.player.concealedTiles!.every(
+        (slot) => slot.kind === ConcealedTileVisibility.Hidden,
+      ),
+    ).toBe(true);
   });
 });
 

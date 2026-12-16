@@ -67,6 +67,7 @@ type KyokuBase = {
   readonly doraIndicatorTileIds: readonly TileId[];
   /** Trailing dead-wall slots in draw order; only publicly revealed tiles are {@link ConcealedTileVisibility.Shown}. */
   readonly deadWallTiles: readonly ConcealedTileWire[];
+  /** Count of tiles left in the live wall segment; identities are not on the snapshot wire. */
   readonly wallRemaining: number;
 };
 

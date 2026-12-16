@@ -1,12 +1,6 @@
-import {
-  ConcealedTileVisibility,
-  MeldKind,
-  MeldedTileOrigin,
-  type Meld,
-  type MeldedTile,
-} from '@paifu/game-protocol';
+import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
-import { originalSeatOrdinal, type OriginalSeat } from './seats/original-seat.js';
+import type { OriginalSeat } from './seats/original-seat.js';
 
 /**
  * Domain-level counterpart of {@link MeldedTile}: the server always knows every tile, so
@@ -27,30 +21,3 @@ export type PlayerOpenMeld = {
   readonly kind: MeldKind;
   readonly tiles: readonly PlayerMeldedTile[];
 };
-
-/**
- * Every meld kind is shown fully to every viewer today, including ankan's concealed-from-others
- * tiles — this engine has no per-viewer snapshot concealment yet, so the hidden path on
- * {@link MeldedTile.FromHand} is unreachable but typed for when it is.
- */
-function getSnapshotMeldedTile(tile: PlayerMeldedTile): MeldedTile {
-  if (tile.origin === MeldedTileOrigin.FromDiscard) {
-    return {
-      origin: tile.origin,
-      tileId: tile.tileId,
-      isTsumogiri: tile.isTsumogiri,
-      fromSeat: originalSeatOrdinal(tile.fromOriginalSeat),
-    };
-  }
-  return {
-    origin: tile.origin,
-    concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: tile.tileId },
-  };
-}
-
-export function getSnapshotMeldForPlayerOpenMeld(meld: PlayerOpenMeld): Meld {
-  return {
-    kind: meld.kind,
-    tiles: meld.tiles.map(getSnapshotMeldedTile),
-  };
-}

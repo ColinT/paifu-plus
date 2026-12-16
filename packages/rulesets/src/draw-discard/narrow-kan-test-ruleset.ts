@@ -6,6 +6,7 @@ import {
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
+import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
 import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.js';
 import {
@@ -44,6 +45,14 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
       action,
       candidateTiles,
       existingMelds,
+    );
+  },
+  getSnapshotMeldForViewer(meld, meldOwnerOriginalSeat, viewerOriginalSeat) {
+    return getDrawDiscardSnapshotMeldForViewer(
+      narrowKanTestDrawDiscardRuleset.tileset.catalog,
+      meld,
+      meldOwnerOriginalSeat,
+      viewerOriginalSeat,
     );
   },
   getCalledTileSlotIndexForSeatRelation(relation, meldTileCount) {
