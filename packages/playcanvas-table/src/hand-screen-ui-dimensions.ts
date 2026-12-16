@@ -66,15 +66,9 @@ export function getHandUiSlotCenterPositionsPx(
   );
   const halfTsumoGapPx = hasTsumoGapInHand ? HAND_UI_TSUMO_GAP_PX / 2 : 0;
   const adjustedLeftPositionsPx = handTiles.map((_handTile, index) => {
-    let leftPx = fullRowLeftPositions[index] ?? 0;
-    if (!hasTsumoGapInHand) {
-      return leftPx;
-    }
-    if (index === handTiles.length - 1) {
+    const leftPx = fullRowLeftPositions[index] ?? 0;
+    if (hasTsumoGapInHand && index === handTiles.length - 1) {
       return leftPx + halfTsumoGapPx;
-    }
-    if (index === handTiles.length - 2) {
-      return leftPx - halfTsumoGapPx;
     }
     return leftPx;
   });

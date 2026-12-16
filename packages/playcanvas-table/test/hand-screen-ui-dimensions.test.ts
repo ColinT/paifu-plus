@@ -34,7 +34,7 @@ describe('getHandUiSlotCenterPositionsPx', () => {
     const interiorPitch = (centers[11] ?? 0) - (centers[10] ?? 0);
     const beforeTsumoPitch = (centers[12] ?? 0) - (centers[11] ?? 0);
     const tsumoPitch = (centers[13] ?? 0) - (centers[12] ?? 0);
-    expect(beforeTsumoPitch).toBeCloseTo(interiorPitch, 5);
+    expect(beforeTsumoPitch - interiorPitch).toBeCloseTo(0, 5);
     expect(tsumoPitch).toBeGreaterThan(beforeTsumoPitch);
   });
 });
