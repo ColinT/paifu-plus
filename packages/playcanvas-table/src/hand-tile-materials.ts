@@ -69,19 +69,8 @@ function getTableFeltEmissiveTint(isFullColor: boolean, tuning: TableLightingTun
   );
 }
 
-function getTsumogiriEmissiveGain(): number {
+function getTsumogiriDiscardColorGain(): number {
   return getTableDiscardAlignmentTuningValues().tsumogiriFaceEmissiveGain;
-}
-
-function scaleColorForTsumogiri(base: Color, isTsumogiri: boolean): Color {
-  if (!isTsumogiri) {
-    return base.clone();
-  }
-  return scaleHandTileColor(base, getTsumogiriEmissiveGain());
-}
-
-function getDiscardPondFaceEmissiveTint(isTsumogiri: boolean): Color {
-  return scaleColorForTsumogiri(HAND_TILE_FACE_EMISSIVE_TINT, isTsumogiri);
 }
 
 export function createHandTileSolidColorMaterial(color: Color): StandardMaterial {
@@ -104,17 +93,28 @@ function scaleHandTileColor(base: Color, gain: number): Color {
   return new Color(base.r * gain, base.g * gain, base.b * gain);
 }
 
-export function getDiscardTileSideCaramelColor(isTsumogiri = false): Color {
-  return scaleColorForTsumogiri(HAND_TILE_SIDE_CARAMEL_COLOR, isTsumogiri);
+export function getDiscardTileSideCaramelColor(): Color {
+  return HAND_TILE_SIDE_CARAMEL_COLOR.clone();
 }
 
-export function getDiscardTileSideCreamColor(isTsumogiri = false): Color {
-  const cream = scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, HAND_TILE_SIDE_CREAM_GAIN);
-  return scaleColorForTsumogiri(cream, isTsumogiri);
+export function getTsumogiriDiscardTileSideCaramelColor(): Color {
+  return scaleHandTileColor(HAND_TILE_SIDE_CARAMEL_COLOR, getTsumogiriDiscardColorGain());
 }
 
-export function getHandTileFlatBackColor(isTsumogiri = false): Color {
-  return scaleColorForTsumogiri(HAND_TILE_BACK_COLOR, isTsumogiri);
+export function getDiscardTileSideCreamColor(): Color {
+  return scaleHandTileColor(HAND_TILE_TOP_CREAM_COLOR, HAND_TILE_SIDE_CREAM_GAIN);
+}
+
+export function getTsumogiriDiscardTileSideCreamColor(): Color {
+  return scaleHandTileColor(getDiscardTileSideCreamColor(), getTsumogiriDiscardColorGain());
+}
+
+export function getHandTileFlatBackColor(): Color {
+  return HAND_TILE_BACK_COLOR.clone();
+}
+
+export function getTsumogiriDiscardTileFlatBackColor(): Color {
+  return scaleHandTileColor(HAND_TILE_BACK_COLOR, getTsumogiriDiscardColorGain());
 }
 
 export function createHandTileBackMaterial(): StandardMaterial {
@@ -169,31 +169,34 @@ export function createHandTileFaceMaterial(faceTexture: Texture): StandardMateri
   return material;
 }
 
-export function createDiscardPondTileFaceMaterial(
-  faceTexture: Texture,
-  isTsumogiri: boolean,
-): StandardMaterial {
+export function createDiscardPondTileFaceMaterial(faceTexture: Texture): StandardMaterial {
   const material = new StandardMaterial();
   setUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
   setAlphaFromEmissiveTexture(material, faceTexture);
-  const emissiveTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
+  material.diffuse = HAND_TILE_FACE_EMISSIVE_TINT.clone();
+  material.emissive = HAND_TILE_FACE_EMISSIVE_TINT.clone();
+  material.update();
+  return material;
+}
+
+export function createTsumogiriDiscardPondTileFaceMaterial(faceTexture: Texture): StandardMaterial {
+  const material = new StandardMaterial();
+  setUnlitHandMaterial(material);
+  material.emissiveMap = faceTexture;
+  setAlphaFromEmissiveTexture(material, faceTexture);
+  const emissiveTint = scaleHandTileColor(HAND_TILE_FACE_EMISSIVE_TINT, getTsumogiriDiscardColorGain());
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();
   return material;
 }
 
-function getDiscardPondSolidFaceColor(baseColor: Color, isTsumogiri: boolean): Color {
-  const faceTint = getDiscardPondFaceEmissiveTint(isTsumogiri);
-  return new Color(baseColor.r * faceTint.r, baseColor.g * faceTint.g, baseColor.b * faceTint.b);
-}
-
 /** Concealed wall top: discard pond face emissive, no tile texture. */
 export function createDiscardPondBlankTopMaterial(): StandardMaterial {
   const material = new StandardMaterial();
   setUnlitHandMaterial(material);
-  const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
+  const color = HAND_TILE_TOP_CREAM_COLOR.clone();
   material.diffuse = color;
   material.emissive = color.clone();
   material.update();
@@ -205,7 +208,7 @@ export function setDiscardPondBlankTopMaterial(material: StandardMaterial): void
   material.emissiveMap = null;
   material.opacityMap = null;
   material.blendType = BLEND_NORMAL;
-  const color = getDiscardPondSolidFaceColor(HAND_TILE_TOP_CREAM_COLOR, false);
+  const color = HAND_TILE_TOP_CREAM_COLOR.clone();
   material.diffuse = color;
   material.emissive = color.clone();
   material.update();

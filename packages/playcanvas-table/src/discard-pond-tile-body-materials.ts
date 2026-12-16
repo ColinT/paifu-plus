@@ -6,6 +6,9 @@ import {
   getDiscardTileSideCaramelColor,
   getDiscardTileSideCreamColor,
   getHandTileFlatBackColor,
+  getTsumogiriDiscardTileFlatBackColor,
+  getTsumogiriDiscardTileSideCaramelColor,
+  getTsumogiriDiscardTileSideCreamColor,
   setHandTileSolidColorMaterial,
 } from './hand-tile-materials.js';
 
@@ -27,17 +30,21 @@ export function createDiscardPondTileBodyMaterials(): DiscardPondTileBodyMateria
   };
 }
 
-export function setDiscardPondTileBodyMaterials(
+export function setDiscardPondTileBodyMaterials(materials: DiscardPondTileBodyMaterials): void {
+  setHandTileSolidColorMaterial(materials.sideCaramelMaterial, getDiscardTileSideCaramelColor());
+  setHandTileSolidColorMaterial(materials.sideCreamMaterial, getDiscardTileSideCreamColor());
+}
+
+export function setTsumogiriDiscardPondTileBodyMaterials(
   materials: DiscardPondTileBodyMaterials,
-  isTsumogiri = false,
 ): void {
   setHandTileSolidColorMaterial(
     materials.sideCaramelMaterial,
-    getDiscardTileSideCaramelColor(isTsumogiri),
+    getTsumogiriDiscardTileSideCaramelColor(),
   );
   setHandTileSolidColorMaterial(
     materials.sideCreamMaterial,
-    getDiscardTileSideCreamColor(isTsumogiri),
+    getTsumogiriDiscardTileSideCreamColor(),
   );
 }
 
@@ -48,10 +55,12 @@ export function createSeatHandTileBodyMaterials(): SeatHandTileBodyMaterials {
   };
 }
 
-export function setSeatHandTileBodyMaterials(
-  materials: SeatHandTileBodyMaterials,
-  isTsumogiri = false,
-): void {
-  setDiscardPondTileBodyMaterials(materials, isTsumogiri);
-  setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor(isTsumogiri));
+export function setSeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
+  setDiscardPondTileBodyMaterials(materials);
+  setHandTileSolidColorMaterial(materials.flatBackMaterial, getHandTileFlatBackColor());
+}
+
+export function setTsumogiriSeatHandTileBodyMaterials(materials: SeatHandTileBodyMaterials): void {
+  setTsumogiriDiscardPondTileBodyMaterials(materials);
+  setHandTileSolidColorMaterial(materials.flatBackMaterial, getTsumogiriDiscardTileFlatBackColor());
 }

@@ -7,9 +7,13 @@ import {
   Vec3,
 } from 'playcanvas';
 import { OriginalSeat, type TileId } from '@paifu/game-protocol';
-import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
+import {
+  createDiscardPondTileFaceMaterial,
+  createTsumogiriDiscardPondTileFaceMaterial,
+} from './hand-tile-materials.js';
 import {
   setDiscardPondTileBodyMaterials,
+  setTsumogiriDiscardPondTileBodyMaterials,
   type DiscardPondTileBodyMaterials,
 } from './discard-pond-tile-body-materials.js';
 import {
@@ -96,7 +100,9 @@ export function createTableDiscardPonds(
 
   function setSlotTexture(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
     poolSlot.faceMaterial?.destroy();
-    const material = createDiscardPondTileFaceMaterial(texture, poolSlot.isTsumogiri);
+    const material = poolSlot.isTsumogiri
+      ? createTsumogiriDiscardPondTileFaceMaterial(texture)
+      : createDiscardPondTileFaceMaterial(texture);
     poolSlot.faceMaterial = material;
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
     const topFaceRender = poolSlot.topFaceEntity.render;
@@ -168,7 +174,11 @@ export function createTableDiscardPonds(
         poolSlot.tileId = discard.tileId;
         poolSlot.isTsumogiri = discard.isTsumogiri;
         poolSlot.entity.enabled = true;
-        setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials, poolSlot.isTsumogiri);
+        if (poolSlot.isTsumogiri) {
+          setTsumogiriDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+        } else {
+          setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+        }
         setDiscardTransform(poolSlot, originalSeat, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
         if (!wasAlreadyOnTable) {

@@ -7,8 +7,12 @@ import {
 import {
   createDiscardPondTileFaceMaterial,
   createHandTileTopCreamMaterial,
+  createTsumogiriDiscardPondTileFaceMaterial,
 } from './hand-tile-materials.js';
-import { setDiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
+import {
+  setDiscardPondTileBodyMaterials,
+  setTsumogiriDiscardPondTileBodyMaterials,
+} from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getOpenMeldTileLocalEulerAnglesForSeat,
@@ -108,17 +112,21 @@ export function createTableSeatOpenMelds(
     }
     const faceMaterial = meldTile.isFaceDown
       ? createHandTileTopCreamMaterial()
-      : createDiscardPondTileFaceMaterial(
-          tileTextureCache.getLoadedTileFace(meldTile.tileId),
-          meldTile.isTsumogiri,
-        );
+      : meldTile.isTsumogiri
+        ? createTsumogiriDiscardPondTileFaceMaterial(
+            tileTextureCache.getLoadedTileFace(meldTile.tileId),
+          )
+        : createDiscardPondTileFaceMaterial(tileTextureCache.getLoadedTileFace(meldTile.tileId));
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
     const topFaceRender = poolSlot.topFaceEntity.render;
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [meshInstance];
     }
-    const isTsumogiri = meldTile.isFaceDown === false && meldTile.isTsumogiri;
-    setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials, isTsumogiri);
+    if (meldTile.isFaceDown === false && meldTile.isTsumogiri) {
+      setTsumogiriDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+    } else {
+      setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+    }
     poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Assigned, faceMaterial };
   }
 
