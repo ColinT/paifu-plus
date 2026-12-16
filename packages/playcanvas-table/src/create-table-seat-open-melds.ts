@@ -110,13 +110,18 @@ export function createTableSeatOpenMelds(
     if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
       poolSlot.assignment.faceMaterial.destroy();
     }
-    const faceMaterial = meldTile.isFaceDown
-      ? createHandTileTopCreamMaterial()
-      : meldTile.isTsumogiri
-        ? createTsumogiriDiscardPondTileFaceMaterial(
-            tileTextureCache.getLoadedTileFace(meldTile.tileId),
-          )
-        : createDiscardPondTileFaceMaterial(tileTextureCache.getLoadedTileFace(meldTile.tileId));
+    let faceMaterial: StandardMaterial;
+    if (meldTile.isFaceDown) {
+      faceMaterial = createHandTileTopCreamMaterial();
+    } else if (meldTile.isTsumogiri) {
+      faceMaterial = createTsumogiriDiscardPondTileFaceMaterial(
+        tileTextureCache.getLoadedTileFace(meldTile.tileId),
+      );
+    } else {
+      faceMaterial = createDiscardPondTileFaceMaterial(
+        tileTextureCache.getLoadedTileFace(meldTile.tileId),
+      );
+    }
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
     const topFaceRender = poolSlot.topFaceEntity.render;
     if (topFaceRender !== undefined) {

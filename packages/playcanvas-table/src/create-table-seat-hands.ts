@@ -290,10 +290,12 @@ export function createTableSeatHands(
         normalHandSize,
         seat.isAwaitingDiscardAfterCall,
       );
-      const isTsumoLayoutForPlacement =
-        layoutPlacement.kind === SeatHandLayoutKind.TedashiHold
-          ? layoutPlacement.gapAnimation.isTsumoLayout
-          : layoutIsTsumo;
+      let isTsumoLayoutForPlacement: boolean;
+      if (layoutPlacement.kind === SeatHandLayoutKind.TedashiHold) {
+        isTsumoLayoutForPlacement = layoutPlacement.gapAnimation.isTsumoLayout;
+      } else {
+        isTsumoLayoutForPlacement = layoutIsTsumo;
+      }
       const isGapCollapseInProgress =
         currentGapAnimation?.phase === OpponentTedashiGapPhase.Collapse;
 

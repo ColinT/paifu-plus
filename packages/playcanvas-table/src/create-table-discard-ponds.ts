@@ -103,9 +103,12 @@ export function createTableDiscardPonds(
 
   function setSlotTexture(poolSlot: DiscardPondPoolSlot, texture: Texture): void {
     poolSlot.faceMaterial?.destroy();
-    const material = poolSlot.isTsumogiri
-      ? createTsumogiriDiscardPondTileFaceMaterial(texture)
-      : createDiscardPondTileFaceMaterial(texture);
+    let material: StandardMaterial;
+    if (poolSlot.isTsumogiri) {
+      material = createTsumogiriDiscardPondTileFaceMaterial(texture);
+    } else {
+      material = createDiscardPondTileFaceMaterial(texture);
+    }
     poolSlot.faceMaterial = material;
     const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, material);
     const topFaceRender = poolSlot.topFaceEntity.render;
@@ -193,10 +196,12 @@ export function createTableDiscardPonds(
           const flyFromLocalPosition =
             opponentFlyIn?.fromLocalPosition ??
             new Vec3(0, poolSlot.entity.getLocalPosition().y, 0);
-          const flyDurationSeconds =
-            opponentFlyIn !== undefined
-              ? OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS
-              : SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS;
+          let flyDurationSeconds: number;
+          if (opponentFlyIn !== undefined) {
+            flyDurationSeconds = OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS;
+          } else {
+            flyDurationSeconds = SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS;
+          }
           tileMoveAnimator.animateEntityIn(
             poolSlot.entity,
             flyFromLocalPosition,

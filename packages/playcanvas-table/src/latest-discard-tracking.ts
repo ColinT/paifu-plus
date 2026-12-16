@@ -106,10 +106,16 @@ export function setLatestDiscardIndicatorAnchor(
     indicator.entity.enabled = false;
     return;
   }
-  const poolSlotEntity =
-    anchor.kind === LatestDiscardIndicatorAnchorKind.Pond
-      ? getDiscardPoolSlotEntity(anchor.originalSeat, anchor.discardIndex)
-      : getOpenMeldPoolSlotEntity(anchor.originalSeat, anchor.meldIndex, anchor.tileIndex);
+  let poolSlotEntity: Entity | undefined;
+  if (anchor.kind === LatestDiscardIndicatorAnchorKind.Pond) {
+    poolSlotEntity = getDiscardPoolSlotEntity(anchor.originalSeat, anchor.discardIndex);
+  } else {
+    poolSlotEntity = getOpenMeldPoolSlotEntity(
+      anchor.originalSeat,
+      anchor.meldIndex,
+      anchor.tileIndex,
+    );
+  }
   if (poolSlotEntity === undefined) {
     indicator.entity.enabled = false;
     return;

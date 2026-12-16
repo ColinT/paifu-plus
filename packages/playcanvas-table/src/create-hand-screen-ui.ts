@@ -212,11 +212,20 @@ export function createHandScreenUi(
         continue;
       }
       const isHovered = poolSlot.handTileIndex === hoveredHandTileIndex;
-      const lift = isHovered ? HAND_UI_HOVER_LIFT_PX : 0;
+      let lift: number;
+      if (isHovered) {
+        lift = HAND_UI_HOVER_LIFT_PX;
+      } else {
+        lift = 0;
+      }
       poolSlot.tileEntity.setLocalPosition(0, lift, 0);
       const tileElement = poolSlot.tileEntity.element;
       if (tileElement !== undefined) {
-        tileElement.drawOrder = isHovered ? 1000 + poolSlot.handTileIndex : poolSlot.handTileIndex;
+        if (isHovered) {
+          tileElement.drawOrder = 1000 + poolSlot.handTileIndex;
+        } else {
+          tileElement.drawOrder = poolSlot.handTileIndex;
+        }
       }
     }
     screenEntity.screen?.syncDrawOrder();
