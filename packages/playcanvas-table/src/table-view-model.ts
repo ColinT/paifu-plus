@@ -1,5 +1,6 @@
 import {
   MeldKind,
+  type ConcealedTileWire,
   type LatestDiscardOrCallLocation,
   type OriginalSeat,
   type TileId,
@@ -116,8 +117,8 @@ export type TableViewModel = {
   readonly seats: readonly TableSeatView[];
   /** Where the single most recently discarded tile sits; see {@link getLatestDiscardOrCallLocationForKyoku}. */
   readonly latestDiscardOrCall: LatestDiscardOrCallLocation | null;
-  /** Trailing dead-wall segment for 3D wall rendering (empty when ruleset has no dead wall). */
-  readonly deadWallTileIds: readonly TileId[];
+  /** Trailing dead-wall slots for 3D wall rendering (empty when ruleset has no dead wall). */
+  readonly deadWallTiles: readonly ConcealedTileWire[];
   /** Face-up dora indicators (subset of dead wall; ura omitted until riichi win — see kernel). */
   readonly doraIndicatorTileIds: readonly TileId[];
 };

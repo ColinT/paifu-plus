@@ -15,7 +15,7 @@ function createKyokuBase() {
     diceRoll: { values: [3, 4], total: 7 },
     wallBreak: { brokenOriginalSeat: OriginalSeat.East, stackIndexFromPlayerRight: 0 },
     doraIndicatorTileIds: [] as TileId[],
-    deadWallTileIds: [] as TileId[],
+    deadWallTiles: [],
     wallRemaining: 70,
   };
 }

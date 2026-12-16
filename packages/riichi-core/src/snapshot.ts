@@ -48,7 +48,7 @@ function buildMatchSnapshotHand(
   const concealed = concealedTilesAllShown(kyoku.players[viewerOriginalSeat].concealedTileIds);
   return {
     kind: MatchSnapshotHandKind.Shown,
-    kyoku: toKyoku(kyoku),
+    kyoku: toKyoku(kyoku, viewerOriginalSeat),
     selfOriginalSeat: viewerOriginalSeat,
     concealed,
     legalActions,

@@ -31,6 +31,7 @@ export {
   drawRinshanTileFromWall,
   getLiveWallTileCount,
   getOrderedIndexOfDeadWallTile,
+  getWallDeadWallSegmentTiles,
   getWallDeadWallTileIds,
   getWallLiveTileIds,
   getWallOrderedTileIds,
@@ -69,6 +70,7 @@ export { seededRandom } from './seeded-random.js';
 export { type DiceRoll } from './dice-roll.js';
 export { type WallBreak } from './wall-break.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
+export { getKyokuDeadWallTilesForViewer } from './get-kyoku-dead-wall-tiles.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';

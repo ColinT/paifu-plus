@@ -1,6 +1,11 @@
 import { Entity, MeshInstance, StandardMaterial, type Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/tiles';
-import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from '@paifu/game-protocol';
+import {
+  ConcealedTileVisibility,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  OriginalSeat,
+  type ConcealedTileWire,
+} from '@paifu/game-protocol';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
@@ -36,7 +41,7 @@ export type TableWallSetup = {
   ) => void;
   readonly setWallView: (options: {
     readonly wallRemaining: number;
-    readonly deadWallTileIds: readonly TileId[];
+    readonly deadWallTiles: readonly ConcealedTileWire[];
     readonly doraIndicatorTileIds: readonly TileId[];
   }) => void;
 };
@@ -119,10 +124,10 @@ export function createTableWall(
 
   function setWallView(options: {
     readonly wallRemaining: number;
-    readonly deadWallTileIds: readonly TileId[];
+    readonly deadWallTiles: readonly ConcealedTileWire[];
     readonly doraIndicatorTileIds: readonly TileId[];
   }): void {
-    const deadWallTileCount = options.deadWallTileIds.length;
+    const deadWallTileCount = options.deadWallTiles.length;
     const tilesStillInWall = options.wallRemaining + deadWallTileCount;
     const tilesDrawnFromLiveWall = WALL_SLOT_COUNT - tilesStillInWall;
     const doraIndicatorSet = new Set(options.doraIndicatorTileIds);
@@ -141,14 +146,18 @@ export function createTableWall(
       }
 
       const indexInRemaining = drawOrderIndex - tilesDrawnFromLiveWall;
-      let deadWallTileId: TileId | undefined;
+      let deadWallSlot: ConcealedTileWire | undefined;
       if (indexInRemaining >= options.wallRemaining) {
         const deadWallIndex = indexInRemaining - options.wallRemaining;
-        deadWallTileId = options.deadWallTileIds[deadWallIndex];
+        deadWallSlot = options.deadWallTiles[deadWallIndex];
       }
 
-      if (deadWallTileId !== undefined && doraIndicatorSet.has(deadWallTileId)) {
-        setDoraFace(poolSlot, deadWallTileId);
+      if (
+        deadWallSlot !== undefined &&
+        deadWallSlot.kind === ConcealedTileVisibility.Shown &&
+        doraIndicatorSet.has(deadWallSlot.tileId)
+      ) {
+        setDoraFace(poolSlot, deadWallSlot.tileId);
       } else {
         clearDoraFace(poolSlot);
       }

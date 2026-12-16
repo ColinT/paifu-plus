@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { ConcealedTileVisibility } from '@paifu/game-protocol';
 import {
   getWallDeadWallTileIds,
   getWallLiveTileIds,
   MatchWallPolicyKind,
+  OriginalSeat,
   RIICHI_DEAD_WALL_TILE_COUNT,
+  toKyoku,
 } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
@@ -33,5 +36,17 @@ describe('riichi dead wall deal', () => {
     expect(getWallLiveTileIds(state.wall, deadCount)).toEqual([...deal.wallTileIds]);
     expect(getWallDeadWallTileIds(state.wall, deadCount)).toEqual([...deal.deadWallTileIds]);
     expect(drawDiscardDemoRuleset.wallPolicy).toBe(MatchWallPolicyKind.RiichiFourteenTileDeadWall);
+
+    const kyokuWire = toKyoku(state, OriginalSeat.East);
+    expect(kyokuWire.deadWallTiles).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
+    const shownCount = kyokuWire.deadWallTiles.filter(
+      (slot) => slot.kind === ConcealedTileVisibility.Shown,
+    ).length;
+    expect(shownCount).toBe(1);
+    const hiddenWithTileId = kyokuWire.deadWallTiles.filter(
+      (slot) =>
+        slot.kind === ConcealedTileVisibility.Shown && slot.tileId === deal.uraIndicatorTileIds[0],
+    );
+    expect(hiddenWithTileId).toHaveLength(0);
   });
 });

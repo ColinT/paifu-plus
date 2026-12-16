@@ -76,7 +76,19 @@ export function getWallDeadWallTileIds(wall: Wall, deadWallTileCount: number): r
   if (deadWallTileCount === 0) {
     return [];
   }
-  return wall.orderedTiles.slice(-deadWallTileCount).map((wallTile) => wallTile.tileId);
+  return getWallDeadWallSegmentTiles(wall, deadWallTileCount).map((wallTile) => wallTile.tileId);
+}
+
+/** Dead-wall segment tiles in draw order (live wall is never included). */
+export function getWallDeadWallSegmentTiles(
+  wall: Wall,
+  deadWallTileCount: number,
+): readonly WallTile[] {
+  if (deadWallTileCount === 0) {
+    return [];
+  }
+  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
+  return wall.orderedTiles.slice(liveCount, liveCount + deadWallTileCount);
 }
 
 export function getWallOrderedTileIds(wall: Wall): readonly TileId[] {

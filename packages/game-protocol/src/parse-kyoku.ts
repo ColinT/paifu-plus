@@ -14,6 +14,9 @@ import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import { TileId } from '@paifu/tiles';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
+import type { ConcealedTileWire } from './concealed-tile-wire.js';
+import { parseConcealedTileWire } from './concealed-tile-wire.js';
+import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 
 export type KyokuLastDiscard = {
   readonly tileId: TileId;
@@ -62,8 +65,8 @@ type KyokuBase = {
   readonly diceRoll: KyokuDiceRoll;
   readonly wallBreak: KyokuWallBreak;
   readonly doraIndicatorTileIds: readonly TileId[];
-  /** Trailing dead-wall tiles in draw order (face-up indicators listed in doraIndicatorTileIds). */
-  readonly deadWallTileIds: readonly TileId[];
+  /** Trailing dead-wall slots in draw order; only publicly revealed tiles are {@link ConcealedTileVisibility.Shown}. */
+  readonly deadWallTiles: readonly ConcealedTileWire[];
   readonly wallRemaining: number;
 };
 
@@ -121,7 +124,7 @@ function parseKyokuBase(
       catalog,
       tileIdsAllowed,
     ),
-    deadWallTileIds: parseKyokuDeadWallTileIds(record['deadWallTileIds'], catalog, tileIdsAllowed),
+    deadWallTiles: parseKyokuDeadWallTiles(record['deadWallTiles'], catalog, tileIdsAllowed),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
@@ -148,23 +151,27 @@ function parseKyokuDoraIndicatorTileIds(
   );
 }
 
-function parseKyokuDeadWallTileIds(
+function parseKyokuDeadWallTiles(
   raw: unknown,
   catalog: TileCatalogMembership,
   tileIdsAllowed: string,
-): readonly TileId[] {
+): readonly ConcealedTileWire[] {
   if (raw === undefined) {
     return [];
   }
   if (!Array.isArray(raw)) {
-    throw new Error('kyoku.deadWallTileIds must be an array');
+    throw new Error('kyoku.deadWallTiles must be an array');
   }
+  const kindAllowed = stringEnumAllowedList(ConcealedTileVisibility);
   return raw.map((entry, index) =>
-    parseWireTileIdInCatalog(
+    parseConcealedTileWire(
       entry,
       catalog,
-      `kyoku.deadWallTileIds[${index}] must be one of: ${tileIdsAllowed}`,
-      (tileId) => `kyoku.deadWallTileIds[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
+      `kyoku.deadWallTiles[${index}] must be an object`,
+      `kyoku.deadWallTiles[${index}].kind must be one of: ${kindAllowed}`,
+      `kyoku.deadWallTiles[${index}].tileId must be one of: ${tileIdsAllowed}`,
+      (tileId) =>
+        `kyoku.deadWallTiles[${index}].tileId id "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
 }

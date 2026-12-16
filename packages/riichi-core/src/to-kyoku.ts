@@ -1,13 +1,22 @@
-import { ExhaustiveDrawDeclarationStatus, KyokuTurnPhase, type Kyoku } from '@paifu/game-protocol';
+import {
+  ExhaustiveDrawDeclarationStatus,
+  KyokuTurnPhase,
+  type ConcealedTileWire,
+  type Kyoku,
+} from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
-import { ORIGINAL_SEATS_COMPASS_ORDER } from './seats/original-seat.js';
+import { getKyokuDeadWallTilesForViewer } from './get-kyoku-dead-wall-tiles.js';
+import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/original-seat.js';
 import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
 import { getWallLiveTileIds } from './wall.js';
 
-function kyokuBase(kyoku: KyokuState): {
+function kyokuBase(
+  kyoku: KyokuState,
+  viewerOriginalSeat: OriginalSeat | null,
+): {
   round: number;
   honba: number;
   riichiSticks: number;
@@ -15,7 +24,7 @@ function kyokuBase(kyoku: KyokuState): {
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
   doraIndicatorTileIds: readonly TileId[];
-  deadWallTileIds: readonly TileId[];
+  deadWallTiles: readonly ConcealedTileWire[];
   wallRemaining: number;
 } {
   const deadWallTileCount = kyoku.deadWallTileIds.length;
@@ -27,14 +36,18 @@ function kyokuBase(kyoku: KyokuState): {
     diceRoll: kyoku.diceRoll,
     wallBreak: kyoku.wall.wallBreak,
     doraIndicatorTileIds: [...kyoku.doraIndicatorTileIds],
-    deadWallTileIds: [...kyoku.deadWallTileIds],
+    deadWallTiles: getKyokuDeadWallTilesForViewer(
+      kyoku.wall,
+      deadWallTileCount,
+      viewerOriginalSeat,
+    ),
     wallRemaining: getWallLiveTileIds(kyoku.wall, deadWallTileCount).length,
   };
 }
 
-/** Map authoritative kyoku state to the match-snapshot shape (phase-discriminated). */
-export function toKyoku(kyoku: KyokuState): Kyoku {
-  const base = kyokuBase(kyoku);
+/** Map authoritative kyoku state to the per-viewer match-snapshot shape (phase-discriminated). */
+export function toKyoku(kyoku: KyokuState, viewerOriginalSeat: OriginalSeat | null): Kyoku {
+  const base = kyokuBase(kyoku, viewerOriginalSeat);
   switch (kyoku.phase) {
     case KyokuTurnPhase.Waiting:
       return { ...base, phase: KyokuTurnPhase.Waiting };
