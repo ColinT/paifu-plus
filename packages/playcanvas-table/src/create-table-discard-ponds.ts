@@ -32,7 +32,7 @@ import {
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import type { OpponentDiscardFlyIn } from './create-table-seat-hands.js';
 import type { TableSeatView } from './table-view-model.js';
-import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
+import type { AnimationClock } from './animation-clock.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
 import { OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS } from './opponent-seat-hand/opponent-hand-discard-animation-tuning.js';
 
@@ -66,14 +66,14 @@ export type TableDiscardPondsSetup = {
 
 export function createTableDiscardPonds(
   graphicsDevice: GraphicsDevice,
-  applicationUpdate: PlayCanvasApplicationUpdateObservable,
+  animationClock: AnimationClock,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
   tileMoveAnimator: TileMoveAnimator,
 ): TableDiscardPondsSetup {
   const pool: DiscardPondPoolSlot[] = [];
-  const latestDiscardIndicator = createLatestDiscardIndicator(graphicsDevice, applicationUpdate);
+  const latestDiscardIndicator = createLatestDiscardIndicator(graphicsDevice, animationClock);
 
   function ensurePoolSlot(originalSeat: OriginalSeat, discardIndex: number): DiscardPondPoolSlot {
     const existing = pool.find(

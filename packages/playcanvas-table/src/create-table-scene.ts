@@ -45,7 +45,7 @@ import { setTableCameraFramingForOriginalSeat } from './table-camera-framing.js'
 import { getTableCameraTuningValues, TableCameraTuningKey } from './table-camera-tuning.js';
 import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
-import { createPlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
+import { createAnimationClock } from './animation-clock.js';
 import { createTileMoveAnimator } from './tile-move-animator.js';
 
 export type TableSceneOptions = {
@@ -121,12 +121,12 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   let hoveredHandTileIndex: number | undefined;
 
-  const applicationUpdate = createPlayCanvasApplicationUpdateObservable(app);
-  const tileMoveAnimator = createTileMoveAnimator(applicationUpdate);
+  const animationClock = createAnimationClock(app);
+  const tileMoveAnimator = createTileMoveAnimator(animationClock);
   const sharedDiscardMeshes = createSharedDiscardPondTileMeshes(app);
   const discardPonds = createTableDiscardPonds(
     app.graphicsDevice,
-    applicationUpdate,
+    animationClock,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
@@ -134,7 +134,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
-    applicationUpdate,
+    animationClock,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
@@ -227,6 +227,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       seatHands.destroy();
       discardPonds.destroy();
       tileMoveAnimator.destroy();
+      animationClock.destroy();
       resizeObserver.disconnect();
       tileTextureCache.destroy();
       app.destroy();

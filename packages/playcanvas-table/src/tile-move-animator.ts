@@ -1,5 +1,5 @@
 import { Entity, Vec3 } from 'playcanvas';
-import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
+import type { AnimationClock } from './animation-clock.js';
 
 /**
  * Animates a tile 3D entity's local position from an origin to wherever it was already placed
@@ -43,9 +43,7 @@ function lerp(fromValue: number, toValue: number, progress: number): number {
   return fromValue + (toValue - fromValue) * progress;
 }
 
-export function createTileMoveAnimator(
-  applicationUpdate: PlayCanvasApplicationUpdateObservable,
-): TileMoveAnimator {
+export function createTileMoveAnimator(animationClock: AnimationClock): TileMoveAnimator {
   const inFlightMoves: InFlightTileMove[] = [];
 
   function enqueueMove(
@@ -97,7 +95,7 @@ export function createTileMoveAnimator(
     }
   }
 
-  const applicationUpdateSubscription = applicationUpdate.subscribe(updateInFlightMoves);
+  const applicationUpdateSubscription = animationClock.subscribeFrame(updateInFlightMoves);
 
   return {
     animateEntityIn,

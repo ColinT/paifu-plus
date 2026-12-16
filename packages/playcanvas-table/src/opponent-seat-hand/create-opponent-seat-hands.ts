@@ -19,7 +19,7 @@ import {
   type OpponentSeatHandSnapshotLayout,
   type SeatHandLayoutPlacement,
 } from './opponent-seat-hand-layout.js';
-import { createOpponentSeatHandGapLayoutSync } from './create-opponent-seat-hand-gap-layout-sync.js';
+import type { AnimationClock } from '../animation-clock.js';
 import { createOpponentTedashiGapAnimations } from './opponent-tedashi-gap-animations.js';
 import type { PaifuTileTextureCache } from '../paifu-tile-texture-cache.js';
 import {
@@ -29,7 +29,6 @@ import {
 import { getCompassSeatWorldPosition } from '../table-world-layout.js';
 import type { TableSeatConcealedSlot } from '../table-seat-concealed-slot.js';
 import type { TableSeatView } from '../table-view-model.js';
-import type { PlayCanvasApplicationUpdateObservable } from '../playcanvas-application-update-observable.js';
 import type { TileMoveAnimator } from '../tile-move-animator.js';
 import { getWallTileLocalPosition, WallTileLayer } from '../wall-placement.js';
 
@@ -67,7 +66,7 @@ export type OpponentSeatHandsSetup = {
  * Snapshot sync, 3D pool, tedashi gap animations, and phase-driven layout live here.
  */
 export function createOpponentSeatHands(
-  applicationUpdate: PlayCanvasApplicationUpdateObservable,
+  animationClock: AnimationClock,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedHandMeshes: SharedSeatHandTileMeshes,
@@ -75,6 +74,8 @@ export function createOpponentSeatHands(
 ): OpponentSeatHandsSetup {
   const pool: SeatHandPoolSlot[] = [];
   const previousBySeat = new Map<OriginalSeat, SeatHandPreviousSnapshot>();
+  const lastOpponentSeatByOriginal = new Map<OriginalSeat, TableSeatView>();
+  let lastNormalHandSize: number | null = null;
 
   function ensurePoolSlot(originalSeat: OriginalSeat, slotIndex: number): SeatHandPoolSlot {
     const existing = pool.find(
@@ -234,9 +235,42 @@ export function createOpponentSeatHands(
     }
   }
 
+  function refreshOpponentSeatHandTransformsForSeat(originalSeat: OriginalSeat): void {
+    const seat = lastOpponentSeatByOriginal.get(originalSeat);
+    if (seat === undefined || lastNormalHandSize === null) {
+      return;
+    }
+    const normalHandSize = lastNormalHandSize;
+    const nowSeconds = animationClock.getAnimationNowSeconds();
+    const snapshotLayout = getSnapshotLayoutForOpponentSeat(seat, normalHandSize, nowSeconds);
+    if (snapshotLayout.isGapCollapseInProgress) {
+      return;
+    }
+    const seatPosition = getCompassSeatWorldPosition(originalSeat);
+    const { placement, isTsumoLayoutForPlacement } = snapshotLayout;
+    seat.concealedHand.forEach((_concealedSlot, concealedTileIndex) => {
+      const poolSlot = ensurePoolSlot(originalSeat, concealedTileIndex);
+      if (!poolSlot.entity.enabled) {
+        return;
+      }
+      setHandTransform(
+        poolSlot,
+        originalSeat,
+        seatPosition,
+        concealedTileIndex,
+        placement,
+        isTsumoLayoutForPlacement,
+        normalHandSize,
+      );
+    });
+  }
+
   const tedashiGapAnimations = createOpponentTedashiGapAnimations({
-    applicationUpdate,
+    animationClock,
     tileMoveAnimator,
+    onTedashiGapCleared: (originalSeat) => {
+      refreshOpponentSeatHandTransformsForSeat(originalSeat);
+    },
     getDiscardFlyFromLocalPosition: (
       originalSeat,
       seatPosition,
@@ -265,62 +299,18 @@ export function createOpponentSeatHands(
   function getSnapshotLayoutForOpponentSeat(
     seat: TableSeatView,
     normalHandSize: number,
-    isGapCollapseInProgress: boolean,
+    nowSeconds: number,
   ): OpponentSeatHandSnapshotLayout {
     const originalSeat = seat.originalSeat;
     return getOpponentSeatHandSnapshotLayout({
       gapAnimation: tedashiGapAnimations.getGapAnimation(originalSeat),
-      isGapCollapseInProgress,
+      nowSeconds,
       concealedTileCount: seat.concealedHand.length,
       openMeldTileCount: getOpenMeldTileCountForSeat(seat),
       normalHandSize,
       isAwaitingDiscardAfterCall: seat.isAwaitingDiscardAfterCall,
     });
   }
-
-  function applyOpponentSeatHandTransforms(
-    seat: TableSeatView,
-    normalHandSize: number,
-    isGapCollapseInProgress: boolean,
-  ): void {
-    const originalSeat = seat.originalSeat;
-    const snapshotLayout = getSnapshotLayoutForOpponentSeat(
-      seat,
-      normalHandSize,
-      isGapCollapseInProgress,
-    );
-    if (snapshotLayout.isGapCollapseInProgress) {
-      return;
-    }
-    const seatPosition = getCompassSeatWorldPosition(originalSeat);
-    const { placement, isTsumoLayoutForPlacement } = snapshotLayout;
-    seat.concealedHand.forEach((_concealedSlot, concealedTileIndex) => {
-      const poolSlot = ensurePoolSlot(originalSeat, concealedTileIndex);
-      if (!poolSlot.entity.enabled) {
-        return;
-      }
-      setHandTransform(
-        poolSlot,
-        originalSeat,
-        seatPosition,
-        concealedTileIndex,
-        placement,
-        isTsumoLayoutForPlacement,
-        normalHandSize,
-      );
-    });
-  }
-
-  const gapLayoutSync = createOpponentSeatHandGapLayoutSync({
-    gapPhaseChanges$: tedashiGapAnimations.gapPhaseChanges$,
-    refreshSeatHandTransforms: (seat, normalHandSize) => {
-      applyOpponentSeatHandTransforms(
-        seat,
-        normalHandSize,
-        gapLayoutSync.isGapCollapseInProgressForSeat(seat.originalSeat),
-      );
-    },
-  });
 
   function syncOpponentConcealedHandTiles(options: {
     readonly seat: TableSeatView;
@@ -370,7 +360,8 @@ export function createOpponentSeatHands(
   ): readonly OpponentDiscardFlyIn[] {
     tedashiGapAnimations.setSeatsForGapAnimation(seats);
     const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
-    gapLayoutSync.setLastNormalHandSize(normalHandSize);
+    lastNormalHandSize = normalHandSize;
+    const nowSeconds = animationClock.getAnimationNowSeconds();
     const opponentDiscardFlyIns: OpponentDiscardFlyIn[] = [];
 
     seats.forEach((seat) => {
@@ -378,12 +369,12 @@ export function createOpponentSeatHands(
       if (!seat.isOccupied || seat.isSelfSeat) {
         disableAllHandPoolSlotsForSeat(originalSeat);
         previousBySeat.delete(originalSeat);
-        gapLayoutSync.clearSeatTracking(originalSeat);
+        lastOpponentSeatByOriginal.delete(originalSeat);
         tedashiGapAnimations.clearSeat(originalSeat);
         return;
       }
 
-      gapLayoutSync.setLastOpponentSeatView(seat);
+      lastOpponentSeatByOriginal.set(originalSeat, seat);
 
       const concealedTileCount = seat.concealedHand.length;
       const discardCount = seat.discards.length;
@@ -405,11 +396,7 @@ export function createOpponentSeatHands(
         opponentDiscardFlyIns.push(discardFlyIn);
       }
 
-      const snapshotLayout = getSnapshotLayoutForOpponentSeat(
-        seat,
-        normalHandSize,
-        gapLayoutSync.isGapCollapseInProgressForSeat(originalSeat),
-      );
+      const snapshotLayout = getSnapshotLayoutForOpponentSeat(seat, normalHandSize, nowSeconds);
 
       syncOpponentConcealedHandTiles({
         seat,
@@ -428,7 +415,6 @@ export function createOpponentSeatHands(
   return {
     setSeatHands,
     destroy: () => {
-      gapLayoutSync.destroy();
       tedashiGapAnimations.destroy();
     },
   };

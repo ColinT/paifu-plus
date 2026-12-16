@@ -1,5 +1,5 @@
 import { Color, CULLFACE_FRONT, Entity, MeshInstance, type GraphicsDevice } from 'playcanvas';
-import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
+import type { AnimationClock } from './animation-clock.js';
 import { createSquareBipyramidIndicatorMesh } from './create-square-bipyramid-indicator-mesh.js';
 import { createHandTileSolidColorMaterial } from './hand-tile-materials.js';
 import { getRgbColorFromHsv } from './hsv-color.js';
@@ -62,7 +62,7 @@ export type LatestDiscardIndicator = {
  */
 export function createLatestDiscardIndicator(
   graphicsDevice: GraphicsDevice,
-  applicationUpdate: PlayCanvasApplicationUpdateObservable,
+  animationClock: AnimationClock,
 ): LatestDiscardIndicator {
   const tuning = LATEST_DISCARD_INDICATOR_TUNING;
   const material = createHandTileSolidColorMaterial(
@@ -104,7 +104,7 @@ export function createLatestDiscardIndicator(
     const bobOffset = bobAmplitude * Math.sin(elapsedSeconds * tuning.bobAngularSpeed);
     entity.setLocalPosition(0, baseFloatHeight + bobOffset, 0);
   }
-  const applicationUpdateSubscription = applicationUpdate.subscribe(handleUpdate);
+  const applicationUpdateSubscription = animationClock.subscribeFrame(handleUpdate);
 
   return {
     entity,

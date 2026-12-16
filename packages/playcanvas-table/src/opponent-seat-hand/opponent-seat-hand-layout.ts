@@ -1,3 +1,8 @@
+import {
+  OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS,
+  OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS,
+} from './opponent-hand-discard-animation-tuning.js';
+
 export enum OpponentTedashiGapPhase {
   Hold = 'hold',
   Collapse = 'collapse',
@@ -10,9 +15,22 @@ export type OpponentTedashiGapAnimation = {
   readonly normalHandSize: number;
   readonly openMeldTileCount: number;
   readonly isTsumoLayout: boolean;
-  phase: OpponentTedashiGapPhase;
-  phaseElapsedSeconds: number;
+  readonly gapStartedAtSeconds: number;
 };
+
+export function getOpponentTedashiGapPhase(
+  gapAnimation: OpponentTedashiGapAnimation,
+  nowSeconds: number,
+): OpponentTedashiGapPhase | undefined {
+  const elapsedSeconds = nowSeconds - gapAnimation.gapStartedAtSeconds;
+  if (elapsedSeconds < OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS) {
+    return OpponentTedashiGapPhase.Hold;
+  }
+  if (elapsedSeconds < OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS + OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS) {
+    return OpponentTedashiGapPhase.Collapse;
+  }
+  return undefined;
+}
 
 export enum SeatHandLayoutKind {
   Normal = 'normal',
@@ -29,14 +47,17 @@ export type SeatHandLayoutPlacement =
 export function getSeatHandLayoutPlacement(
   gapAnimation: OpponentTedashiGapAnimation | undefined,
   concealedTileCount: number,
+  nowSeconds: number,
 ): SeatHandLayoutPlacement {
-  if (gapAnimation?.phase === OpponentTedashiGapPhase.Hold) {
-    return { kind: SeatHandLayoutKind.TedashiHold, gapAnimation };
+  if (gapAnimation !== undefined) {
+    const phase = getOpponentTedashiGapPhase(gapAnimation, nowSeconds);
+    if (phase === OpponentTedashiGapPhase.Hold) {
+      return { kind: SeatHandLayoutKind.TedashiHold, gapAnimation };
+    }
   }
   return { kind: SeatHandLayoutKind.Normal, concealedTileCount };
 }
 
-/** Snapshot-time layout for one opponent hand; hold/collapse timing runs on the PlayCanvas update loop. */
 export type OpponentSeatHandSnapshotLayout = {
   readonly placement: SeatHandLayoutPlacement;
   readonly isTsumoLayoutForPlacement: boolean;
@@ -45,7 +66,7 @@ export type OpponentSeatHandSnapshotLayout = {
 
 export function getOpponentSeatHandSnapshotLayout(options: {
   readonly gapAnimation: OpponentTedashiGapAnimation | undefined;
-  readonly isGapCollapseInProgress: boolean;
+  readonly nowSeconds: number;
   readonly concealedTileCount: number;
   readonly openMeldTileCount: number;
   readonly normalHandSize: number;
@@ -54,6 +75,7 @@ export function getOpponentSeatHandSnapshotLayout(options: {
   const placement = getSeatHandLayoutPlacement(
     options.gapAnimation,
     options.concealedTileCount,
+    options.nowSeconds,
   );
   const layoutIsTsumo = getIsTsumoLayoutForSeatHand(
     options.concealedTileCount,
@@ -67,10 +89,14 @@ export function getOpponentSeatHandSnapshotLayout(options: {
   } else {
     isTsumoLayoutForPlacement = layoutIsTsumo;
   }
+  const gapPhase =
+    options.gapAnimation === undefined
+      ? undefined
+      : getOpponentTedashiGapPhase(options.gapAnimation, options.nowSeconds);
   return {
     placement,
     isTsumoLayoutForPlacement,
-    isGapCollapseInProgress: options.isGapCollapseInProgress,
+    isGapCollapseInProgress: gapPhase === OpponentTedashiGapPhase.Collapse,
   };
 }
 
