@@ -11,29 +11,23 @@ import {
   getIsTsumoLayoutForSeatHand,
   OpponentTedashiGapPhase,
   type OpponentTedashiGapAnimation,
-} from './opponent-seat-hand-tedashi-gap-layout.js';
-import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
-import { getCompassSeatWorldPosition } from './table-world-layout.js';
-import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
-import type { TableSeatView } from './table-view-model.js';
-import type { TileMoveAnimator } from './tile-move-animator.js';
+} from './opponent-seat-hand-layout.js';
+import type { PlayCanvasApplicationUpdateObservable } from '../playcanvas-application-update-observable.js';
+import { getCompassSeatWorldPosition } from '../table-world-layout.js';
+import type { TableSeatConcealedSlot } from '../table-seat-concealed-slot.js';
+import type { TableSeatView } from '../table-view-model.js';
+import type { TileMoveAnimator } from '../tile-move-animator.js';
 import {
   OpponentTedashiGapPhaseChangeKind,
   type OpponentTedashiGapPhaseChange,
 } from './opponent-tedashi-gap-phase-change.js';
-
-/**
- * Opponent tedashi phantom-gap timing and collapse tweens (per-frame).
- * Snapshot-driven tile sync and layout live in {@link createTableSeatHands} via
- * {@link getOpponentSeatHandSnapshotLayout}.
- */
 
 type SeatHandPreviousSnapshot = {
   concealedCount: number;
   discardCount: number;
 };
 
-type OpponentSeatHandTedashiGapAnimationsDependencies = {
+type OpponentTedashiGapAnimationsDependencies = {
   readonly applicationUpdate: PlayCanvasApplicationUpdateObservable;
   readonly tileMoveAnimator: TileMoveAnimator;
   readonly getDiscardFlyFromLocalPosition: (
@@ -55,7 +49,7 @@ type OpponentSeatHandTedashiGapAnimationsDependencies = {
   readonly getPoolSlotEntity: (originalSeat: OriginalSeat, slotIndex: number) => Entity | undefined;
 };
 
-export type OpponentSeatHandTedashiGapAnimations = {
+export type OpponentTedashiGapAnimations = {
   readonly gapPhaseChanges$: Observable<OpponentTedashiGapPhaseChange>;
   readonly getGapAnimation: (originalSeat: OriginalSeat) => OpponentTedashiGapAnimation | undefined;
   readonly clearSeat: (originalSeat: OriginalSeat) => void;
@@ -70,9 +64,10 @@ export type OpponentSeatHandTedashiGapAnimations = {
   readonly destroy: () => void;
 };
 
-export function createOpponentSeatHandTedashiGapAnimations(
-  dependencies: OpponentSeatHandTedashiGapAnimationsDependencies,
-): OpponentSeatHandTedashiGapAnimations {
+/** Timed tedashi phantom gap and collapse tweens (PlayCanvas update loop). */
+export function createOpponentTedashiGapAnimations(
+  dependencies: OpponentTedashiGapAnimationsDependencies,
+): OpponentTedashiGapAnimations {
   const tedashiGapBySeat = new Map<OriginalSeat, OpponentTedashiGapAnimation>();
   const seatsForGapAnimation = new Map<OriginalSeat, TableSeatView>();
   const gapPhaseChangeSubject = new Subject<OpponentTedashiGapPhaseChange>();

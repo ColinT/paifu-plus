@@ -2,7 +2,7 @@ import type { OriginalSeat } from '@paifu/game-protocol';
 import {
   OpponentTedashiGapPhase,
   type OpponentTedashiGapAnimation,
-} from './opponent-seat-hand-tedashi-gap-layout.js';
+} from './opponent-seat-hand-layout.js';
 
 export enum OpponentTedashiGapPhaseChangeKind {
   Phase = 'phase',

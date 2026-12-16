@@ -34,7 +34,7 @@ import type { OpponentDiscardFlyIn } from './create-table-seat-hands.js';
 import type { TableSeatView } from './table-view-model.js';
 import type { PlayCanvasApplicationUpdateObservable } from './playcanvas-application-update-observable.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
-import { OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS } from './opponent-hand-discard-animation-tuning.js';
+import { OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS } from './opponent-seat-hand/opponent-hand-discard-animation-tuning.js';
 
 /** Self-seat discards fly from the seat anchor center over this long, instead of snapping in. */
 const SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS = 0.35;

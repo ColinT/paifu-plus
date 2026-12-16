@@ -1,6 +1,6 @@
 import { OriginalSeat } from '@paifu/game-protocol';
 import { describe, expect, it } from 'vitest';
-import { getTedashiPhantomGapSlotIndex } from '../src/get-tedashi-phantom-gap-slot-index.js';
+import { getTedashiPhantomGapSlotIndex } from '../src/opponent-seat-hand/get-tedashi-phantom-gap-slot-index.js';
 
 describe('getTedashiPhantomGapSlotIndex', () => {
   it('is deterministic for the same seed, seat, discard index, and hand size', () => {
