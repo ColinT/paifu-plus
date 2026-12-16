@@ -1,5 +1,6 @@
 import {
   LatestDiscardOrCallLocationKind,
+  MeldKind,
   type LatestDiscardOrCallLocation,
   type OriginalSeat,
 } from '@paifu/game-protocol';
@@ -62,6 +63,9 @@ export function getLatestDiscardIndicatorAnchor(
       const meldIndex = seat.openMelds.length - 1;
       const meld = seat.openMelds[meldIndex];
       if (meld === undefined) {
+        return null;
+      }
+      if (latestDiscardOrCall.isKan && meld.kind !== MeldKind.Daiminkan) {
         return null;
       }
       const tileIndex = meld.tiles.findIndex(

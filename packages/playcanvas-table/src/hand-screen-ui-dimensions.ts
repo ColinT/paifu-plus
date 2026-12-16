@@ -4,7 +4,6 @@ import {
   HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION,
   HAND_TSUMO_SLOT_GAP_UNITS,
 } from './tile-dimensions.js';
-import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableHandTile } from './table-view-model.js';
 
 /** Screen UI design resolution (PlayCanvas Screen reference). */
@@ -66,18 +65,7 @@ export function getHandUiSlotCenterPositionsPx(
     ((fullRowLeftPositions[0] ?? 0) +
       (fullRowLeftPositions[fullRowLeftPositions.length - 1] ?? 0)) *
     0.5;
-  const hasTsumoGapInHand =
-    handTiles.length > 1 && handTiles[handTiles.length - 1]?.slotKind === HandTileSlotKind.Tsumo;
-  const halfTsumoGapPx = hasTsumoGapInHand ? HAND_UI_TSUMO_GAP_PX / 2 : 0;
-  return handTiles.map((handTile, index) => {
-    let centerPx = (fullRowLeftPositions[index] ?? 0) - rowCenterX;
-    if (hasTsumoGapInHand) {
-      if (index === handTiles.length - 1) {
-        centerPx += halfTsumoGapPx;
-      } else {
-        centerPx -= halfTsumoGapPx;
-      }
-    }
-    return centerPx;
+  return handTiles.map((_handTile, index) => {
+    return (fullRowLeftPositions[index] ?? 0) - rowCenterX;
   });
 }
