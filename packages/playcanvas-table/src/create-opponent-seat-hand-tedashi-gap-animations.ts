@@ -1,5 +1,6 @@
 import type { Entity, Vec3 } from 'playcanvas';
 import type { OriginalSeat } from '@paifu/game-protocol';
+import { type Observable, Subject } from 'rxjs';
 import { getTedashiPhantomGapSlotIndex } from './get-tedashi-phantom-gap-slot-index.js';
 import {
   OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS,
@@ -16,6 +17,10 @@ import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 import type { TableSeatView } from './table-view-model.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
+import {
+  OpponentTedashiGapPhaseChangeKind,
+  type OpponentTedashiGapPhaseChange,
+} from './opponent-tedashi-gap-phase-change.js';
 
 /**
  * Opponent tedashi phantom-gap timing and collapse tweens (per-frame).
@@ -51,6 +56,7 @@ type OpponentSeatHandTedashiGapAnimationsDependencies = {
 };
 
 export type OpponentSeatHandTedashiGapAnimations = {
+  readonly gapPhaseChanges$: Observable<OpponentTedashiGapPhaseChange>;
   readonly getGapAnimation: (originalSeat: OriginalSeat) => OpponentTedashiGapAnimation | undefined;
   readonly clearSeat: (originalSeat: OriginalSeat) => void;
   readonly setSeatsForGapAnimation: (seats: readonly TableSeatView[]) => void;
@@ -69,6 +75,36 @@ export function createOpponentSeatHandTedashiGapAnimations(
 ): OpponentSeatHandTedashiGapAnimations {
   const tedashiGapBySeat = new Map<OriginalSeat, OpponentTedashiGapAnimation>();
   const seatsForGapAnimation = new Map<OriginalSeat, TableSeatView>();
+  const gapPhaseChangeSubject = new Subject<OpponentTedashiGapPhaseChange>();
+
+  function emitGapPhaseChange(change: OpponentTedashiGapPhaseChange): void {
+    gapPhaseChangeSubject.next(change);
+  }
+
+  function setGapPhase(
+    originalSeat: OriginalSeat,
+    gapAnimation: OpponentTedashiGapAnimation,
+    phase: OpponentTedashiGapPhase,
+  ): void {
+    gapAnimation.phase = phase;
+    gapAnimation.phaseElapsedSeconds = 0;
+    emitGapPhaseChange({
+      kind: OpponentTedashiGapPhaseChangeKind.Phase,
+      originalSeat,
+      phase,
+      gapAnimation,
+    });
+  }
+
+  function clearGapAnimationForSeat(originalSeat: OriginalSeat): void {
+    if (!tedashiGapBySeat.delete(originalSeat)) {
+      return;
+    }
+    emitGapPhaseChange({
+      kind: OpponentTedashiGapPhaseChangeKind.Cleared,
+      originalSeat,
+    });
+  }
 
   function startTedashiGapCollapse(
     originalSeat: OriginalSeat,
@@ -77,8 +113,7 @@ export function createOpponentSeatHandTedashiGapAnimations(
     seatPosition: Vec3,
     concealedHand: readonly TableSeatConcealedSlot[],
   ): void {
-    gapAnimation.phase = OpponentTedashiGapPhase.Collapse;
-    gapAnimation.phaseElapsedSeconds = 0;
+    setGapPhase(originalSeat, gapAnimation, OpponentTedashiGapPhase.Collapse);
     const isTsumoLayout = getIsTsumoLayoutForSeatHand(
       gapAnimation.finalSlotCount,
       gapAnimation.openMeldTileCount,
@@ -115,7 +150,7 @@ export function createOpponentSeatHandTedashiGapAnimations(
         }
         const seat = seatsForGapAnimation.get(originalSeat);
         if (seat === undefined) {
-          tedashiGapBySeat.delete(originalSeat);
+          clearGapAnimationForSeat(originalSeat);
           continue;
         }
         const seatPosition = getCompassSeatWorldPosition(originalSeat);
@@ -123,7 +158,7 @@ export function createOpponentSeatHandTedashiGapAnimations(
         continue;
       }
       if (gapAnimation.phaseElapsedSeconds >= OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS) {
-        tedashiGapBySeat.delete(originalSeat);
+        clearGapAnimationForSeat(originalSeat);
       }
     }
   }
@@ -199,6 +234,7 @@ export function createOpponentSeatHandTedashiGapAnimations(
       phaseElapsedSeconds: 0,
     };
     tedashiGapBySeat.set(originalSeat, gapAnimation);
+    setGapPhase(originalSeat, gapAnimation, OpponentTedashiGapPhase.Hold);
     return {
       originalSeat,
       discardIndex: discardCount - 1,
@@ -214,9 +250,10 @@ export function createOpponentSeatHandTedashiGapAnimations(
   }
 
   return {
+    gapPhaseChanges$: gapPhaseChangeSubject.asObservable(),
     getGapAnimation: (originalSeat) => tedashiGapBySeat.get(originalSeat),
     clearSeat: (originalSeat) => {
-      tedashiGapBySeat.delete(originalSeat);
+      clearGapAnimationForSeat(originalSeat);
     },
     setSeatsForGapAnimation: (seats) => {
       seatsForGapAnimation.clear();
@@ -229,6 +266,7 @@ export function createOpponentSeatHandTedashiGapAnimations(
     tryCreateDiscardFlyInOnOpponentDiscard,
     destroy: () => {
       applicationUpdateSubscription.unsubscribe();
+      gapPhaseChangeSubject.complete();
       tedashiGapBySeat.clear();
       seatsForGapAnimation.clear();
     },
