@@ -103,7 +103,7 @@ export type TableWallBreak = {
 export type TableViewModel = {
   readonly revision: number;
   readonly phaseLabel: string;
-  readonly matchWallSeed: string;
+  readonly opponentTedashiAnimationSeed: string;
   readonly legalDiscardTileIds: readonly TileId[];
   readonly selfOriginalSeat: OriginalSeat | null;
   readonly compassCenter: TableCompassCenter;

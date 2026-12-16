@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { KyokuTurnPhase, MatchGamePhase } from '@paifu/game-protocol';
 import type { GameRulesetRegistration } from '@paifu/rulesets';
 import type { KyokuEvent, MatchRecord, MatchRuleset, OriginalSeat } from '@paifu/riichi-core';
@@ -35,7 +36,11 @@ export function startActiveHand(
     startingScores.set(originalSeatFromCompassIndex(seat), matchRuleset.startingScore);
   }
   const started = engine.startMatch(
-    { seed: `${roomId}:${Date.now()}`, startingScores },
+    {
+      seed: `${roomId}:${Date.now()}`,
+      opponentTedashiAnimationSeed: randomUUID(),
+      startingScores,
+    },
     matchRuleset,
   );
   return {

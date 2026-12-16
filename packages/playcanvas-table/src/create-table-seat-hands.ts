@@ -74,7 +74,7 @@ export type TableSeatHandsSetup = {
   readonly setSeatHands: (
     seats: readonly TableSeatView[],
     rulesetId: string,
-    matchWallSeed: string,
+    opponentTedashiAnimationSeed: string,
   ) => readonly OpponentDiscardFlyIn[];
 };
 
@@ -290,7 +290,7 @@ export function createTableSeatHands(
   function setSeatHands(
     seats: readonly TableSeatView[],
     rulesetId: string,
-    matchWallSeed: string,
+    opponentTedashiAnimationSeed: string,
   ): readonly OpponentDiscardFlyIn[] {
     const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
     const opponentDiscardFlyIns: OpponentDiscardFlyIn[] = [];
@@ -353,7 +353,7 @@ export function createTableSeatHands(
           });
         } else if (latestDiscard !== undefined) {
           const gapSlotIndex = getTedashiPhantomGapSlotIndex(
-            matchWallSeed,
+            opponentTedashiAnimationSeed,
             originalSeat,
             discardCount - 1,
             concealedCountBeforeDiscard,
@@ -470,7 +470,7 @@ export function createTableSeatHands(
   const wrappedSetSeatHands = (
     seats: readonly TableSeatView[],
     rulesetId: string,
-    matchWallSeed: string,
+    opponentTedashiAnimationSeed: string,
   ): readonly OpponentDiscardFlyIn[] => {
     seatsForGapAnimation.clear();
     for (const seat of seats) {
@@ -478,7 +478,7 @@ export function createTableSeatHands(
         seatsForGapAnimation.set(seat.originalSeat, seat);
       }
     }
-    return setSeatHands(seats, rulesetId, matchWallSeed);
+    return setSeatHands(seats, rulesetId, opponentTedashiAnimationSeed);
   };
 
   app.on('update', (deltaTime: number) => {

@@ -161,10 +161,15 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     };
   });
 
+  const opponentTedashiAnimationSeed = snapshot.opponentTedashiAnimationSeed;
+  if (opponentTedashiAnimationSeed === undefined) {
+    throw new Error('In-hand table view requires snapshot.opponentTedashiAnimationSeed.');
+  }
+
   return {
     revision: snapshot.revision,
     phaseLabel: matchHand.kyoku.phase,
-    matchWallSeed: snapshot.matchWallSeed,
+    opponentTedashiAnimationSeed,
     legalDiscardTileIds,
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,

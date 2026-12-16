@@ -8,6 +8,7 @@ import type { MatchRecord } from './match-record.js';
 
 export interface StartMatchParams {
   readonly seed: string;
+  readonly opponentTedashiAnimationSeed: string;
   readonly startingScores: ReadonlyMap<OriginalSeat, number>;
 }
 

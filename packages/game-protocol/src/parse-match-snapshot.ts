@@ -6,6 +6,7 @@
 import { TileId } from '@paifu/tiles';
 import { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
 import { MatchGamePhase } from './match-game-phase.js';
+import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
 import {
   parseNumberOrThrow,
   parseRecordOrThrow,
@@ -21,8 +22,6 @@ import { getTileCatalogMembership, parseWireTileCatalog } from './parse-tile-id.
 
 export type MatchSnapshot = {
   readonly rulesetId: string;
-  /** Match wall shuffle seed (same value passed to deal generation). */
-  readonly matchWallSeed: string;
   readonly revision: number;
   readonly gamePhase: MatchGamePhase;
   /** Ordered global tile ids allowed in this match (format manifest). */
@@ -30,6 +29,8 @@ export type MatchSnapshot = {
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly seats: readonly SnapshotSeatState[];
   readonly hand: MatchSnapshotHand;
+  /** Present on in-hand snapshots only (opponent tedashi discard animation). */
+  readonly opponentTedashiAnimationSeed?: string;
 };
 
 function parseMatchGamePhase(raw: unknown): MatchGamePhase {
@@ -47,12 +48,8 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
   const seats: readonly SnapshotSeatState[] = parseSnapshotSeatStates(record['seats'], catalog);
   const hand = parseMatchSnapshotHand(record, catalog);
 
-  return {
+  const snapshot: MatchSnapshot = {
     rulesetId: parseStringOrThrow(record['rulesetId'], 'snapshot.rulesetId must be a string'),
-    matchWallSeed: parseStringOrThrow(
-      record['matchWallSeed'],
-      'snapshot.matchWallSeed must be a string',
-    ),
     revision: parseNumberOrThrow(record['revision'], 'snapshot.revision must be a number'),
     gamePhase: parseMatchGamePhase(record['gamePhase']),
     tileCatalog,
@@ -64,4 +61,16 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
     seats,
     hand,
   };
+
+  if (hand.kind === MatchSnapshotHandKind.Shown) {
+    return {
+      ...snapshot,
+      opponentTedashiAnimationSeed: parseStringOrThrow(
+        record['opponentTedashiAnimationSeed'],
+        'snapshot.opponentTedashiAnimationSeed must be a string',
+      ),
+    };
+  }
+
+  return snapshot;
 }

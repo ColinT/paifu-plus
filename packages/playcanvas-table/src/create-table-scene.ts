@@ -191,7 +191,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     const opponentDiscardFlyIns = seatHands.setSeatHands(
       viewModel.seats,
       viewModel.rulesetId,
-      viewModel.matchWallSeed,
+      viewModel.opponentTedashiAnimationSeed,
     );
     discardPonds.setSeatDiscards(viewModel.seats, opponentDiscardFlyIns);
     seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
