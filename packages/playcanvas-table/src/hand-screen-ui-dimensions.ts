@@ -4,6 +4,7 @@ import {
   HAND_TILE_HOVER_LIFT_HEIGHT_FRACTION,
   HAND_TSUMO_SLOT_GAP_UNITS,
 } from './tile-dimensions.js';
+import { HandTileSlotKind } from './hand-tile-slot-kind.js';
 import type { TableHandTile } from './table-view-model.js';
 
 /** Screen UI design resolution (PlayCanvas Screen reference). */
@@ -56,16 +57,30 @@ export function getHandUiSlotCenterPositionsPx(
     return [];
   }
   const layoutSlotCount = Math.max(normalHandSize, handTiles.length);
-  const isFullHandTsumoLayout = layoutSlotCount >= normalHandSize;
+  const hasTsumoGapInHand =
+    handTiles.length > 1 &&
+    handTiles[handTiles.length - 1]?.slotKind === HandTileSlotKind.Tsumo;
   const fullRowLeftPositions = getHandUiLayoutRowLeftPositionsPx(
     layoutSlotCount,
-    isFullHandTsumoLayout,
+    hasTsumoGapInHand,
   );
-  const rowCenterX =
-    ((fullRowLeftPositions[0] ?? 0) +
-      (fullRowLeftPositions[fullRowLeftPositions.length - 1] ?? 0)) *
-    0.5;
-  return handTiles.map((_handTile, index) => {
-    return (fullRowLeftPositions[index] ?? 0) - rowCenterX;
+  const halfTsumoGapPx = hasTsumoGapInHand ? HAND_UI_TSUMO_GAP_PX / 2 : 0;
+  const adjustedLeftPositionsPx = handTiles.map((_handTile, index) => {
+    let leftPx = fullRowLeftPositions[index] ?? 0;
+    if (!hasTsumoGapInHand) {
+      return leftPx;
+    }
+    if (index === handTiles.length - 1) {
+      return leftPx + halfTsumoGapPx;
+    }
+    if (index === handTiles.length - 2) {
+      return leftPx - halfTsumoGapPx;
+    }
+    return leftPx;
   });
+  const rowCenterX =
+    ((adjustedLeftPositionsPx[0] ?? 0) +
+      (adjustedLeftPositionsPx[adjustedLeftPositionsPx.length - 1] ?? 0)) *
+    0.5;
+  return adjustedLeftPositionsPx.map((leftPx) => leftPx - rowCenterX);
 }
