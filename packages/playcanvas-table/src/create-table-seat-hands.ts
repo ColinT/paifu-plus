@@ -1,4 +1,4 @@
-import { Entity, type AppBase, type Texture, Vec3 } from 'playcanvas';
+import { Entity, type Texture, Vec3 } from 'playcanvas';
 import { ConcealedTileVisibility, OriginalSeat, type TileId } from '@paifu/game-protocol';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import {
@@ -60,10 +60,10 @@ export type TableSeatHandsSetup = {
     rulesetId: string,
     opponentTedashiAnimationSeed: string,
   ) => readonly OpponentDiscardFlyIn[];
+  readonly destroy: () => void;
 };
 
 export function createTableSeatHands(
-  app: AppBase,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
   sharedHandMeshes: SharedSeatHandTileMeshes,
@@ -211,7 +211,7 @@ export function createTableSeatHands(
     rulesetId: string,
     opponentTedashiAnimationSeed: string,
   ): readonly OpponentDiscardFlyIn[] {
-    tedashiGapAnimations.setSeatsForAnimationTick(seats);
+    tedashiGapAnimations.setSeatsForGapAnimation(seats);
     const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
     const opponentDiscardFlyIns: OpponentDiscardFlyIn[] = [];
 
@@ -315,9 +315,5 @@ export function createTableSeatHands(
     return opponentDiscardFlyIns;
   }
 
-  app.on('update', (deltaTime: number) => {
-    tedashiGapAnimations.update(deltaTime);
-  });
-
-  return { setSeatHands };
+  return { setSeatHands, destroy: () => tedashiGapAnimations.destroy() };
 }

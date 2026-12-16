@@ -11,7 +11,6 @@ export type OpponentTedashiGapAnimation = {
   readonly openMeldTileCount: number;
   readonly isTsumoLayout: boolean;
   phase: OpponentTedashiGapPhase;
-  phaseElapsedSeconds: number;
 };
 
 export function getIsTsumoLayoutForSeatHand(

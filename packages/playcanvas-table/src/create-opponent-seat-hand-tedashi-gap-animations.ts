@@ -1,5 +1,6 @@
 import type { Entity, Vec3 } from 'playcanvas';
 import type { OriginalSeat } from '@paifu/game-protocol';
+import { Subscription, timer } from 'rxjs';
 import { getTedashiPhantomGapSlotIndex } from './get-tedashi-phantom-gap-slot-index.js';
 import {
   OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS,
@@ -46,7 +47,7 @@ type OpponentSeatHandTedashiGapAnimationsDependencies = {
 export type OpponentSeatHandTedashiGapAnimations = {
   readonly getGapAnimation: (originalSeat: OriginalSeat) => OpponentTedashiGapAnimation | undefined;
   readonly clearSeat: (originalSeat: OriginalSeat) => void;
-  readonly setSeatsForAnimationTick: (seats: readonly TableSeatView[]) => void;
+  readonly setSeatsForGapAnimation: (seats: readonly TableSeatView[]) => void;
   readonly tryCreateDiscardFlyInOnOpponentDiscard: (options: {
     readonly seat: TableSeatView;
     readonly previous: SeatHandPreviousSnapshot;
@@ -54,7 +55,7 @@ export type OpponentSeatHandTedashiGapAnimations = {
     readonly openMeldTileCount: number;
     readonly opponentTedashiAnimationSeed: string;
   }) => OpponentDiscardFlyIn | undefined;
-  readonly update: (deltaTimeSeconds: number) => void;
+  readonly destroy: () => void;
 };
 
 export function createOpponentSeatHandTedashiGapAnimations(
@@ -62,6 +63,12 @@ export function createOpponentSeatHandTedashiGapAnimations(
 ): OpponentSeatHandTedashiGapAnimations {
   const tedashiGapBySeat = new Map<OriginalSeat, OpponentTedashiGapAnimation>();
   const seatsForGapAnimation = new Map<OriginalSeat, TableSeatView>();
+  const scheduledBySeat = new Map<OriginalSeat, Subscription>();
+
+  function cancelScheduledPhases(originalSeat: OriginalSeat): void {
+    scheduledBySeat.get(originalSeat)?.unsubscribe();
+    scheduledBySeat.delete(originalSeat);
+  }
 
   function startTedashiGapCollapse(
     originalSeat: OriginalSeat,
@@ -71,14 +78,13 @@ export function createOpponentSeatHandTedashiGapAnimations(
     concealedHand: readonly TableSeatConcealedSlot[],
   ): void {
     gapAnimation.phase = OpponentTedashiGapPhase.Collapse;
-    gapAnimation.phaseElapsedSeconds = 0;
     const isTsumoLayout = getIsTsumoLayoutForSeatHand(
       gapAnimation.finalSlotCount,
       gapAnimation.openMeldTileCount,
       gapAnimation.normalHandSize,
       seat.isAwaitingDiscardAfterCall,
     );
-    concealedHand.forEach((concealedSlot, concealedTileIndex) => {
+    concealedHand.forEach((_concealedSlot, concealedTileIndex) => {
       const entity = dependencies.getPoolSlotEntity(originalSeat, concealedTileIndex);
       if (entity === undefined || !entity.enabled) {
         return;
@@ -98,6 +104,33 @@ export function createOpponentSeatHandTedashiGapAnimations(
         OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS,
       );
     });
+  }
+
+  function scheduleGapPhases(originalSeat: OriginalSeat, gapAnimation: OpponentTedashiGapAnimation): void {
+    cancelScheduledPhases(originalSeat);
+    const holdSubscription = timer(OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS * 1000).subscribe(() => {
+      if (tedashiGapBySeat.get(originalSeat) !== gapAnimation) {
+        return;
+      }
+      const seat = seatsForGapAnimation.get(originalSeat);
+      if (seat === undefined) {
+        cancelScheduledPhases(originalSeat);
+        tedashiGapBySeat.delete(originalSeat);
+        return;
+      }
+      const seatPosition = getCompassSeatWorldPosition(originalSeat);
+      startTedashiGapCollapse(originalSeat, gapAnimation, seat, seatPosition, seat.concealedHand);
+      const collapseSubscription = timer(OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS * 1000).subscribe(
+        () => {
+          if (tedashiGapBySeat.get(originalSeat) === gapAnimation) {
+            tedashiGapBySeat.delete(originalSeat);
+          }
+          cancelScheduledPhases(originalSeat);
+        },
+      );
+      scheduledBySeat.set(originalSeat, collapseSubscription);
+    });
+    scheduledBySeat.set(originalSeat, holdSubscription);
   }
 
   function tryCreateDiscardFlyInOnOpponentDiscard(options: {
@@ -165,9 +198,9 @@ export function createOpponentSeatHandTedashiGapAnimations(
       openMeldTileCount: options.openMeldTileCount,
       isTsumoLayout: hadTsumoLayout,
       phase: OpponentTedashiGapPhase.Hold,
-      phaseElapsedSeconds: 0,
     };
     tedashiGapBySeat.set(originalSeat, gapAnimation);
+    scheduleGapPhases(originalSeat, gapAnimation);
     return {
       originalSeat,
       discardIndex: discardCount - 1,
@@ -182,34 +215,13 @@ export function createOpponentSeatHandTedashiGapAnimations(
     };
   }
 
-  function update(deltaTimeSeconds: number): void {
-    for (const [originalSeat, gapAnimation] of [...tedashiGapBySeat]) {
-      gapAnimation.phaseElapsedSeconds += deltaTimeSeconds;
-      if (gapAnimation.phase === OpponentTedashiGapPhase.Hold) {
-        if (gapAnimation.phaseElapsedSeconds < OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS) {
-          continue;
-        }
-        const seat = seatsForGapAnimation.get(originalSeat);
-        if (seat === undefined) {
-          tedashiGapBySeat.delete(originalSeat);
-          continue;
-        }
-        const seatPosition = getCompassSeatWorldPosition(originalSeat);
-        startTedashiGapCollapse(originalSeat, gapAnimation, seat, seatPosition, seat.concealedHand);
-        continue;
-      }
-      if (gapAnimation.phaseElapsedSeconds >= OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS) {
-        tedashiGapBySeat.delete(originalSeat);
-      }
-    }
-  }
-
   return {
     getGapAnimation: (originalSeat) => tedashiGapBySeat.get(originalSeat),
     clearSeat: (originalSeat) => {
+      cancelScheduledPhases(originalSeat);
       tedashiGapBySeat.delete(originalSeat);
     },
-    setSeatsForAnimationTick: (seats) => {
+    setSeatsForGapAnimation: (seats) => {
       seatsForGapAnimation.clear();
       for (const seat of seats) {
         if (seat.isOccupied && !seat.isSelfSeat) {
@@ -218,6 +230,13 @@ export function createOpponentSeatHandTedashiGapAnimations(
       }
     },
     tryCreateDiscardFlyInOnOpponentDiscard,
-    update,
+    destroy: () => {
+      for (const subscription of scheduledBySeat.values()) {
+        subscription.unsubscribe();
+      }
+      scheduledBySeat.clear();
+      tedashiGapBySeat.clear();
+      seatsForGapAnimation.clear();
+    },
   };
 }

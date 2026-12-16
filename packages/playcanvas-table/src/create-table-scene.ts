@@ -131,7 +131,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   );
   const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
   const seatHands = createTableSeatHands(
-    app,
     tileTextureCache,
     compassSeats.getSeatAnchor,
     sharedDiscardMeshes,
@@ -221,6 +220,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     setViewModel: syncViewModel,
     destroy: () => {
       viewModelSubscription.unsubscribe();
+      seatHands.destroy();
       resizeObserver.disconnect();
       tileTextureCache.destroy();
       app.destroy();
