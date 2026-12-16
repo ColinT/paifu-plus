@@ -11,7 +11,10 @@ import {
   setSeatHandTileBodyMaterials,
   type SeatHandTileBodyMaterials,
 } from '../discard-pond-tile-body-materials.js';
-import type { OpponentDiscardFlyIn } from './opponent-discard-fly-in.js';
+import {
+  OpponentDiscardFlyInCreationKind,
+  type OpponentDiscardFlyIn,
+} from './opponent-discard-fly-in.js';
 import {
   getOpponentSeatHandLayoutSlotIndexForTedashiHold,
   getOpponentSeatHandSnapshotLayout,
@@ -385,15 +388,16 @@ export function createOpponentSeatHands(
       const openMeldTileCount = getOpenMeldTileCountForSeat(seat);
       const seatPosition = getCompassSeatWorldPosition(originalSeat);
 
-      const discardFlyIn = tedashiGapAnimations.tryCreateDiscardFlyInOnOpponentDiscard({
-        seat,
-        previous,
-        normalHandSize,
-        openMeldTileCount,
-        opponentTedashiAnimationSeed,
-      });
-      if (discardFlyIn !== undefined) {
-        opponentDiscardFlyIns.push(discardFlyIn);
+      const discardFlyInCreation =
+        tedashiGapAnimations.createOpponentDiscardFlyInOnOpponentDiscard({
+          seat,
+          previous,
+          normalHandSize,
+          openMeldTileCount,
+          opponentTedashiAnimationSeed,
+        });
+      if (discardFlyInCreation.kind === OpponentDiscardFlyInCreationKind.Created) {
+        opponentDiscardFlyIns.push(discardFlyInCreation.flyIn);
       }
 
       const snapshotLayout = getSnapshotLayoutForOpponentSeat(seat, normalHandSize, nowSeconds);

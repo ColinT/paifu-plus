@@ -44,16 +44,14 @@ export type SeatHandLayoutPlacement =
       readonly gapAnimation: OpponentTedashiGapAnimation;
     };
 
-export function getSeatHandLayoutPlacement(
-  gapAnimation: OpponentTedashiGapAnimation | undefined,
+export function getSeatHandLayoutPlacementForActiveGap(
+  gapAnimation: OpponentTedashiGapAnimation,
   concealedTileCount: number,
   nowSeconds: number,
 ): SeatHandLayoutPlacement {
-  if (gapAnimation !== undefined) {
-    const phase = getOpponentTedashiGapPhase(gapAnimation, nowSeconds);
-    if (phase === OpponentTedashiGapPhase.Hold) {
-      return { kind: SeatHandLayoutKind.TedashiHold, gapAnimation };
-    }
+  const phase = getOpponentTedashiGapPhase(gapAnimation, nowSeconds);
+  if (phase === OpponentTedashiGapPhase.Hold) {
+    return { kind: SeatHandLayoutKind.TedashiHold, gapAnimation };
   }
   return { kind: SeatHandLayoutKind.Normal, concealedTileCount };
 }
@@ -72,11 +70,19 @@ export function getOpponentSeatHandSnapshotLayout(options: {
   readonly normalHandSize: number;
   readonly isAwaitingDiscardAfterCall: boolean;
 }): OpponentSeatHandSnapshotLayout {
-  const placement = getSeatHandLayoutPlacement(
-    options.gapAnimation,
-    options.concealedTileCount,
-    options.nowSeconds,
-  );
+  let placement: SeatHandLayoutPlacement;
+  if (options.gapAnimation === undefined) {
+    placement = {
+      kind: SeatHandLayoutKind.Normal,
+      concealedTileCount: options.concealedTileCount,
+    };
+  } else {
+    placement = getSeatHandLayoutPlacementForActiveGap(
+      options.gapAnimation,
+      options.concealedTileCount,
+      options.nowSeconds,
+    );
+  }
   const layoutIsTsumo = getIsTsumoLayoutForSeatHand(
     options.concealedTileCount,
     options.openMeldTileCount,
@@ -89,14 +95,18 @@ export function getOpponentSeatHandSnapshotLayout(options: {
   } else {
     isTsumoLayoutForPlacement = layoutIsTsumo;
   }
-  const gapPhase =
-    options.gapAnimation === undefined
-      ? undefined
-      : getOpponentTedashiGapPhase(options.gapAnimation, options.nowSeconds);
+  let isGapCollapseInProgress: boolean;
+  if (options.gapAnimation === undefined) {
+    isGapCollapseInProgress = false;
+  } else {
+    isGapCollapseInProgress =
+      getOpponentTedashiGapPhase(options.gapAnimation, options.nowSeconds) ===
+      OpponentTedashiGapPhase.Collapse;
+  }
   return {
     placement,
     isTsumoLayoutForPlacement,
-    isGapCollapseInProgress: gapPhase === OpponentTedashiGapPhase.Collapse,
+    isGapCollapseInProgress,
   };
 }
 

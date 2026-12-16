@@ -53,7 +53,7 @@ type DiscardPondPoolSlot = {
 export type TableDiscardPondsSetup = {
   readonly setSeatDiscards: (
     seats: readonly TableSeatView[],
-    opponentDiscardFlyIns?: readonly OpponentDiscardFlyIn[],
+    opponentDiscardFlyIns: readonly OpponentDiscardFlyIn[],
   ) => void;
   readonly latestDiscardIndicator: LatestDiscardIndicator;
   /** Read-only pool slot lookup for {@link setLatestDiscardIndicatorAnchor}. */
@@ -148,19 +148,19 @@ export function createTableDiscardPonds(
     )?.entity;
   }
 
-  function getOpponentFlyIn(
-    opponentDiscardFlyIns: readonly OpponentDiscardFlyIn[] | undefined,
+  function findOpponentDiscardFlyIn(
+    opponentDiscardFlyIns: readonly OpponentDiscardFlyIn[],
     originalSeat: OriginalSeat,
     discardIndex: number,
   ): OpponentDiscardFlyIn | undefined {
-    return opponentDiscardFlyIns?.find(
+    return opponentDiscardFlyIns.find(
       (flyIn) => flyIn.originalSeat === originalSeat && flyIn.discardIndex === discardIndex,
     );
   }
 
   function setSeatDiscards(
     seats: readonly TableSeatView[],
-    opponentDiscardFlyIns?: readonly OpponentDiscardFlyIn[],
+    opponentDiscardFlyIns: readonly OpponentDiscardFlyIn[],
   ): void {
     seats.forEach((seat) => {
       const originalSeat = seat.originalSeat;
@@ -188,25 +188,29 @@ export function createTableDiscardPonds(
         setDiscardTransform(poolSlot, originalSeat, seatPosition, discardIndex);
         syncSlotTexture(poolSlot);
         if (!wasAlreadyOnTable) {
-          const opponentFlyIn = getOpponentFlyIn(
+          const opponentFlyIn = findOpponentDiscardFlyIn(
             opponentDiscardFlyIns,
             originalSeat,
             discardIndex,
           );
-          const flyFromLocalPosition =
-            opponentFlyIn?.fromLocalPosition ??
-            new Vec3(0, poolSlot.entity.getLocalPosition().y, 0);
-          let flyDurationSeconds: number;
           if (opponentFlyIn !== undefined) {
-            flyDurationSeconds = OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS;
+            tileMoveAnimator.animateEntityIn(
+              poolSlot.entity,
+              opponentFlyIn.fromLocalPosition,
+              OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS,
+            );
           } else {
-            flyDurationSeconds = SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS;
+            const selfFlyFromLocalPosition = new Vec3(
+              0,
+              poolSlot.entity.getLocalPosition().y,
+              0,
+            );
+            tileMoveAnimator.animateEntityIn(
+              poolSlot.entity,
+              selfFlyFromLocalPosition,
+              SELF_SEAT_DISCARD_TILE_FLY_IN_DURATION_SECONDS,
+            );
           }
-          tileMoveAnimator.animateEntityIn(
-            poolSlot.entity,
-            flyFromLocalPosition,
-            flyDurationSeconds,
-          );
         }
       });
       for (const poolSlot of pool) {

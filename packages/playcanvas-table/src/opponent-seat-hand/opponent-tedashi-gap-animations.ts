@@ -11,7 +11,11 @@ import {
   OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS,
   OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS,
 } from './opponent-hand-discard-animation-tuning.js';
-import type { OpponentDiscardFlyIn } from './opponent-discard-fly-in.js';
+import {
+  OpponentDiscardFlyInCreationKind,
+  type OpponentDiscardFlyIn,
+  type OpponentDiscardFlyInCreation,
+} from './opponent-discard-fly-in.js';
 import {
   getIsTsumoLayoutForSeatHand,
   type OpponentTedashiGapAnimation,
@@ -52,13 +56,13 @@ export type OpponentTedashiGapAnimations = {
   readonly getGapAnimation: (originalSeat: OriginalSeat) => OpponentTedashiGapAnimation | undefined;
   readonly clearSeat: (originalSeat: OriginalSeat) => void;
   readonly setSeatsForGapAnimation: (seats: readonly TableSeatView[]) => void;
-  readonly tryCreateDiscardFlyInOnOpponentDiscard: (options: {
+  readonly createOpponentDiscardFlyInOnOpponentDiscard: (options: {
     readonly seat: TableSeatView;
     readonly previous: SeatHandPreviousSnapshot;
     readonly normalHandSize: number;
     readonly openMeldTileCount: number;
     readonly opponentTedashiAnimationSeed: string;
-  }) => OpponentDiscardFlyIn | undefined;
+  }) => OpponentDiscardFlyInCreation;
   readonly destroy: () => void;
 };
 
@@ -162,31 +166,28 @@ export function createOpponentTedashiGapAnimations(
     }
   }
 
-  function tryCreateDiscardFlyInOnOpponentDiscard(options: {
+  function createOpponentDiscardFlyInOnOpponentDiscard(options: {
     readonly seat: TableSeatView;
     readonly previous: SeatHandPreviousSnapshot;
     readonly normalHandSize: number;
     readonly openMeldTileCount: number;
     readonly opponentTedashiAnimationSeed: string;
-  }): OpponentDiscardFlyIn | undefined {
+  }): OpponentDiscardFlyInCreation {
     const seat = options.seat;
     const originalSeat = seat.originalSeat;
     const concealedTileCount = seat.concealedHand.length;
     const discardCount = seat.discards.length;
-    if (tedashiGapBySeat.get(originalSeat) !== undefined) {
-      return undefined;
+    if (tedashiGapBySeat.has(originalSeat)) {
+      return { kind: OpponentDiscardFlyInCreationKind.NotApplicable };
     }
     const isOpponentDiscard =
       discardCount === options.previous.discardCount + 1 &&
       concealedTileCount === options.previous.concealedCount - 1;
     if (!isOpponentDiscard) {
-      return undefined;
+      return { kind: OpponentDiscardFlyInCreationKind.NotApplicable };
     }
 
-    const latestDiscard = seat.discards[discardCount - 1];
-    if (latestDiscard === undefined) {
-      return undefined;
-    }
+    const latestDiscard = seat.discards[discardCount - 1]!;
 
     const concealedCountBeforeDiscard = options.previous.concealedCount;
     const hadTsumoLayout = getIsTsumoLayoutForSeatHand(
@@ -200,16 +201,19 @@ export function createOpponentTedashiGapAnimations(
     if (latestDiscard.isTsumogiri) {
       const tsumoLayoutSlotIndex = concealedCountBeforeDiscard - 1;
       return {
-        originalSeat,
-        discardIndex: discardCount - 1,
-        fromLocalPosition: dependencies.getDiscardFlyFromLocalPosition(
+        kind: OpponentDiscardFlyInCreationKind.Created,
+        flyIn: {
           originalSeat,
-          seatPosition,
-          tsumoLayoutSlotIndex,
-          concealedCountBeforeDiscard,
-          hadTsumoLayout,
-          options.normalHandSize,
-        ),
+          discardIndex: discardCount - 1,
+          fromLocalPosition: dependencies.getDiscardFlyFromLocalPosition(
+            originalSeat,
+            seatPosition,
+            tsumoLayoutSlotIndex,
+            concealedCountBeforeDiscard,
+            hadTsumoLayout,
+            options.normalHandSize,
+          ),
+        },
       };
     }
 
@@ -231,16 +235,19 @@ export function createOpponentTedashiGapAnimations(
     tedashiGapBySeat.set(originalSeat, gapAnimation);
     void runTedashiGapLifecycle(originalSeat);
     return {
-      originalSeat,
-      discardIndex: discardCount - 1,
-      fromLocalPosition: dependencies.getDiscardFlyFromLocalPosition(
+      kind: OpponentDiscardFlyInCreationKind.Created,
+      flyIn: {
         originalSeat,
-        seatPosition,
-        gapSlotIndex,
-        concealedCountBeforeDiscard,
-        hadTsumoLayout,
-        options.normalHandSize,
-      ),
+        discardIndex: discardCount - 1,
+        fromLocalPosition: dependencies.getDiscardFlyFromLocalPosition(
+          originalSeat,
+          seatPosition,
+          gapSlotIndex,
+          concealedCountBeforeDiscard,
+          hadTsumoLayout,
+          options.normalHandSize,
+        ),
+      },
     };
   }
 
@@ -257,7 +264,7 @@ export function createOpponentTedashiGapAnimations(
         }
       }
     },
-    tryCreateDiscardFlyInOnOpponentDiscard,
+    createOpponentDiscardFlyInOnOpponentDiscard,
     destroy: () => {
       for (const originalSeat of [...tedashiGapBySeat.keys()]) {
         clearGapAnimationForSeat(originalSeat);
