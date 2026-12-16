@@ -15,6 +15,7 @@ import {
   type StartMatchResult,
   type TileGameAction,
 } from '@paifu/riichi-core';
+import { createKanDoraRevealEventsAfterPlayerAction } from './draw-discard-kan-wall-effects.js';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
 import {
   getLegalClaimWindowActions,
@@ -70,15 +71,24 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
           state.players[seat].melds,
         )
       : tileGameActionToGameAction(action);
+    const playerActionEvent = {
+      kind: KyokuEventKind.PlayerAction as const,
+      seat,
+      action: wireAction,
+    };
+    const stateAfter = replayDrawDiscardKyoku(
+      { ...record, kyokuLog: [...record.kyokuLog, playerActionEvent] },
+      ruleset,
+    );
+    const doraEvents = createKanDoraRevealEventsAfterPlayerAction(
+      state,
+      stateAfter,
+      action,
+      ruleset,
+    );
     return {
       ok: true,
-      events: [
-        {
-          kind: KyokuEventKind.PlayerAction,
-          seat,
-          action: wireAction,
-        },
-      ],
+      events: [playerActionEvent, ...doraEvents],
     };
   },
 
@@ -108,6 +118,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       seed: params.seed,
       normalHandSize: ruleset.normalHandSize,
       diceCount: ruleset.diceCount,
+      wallPolicy: ruleset.wallPolicy,
     });
     const record: MatchRecord = {
       rulesetId: ruleset.id,

@@ -132,7 +132,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     sharedDiscardMeshes,
     tileMoveAnimator,
   );
-  const tableWall = createTableWall(sharedDiscardMeshes, compassSeats.getSeatAnchor);
+  const tableWall = createTableWall(
+    sharedDiscardMeshes,
+    tileTextureCache,
+    compassSeats.getSeatAnchor,
+  );
   const seatHands = createTableSeatHands(
     animationClock,
     tileTextureCache,
@@ -190,7 +194,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.wallBreak.brokenOriginalSeat,
       viewModel.wallBreak.stackIndexFromPlayerRight,
     );
-    tableWall.setWallRemaining(viewModel.compassCenter.wallRemaining);
+    tableWall.setWallView({
+      wallRemaining: viewModel.compassCenter.wallRemaining,
+      deadWallTileIds: viewModel.deadWallTileIds,
+      doraIndicatorTileIds: viewModel.doraIndicatorTileIds,
+    });
     const opponentDiscardFlyIns = seatHands.setSeatHands(
       viewModel.seats,
       viewModel.rulesetId,

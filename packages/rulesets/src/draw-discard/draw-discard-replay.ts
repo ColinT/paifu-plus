@@ -8,10 +8,9 @@ import {
 } from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
-  createWall,
   defaultChiitoitsuMode,
   drawFromWall,
-  drawReplacementTileFromWallBack,
+  drawKanReplacementTile,
   getWallLiveTileIds,
   latestDealEvent,
   nextOriginalSeat,
@@ -33,6 +32,12 @@ import {
   type TileGameAction,
   type TileId,
 } from '@paifu/riichi-core';
+import { createWallFromDealEvent } from './draw-discard-wall.js';
+import { applyDoraRevealedEvent } from './draw-discard-kan-wall-effects.js';
+import {
+  getDeadWallTileCountForRuleset,
+  withWallAndDeadWallSynced,
+} from './draw-discard-wall-state.js';
 import {
   applyClaimWindowCall,
   getLegalClaimWindowActions,
@@ -94,10 +99,10 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     dealerOriginalSeat,
     diceRoll: deal.diceRoll,
     players,
-    wall: createWall(deal.wallTileIds, deal.wallBreak),
-    deadWallTileIds: [],
-    doraIndicatorTileIds: [],
-    uraIndicatorTileIds: [],
+    wall: createWallFromDealEvent(deal),
+    deadWallTileIds: [...deal.deadWallTileIds],
+    doraIndicatorTileIds: [...deal.doraIndicatorTileIds],
+    uraIndicatorTileIds: [...deal.uraIndicatorTileIds],
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: dealerOriginalSeat,
     latestDiscardOrCall: null,
@@ -123,19 +128,21 @@ function drawForSeat(
   state: KyokuState,
   originalSeat: OriginalSeat,
   latestDiscardOrCall: LatestDiscardOrCallLocation | null,
+  ruleset: MatchRuleset,
 ): KyokuState {
-  if (getWallLiveTileIds(state.wall).length === 0) {
+  const deadWallTileCount = getDeadWallTileCountForRuleset(ruleset);
+  if (getWallLiveTileIds(state.wall, deadWallTileCount).length === 0) {
     return endExhaustive(state);
   }
   const catalog = state.tileCatalog;
-  const drawn = drawFromWall(state.wall, 1);
+  const drawn = drawFromWall(state.wall, 1, deadWallTileCount);
   const tile = drawn.drawn[0]!;
   const player = state.players[originalSeat];
   player.concealedTileIds = sortHand(catalog, player.concealedTileIds, tile);
   player.lastDrawnTile = tile;
+  const wallSynced = withWallAndDeadWallSynced(state, drawn.wall, ruleset);
   return {
-    ...kyokuStateSharedFields(state),
-    wall: drawn.wall,
+    ...kyokuStateSharedFields(wallSynced),
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall,
@@ -169,7 +176,7 @@ function applyDiscard(
       turnOriginalSeat: originalSeat,
       latestDiscardOrCall,
     };
-    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall);
+    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall, ruleset);
   }
 
   return openClaimWindowAfterDiscard(state, originalSeat, tileId);
@@ -179,6 +186,7 @@ function applySelfAnkan(
   state: KyokuState,
   originalSeat: OriginalSeat,
   tileIds: readonly [TileId, TileId, TileId, TileId],
+  ruleset: MatchRuleset,
 ): KyokuState {
   const player = state.players[originalSeat];
   removeTilesFromConcealed(player.concealedTileIds, tileIds);
@@ -189,12 +197,12 @@ function applySelfAnkan(
   const meld: PlayerOpenMeld = { kind: MeldKind.Ankan, tiles: meldTiles };
   player.melds = [...player.melds, meld];
 
-  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
+  const { drawn, wall } = drawKanReplacementTile(state.wall, ruleset.wallPolicy);
   player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
   player.lastDrawnTile = drawn;
+  const wallSynced = withWallAndDeadWallSynced(state, wall, ruleset);
   return {
-    ...kyokuStateSharedFields(state),
-    wall,
+    ...kyokuStateSharedFields(wallSynced),
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall: {
@@ -205,7 +213,12 @@ function applySelfAnkan(
   };
 }
 
-function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: TileId): KyokuState {
+function applySelfKakan(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tileId: TileId,
+  ruleset: MatchRuleset,
+): KyokuState {
   const player = state.players[originalSeat];
   const ponMeldIndex = player.melds.findIndex(
     (meld) =>
@@ -228,12 +241,12 @@ function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: T
     ...player.melds.slice(ponMeldIndex + 1),
   ];
 
-  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
+  const { drawn, wall } = drawKanReplacementTile(state.wall, ruleset.wallPolicy);
   player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
   player.lastDrawnTile = drawn;
+  const wallSynced = withWallAndDeadWallSynced(state, wall, ruleset);
   return {
-    ...kyokuStateSharedFields(state),
-    wall,
+    ...kyokuStateSharedFields(wallSynced),
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: originalSeat,
     latestDiscardOrCall: {
@@ -254,10 +267,10 @@ function applyPlayerActionToState(
     return applyDiscard(state, originalSeat, action.tileId, action.source, ruleset);
   }
   if (action.kind === GameActionKind.Ankan) {
-    return applySelfAnkan(state, originalSeat, action.tileIds);
+    return applySelfAnkan(state, originalSeat, action.tileIds, ruleset);
   }
   if (action.kind === GameActionKind.Kakan) {
-    return applySelfKakan(state, originalSeat, action.tileId);
+    return applySelfKakan(state, originalSeat, action.tileId, ruleset);
   }
   if (
     action.kind === GameActionKind.Pass ||
@@ -283,6 +296,9 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
       const decoded = gameActionFromWire(state.tileCatalog, event.action);
       state = applyPlayerActionToState(state, event.seat, decoded, ruleset);
       if (state.phase === KyokuTurnPhase.Ended) break;
+    }
+    if (event.kind === KyokuEventKind.DoraRevealed) {
+      state = applyDoraRevealedEvent(state, event, ruleset);
     }
     if (event.kind === KyokuEventKind.HandEnd) {
       state = {

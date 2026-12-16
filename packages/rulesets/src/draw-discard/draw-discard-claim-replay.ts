@@ -1,6 +1,6 @@
 import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin, MeldKind } from '@paifu/game-protocol';
 import {
-  drawReplacementTileFromWallBack,
+  drawKanReplacementTile,
   getOpenCallSeatRelation,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
@@ -28,6 +28,7 @@ import {
 } from './open-call-meld-tiles.js';
 import { getPonTileCombinationsFromConcealed } from './pon-call-detection.js';
 import { getDaiminkanTileCombinationsFromConcealed } from './kan-call-detection.js';
+import { withWallAndDeadWallSynced } from './draw-discard-wall-state.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -284,12 +285,12 @@ function applyWinningOpenCall(
   }
 
   // A kan always draws a replacement tile before the caller can discard.
-  const { drawn, wall } = drawReplacementTileFromWallBack(state.wall);
+  const { drawn, wall } = drawKanReplacementTile(state.wall, ruleset.wallPolicy);
   winner.concealedTileIds = sortHand(state.tileCatalog, winner.concealedTileIds, drawn);
   winner.lastDrawnTile = drawn;
+  const wallSynced = withWallAndDeadWallSynced(state, wall, ruleset);
   return {
-    ...clearClaimWindowFields(state),
-    wall,
+    ...clearClaimWindowFields(wallSynced),
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: winnerSeat,
     latestDiscardOrCall: {
@@ -351,6 +352,7 @@ export function getStateAfterResolvingClaimWindowIfReady(
     state: KyokuState,
     seat: OriginalSeat,
     latestDiscardOrCall: LatestDiscardOrCallLocation | null,
+    boundRuleset: MatchRuleset,
   ) => KyokuState,
 ): KyokuState {
   if (state.phase !== KyokuTurnPhase.ClaimWindow) {
@@ -383,6 +385,7 @@ export function getStateAfterResolvingClaimWindowIfReady(
       },
       nextSeat,
       latestDiscardOrCall,
+      ruleset,
     );
   }
 

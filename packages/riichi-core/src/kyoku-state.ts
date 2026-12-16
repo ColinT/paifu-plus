@@ -35,6 +35,7 @@ export type KyokuStateShared = {
   wall: Wall;
   deadWallTileIds: TileId[];
   doraIndicatorTileIds: TileId[];
+  /** Server / replay only until riichi win exposes ura on the wire (not in {@link toKyoku} today). */
   uraIndicatorTileIds: TileId[];
   /** Seats that passed on the current claim window (reset after resolution). */
   claimPasses: Set<OriginalSeat>;

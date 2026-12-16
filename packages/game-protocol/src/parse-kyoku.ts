@@ -62,6 +62,8 @@ type KyokuBase = {
   readonly diceRoll: KyokuDiceRoll;
   readonly wallBreak: KyokuWallBreak;
   readonly doraIndicatorTileIds: readonly TileId[];
+  /** Trailing dead-wall tiles in draw order (face-up indicators listed in doraIndicatorTileIds). */
+  readonly deadWallTileIds: readonly TileId[];
   readonly wallRemaining: number;
 };
 
@@ -119,6 +121,7 @@ function parseKyokuBase(
       catalog,
       tileIdsAllowed,
     ),
+    deadWallTileIds: parseKyokuDeadWallTileIds(record['deadWallTileIds'], catalog, tileIdsAllowed),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
@@ -141,6 +144,27 @@ function parseKyokuDoraIndicatorTileIds(
       `kyoku.doraIndicatorTileIds[${index}] must be one of: ${tileIdsAllowed}`,
       (tileId) =>
         `kyoku.doraIndicatorTileIds[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
+    ),
+  );
+}
+
+function parseKyokuDeadWallTileIds(
+  raw: unknown,
+  catalog: TileCatalogMembership,
+  tileIdsAllowed: string,
+): readonly TileId[] {
+  if (raw === undefined) {
+    return [];
+  }
+  if (!Array.isArray(raw)) {
+    throw new Error('kyoku.deadWallTileIds must be an array');
+  }
+  return raw.map((entry, index) =>
+    parseWireTileIdInCatalog(
+      entry,
+      catalog,
+      `kyoku.deadWallTileIds[${index}] must be one of: ${tileIdsAllowed}`,
+      (tileId) => `kyoku.deadWallTileIds[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
 }

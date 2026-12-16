@@ -8,6 +8,10 @@ import { RulesetId } from '../ruleset-id.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
 import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.js';
+import {
+  isStandardRiichiKanDoraIndicatorRevealedForKan,
+  NARROW_KAN_TEST_WALL_POLICY,
+} from './draw-discard-ruleset-wall-policy.js';
 import { narrowKanTestDrawDiscardTileset } from './narrow-kan-test-catalog.js';
 
 const NARROW_KAN_TEST_NORMAL_HAND_SIZE = 14;
@@ -28,6 +32,8 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
   openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
   cpuMoveDelayMilliseconds: NARROW_KAN_TEST_CPU_MOVE_DELAY_MILLISECONDS,
+  wallPolicy: NARROW_KAN_TEST_WALL_POLICY,
+  isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(NARROW_KAN_TEST_NORMAL_HAND_SIZE, melds);

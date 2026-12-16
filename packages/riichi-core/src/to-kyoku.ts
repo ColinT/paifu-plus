@@ -15,8 +15,10 @@ function kyokuBase(kyoku: KyokuState): {
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
   doraIndicatorTileIds: readonly TileId[];
+  deadWallTileIds: readonly TileId[];
   wallRemaining: number;
 } {
+  const deadWallTileCount = kyoku.deadWallTileIds.length;
   return {
     round: kyoku.round,
     honba: kyoku.honba,
@@ -25,7 +27,8 @@ function kyokuBase(kyoku: KyokuState): {
     diceRoll: kyoku.diceRoll,
     wallBreak: kyoku.wall.wallBreak,
     doraIndicatorTileIds: [...kyoku.doraIndicatorTileIds],
-    wallRemaining: getWallLiveTileIds(kyoku.wall).length,
+    deadWallTileIds: [...kyoku.deadWallTileIds],
+    wallRemaining: getWallLiveTileIds(kyoku.wall, deadWallTileCount).length,
   };
 }
 

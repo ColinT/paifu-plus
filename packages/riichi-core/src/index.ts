@@ -21,14 +21,25 @@ export {
   type MatchSeatBindings,
 } from './match-seat-binding.js';
 
+export { MatchWallPolicyKind, RIICHI_DEAD_WALL_TILE_COUNT } from './match-wall-policy-kind.js';
+export { getDeadWallTileCountForWallPolicy } from './match-wall-policy-kind.js';
 export {
   createWall,
   drawFromWall,
+  drawKanReplacementTile,
   drawReplacementTileFromWallBack,
+  drawRinshanTileFromWall,
+  getLiveWallTileCount,
+  getOrderedIndexOfDeadWallTile,
+  getWallDeadWallTileIds,
   getWallLiveTileIds,
+  getWallOrderedTileIds,
+  revealWallTileAtOrderedIndex,
   shuffleWall,
   sortHand,
+  WallTilePosition,
   type Wall,
+  type WallTile,
 } from './wall.js';
 export {
   canOfferTedashiDiscard,
@@ -79,7 +90,12 @@ export type {
   StartMatchResult,
 } from './match-log/match-engine-policy.js';
 export { AbortiveDrawKind, KyokuEventKind } from './match-log/kyoku-event-kind.js';
-export { type DealKyokuEvent, type KyokuEvent, latestDealEvent } from './match-log/kyoku-event.js';
+export {
+  type DealKyokuEvent,
+  type DoraRevealedKyokuEvent,
+  type KyokuEvent,
+  latestDealEvent,
+} from './match-log/kyoku-event.js';
 export {
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
