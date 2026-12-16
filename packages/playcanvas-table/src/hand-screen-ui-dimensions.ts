@@ -29,14 +29,14 @@ export const HAND_UI_SLOT_BOTTOM_PADDING_PX = 24;
 const HAND_UI_TSUMO_GAP_PX =
   (HAND_TSUMO_SLOT_GAP_UNITS / HAND_SLOT_PITCH_UNITS) * HAND_UI_SLOT_WIDTH_PX;
 
-function getHandUiLayoutRowLeftPositionsPx(
+function getHandUiLayoutRowSlotCenterOffsetsPx(
   layoutSlotCount: number,
   isTsumoGapBeforeLastSlot: boolean,
 ): readonly number[] {
-  const rawPositions: number[] = [];
+  const offsetsFromSlotZero: number[] = [];
   let currentX = 0;
   for (let index = 0; index < layoutSlotCount; index += 1) {
-    rawPositions.push(currentX);
+    offsetsFromSlotZero.push(currentX);
     if (index >= layoutSlotCount - 1) {
       break;
     }
@@ -45,10 +45,22 @@ function getHandUiLayoutRowLeftPositionsPx(
       currentX += HAND_UI_TSUMO_GAP_PX;
     }
   }
-  return rawPositions;
+  return offsetsFromSlotZero;
 }
 
-/** Player-left edge stays at the full-hand layout; shorter hands keep the left slots. */
+/**
+ * Slot 0 center for a full ruleset hand row — same player-left anchor as master’s centered layout
+ * before per-tile tsumo half-gap nudges (screen row centered at 0).
+ */
+export function getHandUiRowSlotZeroCenterPx(normalHandSize: number): number {
+  const offsetsFromSlotZero = getHandUiLayoutRowSlotCenterOffsetsPx(normalHandSize, true);
+  const firstOffsetPx = offsetsFromSlotZero[0] ?? 0;
+  const lastOffsetPx = offsetsFromSlotZero[offsetsFromSlotZero.length - 1] ?? 0;
+  const rowCenterX = (firstOffsetPx + lastOffsetPx) * 0.5;
+  return firstOffsetPx - rowCenterX;
+}
+
+/** Slot 0 stays at {@link getHandUiRowSlotZeroCenterPx}; the row grows toward player-right. */
 export function getHandUiSlotCenterPositionsPx(
   handTiles: readonly TableHandTile[],
   normalHandSize: number,
@@ -56,25 +68,13 @@ export function getHandUiSlotCenterPositionsPx(
   if (handTiles.length === 0) {
     return [];
   }
-  const layoutSlotCount = Math.max(normalHandSize, handTiles.length);
   const hasTsumoGapInHand =
     handTiles.length > 1 &&
     handTiles[handTiles.length - 1]?.slotKind === HandTileSlotKind.Tsumo;
-  const fullRowLeftPositions = getHandUiLayoutRowLeftPositionsPx(
-    layoutSlotCount,
+  const offsetsFromSlotZero = getHandUiLayoutRowSlotCenterOffsetsPx(
+    handTiles.length,
     hasTsumoGapInHand,
   );
-  const halfTsumoGapPx = hasTsumoGapInHand ? HAND_UI_TSUMO_GAP_PX / 2 : 0;
-  const adjustedLeftPositionsPx = handTiles.map((_handTile, index) => {
-    const leftPx = fullRowLeftPositions[index] ?? 0;
-    if (hasTsumoGapInHand && index === handTiles.length - 1) {
-      return leftPx + halfTsumoGapPx;
-    }
-    return leftPx;
-  });
-  const rowCenterX =
-    ((adjustedLeftPositionsPx[0] ?? 0) +
-      (adjustedLeftPositionsPx[adjustedLeftPositionsPx.length - 1] ?? 0)) *
-    0.5;
-  return adjustedLeftPositionsPx.map((leftPx) => leftPx - rowCenterX);
+  const slotZeroCenterPx = getHandUiRowSlotZeroCenterPx(normalHandSize);
+  return offsetsFromSlotZero.map((offsetPx) => slotZeroCenterPx + offsetPx);
 }

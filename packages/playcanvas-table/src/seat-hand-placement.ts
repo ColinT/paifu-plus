@@ -103,33 +103,12 @@ function getSeatHandRowRightEndCenterOffset(rowSpan: number, slotPitch: number):
   return (rowSpan - slotPitch) / 2;
 }
 
-function getSeatHandSlotOffsetAlongPlayerRightCentered(
-  slotIndex: number,
-  slotCount: number,
-  isTsumoSlot: boolean,
-): number {
-  const slotPitch = DISCARD_TILE_PITCH_ALONG_ROW;
-  const tsumoGapWorld = isTsumoSlot ? SEAT_HAND_TSUMO_SLOT_GAP_WORLD : 0;
-  let rowSpan = slotCount * slotPitch;
-  if (isTsumoSlot && slotCount > 1) {
-    rowSpan += tsumoGapWorld;
-  }
-  const rightEndCenterOffset = getSeatHandRowRightEndCenterOffset(rowSpan, slotPitch);
-  let offset = rightEndCenterOffset - slotIndex * slotPitch;
-  if (isTsumoSlot && slotCount > 1) {
-    const halfTsumoGapWorld = tsumoGapWorld / 2;
-    if (slotIndex === slotCount - 1) {
-      offset += halfTsumoGapWorld;
-    } else {
-      offset -= halfTsumoGapWorld;
-    }
-  }
-  return offset;
-}
-
-/** Anchor is always a full `normalHandSize`-slot layout with its own tsumo gap. */
+/** Player-left slot (index 0) for a full `normalHandSize` row that includes a tsumo gap. */
 export function getSeatHandLeftAnchorAlongPlayerRight(normalHandSize: number): number {
-  return getSeatHandSlotOffsetAlongPlayerRightCentered(normalHandSize - 1, normalHandSize, true);
+  const slotPitch = DISCARD_TILE_PITCH_ALONG_ROW;
+  const rowSpan = normalHandSize * slotPitch + SEAT_HAND_TSUMO_SLOT_GAP_WORLD;
+  const rightEndCenterOffset = getSeatHandRowRightEndCenterOffset(rowSpan, slotPitch);
+  return rightEndCenterOffset - (normalHandSize - 1) * slotPitch;
 }
 
 /**
@@ -146,13 +125,8 @@ export function getSeatHandSlotOffsetAlongPlayerRight(
   const slotPitch = DISCARD_TILE_PITCH_ALONG_ROW;
   const leftAnchor = getSeatHandLeftAnchorAlongPlayerRight(normalHandSize);
   let offset = leftAnchor + slotIndex * slotPitch;
-  if (isTsumoSlot && slotCount > 1) {
-    const halfTsumoGapWorld = SEAT_HAND_TSUMO_SLOT_GAP_WORLD / 2;
-    if (slotIndex === slotCount - 1) {
-      offset += halfTsumoGapWorld;
-    } else {
-      offset -= halfTsumoGapWorld;
-    }
+  if (isTsumoSlot && slotCount > 1 && slotIndex === slotCount - 1) {
+    offset += SEAT_HAND_TSUMO_SLOT_GAP_WORLD;
   }
   return offset;
 }

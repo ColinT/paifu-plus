@@ -2,6 +2,7 @@ import { TileId } from '@paifu/tiles';
 import { describe, expect, it } from 'vitest';
 import { HandTileSlotKind } from '../src/hand-tile-slot-kind.js';
 import {
+  getHandUiRowSlotZeroCenterPx,
   getHandUiSlotCenterPositionsPx,
   HAND_UI_SLOT_WIDTH_PX,
   HAND_UI_TILE_DISPLAY_WIDTH_PX,
@@ -24,6 +25,16 @@ describe('getHandUiSlotCenterPositionsPx', () => {
     const gapBetweenLastTwo =
       (centers[13] ?? 0) - (centers[12] ?? 0) - HAND_UI_TILE_DISPLAY_WIDTH_PX;
     expect(gapBetweenLastTwo).toBeGreaterThan(HAND_UI_TSUMO_GAP_PX * 0.9);
+  });
+
+  it('keeps slot 0 on the left anchor when the tsumo slot is present', () => {
+    const normalHandSize = 13;
+    const withoutTsumo = Array.from({ length: 13 }, () => makeHandTile(HandTileSlotKind.Concealed));
+    const withTsumo = [...withoutTsumo, makeHandTile(HandTileSlotKind.Tsumo)];
+    const withoutTsumoCenters = getHandUiSlotCenterPositionsPx(withoutTsumo, normalHandSize);
+    const withTsumoCenters = getHandUiSlotCenterPositionsPx(withTsumo, normalHandSize);
+    expect(withoutTsumoCenters[0]).toBe(getHandUiRowSlotZeroCenterPx(normalHandSize));
+    expect(withTsumoCenters[0]).toBe(withoutTsumoCenters[0]);
   });
 
   it('keeps normal pitch between interior tiles and widens only before the tsumo slot', () => {
