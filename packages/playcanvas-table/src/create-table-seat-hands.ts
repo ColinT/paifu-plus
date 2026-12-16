@@ -14,11 +14,10 @@ import {
 import { createOpponentSeatHandTedashiGapAnimations } from './create-opponent-seat-hand-tedashi-gap-animations.js';
 import type { OpponentDiscardFlyIn } from './opponent-discard-fly-in.js';
 import {
-  getIsTsumoLayoutForSeatHand,
   getOpponentSeatHandLayoutSlotIndexForTedashiHold,
-  getSeatHandLayoutPlacement,
-  OpponentTedashiGapPhase,
+  getOpponentSeatHandSnapshotLayout,
   SeatHandLayoutKind,
+  type OpponentSeatHandSnapshotLayout,
   type SeatHandLayoutPlacement,
 } from './opponent-seat-hand-tedashi-gap-layout.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
@@ -210,6 +209,70 @@ export function createTableSeatHands(
     }
   }
 
+  function disableAllHandPoolSlotsForSeat(originalSeat: OriginalSeat): void {
+    for (const poolSlot of pool) {
+      if (poolSlot.originalSeat === originalSeat) {
+        poolSlot.entity.enabled = false;
+        poolSlot.tileId = undefined;
+        poolSlot.isHidden = true;
+      }
+    }
+  }
+
+  function disableHandPoolSlotsPastConcealedCount(
+    originalSeat: OriginalSeat,
+    concealedTileCount: number,
+  ): void {
+    for (const poolSlot of pool) {
+      if (poolSlot.originalSeat === originalSeat && poolSlot.slotIndex >= concealedTileCount) {
+        poolSlot.entity.enabled = false;
+        poolSlot.tileId = undefined;
+        poolSlot.isHidden = true;
+      }
+    }
+  }
+
+  function syncOpponentConcealedHandTiles(options: {
+    readonly seat: TableSeatView;
+    readonly seatPosition: Vec3;
+    readonly normalHandSize: number;
+    readonly snapshotLayout: OpponentSeatHandSnapshotLayout;
+  }): void {
+    const originalSeat = options.seat.originalSeat;
+    const { placement, isTsumoLayoutForPlacement, isGapCollapseInProgress } = options.snapshotLayout;
+
+    options.seat.concealedHand.forEach((concealedSlot, concealedTileIndex) => {
+      const poolSlot = ensurePoolSlot(originalSeat, concealedTileIndex);
+      const wasAlreadyInHand = poolSlot.entity.enabled;
+      setConcealedSlotToPoolSlot(poolSlot, concealedSlot);
+      poolSlot.entity.enabled = true;
+      if (!isGapCollapseInProgress) {
+        setHandTransform(
+          poolSlot,
+          originalSeat,
+          options.seatPosition,
+          concealedTileIndex,
+          placement,
+          isTsumoLayoutForPlacement,
+          options.normalHandSize,
+        );
+      }
+      syncSlotTexture(poolSlot);
+      if (!wasAlreadyInHand && placement.kind === SeatHandLayoutKind.Normal) {
+        const drawFromLocalPosition = getWallTileLocalPosition(
+          options.seatPosition,
+          DRAW_SOURCE_WALL_STACK_INDEX,
+          WallTileLayer.Top,
+        );
+        tileMoveAnimator.animateEntityIn(
+          poolSlot.entity,
+          drawFromLocalPosition,
+          DRAWN_TILE_FLY_IN_DURATION_SECONDS,
+        );
+      }
+    });
+  }
+
   const tedashiGapAnimations = createOpponentSeatHandTedashiGapAnimations({
     applicationUpdate,
     tileMoveAnimator,
@@ -246,20 +309,13 @@ export function createTableSeatHands(
     seats.forEach((seat) => {
       const originalSeat = seat.originalSeat;
       if (!seat.isOccupied || seat.isSelfSeat) {
-        for (const poolSlot of pool) {
-          if (poolSlot.originalSeat === originalSeat) {
-            poolSlot.entity.enabled = false;
-            poolSlot.tileId = undefined;
-            poolSlot.isHidden = true;
-          }
-        }
+        disableAllHandPoolSlotsForSeat(originalSeat);
         previousBySeat.delete(originalSeat);
         tedashiGapAnimations.clearSeat(originalSeat);
         return;
       }
 
-      const concealedHand = seat.concealedHand;
-      const concealedTileCount = concealedHand.length;
+      const concealedTileCount = seat.concealedHand.length;
       const discardCount = seat.discards.length;
       const previous = previousBySeat.get(originalSeat) ?? {
         concealedCount: concealedTileCount,
@@ -282,63 +338,21 @@ export function createTableSeatHands(
         opponentDiscardFlyIns.push(discardFlyIn);
       }
 
-      const currentGapAnimation = tedashiGapAnimations.getGapAnimation(originalSeat);
-      const layoutPlacement = getSeatHandLayoutPlacement(currentGapAnimation, concealedTileCount);
-      const layoutIsTsumo = getIsTsumoLayoutForSeatHand(
+      const snapshotLayout = getOpponentSeatHandSnapshotLayout({
+        gapAnimation: tedashiGapAnimations.getGapAnimation(originalSeat),
         concealedTileCount,
         openMeldTileCount,
         normalHandSize,
-        seat.isAwaitingDiscardAfterCall,
-      );
-      let isTsumoLayoutForPlacement: boolean;
-      if (layoutPlacement.kind === SeatHandLayoutKind.TedashiHold) {
-        isTsumoLayoutForPlacement = layoutPlacement.gapAnimation.isTsumoLayout;
-      } else {
-        isTsumoLayoutForPlacement = layoutIsTsumo;
-      }
-      const isGapCollapseInProgress =
-        currentGapAnimation?.phase === OpponentTedashiGapPhase.Collapse;
-
-      concealedHand.forEach((concealedSlot, concealedTileIndex) => {
-        const poolSlot = ensurePoolSlot(originalSeat, concealedTileIndex);
-        const wasAlreadyInHand = poolSlot.entity.enabled;
-        setConcealedSlotToPoolSlot(poolSlot, concealedSlot);
-        poolSlot.entity.enabled = true;
-        if (!isGapCollapseInProgress) {
-          setHandTransform(
-            poolSlot,
-            originalSeat,
-            seatPosition,
-            concealedTileIndex,
-            layoutPlacement,
-            isTsumoLayoutForPlacement,
-            normalHandSize,
-          );
-        }
-        syncSlotTexture(poolSlot);
-        if (
-          !wasAlreadyInHand &&
-          layoutPlacement.kind === SeatHandLayoutKind.Normal
-        ) {
-          const drawFromLocalPosition = getWallTileLocalPosition(
-            seatPosition,
-            DRAW_SOURCE_WALL_STACK_INDEX,
-            WallTileLayer.Top,
-          );
-          tileMoveAnimator.animateEntityIn(
-            poolSlot.entity,
-            drawFromLocalPosition,
-            DRAWN_TILE_FLY_IN_DURATION_SECONDS,
-          );
-        }
+        isAwaitingDiscardAfterCall: seat.isAwaitingDiscardAfterCall,
       });
-      for (const poolSlot of pool) {
-        if (poolSlot.originalSeat === originalSeat && poolSlot.slotIndex >= concealedTileCount) {
-          poolSlot.entity.enabled = false;
-          poolSlot.tileId = undefined;
-          poolSlot.isHidden = true;
-        }
-      }
+
+      syncOpponentConcealedHandTiles({
+        seat,
+        seatPosition,
+        normalHandSize,
+        snapshotLayout,
+      });
+      disableHandPoolSlotsPastConcealedCount(originalSeat, concealedTileCount);
 
       previousBySeat.set(originalSeat, { concealedCount: concealedTileCount, discardCount });
     });

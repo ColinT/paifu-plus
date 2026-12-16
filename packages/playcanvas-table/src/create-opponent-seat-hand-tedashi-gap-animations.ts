@@ -17,6 +17,12 @@ import type { TableSeatConcealedSlot } from './table-seat-concealed-slot.js';
 import type { TableSeatView } from './table-view-model.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
 
+/**
+ * Opponent tedashi phantom-gap timing and collapse tweens (per-frame).
+ * Snapshot-driven tile sync and layout live in {@link createTableSeatHands} via
+ * {@link getOpponentSeatHandSnapshotLayout}.
+ */
+
 type SeatHandPreviousSnapshot = {
   concealedCount: number;
   discardCount: number;

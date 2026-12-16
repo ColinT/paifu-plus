@@ -36,6 +36,45 @@ export function getSeatHandLayoutPlacement(
   return { kind: SeatHandLayoutKind.Normal, concealedTileCount };
 }
 
+/** Snapshot-time layout for one opponent hand; hold/collapse timing runs on the PlayCanvas update loop. */
+export type OpponentSeatHandSnapshotLayout = {
+  readonly placement: SeatHandLayoutPlacement;
+  readonly isTsumoLayoutForPlacement: boolean;
+  readonly isGapCollapseInProgress: boolean;
+};
+
+export function getOpponentSeatHandSnapshotLayout(options: {
+  readonly gapAnimation: OpponentTedashiGapAnimation | undefined;
+  readonly concealedTileCount: number;
+  readonly openMeldTileCount: number;
+  readonly normalHandSize: number;
+  readonly isAwaitingDiscardAfterCall: boolean;
+}): OpponentSeatHandSnapshotLayout {
+  const placement = getSeatHandLayoutPlacement(
+    options.gapAnimation,
+    options.concealedTileCount,
+  );
+  const layoutIsTsumo = getIsTsumoLayoutForSeatHand(
+    options.concealedTileCount,
+    options.openMeldTileCount,
+    options.normalHandSize,
+    options.isAwaitingDiscardAfterCall,
+  );
+  let isTsumoLayoutForPlacement: boolean;
+  if (placement.kind === SeatHandLayoutKind.TedashiHold) {
+    isTsumoLayoutForPlacement = placement.gapAnimation.isTsumoLayout;
+  } else {
+    isTsumoLayoutForPlacement = layoutIsTsumo;
+  }
+  const isGapCollapseInProgress =
+    options.gapAnimation?.phase === OpponentTedashiGapPhase.Collapse;
+  return {
+    placement,
+    isTsumoLayoutForPlacement,
+    isGapCollapseInProgress,
+  };
+}
+
 export function getIsTsumoLayoutForSeatHand(
   layoutSlotCount: number,
   openMeldTileCount: number,
