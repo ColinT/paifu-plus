@@ -200,11 +200,7 @@ export function createTableDiscardPonds(
               OPPONENT_HAND_DISCARD_FLY_OUT_DURATION_SECONDS,
             );
           } else {
-            const selfFlyFromLocalPosition = new Vec3(
-              0,
-              poolSlot.entity.getLocalPosition().y,
-              0,
-            );
+            const selfFlyFromLocalPosition = new Vec3(0, poolSlot.entity.getLocalPosition().y, 0);
             tileMoveAnimator.animateEntityIn(
               poolSlot.entity,
               selfFlyFromLocalPosition,

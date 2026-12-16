@@ -10,7 +10,11 @@ import {
 describe('animation-clock scheduling', () => {
   it('emits after delaySeconds from subscribe origin on the clock', async () => {
     const tickSubject = new Subject<AnimationClockTick>();
-    const promise = afterAnimationElapsed(tickSubject.asObservable(), 0.35, new Subject<void>().asObservable());
+    const promise = afterAnimationElapsed(
+      tickSubject.asObservable(),
+      0.35,
+      new Subject<void>().asObservable(),
+    );
     tickSubject.next({ nowSeconds: 0, deltaTimeSeconds: 0.1 });
     tickSubject.next({ nowSeconds: 0.2, deltaTimeSeconds: 0.1 });
     tickSubject.next({ nowSeconds: 0.36, deltaTimeSeconds: 0.16 });
@@ -20,7 +24,11 @@ describe('animation-clock scheduling', () => {
   it('rejects with AnimationScheduleCancelledError when cancel fires first', async () => {
     const tickSubject = new Subject<AnimationClockTick>();
     const cancelSubject = new Subject<void>();
-    const promise = afterAnimationElapsed(tickSubject.asObservable(), 1, cancelSubject.asObservable());
+    const promise = afterAnimationElapsed(
+      tickSubject.asObservable(),
+      1,
+      cancelSubject.asObservable(),
+    );
     cancelSubject.next();
     await expect(promise).rejects.toBeInstanceOf(AnimationScheduleCancelledError);
   });

@@ -101,7 +101,10 @@ export function createOpponentTedashiGapAnimations(
     }
   }
 
-  function startTedashiGapCollapse(originalSeat: OriginalSeat, gapAnimation: OpponentTedashiGapAnimation): void {
+  function startTedashiGapCollapse(
+    originalSeat: OriginalSeat,
+    gapAnimation: OpponentTedashiGapAnimation,
+  ): void {
     const seat = seatsForGapAnimation.get(originalSeat);
     if (seat === undefined) {
       return;
@@ -138,11 +141,7 @@ export function createOpponentTedashiGapAnimations(
     const animationClock$ = dependencies.animationClock.animationClock$;
     const cancel$ = getCancelObservableForSeat(originalSeat);
     try {
-      await afterAnimationElapsed(
-        animationClock$,
-        OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS,
-        cancel$,
-      );
+      await afterAnimationElapsed(animationClock$, OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS, cancel$);
       const gapAnimation = tedashiGapBySeat.get(originalSeat);
       if (gapAnimation === undefined) {
         return;

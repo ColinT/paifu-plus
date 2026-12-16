@@ -291,8 +291,7 @@ export function createOpponentSeatHands(
         normalHandSize,
       ),
     getHandTileLocalPositionForNormalLayout,
-    getPoolSlotEntity: (originalSeat, slotIndex) =>
-      ensurePoolSlot(originalSeat, slotIndex).entity,
+    getPoolSlotEntity: (originalSeat, slotIndex) => ensurePoolSlot(originalSeat, slotIndex).entity,
   });
 
   function getOpenMeldTileCountForSeat(seat: TableSeatView): number {
@@ -322,7 +321,8 @@ export function createOpponentSeatHands(
     readonly snapshotLayout: OpponentSeatHandSnapshotLayout;
   }): void {
     const originalSeat = options.seat.originalSeat;
-    const { placement, isTsumoLayoutForPlacement, isGapCollapseInProgress } = options.snapshotLayout;
+    const { placement, isTsumoLayoutForPlacement, isGapCollapseInProgress } =
+      options.snapshotLayout;
 
     options.seat.concealedHand.forEach((concealedSlot, concealedTileIndex) => {
       const poolSlot = ensurePoolSlot(originalSeat, concealedTileIndex);
@@ -388,14 +388,15 @@ export function createOpponentSeatHands(
       const openMeldTileCount = getOpenMeldTileCountForSeat(seat);
       const seatPosition = getCompassSeatWorldPosition(originalSeat);
 
-      const discardFlyInCreation =
-        tedashiGapAnimations.createOpponentDiscardFlyInOnOpponentDiscard({
+      const discardFlyInCreation = tedashiGapAnimations.createOpponentDiscardFlyInOnOpponentDiscard(
+        {
           seat,
           previous,
           normalHandSize,
           openMeldTileCount,
           opponentTedashiAnimationSeed,
-        });
+        },
+      );
       if (discardFlyInCreation.kind === OpponentDiscardFlyInCreationKind.Created) {
         opponentDiscardFlyIns.push(discardFlyInCreation.flyIn);
       }

@@ -185,7 +185,10 @@ export function createTsumogiriDiscardPondTileFaceMaterial(faceTexture: Texture)
   setUnlitHandMaterial(material);
   material.emissiveMap = faceTexture;
   setAlphaFromEmissiveTexture(material, faceTexture);
-  const emissiveTint = scaleHandTileColor(HAND_TILE_FACE_EMISSIVE_TINT, getTsumogiriDiscardColorGain());
+  const emissiveTint = scaleHandTileColor(
+    HAND_TILE_FACE_EMISSIVE_TINT,
+    getTsumogiriDiscardColorGain(),
+  );
   material.diffuse = emissiveTint.clone();
   material.emissive = emissiveTint;
   material.update();

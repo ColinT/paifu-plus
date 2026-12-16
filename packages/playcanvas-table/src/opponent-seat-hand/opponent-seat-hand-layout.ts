@@ -26,7 +26,10 @@ export function getOpponentTedashiGapPhase(
   if (elapsedSeconds < OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS) {
     return OpponentTedashiGapPhase.Hold;
   }
-  if (elapsedSeconds < OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS + OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS) {
+  if (
+    elapsedSeconds <
+    OPPONENT_HAND_TEDASHI_GAP_HOLD_SECONDS + OPPONENT_HAND_TEDASHI_GAP_COLLAPSE_SECONDS
+  ) {
     return OpponentTedashiGapPhase.Collapse;
   }
   return undefined;
