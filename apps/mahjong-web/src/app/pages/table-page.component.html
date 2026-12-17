@@ -1,9 +1,91 @@
 <header class="table-toolbar">
   <a [routerLink]="['/room', roomId()]">← Room</a>
   <span>{{ statusLine() }}</span>
+  <button type="button" class="wall-debug-toggle" (click)="toggleWallDebug()">
+    {{ isWallDebugOpen() ? 'Hide wall debug' : 'Wall debug' }}
+  </button>
 </header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+  @if (isWallDebugOpen() && wallDebugKyoku(); as kyoku) {
+    <aside class="wall-debug-panel" aria-label="Wall struct debug">
+      <h2 class="wall-debug-title">Wall (snapshot)</h2>
+      <dl class="wall-debug-summary">
+        <div>
+          <dt>wallRemaining (live)</dt>
+          <dd>{{ kyoku.wallRemaining }}</dd>
+        </div>
+        <div>
+          <dt>remainingWallSlots</dt>
+          <dd>{{ kyoku.remainingWallSlots.length }}</dd>
+        </div>
+        <div>
+          <dt>deadWallTiles (draw-order)</dt>
+          <dd>{{ kyoku.deadWallTiles.length }}</dd>
+        </div>
+        <div>
+          <dt>doraIndicatorTileIds</dt>
+          <dd>{{ kyoku.doraIndicatorTileIds.join(', ') || '—' }}</dd>
+        </div>
+        <div>
+          <dt>wallBreak</dt>
+          <dd>
+            {{ kyoku.wallBreak.brokenOriginalSeat }} · stack from right
+            {{ kyoku.wallBreak.stackIndexFromPlayerRight }}
+          </dd>
+        </div>
+      </dl>
+      <p class="wall-debug-note">
+        <code>remainingWallSlots</code> is kernel <code>Wall.orderedTiles</code> (perimeter +
+        concealment). PlayCanvas maps each row to a physical stack slot.
+      </p>
+      <div class="wall-debug-table-wrap">
+        <table class="wall-debug-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">perimeter</th>
+              <th scope="col">layer</th>
+              <th scope="col">dead</th>
+              <th scope="col">tile</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (wallSlot of kyoku.remainingWallSlots; track $index) {
+              <tr
+                [class.wall-debug-row-dead]="wallSlot.isDeadWall"
+                [class.wall-debug-row-shown]="wallSlot.tile.kind === concealedTileVisibility.Shown"
+                [class.wall-debug-row-dora]="
+                  wallSlot.tile.kind === concealedTileVisibility.Shown &&
+                  isDoraIndicatorTile(wallSlot.tile.tileId, kyoku)
+                "
+              >
+                <td>{{ $index }}</td>
+                <td>{{ wallSlot.perimeterStackIndex }}</td>
+                <td>{{ wallSlot.positionInStack }}</td>
+                <td>{{ wallSlot.isDeadWall }}</td>
+                <td>{{ getWallSlotTileLabel(wallSlot) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (kyoku.deadWallTiles.length > 0) {
+        <h3 class="wall-debug-subtitle">deadWallTiles (draw-order segment)</h3>
+        <ol class="wall-debug-dead-list">
+          @for (deadSlot of kyoku.deadWallTiles; track $index) {
+            <li>
+              @if (deadSlot.kind === concealedTileVisibility.Shown) {
+                shown {{ deadSlot.tileId }}
+              } @else {
+                hidden
+              }
+            </li>
+          }
+        </ol>
+      }
+    </aside>
+  }
   @if (claimWindowActions().length > 0) {
     <div class="claim-actions" role="toolbar" aria-label="Open meld calls">
       @for (action of claimWindowActions(); track claimActionTrackKey(action)) {

@@ -5,19 +5,23 @@ import {
   computed,
   effect,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  ConcealedTileVisibility,
   GameActionKind,
   KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
   type GameAction,
   type GameActionMeldTile,
+  type Kyoku,
   type MatchSnapshot,
   type MatchSnapshotHandShown,
+  type WallRemainingSlotWire,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
@@ -197,6 +201,27 @@ export class TablePageComponent implements AfterViewInit {
 
   getTileFaceImageUrl(tileId: TileId): string {
     return `/tiles/${getTileFaceAssetBasename(tileId)}.svg`;
+  }
+
+  readonly isWallDebugOpen = signal(false);
+
+  readonly wallDebugKyoku = computed((): Kyoku | undefined => this.shownMatchHand()?.kyoku);
+
+  readonly concealedTileVisibility = ConcealedTileVisibility;
+
+  toggleWallDebug(): void {
+    this.isWallDebugOpen.update((isOpen) => !isOpen);
+  }
+
+  isDoraIndicatorTile(tileId: TileId, kyoku: Kyoku): boolean {
+    return kyoku.doraIndicatorTileIds.some((indicatorTileId) => indicatorTileId === tileId);
+  }
+
+  getWallSlotTileLabel(wallSlot: WallRemainingSlotWire): string {
+    if (wallSlot.tile.kind === ConcealedTileVisibility.Hidden) {
+      return 'hidden';
+    }
+    return wallSlot.tile.tileId;
   }
 
   readonly statusLine = computed(() => {
