@@ -1,5 +1,9 @@
-import { Entity, MeshInstance, StandardMaterial, Vec3 } from 'playcanvas';
+import { Entity, StandardMaterial, Vec3 } from 'playcanvas';
 import { OriginalSeat } from '@paifu/game-protocol';
+import {
+  applyDiscardPondTileFaceDownCaramelUpRender,
+  applyDiscardPondTileFaceUpOnFeltRender,
+} from './apply-discard-pond-tile-felt-render.js';
 import {
   createDiscardPondTile3D,
   type SharedDiscardPondTileMeshes,
@@ -15,6 +19,7 @@ import {
 } from './discard-pond-tile-body-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
+  getOpenMeldCaramelUpTileLocalPosition,
   getOpenMeldTileLocalEulerAnglesForSeat,
   getOpenMeldTileLocalPosition,
 } from './open-meld-placement.js';
@@ -22,6 +27,8 @@ import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import type { TableOpenMeld, TableOpenMeldTile, TableSeatView } from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
+import { createWallTileMaterials } from './set-wall-tile-materials.js';
+import { getWallTileLocalEulerAngles } from './wall-placement.js';
 
 /** Whether a pool slot currently renders a meld tile or sits inactive (pool slots are reused). */
 enum OpenMeldPoolSlotAssignmentKind {
@@ -33,7 +40,7 @@ type OpenMeldPoolSlotAssignment =
   | { readonly kind: OpenMeldPoolSlotAssignmentKind.Empty }
   | {
       readonly kind: OpenMeldPoolSlotAssignmentKind.Assigned;
-      readonly faceMaterial: StandardMaterial;
+      readonly ownedFaceMaterial: StandardMaterial | undefined;
     };
 
 type OpenMeldPoolSlot = {
@@ -41,15 +48,25 @@ type OpenMeldPoolSlot = {
   readonly meldIndex: number;
   readonly tileIndex: number;
   readonly entity: Entity;
+  readonly bodyEntity: Entity;
   readonly topFaceEntity: Entity;
   readonly bodyMaterials: DiscardPondTileBodyMaterials;
   assignment: OpenMeldPoolSlotAssignment;
 };
 
-function getFaceMaterialForMeldTile(
+function isCaramelSideFacingUpMeldTile(
+  meldTile: TableOpenMeldTile,
+): meldTile is Extract<TableOpenMeldTile, { isFaceDown: true; isCaramelSideFacingUp: true }> {
+  return meldTile.isFaceDown && meldTile.isCaramelSideFacingUp;
+}
+
+function getOwnedFaceMaterialForMeldTile(
   tileTextureCache: PaifuTileTextureCache,
   meldTile: TableOpenMeldTile,
-): StandardMaterial {
+): StandardMaterial | undefined {
+  if (isCaramelSideFacingUpMeldTile(meldTile)) {
+    return undefined;
+  }
   if (meldTile.isFaceDown) {
     return createHandTileTopCreamMaterial();
   }
@@ -78,6 +95,7 @@ export function createTableSeatOpenMelds(
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
 ): TableSeatOpenMeldsSetup {
   const pool: OpenMeldPoolSlot[] = [];
+  const faceDownCaramelUpMaterials = createWallTileMaterials();
 
   function ensurePoolSlot(
     originalSeat: OriginalSeat,
@@ -103,6 +121,7 @@ export function createTableSeatOpenMelds(
       meldIndex,
       tileIndex,
       entity: build.root,
+      bodyEntity: build.bodyEntity,
       topFaceEntity: build.topFaceEntity,
       bodyMaterials: build.bodyMaterials,
       assignment: { kind: OpenMeldPoolSlotAssignmentKind.Empty },
@@ -113,8 +132,11 @@ export function createTableSeatOpenMelds(
 
   /** Destroys any material the slot currently owns and marks it inactive. */
   function clearPoolSlot(poolSlot: OpenMeldPoolSlot): void {
-    if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
-      poolSlot.assignment.faceMaterial.destroy();
+    if (
+      poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned &&
+      poolSlot.assignment.ownedFaceMaterial !== undefined
+    ) {
+      poolSlot.assignment.ownedFaceMaterial.destroy();
     }
     poolSlot.entity.enabled = false;
     poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Empty };
@@ -122,21 +144,41 @@ export function createTableSeatOpenMelds(
 
   /** All tile textures are preloaded before any view model is applied — see createTableScene. */
   function assignTileToPoolSlot(poolSlot: OpenMeldPoolSlot, meldTile: TableOpenMeldTile): void {
-    if (poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned) {
-      poolSlot.assignment.faceMaterial.destroy();
+    if (
+      poolSlot.assignment.kind === OpenMeldPoolSlotAssignmentKind.Assigned &&
+      poolSlot.assignment.ownedFaceMaterial !== undefined
+    ) {
+      poolSlot.assignment.ownedFaceMaterial.destroy();
     }
-    const faceMaterial = getFaceMaterialForMeldTile(tileTextureCache, meldTile);
-    const meshInstance = new MeshInstance(sharedDiscardMeshes.topFaceMesh, faceMaterial);
-    const topFaceRender = poolSlot.topFaceEntity.render;
-    if (topFaceRender !== undefined) {
-      topFaceRender.meshInstances = [meshInstance];
-    }
-    if (meldTile.isFaceDown === false && meldTile.isTsumogiri) {
-      setTsumogiriDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+    const ownedFaceMaterial = getOwnedFaceMaterialForMeldTile(tileTextureCache, meldTile);
+    if (isCaramelSideFacingUpMeldTile(meldTile)) {
+      applyDiscardPondTileFaceDownCaramelUpRender(
+        poolSlot.bodyEntity,
+        poolSlot.topFaceEntity,
+        sharedDiscardMeshes,
+        faceDownCaramelUpMaterials,
+      );
     } else {
-      setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+      if (meldTile.isFaceDown === false && meldTile.isTsumogiri) {
+        setTsumogiriDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+      } else {
+        setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
+      }
+      if (ownedFaceMaterial === undefined) {
+        throw new Error('open meld tile missing face material for face-up-on-felt render');
+      }
+      applyDiscardPondTileFaceUpOnFeltRender(
+        poolSlot.bodyEntity,
+        poolSlot.topFaceEntity,
+        sharedDiscardMeshes,
+        poolSlot.bodyMaterials,
+        ownedFaceMaterial,
+      );
     }
-    poolSlot.assignment = { kind: OpenMeldPoolSlotAssignmentKind.Assigned, faceMaterial };
+    poolSlot.assignment = {
+      kind: OpenMeldPoolSlotAssignmentKind.Assigned,
+      ownedFaceMaterial,
+    };
   }
 
   function setMeldTransform(
@@ -147,22 +189,29 @@ export function createTableSeatOpenMelds(
     originalSeat: OriginalSeat,
     seatPosition: Vec3,
     normalHandSize: number,
+    meldTile: TableOpenMeldTile,
   ): void {
-    const meldTile = meld.tiles[tileIndex];
-    if (meldTile === undefined) {
-      return;
-    }
-    poolSlot.entity.setLocalPosition(
-      getOpenMeldTileLocalPosition(
-        seatPosition,
-        originalSeat,
-        meld,
-        tileIndex,
-        earlierCalledMeldsInSeat,
-        normalHandSize,
-      ),
-    );
-    const euler = getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation);
+    const localPosition = isCaramelSideFacingUpMeldTile(meldTile)
+      ? getOpenMeldCaramelUpTileLocalPosition(
+          seatPosition,
+          originalSeat,
+          meld,
+          tileIndex,
+          earlierCalledMeldsInSeat,
+          normalHandSize,
+        )
+      : getOpenMeldTileLocalPosition(
+          seatPosition,
+          originalSeat,
+          meld,
+          tileIndex,
+          earlierCalledMeldsInSeat,
+          normalHandSize,
+        );
+    poolSlot.entity.setLocalPosition(localPosition);
+    const euler = isCaramelSideFacingUpMeldTile(meldTile)
+      ? getWallTileLocalEulerAngles(seatPosition)
+      : getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
 
@@ -198,6 +247,7 @@ export function createTableSeatOpenMelds(
             originalSeat,
             seatPosition,
             normalHandSize,
+            meldTile,
           );
           assignTileToPoolSlot(poolSlot, meldTile);
         });

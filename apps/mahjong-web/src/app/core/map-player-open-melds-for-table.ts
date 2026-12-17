@@ -44,7 +44,12 @@ function getTableOpenMeldTileForMeldedTile(
   }
   const orientation = getTableOpenMeldTileOrientation(false, tilePlacementMode);
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return { isFaceDown: true, orientation, isAddedBesideCalledTile: false };
+    return {
+      isFaceDown: true,
+      orientation,
+      isCaramelSideFacingUp: false,
+      isAddedBesideCalledTile: false,
+    };
   }
   return {
     isFaceDown: false,
@@ -56,22 +61,23 @@ function getTableOpenMeldTileForMeldedTile(
 }
 
 /**
- * Ankan's two outer tiles are conventionally shown face-down, rotated sideways, regardless of the
- * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
- * self-declared from the concealed hand), this is a fixed concealed-kan convention. An inner tile
- * this viewer doesn't know (wire-hidden) also renders face-down, same as a wire-hidden tile
- * anywhere else — it just keeps the inner, unrotated pose rather than the outer convention's.
+ * Ankan lays out as a normal open-meld row (no called-tile in-plane rotation). Concealed tiles —
+ * catalog-sorted outers and any wire-hidden inners — render face-down with caramel side up on the
+ * felt, same convention as wall tiles.
  */
 function getTableOpenMeldTileForAnkanTile(
   meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
   tileIndex: number,
 ): TableOpenMeldTile {
+  const orientation = TableOpenMeldTileOrientation.FaceUp;
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
-  const orientation = isOuterTile
-    ? TableOpenMeldTileOrientation.CalledInPlane
-    : TableOpenMeldTileOrientation.FaceUp;
   if (isOuterTile || meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return { isFaceDown: true, orientation, isAddedBesideCalledTile: false };
+    return {
+      isFaceDown: true,
+      orientation,
+      isCaramelSideFacingUp: true,
+      isAddedBesideCalledTile: false,
+    };
   }
   return {
     isFaceDown: false,
@@ -148,7 +154,12 @@ function mapKakanMeldToTableOpenMeld(
   const calledTile = ponTiles[calledIndex]!;
   const addedTile: TableOpenMeldTile =
     addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden
-      ? { isFaceDown: true, orientation: calledTile.orientation, isAddedBesideCalledTile: true }
+      ? {
+          isFaceDown: true,
+          orientation: calledTile.orientation,
+          isCaramelSideFacingUp: false,
+          isAddedBesideCalledTile: true,
+        }
       : {
           isFaceDown: false,
           tileId: addedMeldedTile.concealedTile.tileId,

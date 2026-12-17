@@ -231,6 +231,67 @@ describe('open meld placement', () => {
     expect(meldLeadingEdge).toBeGreaterThanOrEqual(handPlayerRightEdge - 1e-5);
   });
 
+  it('lays out ankan as four face-up footprints on one row', () => {
+    const originalSeat = OriginalSeat.East;
+    const seat = getCompassSeatWorldPosition(originalSeat);
+    const normalHandSize = 14;
+    const ankan: TableOpenMeld = {
+      kind: MeldKind.Ankan,
+      tiles: [
+        {
+          isFaceDown: true,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isCaramelSideFacingUp: true,
+          isAddedBesideCalledTile: false,
+        },
+        {
+          isFaceDown: false,
+          tileId: TileId.Pin2,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isTsumogiri: false,
+          isAddedBesideCalledTile: false,
+        },
+        {
+          isFaceDown: false,
+          tileId: TileId.Pin2,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isTsumogiri: false,
+          isAddedBesideCalledTile: false,
+        },
+        {
+          isFaceDown: true,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isCaramelSideFacingUp: true,
+          isAddedBesideCalledTile: false,
+        },
+      ],
+    };
+    const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
+    function alongPlayerRightOf(center: { x: number; z: number }): number {
+      return (center.x - seat.x) * basis.playerRight.x + (center.z - seat.z) * basis.playerRight.z;
+    }
+    function alongTowardSeatOf(center: { x: number; z: number }): number {
+      return (center.x - seat.x) * basis.towardSeat.x + (center.z - seat.z) * basis.towardSeat.z;
+    }
+    const centers = ankan.tiles.map((unused, tileIndex) =>
+      getOpenMeldTileCenterWorldXZ(
+        seat.x,
+        seat.z,
+        originalSeat,
+        ankan,
+        tileIndex,
+        [],
+        normalHandSize,
+      ),
+    );
+    const alongPlayerRight = centers.map(alongPlayerRightOf);
+    const alongTowardSeat = centers.map(alongTowardSeatOf);
+    expect(new Set(alongPlayerRight.map((value) => value.toFixed(4))).size).toBe(4);
+    for (const towardSeat of alongTowardSeat) {
+      expect(towardSeat).toBeCloseTo(alongTowardSeat[0]!, 1e-5);
+    }
+  });
+
   it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {
     const backEdge = 0;
     const faceUpCenter = getOpenMeldTileCenterAlongTowardSeat(

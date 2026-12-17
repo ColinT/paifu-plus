@@ -18,14 +18,18 @@ export enum TableOpenMeldTileOrientation {
 }
 
 /**
- * A tile is rendered face-down either by convention (ankan's two outer tiles) or because this
- * viewer genuinely doesn't know its identity (wire-hidden) — either way there's no `tileId` to
- * texture it with, only a blank face. A shown tile always has a real `tileId`.
+ * Face-down tiles have no `tileId` to texture. Ankan concealed tiles use caramel side up on the
+ * felt; other wire-hidden tiles use a flat cream cap. Shown tiles always carry a `tileId`.
  */
 export type TableOpenMeldTile =
   | {
       readonly isFaceDown: true;
       readonly orientation: TableOpenMeldTileOrientation;
+      /**
+       * Face-down on the felt with caramel side up (wall-style pitch flip), not a flat cream cap.
+       * Ankan concealed tiles use this; wire-hidden non-ankan tiles do not.
+       */
+      readonly isCaramelSideFacingUp: boolean;
       /** Kakan's added (4th) tile — laid flat beside the called tile instead of in the row (no row slot of its own). */
       readonly isAddedBesideCalledTile: boolean;
     }
