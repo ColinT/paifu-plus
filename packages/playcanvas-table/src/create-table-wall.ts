@@ -12,11 +12,7 @@ import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import { getCompassOrderIndexForOriginalSeat } from './original-seat-compass-order.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
-import {
-  setWallTileMaterials,
-  setWallTileMaterialsDeadWallDebugTint,
-  type WallTileMaterials,
-} from './set-wall-tile-materials.js';
+import { setWallTileMaterials, type WallTileMaterials } from './set-wall-tile-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getPerimeterStackIndexForWallSideStack,
@@ -192,11 +188,7 @@ export function createTableWall(
         throw new Error(`wall pool slot missing for remaining wall key ${poolKey}`);
       }
       poolSlot.entity.enabled = true;
-      if (wallSlot.isDeadWall) {
-        setWallTileMaterialsDeadWallDebugTint(poolSlot.materials);
-      } else {
-        setWallTileMaterials(poolSlot.materials);
-      }
+      setWallTileMaterials(poolSlot.materials);
       if (wallSlot.tile.kind === ConcealedTileVisibility.Shown) {
         setRevealedWallTileFace(poolSlot, wallSlot.tile.tileId);
       } else {
