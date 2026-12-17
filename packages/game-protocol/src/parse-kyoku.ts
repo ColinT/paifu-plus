@@ -14,8 +14,10 @@ import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import { TileId } from '@paifu/tiles';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
-import { parseKyokuRemainingWallSlots } from './parse-wall-remaining-slots.js';
-import type { WallRemainingSlotWire } from './wall-remaining-slot-wire.js';
+import type { KyokuWall } from './kyoku-wall.js';
+import { parseKyokuWall } from './parse-kyoku-wall.js';
+
+export type { KyokuWallBreak } from './kyoku-wall.js';
 
 export type KyokuLastDiscard = {
   readonly tileId: TileId;
@@ -50,24 +52,17 @@ export type KyokuDiceRoll = {
   readonly total: number;
 };
 
-/** Where the dice roll broke the combined wall ring (perimeter order East, North, West, South). */
-export type KyokuWallBreak = {
-  readonly brokenOriginalSeat: OriginalSeat;
-  readonly stackIndexFromPlayerRight: number;
-};
-
 type KyokuBase = {
   readonly round: number;
   readonly honba: number;
   readonly riichiSticks: number;
   readonly dealerOriginalSeat: OriginalSeat;
   readonly diceRoll: KyokuDiceRoll;
-  readonly wallBreak: KyokuWallBreak;
   readonly doraIndicatorTileIds: readonly TileId[];
   /** Count of tiles left in the live wall segment; identities are not on the snapshot wire. */
   readonly wallRemaining: number;
-  /** Remaining wall tiles for 3D table rendering (physical stack + concealment from kernel wall). */
-  readonly remainingWallSlots: readonly WallRemainingSlotWire[];
+  /** Kernel `Wall` shape; tile ids redacted per viewer. */
+  readonly wall: KyokuWall;
 };
 
 export type Kyoku =
@@ -118,7 +113,6 @@ function parseKyokuBase(
       `kyoku.dealerOriginalSeat must be one of: ${originalSeatsAllowed}`,
     ),
     diceRoll: parseKyokuDiceRoll(record['diceRoll']),
-    wallBreak: parseKyokuWallBreak(record['wallBreak'], originalSeatsAllowed),
     doraIndicatorTileIds: parseKyokuDoraIndicatorTileIds(
       record['doraIndicatorTileIds'],
       catalog,
@@ -128,7 +122,7 @@ function parseKyokuBase(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
     ),
-    remainingWallSlots: parseKyokuRemainingWallSlots(record['remainingWallSlots'], catalog),
+    wall: parseKyokuWall(record['wall'], catalog, originalSeatsAllowed),
   };
 }
 
@@ -156,20 +150,6 @@ function parseKyokuDiceRoll(raw: unknown): KyokuDiceRoll {
   return {
     values: parseNumberArrayOrThrow(diceRollRecord['values'], 'kyoku.diceRoll.values'),
     total: parseNumberOrThrow(diceRollRecord['total'], 'kyoku.diceRoll.total must be a number'),
-  };
-}
-
-function parseKyokuWallBreak(raw: unknown, originalSeatsAllowed: string): KyokuWallBreak {
-  const wallBreakRecord = parseRecordOrThrow(raw, 'kyoku.wallBreak must be an object');
-  return {
-    brokenOriginalSeat: parseOriginalSeat(
-      wallBreakRecord['brokenOriginalSeat'],
-      `kyoku.wallBreak.brokenOriginalSeat must be one of: ${originalSeatsAllowed}`,
-    ),
-    stackIndexFromPlayerRight: parseNumberOrThrow(
-      wallBreakRecord['stackIndexFromPlayerRight'],
-      'kyoku.wallBreak.stackIndexFromPlayerRight must be a number',
-    ),
   };
 }
 

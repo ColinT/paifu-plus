@@ -5,7 +5,7 @@ import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   OriginalSeat,
   WallTileStackPosition,
-  type WallRemainingSlotWire,
+  type KyokuWall,
 } from '@paifu/game-protocol';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
@@ -45,9 +45,7 @@ export type TableWallSetup = {
     breakOriginalSeat: OriginalSeat,
     breakStackIndexFromPlayerRight: number,
   ) => void;
-  readonly setWallView: (options: {
-    readonly remainingWallSlots: readonly WallRemainingSlotWire[];
-  }) => void;
+  readonly setWallView: (options: { readonly wall: KyokuWall }) => void;
 };
 
 function setWallTileTransform(
@@ -117,7 +115,7 @@ export function createTableWall(
     _breakOriginalSeat: OriginalSeat,
     _breakStackIndexFromPlayerRight: number,
   ): void {
-    // Wall rendering uses kernel {@link WallRemainingSlotWire} keys (perimeter stack + layer), not break-relative draw order.
+    // Wall rendering uses kernel perimeter stack + layer keys, not break-relative draw order.
   }
 
   function setWallTileFaceDownTransform(poolSlot: WallPoolSlot): void {
@@ -173,24 +171,22 @@ export function createTableWall(
     }
   }
 
-  function setWallView(options: {
-    readonly remainingWallSlots: readonly WallRemainingSlotWire[];
-  }): void {
+  function setWallView(options: { readonly wall: KyokuWall }): void {
     for (const poolSlot of pool) {
       poolSlot.entity.enabled = false;
       clearRevealedWallTileFace(poolSlot);
     }
 
-    for (const wallSlot of options.remainingWallSlots) {
-      const poolKey = getWallRemainingSlotPoolKey(wallSlot.stackIndex, wallSlot.positionInStack);
+    for (const wallTile of options.wall.orderedTiles) {
+      const poolKey = getWallRemainingSlotPoolKey(wallTile.stackIndex, wallTile.positionInStack);
       const poolSlot = poolSlotByRemainingKey.get(poolKey);
       if (poolSlot === undefined) {
         throw new Error(`wall pool slot missing for remaining wall key ${poolKey}`);
       }
       poolSlot.entity.enabled = true;
       setWallTileMaterials(poolSlot.materials);
-      if (wallSlot.tile.kind === ConcealedTileVisibility.Shown) {
-        setRevealedWallTileFace(poolSlot, wallSlot.tile.tileId);
+      if (wallTile.tile.kind === ConcealedTileVisibility.Shown) {
+        setRevealedWallTileFace(poolSlot, wallTile.tile.tileId);
       } else {
         clearRevealedWallTileFace(poolSlot);
       }

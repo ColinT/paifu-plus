@@ -76,7 +76,7 @@ export { seededRandom } from './seeded-random.js';
 export { type DiceRoll } from './dice-roll.js';
 export { type WallBreak } from './wall-break.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
-export { getKyokuRemainingWallSlotsForViewer } from './get-kyoku-remaining-wall-slots.js';
+export { getKyokuWallForViewer } from './get-kyoku-wall-for-viewer.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';

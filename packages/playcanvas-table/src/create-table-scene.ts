@@ -191,12 +191,10 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     setTableCameraView();
     compassDisplay.update(viewModel);
     tableWall.setWallBreak(
-      viewModel.wallBreak.brokenOriginalSeat,
-      viewModel.wallBreak.stackIndexFromPlayerRight,
+      viewModel.wall.wallBreak.brokenOriginalSeat,
+      viewModel.wall.wallBreak.stackIndexFromPlayerRight,
     );
-    tableWall.setWallView({
-      remainingWallSlots: viewModel.remainingWallSlots,
-    });
+    tableWall.setWallView({ wall: viewModel.wall });
     const opponentDiscardFlyIns = seatHands.setSeatHands(
       viewModel.seats,
       viewModel.rulesetId,

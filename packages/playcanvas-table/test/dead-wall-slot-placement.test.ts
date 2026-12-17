@@ -26,7 +26,7 @@ describe('remaining wall slots for table rendering', () => {
       drawDiscardDemoRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
     const expectedDoraStackIndex = getInitialDoraIndicatorStackIndex(deal.wallBreak, stacksPerSide);
     const doraTileId = kyoku.doraIndicatorTileIds[0]!;
-    const revealedDoraSlots = kyoku.remainingWallSlots.filter(
+    const revealedDoraSlots = kyoku.wall.orderedTiles.filter(
       (wallSlot) =>
         wallSlot.tile.kind === ConcealedTileVisibility.Shown && wallSlot.tile.tileId === doraTileId,
     );
@@ -34,7 +34,7 @@ describe('remaining wall slots for table rendering', () => {
     expect(revealedDoraSlots[0]!.stackIndex).toBe(expectedDoraStackIndex);
     expect(revealedDoraSlots[0]!.positionInStack).toBe(WallTileStackPosition.Top);
 
-    expect(kyoku.remainingWallSlots.length).toBe(
+    expect(kyoku.wall.orderedTiles.length).toBe(
       deal.wallTileIds.length + deal.deadWallTileIds.length,
     );
     expect(deal.deadWallTileIds.length).toBe(RIICHI_DEAD_WALL_TILE_COUNT);

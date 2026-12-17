@@ -14,7 +14,6 @@ export {
   type TableSeatConcealedSlot,
   type TableSeatView,
   type TableViewModel,
-  type TableWallBreak,
 } from './table-view-model.js';
 export {
   getTableCameraTuningValues,
