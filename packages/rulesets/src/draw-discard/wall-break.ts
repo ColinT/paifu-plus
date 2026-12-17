@@ -43,6 +43,18 @@ export function computeWallBreak(
   return { brokenOriginalSeat, stackIndexFromPlayerRight };
 }
 
+/** Flattened perimeter stack index (0..stacksPerSide*4−1) of the wall-break stack (dice count endpoint). */
+export function getBrokenWallStackPerimeterIndex(
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): number {
+  const brokenSideIndex = WALL_PERIMETER_ORIGINAL_SEATS.indexOf(wallBreak.brokenOriginalSeat);
+  const perimeterStackCount = stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
+  return (
+    (brokenSideIndex * stacksPerSide + wallBreak.stackIndexFromPlayerRight) % perimeterStackCount
+  );
+}
+
 /** Flattened perimeter stack index (0..stacksPerSide*4-1) of the first live stack after the break. */
 export function getFirstLiveStackPerimeterIndex(
   wallBreak: WallBreak,

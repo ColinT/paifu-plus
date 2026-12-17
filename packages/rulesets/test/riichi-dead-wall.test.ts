@@ -9,9 +9,8 @@ import {
   toKyoku,
 } from '@paifu/riichi-core';
 import {
+  getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
-  getPerimeterStackIndexNthFromRingEnd,
-  YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
 } from '../src/draw-discard/riichi-dead-wall-layout.js';
 import { WALL_TILES_PER_STACK } from '../src/draw-discard/wall-break.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
@@ -35,18 +34,17 @@ describe('riichi dead wall deal', () => {
     const wallFromDeal = createWallFromDealEvent(deal, drawDiscardDemoRuleset);
     const stacksPerSideCount =
       drawDiscardDemoRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
+    const expectedDoraStackIndex = getInitialDoraIndicatorStackIndex(
+      deal.wallBreak,
+      stacksPerSideCount,
+    );
     const expectedDoraTile = getInitialDoraIndicatorWallTile(
       wallFromDeal,
+      deal.wallBreak,
       stacksPerSideCount,
-      YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
     );
     expect(deal.doraIndicatorTileIds[0]).toBe(expectedDoraTile.tileId);
-    expect(expectedDoraTile.stackIndex).toBe(
-      getPerimeterStackIndexNthFromRingEnd(
-        stacksPerSideCount,
-        YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
-      ),
-    );
+    expect(expectedDoraTile.stackIndex).toBe(expectedDoraStackIndex);
     expect(deal.uraIndicatorTileIds).toHaveLength(1);
 
     const record = { ...started.record, kyokuLog: [deal] };
@@ -69,12 +67,7 @@ describe('riichi dead wall deal', () => {
         wallSlot.tile.kind === ConcealedTileVisibility.Shown &&
         wallSlot.tile.tileId === deal.doraIndicatorTileIds[0],
     );
-    expect(revealedDora?.stackIndex).toBe(
-      getPerimeterStackIndexNthFromRingEnd(
-        stacksPerSideCount,
-        YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
-      ),
-    );
+    expect(revealedDora?.stackIndex).toBe(expectedDoraStackIndex);
     const hiddenWithTileId = kyokuWire.deadWallTiles.filter(
       (slot) =>
         slot.kind === ConcealedTileVisibility.Shown && slot.tileId === deal.uraIndicatorTileIds[0],

@@ -32,6 +32,7 @@ export {
   drawRinshanTileFromWall,
   getLiveWallTileCount,
   getOrderedIndexOfDeadWallTile,
+  getOrderedIndexOfWallTileAtPerimeterStack,
   getOrderedIndexOfWallTileId,
   getWallDeadWallSegmentTiles,
   getWallDeadWallTileIds,

@@ -3,10 +3,11 @@ import {
   WallTilePosition,
   getWallTileAtPerimeterStack,
   type Wall,
+  type WallBreak,
   type WallTile,
 } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
-import { WALL_PERIMETER_ORIGINAL_SEATS } from './wall-break.js';
+import { getBrokenWallStackPerimeterIndex, WALL_PERIMETER_ORIGINAL_SEATS } from './wall-break.js';
 
 /** Index within the fourteen-tile dead wall (from the live-wall side). */
 export enum RiichiDeadWallSlotIndex {
@@ -26,29 +27,33 @@ export enum RiichiDeadWallSlotIndex {
   Reserve1 = 13,
 }
 
-/** Yonma: face-up dora is the top tile of the 3rd-last stack on the full perimeter ring. */
-export const YONMA_INITIAL_DORA_STACKS_FROM_RING_END = 3;
+/** Yonma: initial dora stack is three stacks before the wall-break stack on the perimeter ring. */
+export const YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 3;
 
-/** Sanma (not implemented): top tile of the 5th-last stack. */
-export const SANMA_INITIAL_DORA_STACKS_FROM_RING_END = 5;
+/** Sanma (not implemented): five stacks before the wall-break stack. */
+export const SANMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 5;
 
-export function getPerimeterStackIndexNthFromRingEnd(
+export function getTotalPerimeterStackCount(stacksPerSide: number): number {
+  return stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
+}
+
+/** `(wallBreakStack − offset) mod totalStacks` on the flattened perimeter ring. */
+export function getInitialDoraIndicatorStackIndex(
+  wallBreak: WallBreak,
   stacksPerSide: number,
-  stacksFromRingEnd: number,
+  stackOffsetBeforeWallBreak: number = YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK,
 ): number {
-  const perimeterStackCount = stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
-  if (stacksFromRingEnd <= 0 || stacksFromRingEnd > perimeterStackCount) {
-    throw new Error('stacksFromRingEnd is out of range for perimeter stack count');
-  }
-  return perimeterStackCount - stacksFromRingEnd;
+  const totalStacks = getTotalPerimeterStackCount(stacksPerSide);
+  const wallBreakStack = getBrokenWallStackPerimeterIndex(wallBreak, stacksPerSide);
+  return (wallBreakStack - stackOffsetBeforeWallBreak + totalStacks) % totalStacks;
 }
 
 export function getInitialDoraStacksFromWallEndForYonma(): number {
-  return YONMA_INITIAL_DORA_STACKS_FROM_RING_END;
+  return YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK;
 }
 
 export function getInitialDoraStacksFromWallEndForSanma(): number {
-  return SANMA_INITIAL_DORA_STACKS_FROM_RING_END;
+  return SANMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK;
 }
 
 export function getRiichiInitialDoraIndicatorDeadWallIndex(): number {
@@ -73,14 +78,16 @@ export function getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal: number
 
 export function getInitialDoraIndicatorWallTile(
   wall: Wall,
+  wallBreak: WallBreak,
   stacksPerSide: number,
-  stacksFromRingEnd: number = YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
+  stackOffsetBeforeWallBreak: number = YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK,
 ): WallTile {
-  const perimeterStackIndex = getPerimeterStackIndexNthFromRingEnd(
+  const stackIndex = getInitialDoraIndicatorStackIndex(
+    wallBreak,
     stacksPerSide,
-    stacksFromRingEnd,
+    stackOffsetBeforeWallBreak,
   );
-  const wallTile = getWallTileAtPerimeterStack(wall, perimeterStackIndex, WallTilePosition.Top);
+  const wallTile = getWallTileAtPerimeterStack(wall, stackIndex, WallTilePosition.Top);
   if (wallTile === undefined) {
     throw new Error('initial dora indicator tile missing from wall');
   }
@@ -89,14 +96,16 @@ export function getInitialDoraIndicatorWallTile(
 
 export function getInitialUraIndicatorWallTile(
   wall: Wall,
+  wallBreak: WallBreak,
   stacksPerSide: number,
-  stacksFromRingEnd: number = YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
+  stackOffsetBeforeWallBreak: number = YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK,
 ): WallTile {
-  const perimeterStackIndex = getPerimeterStackIndexNthFromRingEnd(
+  const stackIndex = getInitialDoraIndicatorStackIndex(
+    wallBreak,
     stacksPerSide,
-    stacksFromRingEnd,
+    stackOffsetBeforeWallBreak,
   );
-  const wallTile = getWallTileAtPerimeterStack(wall, perimeterStackIndex, WallTilePosition.Bottom);
+  const wallTile = getWallTileAtPerimeterStack(wall, stackIndex, WallTilePosition.Bottom);
   if (wallTile === undefined) {
     throw new Error('initial ura indicator tile missing from wall');
   }

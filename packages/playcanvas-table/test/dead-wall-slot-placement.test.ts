@@ -4,14 +4,11 @@ import { toKyoku } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from '../../rulesets/src/draw-discard/draw-discard-ruleset.js';
 import { drawDiscardMatchEngine } from '../../rulesets/src/draw-discard/draw-discard-match-engine.js';
 import { replayDrawDiscardKyoku } from '../../rulesets/src/draw-discard/draw-discard-replay.js';
-import {
-  getPerimeterStackIndexNthFromRingEnd,
-  YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
-} from '../../rulesets/src/draw-discard/riichi-dead-wall-layout.js';
+import { getInitialDoraIndicatorStackIndex } from '../../rulesets/src/draw-discard/riichi-dead-wall-layout.js';
 import { WALL_TILES_PER_STACK } from '../../rulesets/src/draw-discard/wall-break.js';
 
 describe('remaining wall slots for table rendering', () => {
-  it('lists revealed dora on the 3rd-last yonma stack top', () => {
+  it('lists revealed dora at (wallBreak stack − 3) mod total stacks (top tile)', () => {
     const started = drawDiscardMatchEngine.startMatch(
       {
         seed: 'riichi-dead-wall-deal',
@@ -27,17 +24,14 @@ describe('remaining wall slots for table rendering', () => {
 
     const stacksPerSide =
       drawDiscardDemoRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
-    const expectedPerimeterStack = getPerimeterStackIndexNthFromRingEnd(
-      stacksPerSide,
-      YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
-    );
+    const expectedDoraStackIndex = getInitialDoraIndicatorStackIndex(deal.wallBreak, stacksPerSide);
     const doraTileId = kyoku.doraIndicatorTileIds[0]!;
     const revealedDoraSlots = kyoku.remainingWallSlots.filter(
       (wallSlot) =>
         wallSlot.tile.kind === ConcealedTileVisibility.Shown && wallSlot.tile.tileId === doraTileId,
     );
     expect(revealedDoraSlots).toHaveLength(1);
-    expect(revealedDoraSlots[0]!.stackIndex).toBe(expectedPerimeterStack);
+    expect(revealedDoraSlots[0]!.stackIndex).toBe(expectedDoraStackIndex);
     expect(revealedDoraSlots[0]!.positionInStack).toBe(WallTileStackPosition.Top);
 
     const deadWallSlots = kyoku.remainingWallSlots.filter((wallSlot) => wallSlot.isDeadWall);

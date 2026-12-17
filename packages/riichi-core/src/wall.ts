@@ -287,3 +287,15 @@ export function getOrderedIndexOfDeadWallTile(
 export function getOrderedIndexOfWallTileId(wall: Wall, tileId: TileId): number {
   return wall.orderedTiles.findIndex((wallTile) => wallTile.tileId === tileId);
 }
+
+/** Draw-order index for the physical stack layer (unique; tile ids repeat in the wall). */
+export function getOrderedIndexOfWallTileAtPerimeterStack(
+  wall: Wall,
+  perimeterStackIndex: number,
+  positionInStack: WallTilePosition,
+): number {
+  return wall.orderedTiles.findIndex(
+    (wallTile) =>
+      wallTile.stackIndex === perimeterStackIndex && wallTile.positionInStack === positionInStack,
+  );
+}

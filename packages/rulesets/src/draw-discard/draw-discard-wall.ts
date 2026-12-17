@@ -2,7 +2,7 @@ import {
   createWallFromOrderedWallTiles,
   drawFromWall,
   getOriginalToKyokuSeatMap,
-  getOrderedIndexOfWallTileId,
+  getOrderedIndexOfWallTileAtPerimeterStack,
   getWallDeadWallTileIds,
   getWallLiveTileIds,
   getWallOrderedTileIds,
@@ -70,8 +70,12 @@ function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBu
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
-    const doraWallTile = getInitialDoraIndicatorWallTile(wall, stacksPerSide);
-    const doraOrderedIndex = getOrderedIndexOfWallTileId(wall, doraWallTile.tileId);
+    const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
+    const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+      wall,
+      doraWallTile.stackIndex,
+      doraWallTile.positionInStack,
+    );
     if (doraOrderedIndex >= 0) {
       wall = revealWallTileAtOrderedIndex(wall, doraOrderedIndex);
     }
@@ -113,9 +117,13 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
-    const doraWallTile = getInitialDoraIndicatorWallTile(wall, stacksPerSide);
-    const uraWallTile = getInitialUraIndicatorWallTile(wall, stacksPerSide);
-    const doraOrderedIndex = getOrderedIndexOfWallTileId(wall, doraWallTile.tileId);
+    const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
+    const uraWallTile = getInitialUraIndicatorWallTile(wall, wallBreak, stacksPerSide);
+    const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+      wall,
+      doraWallTile.stackIndex,
+      doraWallTile.positionInStack,
+    );
     if (doraOrderedIndex >= 0) {
       wall = revealWallTileAtOrderedIndex(wall, doraOrderedIndex);
     }
