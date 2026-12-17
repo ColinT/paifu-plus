@@ -1,3 +1,4 @@
+import { OriginalSeat } from '@paifu/game-protocol';
 import { Vec3 } from 'playcanvas';
 import {
   getDiscardPondTileEulerAnglesForSeat,
@@ -79,16 +80,18 @@ export function getWallStackPitchWorld(): number {
   return WALL_TILE_WORLD_WIDTH;
 }
 
-/**
- * Perimeter draw sequence at each compass seat index ({@link COMPASS_SEAT_WORLD_POSITIONS}):
- * East (0), North (3), West (2), South (1).
- */
-export const WALL_COMPASS_SEAT_INDICES_IN_DRAW_ORDER: readonly number[] = [0, 3, 2, 1];
+/** Perimeter draw sequence: East → North → West → South (not compass UI order). */
+export const WALL_ORIGINAL_SEATS_IN_PERIMETER_DRAW_ORDER: readonly OriginalSeat[] = [
+  OriginalSeat.East,
+  OriginalSeat.North,
+  OriginalSeat.West,
+  OriginalSeat.South,
+];
 
-export function getWallSideSequenceInDrawOrder(sideIndex: number): number {
-  const sequenceIndex = WALL_COMPASS_SEAT_INDICES_IN_DRAW_ORDER.indexOf(sideIndex);
+export function getWallSideSequenceInDrawOrder(wallOriginalSeat: OriginalSeat): number {
+  const sequenceIndex = WALL_ORIGINAL_SEATS_IN_PERIMETER_DRAW_ORDER.indexOf(wallOriginalSeat);
   if (sequenceIndex < 0) {
-    throw new Error(`Wall side index ${sideIndex} is not in perimeter draw order.`);
+    throw new Error(`Wall original seat ${wallOriginalSeat} is not in perimeter draw order.`);
   }
   return sequenceIndex;
 }
@@ -112,10 +115,10 @@ export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
  */
 /** Flat perimeter stack index for a compass side + stack along that wall (East → North → West → South). */
 export function getPerimeterStackIndexForWallSideStack(
-  sideIndex: number,
+  wallOriginalSeat: OriginalSeat,
   stackIndex: number,
 ): number {
-  return getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE + stackIndex;
+  return getWallSideSequenceInDrawOrder(wallOriginalSeat) * WALL_STACKS_PER_SIDE + stackIndex;
 }
 
 export function getWallRemainingSlotPoolKey(
@@ -126,24 +129,25 @@ export function getWallRemainingSlotPoolKey(
 }
 
 export function getWallDrawOrderIndex(
-  sideIndex: number,
+  wallOriginalSeat: OriginalSeat,
   stackIndex: number,
   layerIndex: WallTileLayer,
 ): number {
   if (stackIndex < 0 || stackIndex >= WALL_STACKS_PER_SIDE) {
     throw new Error(`Wall stack index ${stackIndex} is out of range.`);
   }
-  const stackOrder = getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE + stackIndex;
+  const stackOrder =
+    getWallSideSequenceInDrawOrder(wallOriginalSeat) * WALL_STACKS_PER_SIDE + stackIndex;
   const layerOrder = getWallTileLayerDrawOrder(layerIndex);
   return stackOrder * WALL_TILES_PER_STACK + layerOrder;
 }
 
 /**
  * Canonical draw-order index of the first live slot after the dice-determined wall break: the
- * stack right after {@link breakStackIndexFromPlayerRight} on {@link breakSideIndex}'s wall.
+ * stack right after {@link breakStackIndexFromPlayerRight} on {@link breakOriginalSeat}'s wall.
  */
 export function getWallBreakRotationOffset(
-  breakSideIndex: number,
+  breakOriginalSeat: OriginalSeat,
   breakStackIndexFromPlayerRight: number,
 ): number {
   if (
@@ -153,7 +157,7 @@ export function getWallBreakRotationOffset(
     throw new Error(`Wall break stack index ${breakStackIndexFromPlayerRight} is out of range.`);
   }
   const brokenStackOrder =
-    getWallSideSequenceInDrawOrder(breakSideIndex) * WALL_STACKS_PER_SIDE +
+    getWallSideSequenceInDrawOrder(breakOriginalSeat) * WALL_STACKS_PER_SIDE +
     breakStackIndexFromPlayerRight;
   return ((brokenStackOrder + 1) * WALL_TILES_PER_STACK) % WALL_SLOT_COUNT;
 }

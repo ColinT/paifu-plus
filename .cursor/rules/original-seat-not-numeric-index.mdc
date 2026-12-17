@@ -1,0 +1,28 @@
+---
+description: Seat identity uses OriginalSeat enum, not numeric indices
+alwaysApply: true
+---
+
+# Seats use enums, not numeric indices
+
+A **compass / original seat** is always **`OriginalSeat`** (`@paifu/game-protocol`) or **`Wind`** when the domain is winds — never a bare `number`, never `0 | 1 | 2 | 3`, and never fields like `sideIndex`, `seatIndex`, or `compassSeatIndex` that carry seat identity.
+
+## Do
+
+- Parameters, struct fields, maps, and wire JSON: **`originalSeat: OriginalSeat`** (or `brokenOriginalSeat`, `turnOriginalSeat`, …).
+- Perimeter / draw order around the table: **`readonly OriginalSeat[]`** (e.g. East → North → West → South) and **`get*ForOriginalSeat`** helpers — not parallel `number[]` of compass ordinals.
+- Fixed four-seat data: **`Record<OriginalSeat, T>`** or iterate **`ORIGINAL_SEATS_COMPASS_ORDER`** with the enum value in scope.
+- Index **only** at the trust boundary into a **fixed-size** array keyed by layout (`COMPASS_SEAT_WORLD_POSITIONS[ordinal]`, tuning vectors): call **`getCompassOrderIndexForOriginalSeat(originalSeat)`** in that one place, immediately before the lookup. Do not store the ordinal on objects or pass it through the call stack.
+
+## Do not
+
+- `readonly sideIndex: number` / `breakSideIndex: number` when the meaning is “which seat’s wall” — use **`wallOriginalSeat: OriginalSeat`** or **`breakOriginalSeat: OriginalSeat`**.
+- `const SEATS_IN_ORDER = [0, 3, 2, 1]` or **`getWindForCompassSeatIndex(seatIndex: number)`** for **new** APIs — prefer **`getWindForOriginalSeat(originalSeat)`** (add the helper if missing).
+- Wire or snapshot fields that encode seat as an integer.
+
+## Exceptions
+
+- **Not a seat:** wall **`stackIndex`** (perimeter stack 0..N−1), **`positionInStack`**, pond slot indices, array **lengths**, dice values.
+- **Legacy `apps/paifu-plus`:** do not expand numeric seat patterns; migrate touched code toward `OriginalSeat` when practical.
+
+Complements `enum-closed-sets-not-string-arrays.mdc` and `naming.mdc` (`is*` / `get*`).

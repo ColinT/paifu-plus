@@ -10,7 +10,6 @@ import {
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
-import { getCompassOrderIndexForOriginalSeat } from './original-seat-compass-order.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
 import { setWallTileMaterials, type WallTileMaterials } from './set-wall-tile-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
@@ -28,7 +27,7 @@ import {
 import { FaceDownBevelTileChildEntityName } from './face-down-bevel-tile-entity-name.js';
 
 type WallPoolSlot = {
-  readonly sideIndex: number;
+  readonly wallOriginalSeat: OriginalSeat;
   readonly canonicalDrawOrderIndex: number;
   readonly seatPosition: Vec3;
   readonly stackIndex: number;
@@ -61,7 +60,7 @@ function setWallTileTransform(
 
 function getWallRemainingSlotPoolKeyForPoolSlot(poolSlot: WallPoolSlot): string {
   const perimeterStackIndex = getPerimeterStackIndexForWallSideStack(
-    poolSlot.sideIndex,
+    poolSlot.wallOriginalSeat,
     poolSlot.stackIndex,
   );
   const positionInStack =
@@ -81,7 +80,6 @@ export function createTableWall(
   const layers = [WallTileLayer.Bottom, WallTileLayer.Top];
 
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-    const sideIndex = getCompassOrderIndexForOriginalSeat(originalSeat);
     const seatPosition = getCompassSeatWorldPosition(originalSeat);
     const seatAnchor = getSeatAnchor(originalSeat);
     for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
@@ -94,8 +92,8 @@ export function createTableWall(
         seatAnchor.addChild(entity);
         const topFaceEntity = entity.findByName(FaceDownBevelTileChildEntityName.TopFace) as Entity;
         const poolSlot: WallPoolSlot = {
-          sideIndex,
-          canonicalDrawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
+          wallOriginalSeat: originalSeat,
+          canonicalDrawOrderIndex: getWallDrawOrderIndex(originalSeat, stackIndex, layerIndex),
           seatPosition,
           stackIndex,
           layerIndex,
