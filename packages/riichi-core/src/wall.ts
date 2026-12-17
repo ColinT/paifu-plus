@@ -210,10 +210,27 @@ export function drawRinshanTileFromWall(
   if (liveCount + deadWallTileCount !== wall.orderedTiles.length) {
     throw new Error('wall dead-wall segment size mismatch');
   }
-  const rinshanIndex = liveCount;
+  return drawDeadWallTileAtOrderedIndex(wall, liveCount, deadWallTileCount);
+}
+
+/**
+ * Rinshan draw of the dead-wall tile at `rinshanIndex` (draw-order index, inside the dead segment).
+ * The last live tile replenishes the end of the dead segment, so the dead wall stays full.
+ */
+export function drawDeadWallTileAtOrderedIndex(
+  wall: Wall,
+  rinshanIndex: number,
+  deadWallTileCount: number,
+): { drawn: TileId; wall: Wall } {
+  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
+  if (rinshanIndex < liveCount || rinshanIndex >= wall.orderedTiles.length) {
+    throw new Error('rinshan index is outside the dead-wall segment');
+  }
   const drawnWallTile = wall.orderedTiles[rinshanIndex]!;
-  const liveTiles = wall.orderedTiles.slice(0, rinshanIndex);
-  const remainingDeadTiles = wall.orderedTiles.slice(rinshanIndex + 1);
+  const liveTiles = wall.orderedTiles.slice(0, liveCount);
+  const remainingDeadTiles = wall.orderedTiles
+    .slice(liveCount)
+    .filter((_wallTile, deadIndex) => liveCount + deadIndex !== rinshanIndex);
   // Dead wall stays fourteen tiles: the last live tile joins the *end* of the dead segment, so the
   // next rinshan is still the next tile in the original dead-wall order (not that live tile).
   const replenishmentTile = liveTiles.pop();

@@ -34,6 +34,7 @@ export {
   createWall,
   createWallFromOrderedWallTiles,
   drawFromWall,
+  drawDeadWallTileAtOrderedIndex,
   drawKanReplacementTile,
   drawReplacementTileFromWallBack,
   drawRinshanTileFromWall,
