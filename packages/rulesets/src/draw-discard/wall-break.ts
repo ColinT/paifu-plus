@@ -1,4 +1,4 @@
-import { OriginalSeat, type WallBreak } from '@paifu/riichi-core';
+import { OriginalSeat, type WallBreak, type WallTile } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
 /** Two tiles per physical stack (top + bottom), standard for yonma live walls. */
@@ -70,5 +70,19 @@ export function rotateWallToLiveStart(
   return [
     ...canonicalWall.slice(liveStartTileIndex),
     ...canonicalWall.slice(0, liveStartTileIndex),
+  ];
+}
+
+/** Rotates {@link WallTile} objects so draw order starts at the first live stack; metadata is preserved. */
+export function rotateWallTilesToLiveStart(
+  canonicalOrderedTiles: readonly WallTile[],
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): WallTile[] {
+  const liveStartTileIndex =
+    getFirstLiveStackPerimeterIndex(wallBreak, stacksPerSide) * WALL_TILES_PER_STACK;
+  return [
+    ...canonicalOrderedTiles.slice(liveStartTileIndex),
+    ...canonicalOrderedTiles.slice(0, liveStartTileIndex),
   ];
 }

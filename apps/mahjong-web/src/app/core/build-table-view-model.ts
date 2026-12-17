@@ -182,5 +182,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     latestDiscardOrCall: getLatestDiscardOrCallLocationForKyoku(kyoku),
     deadWallTiles: kyoku.deadWallTiles,
     doraIndicatorTileIds: kyoku.doraIndicatorTileIds,
+    doraIndicatorPerimeterStackIndices: kyoku.doraIndicatorPerimeterStackIndices,
   };
 }

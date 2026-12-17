@@ -32,9 +32,11 @@ const WALL_TILES_PER_STACK = 2;
  */
 export type WallTile = {
   readonly tileId: TileId;
+  /** Perimeter stack on the four-wall ring (0 .. stacksPerSide×4−1), stable across rotation and draws. */
   readonly stackIndex: number;
   readonly positionInStack: WallTilePosition;
   readonly isConcealed: boolean;
+  readonly isDeadWall: boolean;
 };
 
 /**
@@ -46,14 +48,19 @@ export type Wall = {
   readonly orderedTiles: readonly WallTile[];
 };
 
-function mapTileIdsToWallTiles(tileIds: readonly TileId[]): WallTile[] {
+export function mapShuffledTileIdsToCanonicalWallTiles(tileIds: readonly TileId[]): WallTile[] {
   return tileIds.map((tileId, canonicalIndex) => ({
     tileId,
     stackIndex: Math.floor(canonicalIndex / WALL_TILES_PER_STACK),
     positionInStack:
       canonicalIndex % WALL_TILES_PER_STACK === 0 ? WallTilePosition.Top : WallTilePosition.Bottom,
     isConcealed: true,
+    isDeadWall: false,
   }));
+}
+
+function mapTileIdsToWallTiles(tileIds: readonly TileId[]): WallTile[] {
+  return mapShuffledTileIdsToCanonicalWallTiles(tileIds);
 }
 
 export function createWall(canonicalTileIds: readonly TileId[], wallBreak: WallBreak): Wall {
@@ -63,7 +70,51 @@ export function createWall(canonicalTileIds: readonly TileId[], wallBreak: WallB
   };
 }
 
+export function createWallFromOrderedWallTiles(
+  orderedTiles: readonly WallTile[],
+  wallBreak: WallBreak,
+): Wall {
+  return { wallBreak, orderedTiles };
+}
+
+/** Last `deadWallTileCount` tiles in draw order are the dead wall; all others are live. */
+export function refreshDeadWallFlags(wall: Wall, deadWallTileCount: number): Wall {
+  if (deadWallTileCount === 0) {
+    const cleared = wall.orderedTiles.map((wallTile) =>
+      wallTile.isDeadWall ? { ...wallTile, isDeadWall: false } : wallTile,
+    );
+    return withOrderedTiles(wall, cleared);
+  }
+  const liveCount = Math.max(0, wall.orderedTiles.length - deadWallTileCount);
+  const next = wall.orderedTiles.map((wallTile, index) => {
+    const isDeadWall = index >= liveCount;
+    if (wallTile.isDeadWall === isDeadWall) {
+      return wallTile;
+    }
+    return { ...wallTile, isDeadWall };
+  });
+  return withOrderedTiles(wall, next);
+}
+
+export function getWallTileAtPerimeterStack(
+  wall: Wall,
+  perimeterStackIndex: number,
+  positionInStack: WallTilePosition,
+): WallTile | undefined {
+  return wall.orderedTiles.find(
+    (wallTile) =>
+      wallTile.stackIndex === perimeterStackIndex && wallTile.positionInStack === positionInStack,
+  );
+}
+
 export function getLiveWallTileCount(wall: Wall, deadWallTileCount: number): number {
+  if (deadWallTileCount === 0) {
+    return wall.orderedTiles.length;
+  }
+  const hasDeadFlags = wall.orderedTiles.some((wallTile) => wallTile.isDeadWall);
+  if (hasDeadFlags) {
+    return wall.orderedTiles.filter((wallTile) => !wallTile.isDeadWall).length;
+  }
   return Math.max(0, wall.orderedTiles.length - deadWallTileCount);
 }
 
@@ -86,6 +137,10 @@ export function getWallDeadWallSegmentTiles(
 ): readonly WallTile[] {
   if (deadWallTileCount === 0) {
     return [];
+  }
+  const flagged = wall.orderedTiles.filter((wallTile) => wallTile.isDeadWall);
+  if (flagged.length === deadWallTileCount) {
+    return flagged;
   }
   const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
   return wall.orderedTiles.slice(liveCount, liveCount + deadWallTileCount);
@@ -136,9 +191,10 @@ export function drawFromWall(
     ...wall.orderedTiles.slice(count, liveCount),
     ...wall.orderedTiles.slice(liveCount),
   ];
+  const nextWall = withOrderedTiles(wall, nextOrderedTiles);
   return {
     drawn: wall.orderedTiles.slice(0, count).map((wallTile) => wallTile.tileId),
-    wall: withOrderedTiles(wall, nextOrderedTiles),
+    wall: deadWallTileCount > 0 ? refreshDeadWallFlags(nextWall, deadWallTileCount) : nextWall,
   };
 }
 
@@ -160,9 +216,10 @@ export function drawRinshanTileFromWall(
     ...wall.orderedTiles.slice(0, rinshanIndex),
     ...wall.orderedTiles.slice(rinshanIndex + 1),
   ];
+  const nextWall = withOrderedTiles(wall, nextOrderedTiles);
   return {
     drawn: drawnWallTile.tileId,
-    wall: withOrderedTiles(wall, nextOrderedTiles),
+    wall: refreshDeadWallFlags(nextWall, deadWallTileCount),
   };
 }
 
@@ -186,12 +243,13 @@ export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wa
       ? topTileIndex
       : orderedTiles.findIndex((wallTile) => wallTile.stackIndex === highestStackIndex);
   const drawnWallTile = orderedTiles[removalIndex]!;
+  const nextWall = withOrderedTiles(wall, [
+    ...orderedTiles.slice(0, removalIndex),
+    ...orderedTiles.slice(removalIndex + 1),
+  ]);
   return {
     drawn: drawnWallTile.tileId,
-    wall: withOrderedTiles(wall, [
-      ...orderedTiles.slice(0, removalIndex),
-      ...orderedTiles.slice(removalIndex + 1),
-    ]),
+    wall: nextWall,
   };
 }
 
@@ -224,4 +282,8 @@ export function getOrderedIndexOfDeadWallTile(
 ): number {
   const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
   return liveCount + deadWallIndex;
+}
+
+export function getOrderedIndexOfWallTileId(wall: Wall, tileId: TileId): number {
+  return wall.orderedTiles.findIndex((wallTile) => wallTile.tileId === tileId);
 }

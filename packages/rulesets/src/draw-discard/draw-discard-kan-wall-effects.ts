@@ -2,7 +2,7 @@ import { GameActionKind, MeldKind } from '@paifu/game-protocol';
 import type { TileGameAction } from '@paifu/riichi-core';
 import {
   getDeadWallTileCountForWallPolicy,
-  getOrderedIndexOfDeadWallTile,
+  getOrderedIndexOfWallTileId,
   getWallDeadWallTileIds,
   KyokuEventKind,
   MatchWallPolicyKind,
@@ -52,10 +52,9 @@ export function applyDoraRevealedEvent(
     return state;
   }
   const deadWallTileCount = getDeadWallTileCountForWallPolicy(ruleset.wallPolicy);
-  const deadWallIndex = state.deadWallTileIds.indexOf(event.tileId);
   let wall = state.wall;
-  if (deadWallIndex >= 0) {
-    const orderedIndex = getOrderedIndexOfDeadWallTile(wall, deadWallTileCount, deadWallIndex);
+  const orderedIndex = getOrderedIndexOfWallTileId(wall, event.tileId);
+  if (orderedIndex >= 0) {
     wall = revealWallTileAtOrderedIndex(wall, orderedIndex);
   }
   return {

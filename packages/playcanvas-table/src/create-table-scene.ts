@@ -196,8 +196,9 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     );
     tableWall.setWallView({
       wallRemaining: viewModel.compassCenter.wallRemaining,
-      deadWallTiles: viewModel.deadWallTiles,
+      deadWallTileCount: viewModel.deadWallTiles.length,
       doraIndicatorTileIds: viewModel.doraIndicatorTileIds,
+      doraIndicatorPerimeterStackIndices: viewModel.doraIndicatorPerimeterStackIndices,
     });
     const opponentDiscardFlyIns = seatHands.setSeatHands(
       viewModel.seats,

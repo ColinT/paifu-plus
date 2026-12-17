@@ -2,6 +2,7 @@ import type { TileId } from '@paifu/tiles';
 import {
   getDeadWallTileCountForWallPolicy,
   getWallDeadWallTileIds,
+  refreshDeadWallFlags,
   type KyokuState,
   type MatchRuleset,
   type Wall,
@@ -21,9 +22,12 @@ export function withWallAndDeadWallSynced(
   wall: Wall,
   ruleset: MatchRuleset,
 ): KyokuState {
+  const deadWallTileCount = getDeadWallTileCountForRuleset(ruleset);
+  const wallWithDeadFlags =
+    deadWallTileCount > 0 ? refreshDeadWallFlags(wall, deadWallTileCount) : wall;
   return {
     ...state,
-    wall,
-    deadWallTileIds: getDeadWallTileIdsForWall(wall, ruleset),
+    wall: wallWithDeadFlags,
+    deadWallTileIds: getDeadWallTileIdsForWall(wallWithDeadFlags, ruleset),
   };
 }

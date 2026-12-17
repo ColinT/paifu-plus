@@ -1,5 +1,12 @@
-import { RIICHI_DEAD_WALL_TILE_COUNT } from '@paifu/riichi-core';
+import {
+  RIICHI_DEAD_WALL_TILE_COUNT,
+  WallTilePosition,
+  getWallTileAtPerimeterStack,
+  type Wall,
+  type WallTile,
+} from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
+import { WALL_PERIMETER_ORIGINAL_SEATS } from './wall-break.js';
 
 /** Index within the fourteen-tile dead wall (from the live-wall side). */
 export enum RiichiDeadWallSlotIndex {
@@ -17,6 +24,31 @@ export enum RiichiDeadWallSlotIndex {
   FourthUraIndicator = 11,
   Reserve0 = 12,
   Reserve1 = 13,
+}
+
+/** Yonma: face-up dora is the top tile of the 3rd-last stack on the full perimeter ring. */
+export const YONMA_INITIAL_DORA_STACKS_FROM_RING_END = 3;
+
+/** Sanma (not implemented): top tile of the 5th-last stack. */
+export const SANMA_INITIAL_DORA_STACKS_FROM_RING_END = 5;
+
+export function getPerimeterStackIndexNthFromRingEnd(
+  stacksPerSide: number,
+  stacksFromRingEnd: number,
+): number {
+  const perimeterStackCount = stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
+  if (stacksFromRingEnd <= 0 || stacksFromRingEnd > perimeterStackCount) {
+    throw new Error('stacksFromRingEnd is out of range for perimeter stack count');
+  }
+  return perimeterStackCount - stacksFromRingEnd;
+}
+
+export function getInitialDoraStacksFromWallEndForYonma(): number {
+  return YONMA_INITIAL_DORA_STACKS_FROM_RING_END;
+}
+
+export function getInitialDoraStacksFromWallEndForSanma(): number {
+  return SANMA_INITIAL_DORA_STACKS_FROM_RING_END;
 }
 
 export function getRiichiInitialDoraIndicatorDeadWallIndex(): number {
@@ -37,6 +69,38 @@ export function getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal: number
     return -1;
   }
   return doraIndex;
+}
+
+export function getInitialDoraIndicatorWallTile(
+  wall: Wall,
+  stacksPerSide: number,
+  stacksFromRingEnd: number = YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
+): WallTile {
+  const perimeterStackIndex = getPerimeterStackIndexNthFromRingEnd(
+    stacksPerSide,
+    stacksFromRingEnd,
+  );
+  const wallTile = getWallTileAtPerimeterStack(wall, perimeterStackIndex, WallTilePosition.Top);
+  if (wallTile === undefined) {
+    throw new Error('initial dora indicator tile missing from wall');
+  }
+  return wallTile;
+}
+
+export function getInitialUraIndicatorWallTile(
+  wall: Wall,
+  stacksPerSide: number,
+  stacksFromRingEnd: number = YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
+): WallTile {
+  const perimeterStackIndex = getPerimeterStackIndexNthFromRingEnd(
+    stacksPerSide,
+    stacksFromRingEnd,
+  );
+  const wallTile = getWallTileAtPerimeterStack(wall, perimeterStackIndex, WallTilePosition.Bottom);
+  if (wallTile === undefined) {
+    throw new Error('initial ura indicator tile missing from wall');
+  }
+  return wallTile;
 }
 
 export function splitTrailingRiichiDeadWall(orderedRemainingTileIds: readonly TileId[]): {

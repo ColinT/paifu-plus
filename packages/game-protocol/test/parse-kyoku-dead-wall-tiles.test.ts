@@ -20,6 +20,7 @@ function createKyokuRecord(deadWallTiles: unknown): Record<string, unknown> {
     diceRoll: { values: [1, 1], total: 2 },
     wallBreak: { brokenOriginalSeat: OriginalSeat.East, stackIndexFromPlayerRight: 0 },
     doraIndicatorTileIds: [TileId.Man1],
+    doraIndicatorPerimeterStackIndices: [65],
     deadWallTiles,
     wallRemaining: 50,
     phase: KyokuTurnPhase.Waiting,

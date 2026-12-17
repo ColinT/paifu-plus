@@ -121,4 +121,6 @@ export type TableViewModel = {
   readonly deadWallTiles: readonly ConcealedTileWire[];
   /** Face-up dora indicators (subset of dead wall; ura omitted until riichi win — see kernel). */
   readonly doraIndicatorTileIds: readonly TileId[];
+  /** Perimeter stack for each {@link doraIndicatorTileIds} entry (top tile on that stack). */
+  readonly doraIndicatorPerimeterStackIndices: readonly number[];
 };

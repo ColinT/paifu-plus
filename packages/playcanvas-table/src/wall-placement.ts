@@ -110,6 +110,14 @@ export function getWallStackIndexAlongPlayerRight(stackIndex: number): number {
  * bottom, then along East → North → West → South. Layer slots within a stack follow
  * {@link WALL_TILE_LAYERS_IN_STACK_DRAW_ORDER}.
  */
+/** Flat perimeter stack index for a compass side + stack along that wall (East → North → West → South). */
+export function getPerimeterStackIndexForWallSideStack(
+  sideIndex: number,
+  stackIndex: number,
+): number {
+  return getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE + stackIndex;
+}
+
 export function getWallDrawOrderIndex(
   sideIndex: number,
   stackIndex: number,

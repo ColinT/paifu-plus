@@ -65,6 +65,8 @@ type KyokuBase = {
   readonly diceRoll: KyokuDiceRoll;
   readonly wallBreak: KyokuWallBreak;
   readonly doraIndicatorTileIds: readonly TileId[];
+  /** Perimeter stack index (0..stacksPerSide×4−1) for each {@link doraIndicatorTileIds} entry; top tile on that stack. */
+  readonly doraIndicatorPerimeterStackIndices: readonly number[];
   /** Trailing dead-wall slots in draw order; only publicly revealed tiles are {@link ConcealedTileVisibility.Shown}. */
   readonly deadWallTiles: readonly ConcealedTileWire[];
   /** Count of tiles left in the live wall segment; identities are not on the snapshot wire. */
@@ -125,6 +127,10 @@ function parseKyokuBase(
       catalog,
       tileIdsAllowed,
     ),
+    doraIndicatorPerimeterStackIndices: parseKyokuDoraIndicatorPerimeterStackIndices(
+      record['doraIndicatorPerimeterStackIndices'],
+      record['doraIndicatorTileIds'],
+    ),
     deadWallTiles: parseKyokuDeadWallTiles(record['deadWallTiles'], catalog, tileIdsAllowed),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
@@ -150,6 +156,34 @@ function parseKyokuDoraIndicatorTileIds(
         `kyoku.doraIndicatorTileIds[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
+}
+
+function parseKyokuDoraIndicatorPerimeterStackIndices(
+  raw: unknown,
+  doraIndicatorTileIdsRaw: unknown,
+): readonly number[] {
+  const doraCount = Array.isArray(doraIndicatorTileIdsRaw) ? doraIndicatorTileIdsRaw.length : 0;
+  if (raw === undefined) {
+    if (doraCount === 0) {
+      return [];
+    }
+    throw new Error('kyoku.doraIndicatorPerimeterStackIndices must be an array');
+  }
+  if (!Array.isArray(raw)) {
+    throw new Error('kyoku.doraIndicatorPerimeterStackIndices must be an array');
+  }
+  const parsed = raw.map((entry, index) =>
+    parseNumberOrThrow(
+      entry,
+      `kyoku.doraIndicatorPerimeterStackIndices[${index}] must be a number`,
+    ),
+  );
+  if (parsed.length !== doraCount) {
+    throw new Error(
+      'kyoku.doraIndicatorPerimeterStackIndices length must match doraIndicatorTileIds',
+    );
+  }
+  return parsed;
 }
 
 function parseKyokuDeadWallTiles(

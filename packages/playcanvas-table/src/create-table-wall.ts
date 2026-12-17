@@ -1,11 +1,6 @@
 import { Entity, MeshInstance, StandardMaterial, type Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/tiles';
-import {
-  ConcealedTileVisibility,
-  ORIGINAL_SEATS_COMPASS_ORDER,
-  OriginalSeat,
-  type ConcealedTileWire,
-} from '@paifu/game-protocol';
+import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from '@paifu/game-protocol';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
@@ -14,6 +9,7 @@ import { createWallTile3D } from './create-wall-tile-3d.js';
 import { type WallTileMaterials } from './set-wall-tile-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
+  getPerimeterStackIndexForWallSideStack,
   getWallBreakRotationOffset,
   getWallDrawOrderIndex,
   getWallSlotDrawOrderIndexFromBreak,
@@ -29,6 +25,7 @@ import {
 import { FaceDownBevelTileChildEntityName } from './face-down-bevel-tile-entity-name.js';
 
 type WallPoolSlot = {
+  readonly sideIndex: number;
   readonly canonicalDrawOrderIndex: number;
   readonly seatPosition: Vec3;
   readonly stackIndex: number;
@@ -47,8 +44,9 @@ export type TableWallSetup = {
   ) => void;
   readonly setWallView: (options: {
     readonly wallRemaining: number;
-    readonly deadWallTiles: readonly ConcealedTileWire[];
+    readonly deadWallTileCount: number;
     readonly doraIndicatorTileIds: readonly TileId[];
+    readonly doraIndicatorPerimeterStackIndices: readonly number[];
   }) => void;
 };
 
@@ -85,6 +83,7 @@ export function createTableWall(
         seatAnchor.addChild(entity);
         const topFaceEntity = entity.findByName(FaceDownBevelTileChildEntityName.TopFace) as Entity;
         pool.push({
+          sideIndex,
           canonicalDrawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           seatPosition,
           stackIndex,
@@ -163,12 +162,22 @@ export function createTableWall(
 
   function setWallView(options: {
     readonly wallRemaining: number;
-    readonly deadWallTiles: readonly ConcealedTileWire[];
+    readonly deadWallTileCount: number;
     readonly doraIndicatorTileIds: readonly TileId[];
+    readonly doraIndicatorPerimeterStackIndices: readonly number[];
   }): void {
-    const deadWallTileCount = options.deadWallTiles.length;
-    const tilesStillInWall = options.wallRemaining + deadWallTileCount;
+    const tilesStillInWall = options.wallRemaining + options.deadWallTileCount;
     const tilesDrawnFromLiveWall = WALL_SLOT_COUNT - tilesStillInWall;
+
+    const doraTileIdByPerimeterStackIndex = new Map<number, TileId>();
+    for (let index = 0; index < options.doraIndicatorTileIds.length; index += 1) {
+      const perimeterStackIndex = options.doraIndicatorPerimeterStackIndices[index];
+      const tileId = options.doraIndicatorTileIds[index];
+      if (perimeterStackIndex !== undefined && tileId !== undefined) {
+        doraTileIdByPerimeterStackIndex.set(perimeterStackIndex, tileId);
+      }
+    }
+
     for (const poolSlot of pool) {
       const drawOrderIndex = getWallSlotDrawOrderIndexFromBreak(
         poolSlot.canonicalDrawOrderIndex,
@@ -182,15 +191,17 @@ export function createTableWall(
         continue;
       }
 
-      const indexInRemaining = drawOrderIndex - tilesDrawnFromLiveWall;
-      let deadWallSlot: ConcealedTileWire | undefined;
-      if (indexInRemaining >= options.wallRemaining) {
-        const deadWallIndex = indexInRemaining - options.wallRemaining;
-        deadWallSlot = options.deadWallTiles[deadWallIndex];
-      }
+      const perimeterStackIndex = getPerimeterStackIndexForWallSideStack(
+        poolSlot.sideIndex,
+        poolSlot.stackIndex,
+      );
+      const doraTileId =
+        poolSlot.layerIndex === WallTileLayer.Top
+          ? doraTileIdByPerimeterStackIndex.get(perimeterStackIndex)
+          : undefined;
 
-      if (deadWallSlot !== undefined && deadWallSlot.kind === ConcealedTileVisibility.Shown) {
-        setDoraFace(poolSlot, deadWallSlot.tileId);
+      if (doraTileId !== undefined) {
+        setDoraFace(poolSlot, doraTileId);
       } else {
         clearDoraFace(poolSlot);
       }

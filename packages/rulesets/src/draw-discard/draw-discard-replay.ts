@@ -99,7 +99,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     dealerOriginalSeat,
     diceRoll: deal.diceRoll,
     players,
-    wall: createWallFromDealEvent(deal),
+    wall: createWallFromDealEvent(deal, ruleset),
     deadWallTileIds: [...deal.deadWallTileIds],
     doraIndicatorTileIds: [...deal.doraIndicatorTileIds],
     uraIndicatorTileIds: [...deal.uraIndicatorTileIds],

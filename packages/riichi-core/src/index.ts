@@ -25,16 +25,21 @@ export { MatchWallPolicyKind, RIICHI_DEAD_WALL_TILE_COUNT } from './match-wall-p
 export { getDeadWallTileCountForWallPolicy } from './match-wall-policy-kind.js';
 export {
   createWall,
+  createWallFromOrderedWallTiles,
   drawFromWall,
   drawKanReplacementTile,
   drawReplacementTileFromWallBack,
   drawRinshanTileFromWall,
   getLiveWallTileCount,
   getOrderedIndexOfDeadWallTile,
+  getOrderedIndexOfWallTileId,
   getWallDeadWallSegmentTiles,
   getWallDeadWallTileIds,
   getWallLiveTileIds,
   getWallOrderedTileIds,
+  getWallTileAtPerimeterStack,
+  mapShuffledTileIdsToCanonicalWallTiles,
+  refreshDeadWallFlags,
   revealWallTileAtOrderedIndex,
   shuffleWall,
   sortHand,
@@ -71,6 +76,7 @@ export { type DiceRoll } from './dice-roll.js';
 export { type WallBreak } from './wall-break.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
 export { getKyokuDeadWallTilesForViewer } from './get-kyoku-dead-wall-tiles.js';
+export { getKyokuDoraIndicatorPerimeterStackIndices } from './get-kyoku-dora-indicator-perimeter-stack-indices.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';

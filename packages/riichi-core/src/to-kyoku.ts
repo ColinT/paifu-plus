@@ -11,6 +11,7 @@ import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
+import { getKyokuDoraIndicatorPerimeterStackIndices } from './get-kyoku-dora-indicator-perimeter-stack-indices.js';
 import { getWallLiveTileIds } from './wall.js';
 
 function kyokuBase(
@@ -24,6 +25,7 @@ function kyokuBase(
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
   doraIndicatorTileIds: readonly TileId[];
+  doraIndicatorPerimeterStackIndices: readonly number[];
   deadWallTiles: readonly ConcealedTileWire[];
   wallRemaining: number;
 } {
@@ -36,6 +38,10 @@ function kyokuBase(
     diceRoll: kyoku.diceRoll,
     wallBreak: kyoku.wall.wallBreak,
     doraIndicatorTileIds: [...kyoku.doraIndicatorTileIds],
+    doraIndicatorPerimeterStackIndices: getKyokuDoraIndicatorPerimeterStackIndices(
+      kyoku.wall,
+      kyoku.doraIndicatorTileIds,
+    ),
     deadWallTiles: getKyokuDeadWallTilesForViewer(
       kyoku.wall,
       deadWallTileCount,
