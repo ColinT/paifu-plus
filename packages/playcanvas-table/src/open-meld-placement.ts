@@ -1,5 +1,5 @@
 import { Quat, Vec3 } from 'playcanvas';
-import { MeldKind, type OriginalSeat } from '@paifu/game-protocol';
+import type { OriginalSeat } from '@paifu/game-protocol';
 import {
   getPlanarWorldOffsetFromSeatBasis,
   getTableSeatViewBasisXZ,
@@ -109,20 +109,6 @@ function getOpenMeldRowTowardSeatBackEdge(
   const handRowAlongTowardSeat =
     handTuning.rowOffsetAlongTowardSeat + seatTuning[TableSeatHandSeatTuningKey.AlongTowardSeat];
   return handRowAlongTowardSeat + meldAlongTowardSeatTuning;
-}
-
-/**
- * Ankan outer tiles use in-plane rotation for display but share the meld row's face-up toward-seat
- * alignment — unlike a called discard, they are not shifted to the rotated-tile back edge.
- */
-function getOpenMeldTileTowardSeatOrientationForPlacement(
-  meldKind: MeldKind,
-  tileOrientation: TableOpenMeldTileOrientation,
-): TableOpenMeldTileOrientation {
-  if (meldKind === MeldKind.Ankan) {
-    return TableOpenMeldTileOrientation.FaceUp;
-  }
-  return tileOrientation;
 }
 
 /**
@@ -246,20 +232,16 @@ export function getOpenMeldTileCenterWorldXZ(
   if (meldTile === undefined) {
     throw new Error('open meld tile index is out of range');
   }
-  const towardSeatOrientation = getOpenMeldTileTowardSeatOrientationForPlacement(
-    meld.kind,
-    meldTile.orientation,
-  );
   const calledTileAlongTowardSeat = getOpenMeldTileCenterAlongTowardSeat(
     rowTowardSeatBackEdge,
-    towardSeatOrientation,
+    meldTile.orientation,
   );
   // The added-beside tile shares the called tile's row position but sits flat on its
   // table-center side, offset by its own toward-seat footprint so the two tiles touch edge to
   // edge without overlapping (see the module doc on `OpenMeldRowTile`).
   const alongTowardSeat = meldTile.isAddedBesideCalledTile
     ? calledTileAlongTowardSeat -
-      (getOpenMeldTileFootprintAlongTowardSeat(towardSeatOrientation) + OPEN_MELD_TILE_GAP)
+      (getOpenMeldTileFootprintAlongTowardSeat(meldTile.orientation) + OPEN_MELD_TILE_GAP)
     : calledTileAlongTowardSeat;
   const planarOffset = getPlanarWorldOffsetFromSeatBasis(basis, alongPlayerRight, alongTowardSeat);
   return {
