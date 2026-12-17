@@ -5,39 +5,12 @@ import type { TileId } from '@paifu/riichi-core';
 import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   getNumberedSuitSequenceTripleAfter,
-  KOKUSHI_AGARI_TILE_IDS,
 } from './agari-canonical-tile-id.js';
 import {
   buildAgariTileCounts,
   getAgariTileTotal,
   isChiitoitsuAgariCounts,
 } from './agari-tile-counts.js';
-
-function getKokushiInfo(counts: Map<TileId, number>): { isOk: boolean } {
-  let total = 0;
-  let hasPair = false;
-  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
-    const count = counts.get(canonicalTileId) ?? 0;
-    const isKokushiTile = KOKUSHI_AGARI_TILE_IDS.includes(canonicalTileId);
-    if (!isKokushiTile) {
-      if (count > 0) {
-        return { isOk: false };
-      }
-      continue;
-    }
-    if (count === 0) {
-      return { isOk: false };
-    }
-    if (count === 2) {
-      hasPair = true;
-    }
-    if (count > 2) {
-      return { isOk: false };
-    }
-    total += count;
-  }
-  return { isOk: total === 14 && hasPair };
-}
 
 function extractSets(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded === 0) {
@@ -117,9 +90,6 @@ function isCompleteWithMeldCount(
     chiitoitsuMode === ChiitoitsuMode.Standard &&
     isChiitoitsuAgariCounts(counts)
   ) {
-    return true;
-  }
-  if (meldCount === 0 && getKokushiInfo(counts).isOk) {
     return true;
   }
   const setsNeeded = 4 - meldCount;

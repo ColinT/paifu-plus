@@ -80,23 +80,6 @@ const NUMBERED_SUIT_SEQUENCES: readonly (readonly TileId[])[] = [
   SOU_SUIT_SEQUENCE,
 ];
 
-/** Thirteen orphans wait types in the standard riichi set. */
-export const KOKUSHI_AGARI_TILE_IDS: readonly TileId[] = [
-  TileId.Man1,
-  TileId.Man9,
-  TileId.Pin1,
-  TileId.Pin9,
-  TileId.Sou1,
-  TileId.Sou9,
-  TileId.HonorEast,
-  TileId.HonorSouth,
-  TileId.HonorWest,
-  TileId.HonorNorth,
-  TileId.HonorHaku,
-  TileId.HonorHatsu,
-  TileId.HonorChun,
-];
-
 export function getAgariCanonicalTileId(tileId: TileId): TileId {
   switch (tileId) {
     case TileId.Man5Red:
