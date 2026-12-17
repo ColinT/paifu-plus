@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OriginalSeat, WallTilePosition } from '@paifu/riichi-core';
+import { OriginalSeat, WallTilePosition, type WallBreak } from '@paifu/riichi-core';
 import {
   getBrokenWallStackPerimeterIndex,
   WALL_TILES_PER_STACK,
@@ -11,7 +11,6 @@ import {
   RiichiDeadWallSlotIndex,
   getRiichiDeadWallSlotOrdinal,
 } from '../src/draw-discard/riichi-dead-wall-layout.js';
-import { SMOKE_EAST_ANKAN_WALL_BREAK } from '../src/draw-discard/smoke-east-ankan-deal.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 
 describe('riichi dead wall perimeter layout from wall break', () => {
@@ -20,7 +19,10 @@ describe('riichi dead wall perimeter layout from wall break', () => {
   const totalStacks = stacksPerSide * 4;
 
   it('places rinshan and dora stacks at break, break−1, break−2, break−3', () => {
-    const wallBreak = SMOKE_EAST_ANKAN_WALL_BREAK;
+    const wallBreak: WallBreak = {
+      brokenOriginalSeat: OriginalSeat.East,
+      stackIndexFromPlayerRight: 8,
+    };
     const wallBreakStack = getBrokenWallStackPerimeterIndex(wallBreak, stacksPerSide);
     expect(wallBreakStack).toBe(8);
 

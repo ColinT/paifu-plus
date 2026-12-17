@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { KyokuTurnPhase, MatchGamePhase } from '@paifu/game-protocol';
-import { SMOKE_EAST_ANKAN_MATCH_SEED, type GameRulesetRegistration } from '@paifu/rulesets';
+import { type GameRulesetRegistration } from '@paifu/rulesets';
 import type { KyokuEvent, MatchRecord, MatchRuleset, OriginalSeat } from '@paifu/riichi-core';
 import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
-import { GameServerEnvironmentVariable } from '../environment/game-server-environment-variable.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 import { runCpuDiscardTurns } from './run-cpu-discard-turns.js';
@@ -36,11 +35,9 @@ export function startActiveHand(
   for (let seat = 0; seat < seatCount; seat += 1) {
     startingScores.set(originalSeatFromCompassIndex(seat), matchRuleset.startingScore);
   }
-  const smokeEastAnkanDeal =
-    process.env[GameServerEnvironmentVariable.SmokeEastAnkanDeal]?.trim() === 'true';
   const started = engine.startMatch(
     {
-      seed: smokeEastAnkanDeal ? SMOKE_EAST_ANKAN_MATCH_SEED : `${roomId}:${Date.now()}`,
+      seed: `${roomId}:${Date.now()}`,
       opponentTedashiAnimationSeed: randomUUID(),
       startingScores,
     },

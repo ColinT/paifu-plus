@@ -36,10 +36,6 @@ import {
   getInitialUraIndicatorWallTile,
   getRiichiDeadWallSlotLayoutFromWallBreak,
 } from './riichi-dead-wall-layout.js';
-import {
-  getSmokeEastAnkanWallBuildOverrides,
-  isSmokeEastAnkanMatchSeed,
-} from './smoke-east-ankan-deal.js';
 
 export type DrawDiscardWallBuildParams = {
   readonly tileset: MatchTileset;
@@ -65,15 +61,6 @@ function resolveWallBuildInputs(params: DrawDiscardWallBuildParams): {
   const stacksPerSide =
     params.tileset.wallTileIds.length /
     (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
-  if (isSmokeEastAnkanMatchSeed(params.seed)) {
-    const smoke = getSmokeEastAnkanWallBuildOverrides(params.tileset, stacksPerSide);
-    return {
-      diceRoll: smoke.diceRoll,
-      wallBreak: smoke.wallBreak,
-      shuffled: smoke.shuffledTileIds,
-      stacksPerSide,
-    };
-  }
   const random = seededRandom(params.seed);
   const diceRoll = rollDice(params.diceCount, random);
   const shuffled = shuffleWall([...params.tileset.wallTileIds], random);
