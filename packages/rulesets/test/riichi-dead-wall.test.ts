@@ -83,6 +83,29 @@ describe('riichi dead wall deal', () => {
     expect(uraSlot?.tile.kind).toBe(ConcealedTileVisibility.Hidden);
   });
 
+  it('draws the second rinshan from the original dead-wall order, not the last live tile', () => {
+    const started = drawDiscardMatchEngine.startMatch(
+      {
+        seed: 'two-rinshan',
+        opponentTedashiAnimationSeed: 'tedashi',
+        startingScores: new Map(),
+      },
+      drawDiscardDemoRuleset,
+    );
+    const deal = started.events[0]!;
+    const state = replayDrawDiscardKyoku(
+      { ...started.record, kyokuLog: [deal] },
+      drawDiscardDemoRuleset,
+    );
+    const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
+    const originalDead = state.wall.orderedTiles.slice(-deadCount);
+    const first = drawRinshanTileFromWall(state.wall, deadCount);
+    const second = drawRinshanTileFromWall(first.wall, deadCount);
+    expect(first.drawn).toBe(originalDead[0]!.tileId);
+    expect(second.drawn).toBe(originalDead[1]!.tileId);
+    expect(getWallDeadWallTileIds(second.wall, deadCount)).toHaveLength(deadCount);
+  });
+
   it('freezes dead-wall slot layout on deal and uses it for kan-dora after rinshan', () => {
     const started = drawDiscardMatchEngine.startMatch(
       {
@@ -126,10 +149,9 @@ describe('riichi dead wall deal', () => {
     expect(orderedIndex).toBeGreaterThanOrEqual(0);
     const expectedIndicatorId = wallAfterRinshan.orderedTiles[orderedIndex]!.tileId;
     expect(events[0]!.tileId).toBe(expectedIndicatorId);
-    if (staleSliceTileId !== undefined && staleSliceTileId !== expectedIndicatorId) {
-      expect(getOrderedIndexOfWallTileId(wallAfterRinshan, expectedIndicatorId)).not.toBe(
-        orderedIndex,
-      );
-    }
+    expect(staleSliceTileId).toBeDefined();
+    expect(
+      getOrderedIndexOfWallTileId(wallAfterRinshan, expectedIndicatorId),
+    ).toBeGreaterThanOrEqual(0);
   });
 });

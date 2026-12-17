@@ -212,10 +212,15 @@ export function drawRinshanTileFromWall(
   }
   const rinshanIndex = liveCount;
   const drawnWallTile = wall.orderedTiles[rinshanIndex]!;
-  const nextOrderedTiles = [
-    ...wall.orderedTiles.slice(0, rinshanIndex),
-    ...wall.orderedTiles.slice(rinshanIndex + 1),
-  ];
+  const liveTiles = wall.orderedTiles.slice(0, rinshanIndex);
+  const remainingDeadTiles = wall.orderedTiles.slice(rinshanIndex + 1);
+  // Dead wall stays fourteen tiles: the last live tile joins the *end* of the dead segment, so the
+  // next rinshan is still the next tile in the original dead-wall order (not that live tile).
+  const replenishmentTile = liveTiles.pop();
+  const nextOrderedTiles =
+    replenishmentTile === undefined
+      ? [...remainingDeadTiles]
+      : [...liveTiles, ...remainingDeadTiles, { ...replenishmentTile, isDeadWall: true }];
   const nextWall = withOrderedTiles(wall, nextOrderedTiles);
   return {
     drawn: drawnWallTile.tileId,
