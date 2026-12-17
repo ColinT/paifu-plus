@@ -21,7 +21,7 @@ function getWallTileStackPositionForWire(positionInStack: WallTilePosition): Wal
  */
 export function getKyokuRemainingWallSlotsForViewer(wall: Wall): readonly WallRemainingSlotWire[] {
   return wall.orderedTiles.map((wallTile) => ({
-    perimeterStackIndex: wallTile.stackIndex,
+    stackIndex: wallTile.stackIndex,
     positionInStack: getWallTileStackPositionForWire(wallTile.positionInStack),
     isDeadWall: wallTile.isDeadWall,
     tile: wallTile.isConcealed

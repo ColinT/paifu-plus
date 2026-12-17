@@ -228,13 +228,13 @@ export class TablePageComponent implements AfterViewInit {
   readonly wallStacksPerSide = 17;
 
   /** Perimeter side in draw order: East → North → West → South (0–3). */
-  getWallStackSideSequence(perimeterStackIndex: number): number {
-    return Math.floor(perimeterStackIndex / this.wallStacksPerSide);
+  getWallStackSideSequence(stackIndex: number): number {
+    return Math.floor(stackIndex / this.wallStacksPerSide);
   }
 
   /** `WallTile.stackIndex` mod stacks-per-side (authoring stack along that wall). */
-  getWallStackIndexOnSide(perimeterStackIndex: number): number {
-    return perimeterStackIndex % this.wallStacksPerSide;
+  getWallStackIndexOnSide(stackIndex: number): number {
+    return stackIndex % this.wallStacksPerSide;
   }
 
   getWallStackSideLabel(sideSequence: number): string {

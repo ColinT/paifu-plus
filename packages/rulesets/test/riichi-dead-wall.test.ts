@@ -69,7 +69,7 @@ describe('riichi dead wall deal', () => {
         wallSlot.tile.kind === ConcealedTileVisibility.Shown &&
         wallSlot.tile.tileId === deal.doraIndicatorTileIds[0],
     );
-    expect(revealedDora?.perimeterStackIndex).toBe(
+    expect(revealedDora?.stackIndex).toBe(
       getPerimeterStackIndexNthFromRingEnd(
         stacksPerSideCount,
         YONMA_INITIAL_DORA_STACKS_FROM_RING_END,

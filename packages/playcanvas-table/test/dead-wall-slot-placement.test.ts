@@ -37,7 +37,7 @@ describe('remaining wall slots for table rendering', () => {
         wallSlot.tile.kind === ConcealedTileVisibility.Shown && wallSlot.tile.tileId === doraTileId,
     );
     expect(revealedDoraSlots).toHaveLength(1);
-    expect(revealedDoraSlots[0]!.perimeterStackIndex).toBe(expectedPerimeterStack);
+    expect(revealedDoraSlots[0]!.stackIndex).toBe(expectedPerimeterStack);
     expect(revealedDoraSlots[0]!.positionInStack).toBe(WallTileStackPosition.Top);
 
     const deadWallSlots = kyoku.remainingWallSlots.filter((wallSlot) => wallSlot.isDeadWall);

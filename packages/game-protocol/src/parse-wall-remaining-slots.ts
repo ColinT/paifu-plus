@@ -40,9 +40,9 @@ export function parseKyokuRemainingWallSlots(
         `kyoku.remainingWallSlots[${index}].tile.tileId id "${tileId}" is not in snapshot.tileCatalog`,
     );
     return {
-      perimeterStackIndex: parseNumberOrThrow(
-        record['perimeterStackIndex'],
-        `kyoku.remainingWallSlots[${index}].perimeterStackIndex must be a number`,
+      stackIndex: parseNumberOrThrow(
+        record['stackIndex'],
+        `kyoku.remainingWallSlots[${index}].stackIndex must be a number`,
       ),
       positionInStack: parseStringFromEnumOrThrow(
         record['positionInStack'],

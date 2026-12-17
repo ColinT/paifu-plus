@@ -186,10 +186,7 @@ export function createTableWall(
     }
 
     for (const wallSlot of options.remainingWallSlots) {
-      const poolKey = getWallRemainingSlotPoolKey(
-        wallSlot.perimeterStackIndex,
-        wallSlot.positionInStack,
-      );
+      const poolKey = getWallRemainingSlotPoolKey(wallSlot.stackIndex, wallSlot.positionInStack);
       const poolSlot = poolSlotByRemainingKey.get(poolKey);
       if (poolSlot === undefined) {
         throw new Error(`wall pool slot missing for remaining wall key ${poolKey}`);

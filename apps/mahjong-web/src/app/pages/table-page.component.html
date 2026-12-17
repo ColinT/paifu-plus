@@ -36,8 +36,8 @@
         </div>
       </dl>
       <p class="wall-debug-note">
-        <code>stackIndex</code> is kernel <code>WallTile.stackIndex</code> (perimeter ring 0–67).
-        <code>side</code> + <code>stack</code> are that index split for PlayCanvas (17 per side).
+        <code>stackIndex</code> is exactly <code>WallTile.stackIndex</code> (perimeter ring 0–67).
+        <code>side</code> + <code>stack</code> split that value for PlayCanvas (17 per side).
       </p>
       <div class="wall-debug-table-wrap">
         <table class="wall-debug-table">
@@ -63,13 +63,11 @@
                 "
               >
                 <td>{{ $index }}</td>
-                <td>{{ wallSlot.perimeterStackIndex }}</td>
+                <td>{{ wallSlot.stackIndex }}</td>
                 <td>
-                  {{
-                    getWallStackSideLabel(getWallStackSideSequence(wallSlot.perimeterStackIndex))
-                  }}
+                  {{ getWallStackSideLabel(getWallStackSideSequence(wallSlot.stackIndex)) }}
                 </td>
-                <td>{{ getWallStackIndexOnSide(wallSlot.perimeterStackIndex) }}</td>
+                <td>{{ getWallStackIndexOnSide(wallSlot.stackIndex) }}</td>
                 <td>{{ wallSlot.positionInStack }}</td>
                 <td>{{ wallSlot.isDeadWall }}</td>
                 <td>{{ getWallSlotTileLabel(wallSlot) }}</td>
