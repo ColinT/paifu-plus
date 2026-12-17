@@ -10,4 +10,6 @@ export enum GameServerEnvironmentVariable {
   TwitchOauthClientId = 'TWITCH_OAUTH_CLIENT_ID',
   TwitchOauthClientSecret = 'TWITCH_OAUTH_CLIENT_SECRET',
   TwitchOauthUserAllowlist = 'TWITCH_OAUTH_USER_ALLOWLIST',
+  /** When `true`, every new hand uses seed `smoke-east-ankan` (East ankan + fixed wall break). */
+  SmokeEastAnkanDeal = 'SMOKE_EAST_ANKAN_DEAL',
 }
