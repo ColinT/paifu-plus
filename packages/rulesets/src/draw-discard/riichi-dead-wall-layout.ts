@@ -1,7 +1,6 @@
 import {
   RIICHI_DEAD_WALL_TILE_COUNT,
   WallTilePosition,
-  getWallDeadWallSegmentTiles,
   getWallTileAtPerimeterStack,
   type DeadWallSlotPhysicalPosition,
   type Wall,
@@ -61,7 +60,31 @@ export function getTotalPerimeterStackCount(stacksPerSide: number): number {
   return stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
 }
 
-/** `(wallBreakStack − offset) mod totalStacks` on the flattened perimeter ring. */
+/**
+ * Flat perimeter stack for a dead-wall layout slot: wall-break stack, then break−1, break−2, …
+ * (pairs of top/bottom share one stack). Layout ordinal 0–1 → break, 2–3 → break−1, 4–5 → break−2 (first dora/ura), etc.
+ */
+export function getPerimeterStackIndexForDeadWallLayoutOrdinal(
+  layoutOrdinal: number,
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): number {
+  if (layoutOrdinal < 0 || layoutOrdinal >= RIICHI_DEAD_WALL_TILE_COUNT) {
+    throw new Error(`dead-wall layout ordinal ${layoutOrdinal} is out of range`);
+  }
+  const totalStacks = getTotalPerimeterStackCount(stacksPerSide);
+  const wallBreakStack = getBrokenWallStackPerimeterIndex(wallBreak, stacksPerSide);
+  const stackOffsetFromWallBreak = Math.floor(layoutOrdinal / 2);
+  return (wallBreakStack - stackOffsetFromWallBreak + totalStacks) % totalStacks;
+}
+
+export function getWallTilePositionForDeadWallLayoutOrdinal(
+  layoutOrdinal: number,
+): WallTilePosition {
+  return layoutOrdinal % 2 === 0 ? WallTilePosition.Top : WallTilePosition.Bottom;
+}
+
+/** First dora indicator stack: `(wallBreakStack − offset) mod totalStacks` (yonma: offset 2). */
 export function getInitialDoraIndicatorStackIndex(
   wallBreak: WallBreak,
   stacksPerSide: number,
@@ -123,15 +146,24 @@ export function getRiichiKanDoraIndicatorDeadWallSlot(
   return getRiichiDeadWallSlotForLayoutOrdinal(layoutOrdinal);
 }
 
-/** Immutable perimeter coordinates for each dead-wall layout slot at deal (survives rinshan removal). */
-export function getRiichiDeadWallSlotLayoutFromWall(
-  wall: Wall,
-  deadWallTileCount: number,
+/** Perimeter coordinates for all fourteen dead-wall slots from wall-break geometry (stable for the hand). */
+export function getRiichiDeadWallSlotLayoutFromWallBreak(
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+  deadWallTileCount: number = RIICHI_DEAD_WALL_TILE_COUNT,
 ): readonly DeadWallSlotPhysicalPosition[] {
-  return getWallDeadWallSegmentTiles(wall, deadWallTileCount).map((wallTile) => ({
-    stackIndex: wallTile.stackIndex,
-    positionInStack: wallTile.positionInStack,
-  }));
+  const layout: DeadWallSlotPhysicalPosition[] = [];
+  for (let layoutOrdinal = 0; layoutOrdinal < deadWallTileCount; layoutOrdinal += 1) {
+    layout.push({
+      stackIndex: getPerimeterStackIndexForDeadWallLayoutOrdinal(
+        layoutOrdinal,
+        wallBreak,
+        stacksPerSide,
+      ),
+      positionInStack: getWallTilePositionForDeadWallLayoutOrdinal(layoutOrdinal),
+    });
+  }
+  return layout;
 }
 
 export function getDeadWallPhysicalPositionAtLayoutOrdinal(

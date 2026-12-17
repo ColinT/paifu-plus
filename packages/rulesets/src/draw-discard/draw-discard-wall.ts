@@ -30,10 +30,11 @@ import {
   rotateWallTilesToLiveStart,
   WALL_TILES_PER_STACK,
 } from './wall-break.js';
+import { applyRiichiDeadWallPerimeterLayoutToWall } from './apply-riichi-dead-wall-perimeter-layout.js';
 import {
   getInitialDoraIndicatorWallTile,
   getInitialUraIndicatorWallTile,
-  getRiichiDeadWallSlotLayoutFromWall,
+  getRiichiDeadWallSlotLayoutFromWallBreak,
 } from './riichi-dead-wall-layout.js';
 import {
   getSmokeEastAnkanWallBuildOverrides,
@@ -97,6 +98,7 @@ function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBu
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
+    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, wallBreak, stacksPerSide);
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
       wall,
@@ -140,10 +142,8 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
-    riichiDeadWallSlotLayout = getRiichiDeadWallSlotLayoutFromWall(
-      wall,
-      RIICHI_DEAD_WALL_TILE_COUNT,
-    );
+    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, wallBreak, stacksPerSide);
+    riichiDeadWallSlotLayout = getRiichiDeadWallSlotLayoutFromWallBreak(wallBreak, stacksPerSide);
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const uraWallTile = getInitialUraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
