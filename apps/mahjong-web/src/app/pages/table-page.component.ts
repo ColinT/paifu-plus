@@ -82,12 +82,14 @@ export class TablePageComponent implements AfterViewInit {
     const actions = matchHand.legalActions.filter(
       (action) =>
         action.kind === GameActionKind.Pass ||
+        action.kind === GameActionKind.Ron ||
         action.kind === GameActionKind.Pon ||
         action.kind === GameActionKind.Chi ||
         action.kind === GameActionKind.Daiminkan,
     );
     const hasRealCallOption = actions.some(
       (action) =>
+        action.kind === GameActionKind.Ron ||
         action.kind === GameActionKind.Pon ||
         action.kind === GameActionKind.Chi ||
         action.kind === GameActionKind.Daiminkan,
@@ -105,6 +107,17 @@ export class TablePageComponent implements AfterViewInit {
    * claimed from another seat's discard — offered whenever legal during `Discard` phase on the
    * self seat, same turn as the discard-tile hand interaction.
    */
+  readonly tsumoAction = computed((): GameAction | undefined => {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
+      return undefined;
+    }
+    if (matchHand.kyoku.turnOriginalSeat !== matchHand.selfOriginalSeat) {
+      return undefined;
+    }
+    return matchHand.legalActions.find((action) => action.kind === GameActionKind.Tsumo);
+  });
+
   readonly selfKanActions = computed((): readonly GameAction[] => {
     const matchHand = this.shownMatchHand();
     if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
@@ -240,6 +253,10 @@ export class TablePageComponent implements AfterViewInit {
   }
 
   onSelfKanAction(action: GameAction): void {
+    this.room.submitGameAction(action);
+  }
+
+  onWinAction(action: GameAction): void {
     this.room.submitGameAction(action);
   }
 }

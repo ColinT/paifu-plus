@@ -1,0 +1,112 @@
+import { HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import {
+  kyokuStateSharedFields,
+  type HandEndSummary,
+  type KyokuLastDiscard,
+  type KyokuState,
+  type OriginalSeat,
+  type PlayerState,
+  type TileId,
+} from '@paifu/riichi-core';
+import { isStandardAgari } from './agari/is-standard-agari.js';
+import {
+  getDemoScoreDeltasForRon,
+  getDemoScoreDeltasForTsumo,
+  getDemoWinScoring,
+} from './draw-discard-fixed-win-scoring.js';
+
+export function isPlayerAgariOnTsumo(
+  player: PlayerState,
+  chiitoitsuMode: KyokuState['chiitoitsuMode'],
+): boolean {
+  if (player.lastDrawnTile === null) {
+    return false;
+  }
+  return isStandardAgari(player, null, chiitoitsuMode);
+}
+
+export function isPlayerAgariOnRon(
+  player: PlayerState,
+  calledTileId: TileId,
+  chiitoitsuMode: KyokuState['chiitoitsuMode'],
+): boolean {
+  return isStandardAgari(player, calledTileId, chiitoitsuMode);
+}
+
+function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSummary {
+  const player = state.players[winner];
+  const winningTileId = player.lastDrawnTile;
+  if (winningTileId === null) {
+    throw new Error('tsumo without last drawn tile');
+  }
+  const scoring = getDemoWinScoring(player, {
+    isTsumo: true,
+    winningTileId,
+    chiitoitsuMode: state.chiitoitsuMode,
+  });
+  return {
+    kind: HandEndKind.Tsumo,
+    winner,
+    winningTileId,
+    scoreDeltas: getDemoScoreDeltasForTsumo(winner),
+    ...scoring,
+  };
+}
+
+function buildRonHandEnd(
+  state: KyokuState,
+  winner: OriginalSeat,
+  lastDiscard: KyokuLastDiscard,
+): HandEndSummary {
+  const player = state.players[winner];
+  const scoring = getDemoWinScoring(player, {
+    isTsumo: false,
+    winningTileId: lastDiscard.tileId,
+    chiitoitsuMode: state.chiitoitsuMode,
+  });
+  return {
+    kind: HandEndKind.Ron,
+    winner,
+    loser: lastDiscard.seat,
+    winningTileId: lastDiscard.tileId,
+    scoreDeltas: getDemoScoreDeltasForRon(winner, lastDiscard.seat),
+    ...scoring,
+  };
+}
+
+export function applyTsumoWin(state: KyokuState, winner: OriginalSeat): KyokuState {
+  if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== winner) {
+    throw new Error('tsumo outside own discard phase');
+  }
+  const player = state.players[winner];
+  if (!isPlayerAgariOnTsumo(player, state.chiitoitsuMode)) {
+    throw new Error('tsumo on non-agari hand');
+  }
+  return {
+    ...kyokuStateSharedFields(state),
+    phase: KyokuTurnPhase.Ended,
+    handEnd: buildTsumoHandEnd(state, winner),
+  };
+}
+
+export function applyRonWin(
+  state: KyokuState,
+  winner: OriginalSeat,
+  lastDiscard: KyokuLastDiscard,
+): KyokuState {
+  const player = state.players[winner];
+  if (!isPlayerAgariOnRon(player, lastDiscard.tileId, state.chiitoitsuMode)) {
+    throw new Error('ron on non-agari hand');
+  }
+  const discarder = state.players[lastDiscard.seat];
+  const pondEntry = discarder.discards[discarder.discards.length - 1];
+  if (pondEntry === undefined || pondEntry.tileId !== lastDiscard.tileId) {
+    throw new Error('ron tile is not the latest discard');
+  }
+  discarder.discards.pop();
+  return {
+    ...kyokuStateSharedFields(state),
+    phase: KyokuTurnPhase.Ended,
+    handEnd: buildRonHandEnd(state, winner, lastDiscard),
+  };
+}

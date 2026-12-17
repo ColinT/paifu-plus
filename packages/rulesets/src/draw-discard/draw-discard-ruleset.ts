@@ -18,7 +18,7 @@ import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
 const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
-/** One-kyoku draw/discard with chi and pon calls (no wins or payments yet). */
+/** One-kyoku draw/discard with chi, pon, and fixed-payment tsumo / ron wins (no riichi scoring yet). */
 export const drawDiscardDemoRuleset: MatchRuleset = {
   id: RulesetId.DrawDiscardDemo,
   tileset: ladderYonmaDrawDiscardTileset(),

@@ -29,6 +29,7 @@ import {
 import { getPonTileCombinationsFromConcealed } from './pon-call-detection.js';
 import { getDaiminkanTileCombinationsFromConcealed } from './kan-call-detection.js';
 import { withWallAndDeadWallSynced } from './draw-discard-wall-state.js';
+import { applyRonWin, isPlayerAgariOnRon } from './draw-discard-win-replay.js';
 
 const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
 
@@ -148,6 +149,13 @@ export function getLegalClaimWindowActions(
     }
   }
 
+  if (
+    policy.callKindPriorityHighestFirst.includes(GameActionKind.Ron) &&
+    isPlayerAgariOnRon(player, calledTile, state.chiitoitsuMode)
+  ) {
+    actions.push({ kind: GameActionKind.Ron });
+  }
+
   return actions;
 }
 
@@ -205,6 +213,9 @@ function applyWinningOpenCall(
   tilePlacementMode: OpenCallTilePlacementMode,
   ruleset: MatchRuleset,
 ): KyokuState {
+  if (action.kind === GameActionKind.Ron) {
+    return applyRonWin(state, winnerSeat, lastDiscard);
+  }
   const winner = state.players[winnerSeat];
   const calledTileId = lastDiscard.tileId;
   const isCalledTileTsumogiri = popLastDiscardFromPond(state, lastDiscard);

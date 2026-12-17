@@ -4,6 +4,13 @@
 </header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+  @if (tsumoAction(); as tsumo) {
+    <div class="claim-actions" role="toolbar" aria-label="Win">
+      <button type="button" class="claim-action claim-action-label" (click)="onWinAction(tsumo)">
+        Tsumo
+      </button>
+    </div>
+  }
   @if (claimWindowActions().length > 0) {
     <div class="claim-actions" role="toolbar" aria-label="Open meld calls">
       @for (action of claimWindowActions(); track claimActionTrackKey(action)) {
@@ -16,6 +23,8 @@
         >
           @if (action.kind === gameActionKind.Pass) {
             <span class="claim-pass-icon" aria-hidden="true"></span>
+          } @else if (action.kind === gameActionKind.Ron) {
+            Ron
           } @else if (isMeldFormingAction(action)) {
             <span class="claim-meld-tiles">
               @for (slot of getMeldPreviewSlotsForAction(action); track $index) {
