@@ -8,7 +8,7 @@ import { getInitialDoraIndicatorStackIndex } from '../../rulesets/src/draw-disca
 import { WALL_TILES_PER_STACK } from '../../rulesets/src/draw-discard/wall-break.js';
 
 describe('remaining wall slots for table rendering', () => {
-  it('lists revealed dora at (wallBreak stack − 3) mod total stacks (top tile)', () => {
+  it('lists revealed dora at (wallBreak stack − 2) mod total stacks (top tile)', () => {
     const started = drawDiscardMatchEngine.startMatch(
       {
         seed: 'riichi-dead-wall-deal',

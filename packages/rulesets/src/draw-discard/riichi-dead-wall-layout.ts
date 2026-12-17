@@ -27,8 +27,8 @@ export enum RiichiDeadWallSlotIndex {
   Reserve1 = 13,
 }
 
-/** Yonma: initial dora stack is three stacks before the wall-break stack on the perimeter ring. */
-export const YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 3;
+/** Yonma: initial dora stack is two stacks before the wall-break stack on the perimeter ring. */
+export const YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 2;
 
 /** Sanma (not implemented): five stacks before the wall-break stack. */
 export const SANMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 5;
