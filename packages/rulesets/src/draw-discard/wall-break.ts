@@ -6,7 +6,7 @@ export const WALL_TILES_PER_STACK = 2;
 
 /**
  * Perimeter order the combined four-wall ring is physically laid out and consumed in (matches
- * `WALL_COMPASS_SEAT_INDICES_IN_DRAW_ORDER` in `@paifu/playcanvas-table`): East, North, West,
+ * `WALL_ORIGINAL_SEATS_IN_PERIMETER_DRAW_ORDER` in `@paifu/playcanvas-table`): East, North, West,
  * South, back to East.
  */
 export const WALL_PERIMETER_ORIGINAL_SEATS: readonly OriginalSeat[] = [
