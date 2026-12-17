@@ -1,8 +1,9 @@
 import { GameActionKind, MeldKind } from '@paifu/game-protocol';
+import type { TileId } from '@paifu/tiles';
 import type { TileGameAction } from '@paifu/riichi-core';
 import {
   getDeadWallTileCountForWallPolicy,
-  getOrderedIndexOfWallTileId,
+  getOrderedIndexOfWallTileAtPerimeterStack,
   getWallDeadWallTileIds,
   KyokuEventKind,
   MatchWallPolicyKind,
@@ -12,7 +13,43 @@ import {
   type MatchRuleset,
   type Wall,
 } from '@paifu/riichi-core';
-import { getRiichiKanDoraIndicatorDeadWallIndex } from './riichi-dead-wall-layout.js';
+import {
+  getDeadWallPhysicalPositionAtLayoutOrdinal,
+  getRiichiKanDoraIndicatorDeadWallIndex,
+} from './riichi-dead-wall-layout.js';
+
+function getKanDoraLayoutOrdinalForState(state: KyokuState): number | null {
+  const kanCountAfterDeal = state.doraIndicatorTileIds.length;
+  if (kanCountAfterDeal <= 0) {
+    return null;
+  }
+  const layoutOrdinal = getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal);
+  return layoutOrdinal < 0 ? null : layoutOrdinal;
+}
+
+function getIndicatorTileIdFromFrozenLayout(
+  state: KyokuState,
+  wall: Wall,
+  layoutOrdinal: number,
+): TileId | null {
+  const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
+    state.riichiDeadWallSlotLayout,
+    layoutOrdinal,
+  );
+  if (physical === null) {
+    return null;
+  }
+  const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+    wall,
+    physical.stackIndex,
+    physical.positionInStack,
+  );
+  if (orderedIndex < 0) {
+    return null;
+  }
+  const wallTile = wall.orderedTiles[orderedIndex];
+  return wallTile?.tileId ?? null;
+}
 
 export function createKanDoraRevealEventsForRuleset(
   state: KyokuState,
@@ -26,16 +63,17 @@ export function createKanDoraRevealEventsForRuleset(
   if (ruleset.wallPolicy !== MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     return [];
   }
-  const kanOrdinal = state.doraIndicatorTileIds.length;
-  const deadWallIndex = getRiichiKanDoraIndicatorDeadWallIndex(kanOrdinal);
-  if (deadWallIndex < 0) {
+  const layoutOrdinal = getKanDoraLayoutOrdinalForState(state);
+  if (layoutOrdinal === null) {
     return [];
   }
-  const deadWallTileCount = getDeadWallTileCountForWallPolicy(ruleset.wallPolicy);
-  const deadWallTileIds = getWallDeadWallTileIds(wallAfterRinshan, deadWallTileCount);
-  const indicatorTileId = deadWallTileIds[deadWallIndex];
-  if (indicatorTileId === undefined) {
-    throw new Error('kan-dora indicator missing from dead wall');
+  const indicatorTileId = getIndicatorTileIdFromFrozenLayout(
+    state,
+    wallAfterRinshan,
+    layoutOrdinal,
+  );
+  if (indicatorTileId === null) {
+    throw new Error('kan-dora indicator missing from frozen dead-wall layout');
   }
   if (state.doraIndicatorTileIds.includes(indicatorTileId)) {
     return [];
@@ -53,7 +91,26 @@ export function applyDoraRevealedEvent(
   }
   const deadWallTileCount = getDeadWallTileCountForWallPolicy(ruleset.wallPolicy);
   let wall = state.wall;
-  const orderedIndex = getOrderedIndexOfWallTileId(wall, event.tileId);
+  let orderedIndex = -1;
+  if (
+    ruleset.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall &&
+    state.riichiDeadWallSlotLayout.length > 0
+  ) {
+    const layoutOrdinal = getKanDoraLayoutOrdinalForState(state);
+    if (layoutOrdinal !== null) {
+      const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
+        state.riichiDeadWallSlotLayout,
+        layoutOrdinal,
+      );
+      if (physical !== null) {
+        orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+          wall,
+          physical.stackIndex,
+          physical.positionInStack,
+        );
+      }
+    }
+  }
   if (orderedIndex >= 0) {
     wall = revealWallTileAtOrderedIndex(wall, orderedIndex);
   }

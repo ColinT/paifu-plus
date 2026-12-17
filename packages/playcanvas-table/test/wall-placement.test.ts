@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { OriginalSeat } from '@paifu/game-protocol';
+import { OriginalSeat, WallTileStackPosition } from '@paifu/game-protocol';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
 import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 import {
+  getPerimeterStackIndexForWallSideStack,
   getWallBreakRotationOffset,
   getWallDrawOrderIndex,
+  getWallOriginalSeatAndStackIndexForPerimeterStack,
   getWallSlotDrawOrderIndexFromBreak,
   getWallStackCenterWorldXZ,
   getWallStackPitchWorld,
@@ -128,5 +130,12 @@ describe('wall placement', () => {
       WALL_TILE_STACK_LAYER_STEP,
       0.001,
     );
+  });
+
+  it('round-trips perimeter stack index with wall side + stack along side', () => {
+    const perimeterStackIndex = getPerimeterStackIndexForWallSideStack(OriginalSeat.North, 12);
+    const decoded = getWallOriginalSeatAndStackIndexForPerimeterStack(perimeterStackIndex);
+    expect(decoded.wallOriginalSeat).toBe(OriginalSeat.North);
+    expect(decoded.stackIndexAlongSide).toBe(12);
   });
 });

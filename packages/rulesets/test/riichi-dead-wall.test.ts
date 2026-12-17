@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ConcealedTileVisibility, WallTileStackPosition } from '@paifu/game-protocol';
+import { ConcealedTileVisibility, MeldKind, WallTileStackPosition } from '@paifu/game-protocol';
 import {
+  drawRinshanTileFromWall,
+  getOrderedIndexOfWallTileAtPerimeterStack,
+  getOrderedIndexOfWallTileId,
   getWallDeadWallTileIds,
   getWallLiveTileIds,
   MatchWallPolicyKind,
@@ -8,9 +11,14 @@ import {
   RIICHI_DEAD_WALL_TILE_COUNT,
   toKyoku,
 } from '@paifu/riichi-core';
+import { createKanDoraRevealEventsForRuleset } from '../src/draw-discard/draw-discard-kan-wall-effects.js';
 import {
+  getDeadWallPhysicalPositionAtLayoutOrdinal,
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
+  getRiichiKanDoraIndicatorDeadWallIndex,
+  RiichiDeadWallSlotIndex,
+  getRiichiDeadWallSlotOrdinal,
 } from '../src/draw-discard/riichi-dead-wall-layout.js';
 import { WALL_TILES_PER_STACK } from '../src/draw-discard/wall-break.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
@@ -73,5 +81,55 @@ describe('riichi dead wall deal', () => {
         wallSlot.positionInStack === WallTileStackPosition.Bottom,
     );
     expect(uraSlot?.tile.kind).toBe(ConcealedTileVisibility.Hidden);
+  });
+
+  it('freezes dead-wall slot layout on deal and uses it for kan-dora after rinshan', () => {
+    const started = drawDiscardMatchEngine.startMatch(
+      {
+        seed: 'kan-dora-after-rinshan',
+        opponentTedashiAnimationSeed: 'tedashi',
+        startingScores: new Map(),
+      },
+      drawDiscardDemoRuleset,
+    );
+    const deal = started.events[0]!;
+    expect(deal.riichiDeadWallSlotLayout).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
+    const record = { ...started.record, kyokuLog: [deal] };
+    const state = replayDrawDiscardKyoku(record, drawDiscardDemoRuleset);
+    expect(state.riichiDeadWallSlotLayout).toEqual(deal.riichiDeadWallSlotLayout);
+
+    const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
+    const rinshanDraw = drawRinshanTileFromWall(state.wall, deadCount);
+    const wallAfterRinshan = rinshanDraw.wall;
+    const kanLayoutOrdinal = getRiichiKanDoraIndicatorDeadWallIndex(1);
+    expect(kanLayoutOrdinal).toBe(
+      getRiichiDeadWallSlotOrdinal(RiichiDeadWallSlotIndex.SecondDoraIndicator),
+    );
+    const staleSliceTileId = getWallDeadWallTileIds(wallAfterRinshan, deadCount)[kanLayoutOrdinal];
+    const events = createKanDoraRevealEventsForRuleset(
+      state,
+      wallAfterRinshan,
+      drawDiscardDemoRuleset,
+      MeldKind.Ankan,
+    );
+    expect(events).toHaveLength(1);
+    const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
+      state.riichiDeadWallSlotLayout,
+      kanLayoutOrdinal,
+    );
+    expect(physical).not.toBeNull();
+    const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+      wallAfterRinshan,
+      physical!.stackIndex,
+      physical!.positionInStack,
+    );
+    expect(orderedIndex).toBeGreaterThanOrEqual(0);
+    const expectedIndicatorId = wallAfterRinshan.orderedTiles[orderedIndex]!.tileId;
+    expect(events[0]!.tileId).toBe(expectedIndicatorId);
+    if (staleSliceTileId !== undefined && staleSliceTileId !== expectedIndicatorId) {
+      expect(getOrderedIndexOfWallTileId(wallAfterRinshan, expectedIndicatorId)).not.toBe(
+        orderedIndex,
+      );
+    }
   });
 });

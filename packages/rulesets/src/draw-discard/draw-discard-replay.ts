@@ -102,6 +102,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     players,
     wall: createWallFromDealEvent(deal, ruleset),
     deadWallTileIds: [...deal.deadWallTileIds],
+    riichiDeadWallSlotLayout: [...deal.riichiDeadWallSlotLayout],
     doraIndicatorTileIds: [...deal.doraIndicatorTileIds],
     uraIndicatorTileIds: [...deal.uraIndicatorTileIds],
     phase: KyokuTurnPhase.Discard,

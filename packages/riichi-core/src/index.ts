@@ -27,6 +27,7 @@ export {
   type MatchSeatBindings,
 } from './match-seat-binding.js';
 
+export type { DeadWallSlotPhysicalPosition } from './dead-wall-slot-layout.js';
 export { MatchWallPolicyKind, RIICHI_DEAD_WALL_TILE_COUNT } from './match-wall-policy-kind.js';
 export { getDeadWallTileCountForWallPolicy } from './match-wall-policy-kind.js';
 export {

@@ -1,7 +1,9 @@
 import {
   RIICHI_DEAD_WALL_TILE_COUNT,
   WallTilePosition,
+  getWallDeadWallSegmentTiles,
   getWallTileAtPerimeterStack,
+  type DeadWallSlotPhysicalPosition,
   type Wall,
   type WallBreak,
   type WallTile,
@@ -98,6 +100,46 @@ export function getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal: number
     return -1;
   }
   return doraIndex;
+}
+
+export function getRiichiDeadWallSlotForLayoutOrdinal(
+  layoutOrdinal: number,
+): RiichiDeadWallSlotIndex | null {
+  for (const deadWallSlot of Object.values(RiichiDeadWallSlotIndex)) {
+    if (getRiichiDeadWallSlotOrdinal(deadWallSlot) === layoutOrdinal) {
+      return deadWallSlot;
+    }
+  }
+  return null;
+}
+
+export function getRiichiKanDoraIndicatorDeadWallSlot(
+  kanCountAfterDeal: number,
+): RiichiDeadWallSlotIndex | null {
+  const layoutOrdinal = getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal);
+  if (layoutOrdinal < 0) {
+    return null;
+  }
+  return getRiichiDeadWallSlotForLayoutOrdinal(layoutOrdinal);
+}
+
+/** Immutable perimeter coordinates for each dead-wall layout slot at deal (survives rinshan removal). */
+export function getRiichiDeadWallSlotLayoutFromWall(
+  wall: Wall,
+  deadWallTileCount: number,
+): readonly DeadWallSlotPhysicalPosition[] {
+  return getWallDeadWallSegmentTiles(wall, deadWallTileCount).map((wallTile) => ({
+    stackIndex: wallTile.stackIndex,
+    positionInStack: wallTile.positionInStack,
+  }));
+}
+
+export function getDeadWallPhysicalPositionAtLayoutOrdinal(
+  layout: readonly DeadWallSlotPhysicalPosition[],
+  layoutOrdinal: number,
+): DeadWallSlotPhysicalPosition | null {
+  const position = layout[layoutOrdinal];
+  return position ?? null;
 }
 
 export function getInitialDoraIndicatorWallTile(

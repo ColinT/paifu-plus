@@ -17,6 +17,7 @@ import {
   shuffleWall,
   sortHand,
   KyokuEventKind,
+  type DeadWallSlotPhysicalPosition,
   type DealKyokuEvent,
   type MatchRuleset,
   type MatchTileset,
@@ -32,6 +33,7 @@ import {
 import {
   getInitialDoraIndicatorWallTile,
   getInitialUraIndicatorWallTile,
+  getRiichiDeadWallSlotLayoutFromWall,
 } from './riichi-dead-wall-layout.js';
 
 export type DrawDiscardWallBuildParams = {
@@ -112,11 +114,16 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
 
   let wallTileIds: readonly TileId[] = getWallOrderedTileIds(wall);
   let deadWallTileIds: readonly TileId[] = [];
+  let riichiDeadWallSlotLayout: readonly DeadWallSlotPhysicalPosition[] = [];
   let doraIndicatorTileIds: readonly TileId[] = [];
   let uraIndicatorTileIds: readonly TileId[] = [];
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
+    riichiDeadWallSlotLayout = getRiichiDeadWallSlotLayoutFromWall(
+      wall,
+      RIICHI_DEAD_WALL_TILE_COUNT,
+    );
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const uraWallTile = getInitialUraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
@@ -145,6 +152,7 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
     concealed,
     wallTileIds,
     deadWallTileIds,
+    riichiDeadWallSlotLayout,
     doraIndicatorTileIds,
     uraIndicatorTileIds,
     seed: params.seed,
