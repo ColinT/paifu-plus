@@ -224,6 +224,34 @@ export class TablePageComponent implements AfterViewInit {
     return wallSlot.tile.tileId;
   }
 
+  /** Yonma ring: 17 stacks per compass side (matches PlayCanvas wall pool). */
+  readonly wallStacksPerSide = 17;
+
+  /** Perimeter side in draw order: East → North → West → South (0–3). */
+  getWallStackSideSequence(perimeterStackIndex: number): number {
+    return Math.floor(perimeterStackIndex / this.wallStacksPerSide);
+  }
+
+  /** `WallTile.stackIndex` mod stacks-per-side (authoring stack along that wall). */
+  getWallStackIndexOnSide(perimeterStackIndex: number): number {
+    return perimeterStackIndex % this.wallStacksPerSide;
+  }
+
+  getWallStackSideLabel(sideSequence: number): string {
+    switch (sideSequence) {
+      case 0:
+        return 'E';
+      case 1:
+        return 'N';
+      case 2:
+        return 'W';
+      case 3:
+        return 'S';
+      default:
+        return '?';
+    }
+  }
+
   readonly statusLine = computed(() => {
     const link = this.room.roomLink();
     const matchHand = this.shownMatchHand();

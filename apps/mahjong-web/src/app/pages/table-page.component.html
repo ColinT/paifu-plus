@@ -36,15 +36,17 @@
         </div>
       </dl>
       <p class="wall-debug-note">
-        <code>remainingWallSlots</code> is kernel <code>Wall.orderedTiles</code> (perimeter +
-        concealment). PlayCanvas maps each row to a physical stack slot.
+        <code>stackIndex</code> is kernel <code>WallTile.stackIndex</code> (perimeter ring 0–67).
+        <code>side</code> + <code>stack</code> are that index split for PlayCanvas (17 per side).
       </p>
       <div class="wall-debug-table-wrap">
         <table class="wall-debug-table">
           <thead>
             <tr>
               <th scope="col">#</th>
-              <th scope="col">perimeter</th>
+              <th scope="col">stackIndex</th>
+              <th scope="col">side</th>
+              <th scope="col">stack</th>
               <th scope="col">layer</th>
               <th scope="col">dead</th>
               <th scope="col">tile</th>
@@ -62,6 +64,12 @@
               >
                 <td>{{ $index }}</td>
                 <td>{{ wallSlot.perimeterStackIndex }}</td>
+                <td>
+                  {{
+                    getWallStackSideLabel(getWallStackSideSequence(wallSlot.perimeterStackIndex))
+                  }}
+                </td>
+                <td>{{ getWallStackIndexOnSide(wallSlot.perimeterStackIndex) }}</td>
                 <td>{{ wallSlot.positionInStack }}</td>
                 <td>{{ wallSlot.isDeadWall }}</td>
                 <td>{{ getWallSlotTileLabel(wallSlot) }}</td>
