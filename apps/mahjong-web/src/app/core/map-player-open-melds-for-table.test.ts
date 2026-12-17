@@ -7,7 +7,7 @@ import {
   type Meld,
   type Player,
 } from '@paifu/game-protocol';
-import { TableOpenMeldTileOrientation } from '@paifu/playcanvas-table';
+import { TableOpenMeldTileFace, TableOpenMeldTileOrientation } from '@paifu/playcanvas-table';
 import { OpenCallTilePlacementMode } from '@paifu/rulesets';
 import { TileId } from '@paifu/tiles';
 import { mapPlayerOpenMeldsForTable } from './map-player-open-melds-for-table.js';
@@ -54,22 +54,20 @@ describe('mapPlayerOpenMeldsForTable ankan', () => {
     );
     expect(tableMeld!.kind).toBe(MeldKind.Ankan);
     expect(tableMeld!.tiles[0]).toEqual({
-      isFaceDown: true,
+      face: TableOpenMeldTileFace.HiddenCaramelUp,
       orientation: TableOpenMeldTileOrientation.FaceUp,
-      isCaramelSideFacingUp: true,
       isAddedBesideCalledTile: false,
     });
     expect(tableMeld!.tiles[1]).toEqual({
-      isFaceDown: false,
+      face: TableOpenMeldTileFace.Shown,
       tileId: TileId.Pin2,
       orientation: TableOpenMeldTileOrientation.FaceUp,
       isTsumogiri: false,
       isAddedBesideCalledTile: false,
     });
     expect(tableMeld!.tiles[3]).toEqual({
-      isFaceDown: true,
+      face: TableOpenMeldTileFace.HiddenCaramelUp,
       orientation: TableOpenMeldTileOrientation.FaceUp,
-      isCaramelSideFacingUp: true,
       isAddedBesideCalledTile: false,
     });
   });
@@ -101,8 +99,7 @@ describe('mapPlayerOpenMeldsForTable ankan', () => {
       OpenCallTilePlacementMode.SeatRelationRotated,
     );
     expect(tableMeld!.tiles[1]).toMatchObject({
-      isFaceDown: true,
-      isCaramelSideFacingUp: true,
+      face: TableOpenMeldTileFace.HiddenCaramelUp,
       orientation: TableOpenMeldTileOrientation.FaceUp,
     });
   });

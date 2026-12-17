@@ -17,24 +17,26 @@ export enum TableOpenMeldTileOrientation {
   CalledInPlane = 'calledInPlane',
 }
 
-/**
- * Face-down tiles have no `tileId` to texture. Ankan concealed tiles use caramel side up on the
- * felt; other wire-hidden tiles use a flat cream cap. Shown tiles always carry a `tileId`.
- */
+/** Which side of an open-meld tile is up on the felt. */
+export enum TableOpenMeldTileFace {
+  /** Face-up with a real `tileId`. */
+  Shown = 'shown',
+  /** Wire-hidden tile laid flat with a cream cap (no texture). */
+  HiddenCream = 'hiddenCream',
+  /** Face-down on the felt, caramel side up (wall-style pitch flip). Ankan concealed tiles. */
+  HiddenCaramelUp = 'hiddenCaramelUp',
+}
+
+/** Hidden tiles have no `tileId` to texture. Shown tiles always carry one. */
 export type TableOpenMeldTile =
   | {
-      readonly isFaceDown: true;
+      readonly face: TableOpenMeldTileFace.HiddenCream | TableOpenMeldTileFace.HiddenCaramelUp;
       readonly orientation: TableOpenMeldTileOrientation;
-      /**
-       * Face-down on the felt with caramel side up (wall-style pitch flip), not a flat cream cap.
-       * Ankan concealed tiles use this; wire-hidden non-ankan tiles do not.
-       */
-      readonly isCaramelSideFacingUp: boolean;
       /** Kakan's added (4th) tile — laid flat beside the called tile instead of in the row (no row slot of its own). */
       readonly isAddedBesideCalledTile: boolean;
     }
   | {
-      readonly isFaceDown: false;
+      readonly face: TableOpenMeldTileFace.Shown;
       readonly tileId: TileId;
       readonly orientation: TableOpenMeldTileOrientation;
       /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */

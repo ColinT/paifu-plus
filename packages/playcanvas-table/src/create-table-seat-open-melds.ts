@@ -1,5 +1,5 @@
 import { Entity, StandardMaterial, Vec3 } from 'playcanvas';
-import { OriginalSeat } from '@paifu/game-protocol';
+import { OriginalSeat, type TileId } from '@paifu/game-protocol';
 import {
   applyDiscardPondTileFaceDownCaramelUpRender,
   applyDiscardPondTileFaceUpOnFeltRender,
@@ -25,7 +25,12 @@ import {
 } from './open-meld-placement.js';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
-import type { TableOpenMeld, TableOpenMeldTile, TableSeatView } from './table-view-model.js';
+import {
+  TableOpenMeldTileFace,
+  type TableOpenMeld,
+  type TableOpenMeldTile,
+  type TableSeatView,
+} from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import { createWallTileMaterials } from './set-wall-tile-materials.js';
 import { getWallTileLocalEulerAngles } from './wall-placement.js';
@@ -56,20 +61,27 @@ type OpenMeldPoolSlot = {
 
 function isCaramelSideFacingUpMeldTile(
   meldTile: TableOpenMeldTile,
-): meldTile is Extract<TableOpenMeldTile, { isFaceDown: true; isCaramelSideFacingUp: true }> {
-  return meldTile.isFaceDown && meldTile.isCaramelSideFacingUp;
+): meldTile is Extract<TableOpenMeldTile, { face: TableOpenMeldTileFace.HiddenCaramelUp }> {
+  return meldTile.face === TableOpenMeldTileFace.HiddenCaramelUp;
 }
-
 function getOwnedFaceMaterialForMeldTile(
   tileTextureCache: PaifuTileTextureCache,
   meldTile: TableOpenMeldTile,
 ): StandardMaterial | undefined {
-  if (isCaramelSideFacingUpMeldTile(meldTile)) {
-    return undefined;
+  switch (meldTile.face) {
+    case TableOpenMeldTileFace.HiddenCaramelUp:
+      return undefined;
+    case TableOpenMeldTileFace.HiddenCream:
+      return createHandTileTopCreamMaterial();
+    case TableOpenMeldTileFace.Shown:
+      return getShownMeldTileFaceMaterial(tileTextureCache, meldTile);
   }
-  if (meldTile.isFaceDown) {
-    return createHandTileTopCreamMaterial();
-  }
+}
+
+function getShownMeldTileFaceMaterial(
+  tileTextureCache: PaifuTileTextureCache,
+  meldTile: Extract<TableOpenMeldTile, { tileId: TileId }>,
+): StandardMaterial {
   if (meldTile.isTsumogiri) {
     return createTsumogiriDiscardPondTileFaceMaterial(
       tileTextureCache.getLoadedTileFace(meldTile.tileId),
@@ -159,7 +171,7 @@ export function createTableSeatOpenMelds(
         faceDownCaramelUpMaterials,
       );
     } else {
-      if (meldTile.isFaceDown === false && meldTile.isTsumogiri) {
+      if (meldTile.face === TableOpenMeldTileFace.Shown && meldTile.isTsumogiri) {
         setTsumogiriDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);
       } else {
         setDiscardPondTileBodyMaterials(poolSlot.bodyMaterials);

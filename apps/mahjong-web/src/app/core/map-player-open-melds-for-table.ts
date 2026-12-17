@@ -7,6 +7,7 @@ import {
   type Player,
 } from '@paifu/game-protocol';
 import {
+  TableOpenMeldTileFace,
   TableOpenMeldTileOrientation,
   type TableOpenMeld,
   type TableOpenMeldTile,
@@ -35,7 +36,7 @@ function getTableOpenMeldTileForMeldedTile(
 ): TableOpenMeldTile {
   if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
     return {
-      isFaceDown: false,
+      face: TableOpenMeldTileFace.Shown,
       tileId: meldedTile.tileId,
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
       isTsumogiri: meldedTile.isTsumogiri,
@@ -45,14 +46,13 @@ function getTableOpenMeldTileForMeldedTile(
   const orientation = getTableOpenMeldTileOrientation(false, tilePlacementMode);
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return {
-      isFaceDown: true,
+      face: TableOpenMeldTileFace.HiddenCream,
       orientation,
-      isCaramelSideFacingUp: false,
       isAddedBesideCalledTile: false,
     };
   }
   return {
-    isFaceDown: false,
+    face: TableOpenMeldTileFace.Shown,
     tileId: meldedTile.concealedTile.tileId,
     orientation,
     isTsumogiri: false,
@@ -73,14 +73,13 @@ function getTableOpenMeldTileForAnkanTile(
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
   if (isOuterTile || meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return {
-      isFaceDown: true,
+      face: TableOpenMeldTileFace.HiddenCaramelUp,
       orientation,
-      isCaramelSideFacingUp: true,
       isAddedBesideCalledTile: false,
     };
   }
   return {
-    isFaceDown: false,
+    face: TableOpenMeldTileFace.Shown,
     tileId: meldedTile.concealedTile.tileId,
     orientation,
     isTsumogiri: false,
@@ -155,13 +154,12 @@ function mapKakanMeldToTableOpenMeld(
   const addedTile: TableOpenMeldTile =
     addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden
       ? {
-          isFaceDown: true,
+          face: TableOpenMeldTileFace.HiddenCream,
           orientation: calledTile.orientation,
-          isCaramelSideFacingUp: false,
           isAddedBesideCalledTile: true,
         }
       : {
-          isFaceDown: false,
+          face: TableOpenMeldTileFace.Shown,
           tileId: addedMeldedTile.concealedTile.tileId,
           orientation: calledTile.orientation,
           isTsumogiri: false,

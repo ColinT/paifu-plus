@@ -12,7 +12,11 @@ import {
 import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
 import { DISCARD_TILE_WORLD_WIDTH } from '../src/discard-pond-placement.js';
 import { MeldKind, OriginalSeat } from '@paifu/game-protocol';
-import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
+import {
+  TableOpenMeldTileFace,
+  TableOpenMeldTileOrientation,
+  type TableOpenMeld,
+} from '../src/table-view-model.js';
 
 describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
@@ -239,29 +243,27 @@ describe('open meld placement', () => {
       kind: MeldKind.Ankan,
       tiles: [
         {
-          isFaceDown: true,
+          face: TableOpenMeldTileFace.HiddenCaramelUp,
           orientation: TableOpenMeldTileOrientation.FaceUp,
-          isCaramelSideFacingUp: true,
           isAddedBesideCalledTile: false,
         },
         {
-          isFaceDown: false,
+          face: TableOpenMeldTileFace.Shown,
           tileId: TileId.Pin2,
           orientation: TableOpenMeldTileOrientation.FaceUp,
           isTsumogiri: false,
           isAddedBesideCalledTile: false,
         },
         {
-          isFaceDown: false,
+          face: TableOpenMeldTileFace.Shown,
           tileId: TileId.Pin2,
           orientation: TableOpenMeldTileOrientation.FaceUp,
           isTsumogiri: false,
           isAddedBesideCalledTile: false,
         },
         {
-          isFaceDown: true,
+          face: TableOpenMeldTileFace.HiddenCaramelUp,
           orientation: TableOpenMeldTileOrientation.FaceUp,
-          isCaramelSideFacingUp: true,
           isAddedBesideCalledTile: false,
         },
       ],
