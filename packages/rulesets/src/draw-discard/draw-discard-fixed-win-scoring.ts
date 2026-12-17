@@ -6,8 +6,8 @@ import {
   type OriginalSeat,
   type PlayerState,
 } from '@paifu/riichi-core';
+import { buildAgariTileCounts, isChiitoitsuAgariCounts } from './agari/agari-tile-counts.js';
 import { isStandardAgari } from './agari/is-standard-agari.js';
-import { getAgariTileIndex } from './agari/get-agari-tile-index.js';
 import type { TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
 
@@ -26,25 +26,8 @@ function isSevenPairsConcealed(player: PlayerState, extraWinningTileId: TileId |
   if (player.melds.length > 0) {
     return false;
   }
-  const counts = new Array(34).fill(0);
-  function addTile(tileId: TileId): void {
-    counts[getAgariTileIndex(tileId)]! += 1;
-  }
-  for (const tileId of player.concealedTileIds) {
-    addTile(tileId);
-  }
-  if (extraWinningTileId !== null) {
-    addTile(extraWinningTileId);
-  }
-  let pairs = 0;
-  for (const count of counts) {
-    if (count === 2) {
-      pairs += 1;
-    } else if (count !== 0) {
-      return false;
-    }
-  }
-  return pairs === 7;
+  const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
+  return isChiitoitsuAgariCounts(counts);
 }
 
 export function getDemoWinYakuLines(

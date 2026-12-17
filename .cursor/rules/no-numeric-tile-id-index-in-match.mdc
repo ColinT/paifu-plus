@@ -1,0 +1,19 @@
+---
+description: Match stack hand logic keys multisets by TileId, not 0–33 numeric indices
+alwaysApply: true
+---
+
+# No numeric tile-id index in match stack
+
+**Tenhou-style 34-index arrays** (0–33 suits/honors buckets) and helpers that **`TileId → number`** for hand shape, waits, yaku, or scoring belong in **`apps/paifu-plus`** import/legacy score code only.
+
+**In `packages/`, `services/`, and `apps/mahjong-web/`:**
+
+- Multiset counts use **`Map<TileId, number>`** (or explicit **`Record<TileId, …>`** over canonical representatives), keyed by **`TileId`** enum members — not `number[]` indexed by `get*TileIndex(tileId)`.
+- **Red fives** fold into the plain-five canonical `TileId` via a single `getAgariCanonicalTileId` (or equivalent) — do not invent parallel numeric ranks.
+- **Sequences** use ordered `readonly TileId[]` per suit (`Man1`…`Man9`, etc.) and `indexOf` / triple helpers on those lists — not `index % 9` on a flat 34-vector.
+- Do **not** add `getAgariTileIndex`, `tileIdTo34`, or wire **`[0, 8, 9, 17, …]`** kokushi index tables.
+
+Complements `no-tenhou-tile-codec-in-match.mdc` and `no-parse-enum-string-values.mdc`.
+
+CI: `npm run check:no-numeric-tile-id-index`.

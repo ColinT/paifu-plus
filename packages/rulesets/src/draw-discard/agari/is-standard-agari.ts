@@ -2,51 +2,24 @@ import { ChiitoitsuMode } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
 import type { PlayerState } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/riichi-core';
-import { getAgariTileIndex } from './get-agari-tile-index.js';
+import {
+  AGARI_CANONICAL_TILE_IDS_IN_ORDER,
+  getNumberedSuitSequenceTripleAfter,
+  KOKUSHI_AGARI_TILE_IDS,
+} from './agari-canonical-tile-id.js';
+import {
+  buildAgariTileCounts,
+  getAgariTileTotal,
+  isChiitoitsuAgariCounts,
+} from './agari-tile-counts.js';
 
-const AGARI_TYPE_COUNT = 34;
-
-const KOKUSHI_INDICES = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33] as const;
-
-function canStartSequence(index: number): boolean {
-  return index < 27 && index % 9 < 7;
-}
-
-function buildAgariCounts(
-  concealedTileIds: readonly TileId[],
-  extraWinningTileId: TileId | null,
-): number[] {
-  const counts = new Array<number>(AGARI_TYPE_COUNT).fill(0);
-  function addTile(tileId: TileId): void {
-    counts[getAgariTileIndex(tileId)]! += 1;
-  }
-  for (const tileId of concealedTileIds) {
-    addTile(tileId);
-  }
-  if (extraWinningTileId !== null) {
-    addTile(extraWinningTileId);
-  }
-  return counts;
-}
-
-function isChiitoitsu(counts: number[]): boolean {
-  let pairs = 0;
-  for (const count of counts) {
-    if (count === 2) {
-      pairs += 1;
-    } else if (count !== 0) {
-      return false;
-    }
-  }
-  return pairs === 7;
-}
-
-function getKokushiInfo(counts: number[]): { isOk: boolean } {
+function getKokushiInfo(counts: Map<TileId, number>): { isOk: boolean } {
   let total = 0;
   let hasPair = false;
-  for (let index = 0; index < AGARI_TYPE_COUNT; index += 1) {
-    const count = counts[index]!;
-    if (!KOKUSHI_INDICES.includes(index as (typeof KOKUSHI_INDICES)[number])) {
+  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
+    const count = counts.get(canonicalTileId) ?? 0;
+    const isKokushiTile = KOKUSHI_AGARI_TILE_IDS.includes(canonicalTileId);
+    if (!isKokushiTile) {
       if (count > 0) {
         return { isOk: false };
       }
@@ -66,67 +39,84 @@ function getKokushiInfo(counts: number[]): { isOk: boolean } {
   return { isOk: total === 14 && hasPair };
 }
 
-function extractSets(counts: number[], setsNeeded: number): boolean {
+function extractSets(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded === 0) {
-    return counts.every((count) => count === 0);
+    return AGARI_CANONICAL_TILE_IDS_IN_ORDER.every(
+      (canonicalTileId) => (counts.get(canonicalTileId) ?? 0) === 0,
+    );
   }
-  let index = 0;
-  while (index < AGARI_TYPE_COUNT && counts[index] === 0) {
-    index += 1;
+  let pivotTileId: TileId | null = null;
+  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
+    if ((counts.get(canonicalTileId) ?? 0) > 0) {
+      pivotTileId = canonicalTileId;
+      break;
+    }
   }
-  if (index >= AGARI_TYPE_COUNT) {
+  if (pivotTileId === null) {
     return false;
   }
 
-  if (counts[index]! >= 3) {
-    counts[index]! -= 3;
+  const pivotCount = counts.get(pivotTileId) ?? 0;
+  if (pivotCount >= 3) {
+    counts.set(pivotTileId, pivotCount - 3);
     if (extractSets(counts, setsNeeded - 1)) {
-      counts[index]! += 3;
+      counts.set(pivotTileId, pivotCount);
       return true;
     }
-    counts[index]! += 3;
+    counts.set(pivotTileId, pivotCount);
   }
 
-  if (canStartSequence(index) && counts[index + 1]! > 0 && counts[index + 2]! > 0) {
-    counts[index]! -= 1;
-    counts[index + 1]! -= 1;
-    counts[index + 2]! -= 1;
-    if (extractSets(counts, setsNeeded - 1)) {
-      counts[index]! += 1;
-      counts[index + 1]! += 1;
-      counts[index + 2]! += 1;
-      return true;
+  const sequenceTriple = getNumberedSuitSequenceTripleAfter(pivotTileId);
+  if (sequenceTriple !== null) {
+    const [, middleTileId, endTileId] = sequenceTriple;
+    const middleCount = counts.get(middleTileId) ?? 0;
+    const endCount = counts.get(endTileId) ?? 0;
+    if (pivotCount > 0 && middleCount > 0 && endCount > 0) {
+      counts.set(pivotTileId, pivotCount - 1);
+      counts.set(middleTileId, middleCount - 1);
+      counts.set(endTileId, endCount - 1);
+      if (extractSets(counts, setsNeeded - 1)) {
+        counts.set(pivotTileId, pivotCount);
+        counts.set(middleTileId, middleCount);
+        counts.set(endTileId, endCount);
+        return true;
+      }
+      counts.set(pivotTileId, pivotCount);
+      counts.set(middleTileId, middleCount);
+      counts.set(endTileId, endCount);
     }
-    counts[index]! += 1;
-    counts[index + 1]! += 1;
-    counts[index + 2]! += 1;
   }
 
   return false;
 }
 
-function decomposeStandard(counts: number[], setsNeeded: number): boolean {
-  const working = counts.slice();
-  for (let pairIndex = 0; pairIndex < AGARI_TYPE_COUNT; pairIndex += 1) {
-    if (working[pairIndex]! < 2) {
+function decomposeStandard(counts: Map<TileId, number>, setsNeeded: number): boolean {
+  const working = new Map(counts);
+  for (const pairTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
+    const pairCount = working.get(pairTileId) ?? 0;
+    if (pairCount < 2) {
       continue;
     }
-    working[pairIndex]! -= 2;
-    const scratch = working.slice();
+    working.set(pairTileId, pairCount - 2);
+    const scratch = new Map(working);
     if (extractSets(scratch, setsNeeded)) {
       return true;
     }
-    working[pairIndex]! += 2;
+    working.set(pairTileId, pairCount);
   }
   return false;
 }
 
 function isCompleteWithMeldCount(
-  counts: number[],
+  counts: Map<TileId, number>,
   meldCount: number,
   chiitoitsuMode: ChiitoitsuModeId,
 ): boolean {
-  if (meldCount === 0 && chiitoitsuMode === ChiitoitsuMode.Standard && isChiitoitsu(counts)) {
+  if (
+    meldCount === 0 &&
+    chiitoitsuMode === ChiitoitsuMode.Standard &&
+    isChiitoitsuAgariCounts(counts)
+  ) {
     return true;
   }
   if (meldCount === 0 && getKokushiInfo(counts).isOk) {
@@ -148,8 +138,8 @@ export function isStandardAgari(
   chiitoitsuMode: ChiitoitsuModeId,
 ): boolean {
   const meldCount = player.melds.length;
-  const counts = buildAgariCounts(player.concealedTileIds, extraWinningTileId);
-  const tileTotal = counts.reduce((sum, count) => sum + count, 0);
+  const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
+  const tileTotal = getAgariTileTotal(counts);
   const expectedTotal = 3 * meldCount + 2 + 3 * (4 - meldCount);
   if (tileTotal !== expectedTotal) {
     return false;
