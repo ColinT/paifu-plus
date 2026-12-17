@@ -1,0 +1,68 @@
+---
+description: Narrow a parameter's type to what a function actually handles instead of accepting a broader type and returning a silent fallback for the rest
+alwaysApply: true
+---
+
+# Narrow params, don't silently fall back
+
+When a function only has real logic for some members of a union, **narrow the
+parameter type** to those members — don't accept the full union and return a
+placeholder (`[]`, `null`, a default) for the cases it doesn't handle. A wrong
+case becomes a **compile error at the call site**, not a silently empty or
+default render/result.
+
+## Do
+
+```typescript
+// ts, angular template: a type guard the caller narrows through
+isMeldClaimAction(
+  action: GameAction,
+): action is Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }> {
+  return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi;
+}
+
+getMeldTilesForClaimAction(
+  action: Extract<GameAction, { kind: GameActionKind.Pon | GameActionKind.Chi }>,
+): readonly GameActionMeldTile[] {
+  return action.tiles;
+}
+```
+
+```html
+@else if (isMeldClaimAction(action)) {
+  @for (meldTile of getMeldTilesForClaimAction(action); track $index) { ... }
+}
+```
+
+## Don't
+
+```typescript
+// ❌ accepts every GameAction kind, silently renders nothing for the rest
+getMeldTilesForClaimAction(action: GameAction): readonly GameActionMeldTile[] {
+  return action.kind === GameActionKind.Pon || action.kind === GameActionKind.Chi
+    ? action.tiles
+    : [];
+}
+```
+
+The `: []` branch above hides two different bugs behind the same empty
+result: a genuinely unsupported kind reaching this function, and a caller
+passing the wrong value entirely (e.g. after a wire-shape change, as caught
+in review for this exact function).
+
+## How to narrow at the call site
+
+- **`Extract<Union, { kind: ... }>`** on the parameter type.
+- A **type guard** (`action is Extract<...>`) when the caller needs to branch
+  — TS narrows through `if`/`switch`; Angular's template type-checker narrows
+  through `@if`/`@else if` calling the same guard.
+- Exhaustive **`switch`** with no `default` when every case has real logic —
+  let a genuinely new union member be a compile error, not a missed case.
+
+## When a true fallback is correct
+
+- The empty/default case is a **real, documented state** (e.g. "no legal
+  actions this turn"), not a stand-in for "didn't bother to narrow the type."
+- The function's own doc comment should say so explicitly when it's correct.
+
+Complements `discriminated-unions-over-null.mdc` and `avoid-useless-checks.mdc`.
