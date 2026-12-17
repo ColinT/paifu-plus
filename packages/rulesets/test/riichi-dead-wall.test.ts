@@ -61,7 +61,15 @@ describe('riichi dead wall deal', () => {
     const kyokuWire = toKyoku(state, OriginalSeat.East);
     expect(kyokuWire.deadWallTiles).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
     expect(kyokuWire.doraIndicatorTileIds).toEqual(deal.doraIndicatorTileIds);
-    expect(kyokuWire.doraIndicatorPerimeterStackIndices[0]).toBe(
+    expect(kyokuWire.remainingWallSlots.length).toBe(
+      deal.wallTileIds.length + deal.deadWallTileIds.length,
+    );
+    const revealedDora = kyokuWire.remainingWallSlots.find(
+      (wallSlot) =>
+        wallSlot.tile.kind === ConcealedTileVisibility.Shown &&
+        wallSlot.tile.tileId === deal.doraIndicatorTileIds[0],
+    );
+    expect(revealedDora?.perimeterStackIndex).toBe(
       getPerimeterStackIndexNthFromRingEnd(
         stacksPerSideCount,
         YONMA_INITIAL_DORA_STACKS_FROM_RING_END,
