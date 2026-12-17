@@ -17,6 +17,8 @@ import {
   getWallBreakRotationOffset,
   getWallDrawOrderIndex,
   getWallSlotDrawOrderIndexFromBreak,
+  getWallTileFaceUpLocalEulerAngles,
+  getWallTileFaceUpLocalPosition,
   getWallTileLocalEulerAngles,
   getWallTileLocalPosition,
   isWallSlotRemaining,
@@ -28,10 +30,14 @@ import { FaceDownBevelTileChildEntityName } from './face-down-bevel-tile-entity-
 
 type WallPoolSlot = {
   readonly canonicalDrawOrderIndex: number;
+  readonly seatPosition: Vec3;
+  readonly stackIndex: number;
+  readonly layerIndex: WallTileLayer;
   readonly entity: Entity;
   readonly topFaceEntity: Entity;
   readonly materials: WallTileMaterials;
   faceMaterial: StandardMaterial | undefined;
+  isDoraFaceUp: boolean;
 };
 
 export type TableWallSetup = {
@@ -80,10 +86,14 @@ export function createTableWall(
         const topFaceEntity = entity.findByName(FaceDownBevelTileChildEntityName.TopFace) as Entity;
         pool.push({
           canonicalDrawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
+          seatPosition,
+          stackIndex,
+          layerIndex,
           entity,
           topFaceEntity,
           materials: build.materials,
           faceMaterial: undefined,
+          isDoraFaceUp: false,
         });
       }
     }
@@ -101,7 +111,33 @@ export function createTableWall(
     );
   }
 
+  function setWallTileFaceDownTransform(poolSlot: WallPoolSlot): void {
+    setWallTileTransform(
+      poolSlot.entity,
+      poolSlot.seatPosition,
+      poolSlot.stackIndex,
+      poolSlot.layerIndex,
+    );
+    poolSlot.isDoraFaceUp = false;
+  }
+
+  function setWallTileFaceUpTransform(poolSlot: WallPoolSlot): void {
+    poolSlot.entity.setLocalPosition(
+      getWallTileFaceUpLocalPosition(
+        poolSlot.seatPosition,
+        poolSlot.stackIndex,
+        poolSlot.layerIndex,
+      ),
+    );
+    const euler = getWallTileFaceUpLocalEulerAngles(poolSlot.seatPosition);
+    poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
+    poolSlot.isDoraFaceUp = true;
+  }
+
   function setDoraFace(poolSlot: WallPoolSlot, tileId: TileId): void {
+    if (!poolSlot.isDoraFaceUp) {
+      setWallTileFaceUpTransform(poolSlot);
+    }
     poolSlot.faceMaterial?.destroy();
     const material = createDiscardPondTileFaceMaterial(tileTextureCache.getLoadedTileFace(tileId));
     poolSlot.faceMaterial = material;
@@ -120,6 +156,9 @@ export function createTableWall(
         new MeshInstance(sharedDiscardMeshes.topFaceMesh, poolSlot.materials.undersideFaceMaterial),
       ];
     }
+    if (poolSlot.isDoraFaceUp) {
+      setWallTileFaceDownTransform(poolSlot);
+    }
   }
 
   function setWallView(options: {
@@ -130,8 +169,6 @@ export function createTableWall(
     const deadWallTileCount = options.deadWallTiles.length;
     const tilesStillInWall = options.wallRemaining + deadWallTileCount;
     const tilesDrawnFromLiveWall = WALL_SLOT_COUNT - tilesStillInWall;
-    const doraIndicatorSet = new Set(options.doraIndicatorTileIds);
-
     for (const poolSlot of pool) {
       const drawOrderIndex = getWallSlotDrawOrderIndexFromBreak(
         poolSlot.canonicalDrawOrderIndex,
@@ -152,11 +189,7 @@ export function createTableWall(
         deadWallSlot = options.deadWallTiles[deadWallIndex];
       }
 
-      if (
-        deadWallSlot !== undefined &&
-        deadWallSlot.kind === ConcealedTileVisibility.Shown &&
-        doraIndicatorSet.has(deadWallSlot.tileId)
-      ) {
+      if (deadWallSlot !== undefined && deadWallSlot.kind === ConcealedTileVisibility.Shown) {
         setDoraFace(poolSlot, deadWallSlot.tileId);
       } else {
         clearDoraFace(poolSlot);

@@ -194,6 +194,23 @@ export function getWallTileLocalEulerAngles(seatPosition: Vec3): Vec3 {
   );
 }
 
+/** Face-up dora / kan-dora indicator on the wall stack (same yaw as discard pond). */
+export function getWallTileFaceUpLocalEulerAngles(seatPosition: Vec3): Vec3 {
+  return getDiscardPondTileEulerAnglesForSeat(seatPosition);
+}
+
+export function getWallTileFaceUpLocalPosition(
+  seatPosition: Vec3,
+  stackIndex: number,
+  layerIndex: WallTileLayer,
+): Vec3 {
+  const center = getWallStackCenterWorldXZ(stackIndex, seatPosition.x, seatPosition.z);
+  const feltLocalY =
+    getDiscardPondTileFeltLocalY(seatPosition.y) +
+    getWallTileLayerHeightOrder(layerIndex) * WALL_TILE_STACK_LAYER_STEP;
+  return new Vec3(center.x - seatPosition.x, feltLocalY, center.z - seatPosition.z);
+}
+
 /** Local position under a compass seat anchor; matches discard pond transform conventions. */
 export function getWallTileLocalPosition(
   seatPosition: Vec3,
