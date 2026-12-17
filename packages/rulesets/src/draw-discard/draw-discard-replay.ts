@@ -50,6 +50,7 @@ import {
 } from './kan-call-detection.js';
 import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
+import { applyTsumoWin, isPlayerAgariOnTsumo } from './draw-discard-win-replay.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   return {
@@ -276,10 +277,14 @@ function applyPlayerActionToState(
     action.kind === GameActionKind.Pass ||
     action.kind === GameActionKind.Pon ||
     action.kind === GameActionKind.Chi ||
-    action.kind === GameActionKind.Daiminkan
+    action.kind === GameActionKind.Daiminkan ||
+    action.kind === GameActionKind.Ron
   ) {
     const afterCall = applyClaimWindowCall(state, originalSeat, action, ruleset);
     return getStateAfterResolvingClaimWindowIfReady(afterCall, ruleset, drawForSeat);
+  }
+  if (action.kind === GameActionKind.Tsumo) {
+    return applyTsumoWin(state, originalSeat);
   }
   throw new Error(`unsupported action ${action.kind as string}`);
 }
@@ -301,15 +306,17 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
       state = applyDoraRevealedEvent(state, event, ruleset);
     }
     if (event.kind === KyokuEventKind.HandEnd) {
-      state = {
-        ...kyokuStateSharedFields(state),
-        phase: KyokuTurnPhase.Ended,
-        handEnd: {
-          kind: HandEndKind.Ryuukyoku,
-          scoreDeltas: [0, 0, 0, 0],
-          tenpaiSeats: [],
-        },
-      };
+      if (state.phase !== KyokuTurnPhase.Ended) {
+        state = {
+          ...kyokuStateSharedFields(state),
+          phase: KyokuTurnPhase.Ended,
+          handEnd: {
+            kind: HandEndKind.Ryuukyoku,
+            scoreDeltas: [0, 0, 0, 0],
+            tenpaiSeats: [],
+          },
+        };
+      }
     }
   }
 
@@ -353,6 +360,17 @@ function getLegalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): 
   return actions;
 }
 
+function getLegalTsumoAction(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+  if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== originalSeat) {
+    return [];
+  }
+  const player = state.players[originalSeat];
+  if (!isPlayerAgariOnTsumo(player, state.chiitoitsuMode)) {
+    return [];
+  }
+  return [{ kind: GameActionKind.Tsumo }];
+}
+
 export function getLegalDrawDiscardActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
@@ -360,7 +378,11 @@ export function getLegalDrawDiscardActions(
 ): TileGameAction[] {
   const discardActions = getLegalDiscardActions(state, originalSeat);
   if (discardActions.length > 0) {
-    return [...discardActions, ...getLegalSelfKanActions(state, originalSeat)];
+    return [
+      ...getLegalTsumoAction(state, originalSeat),
+      ...discardActions,
+      ...getLegalSelfKanActions(state, originalSeat),
+    ];
   }
   return getLegalClaimWindowActions(state, originalSeat, ruleset);
 }

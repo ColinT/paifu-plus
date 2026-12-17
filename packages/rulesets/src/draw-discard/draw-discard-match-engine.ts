@@ -27,6 +27,7 @@ import {
   getLegalDrawDiscardActions,
   replayDrawDiscardKyoku,
 } from './draw-discard-replay.js';
+import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
@@ -141,9 +142,18 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     if (state.phase !== KyokuTurnPhase.Ended) {
       return { error: 'hand has not ended' };
     }
+    if (state.handEnd === undefined) {
+      return { error: 'ended hand missing handEnd summary' };
+    }
+    const scores = new Map(record.match.scores);
+    for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+      const ordinal = originalSeatOrdinal(originalSeat);
+      const current = scores.get(originalSeat) ?? ruleset.startingScore;
+      scores.set(originalSeat, current + state.handEnd.scoreDeltas[ordinal]!);
+    }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
     return {
-      match: record.match,
+      match: { ...record.match, scores },
       isMatchContinuing: false,
       nextKyokuEvents: [],
       handEndEvents,
