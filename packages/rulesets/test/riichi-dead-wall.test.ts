@@ -86,35 +86,6 @@ describe('riichi dead wall deal', () => {
     expect(uraSlot?.tile.kind).toBe(ConcealedTileVisibility.Hidden);
   });
 
-  it.each([1, 2, 3, 4])(
-    'draws rinshan %i from the original dead-wall order, not a live tile',
-    (rinshanDrawCount) => {
-      const started = drawDiscardMatchEngine.startMatch(
-        {
-          seed: 'four-rinshan',
-          opponentTedashiAnimationSeed: 'tedashi',
-          startingScores: new Map(),
-        },
-        drawDiscardDemoRuleset,
-      );
-      const deal = started.events[0]!;
-      const state = replayDrawDiscardKyoku(
-        { ...started.record, kyokuLog: [deal] },
-        drawDiscardDemoRuleset,
-      );
-      const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
-      const originalDead = state.wall.orderedTiles.slice(-deadCount);
-      let wall = state.wall;
-      for (let drawIndex = 0; drawIndex < rinshanDrawCount; drawIndex += 1) {
-        const draw = drawRinshanTileFromWall(wall, deadCount);
-        expect(draw.drawn).toBe(originalDead[drawIndex]!.tileId);
-        wall = draw.wall;
-        expect(getWallDeadWallTileIds(wall, deadCount)).toHaveLength(deadCount);
-      }
-      expect(wall.orderedTiles).toHaveLength(state.wall.orderedTiles.length - rinshanDrawCount);
-    },
-  );
-
   it.each([1, 2, 3, 4])('kan %i draws the tile at its frozen physical rinshan slot', (kanCount) => {
     const started = drawDiscardMatchEngine.startMatch(
       {
@@ -187,7 +158,19 @@ describe('riichi dead wall deal', () => {
     expect(state.riichiDeadWallSlotLayout).toEqual(deal.riichiDeadWallSlotLayout);
 
     const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
-    const rinshanDraw = drawRinshanTileFromWall(state.wall, deadCount);
+    const rinshanDraw = drawKanReplacementTileForKyokuState(
+      {
+        ...state,
+        players: {
+          ...state.players,
+          [OriginalSeat.East]: {
+            ...state.players[OriginalSeat.East],
+            melds: [{ kind: MeldKind.Ankan, tiles: [] }],
+          },
+        },
+      },
+      drawDiscardDemoRuleset,
+    );
     const wallAfterRinshan = rinshanDraw.wall;
     const kanLayoutOrdinal = getRiichiKanDoraIndicatorDeadWallIndex(1);
     expect(kanLayoutOrdinal).toBe(

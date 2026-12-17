@@ -198,21 +198,6 @@ export function drawFromWall(
   };
 }
 
-/** Rinshan: first tile of the dead-wall segment (adjacent to the live wall). */
-export function drawRinshanTileFromWall(
-  wall: Wall,
-  deadWallTileCount: number,
-): { drawn: TileId; wall: Wall } {
-  if (deadWallTileCount === 0) {
-    return drawReplacementTileFromWallBack(wall);
-  }
-  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
-  if (liveCount + deadWallTileCount !== wall.orderedTiles.length) {
-    throw new Error('wall dead-wall segment size mismatch');
-  }
-  return drawDeadWallTileAtOrderedIndex(wall, liveCount, deadWallTileCount);
-}
-
 /**
  * Rinshan draw of the dead-wall tile at `rinshanIndex` (draw-order index, inside the dead segment).
  * The last live tile replenishes the end of the dead segment, so the dead wall stays full.
@@ -231,8 +216,8 @@ export function drawDeadWallTileAtOrderedIndex(
   const remainingDeadTiles = wall.orderedTiles
     .slice(liveCount)
     .filter((_wallTile, deadIndex) => liveCount + deadIndex !== rinshanIndex);
-  // Dead wall stays fourteen tiles: the last live tile joins the *end* of the dead segment, so the
-  // next rinshan is still the next tile in the original dead-wall order (not that live tile).
+  // Dead wall stays fourteen tiles: the last live tile joins the end of the dead segment, so the
+  // remaining dead tiles keep their relative order.
   const replenishmentTile = liveTiles.pop();
   const nextOrderedTiles =
     replenishmentTile === undefined
@@ -273,17 +258,6 @@ export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wa
     drawn: drawnWallTile.tileId,
     wall: nextWall,
   };
-}
-
-export function drawKanReplacementTile(
-  wall: Wall,
-  wallPolicy: MatchWallPolicyKind,
-): { drawn: TileId; wall: Wall } {
-  const deadWallTileCount = getDeadWallTileCountForWallPolicy(wallPolicy);
-  if (deadWallTileCount === 0) {
-    return drawReplacementTileFromWallBack(wall);
-  }
-  return drawRinshanTileFromWall(wall, deadWallTileCount);
 }
 
 /** Marks a wall tile face-up (dora / kan-dora indicator). */

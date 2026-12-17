@@ -3,7 +3,7 @@ import type { TileId } from '@paifu/tiles';
 import type { TileGameAction } from '@paifu/riichi-core';
 import {
   drawDeadWallTileAtOrderedIndex,
-  drawKanReplacementTile,
+  drawReplacementTileFromWallBack,
   getDeadWallTileCountForWallPolicy,
   ORIGINAL_SEATS_COMPASS_ORDER,
   getOrderedIndexOfWallTileAtPerimeterStack,
@@ -87,11 +87,8 @@ export function drawKanReplacementTileForKyokuState(
   state: KyokuState,
   ruleset: MatchRuleset,
 ): { drawn: TileId; wall: Wall } {
-  if (
-    ruleset.wallPolicy !== MatchWallPolicyKind.RiichiFourteenTileDeadWall ||
-    state.riichiDeadWallSlotLayout.length === 0
-  ) {
-    return drawKanReplacementTile(state.wall, ruleset.wallPolicy);
+  if (ruleset.wallPolicy === MatchWallPolicyKind.NoDeadWall) {
+    return drawReplacementTileFromWallBack(state.wall);
   }
   const kanIndex = getKanMeldCount(state) - 1;
   const rinshanSlot = RINSHAN_SLOTS_IN_DRAW_ORDER[kanIndex];
