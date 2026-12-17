@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import {
+  GameActionKind,
+  HandEndKind,
+  KyokuTurnPhase,
+  MeldKind,
+  MeldedTileOrigin,
+} from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
@@ -134,6 +140,64 @@ describe('draw-discard wins', () => {
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.HonorEast);
     const south = state.players[OriginalSeat.South];
     expect(isPlayerAgariOnRon(south, TileId.HonorEast, state.chiitoitsuMode)).toBe(true);
+    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
+  });
+
+  it('offers ron in the claim window with an open meld when agari on the discard', () => {
+    const catalog = ladderYonmaDrawDiscardTileset().catalog;
+    const southConcealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man2,
+      TileId.Man2,
+      TileId.Man4,
+      TileId.Man4,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin5,
+    ]);
+    const players = createKyokuPlayers((originalSeat) => ({
+      originalSeat,
+      playerId: '',
+      displayName: '',
+      score: 25_000,
+      concealedTileIds: originalSeat === OriginalSeat.South ? southConcealed : [],
+      melds:
+        originalSeat === OriginalSeat.South
+          ? [
+              {
+                kind: MeldKind.Pon,
+                tiles: [
+                  { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+                  { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+                  {
+                    origin: MeldedTileOrigin.FromDiscard,
+                    tileId: TileId.Pin3,
+                    isTsumogiri: false,
+                  },
+                ],
+              },
+            ]
+          : [],
+      discards: [],
+      lastDrawnTile: null,
+      isRiichi: false,
+      isOpenRiichi: false,
+      isRiichiDeclaredThisTurn: false,
+      isIppatsu: false,
+      isMenzen: originalSeat !== OriginalSeat.South,
+    }));
+    let state: KyokuState = {
+      ...buildTsumoReadyState(),
+      players,
+      phase: KyokuTurnPhase.ClaimWindow,
+      turnOriginalSeat: OriginalSeat.East,
+    };
+    state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.Pin5);
+    const south = state.players[OriginalSeat.South];
+    expect(isPlayerAgariOnRon(south, TileId.Pin5, state.chiitoitsuMode)).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });

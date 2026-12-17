@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { defaultChiitoitsuMode, OriginalSeat, type PlayerState } from '@paifu/riichi-core';
 import { isStandardAgari } from '../src/draw-discard/agari/is-standard-agari.js';
@@ -78,5 +79,35 @@ describe('isStandardAgari', () => {
       TileId.HonorEast,
     ];
     expect(isStandardAgari(player(tiles), null, defaultChiitoitsuMode())).toBe(false);
+  });
+
+  it('accepts ron with one open meld when the called tile is not in concealed', () => {
+    const south: PlayerState = {
+      ...player([]),
+      concealedTileIds: [
+        TileId.Man2,
+        TileId.Man2,
+        TileId.Man2,
+        TileId.Man4,
+        TileId.Man4,
+        TileId.Man4,
+        TileId.Man6,
+        TileId.Man7,
+        TileId.Man8,
+        TileId.Pin5,
+      ],
+      isMenzen: false,
+      melds: [
+        {
+          kind: MeldKind.Pon,
+          tiles: [
+            { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+            { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+            { origin: MeldedTileOrigin.FromDiscard, tileId: TileId.Pin3, isTsumogiri: false },
+          ],
+        },
+      ],
+    };
+    expect(isStandardAgari(south, TileId.Pin5, defaultChiitoitsuMode())).toBe(true);
   });
 });

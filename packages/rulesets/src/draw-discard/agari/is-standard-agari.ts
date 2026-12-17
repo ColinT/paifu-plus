@@ -110,7 +110,12 @@ export function isStandardAgari(
   const meldCount = player.melds.length;
   const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
   const tileTotal = getAgariTileTotal(counts);
-  const expectedTotal = 3 * meldCount + 2 + 3 * (4 - meldCount);
+  // Multiset counts concealed tiles only — open meld tiles live on `player.melds`, not in counts.
+  // A ron discard is always folded in via `extraWinningTileId` (even if that id is already in hand).
+  let expectedTotal = player.concealedTileIds.length;
+  if (extraWinningTileId !== null) {
+    expectedTotal += 1;
+  }
   if (tileTotal !== expectedTotal) {
     return false;
   }
