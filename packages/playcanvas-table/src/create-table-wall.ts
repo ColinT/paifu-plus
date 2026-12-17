@@ -1,6 +1,12 @@
 import { Entity, MeshInstance, StandardMaterial, type Vec3 } from 'playcanvas';
 import type { TileId } from '@paifu/tiles';
-import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from '@paifu/game-protocol';
+import {
+  ConcealedTileVisibility,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  OriginalSeat,
+  WallTileStackPosition,
+  type WallRemainingSlotWire,
+} from '@paifu/game-protocol';
 import type { SharedDiscardPondTileMeshes } from './create-discard-pond-tile-3d.js';
 import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
@@ -14,15 +20,12 @@ import {
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getPerimeterStackIndexForWallSideStack,
-  getWallBreakRotationOffset,
   getWallDrawOrderIndex,
-  getWallSlotDrawOrderIndexFromBreak,
+  getWallRemainingSlotPoolKey,
   getWallTileFaceUpLocalEulerAngles,
   getWallTileFaceUpLocalPosition,
   getWallTileLocalEulerAngles,
   getWallTileLocalPosition,
-  isWallSlotRemaining,
-  WALL_SLOT_COUNT,
   WALL_STACKS_PER_SIDE,
   WallTileLayer,
 } from './wall-placement.js';
@@ -47,10 +50,7 @@ export type TableWallSetup = {
     breakStackIndexFromPlayerRight: number,
   ) => void;
   readonly setWallView: (options: {
-    readonly wallRemaining: number;
-    readonly deadWallTileCount: number;
-    readonly doraIndicatorTileIds: readonly TileId[];
-    readonly doraIndicatorPerimeterStackIndices: readonly number[];
+    readonly remainingWallSlots: readonly WallRemainingSlotWire[];
   }) => void;
 };
 
@@ -65,12 +65,25 @@ function setWallTileTransform(
   entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
 }
 
+function getWallRemainingSlotPoolKeyForPoolSlot(poolSlot: WallPoolSlot): string {
+  const perimeterStackIndex = getPerimeterStackIndexForWallSideStack(
+    poolSlot.sideIndex,
+    poolSlot.stackIndex,
+  );
+  const positionInStack =
+    poolSlot.layerIndex === WallTileLayer.Top
+      ? WallTileStackPosition.Top
+      : WallTileStackPosition.Bottom;
+  return getWallRemainingSlotPoolKey(perimeterStackIndex, positionInStack);
+}
+
 export function createTableWall(
   sharedDiscardMeshes: SharedDiscardPondTileMeshes,
   tileTextureCache: PaifuTileTextureCache,
   getSeatAnchor: (originalSeat: OriginalSeat) => Entity,
 ): TableWallSetup {
   const pool: WallPoolSlot[] = [];
+  const poolSlotByRemainingKey = new Map<string, WallPoolSlot>();
   const layers = [WallTileLayer.Bottom, WallTileLayer.Top];
 
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
@@ -86,7 +99,7 @@ export function createTableWall(
         setWallTileTransform(entity, seatPosition, stackIndex, layerIndex);
         seatAnchor.addChild(entity);
         const topFaceEntity = entity.findByName(FaceDownBevelTileChildEntityName.TopFace) as Entity;
-        pool.push({
+        const poolSlot: WallPoolSlot = {
           sideIndex,
           canonicalDrawOrderIndex: getWallDrawOrderIndex(sideIndex, stackIndex, layerIndex),
           seatPosition,
@@ -97,21 +110,18 @@ export function createTableWall(
           materials: build.materials,
           faceMaterial: undefined,
           isDoraFaceUp: false,
-        });
+        };
+        pool.push(poolSlot);
+        poolSlotByRemainingKey.set(getWallRemainingSlotPoolKeyForPoolSlot(poolSlot), poolSlot);
       }
     }
   }
 
-  let wallBreakRotationOffset = 0;
-
   function setWallBreak(
-    breakOriginalSeat: OriginalSeat,
-    breakStackIndexFromPlayerRight: number,
+    _breakOriginalSeat: OriginalSeat,
+    _breakStackIndexFromPlayerRight: number,
   ): void {
-    wallBreakRotationOffset = getWallBreakRotationOffset(
-      getCompassOrderIndexForOriginalSeat(breakOriginalSeat),
-      breakStackIndexFromPlayerRight,
-    );
+    // Wall rendering uses kernel {@link WallRemainingSlotWire} keys (perimeter stack + layer), not break-relative draw order.
   }
 
   function setWallTileFaceDownTransform(poolSlot: WallPoolSlot): void {
@@ -137,7 +147,7 @@ export function createTableWall(
     poolSlot.isDoraFaceUp = true;
   }
 
-  function setDoraFace(poolSlot: WallPoolSlot, tileId: TileId): void {
+  function setRevealedWallTileFace(poolSlot: WallPoolSlot, tileId: TileId): void {
     if (!poolSlot.isDoraFaceUp) {
       setWallTileFaceUpTransform(poolSlot);
     }
@@ -150,7 +160,7 @@ export function createTableWall(
     }
   }
 
-  function clearDoraFace(
+  function clearRevealedWallTileFace(
     poolSlot: WallPoolSlot,
     undersideFaceMaterial: StandardMaterial = poolSlot.materials.undersideFaceMaterial,
   ): void {
@@ -168,60 +178,32 @@ export function createTableWall(
   }
 
   function setWallView(options: {
-    readonly wallRemaining: number;
-    readonly deadWallTileCount: number;
-    readonly doraIndicatorTileIds: readonly TileId[];
-    readonly doraIndicatorPerimeterStackIndices: readonly number[];
+    readonly remainingWallSlots: readonly WallRemainingSlotWire[];
   }): void {
-    const tilesStillInWall = options.wallRemaining + options.deadWallTileCount;
-    const tilesDrawnFromLiveWall = WALL_SLOT_COUNT - tilesStillInWall;
-
-    const doraTileIdByPerimeterStackIndex = new Map<number, TileId>();
-    for (let index = 0; index < options.doraIndicatorTileIds.length; index += 1) {
-      const perimeterStackIndex = options.doraIndicatorPerimeterStackIndices[index];
-      const tileId = options.doraIndicatorTileIds[index];
-      if (perimeterStackIndex !== undefined && tileId !== undefined) {
-        doraTileIdByPerimeterStackIndex.set(perimeterStackIndex, tileId);
-      }
+    for (const poolSlot of pool) {
+      poolSlot.entity.enabled = false;
+      clearRevealedWallTileFace(poolSlot);
     }
 
-    for (const poolSlot of pool) {
-      const drawOrderIndex = getWallSlotDrawOrderIndexFromBreak(
-        poolSlot.canonicalDrawOrderIndex,
-        wallBreakRotationOffset,
+    for (const wallSlot of options.remainingWallSlots) {
+      const poolKey = getWallRemainingSlotPoolKey(
+        wallSlot.perimeterStackIndex,
+        wallSlot.positionInStack,
       );
-      const isRemaining = isWallSlotRemaining(drawOrderIndex, tilesDrawnFromLiveWall);
-      poolSlot.entity.enabled = isRemaining;
-
-      if (!isRemaining) {
-        clearDoraFace(poolSlot);
-        continue;
+      const poolSlot = poolSlotByRemainingKey.get(poolKey);
+      if (poolSlot === undefined) {
+        throw new Error(`wall pool slot missing for remaining wall key ${poolKey}`);
       }
-
-      const indexInRemaining = drawOrderIndex - tilesDrawnFromLiveWall;
-      const isDeadWallDrawOrderSlot =
-        options.deadWallTileCount > 0 &&
-        indexInRemaining >= options.wallRemaining &&
-        indexInRemaining < options.wallRemaining + options.deadWallTileCount;
-      if (isDeadWallDrawOrderSlot) {
+      poolSlot.entity.enabled = true;
+      if (wallSlot.isDeadWall) {
         setWallTileMaterialsDeadWallDebugTint(poolSlot.materials);
       } else {
         setWallTileMaterials(poolSlot.materials);
       }
-
-      const perimeterStackIndex = getPerimeterStackIndexForWallSideStack(
-        poolSlot.sideIndex,
-        poolSlot.stackIndex,
-      );
-      const doraTileId =
-        poolSlot.layerIndex === WallTileLayer.Top
-          ? doraTileIdByPerimeterStackIndex.get(perimeterStackIndex)
-          : undefined;
-
-      if (doraTileId !== undefined) {
-        setDoraFace(poolSlot, doraTileId);
+      if (wallSlot.tile.kind === ConcealedTileVisibility.Shown) {
+        setRevealedWallTileFace(poolSlot, wallSlot.tile.tileId);
       } else {
-        clearDoraFace(poolSlot);
+        clearRevealedWallTileFace(poolSlot);
       }
     }
   }

@@ -77,6 +77,7 @@ export { type WallBreak } from './wall-break.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
 export { getKyokuDeadWallTilesForViewer } from './get-kyoku-dead-wall-tiles.js';
 export { getKyokuDoraIndicatorPerimeterStackIndices } from './get-kyoku-dora-indicator-perimeter-stack-indices.js';
+export { getKyokuRemainingWallSlotsForViewer } from './get-kyoku-remaining-wall-slots.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';

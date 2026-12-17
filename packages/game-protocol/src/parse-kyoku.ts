@@ -17,6 +17,8 @@ import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-ti
 import type { ConcealedTileWire } from './concealed-tile-wire.js';
 import { parseConcealedTileWire } from './concealed-tile-wire.js';
 import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
+import { parseKyokuRemainingWallSlots } from './parse-wall-remaining-slots.js';
+import type { WallRemainingSlotWire } from './wall-remaining-slot-wire.js';
 
 export type KyokuLastDiscard = {
   readonly tileId: TileId;
@@ -71,6 +73,8 @@ type KyokuBase = {
   readonly deadWallTiles: readonly ConcealedTileWire[];
   /** Count of tiles left in the live wall segment; identities are not on the snapshot wire. */
   readonly wallRemaining: number;
+  /** Remaining wall tiles for 3D table rendering (physical stack + concealment from kernel wall). */
+  readonly remainingWallSlots: readonly WallRemainingSlotWire[];
 };
 
 export type Kyoku =
@@ -136,6 +140,7 @@ function parseKyokuBase(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
     ),
+    remainingWallSlots: parseKyokuRemainingWallSlots(record['remainingWallSlots'], catalog),
   };
 }
 

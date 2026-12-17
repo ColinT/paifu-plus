@@ -118,6 +118,13 @@ export function getPerimeterStackIndexForWallSideStack(
   return getWallSideSequenceInDrawOrder(sideIndex) * WALL_STACKS_PER_SIDE + stackIndex;
 }
 
+export function getWallRemainingSlotPoolKey(
+  perimeterStackIndex: number,
+  positionInStack: string,
+): string {
+  return `${perimeterStackIndex}:${positionInStack}`;
+}
+
 export function getWallDrawOrderIndex(
   sideIndex: number,
   stackIndex: number,

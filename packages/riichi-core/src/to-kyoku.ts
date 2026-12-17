@@ -3,6 +3,7 @@ import {
   KyokuTurnPhase,
   type ConcealedTileWire,
   type Kyoku,
+  type WallRemainingSlotWire,
 } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import { getKyokuDeadWallTilesForViewer } from './get-kyoku-dead-wall-tiles.js';
@@ -12,6 +13,7 @@ import { toHandEnd } from './hand-end-summary.js';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
 import { getKyokuDoraIndicatorPerimeterStackIndices } from './get-kyoku-dora-indicator-perimeter-stack-indices.js';
+import { getKyokuRemainingWallSlotsForViewer } from './get-kyoku-remaining-wall-slots.js';
 import { getWallLiveTileIds } from './wall.js';
 
 function kyokuBase(
@@ -28,6 +30,7 @@ function kyokuBase(
   doraIndicatorPerimeterStackIndices: readonly number[];
   deadWallTiles: readonly ConcealedTileWire[];
   wallRemaining: number;
+  remainingWallSlots: readonly WallRemainingSlotWire[];
 } {
   const deadWallTileCount = kyoku.deadWallTileIds.length;
   return {
@@ -48,6 +51,7 @@ function kyokuBase(
       viewerOriginalSeat,
     ),
     wallRemaining: getWallLiveTileIds(kyoku.wall, deadWallTileCount).length,
+    remainingWallSlots: getKyokuRemainingWallSlotsForViewer(kyoku.wall),
   };
 }
 

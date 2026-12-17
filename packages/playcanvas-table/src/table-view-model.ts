@@ -4,6 +4,7 @@ import {
   type LatestDiscardOrCallLocation,
   type OriginalSeat,
   type TileId,
+  type WallRemainingSlotWire,
   type Wind,
 } from '@paifu/game-protocol';
 import { HandTileSlotKind } from './hand-tile-slot-kind.js';
@@ -121,6 +122,6 @@ export type TableViewModel = {
   readonly deadWallTiles: readonly ConcealedTileWire[];
   /** Face-up dora indicators (subset of dead wall; ura omitted until riichi win — see kernel). */
   readonly doraIndicatorTileIds: readonly TileId[];
-  /** Perimeter stack for each {@link doraIndicatorTileIds} entry (top tile on that stack). */
-  readonly doraIndicatorPerimeterStackIndices: readonly number[];
+  /** Kernel {@link Wall.orderedTiles} for table wall rendering (perimeter, dead flag, concealment). */
+  readonly remainingWallSlots: readonly WallRemainingSlotWire[];
 };

@@ -16,6 +16,7 @@ function createKyokuBase() {
     wallBreak: { brokenOriginalSeat: OriginalSeat.East, stackIndexFromPlayerRight: 0 },
     doraIndicatorTileIds: [] as TileId[],
     doraIndicatorPerimeterStackIndices: [] as number[],
+    remainingWallSlots: [],
     deadWallTiles: [],
     wallRemaining: 70,
   };
