@@ -6,11 +6,7 @@ import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   getNumberedSuitSequenceTripleAfter,
 } from './agari-canonical-tile-id.js';
-import {
-  buildAgariTileCounts,
-  getAgariTileTotal,
-  isChiitoitsuAgariCounts,
-} from './agari-tile-counts.js';
+import { buildAgariTileCounts, isChiitoitsuAgariCounts } from './agari-tile-counts.js';
 
 function extractSets(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded === 0) {
@@ -109,15 +105,5 @@ export function isStandardAgari(
 ): boolean {
   const meldCount = player.melds.length;
   const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
-  const tileTotal = getAgariTileTotal(counts);
-  // Multiset counts concealed tiles only — open meld tiles live on `player.melds`, not in counts.
-  // A ron discard is always folded in via `extraWinningTileId` (even if that id is already in hand).
-  let expectedTotal = player.concealedTileIds.length;
-  if (extraWinningTileId !== null) {
-    expectedTotal += 1;
-  }
-  if (tileTotal !== expectedTotal) {
-    return false;
-  }
   return isCompleteWithMeldCount(counts, meldCount, chiitoitsuMode);
 }

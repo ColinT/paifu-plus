@@ -19,14 +19,6 @@ export function buildAgariTileCounts(
   return counts;
 }
 
-export function getAgariTileTotal(counts: Map<TileId, number>): number {
-  let total = 0;
-  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
-    total += counts.get(canonicalTileId) ?? 0;
-  }
-  return total;
-}
-
 export function isChiitoitsuAgariCounts(counts: Map<TileId, number>): boolean {
   let pairs = 0;
   for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
