@@ -243,7 +243,7 @@ describe('open meld placement', () => {
       kind: MeldKind.Ankan,
       tiles: [
         {
-          face: TableOpenMeldTileFace.HiddenCaramelUp,
+          face: TableOpenMeldTileFace.Hidden,
           orientation: TableOpenMeldTileOrientation.FaceUp,
           isAddedBesideCalledTile: false,
         },
@@ -262,7 +262,7 @@ describe('open meld placement', () => {
           isAddedBesideCalledTile: false,
         },
         {
-          face: TableOpenMeldTileFace.HiddenCaramelUp,
+          face: TableOpenMeldTileFace.Hidden,
           orientation: TableOpenMeldTileOrientation.FaceUp,
           isAddedBesideCalledTile: false,
         },

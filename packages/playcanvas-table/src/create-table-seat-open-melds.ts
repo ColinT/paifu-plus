@@ -10,7 +10,6 @@ import {
 } from './create-discard-pond-tile-3d.js';
 import {
   createDiscardPondTileFaceMaterial,
-  createHandTileTopCreamMaterial,
   createTsumogiriDiscardPondTileFaceMaterial,
 } from './hand-tile-materials.js';
 import {
@@ -20,6 +19,7 @@ import {
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getOpenMeldCaramelUpTileLocalPosition,
+  getOpenMeldHiddenTileLocalEulerAnglesForSeat,
   getOpenMeldTileLocalEulerAnglesForSeat,
   getOpenMeldTileLocalPosition,
 } from './open-meld-placement.js';
@@ -33,7 +33,6 @@ import {
 } from './table-view-model.js';
 import type { DiscardPondTileBodyMaterials } from './discard-pond-tile-body-materials.js';
 import { createWallTileMaterials } from './set-wall-tile-materials.js';
-import { getWallTileLocalEulerAngles } from './wall-placement.js';
 
 /** Whether a pool slot currently renders a meld tile or sits inactive (pool slots are reused). */
 enum OpenMeldPoolSlotAssignmentKind {
@@ -59,20 +58,18 @@ type OpenMeldPoolSlot = {
   assignment: OpenMeldPoolSlotAssignment;
 };
 
-function isCaramelSideFacingUpMeldTile(
+function isHiddenMeldTile(
   meldTile: TableOpenMeldTile,
-): meldTile is Extract<TableOpenMeldTile, { face: TableOpenMeldTileFace.HiddenCaramelUp }> {
-  return meldTile.face === TableOpenMeldTileFace.HiddenCaramelUp;
+): meldTile is Extract<TableOpenMeldTile, { face: TableOpenMeldTileFace.Hidden }> {
+  return meldTile.face === TableOpenMeldTileFace.Hidden;
 }
 function getOwnedFaceMaterialForMeldTile(
   tileTextureCache: PaifuTileTextureCache,
   meldTile: TableOpenMeldTile,
 ): StandardMaterial | undefined {
   switch (meldTile.face) {
-    case TableOpenMeldTileFace.HiddenCaramelUp:
+    case TableOpenMeldTileFace.Hidden:
       return undefined;
-    case TableOpenMeldTileFace.HiddenCream:
-      return createHandTileTopCreamMaterial();
     case TableOpenMeldTileFace.Shown:
       return getShownMeldTileFaceMaterial(tileTextureCache, meldTile);
   }
@@ -163,7 +160,7 @@ export function createTableSeatOpenMelds(
       poolSlot.assignment.ownedFaceMaterial.destroy();
     }
     const ownedFaceMaterial = getOwnedFaceMaterialForMeldTile(tileTextureCache, meldTile);
-    if (isCaramelSideFacingUpMeldTile(meldTile)) {
+    if (isHiddenMeldTile(meldTile)) {
       applyDiscardPondTileFaceDownCaramelUpRender(
         poolSlot.bodyEntity,
         poolSlot.topFaceEntity,
@@ -203,7 +200,7 @@ export function createTableSeatOpenMelds(
     normalHandSize: number,
     meldTile: TableOpenMeldTile,
   ): void {
-    const localPosition = isCaramelSideFacingUpMeldTile(meldTile)
+    const localPosition = isHiddenMeldTile(meldTile)
       ? getOpenMeldCaramelUpTileLocalPosition(
           seatPosition,
           originalSeat,
@@ -221,8 +218,8 @@ export function createTableSeatOpenMelds(
           normalHandSize,
         );
     poolSlot.entity.setLocalPosition(localPosition);
-    const euler = isCaramelSideFacingUpMeldTile(meldTile)
-      ? getWallTileLocalEulerAngles(seatPosition)
+    const euler = isHiddenMeldTile(meldTile)
+      ? getOpenMeldHiddenTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation)
       : getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }

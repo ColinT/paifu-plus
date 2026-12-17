@@ -46,7 +46,7 @@ function getTableOpenMeldTileForMeldedTile(
   const orientation = getTableOpenMeldTileOrientation(false, tilePlacementMode);
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return {
-      face: TableOpenMeldTileFace.HiddenCream,
+      face: TableOpenMeldTileFace.Hidden,
       orientation,
       isAddedBesideCalledTile: false,
     };
@@ -73,7 +73,7 @@ function getTableOpenMeldTileForAnkanTile(
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
   if (isOuterTile || meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
     return {
-      face: TableOpenMeldTileFace.HiddenCaramelUp,
+      face: TableOpenMeldTileFace.Hidden,
       orientation,
       isAddedBesideCalledTile: false,
     };
@@ -154,7 +154,7 @@ function mapKakanMeldToTableOpenMeld(
   const addedTile: TableOpenMeldTile =
     addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden
       ? {
-          face: TableOpenMeldTileFace.HiddenCream,
+          face: TableOpenMeldTileFace.Hidden,
           orientation: calledTile.orientation,
           isAddedBesideCalledTile: true,
         }

@@ -54,7 +54,7 @@ describe('mapPlayerOpenMeldsForTable ankan', () => {
     );
     expect(tableMeld!.kind).toBe(MeldKind.Ankan);
     expect(tableMeld!.tiles[0]).toEqual({
-      face: TableOpenMeldTileFace.HiddenCaramelUp,
+      face: TableOpenMeldTileFace.Hidden,
       orientation: TableOpenMeldTileOrientation.FaceUp,
       isAddedBesideCalledTile: false,
     });
@@ -66,7 +66,7 @@ describe('mapPlayerOpenMeldsForTable ankan', () => {
       isAddedBesideCalledTile: false,
     });
     expect(tableMeld!.tiles[3]).toEqual({
-      face: TableOpenMeldTileFace.HiddenCaramelUp,
+      face: TableOpenMeldTileFace.Hidden,
       orientation: TableOpenMeldTileOrientation.FaceUp,
       isAddedBesideCalledTile: false,
     });
@@ -99,7 +99,7 @@ describe('mapPlayerOpenMeldsForTable ankan', () => {
       OpenCallTilePlacementMode.SeatRelationRotated,
     );
     expect(tableMeld!.tiles[1]).toMatchObject({
-      face: TableOpenMeldTileFace.HiddenCaramelUp,
+      face: TableOpenMeldTileFace.Hidden,
       orientation: TableOpenMeldTileOrientation.FaceUp,
     });
   });

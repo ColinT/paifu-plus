@@ -21,16 +21,14 @@ export enum TableOpenMeldTileOrientation {
 export enum TableOpenMeldTileFace {
   /** Face-up with a real `tileId`. */
   Shown = 'shown',
-  /** Wire-hidden tile laid flat with a cream cap (no texture). */
-  HiddenCream = 'hiddenCream',
-  /** Face-down on the felt, caramel side up (wall-style pitch flip). Ankan concealed tiles. */
-  HiddenCaramelUp = 'hiddenCaramelUp',
+  /** Unknown to the viewer: physically face-down on the felt, caramel side up (like wall tiles). */
+  Hidden = 'hidden',
 }
 
 /** Hidden tiles have no `tileId` to texture. Shown tiles always carry one. */
 export type TableOpenMeldTile =
   | {
-      readonly face: TableOpenMeldTileFace.HiddenCream | TableOpenMeldTileFace.HiddenCaramelUp;
+      readonly face: TableOpenMeldTileFace.Hidden;
       readonly orientation: TableOpenMeldTileOrientation;
       /** Kakan's added (4th) tile — laid flat beside the called tile instead of in the row (no row slot of its own). */
       readonly isAddedBesideCalledTile: boolean;
