@@ -68,12 +68,8 @@ export async function runCpuDiscardTurns(options: {
         if (legal.length === 0) {
           continue;
         }
-        const hasCall =
-          legal.some((action) => action.kind === GameActionKind.Pon) ||
-          legal.some((action) => action.kind === GameActionKind.Chi);
-        if (!hasCall) {
-          continue;
-        }
+        // A CPU with any legal claim-window action must answer (pon/chi, else pass). Skipping seats
+        // whose only options are e.g. daiminkan + pass would leave the window open forever.
         const action = pickCpuCallAction(legal);
         const applied = engine.applyPlayerAction(
           record,
