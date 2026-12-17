@@ -111,11 +111,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     wallRemaining: kyoku.wallRemaining,
     diceRoll: { values: kyoku.diceRoll.values, total: kyoku.diceRoll.total },
   };
-  const wallBreak = {
-    brokenOriginalSeat: kyoku.wallBreak.brokenOriginalSeat,
-    stackIndexFromPlayerRight: kyoku.wallBreak.stackIndexFromPlayerRight,
-  };
-
   const seats = ORIGINAL_SEATS_COMPASS_ORDER.map((originalSeat, compassSeatIndex) => {
     const seatState = snapshot.seats[compassSeatIndex];
     const seatWind = getSeatWindForOriginalSeat(originalSeat, kyoku.dealerOriginalSeat);
@@ -173,7 +168,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     legalDiscardTileIds,
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,
-    wallBreak,
+    wall: kyoku.wall,
     normalHandSize,
     rulesetId: snapshot.rulesetId,
     tileCatalog: snapshot.tileCatalog,

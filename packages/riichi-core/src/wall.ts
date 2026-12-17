@@ -1,6 +1,10 @@
 import type { TileCatalog } from './tile-catalog.js';
 import type { TileId } from '@paifu/tiles';
 import type { WallBreak } from './wall-break.js';
+import {
+  getDeadWallTileCountForWallPolicy,
+  type MatchWallPolicyKind,
+} from './match-wall-policy-kind.js';
 
 export function shuffleWall(wallTileIds: readonly TileId[], random: () => number): TileId[] {
   const next = wallTileIds.slice();
@@ -23,48 +27,131 @@ const WALL_TILES_PER_STACK = 2;
 /**
  * A single tile still in the wall, with the physical stack position it occupies. Carrying this on
  * the tile itself (rather than inferring top/bottom from array position or a separate draw
- * counter) is what lets {@link drawReplacementTileFromWallBack} find the correct next tile from
- * the back without assuming anything about how the rest of the array is laid out.
+ * counter) is what lets rinshan and legacy back-draw find the correct tile without assuming a
+ * fixed array tail layout.
  */
 export type WallTile = {
   readonly tileId: TileId;
+  /** Perimeter stack on the four-wall ring (0 .. stacksPerSide×4−1), stable across rotation and draws. */
   readonly stackIndex: number;
   readonly positionInStack: WallTilePosition;
-  /** Always true today (no dora-indicator reveal yet); forward-looking for that feature. */
   readonly isConcealed: boolean;
+  readonly isDeadWall: boolean;
 };
 
 /**
- * The live wall a kyoku draws from. This ruleset has no separate dead wall (see
- * `draw-discard-wall.ts`'s "one live wall only") — kan replacement tiles are drawn from the back
- * of this same wall via {@link drawReplacementTileFromWallBack}.
+ * Remaining wall tiles in draw order: live draws from the front; when the ruleset defines a dead
+ * wall, it is always the trailing {@link getDeadWallTileCountForWallPolicy} tiles of this sequence.
  */
 export type Wall = {
-  /**
-   * Where the dice roll broke the combined wall ring — an intrinsic physical fact about this
-   * wall, not a generic turn-phase field.
-   */
   readonly wallBreak: WallBreak;
-  readonly liveWallTiles: readonly WallTile[];
+  readonly orderedTiles: readonly WallTile[];
 };
+
+export function mapShuffledTileIdsToCanonicalWallTiles(tileIds: readonly TileId[]): WallTile[] {
+  return tileIds.map((tileId, canonicalIndex) => ({
+    tileId,
+    stackIndex: Math.floor(canonicalIndex / WALL_TILES_PER_STACK),
+    positionInStack:
+      canonicalIndex % WALL_TILES_PER_STACK === 0 ? WallTilePosition.Top : WallTilePosition.Bottom,
+    isConcealed: true,
+    isDeadWall: false,
+  }));
+}
+
+function mapTileIdsToWallTiles(tileIds: readonly TileId[]): WallTile[] {
+  return mapShuffledTileIdsToCanonicalWallTiles(tileIds);
+}
 
 export function createWall(canonicalTileIds: readonly TileId[], wallBreak: WallBreak): Wall {
   return {
     wallBreak,
-    liveWallTiles: canonicalTileIds.map((tileId, canonicalIndex) => ({
-      tileId,
-      stackIndex: Math.floor(canonicalIndex / WALL_TILES_PER_STACK),
-      positionInStack:
-        canonicalIndex % WALL_TILES_PER_STACK === 0
-          ? WallTilePosition.Top
-          : WallTilePosition.Bottom,
-      isConcealed: true,
-    })),
+    orderedTiles: mapTileIdsToWallTiles(canonicalTileIds),
   };
 }
 
-export function getWallLiveTileIds(wall: Wall): readonly TileId[] {
-  return wall.liveWallTiles.map((wallTile) => wallTile.tileId);
+export function createWallFromOrderedWallTiles(
+  orderedTiles: readonly WallTile[],
+  wallBreak: WallBreak,
+): Wall {
+  return { wallBreak, orderedTiles };
+}
+
+/** Last `deadWallTileCount` tiles in draw order are the dead wall; all others are live. */
+export function refreshDeadWallFlags(wall: Wall, deadWallTileCount: number): Wall {
+  if (deadWallTileCount === 0) {
+    const cleared = wall.orderedTiles.map((wallTile) =>
+      wallTile.isDeadWall ? { ...wallTile, isDeadWall: false } : wallTile,
+    );
+    return withOrderedTiles(wall, cleared);
+  }
+  const liveCount = Math.max(0, wall.orderedTiles.length - deadWallTileCount);
+  const next = wall.orderedTiles.map((wallTile, index) => {
+    const isDeadWall = index >= liveCount;
+    if (wallTile.isDeadWall === isDeadWall) {
+      return wallTile;
+    }
+    return { ...wallTile, isDeadWall };
+  });
+  return withOrderedTiles(wall, next);
+}
+
+export function getWallTileAtPerimeterStack(
+  wall: Wall,
+  perimeterStackIndex: number,
+  positionInStack: WallTilePosition,
+): WallTile | undefined {
+  return wall.orderedTiles.find(
+    (wallTile) =>
+      wallTile.stackIndex === perimeterStackIndex && wallTile.positionInStack === positionInStack,
+  );
+}
+
+export function getLiveWallTileCount(wall: Wall, deadWallTileCount: number): number {
+  if (deadWallTileCount === 0) {
+    return wall.orderedTiles.length;
+  }
+  const hasDeadFlags = wall.orderedTiles.some((wallTile) => wallTile.isDeadWall);
+  if (hasDeadFlags) {
+    return wall.orderedTiles.filter((wallTile) => !wallTile.isDeadWall).length;
+  }
+  return Math.max(0, wall.orderedTiles.length - deadWallTileCount);
+}
+
+export function getWallLiveTileIds(wall: Wall, deadWallTileCount = 0): readonly TileId[] {
+  const liveEnd = getLiveWallTileCount(wall, deadWallTileCount);
+  return wall.orderedTiles.slice(0, liveEnd).map((wallTile) => wallTile.tileId);
+}
+
+export function getWallDeadWallTileIds(wall: Wall, deadWallTileCount: number): readonly TileId[] {
+  if (deadWallTileCount === 0) {
+    return [];
+  }
+  return getWallDeadWallSegmentTiles(wall, deadWallTileCount).map((wallTile) => wallTile.tileId);
+}
+
+/** Dead-wall segment tiles in draw order (live wall is never included). */
+export function getWallDeadWallSegmentTiles(
+  wall: Wall,
+  deadWallTileCount: number,
+): readonly WallTile[] {
+  if (deadWallTileCount === 0) {
+    return [];
+  }
+  const flagged = wall.orderedTiles.filter((wallTile) => wallTile.isDeadWall);
+  if (flagged.length === deadWallTileCount) {
+    return flagged;
+  }
+  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
+  return wall.orderedTiles.slice(liveCount, liveCount + deadWallTileCount);
+}
+
+export function getWallOrderedTileIds(wall: Wall): readonly TileId[] {
+  return wall.orderedTiles.map((wallTile) => wallTile.tileId);
+}
+
+export function getDeadWallTileCountForRulesetWallPolicy(wallPolicy: MatchWallPolicyKind): number {
+  return getDeadWallTileCountForWallPolicy(wallPolicy);
 }
 
 /**
@@ -86,28 +173,67 @@ export function sortHand(
   return [...sortedBody, separatedDrawTileId];
 }
 
-/** Draw `count` tiles from the front of the live wall. Returns drawn tiles and the updated wall. */
-export function drawFromWall(wall: Wall, count: number): { drawn: TileId[]; wall: Wall } {
-  if (count > wall.liveWallTiles.length) throw new Error('wall underflow');
+function withOrderedTiles(wall: Wall, orderedTiles: readonly WallTile[]): Wall {
+  return { ...wall, orderedTiles };
+}
+
+/** Draw `count` tiles from the front of the live segment (never from the dead-wall tail). */
+export function drawFromWall(
+  wall: Wall,
+  count: number,
+  deadWallTileCount = 0,
+): { drawn: TileId[]; wall: Wall } {
+  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
+  if (count > liveCount) {
+    throw new Error('wall underflow');
+  }
+  const nextOrderedTiles = [
+    ...wall.orderedTiles.slice(count, liveCount),
+    ...wall.orderedTiles.slice(liveCount),
+  ];
+  const nextWall = withOrderedTiles(wall, nextOrderedTiles);
   return {
-    drawn: wall.liveWallTiles.slice(0, count).map((wallTile) => wallTile.tileId),
-    wall: { ...wall, liveWallTiles: wall.liveWallTiles.slice(count) },
+    drawn: wall.orderedTiles.slice(0, count).map((wallTile) => wallTile.tileId),
+    wall: deadWallTileCount > 0 ? refreshDeadWallFlags(nextWall, deadWallTileCount) : nextWall,
+  };
+}
+
+/** Rinshan: first tile of the dead-wall segment (adjacent to the live wall). */
+export function drawRinshanTileFromWall(
+  wall: Wall,
+  deadWallTileCount: number,
+): { drawn: TileId; wall: Wall } {
+  if (deadWallTileCount === 0) {
+    return drawReplacementTileFromWallBack(wall);
+  }
+  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
+  if (liveCount + deadWallTileCount !== wall.orderedTiles.length) {
+    throw new Error('wall dead-wall segment size mismatch');
+  }
+  const rinshanIndex = liveCount;
+  const drawnWallTile = wall.orderedTiles[rinshanIndex]!;
+  const nextOrderedTiles = [
+    ...wall.orderedTiles.slice(0, rinshanIndex),
+    ...wall.orderedTiles.slice(rinshanIndex + 1),
+  ];
+  const nextWall = withOrderedTiles(wall, nextOrderedTiles);
+  return {
+    drawn: drawnWallTile.tileId,
+    wall: refreshDeadWallFlags(nextWall, deadWallTileCount),
   };
 }
 
 /**
- * Draws a kan's replacement tile from the back of the live wall: find the highest `stackIndex`
- * still present, and take its top tile — or its bottom tile if the top is already gone. Searches
- * for the stack by value rather than assuming it sits at a fixed array position (e.g. the last or
- * second-to-last entry), so this stays correct regardless of how the rest of the array is ordered.
+ * Legacy no-dead-wall kan draw: highest `stackIndex` still present, top tile first. Only used when
+ * {@link MatchWallPolicyKind.NoDeadWall} is active.
  */
 export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wall: Wall } {
-  const liveWallTiles = wall.liveWallTiles;
-  if (liveWallTiles.length === 0) {
+  const orderedTiles = wall.orderedTiles;
+  if (orderedTiles.length === 0) {
     throw new Error('wall underflow for kan replacement draw');
   }
-  const highestStackIndex = Math.max(...liveWallTiles.map((wallTile) => wallTile.stackIndex));
-  const topTileIndex = liveWallTiles.findIndex(
+  const highestStackIndex = Math.max(...orderedTiles.map((wallTile) => wallTile.stackIndex));
+  const topTileIndex = orderedTiles.findIndex(
     (wallTile) =>
       wallTile.stackIndex === highestStackIndex &&
       wallTile.positionInStack === WallTilePosition.Top,
@@ -115,16 +241,61 @@ export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wa
   const removalIndex =
     topTileIndex >= 0
       ? topTileIndex
-      : liveWallTiles.findIndex((wallTile) => wallTile.stackIndex === highestStackIndex);
-  const drawnWallTile = liveWallTiles[removalIndex]!;
+      : orderedTiles.findIndex((wallTile) => wallTile.stackIndex === highestStackIndex);
+  const drawnWallTile = orderedTiles[removalIndex]!;
+  const nextWall = withOrderedTiles(wall, [
+    ...orderedTiles.slice(0, removalIndex),
+    ...orderedTiles.slice(removalIndex + 1),
+  ]);
   return {
     drawn: drawnWallTile.tileId,
-    wall: {
-      ...wall,
-      liveWallTiles: [
-        ...liveWallTiles.slice(0, removalIndex),
-        ...liveWallTiles.slice(removalIndex + 1),
-      ],
-    },
+    wall: nextWall,
   };
+}
+
+export function drawKanReplacementTile(
+  wall: Wall,
+  wallPolicy: MatchWallPolicyKind,
+): { drawn: TileId; wall: Wall } {
+  const deadWallTileCount = getDeadWallTileCountForWallPolicy(wallPolicy);
+  if (deadWallTileCount === 0) {
+    return drawReplacementTileFromWallBack(wall);
+  }
+  return drawRinshanTileFromWall(wall, deadWallTileCount);
+}
+
+/** Marks a wall tile face-up (dora / kan-dora indicator). */
+export function revealWallTileAtOrderedIndex(wall: Wall, orderedIndex: number): Wall {
+  const orderedTiles = wall.orderedTiles.map((wallTile, index) => {
+    if (index !== orderedIndex) {
+      return wallTile;
+    }
+    return { ...wallTile, isConcealed: false };
+  });
+  return withOrderedTiles(wall, orderedTiles);
+}
+
+export function getOrderedIndexOfDeadWallTile(
+  wall: Wall,
+  deadWallTileCount: number,
+  deadWallIndex: number,
+): number {
+  const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
+  return liveCount + deadWallIndex;
+}
+
+export function getOrderedIndexOfWallTileId(wall: Wall, tileId: TileId): number {
+  return wall.orderedTiles.findIndex((wallTile) => wallTile.tileId === tileId);
+}
+
+/** Draw-order index for the physical stack layer (unique; tile ids repeat in the wall). */
+export function getOrderedIndexOfWallTileAtPerimeterStack(
+  wall: Wall,
+  perimeterStackIndex: number,
+  positionInStack: WallTilePosition,
+): number {
+  return wall.orderedTiles.findIndex(
+    (wallTile) =>
+      wallTile.stackIndex === perimeterStackIndex && wallTile.positionInStack === positionInStack,
+  );
 }

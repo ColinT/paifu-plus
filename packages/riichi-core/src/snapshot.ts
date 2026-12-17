@@ -27,7 +27,6 @@ import {
   tileGameActionToGameAction,
   tileGameActionToGameActionWithMeldTiles,
 } from './wire-game-action.js';
-import { getSnapshotMeldForPlayerOpenMeld } from './player-open-meld.js';
 
 function createEmptySnapshotSeats(): SnapshotSeatState[] {
   return [{ occupied: false }, { occupied: false }, { occupied: false }, { occupied: false }];
@@ -48,14 +47,19 @@ function buildMatchSnapshotHand(
   const concealed = concealedTilesAllShown(kyoku.players[viewerOriginalSeat].concealedTileIds);
   return {
     kind: MatchSnapshotHandKind.Shown,
-    kyoku: toKyoku(kyoku),
+    kyoku: toKyoku(kyoku, viewerOriginalSeat),
     selfOriginalSeat: viewerOriginalSeat,
     concealed,
     legalActions,
   };
 }
 
-/** Snapshot from log authority; legal actions come from {@link MatchRuleset.matchEngine}. */
+/**
+ * Per-recipient `match_snapshot`: only information that seat (or spectator with null seat) may
+ * know — own hand on `hand.concealed`, opponents via hidden `concealedTiles`, open melds via
+ * {@link MatchRuleset.getSnapshotMeldForViewer}, wall via `wallRemaining` and redacted `wall`.
+ * Full authority stays on {@link MatchRecord} / engine state.
+ */
 export function buildMatchSnapshotFromRecord(
   rulesetId: string,
   revision: number,
@@ -84,7 +88,9 @@ export function buildMatchSnapshotFromRecord(
         displayName: player.displayName,
         score: player.score,
         isRiichi: player.isRiichi,
-        melds: player.melds.map((meld) => getSnapshotMeldForPlayerOpenMeld(meld)),
+        melds: player.melds.map((meld) =>
+          ruleset.getSnapshotMeldForViewer(meld, originalSeat, viewerOriginalSeat),
+        ),
         discards: player.discards.map((pondEntry) => ({
           tileId: pondEntry.tileId,
           isTsumogiri: pondEntry.isTsumogiri,

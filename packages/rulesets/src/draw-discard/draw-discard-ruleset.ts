@@ -6,8 +6,13 @@ import {
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
+import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
 import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.js';
+import {
+  DRAW_DISCARD_DEMO_WALL_POLICY,
+  isStandardRiichiKanDoraIndicatorRevealedForKan,
+} from './draw-discard-ruleset-wall-policy.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
 const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
@@ -24,6 +29,8 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
   openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
   cpuMoveDelayMilliseconds: DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS,
+  wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
+  isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);
@@ -34,6 +41,14 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
       action,
       candidateTiles,
       existingMelds,
+    );
+  },
+  getSnapshotMeldForViewer(meld, meldOwnerOriginalSeat, viewerOriginalSeat) {
+    return getDrawDiscardSnapshotMeldForViewer(
+      drawDiscardDemoRuleset.tileset.catalog,
+      meld,
+      meldOwnerOriginalSeat,
+      viewerOriginalSeat,
     );
   },
   getCalledTileSlotIndexForSeatRelation(relation, meldTileCount) {

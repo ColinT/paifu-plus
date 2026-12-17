@@ -1,5 +1,6 @@
 import {
   MeldKind,
+  type KyokuWall,
   type LatestDiscardOrCallLocation,
   type OriginalSeat,
   type TileId,
@@ -93,12 +94,6 @@ export type TableCompassCenter = {
   readonly diceRoll: TableDiceRoll;
 };
 
-/** Where the dice roll broke the combined wall ring. */
-export type TableWallBreak = {
-  readonly brokenOriginalSeat: OriginalSeat;
-  readonly stackIndexFromPlayerRight: number;
-};
-
 /** Host-neutral snapshot for the 3D table (no Angular / WebSocket types). */
 export type TableViewModel = {
   readonly revision: number;
@@ -107,7 +102,8 @@ export type TableViewModel = {
   readonly legalDiscardTileIds: readonly TileId[];
   readonly selfOriginalSeat: OriginalSeat | null;
   readonly compassCenter: TableCompassCenter;
-  readonly wallBreak: TableWallBreak;
+  /** Sanitized kernel wall for 3D placement (`wallBreak` + `orderedTiles`). */
+  readonly wall: KyokuWall;
   /** Ruleset baseline full-hand concealed count (not an upper bound after kan or kita). */
   readonly normalHandSize: number;
   readonly rulesetId: string;

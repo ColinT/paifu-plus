@@ -3,11 +3,14 @@ import type {
   GameActionCandidateTile,
   GameActionMeldTile,
   Meld,
+  MeldKind,
 } from '@paifu/game-protocol';
+import type { MatchWallPolicyKind } from './match-wall-policy-kind.js';
 import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 import type { MatchTileset } from './match-tileset.js';
 import type { PlayerOpenMeld } from './player-open-meld.js';
+import type { OriginalSeat } from './seats/original-seat.js';
 import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
 
@@ -30,6 +33,12 @@ export interface MatchRuleset {
   readonly matchEngine: MatchEnginePolicy;
   /** How long a CPU seat pauses before each of its actions, so the table reads as "thinking". */
   readonly cpuMoveDelayMilliseconds: number;
+  /** Live wall vs dead-wall / dora layout (e.g. Chinese variants use {@link MatchWallPolicyKind.NoDeadWall}). */
+  readonly wallPolicy: MatchWallPolicyKind;
+  /**
+   * Whether forming this kan meld flips an additional kan-dora indicator (timing differs by ruleset).
+   */
+  isKanDoraIndicatorRevealedForKan(kanMeldKind: MeldKind): boolean;
   /**
    * Complete (pre-win, concealed + melded) tile count for a hand holding `melds`. Chi/pon trade
    * three concealed tiles for an open group of the same three, so they never change this — but
@@ -52,6 +61,16 @@ export interface MatchRuleset {
     candidateTiles: readonly GameActionCandidateTile[],
     existingMelds: readonly PlayerOpenMeld[],
   ): readonly GameActionMeldTile[];
+  /**
+   * Open meld wire shape for {@link match_snapshot} seats, redacted for `viewerOriginalSeat`
+   * (null = spectator — same concealment as a seated non-owner). Own concealed hand tiles belong
+   * on `snapshot.hand.concealed`, not on seat `player` fields.
+   */
+  getSnapshotMeldForViewer(
+    meld: PlayerOpenMeld,
+    meldOwnerOriginalSeat: OriginalSeat,
+    viewerOriginalSeat: OriginalSeat | null,
+  ): Meld;
   /**
    * Which slot of a rotated open meld (`OpenCallTilePlacementMode.SeatRelationRotated`) the
    * called-from-discard tile occupies for a given seat relation and meld size. Call placement

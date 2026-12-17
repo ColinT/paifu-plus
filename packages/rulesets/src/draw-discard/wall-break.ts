@@ -1,4 +1,4 @@
-import { OriginalSeat, type WallBreak } from '@paifu/riichi-core';
+import { OriginalSeat, type WallBreak, type WallTile } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
 /** Two tiles per physical stack (top + bottom), standard for yonma live walls. */
@@ -6,7 +6,7 @@ export const WALL_TILES_PER_STACK = 2;
 
 /**
  * Perimeter order the combined four-wall ring is physically laid out and consumed in (matches
- * `WALL_COMPASS_SEAT_INDICES_IN_DRAW_ORDER` in `@paifu/playcanvas-table`): East, North, West,
+ * `WALL_ORIGINAL_SEATS_IN_PERIMETER_DRAW_ORDER` in `@paifu/playcanvas-table`): East, North, West,
  * South, back to East.
  */
 export const WALL_PERIMETER_ORIGINAL_SEATS: readonly OriginalSeat[] = [
@@ -43,6 +43,18 @@ export function computeWallBreak(
   return { brokenOriginalSeat, stackIndexFromPlayerRight };
 }
 
+/** Flattened perimeter stack index (0..stacksPerSide*4−1) of the wall-break stack (dice count endpoint). */
+export function getBrokenWallStackPerimeterIndex(
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): number {
+  const brokenSideIndex = WALL_PERIMETER_ORIGINAL_SEATS.indexOf(wallBreak.brokenOriginalSeat);
+  const perimeterStackCount = stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
+  return (
+    (brokenSideIndex * stacksPerSide + wallBreak.stackIndexFromPlayerRight) % perimeterStackCount
+  );
+}
+
 /** Flattened perimeter stack index (0..stacksPerSide*4-1) of the first live stack after the break. */
 export function getFirstLiveStackPerimeterIndex(
   wallBreak: WallBreak,
@@ -70,5 +82,19 @@ export function rotateWallToLiveStart(
   return [
     ...canonicalWall.slice(liveStartTileIndex),
     ...canonicalWall.slice(0, liveStartTileIndex),
+  ];
+}
+
+/** Rotates {@link WallTile} objects so draw order starts at the first live stack; metadata is preserved. */
+export function rotateWallTilesToLiveStart(
+  canonicalOrderedTiles: readonly WallTile[],
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): WallTile[] {
+  const liveStartTileIndex =
+    getFirstLiveStackPerimeterIndex(wallBreak, stacksPerSide) * WALL_TILES_PER_STACK;
+  return [
+    ...canonicalOrderedTiles.slice(liveStartTileIndex),
+    ...canonicalOrderedTiles.slice(0, liveStartTileIndex),
   ];
 }

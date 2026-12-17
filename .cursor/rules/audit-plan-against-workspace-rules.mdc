@@ -28,6 +28,8 @@ especially the ones that are easy to introduce by habit from other codebases:
   instead of an optional/strict-mode flag.
 - **`enum-closed-sets-not-string-arrays.mdc`** — no parallel string arrays standing in for a
   closed set.
+- **`original-seat-not-numeric-index.mdc`** — seat identity is `OriginalSeat`, not `sideIndex` /
+  `seatIndex` or numeric wire seats; ordinals only at fixed-array lookup boundaries.
 
 If a proposed signature trips one of these, fix it in the plan itself before presenting it —
 do not wait for the user to point it out.

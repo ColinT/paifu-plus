@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OriginalSeat } from '@paifu/game-protocol';
 import { COMPASS_SEAT_WORLD_POSITIONS } from '../src/table-world-layout.js';
 import { getTableSeatViewBasisXZ } from '../src/table-seat-planar-geometry.js';
 import {
@@ -76,19 +77,16 @@ describe('wall placement', () => {
 
   it('draws East stack 0 top then East → North → West → South', () => {
     const lastStack = WALL_STACKS_PER_SIDE - 1;
-    const westCompassSeatIndex = 2;
-    const northCompassSeatIndex = 3;
-    const southCompassSeatIndex = 1;
-    expect(getWallDrawOrderIndex(0, 0, WallTileLayer.Top)).toBe(0);
-    expect(getWallDrawOrderIndex(0, 0, WallTileLayer.Bottom)).toBe(1);
-    expect(getWallDrawOrderIndex(0, 1, WallTileLayer.Top)).toBe(2);
-    expect(getWallDrawOrderIndex(northCompassSeatIndex, 0, WallTileLayer.Top)).toBe(
+    expect(getWallDrawOrderIndex(OriginalSeat.East, 0, WallTileLayer.Top)).toBe(0);
+    expect(getWallDrawOrderIndex(OriginalSeat.East, 0, WallTileLayer.Bottom)).toBe(1);
+    expect(getWallDrawOrderIndex(OriginalSeat.East, 1, WallTileLayer.Top)).toBe(2);
+    expect(getWallDrawOrderIndex(OriginalSeat.North, 0, WallTileLayer.Top)).toBe(
       WALL_STACKS_PER_SIDE * WALL_TILES_PER_STACK,
     );
-    expect(getWallDrawOrderIndex(westCompassSeatIndex, 0, WallTileLayer.Top)).toBe(
+    expect(getWallDrawOrderIndex(OriginalSeat.West, 0, WallTileLayer.Top)).toBe(
       WALL_STACKS_PER_SIDE * 2 * WALL_TILES_PER_STACK,
     );
-    expect(getWallDrawOrderIndex(southCompassSeatIndex, 0, WallTileLayer.Top)).toBe(
+    expect(getWallDrawOrderIndex(OriginalSeat.South, 0, WallTileLayer.Top)).toBe(
       WALL_STACKS_PER_SIDE * 3 * WALL_TILES_PER_STACK,
     );
   });
@@ -105,7 +103,7 @@ describe('wall placement', () => {
 
   it('rotates draw order so the wall break becomes the new live end', () => {
     // Break on East stack 0: live wall starts at East stack 1 top (canonical index 2).
-    const rotationOffset = getWallBreakRotationOffset(0, 0);
+    const rotationOffset = getWallBreakRotationOffset(OriginalSeat.East, 0);
     expect(rotationOffset).toBe(2);
     expect(getWallSlotDrawOrderIndexFromBreak(2, rotationOffset)).toBe(0);
     expect(getWallSlotDrawOrderIndexFromBreak(3, rotationOffset)).toBe(1);
@@ -115,9 +113,8 @@ describe('wall placement', () => {
   });
 
   it('wraps the break rotation at the end of the perimeter back to East', () => {
-    const southCompassSeatIndex = 1;
     const lastStack = WALL_STACKS_PER_SIDE - 1;
-    const rotationOffset = getWallBreakRotationOffset(southCompassSeatIndex, lastStack);
+    const rotationOffset = getWallBreakRotationOffset(OriginalSeat.South, lastStack);
     expect(rotationOffset).toBe(0);
     expect(getWallSlotDrawOrderIndexFromBreak(0, rotationOffset)).toBe(0);
   });

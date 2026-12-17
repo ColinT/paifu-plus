@@ -48,6 +48,9 @@ export { MatchGamePhase } from './match-game-phase.js';
 export { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
 export { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 export type { ConcealedTileWire } from './concealed-tile-wire.js';
+export { WallTileStackPosition } from './wall-tile-stack-position.js';
+export type { KyokuWall, KyokuWallTile } from './kyoku-wall.js';
+export { parseKyokuWall } from './parse-kyoku-wall.js';
 export {
   concealedTilesAllHidden,
   concealedTilesAllShown,

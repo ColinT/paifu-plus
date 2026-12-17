@@ -21,14 +21,32 @@ export {
   type MatchSeatBindings,
 } from './match-seat-binding.js';
 
+export { MatchWallPolicyKind, RIICHI_DEAD_WALL_TILE_COUNT } from './match-wall-policy-kind.js';
+export { getDeadWallTileCountForWallPolicy } from './match-wall-policy-kind.js';
 export {
   createWall,
+  createWallFromOrderedWallTiles,
   drawFromWall,
+  drawKanReplacementTile,
   drawReplacementTileFromWallBack,
+  drawRinshanTileFromWall,
+  getLiveWallTileCount,
+  getOrderedIndexOfDeadWallTile,
+  getOrderedIndexOfWallTileAtPerimeterStack,
+  getOrderedIndexOfWallTileId,
+  getWallDeadWallSegmentTiles,
+  getWallDeadWallTileIds,
   getWallLiveTileIds,
+  getWallOrderedTileIds,
+  getWallTileAtPerimeterStack,
+  mapShuffledTileIdsToCanonicalWallTiles,
+  refreshDeadWallFlags,
+  revealWallTileAtOrderedIndex,
   shuffleWall,
   sortHand,
+  WallTilePosition,
   type Wall,
+  type WallTile,
 } from './wall.js';
 export {
   canOfferTedashiDiscard,
@@ -58,6 +76,7 @@ export { seededRandom } from './seeded-random.js';
 export { type DiceRoll } from './dice-roll.js';
 export { type WallBreak } from './wall-break.js';
 export { buildMatchSnapshotFromRecord } from './snapshot.js';
+export { getKyokuWallForViewer } from './get-kyoku-wall-for-viewer.js';
 export { toKyoku } from './to-kyoku.js';
 export type { HandEndSummary, HandEndWinScoring, HandEndYakuLine } from './hand-end-summary.js';
 export { toHandEnd } from './hand-end-summary.js';
@@ -79,7 +98,12 @@ export type {
   StartMatchResult,
 } from './match-log/match-engine-policy.js';
 export { AbortiveDrawKind, KyokuEventKind } from './match-log/kyoku-event-kind.js';
-export { type DealKyokuEvent, type KyokuEvent, latestDealEvent } from './match-log/kyoku-event.js';
+export {
+  type DealKyokuEvent,
+  type DoraRevealedKyokuEvent,
+  type KyokuEvent,
+  latestDealEvent,
+} from './match-log/kyoku-event.js';
 export {
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
