@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConcealedTileVisibility } from '@paifu/game-protocol';
+import { ConcealedTileVisibility, WallTileStackPosition } from '@paifu/game-protocol';
 import {
   getWallDeadWallTileIds,
   getWallLiveTileIds,
@@ -57,7 +57,6 @@ describe('riichi dead wall deal', () => {
     expect(drawDiscardDemoRuleset.wallPolicy).toBe(MatchWallPolicyKind.RiichiFourteenTileDeadWall);
 
     const kyokuWire = toKyoku(state, OriginalSeat.East);
-    expect(kyokuWire.deadWallTiles).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
     expect(kyokuWire.doraIndicatorTileIds).toEqual(deal.doraIndicatorTileIds);
     expect(kyokuWire.remainingWallSlots.length).toBe(
       deal.wallTileIds.length + deal.deadWallTileIds.length,
@@ -68,10 +67,11 @@ describe('riichi dead wall deal', () => {
         wallSlot.tile.tileId === deal.doraIndicatorTileIds[0],
     );
     expect(revealedDora?.stackIndex).toBe(expectedDoraStackIndex);
-    const hiddenWithTileId = kyokuWire.deadWallTiles.filter(
-      (slot) =>
-        slot.kind === ConcealedTileVisibility.Shown && slot.tileId === deal.uraIndicatorTileIds[0],
+    const uraSlot = kyokuWire.remainingWallSlots.find(
+      (wallSlot) =>
+        wallSlot.stackIndex === expectedDoraStackIndex &&
+        wallSlot.positionInStack === WallTileStackPosition.Bottom,
     );
-    expect(hiddenWithTileId).toHaveLength(0);
+    expect(uraSlot?.tile.kind).toBe(ConcealedTileVisibility.Hidden);
   });
 });

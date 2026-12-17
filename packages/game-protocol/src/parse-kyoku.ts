@@ -14,9 +14,6 @@ import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import { TileId } from '@paifu/tiles';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
-import type { ConcealedTileWire } from './concealed-tile-wire.js';
-import { parseConcealedTileWire } from './concealed-tile-wire.js';
-import { ConcealedTileVisibility } from './concealed-tile-visibility.js';
 import { parseKyokuRemainingWallSlots } from './parse-wall-remaining-slots.js';
 import type { WallRemainingSlotWire } from './wall-remaining-slot-wire.js';
 
@@ -67,10 +64,6 @@ type KyokuBase = {
   readonly diceRoll: KyokuDiceRoll;
   readonly wallBreak: KyokuWallBreak;
   readonly doraIndicatorTileIds: readonly TileId[];
-  /** Perimeter stack index (0..stacksPerSide×4−1) for each {@link doraIndicatorTileIds} entry; top tile on that stack. */
-  readonly doraIndicatorPerimeterStackIndices: readonly number[];
-  /** Trailing dead-wall slots in draw order; only publicly revealed tiles are {@link ConcealedTileVisibility.Shown}. */
-  readonly deadWallTiles: readonly ConcealedTileWire[];
   /** Count of tiles left in the live wall segment; identities are not on the snapshot wire. */
   readonly wallRemaining: number;
   /** Remaining wall tiles for 3D table rendering (physical stack + concealment from kernel wall). */
@@ -131,11 +124,6 @@ function parseKyokuBase(
       catalog,
       tileIdsAllowed,
     ),
-    doraIndicatorPerimeterStackIndices: parseKyokuDoraIndicatorPerimeterStackIndices(
-      record['doraIndicatorPerimeterStackIndices'],
-      record['doraIndicatorTileIds'],
-    ),
-    deadWallTiles: parseKyokuDeadWallTiles(record['deadWallTiles'], catalog, tileIdsAllowed),
     wallRemaining: parseNumberOrThrow(
       record['wallRemaining'],
       'kyoku.wallRemaining must be a number',
@@ -159,59 +147,6 @@ function parseKyokuDoraIndicatorTileIds(
       `kyoku.doraIndicatorTileIds[${index}] must be one of: ${tileIdsAllowed}`,
       (tileId) =>
         `kyoku.doraIndicatorTileIds[${index}] id "${tileId}" is not in snapshot.tileCatalog`,
-    ),
-  );
-}
-
-function parseKyokuDoraIndicatorPerimeterStackIndices(
-  raw: unknown,
-  doraIndicatorTileIdsRaw: unknown,
-): readonly number[] {
-  const doraCount = Array.isArray(doraIndicatorTileIdsRaw) ? doraIndicatorTileIdsRaw.length : 0;
-  if (raw === undefined) {
-    if (doraCount === 0) {
-      return [];
-    }
-    throw new Error('kyoku.doraIndicatorPerimeterStackIndices must be an array');
-  }
-  if (!Array.isArray(raw)) {
-    throw new Error('kyoku.doraIndicatorPerimeterStackIndices must be an array');
-  }
-  const parsed = raw.map((entry, index) =>
-    parseNumberOrThrow(
-      entry,
-      `kyoku.doraIndicatorPerimeterStackIndices[${index}] must be a number`,
-    ),
-  );
-  if (parsed.length !== doraCount) {
-    throw new Error(
-      'kyoku.doraIndicatorPerimeterStackIndices length must match doraIndicatorTileIds',
-    );
-  }
-  return parsed;
-}
-
-function parseKyokuDeadWallTiles(
-  raw: unknown,
-  catalog: TileCatalogMembership,
-  tileIdsAllowed: string,
-): readonly ConcealedTileWire[] {
-  if (raw === undefined) {
-    return [];
-  }
-  if (!Array.isArray(raw)) {
-    throw new Error('kyoku.deadWallTiles must be an array');
-  }
-  const kindAllowed = stringEnumAllowedList(ConcealedTileVisibility);
-  return raw.map((entry, index) =>
-    parseConcealedTileWire(
-      entry,
-      catalog,
-      `kyoku.deadWallTiles[${index}] must be an object`,
-      `kyoku.deadWallTiles[${index}].kind must be one of: ${kindAllowed}`,
-      `kyoku.deadWallTiles[${index}].tileId must be one of: ${tileIdsAllowed}`,
-      (tileId) =>
-        `kyoku.deadWallTiles[${index}].tileId id "${tileId}" is not in snapshot.tileCatalog`,
     ),
   );
 }

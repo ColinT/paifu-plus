@@ -1,25 +1,19 @@
 import {
   ExhaustiveDrawDeclarationStatus,
   KyokuTurnPhase,
-  type ConcealedTileWire,
   type Kyoku,
   type WallRemainingSlotWire,
 } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
-import { getKyokuDeadWallTilesForViewer } from './get-kyoku-dead-wall-tiles.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/original-seat.js';
 import type { KyokuState } from './kyoku-state.js';
 import { toHandEnd } from './hand-end-summary.js';
 import type { DiceRoll } from './dice-roll.js';
 import type { WallBreak } from './wall-break.js';
-import { getKyokuDoraIndicatorPerimeterStackIndices } from './get-kyoku-dora-indicator-perimeter-stack-indices.js';
 import { getKyokuRemainingWallSlotsForViewer } from './get-kyoku-remaining-wall-slots.js';
 import { getWallLiveTileIds } from './wall.js';
 
-function kyokuBase(
-  kyoku: KyokuState,
-  viewerOriginalSeat: OriginalSeat | null,
-): {
+function kyokuBase(kyoku: KyokuState): {
   round: number;
   honba: number;
   riichiSticks: number;
@@ -27,8 +21,6 @@ function kyokuBase(
   diceRoll: DiceRoll;
   wallBreak: WallBreak;
   doraIndicatorTileIds: readonly TileId[];
-  doraIndicatorPerimeterStackIndices: readonly number[];
-  deadWallTiles: readonly ConcealedTileWire[];
   wallRemaining: number;
   remainingWallSlots: readonly WallRemainingSlotWire[];
 } {
@@ -41,23 +33,14 @@ function kyokuBase(
     diceRoll: kyoku.diceRoll,
     wallBreak: kyoku.wall.wallBreak,
     doraIndicatorTileIds: [...kyoku.doraIndicatorTileIds],
-    doraIndicatorPerimeterStackIndices: getKyokuDoraIndicatorPerimeterStackIndices(
-      kyoku.wall,
-      kyoku.doraIndicatorTileIds,
-    ),
-    deadWallTiles: getKyokuDeadWallTilesForViewer(
-      kyoku.wall,
-      deadWallTileCount,
-      viewerOriginalSeat,
-    ),
     wallRemaining: getWallLiveTileIds(kyoku.wall, deadWallTileCount).length,
     remainingWallSlots: getKyokuRemainingWallSlotsForViewer(kyoku.wall),
   };
 }
 
 /** Map authoritative kyoku state to the per-viewer match-snapshot shape (phase-discriminated). */
-export function toKyoku(kyoku: KyokuState, viewerOriginalSeat: OriginalSeat | null): Kyoku {
-  const base = kyokuBase(kyoku, viewerOriginalSeat);
+export function toKyoku(kyoku: KyokuState, _viewerOriginalSeat: OriginalSeat | null): Kyoku {
+  const base = kyokuBase(kyoku);
   switch (kyoku.phase) {
     case KyokuTurnPhase.Waiting:
       return { ...base, phase: KyokuTurnPhase.Waiting };

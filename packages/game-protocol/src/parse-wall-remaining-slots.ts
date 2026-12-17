@@ -1,5 +1,4 @@
 import {
-  parseBooleanOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
@@ -48,10 +47,6 @@ export function parseKyokuRemainingWallSlots(
         record['positionInStack'],
         WallTileStackPosition,
         `kyoku.remainingWallSlots[${index}].positionInStack must be one of: ${positionAllowed}`,
-      ),
-      isDeadWall: parseBooleanOrThrow(
-        record['isDeadWall'],
-        `kyoku.remainingWallSlots[${index}].isDeadWall must be a boolean`,
       ),
       tile,
     };

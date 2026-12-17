@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ConcealedTileVisibility, OriginalSeat, WallTileStackPosition } from '@paifu/game-protocol';
-import { toKyoku } from '@paifu/riichi-core';
+import { RIICHI_DEAD_WALL_TILE_COUNT, toKyoku } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from '../../rulesets/src/draw-discard/draw-discard-ruleset.js';
 import { drawDiscardMatchEngine } from '../../rulesets/src/draw-discard/draw-discard-match-engine.js';
 import { replayDrawDiscardKyoku } from '../../rulesets/src/draw-discard/draw-discard-replay.js';
@@ -34,7 +34,9 @@ describe('remaining wall slots for table rendering', () => {
     expect(revealedDoraSlots[0]!.stackIndex).toBe(expectedDoraStackIndex);
     expect(revealedDoraSlots[0]!.positionInStack).toBe(WallTileStackPosition.Top);
 
-    const deadWallSlots = kyoku.remainingWallSlots.filter((wallSlot) => wallSlot.isDeadWall);
-    expect(deadWallSlots).toHaveLength(14);
+    expect(kyoku.remainingWallSlots.length).toBe(
+      deal.wallTileIds.length + deal.deadWallTileIds.length,
+    );
+    expect(deal.deadWallTileIds.length).toBe(RIICHI_DEAD_WALL_TILE_COUNT);
   });
 });

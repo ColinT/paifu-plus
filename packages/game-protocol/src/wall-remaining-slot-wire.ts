@@ -6,6 +6,5 @@ export type WallRemainingSlotWire = {
   /** Same as kernel {@link WallTile.stackIndex} (perimeter ring 0..stacksPerSide×4−1). */
   readonly stackIndex: number;
   readonly positionInStack: WallTileStackPosition;
-  readonly isDeadWall: boolean;
   readonly tile: ConcealedTileWire;
 };

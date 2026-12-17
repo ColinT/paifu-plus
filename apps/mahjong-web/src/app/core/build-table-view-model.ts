@@ -180,8 +180,6 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
     handTiles,
     seats,
     latestDiscardOrCall: getLatestDiscardOrCallLocationForKyoku(kyoku),
-    deadWallTiles: kyoku.deadWallTiles,
-    doraIndicatorTileIds: kyoku.doraIndicatorTileIds,
     remainingWallSlots: kyoku.remainingWallSlots,
   };
 }

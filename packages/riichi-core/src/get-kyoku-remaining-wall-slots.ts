@@ -16,14 +16,13 @@ function getWallTileStackPositionForWire(positionInStack: WallTilePosition): Wal
 }
 
 /**
- * Snapshot of {@link Wall.orderedTiles} for table rendering: physical stack + layer,
- * {@link isDeadWall}, and per-tile concealment (`isConcealed` → hidden vs shown tile id).
+ * Snapshot of {@link Wall.orderedTiles} for table rendering: physical stack + layer and per-tile
+ * concealment (`isConcealed` → hidden vs shown tile id).
  */
 export function getKyokuRemainingWallSlotsForViewer(wall: Wall): readonly WallRemainingSlotWire[] {
   return wall.orderedTiles.map((wallTile) => ({
     stackIndex: wallTile.stackIndex,
     positionInStack: getWallTileStackPositionForWire(wallTile.positionInStack),
-    isDeadWall: wallTile.isDeadWall,
     tile: wallTile.isConcealed
       ? { kind: ConcealedTileVisibility.Hidden }
       : { kind: ConcealedTileVisibility.Shown, tileId: wallTile.tileId },

@@ -5,23 +5,19 @@ import {
   computed,
   effect,
   inject,
-  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ConcealedTileVisibility,
   GameActionKind,
   KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
   type GameAction,
   type GameActionMeldTile,
-  type Kyoku,
   type MatchSnapshot,
   type MatchSnapshotHandShown,
-  type WallRemainingSlotWire,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
@@ -201,55 +197,6 @@ export class TablePageComponent implements AfterViewInit {
 
   getTileFaceImageUrl(tileId: TileId): string {
     return `/tiles/${getTileFaceAssetBasename(tileId)}.svg`;
-  }
-
-  readonly isWallDebugOpen = signal(false);
-
-  readonly wallDebugKyoku = computed((): Kyoku | undefined => this.shownMatchHand()?.kyoku);
-
-  readonly concealedTileVisibility = ConcealedTileVisibility;
-
-  toggleWallDebug(): void {
-    this.isWallDebugOpen.update((isOpen) => !isOpen);
-  }
-
-  isDoraIndicatorTile(tileId: TileId, kyoku: Kyoku): boolean {
-    return kyoku.doraIndicatorTileIds.some((indicatorTileId) => indicatorTileId === tileId);
-  }
-
-  getWallSlotTileLabel(wallSlot: WallRemainingSlotWire): string {
-    if (wallSlot.tile.kind === ConcealedTileVisibility.Hidden) {
-      return 'hidden';
-    }
-    return wallSlot.tile.tileId;
-  }
-
-  /** Yonma ring: 17 stacks per compass side (matches PlayCanvas wall pool). */
-  readonly wallStacksPerSide = 17;
-
-  /** Perimeter side in draw order: East → North → West → South (0–3). */
-  getWallStackSideSequence(stackIndex: number): number {
-    return Math.floor(stackIndex / this.wallStacksPerSide);
-  }
-
-  /** `WallTile.stackIndex` mod stacks-per-side (authoring stack along that wall). */
-  getWallStackIndexOnSide(stackIndex: number): number {
-    return stackIndex % this.wallStacksPerSide;
-  }
-
-  getWallStackSideLabel(sideSequence: number): string {
-    switch (sideSequence) {
-      case 0:
-        return 'E';
-      case 1:
-        return 'N';
-      case 2:
-        return 'W';
-      case 3:
-        return 'S';
-      default:
-        return '?';
-    }
   }
 
   readonly statusLine = computed(() => {

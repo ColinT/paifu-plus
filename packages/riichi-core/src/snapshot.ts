@@ -57,8 +57,8 @@ function buildMatchSnapshotHand(
 /**
  * Per-recipient `match_snapshot`: only information that seat (or spectator with null seat) may
  * know — own hand on `hand.concealed`, opponents via hidden `concealedTiles`, open melds via
- * {@link MatchRuleset.getSnapshotMeldForViewer}, wall via `wallRemaining` + redacted
- * `deadWallTiles`. Full authority stays on {@link MatchRecord} / engine state.
+ * {@link MatchRuleset.getSnapshotMeldForViewer}, wall via `wallRemaining` and
+ * `remainingWallSlots`. Full authority stays on {@link MatchRecord} / engine state.
  */
 export function buildMatchSnapshotFromRecord(
   rulesetId: string,
