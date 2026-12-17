@@ -6,7 +6,11 @@ import { createDiscardPondTileFaceMaterial } from './hand-tile-materials.js';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import { getCompassOrderIndexForOriginalSeat } from './original-seat-compass-order.js';
 import { createWallTile3D } from './create-wall-tile-3d.js';
-import { type WallTileMaterials } from './set-wall-tile-materials.js';
+import {
+  setWallTileMaterials,
+  setWallTileMaterialsDeadWallDebugTint,
+  type WallTileMaterials,
+} from './set-wall-tile-materials.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getPerimeterStackIndexForWallSideStack,
@@ -146,13 +150,16 @@ export function createTableWall(
     }
   }
 
-  function clearDoraFace(poolSlot: WallPoolSlot): void {
+  function clearDoraFace(
+    poolSlot: WallPoolSlot,
+    undersideFaceMaterial: StandardMaterial = poolSlot.materials.undersideFaceMaterial,
+  ): void {
     poolSlot.faceMaterial?.destroy();
     poolSlot.faceMaterial = undefined;
     const topFaceRender = poolSlot.topFaceEntity.render;
     if (topFaceRender !== undefined) {
       topFaceRender.meshInstances = [
-        new MeshInstance(sharedDiscardMeshes.topFaceMesh, poolSlot.materials.undersideFaceMaterial),
+        new MeshInstance(sharedDiscardMeshes.topFaceMesh, undersideFaceMaterial),
       ];
     }
     if (poolSlot.isDoraFaceUp) {
@@ -189,6 +196,17 @@ export function createTableWall(
       if (!isRemaining) {
         clearDoraFace(poolSlot);
         continue;
+      }
+
+      const indexInRemaining = drawOrderIndex - tilesDrawnFromLiveWall;
+      const isDeadWallDrawOrderSlot =
+        options.deadWallTileCount > 0 &&
+        indexInRemaining >= options.wallRemaining &&
+        indexInRemaining < options.wallRemaining + options.deadWallTileCount;
+      if (isDeadWallDrawOrderSlot) {
+        setWallTileMaterialsDeadWallDebugTint(poolSlot.materials);
+      } else {
+        setWallTileMaterials(poolSlot.materials);
       }
 
       const perimeterStackIndex = getPerimeterStackIndexForWallSideStack(
