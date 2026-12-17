@@ -12,6 +12,12 @@ export type { MatchTileset } from './match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
+export {
+  OpenCallMeldPreviewContextKind,
+  createAbsentOpenCallMeldPreviewContext,
+  createClaimWindowOpenCallMeldPreviewContext,
+  type OpenCallMeldPreviewContext,
+} from './open-call-meld-preview-context.js';
 export type { MatchOpenCallPolicy } from './match-open-call-policy.js';
 export { OpenCallTilePlacementMode } from './open-call-tile-placement-mode.js';
 export {

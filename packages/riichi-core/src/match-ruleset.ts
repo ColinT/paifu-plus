@@ -12,6 +12,7 @@ import type { MatchTileset } from './match-tileset.js';
 import type { PlayerOpenMeld } from './player-open-meld.js';
 import type { OriginalSeat } from './seats/original-seat.js';
 import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
+import type { OpenCallMeldPreviewContext } from './open-call-meld-preview-context.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
 
 /** Match preset for draw/discard and future full riichi (scoring hooks come in a follow-up PR). */
@@ -60,6 +61,7 @@ export interface MatchRuleset {
     action: MeldFormingTileGameAction,
     candidateTiles: readonly GameActionCandidateTile[],
     existingMelds: readonly PlayerOpenMeld[],
+    meldPreviewContext: OpenCallMeldPreviewContext,
   ): readonly GameActionMeldTile[];
   /**
    * Open meld wire shape for {@link match_snapshot} seats, redacted for `viewerOriginalSeat`

@@ -35,12 +35,19 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);
   },
-  getGameActionMeldTiles(action, candidateTiles, existingMelds) {
+  getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
     return getDrawDiscardGameActionMeldTiles(
       drawDiscardDemoRuleset.tileset.catalog,
       action,
       candidateTiles,
       existingMelds,
+      {
+        tilePlacementMode: LADDER_YONMA_OPEN_CALL_POLICY.tilePlacementMode,
+        meldPreviewContext,
+        getCalledTileSlotIndexForSeatRelation(relation, meldTileCount) {
+          return getStandardCalledTileSlotIndexForSeatRelation(relation, meldTileCount);
+        },
+      },
     );
   },
   getSnapshotMeldForViewer(meld, meldOwnerOriginalSeat, viewerOriginalSeat) {
