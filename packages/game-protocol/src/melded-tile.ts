@@ -21,7 +21,7 @@ export enum MeldedTileOrigin {
 
 /**
  * One tile within a {@link Meld}, tagged with its provenance. A discarded tile was already shown
- * face-up to the table, so it is always a plain {@link TileId}; a hand-origin tile reuses
+ * face-up to the table, and a kakan's added tile is laid face-up too, so both are plain {@link TileId}; a hand-origin tile reuses
  * {@link ConcealedTileWire} so it can be hidden per-viewer (e.g. an ankan kept concealed until the
  * hand wins) or shown, independently of every other tile in the meld.
  */
@@ -33,7 +33,7 @@ export type MeldedTile =
       readonly isTsumogiri: boolean;
       readonly fromSeat: number;
     }
-  | { readonly origin: MeldedTileOrigin.Added; readonly concealedTile: ConcealedTileWire };
+  | { readonly origin: MeldedTileOrigin.Added; readonly tileId: TileId };
 
 export function parseMeldedTile(
   raw: unknown,
@@ -53,6 +53,17 @@ export function parseMeldedTile(
     MeldedTileOrigin,
     originInvalidErrorMessage,
   );
+  if (origin === MeldedTileOrigin.Added) {
+    return {
+      origin,
+      tileId: parseWireTileIdInCatalog(
+        record['tileId'],
+        catalog,
+        invalidTileIdErrorMessage,
+        notInCatalogErrorMessage,
+      ),
+    };
+  }
   if (origin === MeldedTileOrigin.FromDiscard) {
     return {
       origin,

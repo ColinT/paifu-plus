@@ -20,7 +20,7 @@ import {
 } from './table-seat-hand-tuning.js';
 import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
-import { getWallTileLocalEulerAngles, WALL_TILE_STACK_LAYER_STEP } from './wall-placement.js';
+import { WALL_TILE_STACK_LAYER_STEP } from './wall-placement.js';
 
 const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 
@@ -308,18 +308,6 @@ export function getOpenMeldTileLocalEulerAnglesForSeat(
     discardEuler.y + OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES,
     discardEuler.z,
   );
-}
-
-/** Hidden (caramel-up) tile: wall-style pitch flip, plus the same in-plane yaw as a called tile. */
-export function getOpenMeldHiddenTileLocalEulerAnglesForSeat(
-  seatPosition: Vec3,
-  orientation: TableOpenMeldTileOrientation,
-): Vec3 {
-  const wallEuler = getWallTileLocalEulerAngles(seatPosition);
-  if (orientation === TableOpenMeldTileOrientation.FaceUp) {
-    return wallEuler;
-  }
-  return new Vec3(wallEuler.x, wallEuler.y + OPEN_MELD_CALLED_TILE_EXTRA_YAW_DEGREES, wallEuler.z);
 }
 
 export function getOpenMeldTileQuaternionForSeat(

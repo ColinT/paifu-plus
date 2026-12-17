@@ -33,7 +33,7 @@ function fromHandHidden(): unknown {
 function addedShown(tileId: TileId): unknown {
   return {
     origin: MeldedTileOrigin.Added,
-    concealedTile: { kind: ConcealedTileVisibility.Shown, tileId },
+    tileId,
   };
 }
 
@@ -162,7 +162,7 @@ describe('parsePlayer melds', () => {
         },
         {
           origin: MeldedTileOrigin.Added,
-          concealedTile: { kind: ConcealedTileVisibility.Shown, tileId: TileId.Man1 },
+          tileId: TileId.Man1,
         },
       ],
     });

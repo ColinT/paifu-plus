@@ -19,10 +19,10 @@ import {
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import {
   getOpenMeldCaramelUpTileLocalPosition,
-  getOpenMeldHiddenTileLocalEulerAnglesForSeat,
   getOpenMeldTileLocalEulerAnglesForSeat,
   getOpenMeldTileLocalPosition,
 } from './open-meld-placement.js';
+import { getWallTileLocalEulerAngles } from './wall-placement.js';
 import { getNormalHandSizeForRulesetId } from '@paifu/rulesets';
 import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import {
@@ -219,7 +219,7 @@ export function createTableSeatOpenMelds(
         );
     poolSlot.entity.setLocalPosition(localPosition);
     const euler = isHiddenMeldTile(meldTile)
-      ? getOpenMeldHiddenTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation)
+      ? getWallTileLocalEulerAngles(seatPosition)
       : getOpenMeldTileLocalEulerAnglesForSeat(seatPosition, meldTile.orientation);
     poolSlot.entity.setLocalEulerAngles(euler.x, euler.y, euler.z);
   }
