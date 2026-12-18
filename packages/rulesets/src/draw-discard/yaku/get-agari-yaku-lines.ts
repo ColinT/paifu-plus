@@ -4,11 +4,15 @@ import type { ChiitoitsuModeId } from '@paifu/riichi-core';
 import type { AgariYakuChecker } from './agari-yaku-checker.js';
 import { createAgariYakuContext } from './agari-yaku-context.js';
 import { checkAllSimplesYaku } from './check-all-simples-yaku.js';
+import { checkChantaYaku } from './check-chanta-yaku.js';
 import { checkClosedTsumoYaku } from './check-closed-tsumo-yaku.js';
+import { checkJunchanYaku } from './check-junchan-yaku.js';
 import { checkSevenPairsYaku } from './check-seven-pairs-yaku.js';
 
 const PRIMARY_AGARI_YAKU_CHECKERS: readonly AgariYakuChecker[] = [
   checkSevenPairsYaku,
+  checkJunchanYaku,
+  checkChantaYaku,
   checkClosedTsumoYaku,
 ];
 

@@ -122,4 +122,69 @@ describe('agari yaku checkers', () => {
     });
     expect(lines.some((line) => line.yaku === Yaku.SevenPairs)).toBe(true);
   });
+
+  it('detects closed junchan on a terminal-sequence hand with a terminal pair', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man1,
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Man9,
+      TileId.Pin1,
+      TileId.Pin2,
+      TileId.Pin3,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Pin9,
+      TileId.Man9,
+      TileId.Man9,
+    ]);
+    const player = eastPlayer(concealed);
+    const lines = getAgariYakuLines(player, {
+      isTsumo: true,
+      winningTileId: TileId.Man9,
+      chiitoitsuMode: defaultChiitoitsuMode(),
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.Junchan, han: 3 });
+    expect(lines.some((line) => line.yaku === Yaku.Chanta)).toBe(false);
+  });
+
+  it('detects open chanta when honors are present', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man1,
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Pin1,
+      TileId.Pin2,
+      TileId.Pin3,
+      TileId.Sou1,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.HonorSouth,
+      TileId.HonorSouth,
+    ]);
+    const player = eastPlayer(concealed, [
+      {
+        kind: MeldKind.Pon,
+        tiles: [
+          {
+            origin: MeldedTileOrigin.FromDiscard,
+            tileId: TileId.HonorEast,
+            isTsumogiri: false,
+            fromOriginalSeat: OriginalSeat.South,
+          },
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+        ],
+      },
+    ]);
+    const lines = getAgariYakuLines(player, {
+      isTsumo: true,
+      winningTileId: TileId.HonorSouth,
+      chiitoitsuMode: defaultChiitoitsuMode(),
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.Chanta, han: 1 });
+    expect(lines.some((line) => line.yaku === Yaku.Junchan)).toBe(false);
+  });
 });
