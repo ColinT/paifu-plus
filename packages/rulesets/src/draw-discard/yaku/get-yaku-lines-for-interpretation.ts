@@ -17,7 +17,7 @@ function appendDefinitionLineIf(
   }
   lines.push({
     yaku: definition.yaku,
-    han: getHanForAgariYakuDefinition(definition, context, interpretation),
+    han: getHanForAgariYakuDefinition(definition, context),
   });
 }
 

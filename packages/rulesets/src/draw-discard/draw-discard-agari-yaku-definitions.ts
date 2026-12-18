@@ -15,25 +15,25 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
     yaku: Yaku.ThirteenOrphans,
     checker: checkThirteenOrphansYaku,
     closedHan: 13,
-    openHan: 13,
+    openHan: 0,
   },
   {
     yaku: Yaku.SevenPairs,
     checker: checkSevenPairsYaku,
     closedHan: 2,
-    openHan: 2,
+    openHan: 0,
   },
   {
     yaku: Yaku.Ryanpeikou,
     checker: checkRyanpeikouYaku,
     closedHan: 3,
-    openHan: 3,
+    openHan: 0,
   },
   {
     yaku: Yaku.Iipeikou,
     checker: checkIipeikouYaku,
     closedHan: 1,
-    openHan: 1,
+    openHan: 0,
   },
   {
     yaku: Yaku.Junchan,
@@ -51,7 +51,7 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
     yaku: Yaku.ClosedTsumo,
     checker: checkClosedTsumoYaku,
     closedHan: 1,
-    openHan: 1,
+    openHan: 0,
   },
   {
     yaku: Yaku.AllSimples,
