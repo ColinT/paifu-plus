@@ -9,11 +9,7 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 import { isStandardAgari } from './agari/is-standard-agari.js';
-import {
-  getDemoScoreDeltasForRon,
-  getDemoScoreDeltasForTsumo,
-  getDemoWinScoring,
-} from './draw-discard-fixed-win-scoring.js';
+import { selectBestWinningAgariOutcome } from './scoring/select-best-winning-agari-outcome.js';
 
 export function isPlayerAgariOnTsumo(
   player: PlayerState,
@@ -39,17 +35,21 @@ function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSumm
   if (winningTileId === null) {
     throw new Error('tsumo without last drawn tile');
   }
-  const scoring = getDemoWinScoring(player, {
-    isTsumo: true,
-    winningTileId,
-    chiitoitsuMode: state.chiitoitsuMode,
-  });
+  const scoring = selectBestWinningAgariOutcome(
+    state,
+    winner,
+    { isTsumo: true, winningTileId },
+    null,
+  );
   return {
     kind: HandEndKind.Tsumo,
     winner,
     winningTileId,
-    scoreDeltas: getDemoScoreDeltasForTsumo(winner),
-    ...scoring,
+    scoreDeltas: scoring.scoreDeltas,
+    han: scoring.han,
+    fu: scoring.fu,
+    scoreText: scoring.scoreText,
+    yaku: scoring.yaku,
   };
 }
 
@@ -58,19 +58,22 @@ function buildRonHandEnd(
   winner: OriginalSeat,
   lastDiscard: KyokuLastDiscard,
 ): HandEndSummary {
-  const player = state.players[winner];
-  const scoring = getDemoWinScoring(player, {
-    isTsumo: false,
-    winningTileId: lastDiscard.tileId,
-    chiitoitsuMode: state.chiitoitsuMode,
-  });
+  const scoring = selectBestWinningAgariOutcome(
+    state,
+    winner,
+    { isTsumo: false, winningTileId: lastDiscard.tileId },
+    lastDiscard.seat,
+  );
   return {
     kind: HandEndKind.Ron,
     winner,
     loser: lastDiscard.seat,
     winningTileId: lastDiscard.tileId,
-    scoreDeltas: getDemoScoreDeltasForRon(winner, lastDiscard.seat),
-    ...scoring,
+    scoreDeltas: scoring.scoreDeltas,
+    han: scoring.han,
+    fu: scoring.fu,
+    scoreText: scoring.scoreText,
+    yaku: scoring.yaku,
   };
 }
 

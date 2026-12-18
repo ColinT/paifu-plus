@@ -1,0 +1,135 @@
+import type { PlayerOpenMeld } from '@paifu/riichi-core';
+import type { TileId } from '@paifu/tiles';
+import {
+  AGARI_CANONICAL_TILE_IDS_IN_ORDER,
+  getNumberedSuitSequenceTripleAfter,
+} from './agari-canonical-tile-id.js';
+import { buildAgariTileCounts } from './agari-tile-counts.js';
+import { AgariInterpretationKind } from './agari-interpretation-kind.js';
+import type { StandardAgariInterpretation } from './agari-interpretation.js';
+import { AgariMeldGroupKind } from './agari-meld-group-kind.js';
+import type { AgariMeldGroup } from './agari-meld-group.js';
+import { getOpenAgariMeldGroups } from './get-open-agari-meld-groups.js';
+
+function collectConcealedSets(
+  counts: Map<TileId, number>,
+  setsNeeded: number,
+  current: AgariMeldGroup[],
+  results: AgariMeldGroup[][],
+): void {
+  if (setsNeeded === 0) {
+    if (
+      AGARI_CANONICAL_TILE_IDS_IN_ORDER.every(
+        (canonicalTileId) => (counts.get(canonicalTileId) ?? 0) === 0,
+      )
+    ) {
+      results.push([...current]);
+    }
+    return;
+  }
+  let pivotTileId: TileId | null = null;
+  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
+    if ((counts.get(canonicalTileId) ?? 0) > 0) {
+      pivotTileId = canonicalTileId;
+      break;
+    }
+  }
+  if (pivotTileId === null) {
+    return;
+  }
+
+  const pivotCount = counts.get(pivotTileId) ?? 0;
+  if (pivotCount >= 3) {
+    counts.set(pivotTileId, pivotCount - 3);
+    current.push({
+      kind: AgariMeldGroupKind.Triplet,
+      tiles: [pivotTileId, pivotTileId, pivotTileId],
+    });
+    collectConcealedSets(counts, setsNeeded - 1, current, results);
+    current.pop();
+    counts.set(pivotTileId, pivotCount);
+  }
+
+  const sequenceTriple = getNumberedSuitSequenceTripleAfter(pivotTileId);
+  if (sequenceTriple !== null) {
+    const [, middleTileId, endTileId] = sequenceTriple;
+    const middleCount = counts.get(middleTileId) ?? 0;
+    const endCount = counts.get(endTileId) ?? 0;
+    if (pivotCount > 0 && middleCount > 0 && endCount > 0) {
+      counts.set(pivotTileId, pivotCount - 1);
+      counts.set(middleTileId, middleCount - 1);
+      counts.set(endTileId, endCount - 1);
+      current.push({
+        kind: AgariMeldGroupKind.Sequence,
+        tiles: [pivotTileId, middleTileId, endTileId],
+      });
+      collectConcealedSets(counts, setsNeeded - 1, current, results);
+      current.pop();
+      counts.set(pivotTileId, pivotCount);
+      counts.set(middleTileId, middleCount);
+      counts.set(endTileId, endCount);
+    }
+  }
+}
+
+function getStandardInterpretationDedupKey(
+  openMeldGroups: readonly AgariMeldGroup[],
+  pairTileId: TileId,
+  concealedMeldGroups: readonly AgariMeldGroup[],
+): string {
+  function groupKey(group: AgariMeldGroup): string {
+    return `${group.kind}:${group.tiles.join(',')}`;
+  }
+  const openPart = openMeldGroups.map(groupKey).join('|');
+  const concealedPart = concealedMeldGroups.map(groupKey).sort().join('|');
+  return `${openPart}::${pairTileId}::${concealedPart}`;
+}
+
+export function enumerateStandardAgariInterpretations(
+  concealedTileIds: readonly TileId[],
+  extraWinningTileId: TileId | null,
+  melds: readonly PlayerOpenMeld[],
+): readonly StandardAgariInterpretation[] {
+  const openMeldGroups = getOpenAgariMeldGroups(melds);
+  const openMeldCount = openMeldGroups.length;
+  const setsNeeded = 4 - openMeldCount;
+  if (setsNeeded < 0) {
+    return [];
+  }
+
+  const counts = buildAgariTileCounts(concealedTileIds, extraWinningTileId);
+  const interpretations: StandardAgariInterpretation[] = [];
+  const seenKeys = new Set<string>();
+
+  const working = new Map(counts);
+  for (const pairTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
+    const pairCount = working.get(pairTileId) ?? 0;
+    if (pairCount < 2) {
+      continue;
+    }
+    working.set(pairTileId, pairCount - 2);
+    const concealedResults: AgariMeldGroup[][] = [];
+    const scratch = new Map(working);
+    collectConcealedSets(scratch, setsNeeded, [], concealedResults);
+    for (const concealedMeldGroups of concealedResults) {
+      const key = getStandardInterpretationDedupKey(
+        openMeldGroups,
+        pairTileId,
+        concealedMeldGroups,
+      );
+      if (seenKeys.has(key)) {
+        continue;
+      }
+      seenKeys.add(key);
+      interpretations.push({
+        kind: AgariInterpretationKind.Standard,
+        openMeldGroups,
+        pairTileId,
+        concealedMeldGroups,
+      });
+    }
+    working.set(pairTileId, pairCount);
+  }
+
+  return interpretations;
+}

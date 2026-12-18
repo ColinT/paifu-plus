@@ -1,35 +1,33 @@
 import type { HandEndYakuLine } from '@paifu/game-protocol';
-import type { PlayerState, TileId } from '@paifu/riichi-core';
+import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
-import type { AgariYakuChecker } from './agari-yaku-checker.js';
-import { createAgariYakuContext } from './agari-yaku-context.js';
-import { checkAllSimplesYaku } from './check-all-simples-yaku.js';
-import { checkChantaYaku } from './check-chanta-yaku.js';
-import { checkClosedTsumoYaku } from './check-closed-tsumo-yaku.js';
-import { checkJunchanYaku } from './check-junchan-yaku.js';
-import { checkSevenPairsYaku } from './check-seven-pairs-yaku.js';
+import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import {
+  createAgariYakuContext,
+  createAgariYakuContextFromKyoku,
+  type AgariWinParams,
+} from './agari-yaku-context.js';
+import { getYakuLinesForInterpretation } from './get-yaku-lines-for-interpretation.js';
 
-const PRIMARY_AGARI_YAKU_CHECKERS: readonly AgariYakuChecker[] = [
-  checkSevenPairsYaku,
-  checkJunchanYaku,
-  checkChantaYaku,
-  checkClosedTsumoYaku,
-];
-
-function collectYakuFromCheckers(
-  context: ReturnType<typeof createAgariYakuContext>,
-  checkers: readonly AgariYakuChecker[],
-): HandEndYakuLine[] {
-  const lines: HandEndYakuLine[] = [];
-  for (const checker of checkers) {
-    const line = checker(context);
-    if (line !== null) {
-      lines.push(line);
-    }
+/** Best-interpretation yaku only — use {@link selectBestWinningAgariOutcome} for full scoring. */
+export function getAgariYakuLinesForKyoku(
+  kyoku: KyokuState,
+  winnerOriginalSeat: OriginalSeat,
+  winParams: AgariWinParams,
+): readonly HandEndYakuLine[] {
+  const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
+  const interpretations = getAgariInterpretations(
+    context.player,
+    context.extraWinningTileId,
+    context.chiitoitsuMode,
+  );
+  if (interpretations.length === 0) {
+    return [];
   }
-  return lines;
+  return getYakuLinesForInterpretation(context, interpretations[0]!);
 }
 
+/** @deprecated Prefer {@link getAgariYakuLinesForKyoku} or scoring helpers. */
 export function getAgariYakuLines(
   player: PlayerState,
   options: {
@@ -39,12 +37,13 @@ export function getAgariYakuLines(
   },
 ): readonly HandEndYakuLine[] {
   const context = createAgariYakuContext(player, options);
-  const lines = collectYakuFromCheckers(context, PRIMARY_AGARI_YAKU_CHECKERS);
-  if (lines.length === 0) {
-    const tanyao = checkAllSimplesYaku(context);
-    if (tanyao !== null) {
-      lines.push(tanyao);
-    }
+  const interpretations = getAgariInterpretations(
+    player,
+    context.extraWinningTileId,
+    options.chiitoitsuMode,
+  );
+  if (interpretations.length === 0) {
+    return [];
   }
-  return lines;
+  return getYakuLinesForInterpretation(context, interpretations[0]!);
 }

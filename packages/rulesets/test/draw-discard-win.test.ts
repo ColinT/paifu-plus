@@ -5,6 +5,7 @@ import {
   KyokuTurnPhase,
   MeldKind,
   MeldedTileOrigin,
+  Yaku,
 } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import {
@@ -84,7 +85,7 @@ function buildTsumoReadyState(): KyokuState {
 }
 
 describe('draw-discard wins', () => {
-  it('ends the hand on tsumo with fixed demo scoring', () => {
+  it('ends the hand on tsumo with table scoring', () => {
     const state = buildTsumoReadyState();
     const ended = applyTsumoWin(state, OriginalSeat.East);
     expect(ended.phase).toBe(KyokuTurnPhase.Ended);
@@ -92,7 +93,8 @@ describe('draw-discard wins', () => {
       throw new Error('expected ended phase');
     }
     expect(ended.handEnd.kind).toBe(HandEndKind.Tsumo);
-    expect(ended.handEnd.scoreText).toBe('3900 all');
+    expect(ended.handEnd.scoreText).toBe('40符1飜700点∀');
+    expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(true);
     expect(ended.handEnd.yaku.length).toBeGreaterThan(0);
     expect(ended.handEnd.scoreDeltas.reduce((sum, delta) => sum + delta, 0)).toBe(0);
   });
