@@ -29,3 +29,16 @@ export function createAgariYakuContext(
     chiitoitsuMode: options.chiitoitsuMode,
   };
 }
+
+export function getAgariHandTileIds(context: AgariYakuContext): readonly TileId[] {
+  const tileIds: TileId[] = [...context.player.concealedTileIds];
+  if (context.extraWinningTileId !== null && !tileIds.includes(context.extraWinningTileId)) {
+    tileIds.push(context.extraWinningTileId);
+  }
+  for (const meld of context.player.melds) {
+    for (const meldTile of meld.tiles) {
+      tileIds.push(meldTile.tileId);
+    }
+  }
+  return tileIds;
+}
