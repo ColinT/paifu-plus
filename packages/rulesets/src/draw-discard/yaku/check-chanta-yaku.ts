@@ -5,14 +5,15 @@ import {
   getAllMeldGroupsForStandardInterpretation,
 } from '../agari/get-standard-interpretation-meld-groups.js';
 import { isHonorAgariTile, isTerminalOrHonorAgariTile } from '../agari/agari-tile-sets.js';
-import type { AgariYakuCheckerForKind } from './agari-yaku-checker.js';
+import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
 import { getAgariHandTileIds } from './agari-yaku-context.js';
 
 /** 混全帯幺九 — requires at least one honor; same per-group shape rules as junchan (legacy paifu-plus). */
-export const checkChantaYaku: AgariYakuCheckerForKind<AgariInterpretationKind.Standard> = (
-  context,
-  interpretation,
-): boolean => {
+export function checkChantaYaku(params: AgariYakuCheckerParams): boolean {
+  const { context, interpretation } = params;
+  if (interpretation.kind !== AgariInterpretationKind.Standard) {
+    return false;
+  }
   const handTileIds = getAgariHandTileIds(context);
   const allGroups = getAllMeldGroupsForStandardInterpretation(interpretation);
 
@@ -33,4 +34,4 @@ export const checkChantaYaku: AgariYakuCheckerForKind<AgariInterpretationKind.St
     return false;
   }
   return true;
-};
+}

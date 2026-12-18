@@ -1,5 +1,4 @@
 import { Yaku } from '@paifu/game-protocol';
-import { AgariInterpretationKind } from './agari/agari-interpretation-kind.js';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { checkAllSimplesYaku } from './yaku/check-all-simples-yaku.js';
 import { checkChantaYaku } from './yaku/check-chanta-yaku.js';
@@ -14,61 +13,49 @@ import { checkThirteenOrphansYaku } from './yaku/check-thirteen-orphans-yaku.js'
 export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
   {
     yaku: Yaku.ThirteenOrphans,
-    checker: ({ context, interpretation }) =>
-      interpretation.kind === AgariInterpretationKind.ThirteenOrphans &&
-      checkThirteenOrphansYaku(context, interpretation),
+    checker: checkThirteenOrphansYaku,
     closedHan: 13,
     openHan: 13,
   },
   {
     yaku: Yaku.SevenPairs,
-    checker: ({ context, interpretation }) =>
-      interpretation.kind === AgariInterpretationKind.SevenPairs &&
-      checkSevenPairsYaku(context, interpretation),
+    checker: checkSevenPairsYaku,
     closedHan: 2,
     openHan: 2,
   },
   {
     yaku: Yaku.Ryanpeikou,
-    checker: ({ context, interpretation }) =>
-      interpretation.kind === AgariInterpretationKind.Standard &&
-      checkRyanpeikouYaku(context, interpretation),
+    checker: checkRyanpeikouYaku,
     closedHan: 3,
     openHan: 3,
   },
   {
     yaku: Yaku.Iipeikou,
-    checker: ({ context, interpretation }) =>
-      interpretation.kind === AgariInterpretationKind.Standard &&
-      checkIipeikouYaku(context, interpretation),
+    checker: checkIipeikouYaku,
     closedHan: 1,
     openHan: 1,
   },
   {
     yaku: Yaku.Junchan,
-    checker: ({ context, interpretation }) =>
-      interpretation.kind === AgariInterpretationKind.Standard &&
-      checkJunchanYaku(context, interpretation),
+    checker: checkJunchanYaku,
     closedHan: 3,
     openHan: 2,
   },
   {
     yaku: Yaku.Chanta,
-    checker: ({ context, interpretation }) =>
-      interpretation.kind === AgariInterpretationKind.Standard &&
-      checkChantaYaku(context, interpretation),
+    checker: checkChantaYaku,
     closedHan: 2,
     openHan: 1,
   },
   {
     yaku: Yaku.ClosedTsumo,
-    checker: ({ context, interpretation }) => checkClosedTsumoYaku(context, interpretation),
+    checker: checkClosedTsumoYaku,
     closedHan: 1,
     openHan: 1,
   },
   {
     yaku: Yaku.AllSimples,
-    checker: ({ context, interpretation }) => checkAllSimplesYaku(context, interpretation),
+    checker: checkAllSimplesYaku,
     closedHan: 1,
     openHan: 1,
   },

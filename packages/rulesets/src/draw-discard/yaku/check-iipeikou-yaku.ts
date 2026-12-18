@@ -2,7 +2,7 @@ import type { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
-import type { AgariYakuCheckerForKind } from './agari-yaku-checker.js';
+import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
 
 function getConcealedSequenceKey(tiles: readonly TileId[]): string {
   return tiles.join(',');
@@ -27,12 +27,13 @@ function countDuplicateConcealedSequencePairs(interpretation: StandardAgariInter
   return pairs;
 }
 
-export const checkIipeikouYaku: AgariYakuCheckerForKind<AgariInterpretationKind.Standard> = (
-  context,
-  interpretation,
-): boolean => {
+export function checkIipeikouYaku(params: AgariYakuCheckerParams): boolean {
+  const { context, interpretation } = params;
+  if (interpretation.kind !== AgariInterpretationKind.Standard) {
+    return false;
+  }
   if (context.player.melds.length > 0) {
     return false;
   }
   return countDuplicateConcealedSequencePairs(interpretation) === 1;
-};
+}

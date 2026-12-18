@@ -1,7 +1,8 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import type { AgariYakuCheckerAnyKind } from './agari-yaku-checker.js';
+import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
 
-export const checkClosedTsumoYaku: AgariYakuCheckerAnyKind = (context, interpretation): boolean => {
+export function checkClosedTsumoYaku(params: AgariYakuCheckerParams): boolean {
+  const { context, interpretation } = params;
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
     return false;
   }
@@ -9,4 +10,4 @@ export const checkClosedTsumoYaku: AgariYakuCheckerAnyKind = (context, interpret
     return false;
   }
   return true;
-};
+}
