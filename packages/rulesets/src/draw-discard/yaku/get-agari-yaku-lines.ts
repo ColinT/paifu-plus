@@ -2,6 +2,7 @@ import type { HandEndYakuLine } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import { drawDiscardDemoRuleset } from '../draw-discard-ruleset.js';
 import {
   createAgariYakuContext,
   createAgariYakuContextFromKyoku,
@@ -24,7 +25,11 @@ export function getAgariYakuLinesForKyoku(
   if (interpretations.length === 0) {
     return [];
   }
-  return getYakuLinesForInterpretation(context, interpretations[0]!);
+  return getYakuLinesForInterpretation(
+    drawDiscardDemoRuleset.agariYakuDefinitions,
+    context,
+    interpretations[0]!,
+  );
 }
 
 /** @deprecated Prefer {@link getAgariYakuLinesForKyoku} or scoring helpers. */
@@ -45,5 +50,9 @@ export function getAgariYakuLines(
   if (interpretations.length === 0) {
     return [];
   }
-  return getYakuLinesForInterpretation(context, interpretations[0]!);
+  return getYakuLinesForInterpretation(
+    drawDiscardDemoRuleset.agariYakuDefinitions,
+    context,
+    interpretations[0]!,
+  );
 }

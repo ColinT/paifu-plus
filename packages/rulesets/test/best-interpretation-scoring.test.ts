@@ -10,6 +10,7 @@ import {
   type KyokuState,
 } from '@paifu/riichi-core';
 import { KyokuTurnPhase } from '@paifu/game-protocol';
+import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { selectBestWinningAgariOutcome } from '../src/draw-discard/scoring/select-best-winning-agari-outcome.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -77,6 +78,7 @@ describe('selectBestWinningAgariOutcome', () => {
       isMenzen: true,
     }));
     const outcome = selectBestWinningAgariOutcome(
+      drawDiscardDemoRuleset,
       baseKyoku(players),
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.Sou7 },
@@ -120,6 +122,7 @@ describe('selectBestWinningAgariOutcome', () => {
       isMenzen: true,
     }));
     const outcome = selectBestWinningAgariOutcome(
+      drawDiscardDemoRuleset,
       baseKyoku(players),
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.HonorChun },

@@ -10,6 +10,7 @@ import {
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
+import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { getYakuLinesForInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-interpretation.js';
 
 function eastPlayer(concealedTileIds: readonly TileId[], melds: [] = []) {
@@ -47,7 +48,13 @@ function yakuAcrossInterpretations(
   );
   const lines = [];
   for (const interpretation of interpretations) {
-    lines.push(...getYakuLinesForInterpretation(context, interpretation));
+    lines.push(
+      ...getYakuLinesForInterpretation(
+        drawDiscardDemoRuleset.agariYakuDefinitions,
+        context,
+        interpretation,
+      ),
+    );
   }
   return lines;
 }

@@ -5,6 +5,7 @@ import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import {
   createAgariYakuContextFromKyoku,
   getAgariHandTileIds,
@@ -53,6 +54,7 @@ function countYakumanFromYakuLines(yakuLines: readonly HandEndYakuLine[]): numbe
 }
 
 function scoreOutcomeForInterpretation(
+  ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winParams: AgariWinParams,
@@ -61,7 +63,11 @@ function scoreOutcomeForInterpretation(
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
   const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
   const handTileIds = getAgariHandTileIds(context);
-  const baseYaku = getYakuLinesForInterpretation(context, interpretation);
+  const baseYaku = getYakuLinesForInterpretation(
+    ruleset.agariYakuDefinitions,
+    context,
+    interpretation,
+  );
   const doraHan = countDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
   const yaku = appendDoraYakuLines(baseYaku, doraHan);
   const han = sumHanFromYakuLines(yaku);
@@ -89,6 +95,7 @@ function scoreOutcomeForInterpretation(
 }
 
 export function selectBestWinningAgariOutcome(
+  ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winParams: AgariWinParams,
@@ -108,6 +115,7 @@ export function selectBestWinningAgariOutcome(
   let bestWinnerGain = -1;
   for (const interpretation of interpretations) {
     const scored = scoreOutcomeForInterpretation(
+      ruleset,
       kyoku,
       winnerOriginalSeat,
       winParams,

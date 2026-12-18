@@ -5,6 +5,7 @@ import {
   type MatchRuleset,
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
+import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './draw-discard-agari-yaku-definitions.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
@@ -13,13 +14,18 @@ import {
   DRAW_DISCARD_DEMO_WALL_POLICY,
   isStandardRiichiKanDoraIndicatorRevealedForKan,
 } from './draw-discard-ruleset-wall-policy.js';
+import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
 const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
 const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
-/** One-kyoku draw/discard with chi, pon, and fixed-payment tsumo / ron wins (no riichi scoring yet). */
-export const drawDiscardDemoRuleset: MatchRuleset = {
+export type DrawDiscardRuleset = MatchRuleset & {
+  readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
+};
+
+/** One-kyoku draw/discard with chi, pon, and table-scored tsumo / ron wins. */
+export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   id: RulesetId.DrawDiscardDemo,
   tileset: ladderYonmaDrawDiscardTileset(),
   seatCount: 4,
@@ -32,6 +38,7 @@ export const drawDiscardDemoRuleset: MatchRuleset = {
   wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
   isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
+  agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);
   },

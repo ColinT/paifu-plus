@@ -9,6 +9,7 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 import { isStandardAgari } from './agari/is-standard-agari.js';
+import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
 import { selectBestWinningAgariOutcome } from './scoring/select-best-winning-agari-outcome.js';
 
 export function isPlayerAgariOnTsumo(
@@ -36,6 +37,7 @@ function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSumm
     throw new Error('tsumo without last drawn tile');
   }
   const scoring = selectBestWinningAgariOutcome(
+    drawDiscardDemoRuleset,
     state,
     winner,
     { isTsumo: true, winningTileId },
@@ -59,6 +61,7 @@ function buildRonHandEnd(
   lastDiscard: KyokuLastDiscard,
 ): HandEndSummary {
   const scoring = selectBestWinningAgariOutcome(
+    drawDiscardDemoRuleset,
     state,
     winner,
     { isTsumo: false, winningTileId: lastDiscard.tileId },
