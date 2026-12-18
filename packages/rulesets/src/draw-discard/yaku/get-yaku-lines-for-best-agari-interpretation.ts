@@ -1,0 +1,52 @@
+import type { HandEndYakuLine } from '@paifu/game-protocol';
+import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
+import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import { selectBestWinningAgariOutcome } from '../scoring/select-best-winning-agari-outcome.js';
+import { sumHanFromYakuLines } from '../scoring/sum-han-from-yaku-lines.js';
+import type { AgariYakuContext, AgariWinParams } from './agari-yaku-context.js';
+import { getYakuLinesForInterpretation } from './get-yaku-lines-for-interpretation.js';
+
+/** Full table score (han, fu, dora, payments) — same interpretation as {@link applyTsumoWin} / ron hand-end. */
+export function getYakuLinesForBestScoredAgariInterpretation(
+  ruleset: DrawDiscardRuleset,
+  kyoku: KyokuState,
+  winnerOriginalSeat: OriginalSeat,
+  winParams: AgariWinParams,
+  loser: OriginalSeat | null,
+): readonly HandEndYakuLine[] {
+  return selectBestWinningAgariOutcome(ruleset, kyoku, winnerOriginalSeat, winParams, loser).yaku;
+}
+
+/**
+ * Yaku for the interpretation with the highest yaku-line han total (no fu/dora/payment table).
+ * Use {@link getYakuLinesForBestScoredAgariInterpretation} when kyoku state is available.
+ */
+export function getYakuLinesForHighestHanAgariInterpretation(
+  agariYakuDefinitions: DrawDiscardRuleset['agariYakuDefinitions'],
+  context: AgariYakuContext,
+  interpretations: readonly AgariInterpretation[],
+): readonly HandEndYakuLine[] {
+  let bestLines: HandEndYakuLine[] = [];
+  let bestHan = -1;
+  for (const interpretation of interpretations) {
+    const lines = getYakuLinesForInterpretation(agariYakuDefinitions, context, interpretation);
+    const han = sumHanFromYakuLines(lines);
+    if (han > bestHan) {
+      bestHan = han;
+      bestLines = [...lines];
+    }
+  }
+  return bestLines;
+}
+
+export function getAgariInterpretationsForContext(
+  context: AgariYakuContext,
+): readonly AgariInterpretation[] {
+  return getAgariInterpretations(
+    context.player,
+    context.extraWinningTileId,
+    context.chiitoitsuMode,
+  );
+}
