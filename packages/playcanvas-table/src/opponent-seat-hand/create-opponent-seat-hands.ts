@@ -33,12 +33,25 @@ import { getCompassSeatWorldPosition } from '../table-world-layout.js';
 import type { TableSeatConcealedSlot } from '../table-seat-concealed-slot.js';
 import type { TableSeatView } from '../table-view-model.js';
 import type { TileMoveAnimator } from '../tile-move-animator.js';
-import { getWallTileLocalPosition, WallTileLayer } from '../wall-placement.js';
+import {
+  createFallbackOpponentDrawFlyInWallOrigin,
+  OpponentDrawFlyInWallOriginKind,
+  type OpponentDrawFlyInWallOrigin,
+} from '../opponent-draw-fly-in-wall-origin.js';
+import {
+  getWallDrawFlyInFromLocalPositionInSeatAnchor,
+  getWallTileLocalPosition,
+  WallTileLayer,
+} from '../wall-placement.js';
 
 /** Drawn tiles fly in from the near wall stack over this long, instead of snapping in. */
 const DRAWN_TILE_FLY_IN_DURATION_SECONDS = 0.45;
-/** Draws come from the seat's own closest wall stack (stack 0, top layer). */
+/** Fallback draw origin when the previous snapshot has no wall diff (stack 0 top on the drawing seat wall). */
 const DRAW_SOURCE_WALL_STACK_INDEX = 0;
+
+export type SetSeatHandsOptions = {
+  readonly opponentDrawFlyInWallOrigin: OpponentDrawFlyInWallOrigin;
+};
 
 type SeatHandPreviousSnapshot = {
   concealedCount: number;
@@ -60,6 +73,7 @@ export type OpponentSeatHandsSetup = {
     seats: readonly TableSeatView[],
     rulesetId: string,
     opponentTedashiAnimationSeed: string,
+    options?: SetSeatHandsOptions,
   ) => readonly OpponentDiscardFlyIn[];
   readonly destroy: () => void;
 };
@@ -314,11 +328,26 @@ export function createOpponentSeatHands(
     });
   }
 
+  function getDrawFlyInFromLocalPosition(
+    seatPosition: Vec3,
+    opponentDrawFlyInWallOrigin: OpponentDrawFlyInWallOrigin,
+  ): Vec3 {
+    if (opponentDrawFlyInWallOrigin.kind === OpponentDrawFlyInWallOriginKind.FromInferredRemoval) {
+      return getWallDrawFlyInFromLocalPositionInSeatAnchor(
+        seatPosition,
+        opponentDrawFlyInWallOrigin.removal.perimeterStackIndex,
+        opponentDrawFlyInWallOrigin.removal.positionInStack,
+      );
+    }
+    return getWallTileLocalPosition(seatPosition, DRAW_SOURCE_WALL_STACK_INDEX, WallTileLayer.Top);
+  }
+
   function syncOpponentConcealedHandTiles(options: {
     readonly seat: TableSeatView;
     readonly seatPosition: Vec3;
     readonly normalHandSize: number;
     readonly snapshotLayout: OpponentSeatHandSnapshotLayout;
+    readonly opponentDrawFlyInWallOrigin: OpponentDrawFlyInWallOrigin;
   }): void {
     const originalSeat = options.seat.originalSeat;
     const { placement, isTsumoLayoutForPlacement, isGapCollapseInProgress } =
@@ -342,10 +371,9 @@ export function createOpponentSeatHands(
       }
       syncSlotTexture(poolSlot);
       if (!wasAlreadyInHand && placement.kind === SeatHandLayoutKind.Normal) {
-        const drawFromLocalPosition = getWallTileLocalPosition(
+        const drawFromLocalPosition = getDrawFlyInFromLocalPosition(
           options.seatPosition,
-          DRAW_SOURCE_WALL_STACK_INDEX,
-          WallTileLayer.Top,
+          options.opponentDrawFlyInWallOrigin,
         );
         tileMoveAnimator.animateEntityIn(
           poolSlot.entity,
@@ -360,7 +388,11 @@ export function createOpponentSeatHands(
     seats: readonly TableSeatView[],
     rulesetId: string,
     opponentTedashiAnimationSeed: string,
+    setSeatHandsOptions?: SetSeatHandsOptions,
   ): readonly OpponentDiscardFlyIn[] {
+    const opponentDrawFlyInWallOrigin =
+      setSeatHandsOptions?.opponentDrawFlyInWallOrigin ??
+      createFallbackOpponentDrawFlyInWallOrigin();
     tedashiGapAnimations.setSeatsForGapAnimation(seats);
     const normalHandSize = getNormalHandSizeForRulesetId(rulesetId);
     lastNormalHandSize = normalHandSize;
@@ -408,6 +440,7 @@ export function createOpponentSeatHands(
         seatPosition,
         normalHandSize,
         snapshotLayout,
+        opponentDrawFlyInWallOrigin,
       });
       disableHandPoolSlotsPastConcealedCount(originalSeat, concealedTileCount);
 

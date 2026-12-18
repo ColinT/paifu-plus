@@ -17,7 +17,12 @@ import {
   Mouse,
   ElementInput,
 } from 'playcanvas';
-import { getTileDisplayLabel, type OriginalSeat, TileId } from '@paifu/game-protocol';
+import {
+  getTileDisplayLabel,
+  type KyokuWall,
+  type OriginalSeat,
+  TileId,
+} from '@paifu/game-protocol';
 import { BehaviorSubject, combineLatest, from, map, startWith, type Subscription } from 'rxjs';
 import { createHandScreenUi } from './create-hand-screen-ui.js';
 import { createTableCompassSeatAnchors } from './create-table-compass-seats.js';
@@ -47,6 +52,7 @@ import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createTileMoveAnimator } from './tile-move-animator.js';
+import { createOpponentDrawFlyInWallOriginFromWallSnapshots } from './opponent-draw-fly-in-wall-origin.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -120,6 +126,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
   });
 
   let hoveredHandTileIndex: number | undefined;
+  let previousKyokuWall: KyokuWall | null = null;
 
   const animationClock = createAnimationClock(app);
   const tileMoveAnimator = createTileMoveAnimator(animationClock);
@@ -195,11 +202,17 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.wall.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallView({ wall: viewModel.wall });
+    const opponentDrawFlyInWallOrigin = createOpponentDrawFlyInWallOriginFromWallSnapshots(
+      previousKyokuWall,
+      viewModel.wall,
+    );
     const opponentDiscardFlyIns = seatHands.setSeatHands(
       viewModel.seats,
       viewModel.rulesetId,
       viewModel.opponentTedashiAnimationSeed,
+      { opponentDrawFlyInWallOrigin },
     );
+    previousKyokuWall = viewModel.wall;
     discardPonds.setSeatDiscards(viewModel.seats, opponentDiscardFlyIns);
     seatOpenMelds.setAllSeatsOpenMelds(viewModel.seats, viewModel.rulesetId);
     // Resolved after both pools update above, since the anchor may point at either one.

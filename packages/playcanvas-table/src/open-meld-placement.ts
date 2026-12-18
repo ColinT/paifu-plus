@@ -20,6 +20,7 @@ import {
 } from './table-seat-hand-tuning.js';
 import { getTableOpenMeldTuningValues, TableOpenMeldTuningKey } from './table-open-meld-tuning.js';
 import { TableOpenMeldTileOrientation } from './table-view-model.js';
+import { WALL_TILE_STACK_LAYER_STEP } from './wall-placement.js';
 
 const OPEN_MELD_GAP_BEYOND_HAND_ROW = DISCARD_TILE_PITCH_ALONG_ROW * 0.4;
 
@@ -272,6 +273,26 @@ export function getOpenMeldTileLocalPosition(
     getDiscardPondTileFeltLocalY(seatPosition.y),
     center.z - seatPosition.z,
   );
+}
+
+/** Local position for a pitch-flipped open meld tile (caramel side on felt), matching wall face-down Y. */
+export function getOpenMeldCaramelUpTileLocalPosition(
+  seatPosition: Vec3,
+  originalSeat: OriginalSeat,
+  meld: TableOpenMeld,
+  tileIndexInMeld: number,
+  earlierCalledMeldsInSeat: readonly TableOpenMeld[],
+  normalHandSize: number,
+): Vec3 {
+  const faceUpOnFelt = getOpenMeldTileLocalPosition(
+    seatPosition,
+    originalSeat,
+    meld,
+    tileIndexInMeld,
+    earlierCalledMeldsInSeat,
+    normalHandSize,
+  );
+  return new Vec3(faceUpOnFelt.x, faceUpOnFelt.y + WALL_TILE_STACK_LAYER_STEP, faceUpOnFelt.z);
 }
 
 export function getOpenMeldTileLocalEulerAnglesForSeat(

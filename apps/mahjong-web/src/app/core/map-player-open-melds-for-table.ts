@@ -7,6 +7,7 @@ import {
   type Player,
 } from '@paifu/game-protocol';
 import {
+  TableOpenMeldTileFace,
   TableOpenMeldTileOrientation,
   type TableOpenMeld,
   type TableOpenMeldTile,
@@ -23,19 +24,30 @@ function getTableOpenMeldTileOrientation(
   return TableOpenMeldTileOrientation.FaceUp;
 }
 
+type NonAddedMeldedTile = Exclude<MeldedTile, { origin: MeldedTileOrigin.Added }>;
+
+/** The wire parser already rejects an added tile outside a kakan's 4th slot, so this is a broken-validation guard. */
+function getNonAddedMeldedTileOrThrow(meldedTile: MeldedTile): NonAddedMeldedTile {
+  if (meldedTile.origin === MeldedTileOrigin.Added) {
+    throw new Error('meld tile must not be added here; the wire parser should have rejected this');
+  }
+  return meldedTile;
+}
+
 /**
  * A from-discard tile was already shown face-up to the table before being called, so it always
- * has a real identity. A from-hand/added tile renders face-down with no `tileId` when this
- * viewer doesn't know it (wire-hidden) — the tile is still physically on the table (e.g. an
- * opponent's concealed ankan, set aside face-down), just without a texture to put on it.
+ * has a real identity. A from-hand tile renders face-down with no `tileId` when this viewer
+ * doesn't know it (wire-hidden) — the tile is still physically on the table (e.g. an opponent's
+ * concealed ankan, set aside face-down), just without a texture to put on it. A kakan's added
+ * tile is always shown and is mapped separately.
  */
 function getTableOpenMeldTileForMeldedTile(
-  meldedTile: MeldedTile,
+  meldedTile: NonAddedMeldedTile,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeldTile {
   if (meldedTile.origin === MeldedTileOrigin.FromDiscard) {
     return {
-      isFaceDown: false,
+      face: TableOpenMeldTileFace.Shown,
       tileId: meldedTile.tileId,
       orientation: getTableOpenMeldTileOrientation(true, tilePlacementMode),
       isTsumogiri: meldedTile.isTsumogiri,
@@ -44,10 +56,14 @@ function getTableOpenMeldTileForMeldedTile(
   }
   const orientation = getTableOpenMeldTileOrientation(false, tilePlacementMode);
   if (meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return { isFaceDown: true, orientation, isAddedBesideCalledTile: false };
+    return {
+      face: TableOpenMeldTileFace.Hidden,
+      orientation,
+      isAddedBesideCalledTile: false,
+    };
   }
   return {
-    isFaceDown: false,
+    face: TableOpenMeldTileFace.Shown,
     tileId: meldedTile.concealedTile.tileId,
     orientation,
     isTsumogiri: false,
@@ -56,25 +72,25 @@ function getTableOpenMeldTileForMeldedTile(
 }
 
 /**
- * Ankan's two outer tiles are conventionally shown face-down, rotated sideways, regardless of the
- * ruleset's open-call tile-placement mode — there is no called tile to key off of (ankan is
- * self-declared from the concealed hand), this is a fixed concealed-kan convention. An inner tile
- * this viewer doesn't know (wire-hidden) also renders face-down, same as a wire-hidden tile
- * anywhere else — it just keeps the inner, unrotated pose rather than the outer convention's.
+ * Ankan lays out as a normal open-meld row (no called-tile in-plane rotation). Concealed tiles —
+ * catalog-sorted outers and any wire-hidden inners — render face-down with caramel side up on the
+ * felt, same convention as wall tiles.
  */
 function getTableOpenMeldTileForAnkanTile(
   meldedTile: Extract<MeldedTile, { origin: MeldedTileOrigin.FromHand }>,
   tileIndex: number,
 ): TableOpenMeldTile {
+  const orientation = TableOpenMeldTileOrientation.FaceUp;
   const isOuterTile = tileIndex === 0 || tileIndex === 3;
-  const orientation = isOuterTile
-    ? TableOpenMeldTileOrientation.CalledInPlane
-    : TableOpenMeldTileOrientation.FaceUp;
   if (isOuterTile || meldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden) {
-    return { isFaceDown: true, orientation, isAddedBesideCalledTile: false };
+    return {
+      face: TableOpenMeldTileFace.Hidden,
+      orientation,
+      isAddedBesideCalledTile: false,
+    };
   }
   return {
-    isFaceDown: false,
+    face: TableOpenMeldTileFace.Shown,
     tileId: meldedTile.concealedTile.tileId,
     orientation,
     isTsumogiri: false,
@@ -92,7 +108,7 @@ function mapChiPonOrDaiminkanMeldToTableOpenMeld(
   tilePlacementMode: OpenCallTilePlacementMode,
 ): TableOpenMeld {
   const tiles = meld.tiles.map((meldedTile) =>
-    getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode),
+    getTableOpenMeldTileForMeldedTile(getNonAddedMeldedTileOrThrow(meldedTile), tilePlacementMode),
   );
   return { kind: meld.kind, tiles };
 }
@@ -138,7 +154,12 @@ function mapKakanMeldToTableOpenMeld(
   }
   const ponTiles = meld.tiles
     .slice(0, 3)
-    .map((meldedTile) => getTableOpenMeldTileForMeldedTile(meldedTile, tilePlacementMode));
+    .map((meldedTile) =>
+      getTableOpenMeldTileForMeldedTile(
+        getNonAddedMeldedTileOrThrow(meldedTile),
+        tilePlacementMode,
+      ),
+    );
   const addedMeldedTile = meld.tiles[3]!;
   if (addedMeldedTile.origin !== MeldedTileOrigin.Added) {
     throw new Error(
@@ -146,16 +167,13 @@ function mapKakanMeldToTableOpenMeld(
     );
   }
   const calledTile = ponTiles[calledIndex]!;
-  const addedTile: TableOpenMeldTile =
-    addedMeldedTile.concealedTile.kind === ConcealedTileVisibility.Hidden
-      ? { isFaceDown: true, orientation: calledTile.orientation, isAddedBesideCalledTile: true }
-      : {
-          isFaceDown: false,
-          tileId: addedMeldedTile.concealedTile.tileId,
-          orientation: calledTile.orientation,
-          isTsumogiri: false,
-          isAddedBesideCalledTile: true,
-        };
+  const addedTile: TableOpenMeldTile = {
+    face: TableOpenMeldTileFace.Shown,
+    tileId: addedMeldedTile.tileId,
+    orientation: calledTile.orientation,
+    isTsumogiri: false,
+    isAddedBesideCalledTile: true,
+  };
   return { kind: meld.kind, tiles: [...ponTiles, addedTile] };
 }
 

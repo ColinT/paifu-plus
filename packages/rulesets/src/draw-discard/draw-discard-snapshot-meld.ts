@@ -25,6 +25,9 @@ function getSnapshotMeldedTileAlwaysShown(tile: PlayerMeldedTile): MeldedTile {
       fromSeat: originalSeatOrdinal(tile.fromOriginalSeat),
     };
   }
+  if (tile.origin === MeldedTileOrigin.Added) {
+    return { origin: tile.origin, tileId: tile.tileId };
+  }
   return {
     origin: tile.origin,
     concealedTile: getShownConcealedTile(tile.tileId),

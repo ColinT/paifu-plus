@@ -9,6 +9,7 @@ import {
 import type { TileId } from '@paifu/tiles';
 import type { TileCatalog } from './tile-catalog.js';
 import type { KyokuState } from './kyoku-state.js';
+import type { OpenCallMeldPreviewContext } from './open-call-meld-preview-context.js';
 import type { MatchRuleset } from './match-ruleset.js';
 import type { PlayerOpenMeld } from './player-open-meld.js';
 import type { OriginalSeat } from './seats/original-seat.js';
@@ -214,9 +215,15 @@ export function tileGameActionToGameActionWithMeldTiles(
   ruleset: MatchRuleset,
   candidateTiles: readonly GameActionCandidateTile[],
   existingMelds: readonly PlayerOpenMeld[],
+  meldPreviewContext: OpenCallMeldPreviewContext,
 ): GameAction {
   return {
     kind: action.kind,
-    tiles: ruleset.getGameActionMeldTiles(action, candidateTiles, existingMelds),
+    tiles: ruleset.getGameActionMeldTiles(
+      action,
+      candidateTiles,
+      existingMelds,
+      meldPreviewContext,
+    ),
   };
 }

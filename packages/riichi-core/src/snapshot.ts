@@ -20,6 +20,10 @@ import {
   type OriginalSeat,
 } from './seats/original-seat.js';
 import { MatchSeatBindingKind, type MatchSeatBindings } from './match-seat-binding.js';
+import {
+  createAbsentOpenCallMeldPreviewContext,
+  createClaimWindowOpenCallMeldPreviewContext,
+} from './open-call-meld-preview-context.js';
 import type { MatchRuleset } from './match-ruleset.js';
 import {
   getGameActionCandidateTilesForSeat,
@@ -130,9 +134,19 @@ export function buildMatchSnapshotFromRecord(
     const tileActions = engine.legalTileActions(record, viewerOriginalSeat, ruleset);
     const candidateTiles = getGameActionCandidateTilesForSeat(kyoku, viewerOriginalSeat);
     const existingMelds = kyoku.players[viewerOriginalSeat].melds;
+    const meldPreviewContext =
+      kyoku.phase === KyokuTurnPhase.ClaimWindow
+        ? createClaimWindowOpenCallMeldPreviewContext(viewerOriginalSeat, kyoku.lastDiscard.seat)
+        : createAbsentOpenCallMeldPreviewContext();
     legalActions = tileActions.map((action) =>
       isMeldFormingTileGameAction(action)
-        ? tileGameActionToGameActionWithMeldTiles(action, ruleset, candidateTiles, existingMelds)
+        ? tileGameActionToGameActionWithMeldTiles(
+            action,
+            ruleset,
+            candidateTiles,
+            existingMelds,
+            meldPreviewContext,
+          )
         : tileGameActionToGameAction(action),
     );
   }

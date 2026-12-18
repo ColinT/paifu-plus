@@ -10,7 +10,6 @@ import {
   createKyokuPlayers,
   defaultChiitoitsuMode,
   drawFromWall,
-  drawKanReplacementTile,
   getWallLiveTileIds,
   latestDealEvent,
   nextOriginalSeat,
@@ -33,7 +32,10 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 import { createWallFromDealEvent } from './draw-discard-wall.js';
-import { applyDoraRevealedEvent } from './draw-discard-kan-wall-effects.js';
+import {
+  applyDoraRevealedEvent,
+  drawKanReplacementTileForKyokuState,
+} from './draw-discard-kan-wall-effects.js';
 import {
   getDeadWallTileCountForRuleset,
   withWallAndDeadWallSynced,
@@ -102,6 +104,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     players,
     wall: createWallFromDealEvent(deal, ruleset),
     deadWallTileIds: [...deal.deadWallTileIds],
+    rulesetSpecialWallSlots: { ...deal.rulesetSpecialWallSlots },
     doraIndicatorTileIds: [...deal.doraIndicatorTileIds],
     uraIndicatorTileIds: [...deal.uraIndicatorTileIds],
     phase: KyokuTurnPhase.Discard,
@@ -198,7 +201,7 @@ function applySelfAnkan(
   const meld: PlayerOpenMeld = { kind: MeldKind.Ankan, tiles: meldTiles };
   player.melds = [...player.melds, meld];
 
-  const { drawn, wall } = drawKanReplacementTile(state.wall, ruleset.wallPolicy);
+  const { drawn, wall } = drawKanReplacementTileForKyokuState(state, ruleset);
   player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
   player.lastDrawnTile = drawn;
   const wallSynced = withWallAndDeadWallSynced(state, wall, ruleset);
@@ -242,7 +245,7 @@ function applySelfKakan(
     ...player.melds.slice(ponMeldIndex + 1),
   ];
 
-  const { drawn, wall } = drawKanReplacementTile(state.wall, ruleset.wallPolicy);
+  const { drawn, wall } = drawKanReplacementTileForKyokuState(state, ruleset);
   player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
   player.lastDrawnTile = drawn;
   const wallSynced = withWallAndDeadWallSynced(state, wall, ruleset);

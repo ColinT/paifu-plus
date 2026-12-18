@@ -448,6 +448,7 @@ function createClaimWindowFixture(options: {
       stackIndexFromPlayerRight: 0,
     }),
     deadWallTileIds: [],
+    rulesetSpecialWallSlots: {},
     doraIndicatorTileIds: [],
     uraIndicatorTileIds: [],
     claimPasses: new Set(),

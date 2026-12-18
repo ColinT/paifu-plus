@@ -18,6 +18,7 @@ import {
   sortHand,
   KyokuEventKind,
   type DealKyokuEvent,
+  type RulesetSpecialWallSlots,
   type MatchRuleset,
   type MatchTileset,
   type TileId,
@@ -29,9 +30,11 @@ import {
   rotateWallTilesToLiveStart,
   WALL_TILES_PER_STACK,
 } from './wall-break.js';
+import { applyRiichiDeadWallPerimeterLayoutToWall } from './apply-riichi-dead-wall-perimeter-layout.js';
 import {
   getInitialDoraIndicatorWallTile,
   getInitialUraIndicatorWallTile,
+  getRiichiRulesetSpecialWallSlotsFromWallBreak,
 } from './riichi-dead-wall-layout.js';
 
 export type DrawDiscardWallBuildParams = {
@@ -49,14 +52,26 @@ type DealWallBuildResult = {
   readonly stacksPerSide: number;
 };
 
-function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBuildResult {
+function resolveWallBuildInputs(params: DrawDiscardWallBuildParams): {
+  readonly diceRoll: DealKyokuEvent['diceRoll'];
+  readonly wallBreak: DealKyokuEvent['wallBreak'];
+  readonly shuffled: readonly TileId[];
+  readonly stacksPerSide: number;
+} {
+  const stacksPerSide =
+    params.tileset.wallTileIds.length /
+    (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
   const random = seededRandom(params.seed);
   const diceRoll = rollDice(params.diceCount, random);
   const shuffled = shuffleWall([...params.tileset.wallTileIds], random);
-  const stacksPerSide =
-    shuffled.length / (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
   const dealerOriginalSeat = OriginalSeat.East;
   const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
+  return { diceRoll, wallBreak, shuffled, stacksPerSide };
+}
+
+function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBuildResult {
+  const dealerOriginalSeat = OriginalSeat.East;
+  const { diceRoll, wallBreak, shuffled, stacksPerSide } = resolveWallBuildInputs(params);
   const canonicalTiles = mapShuffledTileIdsToCanonicalWallTiles(shuffled);
   const rotatedTiles = rotateWallTilesToLiveStart(canonicalTiles, wallBreak, stacksPerSide);
   let wall = createWallFromOrderedWallTiles(rotatedTiles, wallBreak);
@@ -70,6 +85,11 @@ function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBu
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
+    const rulesetSpecialWallSlots = getRiichiRulesetSpecialWallSlotsFromWallBreak(
+      wallBreak,
+      stacksPerSide,
+    );
+    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, rulesetSpecialWallSlots);
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
       wall,
@@ -87,12 +107,7 @@ function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBu
 export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): DealKyokuEvent {
   const catalog = params.tileset.catalog;
   const dealerOriginalSeat = OriginalSeat.East;
-  const random = seededRandom(params.seed);
-  const diceRoll = rollDice(params.diceCount, random);
-  const shuffled = shuffleWall([...params.tileset.wallTileIds], random);
-  const stacksPerSide =
-    shuffled.length / (ORIGINAL_SEATS_COMPASS_ORDER.length * WALL_TILES_PER_STACK);
-  const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
+  const { diceRoll, wallBreak, shuffled, stacksPerSide } = resolveWallBuildInputs(params);
   const canonicalTiles = mapShuffledTileIdsToCanonicalWallTiles(shuffled);
   const rotatedTiles = rotateWallTilesToLiveStart(canonicalTiles, wallBreak, stacksPerSide);
   let wall = createWallFromOrderedWallTiles(rotatedTiles, wallBreak);
@@ -112,11 +127,17 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
 
   let wallTileIds: readonly TileId[] = getWallOrderedTileIds(wall);
   let deadWallTileIds: readonly TileId[] = [];
+  let rulesetSpecialWallSlots: RulesetSpecialWallSlots = {};
   let doraIndicatorTileIds: readonly TileId[] = [];
   let uraIndicatorTileIds: readonly TileId[] = [];
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
+    rulesetSpecialWallSlots = getRiichiRulesetSpecialWallSlotsFromWallBreak(
+      wallBreak,
+      stacksPerSide,
+    );
+    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, rulesetSpecialWallSlots);
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const uraWallTile = getInitialUraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
@@ -145,6 +166,7 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
     concealed,
     wallTileIds,
     deadWallTileIds,
+    rulesetSpecialWallSlots,
     doraIndicatorTileIds,
     uraIndicatorTileIds,
     seed: params.seed,

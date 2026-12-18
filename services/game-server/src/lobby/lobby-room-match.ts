@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { KyokuTurnPhase, MatchGamePhase } from '@paifu/game-protocol';
-import type { GameRulesetRegistration } from '@paifu/rulesets';
+import { type GameRulesetRegistration } from '@paifu/rulesets';
 import type { KyokuEvent, MatchRecord, MatchRuleset, OriginalSeat } from '@paifu/riichi-core';
 import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ConcealedTileVisibility, WallTileStackPosition } from '@paifu/game-protocol';
+import { ConcealedTileVisibility, MeldKind, WallTileStackPosition } from '@paifu/game-protocol';
 import {
+  getOrderedIndexOfWallTileAtPerimeterStack,
+  getOrderedIndexOfWallTileId,
   getWallDeadWallTileIds,
   getWallLiveTileIds,
   MatchWallPolicyKind,
@@ -9,8 +11,16 @@ import {
   toKyoku,
 } from '@paifu/riichi-core';
 import {
+  createKanDoraRevealEventsForRuleset,
+  drawKanReplacementTileForKyokuState,
+} from '../src/draw-discard/draw-discard-kan-wall-effects.js';
+import {
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
+  getKanDoraIndicatorWallStackPosition,
+  getRulesetSpecialWallSlotPosition,
+  RiichiDeadWallSlotIndex,
+  RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE,
 } from '../src/draw-discard/riichi-dead-wall-layout.js';
 import { WALL_TILES_PER_STACK } from '../src/draw-discard/wall-break.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
@@ -73,5 +83,125 @@ describe('riichi dead wall deal', () => {
         wallSlot.positionInStack === WallTileStackPosition.Bottom,
     );
     expect(uraSlot?.tile.kind).toBe(ConcealedTileVisibility.Hidden);
+  });
+
+  it.each([1, 2, 3, 4])('kan %i draws the tile at its frozen physical rinshan slot', (kanCount) => {
+    const started = drawDiscardMatchEngine.startMatch(
+      {
+        seed: 'frozen-rinshan',
+        opponentTedashiAnimationSeed: 'tedashi',
+        startingScores: new Map(),
+      },
+      drawDiscardDemoRuleset,
+    );
+    const state = replayDrawDiscardKyoku(
+      { ...started.record, kyokuLog: [started.events[0]!] },
+      drawDiscardDemoRuleset,
+    );
+    const slots = [
+      RiichiDeadWallSlotIndex.Rinshan0,
+      RiichiDeadWallSlotIndex.Rinshan1,
+      RiichiDeadWallSlotIndex.Rinshan2,
+      RiichiDeadWallSlotIndex.Rinshan3,
+    ];
+    let wall = state.wall;
+    for (let kanIndex = 0; kanIndex < kanCount; kanIndex += 1) {
+      const kanMelds = Array.from({ length: kanIndex + 1 }, () => ({
+        kind: MeldKind.Ankan as const,
+        tiles: [],
+      }));
+      const kanState = {
+        ...state,
+        wall,
+        players: {
+          ...state.players,
+          [OriginalSeat.East]: { ...state.players[OriginalSeat.East], melds: kanMelds },
+        },
+      };
+      const rinshanSlot = slots[kanIndex]!;
+      const stackPosition = getRulesetSpecialWallSlotPosition(
+        state.rulesetSpecialWallSlots,
+        rinshanSlot,
+      )!;
+      const expectedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+        wall,
+        stackPosition.stackIndex,
+        stackPosition.positionInStack,
+      );
+      const expectedTileId = wall.orderedTiles[expectedIndex]!.tileId;
+      const draw = drawKanReplacementTileForKyokuState(kanState, drawDiscardDemoRuleset);
+      expect(draw.drawn).toBe(expectedTileId);
+      expect(
+        getOrderedIndexOfWallTileAtPerimeterStack(
+          draw.wall,
+          stackPosition.stackIndex,
+          stackPosition.positionInStack,
+        ),
+      ).toBe(-1);
+      wall = draw.wall;
+    }
+  });
+
+  it('freezes special wall slots on deal and uses them for kan-dora after rinshan', () => {
+    const started = drawDiscardMatchEngine.startMatch(
+      {
+        seed: 'kan-dora-after-rinshan',
+        opponentTedashiAnimationSeed: 'tedashi',
+        startingScores: new Map(),
+      },
+      drawDiscardDemoRuleset,
+    );
+    const deal = started.events[0]!;
+    expect(Object.keys(deal.rulesetSpecialWallSlots)).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
+    const record = { ...started.record, kyokuLog: [deal] };
+    const state = replayDrawDiscardKyoku(record, drawDiscardDemoRuleset);
+    expect(state.rulesetSpecialWallSlots).toEqual(deal.rulesetSpecialWallSlots);
+
+    const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
+    const rinshanDraw = drawKanReplacementTileForKyokuState(
+      {
+        ...state,
+        players: {
+          ...state.players,
+          [OriginalSeat.East]: {
+            ...state.players[OriginalSeat.East],
+            melds: [{ kind: MeldKind.Ankan, tiles: [] }],
+          },
+        },
+      },
+      drawDiscardDemoRuleset,
+    );
+    const wallAfterRinshan = rinshanDraw.wall;
+    const kanDoraStackPosition = getKanDoraIndicatorWallStackPosition(
+      state.rulesetSpecialWallSlots,
+      1,
+    );
+    expect(kanDoraStackPosition).toEqual(
+      state.rulesetSpecialWallSlots[RiichiDeadWallSlotIndex.SecondDoraIndicator],
+    );
+    const deadSegmentIndex = RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE.indexOf(
+      RiichiDeadWallSlotIndex.SecondDoraIndicator,
+    );
+    const staleSliceTileId = getWallDeadWallTileIds(wallAfterRinshan, deadCount)[deadSegmentIndex];
+    const events = createKanDoraRevealEventsForRuleset(
+      state,
+      wallAfterRinshan,
+      drawDiscardDemoRuleset,
+      MeldKind.Ankan,
+    );
+    expect(events).toHaveLength(1);
+    expect(kanDoraStackPosition).toBeDefined();
+    const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+      wallAfterRinshan,
+      kanDoraStackPosition!.stackIndex,
+      kanDoraStackPosition!.positionInStack,
+    );
+    expect(orderedIndex).toBeGreaterThanOrEqual(0);
+    const expectedIndicatorId = wallAfterRinshan.orderedTiles[orderedIndex]!.tileId;
+    expect(events[0]!.tileId).toBe(expectedIndicatorId);
+    expect(staleSliceTileId).toBeDefined();
+    expect(
+      getOrderedIndexOfWallTileId(wallAfterRinshan, expectedIndicatorId),
+    ).toBeGreaterThanOrEqual(0);
   });
 });

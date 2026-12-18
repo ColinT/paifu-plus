@@ -2,8 +2,10 @@ import {
   RIICHI_DEAD_WALL_TILE_COUNT,
   WallTilePosition,
   getWallTileAtPerimeterStack,
+  type RulesetSpecialWallSlots,
   type Wall,
   type WallBreak,
+  type WallStackTilePosition,
   type WallTile,
 } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
@@ -27,27 +29,29 @@ export enum RiichiDeadWallSlotIndex {
   Reserve1 = 'reserve1',
 }
 
-const RIICHI_DEAD_WALL_SLOT_ORDINAL_BY_INDEX: Record<RiichiDeadWallSlotIndex, number> = {
-  [RiichiDeadWallSlotIndex.Rinshan0]: 0,
-  [RiichiDeadWallSlotIndex.Rinshan1]: 1,
-  [RiichiDeadWallSlotIndex.Rinshan2]: 2,
-  [RiichiDeadWallSlotIndex.Rinshan3]: 3,
-  [RiichiDeadWallSlotIndex.FirstDoraIndicator]: 4,
-  [RiichiDeadWallSlotIndex.FirstUraIndicator]: 5,
-  [RiichiDeadWallSlotIndex.SecondDoraIndicator]: 6,
-  [RiichiDeadWallSlotIndex.SecondUraIndicator]: 7,
-  [RiichiDeadWallSlotIndex.ThirdDoraIndicator]: 8,
-  [RiichiDeadWallSlotIndex.ThirdUraIndicator]: 9,
-  [RiichiDeadWallSlotIndex.FourthDoraIndicator]: 10,
-  [RiichiDeadWallSlotIndex.FourthUraIndicator]: 11,
-  [RiichiDeadWallSlotIndex.Reserve0]: 12,
-  [RiichiDeadWallSlotIndex.Reserve1]: 13,
-};
+/** Dead-wall slots in perimeter layout order from the live-wall side (fourteen tiles). */
+export const RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE: readonly RiichiDeadWallSlotIndex[] = [
+  RiichiDeadWallSlotIndex.Rinshan0,
+  RiichiDeadWallSlotIndex.Rinshan1,
+  RiichiDeadWallSlotIndex.Rinshan2,
+  RiichiDeadWallSlotIndex.Rinshan3,
+  RiichiDeadWallSlotIndex.FirstDoraIndicator,
+  RiichiDeadWallSlotIndex.FirstUraIndicator,
+  RiichiDeadWallSlotIndex.SecondDoraIndicator,
+  RiichiDeadWallSlotIndex.SecondUraIndicator,
+  RiichiDeadWallSlotIndex.ThirdDoraIndicator,
+  RiichiDeadWallSlotIndex.ThirdUraIndicator,
+  RiichiDeadWallSlotIndex.FourthDoraIndicator,
+  RiichiDeadWallSlotIndex.FourthUraIndicator,
+  RiichiDeadWallSlotIndex.Reserve0,
+  RiichiDeadWallSlotIndex.Reserve1,
+];
 
-/** Draw-order offset within the dead-wall segment (0 = first rinshan slot). */
-export function getRiichiDeadWallSlotOrdinal(deadWallSlot: RiichiDeadWallSlotIndex): number {
-  return RIICHI_DEAD_WALL_SLOT_ORDINAL_BY_INDEX[deadWallSlot];
-}
+const KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex[] = [
+  RiichiDeadWallSlotIndex.SecondDoraIndicator,
+  RiichiDeadWallSlotIndex.ThirdDoraIndicator,
+  RiichiDeadWallSlotIndex.FourthDoraIndicator,
+];
 
 /** Yonma: initial dora stack is two stacks before the wall-break stack on the perimeter ring. */
 export const YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 2;
@@ -59,7 +63,52 @@ export function getTotalPerimeterStackCount(stacksPerSide: number): number {
   return stacksPerSide * WALL_PERIMETER_ORIGINAL_SEATS.length;
 }
 
-/** `(wallBreakStack − offset) mod totalStacks` on the flattened perimeter ring. */
+function getLayoutStepIndexForRiichiDeadWallSlot(deadWallSlot: RiichiDeadWallSlotIndex): number {
+  const layoutStepIndex = RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE.indexOf(deadWallSlot);
+  if (layoutStepIndex < 0) {
+    throw new Error(`unknown riichi dead-wall slot ${deadWallSlot}`);
+  }
+  return layoutStepIndex;
+}
+
+/**
+ * Flat perimeter stack for a dead-wall slot: wall-break stack, then break−1, break−2, …
+ * (pairs of top/bottom share one stack).
+ */
+function getPerimeterStackIndexForRiichiDeadWallSlot(
+  deadWallSlot: RiichiDeadWallSlotIndex,
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): number {
+  const layoutStepIndex = getLayoutStepIndexForRiichiDeadWallSlot(deadWallSlot);
+  if (layoutStepIndex >= RIICHI_DEAD_WALL_TILE_COUNT) {
+    throw new Error(`riichi dead-wall slot ${deadWallSlot} is out of range`);
+  }
+  const totalStacks = getTotalPerimeterStackCount(stacksPerSide);
+  const wallBreakStack = getBrokenWallStackPerimeterIndex(wallBreak, stacksPerSide);
+  const stackOffsetFromWallBreak = Math.floor(layoutStepIndex / 2);
+  return (wallBreakStack - stackOffsetFromWallBreak + totalStacks) % totalStacks;
+}
+
+function getWallTilePositionForRiichiDeadWallSlot(
+  deadWallSlot: RiichiDeadWallSlotIndex,
+): WallTilePosition {
+  const layoutStepIndex = getLayoutStepIndexForRiichiDeadWallSlot(deadWallSlot);
+  return layoutStepIndex % 2 === 0 ? WallTilePosition.Top : WallTilePosition.Bottom;
+}
+
+export function getWallStackTilePositionForRiichiDeadWallSlot(
+  deadWallSlot: RiichiDeadWallSlotIndex,
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): WallStackTilePosition {
+  return {
+    stackIndex: getPerimeterStackIndexForRiichiDeadWallSlot(deadWallSlot, wallBreak, stacksPerSide),
+    positionInStack: getWallTilePositionForRiichiDeadWallSlot(deadWallSlot),
+  };
+}
+
+/** First dora indicator stack: `(wallBreakStack − offset) mod totalStacks` (yonma: offset 2). */
 export function getInitialDoraIndicatorStackIndex(
   wallBreak: WallBreak,
   stacksPerSide: number,
@@ -78,26 +127,42 @@ export function getInitialDoraStacksFromWallEndForSanma(): number {
   return SANMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK;
 }
 
-export function getRiichiInitialDoraIndicatorDeadWallIndex(): number {
-  return getRiichiDeadWallSlotOrdinal(RiichiDeadWallSlotIndex.FirstDoraIndicator);
-}
-
-export function getRiichiInitialUraIndicatorDeadWallIndex(): number {
-  return getRiichiDeadWallSlotOrdinal(RiichiDeadWallSlotIndex.FirstUraIndicator);
-}
-
-/** Kan-dora indicator slot in the dead wall after `kanCountAfterDeal` kans (1 = first kan after deal). */
-export function getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal: number): number {
+/** Kan-dora indicator stack position after `kanCountAfterDeal` kans (1 = first kan after deal). */
+export function getKanDoraIndicatorWallStackPosition(
+  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
+  kanCountAfterDeal: number,
+): WallStackTilePosition | null {
   if (kanCountAfterDeal <= 0) {
-    throw new Error('kanCountAfterDeal must be positive for kan-dora reveal');
+    return null;
   }
-  const doraIndex =
-    getRiichiDeadWallSlotOrdinal(RiichiDeadWallSlotIndex.FirstDoraIndicator) +
-    kanCountAfterDeal * 2;
-  if (doraIndex >= RIICHI_DEAD_WALL_TILE_COUNT) {
-    return -1;
+  const slotKey = KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1];
+  if (slotKey === undefined) {
+    return null;
   }
-  return doraIndex;
+  return rulesetSpecialWallSlots[slotKey] ?? null;
+}
+
+export function getRulesetSpecialWallSlotPosition(
+  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
+  slotKey: RiichiDeadWallSlotIndex,
+): WallStackTilePosition | undefined {
+  return rulesetSpecialWallSlots[slotKey];
+}
+
+/** Perimeter coordinates for riichi dead-wall slots from wall-break geometry (stable for the hand). */
+export function getRiichiRulesetSpecialWallSlotsFromWallBreak(
+  wallBreak: WallBreak,
+  stacksPerSide: number,
+): RulesetSpecialWallSlots {
+  const slots: Record<string, WallStackTilePosition> = {};
+  for (const deadWallSlot of RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE) {
+    slots[deadWallSlot] = getWallStackTilePositionForRiichiDeadWallSlot(
+      deadWallSlot,
+      wallBreak,
+      stacksPerSide,
+    );
+  }
+  return slots;
 }
 
 export function getInitialDoraIndicatorWallTile(

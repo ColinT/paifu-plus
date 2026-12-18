@@ -1,5 +1,6 @@
-import { OriginalSeat } from '@paifu/game-protocol';
+import { OriginalSeat, WallTileStackPosition } from '@paifu/game-protocol';
 import { Vec3 } from 'playcanvas';
+import { getCompassSeatWorldPosition } from './table-world-layout.js';
 import {
   getDiscardPondTileEulerAnglesForSeat,
   getDiscardPondTileFeltLocalY,
@@ -119,6 +120,61 @@ export function getPerimeterStackIndexForWallSideStack(
   stackIndex: number,
 ): number {
   return getWallSideSequenceInDrawOrder(wallOriginalSeat) * WALL_STACKS_PER_SIDE + stackIndex;
+}
+
+export function getWallOriginalSeatAndStackIndexForPerimeterStack(perimeterStackIndex: number): {
+  readonly wallOriginalSeat: OriginalSeat;
+  readonly stackIndexAlongSide: number;
+} {
+  const totalPerimeterStacks = WALL_SIDE_COUNT * WALL_STACKS_PER_SIDE;
+  if (perimeterStackIndex < 0 || perimeterStackIndex >= totalPerimeterStacks) {
+    throw new Error(`Perimeter stack index ${perimeterStackIndex} is out of range.`);
+  }
+  const sideSequence = Math.floor(perimeterStackIndex / WALL_STACKS_PER_SIDE);
+  const stackIndexAlongSide = perimeterStackIndex % WALL_STACKS_PER_SIDE;
+  const wallOriginalSeat = WALL_ORIGINAL_SEATS_IN_PERIMETER_DRAW_ORDER[sideSequence];
+  if (wallOriginalSeat === undefined) {
+    throw new Error(`Perimeter side sequence ${sideSequence} has no wall seat.`);
+  }
+  return { wallOriginalSeat, stackIndexAlongSide };
+}
+
+export function getWallTileLayerForStackPosition(
+  positionInStack: WallTileStackPosition,
+): WallTileLayer {
+  if (positionInStack === WallTileStackPosition.Top) {
+    return WallTileLayer.Top;
+  }
+  if (positionInStack === WallTileStackPosition.Bottom) {
+    return WallTileLayer.Bottom;
+  }
+  throw new Error(`Wall stack position ${positionInStack} is not supported.`);
+}
+
+export function getWallTileWorldPositionFromPerimeter(
+  perimeterStackIndex: number,
+  positionInStack: WallTileStackPosition,
+): Vec3 {
+  const { wallOriginalSeat, stackIndexAlongSide } =
+    getWallOriginalSeatAndStackIndexForPerimeterStack(perimeterStackIndex);
+  const layer = getWallTileLayerForStackPosition(positionInStack);
+  const seatPosition = getCompassSeatWorldPosition(wallOriginalSeat);
+  const local = getWallTileLocalPosition(seatPosition, stackIndexAlongSide, layer);
+  return new Vec3(seatPosition.x + local.x, seatPosition.y + local.y, seatPosition.z + local.z);
+}
+
+/** Fly-in origin in the drawing player's seat-hand anchor local space. */
+export function getWallDrawFlyInFromLocalPositionInSeatAnchor(
+  drawingSeatAnchorPosition: Vec3,
+  perimeterStackIndex: number,
+  positionInStack: WallTileStackPosition,
+): Vec3 {
+  const world = getWallTileWorldPositionFromPerimeter(perimeterStackIndex, positionInStack);
+  return new Vec3(
+    world.x - drawingSeatAnchorPosition.x,
+    world.y - drawingSeatAnchorPosition.y,
+    world.z - drawingSeatAnchorPosition.z,
+  );
 }
 
 export function getWallRemainingSlotPoolKey(

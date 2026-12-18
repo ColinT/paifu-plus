@@ -12,7 +12,11 @@ import {
 import { getSeatHandSlotOffsetAlongPlayerRight } from '../src/seat-hand-placement.js';
 import { DISCARD_TILE_WORLD_WIDTH } from '../src/discard-pond-placement.js';
 import { MeldKind, OriginalSeat } from '@paifu/game-protocol';
-import { TableOpenMeldTileOrientation, type TableOpenMeld } from '../src/table-view-model.js';
+import {
+  TableOpenMeldTileFace,
+  TableOpenMeldTileOrientation,
+  type TableOpenMeld,
+} from '../src/table-view-model.js';
 
 describe('open meld placement', () => {
   it('places open melds on the player-right side of the hand row', () => {
@@ -229,6 +233,65 @@ describe('open meld placement', () => {
     const handPlayerRightEdge = rightHandAlongPlayerRight + DISCARD_TILE_WORLD_WIDTH * 0.5;
     const meldLeadingEdge = alongPlayerRightOf(meldCenter) - DISCARD_TILE_WORLD_WIDTH * 0.5;
     expect(meldLeadingEdge).toBeGreaterThanOrEqual(handPlayerRightEdge - 1e-5);
+  });
+
+  it('lays out ankan as four face-up footprints on one row', () => {
+    const originalSeat = OriginalSeat.East;
+    const seat = getCompassSeatWorldPosition(originalSeat);
+    const normalHandSize = 14;
+    const ankan: TableOpenMeld = {
+      kind: MeldKind.Ankan,
+      tiles: [
+        {
+          face: TableOpenMeldTileFace.Hidden,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isAddedBesideCalledTile: false,
+        },
+        {
+          face: TableOpenMeldTileFace.Shown,
+          tileId: TileId.Pin2,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isTsumogiri: false,
+          isAddedBesideCalledTile: false,
+        },
+        {
+          face: TableOpenMeldTileFace.Shown,
+          tileId: TileId.Pin2,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isTsumogiri: false,
+          isAddedBesideCalledTile: false,
+        },
+        {
+          face: TableOpenMeldTileFace.Hidden,
+          orientation: TableOpenMeldTileOrientation.FaceUp,
+          isAddedBesideCalledTile: false,
+        },
+      ],
+    };
+    const basis = getTableSeatViewBasisXZ(seat.x, seat.z);
+    function alongPlayerRightOf(center: { x: number; z: number }): number {
+      return (center.x - seat.x) * basis.playerRight.x + (center.z - seat.z) * basis.playerRight.z;
+    }
+    function alongTowardSeatOf(center: { x: number; z: number }): number {
+      return (center.x - seat.x) * basis.towardSeat.x + (center.z - seat.z) * basis.towardSeat.z;
+    }
+    const centers = ankan.tiles.map((unused, tileIndex) =>
+      getOpenMeldTileCenterWorldXZ(
+        seat.x,
+        seat.z,
+        originalSeat,
+        ankan,
+        tileIndex,
+        [],
+        normalHandSize,
+      ),
+    );
+    const alongPlayerRight = centers.map(alongPlayerRightOf);
+    const alongTowardSeat = centers.map(alongTowardSeatOf);
+    expect(new Set(alongPlayerRight.map((value) => value.toFixed(4))).size).toBe(4);
+    for (const towardSeat of alongTowardSeat) {
+      expect(towardSeat).toBeCloseTo(alongTowardSeat[0]!, 1e-5);
+    }
   });
 
   it('uses default toward-seat edge alignment (face-up back − ½ depth, rotated back − ½ width)', () => {

@@ -1,8 +1,12 @@
 import { GameActionKind, MeldKind } from '@paifu/game-protocol';
+import type { TileId } from '@paifu/tiles';
 import type { TileGameAction } from '@paifu/riichi-core';
 import {
+  drawDeadWallTileAtOrderedIndex,
+  drawReplacementTileFromWallBack,
   getDeadWallTileCountForWallPolicy,
-  getOrderedIndexOfWallTileId,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  getOrderedIndexOfWallTileAtPerimeterStack,
   getWallDeadWallTileIds,
   KyokuEventKind,
   MatchWallPolicyKind,
@@ -11,8 +15,96 @@ import {
   type KyokuState,
   type MatchRuleset,
   type Wall,
+  type WallStackTilePosition,
 } from '@paifu/riichi-core';
-import { getRiichiKanDoraIndicatorDeadWallIndex } from './riichi-dead-wall-layout.js';
+import {
+  getKanDoraIndicatorWallStackPosition,
+  getRulesetSpecialWallSlotPosition,
+  RiichiDeadWallSlotIndex,
+} from './riichi-dead-wall-layout.js';
+
+function getKanDoraIndicatorStackPositionForState(state: KyokuState): WallStackTilePosition | null {
+  const kanCountAfterDeal = state.doraIndicatorTileIds.length;
+  return getKanDoraIndicatorWallStackPosition(state.rulesetSpecialWallSlots, kanCountAfterDeal);
+}
+
+function getIndicatorTileIdFromSpecialWallSlot(
+  state: KyokuState,
+  wall: Wall,
+  stackPosition: WallStackTilePosition,
+): TileId | null {
+  const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+    wall,
+    stackPosition.stackIndex,
+    stackPosition.positionInStack,
+  );
+  if (orderedIndex < 0) {
+    return null;
+  }
+  const wallTile = wall.orderedTiles[orderedIndex];
+  return wallTile?.tileId ?? null;
+}
+
+const RINSHAN_SLOTS_IN_DRAW_ORDER: readonly RiichiDeadWallSlotIndex[] = [
+  RiichiDeadWallSlotIndex.Rinshan0,
+  RiichiDeadWallSlotIndex.Rinshan1,
+  RiichiDeadWallSlotIndex.Rinshan2,
+  RiichiDeadWallSlotIndex.Rinshan3,
+];
+
+function getKanMeldCount(state: KyokuState): number {
+  let kanMeldCount = 0;
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    for (const meld of state.players[originalSeat].melds) {
+      if (
+        meld.kind === MeldKind.Ankan ||
+        meld.kind === MeldKind.Kakan ||
+        meld.kind === MeldKind.Daiminkan
+      ) {
+        kanMeldCount += 1;
+      }
+    }
+  }
+  return kanMeldCount;
+}
+
+/**
+ * Replacement draw for a kan whose meld is already on the player. Riichi dead wall: the tile at
+ * the frozen physical rinshan slot for this kan (same system as kan-dora). Other policies: legacy.
+ */
+export function drawKanReplacementTileForKyokuState(
+  state: KyokuState,
+  ruleset: MatchRuleset,
+): { drawn: TileId; wall: Wall } {
+  if (ruleset.wallPolicy === MatchWallPolicyKind.NoDeadWall) {
+    return drawReplacementTileFromWallBack(state.wall);
+  }
+  const kanIndex = getKanMeldCount(state) - 1;
+  const rinshanSlot = RINSHAN_SLOTS_IN_DRAW_ORDER[kanIndex];
+  if (rinshanSlot === undefined) {
+    throw new Error('kan count exceeds available rinshan slots');
+  }
+  const stackPosition = getRulesetSpecialWallSlotPosition(
+    state.rulesetSpecialWallSlots,
+    rinshanSlot,
+  );
+  if (stackPosition === undefined) {
+    throw new Error('rinshan slot missing from ruleset special wall slots');
+  }
+  const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+    state.wall,
+    stackPosition.stackIndex,
+    stackPosition.positionInStack,
+  );
+  if (orderedIndex < 0) {
+    throw new Error('rinshan tile missing from wall at frozen slot');
+  }
+  return drawDeadWallTileAtOrderedIndex(
+    state.wall,
+    orderedIndex,
+    getDeadWallTileCountForWallPolicy(ruleset.wallPolicy),
+  );
+}
 
 export function createKanDoraRevealEventsForRuleset(
   state: KyokuState,
@@ -26,16 +118,17 @@ export function createKanDoraRevealEventsForRuleset(
   if (ruleset.wallPolicy !== MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     return [];
   }
-  const kanOrdinal = state.doraIndicatorTileIds.length;
-  const deadWallIndex = getRiichiKanDoraIndicatorDeadWallIndex(kanOrdinal);
-  if (deadWallIndex < 0) {
+  const stackPosition = getKanDoraIndicatorStackPositionForState(state);
+  if (stackPosition === null) {
     return [];
   }
-  const deadWallTileCount = getDeadWallTileCountForWallPolicy(ruleset.wallPolicy);
-  const deadWallTileIds = getWallDeadWallTileIds(wallAfterRinshan, deadWallTileCount);
-  const indicatorTileId = deadWallTileIds[deadWallIndex];
-  if (indicatorTileId === undefined) {
-    throw new Error('kan-dora indicator missing from dead wall');
+  const indicatorTileId = getIndicatorTileIdFromSpecialWallSlot(
+    state,
+    wallAfterRinshan,
+    stackPosition,
+  );
+  if (indicatorTileId === null) {
+    throw new Error('kan-dora indicator missing from ruleset special wall slot');
   }
   if (state.doraIndicatorTileIds.includes(indicatorTileId)) {
     return [];
@@ -53,7 +146,20 @@ export function applyDoraRevealedEvent(
   }
   const deadWallTileCount = getDeadWallTileCountForWallPolicy(ruleset.wallPolicy);
   let wall = state.wall;
-  const orderedIndex = getOrderedIndexOfWallTileId(wall, event.tileId);
+  let orderedIndex = -1;
+  if (
+    ruleset.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall &&
+    Object.keys(state.rulesetSpecialWallSlots).length > 0
+  ) {
+    const stackPosition = getKanDoraIndicatorStackPositionForState(state);
+    if (stackPosition !== null) {
+      orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+        wall,
+        stackPosition.stackIndex,
+        stackPosition.positionInStack,
+      );
+    }
+  }
   if (orderedIndex >= 0) {
     wall = revealWallTileAtOrderedIndex(wall, orderedIndex);
   }

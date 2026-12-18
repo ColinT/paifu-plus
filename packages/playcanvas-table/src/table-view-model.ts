@@ -17,20 +17,24 @@ export enum TableOpenMeldTileOrientation {
   CalledInPlane = 'calledInPlane',
 }
 
-/**
- * A tile is rendered face-down either by convention (ankan's two outer tiles) or because this
- * viewer genuinely doesn't know its identity (wire-hidden) — either way there's no `tileId` to
- * texture it with, only a blank face. A shown tile always has a real `tileId`.
- */
+/** Which side of an open-meld tile is up on the felt. */
+export enum TableOpenMeldTileFace {
+  /** Face-up with a real `tileId`. */
+  Shown = 'shown',
+  /** Unknown to the viewer: physically face-down on the felt, caramel side up (like wall tiles). */
+  Hidden = 'hidden',
+}
+
+/** Hidden tiles have no `tileId` to texture. Shown tiles always carry one. */
 export type TableOpenMeldTile =
   | {
-      readonly isFaceDown: true;
+      readonly face: TableOpenMeldTileFace.Hidden;
       readonly orientation: TableOpenMeldTileOrientation;
       /** Kakan's added (4th) tile — laid flat beside the called tile instead of in the row (no row slot of its own). */
       readonly isAddedBesideCalledTile: boolean;
     }
   | {
-      readonly isFaceDown: false;
+      readonly face: TableOpenMeldTileFace.Shown;
       readonly tileId: TileId;
       readonly orientation: TableOpenMeldTileOrientation;
       /** Whether this tile was a tsumogiri discard when it was called (same tint as a tsumogiri discard). */

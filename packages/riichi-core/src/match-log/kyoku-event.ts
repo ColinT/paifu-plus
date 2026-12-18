@@ -5,6 +5,7 @@ import type { OriginalSeat } from '../seats/original-seat.js';
 import type { KyokuSeat } from '../seats/kyoku-seat.js';
 import { AbortiveDrawKind, KyokuEventKind } from './kyoku-event-kind.js';
 import type { DiceRoll } from '../dice-roll.js';
+import type { RulesetSpecialWallSlots } from '../wall.js';
 import type { WallBreak } from '../wall-break.js';
 
 export type DealKyokuEvent = {
@@ -20,6 +21,7 @@ export type DealKyokuEvent = {
   /** Full shuffled wall (live + dead), rotated to start at the break, after initial deal extraction. */
   readonly wallTileIds: readonly TileId[];
   readonly deadWallTileIds: readonly TileId[];
+  readonly rulesetSpecialWallSlots: RulesetSpecialWallSlots;
   readonly doraIndicatorTileIds: readonly TileId[];
   readonly uraIndicatorTileIds: readonly TileId[];
   readonly seed: string;

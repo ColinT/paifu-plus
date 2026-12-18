@@ -7,7 +7,7 @@ import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-sea
 import type { HandEndSummary } from './hand-end-summary.js';
 import type { LatestDiscardOrCallLocation } from '@paifu/game-protocol';
 import type { DiceRoll } from './dice-roll.js';
-import type { Wall } from './wall.js';
+import type { RulesetSpecialWallSlots, Wall } from './wall.js';
 import type { TileGameAction } from './wire-game-action.js';
 
 export type KyokuLastDiscard = {
@@ -34,6 +34,11 @@ export type KyokuStateShared = {
   players: KyokuPlayers;
   wall: Wall;
   deadWallTileIds: TileId[];
+  /**
+   * Frozen at deal: ruleset slot id → perimeter `stackIndex` + `positionInStack`. Empty when the
+   * ruleset defines no special wall slots (e.g. no fourteen-tile dead wall).
+   */
+  rulesetSpecialWallSlots: RulesetSpecialWallSlots;
   doraIndicatorTileIds: TileId[];
   /** Server / replay only until riichi win exposes ura on the wire (not in {@link toKyoku} today). */
   uraIndicatorTileIds: TileId[];
@@ -78,6 +83,7 @@ export function kyokuStateSharedFields(state: KyokuState): KyokuStateShared {
     players: state.players,
     wall: state.wall,
     deadWallTileIds: state.deadWallTileIds,
+    rulesetSpecialWallSlots: state.rulesetSpecialWallSlots,
     doraIndicatorTileIds: state.doraIndicatorTileIds,
     uraIndicatorTileIds: state.uraIndicatorTileIds,
     claimPasses: state.claimPasses,

@@ -21,6 +21,15 @@ export enum WallTilePosition {
   Bottom = 'bottom',
 }
 
+/** Perimeter ring coordinates for a ruleset-named wall slot (stack layer). */
+export type WallStackTilePosition = {
+  readonly stackIndex: number;
+  readonly positionInStack: WallTilePosition;
+};
+
+/** Frozen at deal: ruleset slot id → perimeter stack position (empty when unused). */
+export type RulesetSpecialWallSlots = Readonly<Record<string, WallStackTilePosition>>;
+
 /** Two tiles per physical wall stack (top + bottom). */
 const WALL_TILES_PER_STACK = 2;
 
@@ -198,24 +207,31 @@ export function drawFromWall(
   };
 }
 
-/** Rinshan: first tile of the dead-wall segment (adjacent to the live wall). */
-export function drawRinshanTileFromWall(
+/**
+ * Rinshan draw of the dead-wall tile at `rinshanIndex` (draw-order index, inside the dead segment).
+ * The last live tile replenishes the end of the dead segment, so the dead wall stays full.
+ */
+export function drawDeadWallTileAtOrderedIndex(
   wall: Wall,
+  rinshanIndex: number,
   deadWallTileCount: number,
 ): { drawn: TileId; wall: Wall } {
-  if (deadWallTileCount === 0) {
-    return drawReplacementTileFromWallBack(wall);
-  }
   const liveCount = getLiveWallTileCount(wall, deadWallTileCount);
-  if (liveCount + deadWallTileCount !== wall.orderedTiles.length) {
-    throw new Error('wall dead-wall segment size mismatch');
+  if (rinshanIndex < liveCount || rinshanIndex >= wall.orderedTiles.length) {
+    throw new Error('rinshan index is outside the dead-wall segment');
   }
-  const rinshanIndex = liveCount;
   const drawnWallTile = wall.orderedTiles[rinshanIndex]!;
-  const nextOrderedTiles = [
-    ...wall.orderedTiles.slice(0, rinshanIndex),
-    ...wall.orderedTiles.slice(rinshanIndex + 1),
-  ];
+  const liveTiles = wall.orderedTiles.slice(0, liveCount);
+  const remainingDeadTiles = wall.orderedTiles
+    .slice(liveCount)
+    .filter((_wallTile, deadIndex) => liveCount + deadIndex !== rinshanIndex);
+  // Dead wall stays fourteen tiles: the last live tile joins the end of the dead segment, so the
+  // remaining dead tiles keep their relative order.
+  const replenishmentTile = liveTiles.pop();
+  const nextOrderedTiles =
+    replenishmentTile === undefined
+      ? [...remainingDeadTiles]
+      : [...liveTiles, ...remainingDeadTiles, { ...replenishmentTile, isDeadWall: true }];
   const nextWall = withOrderedTiles(wall, nextOrderedTiles);
   return {
     drawn: drawnWallTile.tileId,
@@ -251,17 +267,6 @@ export function drawReplacementTileFromWallBack(wall: Wall): { drawn: TileId; wa
     drawn: drawnWallTile.tileId,
     wall: nextWall,
   };
-}
-
-export function drawKanReplacementTile(
-  wall: Wall,
-  wallPolicy: MatchWallPolicyKind,
-): { drawn: TileId; wall: Wall } {
-  const deadWallTileCount = getDeadWallTileCountForWallPolicy(wallPolicy);
-  if (deadWallTileCount === 0) {
-    return drawReplacementTileFromWallBack(wall);
-  }
-  return drawRinshanTileFromWall(wall, deadWallTileCount);
 }
 
 /** Marks a wall tile face-up (dora / kan-dora indicator). */

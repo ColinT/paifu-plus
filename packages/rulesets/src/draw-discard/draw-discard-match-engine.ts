@@ -1,5 +1,7 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
+  createAbsentOpenCallMeldPreviewContext,
+  createClaimWindowOpenCallMeldPreviewContext,
   getGameActionCandidateTilesForSeat,
   isMeldFormingTileGameAction,
   ORIGINAL_SEATS_COMPASS_ORDER,
@@ -64,12 +66,17 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     if (!allowed) {
       return { ok: false, error: 'illegal action' };
     }
+    const meldPreviewContext =
+      state.phase === KyokuTurnPhase.ClaimWindow
+        ? createClaimWindowOpenCallMeldPreviewContext(seat, state.lastDiscard.seat)
+        : createAbsentOpenCallMeldPreviewContext();
     const wireAction = isMeldFormingTileGameAction(action)
       ? tileGameActionToGameActionWithMeldTiles(
           action,
           ruleset,
           getGameActionCandidateTilesForSeat(state, seat),
           state.players[seat].melds,
+          meldPreviewContext,
         )
       : tileGameActionToGameAction(action);
     const playerActionEvent = {
