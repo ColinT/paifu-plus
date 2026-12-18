@@ -1,4 +1,5 @@
-import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
+import { type HandEndYakuLine } from '@paifu/game-protocol';
+import { Yaku } from '@paifu/game-protocol';
 import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   originalSeatOrdinal,
@@ -6,10 +7,9 @@ import {
   type OriginalSeat,
   type PlayerState,
 } from '@paifu/riichi-core';
-import { buildAgariTileCounts, isChiitoitsuAgariCounts } from './agari/agari-tile-counts.js';
-import { isStandardAgari } from './agari/is-standard-agari.js';
 import type { TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
+import { getAgariYakuLines } from './yaku/get-agari-yaku-lines.js';
 
 /** Same payment shape on every win until real scoring lands. */
 export const DEMO_FIXED_WIN_SCORING: HandEndWinScoring = {
@@ -22,14 +22,6 @@ export const DEMO_FIXED_WIN_SCORING: HandEndWinScoring = {
 const DEMO_TSUMO_POINTS_PER_OPPONENT = 1300;
 const DEMO_RON_DEAL_IN_POINTS = 3900;
 
-function isSevenPairsConcealed(player: PlayerState, extraWinningTileId: TileId | null): boolean {
-  if (player.melds.length > 0) {
-    return false;
-  }
-  const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
-  return isChiitoitsuAgariCounts(counts);
-}
-
 export function getDemoWinYakuLines(
   player: PlayerState,
   options: {
@@ -38,24 +30,7 @@ export function getDemoWinYakuLines(
     readonly chiitoitsuMode: ChiitoitsuModeId;
   },
 ): readonly HandEndYakuLine[] {
-  const extra =
-    options.isTsumo || player.concealedTileIds.includes(options.winningTileId)
-      ? null
-      : options.winningTileId;
-  const lines: HandEndYakuLine[] = [];
-  if (
-    isSevenPairsConcealed(player, extra) &&
-    isStandardAgari(player, extra, options.chiitoitsuMode)
-  ) {
-    lines.push({ yaku: Yaku.SevenPairs, han: 2 });
-  }
-  if (options.isTsumo && player.melds.length === 0) {
-    lines.push({ yaku: Yaku.ClosedTsumo, han: 1 });
-  }
-  if (lines.length === 0) {
-    lines.push({ yaku: Yaku.AllSimples, han: 1 });
-  }
-  return lines;
+  return getAgariYakuLines(player, options);
 }
 
 export function getDemoWinScoring(
