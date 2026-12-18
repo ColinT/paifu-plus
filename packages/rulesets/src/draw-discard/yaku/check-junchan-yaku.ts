@@ -1,4 +1,3 @@
-import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
 import {
@@ -13,10 +12,10 @@ import { getAgariHandTileIds } from './agari-yaku-context.js';
 export const checkJunchanYaku: AgariYakuCheckerForKind<AgariInterpretationKind.Standard> = (
   context,
   interpretation,
-): HandEndYakuLine | null => {
+): boolean => {
   const handTileIds = getAgariHandTileIds(context);
   if (handTileIds.some((tileId) => isHonorAgariTile(tileId))) {
-    return null;
+    return false;
   }
 
   const allGroups = getAllMeldGroupsForStandardInterpretation(interpretation);
@@ -26,15 +25,13 @@ export const checkJunchanYaku: AgariYakuCheckerForKind<AgariInterpretationKind.S
       doesAgariMeldGroupTouchTerminalOrHonor(group, isTerminalOrHonorAgariTile),
     )
   ) {
-    return null;
+    return false;
   }
   if (!allGroups.some((group) => group.kind === AgariMeldGroupKind.Sequence)) {
-    return null;
+    return false;
   }
   if (handTileIds.every((tileId) => isTerminalOrHonorAgariTile(tileId))) {
-    return null;
+    return false;
   }
-
-  const isOpen = interpretation.openMeldGroups.length > 0;
-  return { yaku: Yaku.Junchan, han: isOpen ? 2 : 3 };
+  return true;
 };

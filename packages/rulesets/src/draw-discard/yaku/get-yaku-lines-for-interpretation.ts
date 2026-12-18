@@ -11,6 +11,23 @@ import { checkJunchanYaku } from './check-junchan-yaku.js';
 import { checkRyanpeikouYaku } from './check-ryanpeikou-yaku.js';
 import { checkSevenPairsYaku } from './check-seven-pairs-yaku.js';
 import { checkThirteenOrphansYaku } from './check-thirteen-orphans-yaku.js';
+import { getHanForAgariYaku } from './get-han-for-agari-yaku.js';
+
+function appendYakuLineIf(
+  lines: HandEndYakuLine[],
+  yaku: Yaku,
+  applies: boolean,
+  context: AgariYakuContext,
+  interpretation: AgariInterpretation,
+): void {
+  if (!applies) {
+    return;
+  }
+  lines.push({
+    yaku,
+    han: getHanForAgariYaku(yaku, context, interpretation),
+  });
+}
 
 function collectPrimaryYakuLines(
   context: AgariYakuContext,
@@ -18,39 +35,62 @@ function collectPrimaryYakuLines(
 ): HandEndYakuLine[] {
   const lines: HandEndYakuLine[] = [];
   switch (interpretation.kind) {
-    case AgariInterpretationKind.ThirteenOrphans: {
-      const line = checkThirteenOrphansYaku(context, interpretation);
-      if (line !== null) {
-        lines.push(line);
-      }
+    case AgariInterpretationKind.ThirteenOrphans:
+      appendYakuLineIf(
+        lines,
+        Yaku.ThirteenOrphans,
+        checkThirteenOrphansYaku(context, interpretation),
+        context,
+        interpretation,
+      );
       break;
-    }
-    case AgariInterpretationKind.SevenPairs: {
-      const line = checkSevenPairsYaku(context, interpretation);
-      if (line !== null) {
-        lines.push(line);
-      }
+    case AgariInterpretationKind.SevenPairs:
+      appendYakuLineIf(
+        lines,
+        Yaku.SevenPairs,
+        checkSevenPairsYaku(context, interpretation),
+        context,
+        interpretation,
+      );
       break;
-    }
-    case AgariInterpretationKind.Standard: {
-      for (const checker of [
-        checkRyanpeikouYaku,
-        checkIipeikouYaku,
-        checkJunchanYaku,
-        checkChantaYaku,
-      ] as const) {
-        const line = checker(context, interpretation);
-        if (line !== null) {
-          lines.push(line);
-        }
-      }
+    case AgariInterpretationKind.Standard:
+      appendYakuLineIf(
+        lines,
+        Yaku.Ryanpeikou,
+        checkRyanpeikouYaku(context, interpretation),
+        context,
+        interpretation,
+      );
+      appendYakuLineIf(
+        lines,
+        Yaku.Iipeikou,
+        checkIipeikouYaku(context, interpretation),
+        context,
+        interpretation,
+      );
+      appendYakuLineIf(
+        lines,
+        Yaku.Junchan,
+        checkJunchanYaku(context, interpretation),
+        context,
+        interpretation,
+      );
+      appendYakuLineIf(
+        lines,
+        Yaku.Chanta,
+        checkChantaYaku(context, interpretation),
+        context,
+        interpretation,
+      );
       break;
-    }
   }
-  const closedTsumo = checkClosedTsumoYaku(context, interpretation);
-  if (closedTsumo !== null) {
-    lines.push(closedTsumo);
-  }
+  appendYakuLineIf(
+    lines,
+    Yaku.ClosedTsumo,
+    checkClosedTsumoYaku(context, interpretation),
+    context,
+    interpretation,
+  );
   return lines;
 }
 
@@ -60,10 +100,13 @@ export function getYakuLinesForInterpretation(
 ): readonly HandEndYakuLine[] {
   const lines = collectPrimaryYakuLines(context, interpretation);
   if (lines.length === 0) {
-    const tanyao = checkAllSimplesYaku(context, interpretation);
-    if (tanyao !== null) {
-      lines.push(tanyao);
-    }
+    appendYakuLineIf(
+      lines,
+      Yaku.AllSimples,
+      checkAllSimplesYaku(context, interpretation),
+      context,
+      interpretation,
+    );
   }
   return applyYakuExclusions(lines, interpretation.kind);
 }

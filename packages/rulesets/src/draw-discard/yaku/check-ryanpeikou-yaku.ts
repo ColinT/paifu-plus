@@ -1,4 +1,3 @@
-import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
@@ -31,20 +30,17 @@ function countDuplicateConcealedSequencePairs(interpretation: StandardAgariInter
 export const checkRyanpeikouYaku: AgariYakuCheckerForKind<AgariInterpretationKind.Standard> = (
   context,
   interpretation,
-): HandEndYakuLine | null => {
+): boolean => {
   if (context.player.melds.length > 0) {
-    return null;
+    return false;
   }
   if (interpretation.concealedMeldGroups.length !== 4) {
-    return null;
+    return false;
   }
   if (
     !interpretation.concealedMeldGroups.every((group) => group.kind === AgariMeldGroupKind.Sequence)
   ) {
-    return null;
+    return false;
   }
-  if (countDuplicateConcealedSequencePairs(interpretation) !== 2) {
-    return null;
-  }
-  return { yaku: Yaku.Ryanpeikou, han: 3 };
+  return countDuplicateConcealedSequencePairs(interpretation) === 2;
 };

@@ -1,16 +1,12 @@
-import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariYakuCheckerAnyKind } from './agari-yaku-checker.js';
 
-export const checkClosedTsumoYaku: AgariYakuCheckerAnyKind = (
-  context,
-  interpretation,
-): HandEndYakuLine | null => {
+export const checkClosedTsumoYaku: AgariYakuCheckerAnyKind = (context, interpretation): boolean => {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
-    return null;
+    return false;
   }
   if (!context.isTsumo || context.player.melds.length > 0) {
-    return null;
+    return false;
   }
-  return { yaku: Yaku.ClosedTsumo, han: 1 };
+  return true;
 };
