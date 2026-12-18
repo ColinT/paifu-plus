@@ -18,17 +18,14 @@ import {
   type WallStackTilePosition,
 } from '@paifu/riichi-core';
 import {
-  getRiichiKanDoraIndicatorDeadWallSlot,
+  getKanDoraIndicatorWallStackPosition,
   getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
 } from './riichi-dead-wall-layout.js';
 
-function getKanDoraIndicatorSlotForState(state: KyokuState): RiichiDeadWallSlotIndex | null {
+function getKanDoraIndicatorStackPositionForState(state: KyokuState): WallStackTilePosition | null {
   const kanCountAfterDeal = state.doraIndicatorTileIds.length;
-  if (kanCountAfterDeal <= 0) {
-    return null;
-  }
-  return getRiichiKanDoraIndicatorDeadWallSlot(kanCountAfterDeal);
+  return getKanDoraIndicatorWallStackPosition(state.rulesetSpecialWallSlots, kanCountAfterDeal);
 }
 
 function getIndicatorTileIdFromSpecialWallSlot(
@@ -121,15 +118,8 @@ export function createKanDoraRevealEventsForRuleset(
   if (ruleset.wallPolicy !== MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     return [];
   }
-  const indicatorSlot = getKanDoraIndicatorSlotForState(state);
-  if (indicatorSlot === null) {
-    return [];
-  }
-  const stackPosition = getRulesetSpecialWallSlotPosition(
-    state.rulesetSpecialWallSlots,
-    indicatorSlot,
-  );
-  if (stackPosition === undefined) {
+  const stackPosition = getKanDoraIndicatorStackPositionForState(state);
+  if (stackPosition === null) {
     return [];
   }
   const indicatorTileId = getIndicatorTileIdFromSpecialWallSlot(
@@ -161,19 +151,13 @@ export function applyDoraRevealedEvent(
     ruleset.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall &&
     Object.keys(state.rulesetSpecialWallSlots).length > 0
   ) {
-    const indicatorSlot = getKanDoraIndicatorSlotForState(state);
-    if (indicatorSlot !== null) {
-      const stackPosition = getRulesetSpecialWallSlotPosition(
-        state.rulesetSpecialWallSlots,
-        indicatorSlot,
+    const stackPosition = getKanDoraIndicatorStackPositionForState(state);
+    if (stackPosition !== null) {
+      orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+        wall,
+        stackPosition.stackIndex,
+        stackPosition.positionInStack,
       );
-      if (stackPosition !== undefined) {
-        orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
-          wall,
-          stackPosition.stackIndex,
-          stackPosition.positionInStack,
-        );
-      }
     }
   }
   if (orderedIndex >= 0) {

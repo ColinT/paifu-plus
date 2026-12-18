@@ -17,7 +17,7 @@ import {
 import {
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
-  getRiichiKanDoraIndicatorDeadWallSlot,
+  getKanDoraIndicatorWallStackPosition,
   getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
   RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE,
@@ -172,8 +172,13 @@ describe('riichi dead wall deal', () => {
       drawDiscardDemoRuleset,
     );
     const wallAfterRinshan = rinshanDraw.wall;
-    const kanDoraSlot = getRiichiKanDoraIndicatorDeadWallSlot(1);
-    expect(kanDoraSlot).toBe(RiichiDeadWallSlotIndex.SecondDoraIndicator);
+    const kanDoraStackPosition = getKanDoraIndicatorWallStackPosition(
+      state.rulesetSpecialWallSlots,
+      1,
+    );
+    expect(kanDoraStackPosition).toEqual(
+      state.rulesetSpecialWallSlots[RiichiDeadWallSlotIndex.SecondDoraIndicator],
+    );
     const deadSegmentIndex = RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE.indexOf(
       RiichiDeadWallSlotIndex.SecondDoraIndicator,
     );
@@ -185,15 +190,11 @@ describe('riichi dead wall deal', () => {
       MeldKind.Ankan,
     );
     expect(events).toHaveLength(1);
-    const stackPosition = getRulesetSpecialWallSlotPosition(
-      state.rulesetSpecialWallSlots,
-      RiichiDeadWallSlotIndex.SecondDoraIndicator,
-    );
-    expect(stackPosition).toBeDefined();
+    expect(kanDoraStackPosition).toBeDefined();
     const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
       wallAfterRinshan,
-      stackPosition!.stackIndex,
-      stackPosition!.positionInStack,
+      kanDoraStackPosition!.stackIndex,
+      kanDoraStackPosition!.positionInStack,
     );
     expect(orderedIndex).toBeGreaterThanOrEqual(0);
     const expectedIndicatorId = wallAfterRinshan.orderedTiles[orderedIndex]!.tileId;

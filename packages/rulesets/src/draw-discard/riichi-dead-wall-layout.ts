@@ -127,14 +127,19 @@ export function getInitialDoraStacksFromWallEndForSanma(): number {
   return SANMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK;
 }
 
-/** Kan-dora indicator slot after `kanCountAfterDeal` kans (1 = first kan after deal). */
-export function getRiichiKanDoraIndicatorDeadWallSlot(
+/** Kan-dora indicator stack position after `kanCountAfterDeal` kans (1 = first kan after deal). */
+export function getKanDoraIndicatorWallStackPosition(
+  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
   kanCountAfterDeal: number,
-): RiichiDeadWallSlotIndex | null {
+): WallStackTilePosition | null {
   if (kanCountAfterDeal <= 0) {
     return null;
   }
-  return KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1] ?? null;
+  const slotKey = KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1];
+  if (slotKey === undefined) {
+    return null;
+  }
+  return rulesetSpecialWallSlots[slotKey] ?? null;
 }
 
 export function getRulesetSpecialWallSlotPosition(

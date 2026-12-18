@@ -52,7 +52,7 @@ import { TABLE_WORLD_EXTENT } from './table-world-layout.js';
 import type { TableViewModel } from './table-view-model.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createTileMoveAnimator } from './tile-move-animator.js';
-import { inferSingleKyokuWallTileRemovedBetweenSnapshots } from './infer-wall-tile-removed-between-snapshots.js';
+import { createOpponentDrawFlyInWallOriginFromWallSnapshots } from './opponent-draw-fly-in-wall-origin.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
@@ -202,7 +202,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.wall.wallBreak.stackIndexFromPlayerRight,
     );
     tableWall.setWallView({ wall: viewModel.wall });
-    const wallTileRemoval = inferSingleKyokuWallTileRemovedBetweenSnapshots(
+    const opponentDrawFlyInWallOrigin = createOpponentDrawFlyInWallOriginFromWallSnapshots(
       previousKyokuWall,
       viewModel.wall,
     );
@@ -210,7 +210,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.seats,
       viewModel.rulesetId,
       viewModel.opponentTedashiAnimationSeed,
-      { wallTileRemoval },
+      { opponentDrawFlyInWallOrigin },
     );
     previousKyokuWall = viewModel.wall;
     discardPonds.setSeatDiscards(viewModel.seats, opponentDiscardFlyIns);
