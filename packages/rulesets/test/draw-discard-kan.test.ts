@@ -51,7 +51,7 @@ function buildRecordWithDeal(
     concealed,
     wallTileIds,
     deadWallTileIds: [],
-    riichiDeadWallSlotLayout: [],
+    rulesetSpecialWallSlots: {},
     doraIndicatorTileIds: [],
     uraIndicatorTileIds: [],
     seed: 'kan-test-seed',

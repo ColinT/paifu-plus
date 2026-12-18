@@ -15,39 +15,31 @@ import {
   type KyokuState,
   type MatchRuleset,
   type Wall,
+  type WallStackTilePosition,
 } from '@paifu/riichi-core';
 import {
-  getDeadWallPhysicalPositionAtLayoutOrdinal,
-  getRiichiDeadWallSlotOrdinal,
-  getRiichiKanDoraIndicatorDeadWallIndex,
+  getRiichiKanDoraIndicatorDeadWallSlot,
+  getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
 } from './riichi-dead-wall-layout.js';
 
-function getKanDoraLayoutOrdinalForState(state: KyokuState): number | null {
+function getKanDoraIndicatorSlotForState(state: KyokuState): RiichiDeadWallSlotIndex | null {
   const kanCountAfterDeal = state.doraIndicatorTileIds.length;
   if (kanCountAfterDeal <= 0) {
     return null;
   }
-  const layoutOrdinal = getRiichiKanDoraIndicatorDeadWallIndex(kanCountAfterDeal);
-  return layoutOrdinal < 0 ? null : layoutOrdinal;
+  return getRiichiKanDoraIndicatorDeadWallSlot(kanCountAfterDeal);
 }
 
-function getIndicatorTileIdFromFrozenLayout(
+function getIndicatorTileIdFromSpecialWallSlot(
   state: KyokuState,
   wall: Wall,
-  layoutOrdinal: number,
+  stackPosition: WallStackTilePosition,
 ): TileId | null {
-  const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
-    state.riichiDeadWallSlotLayout,
-    layoutOrdinal,
-  );
-  if (physical === null) {
-    return null;
-  }
   const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
     wall,
-    physical.stackIndex,
-    physical.positionInStack,
+    stackPosition.stackIndex,
+    stackPosition.positionInStack,
   );
   if (orderedIndex < 0) {
     return null;
@@ -95,17 +87,17 @@ export function drawKanReplacementTileForKyokuState(
   if (rinshanSlot === undefined) {
     throw new Error('kan count exceeds available rinshan slots');
   }
-  const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
-    state.riichiDeadWallSlotLayout,
-    getRiichiDeadWallSlotOrdinal(rinshanSlot),
+  const stackPosition = getRulesetSpecialWallSlotPosition(
+    state.rulesetSpecialWallSlots,
+    rinshanSlot,
   );
-  if (physical === null) {
-    throw new Error('rinshan slot missing from frozen dead-wall layout');
+  if (stackPosition === undefined) {
+    throw new Error('rinshan slot missing from ruleset special wall slots');
   }
   const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
     state.wall,
-    physical.stackIndex,
-    physical.positionInStack,
+    stackPosition.stackIndex,
+    stackPosition.positionInStack,
   );
   if (orderedIndex < 0) {
     throw new Error('rinshan tile missing from wall at frozen slot');
@@ -129,17 +121,24 @@ export function createKanDoraRevealEventsForRuleset(
   if (ruleset.wallPolicy !== MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     return [];
   }
-  const layoutOrdinal = getKanDoraLayoutOrdinalForState(state);
-  if (layoutOrdinal === null) {
+  const indicatorSlot = getKanDoraIndicatorSlotForState(state);
+  if (indicatorSlot === null) {
     return [];
   }
-  const indicatorTileId = getIndicatorTileIdFromFrozenLayout(
+  const stackPosition = getRulesetSpecialWallSlotPosition(
+    state.rulesetSpecialWallSlots,
+    indicatorSlot,
+  );
+  if (stackPosition === undefined) {
+    return [];
+  }
+  const indicatorTileId = getIndicatorTileIdFromSpecialWallSlot(
     state,
     wallAfterRinshan,
-    layoutOrdinal,
+    stackPosition,
   );
   if (indicatorTileId === null) {
-    throw new Error('kan-dora indicator missing from frozen dead-wall layout');
+    throw new Error('kan-dora indicator missing from ruleset special wall slot');
   }
   if (state.doraIndicatorTileIds.includes(indicatorTileId)) {
     return [];
@@ -160,19 +159,19 @@ export function applyDoraRevealedEvent(
   let orderedIndex = -1;
   if (
     ruleset.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall &&
-    state.riichiDeadWallSlotLayout.length > 0
+    Object.keys(state.rulesetSpecialWallSlots).length > 0
   ) {
-    const layoutOrdinal = getKanDoraLayoutOrdinalForState(state);
-    if (layoutOrdinal !== null) {
-      const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
-        state.riichiDeadWallSlotLayout,
-        layoutOrdinal,
+    const indicatorSlot = getKanDoraIndicatorSlotForState(state);
+    if (indicatorSlot !== null) {
+      const stackPosition = getRulesetSpecialWallSlotPosition(
+        state.rulesetSpecialWallSlots,
+        indicatorSlot,
       );
-      if (physical !== null) {
+      if (stackPosition !== undefined) {
         orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
           wall,
-          physical.stackIndex,
-          physical.positionInStack,
+          stackPosition.stackIndex,
+          stackPosition.positionInStack,
         );
       }
     }

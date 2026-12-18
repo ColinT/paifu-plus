@@ -71,7 +71,7 @@ function buildTsumoReadyState(): KyokuState {
       stackIndexFromPlayerRight: 0,
     }),
     deadWallTileIds: [],
-    riichiDeadWallSlotLayout: [],
+    rulesetSpecialWallSlots: {},
     doraIndicatorTileIds: [],
     uraIndicatorTileIds: [],
     phase: KyokuTurnPhase.Discard,

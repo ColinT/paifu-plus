@@ -17,8 +17,8 @@ import {
   shuffleWall,
   sortHand,
   KyokuEventKind,
-  type DeadWallSlotPhysicalPosition,
   type DealKyokuEvent,
+  type RulesetSpecialWallSlots,
   type MatchRuleset,
   type MatchTileset,
   type TileId,
@@ -34,7 +34,7 @@ import { applyRiichiDeadWallPerimeterLayoutToWall } from './apply-riichi-dead-wa
 import {
   getInitialDoraIndicatorWallTile,
   getInitialUraIndicatorWallTile,
-  getRiichiDeadWallSlotLayoutFromWallBreak,
+  getRiichiRulesetSpecialWallSlotsFromWallBreak,
 } from './riichi-dead-wall-layout.js';
 
 export type DrawDiscardWallBuildParams = {
@@ -85,7 +85,11 @@ function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBu
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
-    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, wallBreak, stacksPerSide);
+    const rulesetSpecialWallSlots = getRiichiRulesetSpecialWallSlotsFromWallBreak(
+      wallBreak,
+      stacksPerSide,
+    );
+    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, rulesetSpecialWallSlots);
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
       wall,
@@ -123,14 +127,17 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
 
   let wallTileIds: readonly TileId[] = getWallOrderedTileIds(wall);
   let deadWallTileIds: readonly TileId[] = [];
-  let riichiDeadWallSlotLayout: readonly DeadWallSlotPhysicalPosition[] = [];
+  let rulesetSpecialWallSlots: RulesetSpecialWallSlots = {};
   let doraIndicatorTileIds: readonly TileId[] = [];
   let uraIndicatorTileIds: readonly TileId[] = [];
 
   if (params.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall) {
     wall = refreshDeadWallFlags(wall, RIICHI_DEAD_WALL_TILE_COUNT);
-    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, wallBreak, stacksPerSide);
-    riichiDeadWallSlotLayout = getRiichiDeadWallSlotLayoutFromWallBreak(wallBreak, stacksPerSide);
+    rulesetSpecialWallSlots = getRiichiRulesetSpecialWallSlotsFromWallBreak(
+      wallBreak,
+      stacksPerSide,
+    );
+    wall = applyRiichiDeadWallPerimeterLayoutToWall(wall, rulesetSpecialWallSlots);
     const doraWallTile = getInitialDoraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const uraWallTile = getInitialUraIndicatorWallTile(wall, wallBreak, stacksPerSide);
     const doraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
@@ -159,7 +166,7 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
     concealed,
     wallTileIds,
     deadWallTileIds,
-    riichiDeadWallSlotLayout,
+    rulesetSpecialWallSlots,
     doraIndicatorTileIds,
     uraIndicatorTileIds,
     seed: params.seed,

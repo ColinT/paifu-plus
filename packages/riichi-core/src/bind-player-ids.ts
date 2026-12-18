@@ -22,7 +22,7 @@ function cloneKyokuState(state: KyokuState): KyokuState {
     players,
     wall: state.wall,
     deadWallTileIds: state.deadWallTileIds.slice(),
-    riichiDeadWallSlotLayout: state.riichiDeadWallSlotLayout.slice(),
+    rulesetSpecialWallSlots: { ...state.rulesetSpecialWallSlots },
     doraIndicatorTileIds: state.doraIndicatorTileIds.slice(),
     uraIndicatorTileIds: state.uraIndicatorTileIds.slice(),
     claimPasses: new Set(state.claimPasses),

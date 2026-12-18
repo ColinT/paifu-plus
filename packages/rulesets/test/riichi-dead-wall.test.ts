@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ConcealedTileVisibility, MeldKind, WallTileStackPosition } from '@paifu/game-protocol';
 import {
-  drawRinshanTileFromWall,
   getOrderedIndexOfWallTileAtPerimeterStack,
   getOrderedIndexOfWallTileId,
   getWallDeadWallTileIds,
@@ -16,12 +15,12 @@ import {
   drawKanReplacementTileForKyokuState,
 } from '../src/draw-discard/draw-discard-kan-wall-effects.js';
 import {
-  getDeadWallPhysicalPositionAtLayoutOrdinal,
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
-  getRiichiKanDoraIndicatorDeadWallIndex,
+  getRiichiKanDoraIndicatorDeadWallSlot,
+  getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
-  getRiichiDeadWallSlotOrdinal,
+  RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE,
 } from '../src/draw-discard/riichi-dead-wall-layout.js';
 import { WALL_TILES_PER_STACK } from '../src/draw-discard/wall-break.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
@@ -119,14 +118,15 @@ describe('riichi dead wall deal', () => {
           [OriginalSeat.East]: { ...state.players[OriginalSeat.East], melds: kanMelds },
         },
       };
-      const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
-        state.riichiDeadWallSlotLayout,
-        getRiichiDeadWallSlotOrdinal(slots[kanIndex]!),
+      const rinshanSlot = slots[kanIndex]!;
+      const stackPosition = getRulesetSpecialWallSlotPosition(
+        state.rulesetSpecialWallSlots,
+        rinshanSlot,
       )!;
       const expectedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
         wall,
-        physical.stackIndex,
-        physical.positionInStack,
+        stackPosition.stackIndex,
+        stackPosition.positionInStack,
       );
       const expectedTileId = wall.orderedTiles[expectedIndex]!.tileId;
       const draw = drawKanReplacementTileForKyokuState(kanState, drawDiscardDemoRuleset);
@@ -134,15 +134,15 @@ describe('riichi dead wall deal', () => {
       expect(
         getOrderedIndexOfWallTileAtPerimeterStack(
           draw.wall,
-          physical.stackIndex,
-          physical.positionInStack,
+          stackPosition.stackIndex,
+          stackPosition.positionInStack,
         ),
       ).toBe(-1);
       wall = draw.wall;
     }
   });
 
-  it('freezes dead-wall slot layout on deal and uses it for kan-dora after rinshan', () => {
+  it('freezes special wall slots on deal and uses them for kan-dora after rinshan', () => {
     const started = drawDiscardMatchEngine.startMatch(
       {
         seed: 'kan-dora-after-rinshan',
@@ -152,10 +152,10 @@ describe('riichi dead wall deal', () => {
       drawDiscardDemoRuleset,
     );
     const deal = started.events[0]!;
-    expect(deal.riichiDeadWallSlotLayout).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
+    expect(Object.keys(deal.rulesetSpecialWallSlots)).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
     const record = { ...started.record, kyokuLog: [deal] };
     const state = replayDrawDiscardKyoku(record, drawDiscardDemoRuleset);
-    expect(state.riichiDeadWallSlotLayout).toEqual(deal.riichiDeadWallSlotLayout);
+    expect(state.rulesetSpecialWallSlots).toEqual(deal.rulesetSpecialWallSlots);
 
     const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
     const rinshanDraw = drawKanReplacementTileForKyokuState(
@@ -172,11 +172,12 @@ describe('riichi dead wall deal', () => {
       drawDiscardDemoRuleset,
     );
     const wallAfterRinshan = rinshanDraw.wall;
-    const kanLayoutOrdinal = getRiichiKanDoraIndicatorDeadWallIndex(1);
-    expect(kanLayoutOrdinal).toBe(
-      getRiichiDeadWallSlotOrdinal(RiichiDeadWallSlotIndex.SecondDoraIndicator),
+    const kanDoraSlot = getRiichiKanDoraIndicatorDeadWallSlot(1);
+    expect(kanDoraSlot).toBe(RiichiDeadWallSlotIndex.SecondDoraIndicator);
+    const deadSegmentIndex = RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE.indexOf(
+      RiichiDeadWallSlotIndex.SecondDoraIndicator,
     );
-    const staleSliceTileId = getWallDeadWallTileIds(wallAfterRinshan, deadCount)[kanLayoutOrdinal];
+    const staleSliceTileId = getWallDeadWallTileIds(wallAfterRinshan, deadCount)[deadSegmentIndex];
     const events = createKanDoraRevealEventsForRuleset(
       state,
       wallAfterRinshan,
@@ -184,15 +185,15 @@ describe('riichi dead wall deal', () => {
       MeldKind.Ankan,
     );
     expect(events).toHaveLength(1);
-    const physical = getDeadWallPhysicalPositionAtLayoutOrdinal(
-      state.riichiDeadWallSlotLayout,
-      kanLayoutOrdinal,
+    const stackPosition = getRulesetSpecialWallSlotPosition(
+      state.rulesetSpecialWallSlots,
+      RiichiDeadWallSlotIndex.SecondDoraIndicator,
     );
-    expect(physical).not.toBeNull();
+    expect(stackPosition).toBeDefined();
     const orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
       wallAfterRinshan,
-      physical!.stackIndex,
-      physical!.positionInStack,
+      stackPosition!.stackIndex,
+      stackPosition!.positionInStack,
     );
     expect(orderedIndex).toBeGreaterThanOrEqual(0);
     const expectedIndicatorId = wallAfterRinshan.orderedTiles[orderedIndex]!.tileId;

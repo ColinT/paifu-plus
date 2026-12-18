@@ -21,6 +21,15 @@ export enum WallTilePosition {
   Bottom = 'bottom',
 }
 
+/** Perimeter ring coordinates for a ruleset-named wall slot (stack layer). */
+export type WallStackTilePosition = {
+  readonly stackIndex: number;
+  readonly positionInStack: WallTilePosition;
+};
+
+/** Frozen at deal: ruleset slot id → perimeter stack position (empty when unused). */
+export type RulesetSpecialWallSlots = Readonly<Record<string, WallStackTilePosition>>;
+
 /** Two tiles per physical wall stack (top + bottom). */
 const WALL_TILES_PER_STACK = 2;
 
