@@ -55,9 +55,14 @@ export function startActiveHand(
 export type FinishHandOutcome =
   | { readonly kind: 'unchanged' }
   | {
-      readonly kind: 'handEnded';
+      readonly kind: 'matchEnded';
       readonly activeHand: ActiveHandState;
       readonly gamePhaseAfterBroadcast: MatchGamePhase.HandEnd;
+    }
+  | {
+      readonly kind: 'matchContinuing';
+      readonly activeHand: ActiveHandState;
+      readonly gamePhaseAfterBroadcast: MatchGamePhase.Playing;
     };
 
 export function finishHandIfEnded(
@@ -78,15 +83,31 @@ export function finishHandIfEnded(
   if ('error' in ended) {
     throw new Error(ended.error);
   }
+  const nextKyokuLog = [...record.kyokuLog, ...ended.handEndEvents, ...ended.nextKyokuEvents];
+  if (ended.isMatchContinuing) {
+    return {
+      kind: 'matchContinuing',
+      gamePhaseAfterBroadcast: MatchGamePhase.Playing,
+      activeHand: {
+        kind: ActiveHandKind.Present,
+        record: {
+          ...record,
+          match: ended.match,
+          kyokuLog: nextKyokuLog,
+        },
+      },
+    };
+  }
+
   return {
-    kind: 'handEnded',
+    kind: 'matchEnded',
     gamePhaseAfterBroadcast: MatchGamePhase.HandEnd,
     activeHand: {
       kind: ActiveHandKind.Present,
       record: {
         ...record,
         match: ended.match,
-        kyokuLog: [...record.kyokuLog, ...ended.handEndEvents],
+        kyokuLog: nextKyokuLog,
       },
     },
   };

@@ -18,7 +18,13 @@ import {
   type TileGameAction,
 } from '@paifu/riichi-core';
 import { createKanDoraRevealEventsIfKanMeldIncreased } from './draw-discard-kan-wall-effects.js';
-import { generateDrawDiscardDeal } from './draw-discard-wall.js';
+import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
+import {
+  generateDrawDiscardDealForMatch,
+  generateInitialDrawDiscardDealForMatch,
+} from './generate-draw-discard-deal-for-match.js';
+import { getTonpuMatchProgressAfterHandEnd } from './get-tonpu-match-progress-after-hand-end.js';
+import { type DrawDiscardRuleset } from './draw-discard-ruleset.js';
 import {
   getLegalClaimWindowActions,
   getStateAfterResolvingClaimWindowIfReady,
@@ -31,6 +37,13 @@ import {
 } from './draw-discard-replay.js';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
+
+function getDrawDiscardMatchLength(ruleset: MatchRuleset): DrawDiscardRuleset['matchLength'] {
+  if ('matchLength' in ruleset) {
+    return (ruleset as DrawDiscardRuleset).matchLength;
+  }
+  return DrawDiscardMatchLength.OneKyoku;
+}
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
   const onlyAction = legal[0];
@@ -123,13 +136,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
   },
 
   startMatch(params, ruleset): StartMatchResult {
-    const deal = generateDrawDiscardDeal({
-      tileset: ruleset.tileset,
-      seed: params.seed,
-      normalHandSize: ruleset.normalHandSize,
-      diceCount: ruleset.diceCount,
-      wallPolicy: ruleset.wallPolicy,
-    });
+    const deal = generateInitialDrawDiscardDealForMatch(ruleset, params.seed);
     const record: MatchRecord = {
       rulesetId: ruleset.id,
       tileCatalog: ruleset.tileset.catalog,
@@ -165,10 +172,48 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       scores.set(originalSeat, current + scoreDelta);
     }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
+    const matchLength = getDrawDiscardMatchLength(ruleset);
+    const matchAfterScores: MatchRecord['match'] = {
+      ...record.match,
+      scores,
+      roundIndex: state.round,
+      honba: state.honba,
+      riichiSticks: state.riichiSticks,
+    };
+
+    if (matchLength === DrawDiscardMatchLength.OneKyoku) {
+      return {
+        match: matchAfterScores,
+        isMatchContinuing: false,
+        nextKyokuEvents: [],
+        handEndEvents,
+      };
+    }
+
+    const tonpuProgress = getTonpuMatchProgressAfterHandEnd({
+      matchBeforeScores: scores,
+      match: matchAfterScores,
+      endedKyoku: state,
+      handEnd: state.handEnd,
+    });
+    if (!tonpuProgress.isMatchContinuing || tonpuProgress.dealParams === null) {
+      return {
+        match: tonpuProgress.match,
+        isMatchContinuing: false,
+        nextKyokuEvents: [],
+        handEndEvents,
+      };
+    }
+
+    const nextDeal = generateDrawDiscardDealForMatch(
+      ruleset,
+      tonpuProgress.match,
+      tonpuProgress.dealParams,
+    );
     return {
-      match: { ...record.match, scores },
-      isMatchContinuing: false,
-      nextKyokuEvents: [],
+      match: tonpuProgress.match,
+      isMatchContinuing: true,
+      nextKyokuEvents: [nextDeal],
       handEndEvents,
     };
   },

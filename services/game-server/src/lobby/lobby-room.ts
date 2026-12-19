@@ -359,6 +359,11 @@ export class LobbyRoom {
     this.matchRevision += 1;
     this.broadcastSnapshots();
 
+    if (outcome.kind === 'matchContinuing') {
+      this.runTableAutomation();
+      return;
+    }
+
     this.activeHand = { kind: ActiveHandKind.Absent };
     this.gamePhase = MatchGamePhase.Waiting;
     resetHumanReadyAfterHand(this.slots);

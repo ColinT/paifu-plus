@@ -11,8 +11,10 @@ import {
   createKyokuPlayers,
   drawFromWall,
   getWallLiveTileIds,
+  getKyokuEventsSinceLatestDeal,
   latestDealEvent,
   nextOriginalSeat,
+  type MatchRecord,
   OriginalSeat,
   gameActionFromWire,
   kyokuStateSharedFields,
@@ -26,7 +28,6 @@ import {
   type KyokuState,
   KyokuEventKind,
   type LatestDiscardOrCallLocation,
-  type MatchRecord,
   type PlayerMeldedTile,
   type PlayerOpenMeld,
   type PlayerState,
@@ -83,11 +84,15 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   };
 }
 
-function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState {
+function stateFromDeal(
+  deal: DealKyokuEvent,
+  ruleset: MatchRuleset,
+  match: MatchRecord['match'],
+): KyokuState {
   const catalog = ruleset.tileset.catalog;
   const dealerOriginalSeat = deal.dealerOriginalSeat;
   const players = createKyokuPlayers((originalSeat) =>
-    emptyPlayer(originalSeat, ruleset.startingScore),
+    emptyPlayer(originalSeat, match.scores.get(originalSeat) ?? ruleset.startingScore),
   );
 
   for (const originalSeat of [
@@ -324,9 +329,10 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
   if (!deal) {
     throw new Error('kyoku log missing deal');
   }
-  let state = stateFromDeal(deal, ruleset);
+  let state = stateFromDeal(deal, ruleset, record.match);
+  const kyokuEvents = getKyokuEventsSinceLatestDeal(record.kyokuLog);
 
-  for (const event of record.kyokuLog) {
+  for (const event of kyokuEvents) {
     if (event.kind === KyokuEventKind.PlayerAction) {
       const decoded = gameActionFromWire(state.tileCatalog, event.action);
       state = applyPlayerActionToState(state, event.seat, decoded, ruleset);

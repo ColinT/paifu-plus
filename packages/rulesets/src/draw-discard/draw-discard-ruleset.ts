@@ -25,12 +25,14 @@ import {
   DRAW_DISCARD_CHI_SEQUENCE_TRIPLES,
   type DrawDiscardChiSequenceTriple,
 } from './draw-discard-chi-sequence-triple.js';
+import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
 const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
 const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
 export type DrawDiscardRuleset = MatchRuleset & {
+  readonly matchLength: DrawDiscardMatchLength;
   readonly chiitoitsuMode: ChiitoitsuModeId;
   readonly kokushiMusouTileIds: readonly TileId[];
   readonly getAgariCanonicalTileId: (tileId: TileId) => TileId;
@@ -52,6 +54,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
   isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
+  matchLength: DrawDiscardMatchLength.OneKyoku,
   chiitoitsuMode: ChiitoitsuMode.Standard,
   kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
   getAgariCanonicalTileId,

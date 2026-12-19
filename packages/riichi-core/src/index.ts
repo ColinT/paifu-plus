@@ -115,6 +115,7 @@ export {
   type KyokuEvent,
   latestDealEvent,
 } from './match-log/kyoku-event.js';
+export { getKyokuEventsSinceLatestDeal } from './match-log/get-kyoku-events-since-latest-deal.js';
 export {
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
