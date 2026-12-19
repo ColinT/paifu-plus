@@ -40,7 +40,7 @@ function fuForTriplet(isOpen: boolean, tripletTileId: TileId): number {
 /**
  * Standard-hand fu (wait type not refined — ryanmen assumed until interpretation carries wait metadata).
  */
-export function calculateFuForStandardInterpretation(
+export function getFuForStandardInterpretation(
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   interpretation: StandardAgariInterpretation,

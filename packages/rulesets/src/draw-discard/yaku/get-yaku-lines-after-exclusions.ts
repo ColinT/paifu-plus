@@ -17,7 +17,7 @@ function hasYaku(lines: readonly HandEndYakuLine[], yaku: Yaku): boolean {
   return lines.some((line) => line.yaku === yaku);
 }
 
-export function applyYakuExclusions(
+export function getYakuLinesAfterExclusions(
   lines: readonly HandEndYakuLine[],
   interpretationKind: AgariInterpretationKind,
 ): HandEndYakuLine[] {

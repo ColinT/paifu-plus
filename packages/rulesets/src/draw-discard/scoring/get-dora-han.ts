@@ -14,7 +14,7 @@ function countTileInHand(handTileIds: readonly TileId[], tileId: TileId): number
   return count;
 }
 
-export function countDoraHan(
+export function getDoraHan(
   handTileIds: readonly TileId[],
   doraIndicatorTileIds: readonly TileId[],
 ): number {
@@ -26,7 +26,7 @@ export function countDoraHan(
   return han;
 }
 
-export function appendDoraYakuLines(
+export function getYakuLinesWithDoraHan(
   yakuLines: readonly HandEndYakuLine[],
   doraHan: number,
 ): HandEndYakuLine[] {

@@ -11,6 +11,9 @@ const EXPORT_MISSING_GET =
 const EXPORT_LEGACY_QUERY =
   /export (async )?function (player|firebaseUser)[A-Z]|export (async )?function (lobbyRoom|leaveLobby)(Ok|Fail)\b/;
 const LOCAL_READ_FETCH = /^\s*function (read|fetch)[A-Z]/;
+/** Pure query helpers must use get* / is*, not check/select/enumerate/sum/count/calculate/append (see naming.mdc). */
+const EXPORT_PURE_QUERY_BANNED_PREFIX =
+  /export (async )?function (check|select|enumerate|sum|count|calculate|append)[A-Z]/;
 /** One property/field declaration per line, e.g. `readonly riichi: boolean;` or `tsumogiri?: boolean;`. */
 const BOOLEAN_FIELD_DECLARATION =
   /^\s*(?:readonly\s+)?([a-zA-Z_$][a-zA-Z0-9_$]*)\??:\s*boolean;\s*$/;
@@ -72,6 +75,15 @@ function checkLine(line, file, lineNumber, violations) {
       file,
       line: lineNumber,
       reason: 'use get* instead of read/fetch',
+      text: trimmed,
+    });
+  }
+  if (EXPORT_PURE_QUERY_BANNED_PREFIX.test(line)) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason:
+        'pure exported functions use get* (is* for boolean), not check/select/enumerate/sum/count/calculate/append',
       text: trimmed,
     });
   }

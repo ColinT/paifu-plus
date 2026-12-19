@@ -3,8 +3,8 @@ import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
-import { selectBestWinningAgariOutcome } from '../scoring/select-best-winning-agari-outcome.js';
-import { sumHanFromYakuLines } from '../scoring/sum-han-from-yaku-lines.js';
+import { getBestWinningAgariOutcome } from '../scoring/get-best-winning-agari-outcome.js';
+import { getTotalHanFromYakuLines } from '../scoring/get-total-han-from-yaku-lines.js';
 import type { AgariYakuContext, AgariWinParams } from './agari-yaku-context.js';
 import { getYakuLinesForInterpretation } from './get-yaku-lines-for-interpretation.js';
 
@@ -16,7 +16,7 @@ export function getYakuLinesForBestScoredAgariInterpretation(
   winParams: AgariWinParams,
   loser: OriginalSeat | null,
 ): readonly HandEndYakuLine[] {
-  return selectBestWinningAgariOutcome(ruleset, kyoku, winnerOriginalSeat, winParams, loser).yaku;
+  return getBestWinningAgariOutcome(ruleset, kyoku, winnerOriginalSeat, winParams, loser).yaku;
 }
 
 /**
@@ -32,7 +32,7 @@ export function getYakuLinesForHighestHanAgariInterpretation(
   let bestHan = -1;
   for (const interpretation of interpretations) {
     const lines = getYakuLinesForInterpretation(agariYakuDefinitions, context, interpretation);
-    const han = sumHanFromYakuLines(lines);
+    const han = getTotalHanFromYakuLines(lines);
     if (han > bestHan) {
       bestHan = han;
       bestLines = [...lines];

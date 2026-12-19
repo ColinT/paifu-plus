@@ -1,61 +1,61 @@
 import { Yaku } from '@paifu/game-protocol';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
-import { checkAllSimplesYaku } from './yaku/check-all-simples-yaku.js';
-import { checkChantaYaku } from './yaku/check-chanta-yaku.js';
-import { checkClosedTsumoYaku } from './yaku/check-closed-tsumo-yaku.js';
-import { checkIipeikouYaku } from './yaku/check-iipeikou-yaku.js';
-import { checkJunchanYaku } from './yaku/check-junchan-yaku.js';
-import { checkRyanpeikouYaku } from './yaku/check-ryanpeikou-yaku.js';
-import { checkSevenPairsYaku } from './yaku/check-seven-pairs-yaku.js';
-import { checkThirteenOrphansYaku } from './yaku/check-thirteen-orphans-yaku.js';
+import { isAllSimplesYaku } from './yaku/is-all-simples-yaku.js';
+import { isChantaYaku } from './yaku/is-chanta-yaku.js';
+import { isClosedTsumoYaku } from './yaku/is-closed-tsumo-yaku.js';
+import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
+import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
+import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
+import { isSevenPairsYaku } from './yaku/is-seven-pairs-yaku.js';
+import { isThirteenOrphansYaku } from './yaku/is-thirteen-orphans-yaku.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
 export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
   {
     yaku: Yaku.ThirteenOrphans,
-    checker: checkThirteenOrphansYaku,
+    checker: isThirteenOrphansYaku,
     closedHan: 13,
     openHan: 0,
   },
   {
     yaku: Yaku.SevenPairs,
-    checker: checkSevenPairsYaku,
+    checker: isSevenPairsYaku,
     closedHan: 2,
     openHan: 0,
   },
   {
     yaku: Yaku.Ryanpeikou,
-    checker: checkRyanpeikouYaku,
+    checker: isRyanpeikouYaku,
     closedHan: 3,
     openHan: 0,
   },
   {
     yaku: Yaku.Iipeikou,
-    checker: checkIipeikouYaku,
+    checker: isIipeikouYaku,
     closedHan: 1,
     openHan: 0,
   },
   {
     yaku: Yaku.Junchan,
-    checker: checkJunchanYaku,
+    checker: isJunchanYaku,
     closedHan: 3,
     openHan: 2,
   },
   {
     yaku: Yaku.Chanta,
-    checker: checkChantaYaku,
+    checker: isChantaYaku,
     closedHan: 2,
     openHan: 1,
   },
   {
     yaku: Yaku.ClosedTsumo,
-    checker: checkClosedTsumoYaku,
+    checker: isClosedTsumoYaku,
     closedHan: 1,
     openHan: 0,
   },
   {
     yaku: Yaku.AllSimples,
-    checker: checkAllSimplesYaku,
+    checker: isAllSimplesYaku,
     closedHan: 1,
     openHan: 1,
   },

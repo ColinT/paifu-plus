@@ -9,7 +9,7 @@ import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
 import { getAgariHandTileIds } from './agari-yaku-context.js';
 
 /** 純全帯幺九 — honors disqualify; otherwise same group rules as chanta (legacy paifu-plus shape). */
-export function checkJunchanYaku(params: AgariYakuCheckerParams): boolean {
+export function isJunchanYaku(params: AgariYakuCheckerParams): boolean {
   const { context, interpretation } = params;
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;

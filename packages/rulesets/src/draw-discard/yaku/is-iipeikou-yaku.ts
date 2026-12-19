@@ -27,7 +27,7 @@ function countDuplicateConcealedSequencePairs(interpretation: StandardAgariInter
   return pairs;
 }
 
-export function checkIipeikouYaku(params: AgariYakuCheckerParams): boolean {
+export function isIipeikouYaku(params: AgariYakuCheckerParams): boolean {
   const { context, interpretation } = params;
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;

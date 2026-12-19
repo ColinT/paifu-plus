@@ -3,7 +3,7 @@ import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
 
 const AGARI_SEVEN_PAIRS_COUNT = 7;
 
-export function checkSevenPairsYaku(params: AgariYakuCheckerParams): boolean {
+export function isSevenPairsYaku(params: AgariYakuCheckerParams): boolean {
   const { context, interpretation } = params;
   if (interpretation.kind !== AgariInterpretationKind.SevenPairs) {
     return false;

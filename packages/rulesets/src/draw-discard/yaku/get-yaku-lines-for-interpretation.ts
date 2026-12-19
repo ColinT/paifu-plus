@@ -1,6 +1,6 @@
 import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { applyYakuExclusions } from './apply-yaku-exclusions.js';
+import { getYakuLinesAfterExclusions } from './get-yaku-lines-after-exclusions.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import type { AgariYakuDefinition } from './agari-yaku-definition.js';
 import { getHanForAgariYakuDefinition } from './get-han-for-agari-yaku-definition.js';
@@ -38,5 +38,5 @@ export function getYakuLinesForInterpretation(
   if (lines.length === 0 && allSimplesDefinition !== null) {
     appendDefinitionLineIf(lines, allSimplesDefinition, context, interpretation);
   }
-  return applyYakuExclusions(lines, interpretation.kind);
+  return getYakuLinesAfterExclusions(lines, interpretation.kind);
 }

@@ -11,7 +11,7 @@ import {
 } from '@paifu/riichi-core';
 import { KyokuTurnPhase } from '@paifu/game-protocol';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { selectBestWinningAgariOutcome } from '../src/draw-discard/scoring/select-best-winning-agari-outcome.js';
+import { getBestWinningAgariOutcome } from '../src/draw-discard/scoring/get-best-winning-agari-outcome.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
 function baseKyoku(players: KyokuState['players']): KyokuState {
@@ -42,7 +42,7 @@ function baseKyoku(players: KyokuState['players']): KyokuState {
   };
 }
 
-describe('selectBestWinningAgariOutcome', () => {
+describe('getBestWinningAgariOutcome', () => {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;
 
   it('prefers standard ryanpeikou over seven pairs on points', () => {
@@ -77,7 +77,7 @@ describe('selectBestWinningAgariOutcome', () => {
       isIppatsu: false,
       isMenzen: true,
     }));
-    const outcome = selectBestWinningAgariOutcome(
+    const outcome = getBestWinningAgariOutcome(
       drawDiscardDemoRuleset,
       baseKyoku(players),
       OriginalSeat.East,
@@ -121,7 +121,7 @@ describe('selectBestWinningAgariOutcome', () => {
       isIppatsu: false,
       isMenzen: true,
     }));
-    const outcome = selectBestWinningAgariOutcome(
+    const outcome = getBestWinningAgariOutcome(
       drawDiscardDemoRuleset,
       baseKyoku(players),
       OriginalSeat.East,

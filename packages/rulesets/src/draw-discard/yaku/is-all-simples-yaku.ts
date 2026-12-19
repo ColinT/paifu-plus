@@ -3,7 +3,7 @@ import { isSimpleAgariTile } from '../agari/agari-tile-sets.js';
 import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
 import { getAgariHandTileIds } from './agari-yaku-context.js';
 
-export function checkAllSimplesYaku(params: AgariYakuCheckerParams): boolean {
+export function isAllSimplesYaku(params: AgariYakuCheckerParams): boolean {
   const { context, interpretation } = params;
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
     return false;

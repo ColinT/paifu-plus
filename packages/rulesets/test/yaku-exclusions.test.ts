@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Yaku } from '@paifu/game-protocol';
 import { AgariInterpretationKind } from '../src/draw-discard/agari/agari-interpretation-kind.js';
-import { applyYakuExclusions } from '../src/draw-discard/yaku/apply-yaku-exclusions.js';
+import { getYakuLinesAfterExclusions } from '../src/draw-discard/yaku/get-yaku-lines-after-exclusions.js';
 
-describe('applyYakuExclusions', () => {
+describe('getYakuLinesAfterExclusions', () => {
   it('removes iipeikou when ryanpeikou is present', () => {
-    const lines = applyYakuExclusions(
+    const lines = getYakuLinesAfterExclusions(
       [
         { yaku: Yaku.Ryanpeikou, han: 3 },
         { yaku: Yaku.Iipeikou, han: 1 },
@@ -16,7 +16,7 @@ describe('applyYakuExclusions', () => {
   });
 
   it('removes chanta when junchan is present', () => {
-    const lines = applyYakuExclusions(
+    const lines = getYakuLinesAfterExclusions(
       [
         { yaku: Yaku.Junchan, han: 3 },
         { yaku: Yaku.Chanta, han: 2 },

@@ -3,7 +3,7 @@ import type { PlayerState, TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
 import { getAgariYakuLines } from './yaku/get-agari-yaku-lines.js';
 
-/** @deprecated Demo constants removed — use {@link selectBestWinningAgariOutcome}. */
+/** @deprecated Demo constants removed — use {@link getBestWinningAgariOutcome}. */
 export function getDemoWinYakuLines(
   player: PlayerState,
   options: {

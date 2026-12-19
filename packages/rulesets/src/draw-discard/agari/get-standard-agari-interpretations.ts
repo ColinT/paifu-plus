@@ -85,7 +85,7 @@ function getStandardInterpretationDedupKey(
   return `${openPart}::${pairTileId}::${concealedPart}`;
 }
 
-export function enumerateStandardAgariInterpretations(
+export function getStandardAgariInterpretations(
   concealedTileIds: readonly TileId[],
   extraWinningTileId: TileId | null,
   melds: readonly PlayerOpenMeld[],

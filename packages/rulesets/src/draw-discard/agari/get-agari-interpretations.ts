@@ -10,7 +10,7 @@ import type {
   ThirteenOrphansAgariInterpretation,
 } from './agari-interpretation.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
-import { enumerateStandardAgariInterpretations } from './enumerate-standard-agari-interpretations.js';
+import { getStandardAgariInterpretations } from './get-standard-agari-interpretations.js';
 
 function tryKokushiInterpretation(
   counts: Map<TileId, number>,
@@ -101,7 +101,7 @@ export function getAgariInterpretations(
     interpretations.push(sevenPairs);
   }
 
-  const standard = enumerateStandardAgariInterpretations(
+  const standard = getStandardAgariInterpretations(
     player.concealedTileIds,
     extraWinningTileId,
     player.melds,
