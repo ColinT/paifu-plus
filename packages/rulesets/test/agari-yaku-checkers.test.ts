@@ -13,7 +13,11 @@ import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-cont
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { getYakuLinesForHighestHanAgariInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
-function eastPlayer(concealedTileIds: readonly TileId[], melds: [] = []) {
+function eastPlayer(
+  concealedTileIds: readonly TileId[],
+  melds: [] = [],
+  flags: { readonly isRiichi?: boolean; readonly isIppatsu?: boolean } = {},
+) {
   const players = createKyokuPlayers((originalSeat) => ({
     originalSeat,
     playerId: '',
@@ -23,10 +27,10 @@ function eastPlayer(concealedTileIds: readonly TileId[], melds: [] = []) {
     melds: originalSeat === OriginalSeat.East ? melds : [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: false,
+    isRiichi: flags.isRiichi ?? false,
     isOpenRiichi: false,
     isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
+    isIppatsu: flags.isIppatsu ?? false,
     isMenzen: melds.length === 0,
   }));
   return players[OriginalSeat.East];
@@ -209,5 +213,112 @@ describe('agari yaku checkers', () => {
     });
     expect(lines).toContainEqual({ yaku: Yaku.Chanta, han: 1 });
     expect(lines.some((line) => line.yaku === Yaku.Junchan)).toBe(false);
+  });
+
+  it('detects pinfu on a closed four-sequence menzen hand', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin2,
+      TileId.Pin2,
+    ]);
+    const player = eastPlayer(concealed);
+    const lines = yakuForWinningHand(player, {
+      isTsumo: true,
+      winningTileId: TileId.Pin2,
+      chiitoitsuMode: defaultChiitoitsuMode(),
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.Pinfu, han: 1 });
+    expect(lines).toContainEqual({ yaku: Yaku.ClosedTsumo, han: 1 });
+  });
+
+  it('detects riichi and ippatsu from player flags', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin2,
+      TileId.Pin2,
+    ]);
+    const player = eastPlayer(concealed, [], { isRiichi: true, isIppatsu: true });
+    const lines = yakuForWinningHand(player, {
+      isTsumo: true,
+      winningTileId: TileId.Pin2,
+      chiitoitsuMode: defaultChiitoitsuMode(),
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.Riichi, han: 1 });
+    expect(lines).toContainEqual({ yaku: Yaku.Ippatsu, han: 1 });
+  });
+
+  it('detects full flush without counting half flush', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man6,
+      TileId.Man6,
+      TileId.Man9,
+      TileId.Man9,
+    ]);
+    const player = eastPlayer(concealed);
+    const lines = yakuForWinningHand(player, {
+      isTsumo: true,
+      winningTileId: TileId.Man9,
+      chiitoitsuMode: defaultChiitoitsuMode(),
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.FullFlush, han: 6 });
+    expect(lines.some((line) => line.yaku === Yaku.HalfFlush)).toBe(false);
+  });
+
+  it('detects all triplets', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man2,
+      TileId.Man2,
+      TileId.Man5,
+      TileId.Man5,
+      TileId.Man5,
+      TileId.Pin3,
+      TileId.Pin3,
+      TileId.Pin3,
+      TileId.Sou7,
+      TileId.Sou7,
+      TileId.Sou7,
+      TileId.HonorEast,
+      TileId.HonorEast,
+    ]);
+    const player = eastPlayer(concealed);
+    const lines = yakuForWinningHand(player, {
+      isTsumo: true,
+      winningTileId: TileId.HonorEast,
+      chiitoitsuMode: defaultChiitoitsuMode(),
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.AllTriplets, han: 2 });
   });
 });

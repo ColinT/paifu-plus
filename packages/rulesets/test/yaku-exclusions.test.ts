@@ -36,4 +36,15 @@ describe('getYakuLinesAfterExclusions', () => {
     );
     expect(lines).toEqual([{ yaku: Yaku.Junchan, han: 3 }]);
   });
+
+  it('removes half flush when full flush is present', () => {
+    const lines = getYakuLinesAfterExclusions(
+      [
+        { yaku: Yaku.FullFlush, han: 6 },
+        { yaku: Yaku.HalfFlush, han: 3 },
+      ],
+      AgariInterpretationKind.Standard,
+    );
+    expect(lines).toEqual([{ yaku: Yaku.FullFlush, han: 6 }]);
+  });
 });

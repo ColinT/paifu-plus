@@ -1,23 +1,11 @@
-import { getRoundWindForRoundIndex, getSeatWindForOriginalSeat, Wind } from '@paifu/game-protocol';
+import { getRoundWindForRoundIndex, getSeatWindForOriginalSeat } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
 import { getAgariCanonicalTileId } from '../agari/agari-canonical-tile-id.js';
+import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
 import { isTerminalOrHonorAgariTile } from '../agari/agari-tile-sets.js';
-
-function getWindTileIdForWind(wind: Wind): TileId {
-  switch (wind) {
-    case Wind.East:
-      return TileId.HonorEast;
-    case Wind.South:
-      return TileId.HonorSouth;
-    case Wind.West:
-      return TileId.HonorWest;
-    case Wind.North:
-      return TileId.HonorNorth;
-  }
-}
 
 function isDragonPairTile(tileId: TileId): boolean {
   const canonical = getAgariCanonicalTileId(tileId);
@@ -73,8 +61,8 @@ export function getFuForStandardInterpretation(
   const seatWind = getSeatWindForOriginalSeat(winnerOriginalSeat, kyoku.dealerOriginalSeat);
   if (
     isDragonPairTile(pairTileId) ||
-    pairTileId === getWindTileIdForWind(roundWind) ||
-    pairTileId === getWindTileIdForWind(seatWind)
+    pairTileId === getHonorTileIdForWind(roundWind) ||
+    pairTileId === getHonorTileIdForWind(seatWind)
   ) {
     fu += 2;
   }
