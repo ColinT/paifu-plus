@@ -1,11 +1,13 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { isSimpleAgariTile } from '../agari/agari-tile-sets.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import type { DrawDiscardAgariScoringPolicy } from '../draw-discard-agari-scoring-policy.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isAllSimplesYaku(
   interpretation: AgariInterpretation,
-  _agariScoring: DrawDiscardAgariScoringPolicy,
+  _ruleset: DrawDiscardRuleset,
+  _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
     return false;

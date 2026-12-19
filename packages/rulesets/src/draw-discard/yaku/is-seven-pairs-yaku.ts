@@ -1,13 +1,18 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import type { DrawDiscardAgariScoringPolicy } from '../draw-discard-agari-scoring-policy.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
 
 const AGARI_SEVEN_PAIRS_COUNT = 7;
 
 export function isSevenPairsYaku(
   interpretation: AgariInterpretation,
-  _agariScoring: DrawDiscardAgariScoringPolicy,
+  ruleset: DrawDiscardRuleset,
+  context: AgariYakuContext,
 ): boolean {
+  if (!ruleset.chiitoitsuPolicy.isChiitoitsuYakuAllowedForMode(context.chiitoitsuMode)) {
+    return false;
+  }
   if (interpretation.kind !== AgariInterpretationKind.SevenPairs) {
     return false;
   }

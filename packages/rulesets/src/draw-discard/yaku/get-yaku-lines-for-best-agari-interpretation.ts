@@ -31,12 +31,7 @@ export function getYakuLinesForHighestHanAgariInterpretation(
   let bestLines: HandEndYakuLine[] = [];
   let bestHan = -1;
   for (const interpretation of interpretations) {
-    const lines = getYakuLinesForInterpretation(
-      ruleset.agariYakuDefinitions,
-      context,
-      interpretation,
-      ruleset.agariScoring,
-    );
+    const lines = getYakuLinesForInterpretation(ruleset, context, interpretation);
     const han = getTotalHanFromYakuLines(lines);
     if (han > bestHan) {
       bestHan = han;

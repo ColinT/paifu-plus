@@ -1,7 +1,7 @@
 import type { TileId } from '@paifu/tiles';
 import { getPairs } from '../agari/get-pairs.js';
-import { getCanonicalKokushiMusouTileIdsForAgariScoring } from '../agari/get-canonical-kokushi-musou-tile-ids.js';
-import type { DrawDiscardAgariScoringPolicy } from '../draw-discard-agari-scoring-policy.js';
+import { getCanonicalKokushiMusouTileIdsForRuleset } from '../agari/get-canonical-kokushi-musou-tile-ids.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
 
 function getCanonicalTileIdsInHand(
@@ -17,7 +17,7 @@ function getCanonicalTileIdsInHand(
 
 export function isKokushiMusouYaku(
   handTiles: readonly HandTile[],
-  agariScoring: DrawDiscardAgariScoringPolicy,
+  ruleset: DrawDiscardRuleset,
 ): boolean {
   for (const handTile of handTiles) {
     if (handTile.exposure === HandTileExposure.Open) {
@@ -25,11 +25,11 @@ export function isKokushiMusouYaku(
     }
   }
 
-  const canonicalKokushiMusouTileIds = getCanonicalKokushiMusouTileIdsForAgariScoring(agariScoring);
+  const canonicalKokushiMusouTileIds = getCanonicalKokushiMusouTileIdsForRuleset(ruleset);
   const kokushiMusouTileIdSet = new Set(canonicalKokushiMusouTileIds);
   const canonicalHandTileIds = getCanonicalTileIdsInHand(
     handTiles,
-    agariScoring.getAgariCanonicalTileId,
+    ruleset.getAgariCanonicalTileId,
   );
 
   for (const canonicalHandTileId of canonicalHandTileIds) {

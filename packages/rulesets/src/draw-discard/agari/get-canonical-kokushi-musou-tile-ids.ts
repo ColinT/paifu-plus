@@ -1,13 +1,13 @@
 import type { TileId } from '@paifu/tiles';
-import type { DrawDiscardAgariScoringPolicy } from '../draw-discard-agari-scoring-policy.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 
-export function getCanonicalKokushiMusouTileIdsForAgariScoring(
-  agariScoring: DrawDiscardAgariScoringPolicy,
+export function getCanonicalKokushiMusouTileIdsForRuleset(
+  ruleset: DrawDiscardRuleset,
 ): readonly TileId[] {
   const seen = new Set<TileId>();
   const tileIds: TileId[] = [];
-  for (const tileId of agariScoring.kokushiMusouTileIds) {
-    const canonicalTileId = agariScoring.getAgariCanonicalTileId(tileId);
+  for (const tileId of ruleset.kokushiMusouTileIds) {
+    const canonicalTileId = ruleset.getAgariCanonicalTileId(tileId);
     if (seen.has(canonicalTileId)) {
       continue;
     }

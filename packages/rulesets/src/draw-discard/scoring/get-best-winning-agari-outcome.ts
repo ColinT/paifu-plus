@@ -58,12 +58,7 @@ function scoreOutcomeForInterpretation(
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
   const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
   const handTileIds = getAgariHandTileIds(context);
-  const baseYaku = getYakuLinesForInterpretation(
-    ruleset.agariYakuDefinitions,
-    context,
-    interpretation,
-    ruleset.agariScoring,
-  );
+  const baseYaku = getYakuLinesForInterpretation(ruleset, context, interpretation);
   const doraHan = getDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);

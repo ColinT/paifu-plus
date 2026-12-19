@@ -1,11 +1,18 @@
 import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
+import type { TileId } from '@paifu/tiles';
 import {
   getStandardCalledTileSlotIndexForSeatRelation,
   getStandardKanCompleteHandSizeForMelds,
   type MatchRuleset,
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
+import { getAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
+import { KOKUSHI_AGARI_TILE_IDS } from './agari/agari-tile-sets.js';
 import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './draw-discard-agari-yaku-definitions.js';
+import {
+  DRAW_DISCARD_DEMO_CHIITOITSU_POLICY,
+  type DrawDiscardChiitoitsuPolicy,
+} from './draw-discard-chiitoitsu-policy.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
@@ -14,10 +21,6 @@ import {
   DRAW_DISCARD_DEMO_WALL_POLICY,
   isStandardRiichiKanDoraIndicatorRevealedForKan,
 } from './draw-discard-ruleset-wall-policy.js';
-import {
-  DRAW_DISCARD_DEMO_AGARI_SCORING_POLICY,
-  type DrawDiscardAgariScoringPolicy,
-} from './draw-discard-agari-scoring-policy.js';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
@@ -25,7 +28,9 @@ const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
 const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
 export type DrawDiscardRuleset = MatchRuleset & {
-  readonly agariScoring: DrawDiscardAgariScoringPolicy;
+  readonly kokushiMusouTileIds: readonly TileId[];
+  readonly getAgariCanonicalTileId: (tileId: TileId) => TileId;
+  readonly chiitoitsuPolicy: DrawDiscardChiitoitsuPolicy;
   readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
 };
 
@@ -43,7 +48,9 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
   isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
-  agariScoring: DRAW_DISCARD_DEMO_AGARI_SCORING_POLICY,
+  kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
+  getAgariCanonicalTileId,
+  chiitoitsuPolicy: DRAW_DISCARD_DEMO_CHIITOITSU_POLICY,
   agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);

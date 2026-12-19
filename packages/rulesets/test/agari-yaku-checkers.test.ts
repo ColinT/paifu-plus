@@ -48,14 +48,7 @@ function yakuAcrossInterpretations(
   );
   const lines = [];
   for (const interpretation of interpretations) {
-    lines.push(
-      ...getYakuLinesForInterpretation(
-        drawDiscardDemoRuleset.agariYakuDefinitions,
-        context,
-        interpretation,
-        drawDiscardDemoRuleset.agariScoring,
-      ),
-    );
+    lines.push(...getYakuLinesForInterpretation(drawDiscardDemoRuleset, context, interpretation));
   }
   return lines;
 }
