@@ -12,7 +12,10 @@ import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
 import { generateDrawDiscardDealForMatch } from '../src/draw-discard/generate-draw-discard-deal-for-match.js';
 import { drawDiscardTonpuEastRuleset } from '../src/draw-discard/draw-discard-tonpu-ruleset.js';
-import { getTonpuMatchProgressAfterHandEnd } from '../src/draw-discard/get-tonpu-match-progress-after-hand-end.js';
+import {
+  getFirstPlaceOriginalSeatForMatchEnd,
+  getTonpuMatchProgressAfterHandEnd,
+} from '../src/draw-discard/get-tonpu-match-progress-after-hand-end.js';
 import { replayDrawDiscardKyoku } from '../src/draw-discard/draw-discard-replay.js';
 
 function createEndedKyokuStub(options: {
@@ -55,13 +58,16 @@ function createMatchContext(options: {
   readonly roundIndex: number;
   readonly honba: number;
   readonly riichiSticks: number;
+  readonly scores?: ReadonlyMap<OriginalSeat, number>;
 }): MatchRecord['match'] {
-  const scores = new Map([
-    [OriginalSeat.East, 25_000],
-    [OriginalSeat.South, 25_000],
-    [OriginalSeat.West, 25_000],
-    [OriginalSeat.North, 25_000],
-  ]);
+  const scores =
+    options.scores ??
+    new Map([
+      [OriginalSeat.East, 25_000],
+      [OriginalSeat.South, 25_000],
+      [OriginalSeat.West, 25_000],
+      [OriginalSeat.North, 25_000],
+    ]);
   return {
     scores,
     roundIndex: options.roundIndex,
@@ -71,6 +77,18 @@ function createMatchContext(options: {
     opponentTedashiAnimationSeed: 'tonpu-test-tedashi',
   };
 }
+
+const ronHandEnd = (winner: OriginalSeat, loser: OriginalSeat): HandEndSummary => ({
+  kind: HandEndKind.Ron,
+  winner,
+  loser,
+  winningTileId: drawDiscardTonpuEastRuleset.tileset.catalog[0]!,
+  scoreDeltas: [0, 0, 2000, -2000],
+  han: 1,
+  fu: 30,
+  scoreText: '1,000',
+  yaku: [],
+});
 
 describe('tonpu match progression', () => {
   it('renchan keeps dealer and increments honba on exhaustive draw', () => {
@@ -99,49 +117,29 @@ describe('tonpu match progression', () => {
     expect(progress.dealParams?.riichiSticks).toBe(1);
   });
 
-  it('non-renchan advances dealer and round with honba reset', () => {
-    const handEnd: HandEndSummary = {
-      kind: HandEndKind.Ron,
-      winner: OriginalSeat.West,
-      loser: OriginalSeat.East,
-      winningTileId: drawDiscardTonpuEastRuleset.tileset.catalog[0]!,
-      scoreDeltas: [0, 0, 2000, -2000],
-      han: 1,
-      fu: 30,
-      scoreText: '1,000',
-      yaku: [],
-    };
+  it('does not end during East when a seat is already at 30k before East 4 completes', () => {
+    const scores = new Map([
+      [OriginalSeat.East, 31_000],
+      [OriginalSeat.South, 23_000],
+      [OriginalSeat.West, 23_000],
+      [OriginalSeat.North, 23_000],
+    ]);
     const progress = getTonpuMatchProgressAfterHandEnd({
-      matchBeforeScores: new Map(
-        createMatchContext({ roundIndex: 0, honba: 1, riichiSticks: 0 }).scores,
-      ),
-      match: createMatchContext({ roundIndex: 0, honba: 1, riichiSticks: 0 }),
+      matchBeforeScores: scores,
+      match: createMatchContext({ roundIndex: 1, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
-        dealerOriginalSeat: OriginalSeat.East,
-        round: 0,
-        honba: 1,
+        dealerOriginalSeat: OriginalSeat.South,
+        round: 1,
+        honba: 0,
         riichiSticks: 0,
       }),
-      handEnd,
+      handEnd: ronHandEnd(OriginalSeat.West, OriginalSeat.East),
     });
     expect(progress.isMatchContinuing).toBe(true);
-    expect(progress.match.roundIndex).toBe(1);
-    expect(progress.match.honba).toBe(0);
-    expect(progress.dealParams?.dealerOriginalSeat).toBe(OriginalSeat.South);
+    expect(progress.match.roundIndex).toBe(2);
   });
 
-  it('match ends after East 4 when dealer would rotate to a fifth round index', () => {
-    const handEnd: HandEndSummary = {
-      kind: HandEndKind.Ron,
-      winner: OriginalSeat.West,
-      loser: OriginalSeat.North,
-      winningTileId: drawDiscardTonpuEastRuleset.tileset.catalog[0]!,
-      scoreDeltas: [0, 0, 2000, -2000],
-      han: 1,
-      fu: 30,
-      scoreText: '1,000',
-      yaku: [],
-    };
+  it('extends into South 1 when East 4 ends with nobody at 30k', () => {
     const scores = new Map([
       [OriginalSeat.East, 25_000],
       [OriginalSeat.South, 25_000],
@@ -150,18 +148,121 @@ describe('tonpu match progression', () => {
     ]);
     const progress = getTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
-      match: { ...createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0 }), scores },
+      match: createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
         dealerOriginalSeat: OriginalSeat.North,
         round: 3,
         honba: 0,
         riichiSticks: 0,
       }),
-      handEnd,
+      handEnd: ronHandEnd(OriginalSeat.West, OriginalSeat.North),
+    });
+    expect(progress.isMatchContinuing).toBe(true);
+    expect(progress.match.roundIndex).toBe(4);
+    expect(progress.dealParams?.roundIndex).toBe(4);
+  });
+
+  it('ends after East 4 when someone already has 30k (no South)', () => {
+    const scores = new Map([
+      [OriginalSeat.East, 25_000],
+      [OriginalSeat.South, 25_000],
+      [OriginalSeat.West, 30_000],
+      [OriginalSeat.North, 20_000],
+    ]);
+    const progress = getTonpuMatchProgressAfterHandEnd({
+      matchBeforeScores: scores,
+      match: createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0, scores }),
+      endedKyoku: createEndedKyokuStub({
+        dealerOriginalSeat: OriginalSeat.North,
+        round: 3,
+        honba: 0,
+        riichiSticks: 0,
+      }),
+      handEnd: ronHandEnd(OriginalSeat.West, OriginalSeat.North),
     });
     expect(progress.isMatchContinuing).toBe(false);
-    expect(progress.dealParams).toBeNull();
     expect(progress.match.roundIndex).toBe(4);
+  });
+
+  it('ends immediately when 30k is reached during South sudden death', () => {
+    const scores = new Map([
+      [OriginalSeat.East, 28_000],
+      [OriginalSeat.South, 28_000],
+      [OriginalSeat.West, 30_000],
+      [OriginalSeat.North, 14_000],
+    ]);
+    const progress = getTonpuMatchProgressAfterHandEnd({
+      matchBeforeScores: scores,
+      match: createMatchContext({ roundIndex: 5, honba: 0, riichiSticks: 0, scores }),
+      endedKyoku: createEndedKyokuStub({
+        dealerOriginalSeat: OriginalSeat.West,
+        round: 5,
+        honba: 0,
+        riichiSticks: 0,
+      }),
+      handEnd: ronHandEnd(OriginalSeat.West, OriginalSeat.North),
+    });
+    expect(progress.isMatchContinuing).toBe(false);
+  });
+
+  it('ends after South 4 instead of dealing West 1', () => {
+    const scores = new Map([
+      [OriginalSeat.East, 26_000],
+      [OriginalSeat.South, 26_000],
+      [OriginalSeat.West, 26_000],
+      [OriginalSeat.North, 22_000],
+    ]);
+    const progress = getTonpuMatchProgressAfterHandEnd({
+      matchBeforeScores: scores,
+      match: createMatchContext({ roundIndex: 7, honba: 0, riichiSticks: 2, scores }),
+      endedKyoku: createEndedKyokuStub({
+        dealerOriginalSeat: OriginalSeat.North,
+        round: 7,
+        honba: 0,
+        riichiSticks: 2,
+      }),
+      handEnd: ronHandEnd(OriginalSeat.West, OriginalSeat.North),
+    });
+    expect(progress.isMatchContinuing).toBe(false);
+    expect(progress.match.roundIndex).toBe(8);
+    expect(progress.match.riichiSticks).toBe(0);
+  });
+
+  it('awards remaining riichi sticks to first place at match end', () => {
+    const scores = new Map([
+      [OriginalSeat.East, 30_000],
+      [OriginalSeat.South, 25_000],
+      [OriginalSeat.West, 20_000],
+      [OriginalSeat.North, 25_000],
+    ]);
+    const progress = getTonpuMatchProgressAfterHandEnd({
+      matchBeforeScores: scores,
+      match: createMatchContext({ roundIndex: 5, honba: 0, riichiSticks: 2, scores }),
+      endedKyoku: createEndedKyokuStub({
+        dealerOriginalSeat: OriginalSeat.West,
+        round: 5,
+        honba: 0,
+        riichiSticks: 2,
+      }),
+      handEnd: {
+        kind: HandEndKind.Ryuukyoku,
+        scoreDeltas: [0, 0, 0, 0],
+        tenpaiSeats: [],
+      },
+    });
+    expect(progress.isMatchContinuing).toBe(false);
+    expect(progress.match.scores.get(OriginalSeat.East)).toBe(32_000);
+    expect(progress.match.riichiSticks).toBe(0);
+  });
+
+  it('tie for first at match end awards riichi pot by seat priority East > South > West > North', () => {
+    const scores = new Map([
+      [OriginalSeat.East, 27_000],
+      [OriginalSeat.South, 27_000],
+      [OriginalSeat.West, 21_000],
+      [OriginalSeat.North, 25_000],
+    ]);
+    expect(getFirstPlaceOriginalSeatForMatchEnd(scores)).toBe(OriginalSeat.East);
   });
 
   it('replays only events after the latest deal in a multi-deal log', () => {

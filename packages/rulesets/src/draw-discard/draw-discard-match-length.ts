@@ -4,8 +4,15 @@ export enum DrawDiscardMatchLength {
   TonpuEast = 'tonpu-east',
 }
 
-/** East 4 is round index 3; the match ends before a fifth East dealer rotation (index 4). */
-export const TONPU_EAST_MAX_ROUND_INDEX = 3;
+/** East 4 (`kyoku.round` 3). East is always played in full; no 30k cutoff during East. */
+export const TONPU_EAST_LAST_ROUND_INDEX = 3;
 
-/** Optional early match end once any seat reaches this score after a hand's payments apply. */
-export const TONPU_EAST_EARLY_END_SCORE = 30_000;
+/** South 1–4 (`kyoku.round` 4–7), sudden-death extension when nobody has 30k after East 4. */
+export const TONPU_SOUTH_FIRST_ROUND_INDEX = 4;
+export const TONPU_SOUTH_LAST_ROUND_INDEX = 7;
+
+/** Match must not deal West 1; non-renchan after South 4 ends the match at this index. */
+export const TONPU_WEST_FIRST_ROUND_INDEX = 8;
+
+/** During South only: first seat to reach this score after a hand ends the match. */
+export const TONPU_SUDDEN_DEATH_SCORE = 30_000;

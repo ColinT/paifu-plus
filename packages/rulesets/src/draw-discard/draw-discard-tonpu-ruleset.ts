@@ -5,9 +5,10 @@ import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
 const DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS = 600;
 
 /**
- * Full East-round tonpu on the ladder draw/discard stack: riichi dead wall, situation yaku, ura
- * dora, furiten, and standard scoring. Bakaze stays East (`kyoku.round` 0–3). Match ends after
- * East 4 unless any seat reaches 30_000 after a hand's payments apply.
+ * East-round tonpu on the ladder draw/discard stack (riichi dead wall, situation yaku, ura dora,
+ * furiten, standard scoring). East 1–4 always plays (`kyoku.round` 0–3). If nobody has 30k,
+ * South 1–4 sudden death (`round` 4–7); 30k during South ends immediately; South 4 is final (no
+ * West). Remaining riichi sticks at match end go to first place (tie: East, then South, West, North).
  */
 export const drawDiscardTonpuEastRuleset: DrawDiscardRuleset = {
   ...drawDiscardDemoRuleset,

@@ -7,12 +7,15 @@ import {
   type MatchRecord,
   type OriginalSeat,
 } from '@paifu/riichi-core';
+import {
+  TONPU_EAST_LAST_ROUND_INDEX,
+  TONPU_SOUTH_FIRST_ROUND_INDEX,
+  TONPU_SUDDEN_DEATH_SCORE,
+  TONPU_WEST_FIRST_ROUND_INDEX,
+} from './draw-discard-match-length.js';
+import { RIICHI_STICK_POINTS } from './riichi-stick.js';
 
 type MatchContext = MatchRecord['match'];
-import {
-  TONPU_EAST_EARLY_END_SCORE,
-  TONPU_EAST_MAX_ROUND_INDEX,
-} from './draw-discard-match-length.js';
 
 export type TonpuDealParams = {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -42,14 +45,67 @@ function getMatchRiichiSticksAfterHandEnd(handEnd: HandEndSummary, endedKyoku: K
   return endedKyoku.riichiSticks;
 }
 
-function isTonpuEarlyMatchEnd(scores: ReadonlyMap<OriginalSeat, number>): boolean {
+export function getFirstPlaceOriginalSeatForMatchEnd(
+  scores: ReadonlyMap<OriginalSeat, number>,
+): OriginalSeat {
+  let leaderOriginalSeat = ORIGINAL_SEATS_COMPASS_ORDER[0]!;
+  let leaderScore = scores.get(leaderOriginalSeat) ?? Number.NEGATIVE_INFINITY;
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
     const score = scores.get(originalSeat);
-    if (score !== undefined && score >= TONPU_EAST_EARLY_END_SCORE) {
+    if (score === undefined) {
+      continue;
+    }
+    if (score > leaderScore) {
+      leaderOriginalSeat = originalSeat;
+      leaderScore = score;
+    }
+  }
+  return leaderOriginalSeat;
+}
+
+function applyRiichiPotToFirstPlace(
+  scores: ReadonlyMap<OriginalSeat, number>,
+  riichiSticks: number,
+): ReadonlyMap<OriginalSeat, number> {
+  if (riichiSticks <= 0) {
+    return scores;
+  }
+  const nextScores = new Map(scores);
+  const firstPlace = getFirstPlaceOriginalSeatForMatchEnd(scores);
+  const payout = riichiSticks * RIICHI_STICK_POINTS;
+  nextScores.set(firstPlace, (nextScores.get(firstPlace) ?? 0) + payout);
+  return nextScores;
+}
+
+function isSuddenDeathScoreReached(scores: ReadonlyMap<OriginalSeat, number>): boolean {
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const score = scores.get(originalSeat);
+    if (score !== undefined && score >= TONPU_SUDDEN_DEATH_SCORE) {
       return true;
     }
   }
   return false;
+}
+
+function createMatchEndProgress(options: {
+  readonly match: MatchContext;
+  readonly scores: ReadonlyMap<OriginalSeat, number>;
+  readonly roundIndex: number;
+  readonly honba: number;
+  readonly riichiSticksAfterHand: number;
+}): TonpuMatchProgressAfterHandEnd {
+  const scoresWithPot = applyRiichiPotToFirstPlace(options.scores, options.riichiSticksAfterHand);
+  return {
+    isMatchContinuing: false,
+    dealParams: null,
+    match: {
+      ...options.match,
+      scores: scoresWithPot,
+      roundIndex: options.roundIndex,
+      honba: options.honba,
+      riichiSticks: 0,
+    },
+  };
 }
 
 export function getTonpuMatchProgressAfterHandEnd(options: {
@@ -63,12 +119,14 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
     options.handEnd,
     options.endedKyoku,
   );
+  const justEndedRoundIndex = options.endedKyoku.round;
+  const renchan = isTonpuRenchan(options.handEnd, dealerOriginalSeat);
 
   let roundIndex = options.match.roundIndex;
   let honba = options.match.honba;
   let nextDealer = dealerOriginalSeat;
 
-  if (isTonpuRenchan(options.handEnd, dealerOriginalSeat)) {
+  if (renchan) {
     honba += 1;
   } else {
     honba = 0;
@@ -77,35 +135,29 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
   }
 
   const scores = options.matchBeforeScores;
-  if (isTonpuEarlyMatchEnd(scores)) {
-    return {
-      isMatchContinuing: false,
-      dealParams: null,
-      match: {
-        ...options.match,
-        scores,
-        roundIndex,
-        honba,
-        riichiSticks: riichiSticksAfterHand,
-      },
-    };
+  const endMatch = (endRoundIndex: number, endHonba: number) =>
+    createMatchEndProgress({
+      match: options.match,
+      scores,
+      roundIndex: endRoundIndex,
+      honba: endHonba,
+      riichiSticksAfterHand,
+    });
+
+  if (roundIndex >= TONPU_WEST_FIRST_ROUND_INDEX) {
+    return endMatch(roundIndex, honba);
+  }
+
+  if (justEndedRoundIndex >= TONPU_SOUTH_FIRST_ROUND_INDEX && isSuddenDeathScoreReached(scores)) {
+    return endMatch(roundIndex, honba);
   }
 
   if (
-    !isTonpuRenchan(options.handEnd, dealerOriginalSeat) &&
-    roundIndex > TONPU_EAST_MAX_ROUND_INDEX
+    !renchan &&
+    justEndedRoundIndex === TONPU_EAST_LAST_ROUND_INDEX &&
+    isSuddenDeathScoreReached(scores)
   ) {
-    return {
-      isMatchContinuing: false,
-      dealParams: null,
-      match: {
-        ...options.match,
-        scores,
-        roundIndex,
-        honba,
-        riichiSticks: riichiSticksAfterHand,
-      },
-    };
+    return endMatch(roundIndex, honba);
   }
 
   const dealSeed = `${options.match.seed}:kyoku:${roundIndex}:${honba}`;
