@@ -36,7 +36,7 @@ function yakuForWinningHand(
   winCompletion: { readonly isTsumo: boolean; readonly winningTileId: TileId },
 ) {
   const context = createAgariYakuContext(player, winCompletion);
-  const interpretations = getAgariInterpretations(context);
+  const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
   if (interpretations.length === 0) {
     return [];
   }

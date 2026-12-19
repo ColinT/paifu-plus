@@ -97,7 +97,7 @@ export function getBestWinningAgariOutcome(
   loser: OriginalSeat | null,
 ): WinningAgariOutcome {
   const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winCompletion);
-  const interpretations = getAgariInterpretations(context);
+  const interpretations = getAgariInterpretations(ruleset, context);
   if (interpretations.length === 0) {
     throw new Error('getBestWinningAgariOutcome requires a winning hand');
   }

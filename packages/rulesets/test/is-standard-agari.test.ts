@@ -4,6 +4,7 @@ import { TileId } from '@paifu/tiles';
 import { OriginalSeat, type PlayerState } from '@paifu/riichi-core';
 import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { isStandardAgari } from '../src/draw-discard/agari/is-standard-agari.js';
+import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 
 function player(concealedTileIds: readonly TileId[]): PlayerState {
   return {
@@ -50,6 +51,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
+        drawDiscardDemoRuleset,
         contextForWin(player(tiles), {
           isTsumo: true,
           winningTileId: tiles[tiles.length - 1]!,
@@ -76,6 +78,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
+        drawDiscardDemoRuleset,
         contextForWin(player(tiles), { isTsumo: false, winningTileId: TileId.HonorEast }),
       ),
     ).toBe(true);
@@ -99,6 +102,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
+        drawDiscardDemoRuleset,
         contextForWin(player(tiles), { isTsumo: true, winningTileId: TileId.HonorEast }),
       ),
     ).toBe(false);
@@ -132,7 +136,10 @@ describe('isStandardAgari', () => {
       ],
     };
     expect(
-      isStandardAgari(contextForWin(south, { isTsumo: false, winningTileId: TileId.Pin5 })),
+      isStandardAgari(
+        drawDiscardDemoRuleset,
+        contextForWin(south, { isTsumo: false, winningTileId: TileId.Pin5 }),
+      ),
     ).toBe(true);
   });
 });

@@ -4,6 +4,7 @@ import { OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../src/draw-discard/agari/agari-interpretation-kind.js';
 import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
+import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
 function playerWithConcealed(concealedTileIds: readonly TileId[]) {
@@ -51,7 +52,10 @@ describe('getAgariInterpretations', () => {
       TileId.HonorChun,
       TileId.HonorChun,
     ]);
-    const interpretations = getAgariInterpretations(contextForTsumoAgari(concealed));
+    const interpretations = getAgariInterpretations(
+      drawDiscardDemoRuleset,
+      contextForTsumoAgari(concealed),
+    );
     expect(
       interpretations.some((entry) => entry.kind === AgariInterpretationKind.ThirteenOrphans),
     ).toBe(true);
@@ -74,7 +78,10 @@ describe('getAgariInterpretations', () => {
       TileId.HonorEast,
       TileId.HonorEast,
     ]);
-    const interpretations = getAgariInterpretations(contextForTsumoAgari(concealed));
+    const interpretations = getAgariInterpretations(
+      drawDiscardDemoRuleset,
+      contextForTsumoAgari(concealed),
+    );
     expect(interpretations.some((entry) => entry.kind === AgariInterpretationKind.SevenPairs)).toBe(
       true,
     );
@@ -97,7 +104,10 @@ describe('getAgariInterpretations', () => {
       TileId.Sou7,
       TileId.Sou7,
     ]);
-    const interpretations = getAgariInterpretations(contextForTsumoAgari(concealed));
+    const interpretations = getAgariInterpretations(
+      drawDiscardDemoRuleset,
+      contextForTsumoAgari(concealed),
+    );
     const standard = interpretations.filter(
       (entry) => entry.kind === AgariInterpretationKind.Standard,
     );

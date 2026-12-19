@@ -4,7 +4,6 @@ import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
   createWall,
-  defaultChiitoitsuMode,
   OpenCallTilePlacementMode,
   OriginalSeat,
   type KyokuState,
@@ -436,7 +435,7 @@ function createClaimWindowFixture(options: {
 
   const base: KyokuState = {
     tileCatalog: drawDiscardDemoRuleset.tileset.catalog,
-    chiitoitsuMode: defaultChiitoitsuMode(),
+    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,

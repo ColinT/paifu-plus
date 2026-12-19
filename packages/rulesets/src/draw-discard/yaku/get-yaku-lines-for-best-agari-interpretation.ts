@@ -42,7 +42,8 @@ export function getYakuLinesForHighestHanAgariInterpretation(
 }
 
 export function getAgariInterpretationsForContext(
+  ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
 ): readonly AgariInterpretation[] {
-  return getAgariInterpretations(context);
+  return getAgariInterpretations(ruleset, context);
 }

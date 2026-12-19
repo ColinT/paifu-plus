@@ -15,7 +15,8 @@ import type {
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import { getAgariHandTileIdsForContext } from './get-agari-hand-tile-ids.js';
-import { isChiitoitsuAgariEnabledForChiitoitsuMode } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import { isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getStandardAgariInterpretations } from './get-standard-agari-interpretations.js';
 
 function tryKokushiInterpretation(
@@ -39,15 +40,15 @@ function tryKokushiInterpretation(
 }
 
 function trySevenPairsInterpretation(
+  ruleset: DrawDiscardRuleset,
   counts: Map<TileId, number>,
-  context: AgariYakuContext,
   hasOpenMelds: boolean,
   agariHandTileIds: readonly TileId[],
 ): SevenPairsAgariInterpretation | null {
   if (hasOpenMelds) {
     return null;
   }
-  if (!isChiitoitsuAgariEnabledForChiitoitsuMode(context.chiitoitsuMode)) {
+  if (!isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset(ruleset)) {
     return null;
   }
   if (!isChiitoitsuAgariCounts(counts)) {
@@ -67,7 +68,10 @@ function trySevenPairsInterpretation(
   };
 }
 
-export function getAgariInterpretations(context: AgariYakuContext): readonly AgariInterpretation[] {
+export function getAgariInterpretations(
+  ruleset: DrawDiscardRuleset,
+  context: AgariYakuContext,
+): readonly AgariInterpretation[] {
   const player: PlayerState = context.player;
   const counts = buildAgariTileCountsForContext(context);
   const hasOpenMelds = player.melds.length > 0;
@@ -79,7 +83,7 @@ export function getAgariInterpretations(context: AgariYakuContext): readonly Aga
     interpretations.push(kokushi);
   }
 
-  const sevenPairs = trySevenPairsInterpretation(counts, context, hasOpenMelds, agariHandTileIds);
+  const sevenPairs = trySevenPairsInterpretation(ruleset, counts, hasOpenMelds, agariHandTileIds);
   if (sevenPairs !== null) {
     interpretations.push(sevenPairs);
   }

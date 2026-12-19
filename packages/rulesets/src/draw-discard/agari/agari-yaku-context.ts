@@ -1,6 +1,4 @@
 import type { KyokuState, OriginalSeat, PlayerState } from '@paifu/riichi-core';
-import type { ChiitoitsuModeId } from '@paifu/riichi-core';
-import { defaultChiitoitsuMode } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
 export type AgariYakuContext = {
@@ -11,7 +9,6 @@ export type AgariYakuContext = {
   readonly player: PlayerState;
   readonly winningTileId: TileId;
   readonly isTsumo: boolean;
-  readonly chiitoitsuMode: ChiitoitsuModeId;
 };
 
 export type AgariYakuWinCompletion = Pick<AgariYakuContext, 'isTsumo' | 'winningTileId'>;
@@ -30,18 +27,13 @@ export function createAgariYakuContextFromKyoku(
     player,
     winningTileId: winCompletion.winningTileId,
     isTsumo: winCompletion.isTsumo,
-    chiitoitsuMode: kyoku.chiitoitsuMode,
   };
 }
 
-/**
- * Tests and legacy callers without a full kyoku — prefer {@link createAgariYakuContextFromKyoku}.
- * Chiitoitsu variant comes from {@link defaultChiitoitsuMode} unless you pass {@link chiitoitsuMode}.
- */
+/** @deprecated Tests and legacy callers — prefer {@link createAgariYakuContextFromKyoku}. */
 export function createAgariYakuContext(
   player: PlayerState,
   winCompletion: AgariYakuWinCompletion,
-  chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): AgariYakuContext {
   return {
     dealerOriginalSeat: player.originalSeat,
@@ -51,6 +43,5 @@ export function createAgariYakuContext(
     player,
     winningTileId: winCompletion.winningTileId,
     isTsumo: winCompletion.isTsumo,
-    chiitoitsuMode,
   };
 }

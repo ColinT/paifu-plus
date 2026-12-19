@@ -18,6 +18,7 @@ export function isPlayerAgariOnTsumo(kyoku: KyokuState, winnerOriginalSeat: Orig
     return false;
   }
   return isStandardAgari(
+    drawDiscardDemoRuleset,
     createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, {
       isTsumo: true,
       winningTileId: player.lastDrawnTile,
@@ -31,6 +32,7 @@ export function isPlayerAgariOnRon(
   calledTileId: TileId,
 ): boolean {
   return isStandardAgari(
+    drawDiscardDemoRuleset,
     createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, {
       isTsumo: false,
       winningTileId: calledTileId,

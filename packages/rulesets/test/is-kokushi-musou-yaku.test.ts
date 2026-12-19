@@ -44,7 +44,7 @@ function isKokushiMusouYakuForWinningHand(
   },
 ): boolean {
   const context = createAgariYakuContext(player, options);
-  const interpretations = getAgariInterpretations(context);
+  const interpretations = getAgariInterpretations(ruleset, context);
   return interpretations.some((interpretation) =>
     isKokushiMusouYaku(interpretation, ruleset, context),
   );

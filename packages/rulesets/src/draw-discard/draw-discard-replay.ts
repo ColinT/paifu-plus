@@ -8,7 +8,6 @@ import {
 } from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
-  defaultChiitoitsuMode,
   drawFromWall,
   getWallLiveTileIds,
   latestDealEvent,
@@ -52,6 +51,7 @@ import {
 } from './kan-call-detection.js';
 import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
+import { getChiitoitsuModeForMatchRuleset } from './draw-discard-ruleset.js';
 import { applyTsumoWin, isPlayerAgariOnTsumo } from './draw-discard-win-replay.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
@@ -95,7 +95,7 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
 
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: defaultChiitoitsuMode(),
+    chiitoitsuMode: getChiitoitsuModeForMatchRuleset(ruleset),
     round: deal.roundIndex,
     honba: deal.honba,
     riichiSticks: deal.riichiSticks,

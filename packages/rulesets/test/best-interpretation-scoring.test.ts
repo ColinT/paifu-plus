@@ -4,7 +4,6 @@ import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
   createWall,
-  defaultChiitoitsuMode,
   OriginalSeat,
   sortHand,
   type KyokuState,
@@ -18,7 +17,7 @@ function baseKyoku(players: KyokuState['players']): KyokuState {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: defaultChiitoitsuMode(),
+    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,

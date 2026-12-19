@@ -1,8 +1,11 @@
 import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import {
+  ChiitoitsuMode,
+  defaultChiitoitsuMode,
   getStandardCalledTileSlotIndexForSeatRelation,
   getStandardKanCompleteHandSizeForMelds,
+  type ChiitoitsuModeId,
   type MatchRuleset,
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
@@ -28,6 +31,7 @@ const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
 const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
 export type DrawDiscardRuleset = MatchRuleset & {
+  readonly chiitoitsuMode: ChiitoitsuModeId;
   readonly kokushiMusouTileIds: readonly TileId[];
   readonly getAgariCanonicalTileId: (tileId: TileId) => TileId;
   readonly chiSequences: readonly DrawDiscardChiSequenceTriple[];
@@ -48,6 +52,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
   isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
+  chiitoitsuMode: ChiitoitsuMode.Standard,
   kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
   getAgariCanonicalTileId,
   chiSequences: DRAW_DISCARD_CHI_SEQUENCE_TRIPLES,
@@ -84,3 +89,15 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
 };
 
 export const drawDiscardDemoDisplayName = 'Draw/discard demo (one kyoku)';
+
+function isDrawDiscardRuleset(ruleset: MatchRuleset): ruleset is DrawDiscardRuleset {
+  return 'chiitoitsuMode' in ruleset;
+}
+
+/** Kyoku snapshot field — sourced from {@link DrawDiscardRuleset} when the match uses one. */
+export function getChiitoitsuModeForMatchRuleset(ruleset: MatchRuleset): ChiitoitsuModeId {
+  if (isDrawDiscardRuleset(ruleset)) {
+    return ruleset.chiitoitsuMode;
+  }
+  return defaultChiitoitsuMode();
+}

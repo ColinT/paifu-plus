@@ -11,7 +11,6 @@ import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
   createWall,
-  defaultChiitoitsuMode,
   OriginalSeat,
   sortHand,
   type KyokuState,
@@ -60,7 +59,7 @@ function buildTsumoReadyState(): KyokuState {
   }));
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: defaultChiitoitsuMode(),
+    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,

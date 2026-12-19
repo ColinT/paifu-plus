@@ -39,7 +39,7 @@ export function getAgariYakuLines(
   ruleset: DrawDiscardRuleset = drawDiscardDemoRuleset,
 ): readonly HandEndYakuLine[] {
   const context = createAgariYakuContext(player, winCompletion);
-  const interpretations = getAgariInterpretations(context);
+  const interpretations = getAgariInterpretations(ruleset, context);
   if (interpretations.length === 0) {
     return [];
   }
