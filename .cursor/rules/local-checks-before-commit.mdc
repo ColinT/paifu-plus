@@ -1,0 +1,36 @@
+---
+description: Run CI-static checks locally before commit; Husky staged Prettier and union lint
+alwaysApply: true
+---
+
+# Local checks before commit
+
+Mahjong-web PR CI runs, in order: `format:check` → `check:editorconfig` → `check:naming` → `check:no-string-unions` → `check:no-numeric-enums` → `check:no-numeric-tile-id-index` → build/test (see `.github/workflows/mahjong-web-hosting-pull-request.yml`).
+
+## Before you commit or push
+
+When changing `packages/`, `services/`, or `apps/mahjong-web/`:
+
+1. **Run the static gate:** `npm run check:static` from the repo root (same lint stack as CI; does not run builds or full test suites).
+2. **Prettier on touched paths:** `npx prettier --check --ignore-unknown <paths>` if you only changed a few files and want a fast check.
+3. **Do not** rely on “Prettier passed on Windows working tree” alone — `.prettierrc` sets `"endOfLine": "lf"`. Committed blobs must be LF; CRLF in git objects fails Linux `format:check`.
+
+## Husky pre-commit (automatic)
+
+After `npm install`, `.husky/pre-commit` runs on staged files:
+
+- `scripts/format-staged-prettier.mjs` — `prettier --write` staged paths, re-stage
+- `scripts/ensure-staged-eof-newline.mjs` — trailing newline on staged text files
+- `scripts/check-staged-prettier.mjs` — `prettier --check` on staged paths (catches format drift)
+- `npm run check:no-string-unions` — whole `packages/`, `services/`, `apps/mahjong-web/`
+
+Agents should still run `npm run check:static` before push when CI would run on the branch.
+
+## Patterns that fail CI lint
+
+- **`Pick<T, 'fieldA' | 'fieldB'>`** — flagged as a string literal union; use an explicit object type with the same fields (see `no-string-unions.mdc`).
+- **Numeric enums, banned naming exports, numeric tile-index helpers** — same scripts as in `check:static`.
+
+## Windows note
+
+`npm run format:check` on the **entire** repo may warn on many files if the working tree has CRLF while git/CI expect LF. Staged hooks + `check:static` on a clean commit are the usual workflow; fix line endings on files you touch (`prettier --write` + ensure LF in the index before commit).
