@@ -6,18 +6,25 @@ import {
 } from './agari-canonical-tile-id.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 
+export function getAgariTileCountsForHandTileIds(
+  handTileIds: readonly TileId[],
+): Map<TileId, number> {
+  const counts = createEmptyAgariTileCounts();
+  for (const tileId of handTileIds) {
+    addTileToAgariCounts(counts, tileId);
+  }
+  return counts;
+}
+
 export function buildAgariTileCounts(
   concealedTileIds: readonly TileId[],
   extraWinningTileId: TileId | null,
 ): Map<TileId, number> {
-  const counts = createEmptyAgariTileCounts();
-  for (const tileId of concealedTileIds) {
-    addTileToAgariCounts(counts, tileId);
-  }
+  const tileIds: TileId[] = [...concealedTileIds];
   if (extraWinningTileId !== null) {
-    addTileToAgariCounts(counts, extraWinningTileId);
+    tileIds.push(extraWinningTileId);
   }
-  return counts;
+  return getAgariTileCountsForHandTileIds(tileIds);
 }
 
 export function isChiitoitsuAgariCounts(counts: Map<TileId, number>): boolean {
