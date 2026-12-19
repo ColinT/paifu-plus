@@ -1,21 +1,25 @@
-import { getSequencesInterpretations } from '../agari/get-sequences-interpretations.js';
-import { getPairs } from '../agari/get-pairs.js';
+import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
+import { getDuplicateConcealedSequencePairCountForStandardInterpretation } from '../agari/get-standard-interpretation-meld-groups.js';
+import { isMenzenAgariInterpretation } from '../agari/is-menzen-agari-interpretation.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
-import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
+
+const DUPLICATE_CONCEALED_SEQUENCE_PAIRS_FOR_RYANPEIKOU = 2;
 
 export function isRyanpeikouYaku(
-  handTiles: readonly HandTile[],
-  ruleset: DrawDiscardRuleset,
+  interpretation: AgariInterpretation,
+  _ruleset: DrawDiscardRuleset,
+  _context: AgariYakuContext,
 ): boolean {
-  const isMenzen = handTiles.every((handTile) => handTile.exposure !== HandTileExposure.Open);
-  const isSevenPairs = getPairs(handTiles).length === 7;
-  const sequenceInterpretations = getSequencesInterpretations(
-    handTiles,
-    ruleset.chiSequences,
-    ruleset,
+  if (interpretation.kind !== AgariInterpretationKind.Standard) {
+    return false;
+  }
+  if (!isMenzenAgariInterpretation(interpretation)) {
+    return false;
+  }
+  return (
+    getDuplicateConcealedSequencePairCountForStandardInterpretation(interpretation) ===
+    DUPLICATE_CONCEALED_SEQUENCE_PAIRS_FOR_RYANPEIKOU
   );
-  const isFourSequences = sequenceInterpretations.some(
-    (interpretation) => interpretation.length === 4,
-  );
-  return isMenzen && isSevenPairs && isFourSequences;
 }

@@ -5,15 +5,15 @@ import { isChantaYaku } from './yaku/is-chanta-yaku.js';
 import { isClosedTsumoAgariShape } from './yaku/is-closed-tsumo-yaku.js';
 import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
 import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
-import { isKokushiMusouYakuForAgariInterpretation } from './yaku/is-kokushi-musou-yaku-for-agari-interpretation.js';
-import { isRyanpeikouYakuForAgariInterpretation } from './yaku/is-ryanpeikou-yaku-for-agari-interpretation.js';
+import { isKokushiMusouYaku } from './yaku/is-kokushi-musou-yaku.js';
+import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
 import { isSevenPairsYaku } from './yaku/is-seven-pairs-yaku.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
 export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
   {
     yaku: Yaku.ThirteenOrphans,
-    checker: isKokushiMusouYakuForAgariInterpretation,
+    checker: isKokushiMusouYaku,
     closedHan: 13,
     openHan: 0,
   },
@@ -25,7 +25,7 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.Ryanpeikou,
-    checker: isRyanpeikouYakuForAgariInterpretation,
+    checker: isRyanpeikouYaku,
     closedHan: 3,
     openHan: 0,
   },

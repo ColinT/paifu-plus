@@ -13,6 +13,31 @@ export function getAllMeldGroupsForStandardInterpretation(
   return [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups, pairGroup];
 }
 
+function getConcealedSequenceKey(tiles: readonly TileId[]): string {
+  return tiles.join(',');
+}
+
+export function getDuplicateConcealedSequencePairCountForStandardInterpretation(
+  interpretation: StandardAgariInterpretation,
+): number {
+  const keys: string[] = [];
+  for (const group of interpretation.concealedMeldGroups) {
+    if (group.kind !== AgariMeldGroupKind.Sequence) {
+      continue;
+    }
+    keys.push(getConcealedSequenceKey(group.tiles));
+  }
+  const counts = new Map<string, number>();
+  for (const key of keys) {
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let pairs = 0;
+  for (const count of counts.values()) {
+    pairs += Math.floor(count / 2);
+  }
+  return pairs;
+}
+
 export function doesAgariMeldGroupTouchTerminalOrHonor(
   group: AgariMeldGroup,
   isTerminalOrHonor: (tileId: TileId) => boolean,
