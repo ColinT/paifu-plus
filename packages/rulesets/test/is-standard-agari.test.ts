@@ -40,7 +40,13 @@ describe('isStandardAgari', () => {
       TileId.HonorEast,
       TileId.HonorEast,
     ];
-    expect(isStandardAgari(player(tiles), null, defaultChiitoitsuMode())).toBe(true);
+    expect(
+      isStandardAgari(
+        player(tiles),
+        { isTsumo: true, winningTileId: tiles[tiles.length - 1]! },
+        defaultChiitoitsuMode(),
+      ),
+    ).toBe(true);
   });
 
   it('accepts ron when the called tile completes the hand', () => {
@@ -59,7 +65,13 @@ describe('isStandardAgari', () => {
       TileId.Sou7,
       TileId.HonorEast,
     ];
-    expect(isStandardAgari(player(tiles), TileId.HonorEast, defaultChiitoitsuMode())).toBe(true);
+    expect(
+      isStandardAgari(
+        player(tiles),
+        { isTsumo: false, winningTileId: TileId.HonorEast },
+        defaultChiitoitsuMode(),
+      ),
+    ).toBe(true);
   });
 
   it('rejects one tile short of agari', () => {
@@ -78,7 +90,13 @@ describe('isStandardAgari', () => {
       TileId.Sou7,
       TileId.HonorEast,
     ];
-    expect(isStandardAgari(player(tiles), null, defaultChiitoitsuMode())).toBe(false);
+    expect(
+      isStandardAgari(
+        player(tiles),
+        { isTsumo: true, winningTileId: TileId.HonorEast },
+        defaultChiitoitsuMode(),
+      ),
+    ).toBe(false);
   });
 
   it('accepts ron with one open meld when the called tile is not in concealed', () => {
@@ -108,6 +126,12 @@ describe('isStandardAgari', () => {
         },
       ],
     };
-    expect(isStandardAgari(south, TileId.Pin5, defaultChiitoitsuMode())).toBe(true);
+    expect(
+      isStandardAgari(
+        south,
+        { isTsumo: false, winningTileId: TileId.Pin5 },
+        defaultChiitoitsuMode(),
+      ),
+    ).toBe(true);
   });
 });

@@ -3,10 +3,11 @@ import type { ChiitoitsuModeId, PlayerState } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import { AGARI_CANONICAL_TILE_IDS_IN_ORDER } from './agari-canonical-tile-id.js';
 import {
-  buildAgariTileCounts,
+  buildAgariTileCountsForWin,
   getKokushiPairTileIdForAgariCounts,
   isChiitoitsuAgariCounts,
 } from './agari-tile-counts.js';
+import type { AgariWinParams } from './agari-win-params.js';
 import { AgariInterpretationKind } from './agari-interpretation-kind.js';
 import type {
   AgariInterpretation,
@@ -66,20 +67,17 @@ function trySevenPairsInterpretation(
   };
 }
 
-/**
- * @param extraWinningTileId When the win is on a discard, the called tile may not be in concealed.
- */
 export function getAgariInterpretations(
   player: PlayerState,
-  extraWinningTileId: TileId | null,
+  winParams: AgariWinParams,
   chiitoitsuMode: ChiitoitsuModeId,
 ): readonly AgariInterpretation[] {
-  const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
+  const counts = buildAgariTileCountsForWin(player.concealedTileIds, winParams);
   const hasOpenMelds = player.melds.length > 0;
   const agariHandTileIds = getAgariHandTileIdsForPlayer(
     player.concealedTileIds,
-    extraWinningTileId,
     player.melds,
+    winParams,
   );
   const interpretations: AgariInterpretation[] = [];
 
@@ -100,7 +98,7 @@ export function getAgariInterpretations(
 
   const standard = getStandardAgariInterpretations(
     player.concealedTileIds,
-    extraWinningTileId,
+    winParams,
     player.melds,
     agariHandTileIds,
   );

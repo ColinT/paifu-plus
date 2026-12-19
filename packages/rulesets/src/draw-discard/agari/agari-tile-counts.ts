@@ -4,6 +4,7 @@ import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   createEmptyAgariTileCounts,
 } from './agari-canonical-tile-id.js';
+import type { AgariWinParams } from './agari-win-params.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 
 export function getAgariTileCountsForHandTileIds(
@@ -16,13 +17,13 @@ export function getAgariTileCountsForHandTileIds(
   return counts;
 }
 
-export function buildAgariTileCounts(
+export function buildAgariTileCountsForWin(
   concealedTileIds: readonly TileId[],
-  extraWinningTileId: TileId | null,
+  winParams: AgariWinParams,
 ): Map<TileId, number> {
   const tileIds: TileId[] = [...concealedTileIds];
-  if (extraWinningTileId !== null) {
-    tileIds.push(extraWinningTileId);
+  if (!winParams.isTsumo) {
+    tileIds.push(winParams.winningTileId);
   }
   return getAgariTileCountsForHandTileIds(tileIds);
 }

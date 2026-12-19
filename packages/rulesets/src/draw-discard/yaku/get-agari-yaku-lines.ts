@@ -49,7 +49,7 @@ export function getAgariYakuLines(
   const context = createAgariYakuContext(player, options);
   const interpretations = getAgariInterpretations(
     context.player,
-    context.extraWinningTileId,
+    { isTsumo: context.isTsumo, winningTileId: context.winningTileId },
     context.chiitoitsuMode,
   );
   if (interpretations.length === 0) {

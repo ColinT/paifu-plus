@@ -11,7 +11,10 @@ import {
 import { TileId } from '@paifu/tiles';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
+import {
+  createAgariYakuContext,
+  getAgariWinParamsForContext,
+} from '../src/draw-discard/yaku/agari-yaku-context.js';
 import { isRyanpeikouYaku } from '../src/draw-discard/yaku/is-ryanpeikou-yaku.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -50,7 +53,7 @@ function isRyanpeikouYakuForWinningHand(
   });
   const interpretations = getAgariInterpretations(
     player,
-    context.extraWinningTileId,
+    getAgariWinParamsForContext(context),
     context.chiitoitsuMode,
   );
   return interpretations.some((interpretation) =>

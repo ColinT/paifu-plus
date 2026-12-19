@@ -1,8 +1,9 @@
-import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
+import type { KyokuState, OriginalSeat, PlayerState } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
-import { getAgariHandTilesForPlayer } from '../agari/get-agari-hand-tiles-for-player.js';
-import { getAgariHandTileIdsForPlayer } from '../agari/get-agari-hand-tile-ids.js';
-import type { HandTile } from '../agari/hand-tile.js';
+import type { TileId } from '@paifu/tiles';
+import type { AgariWinParams } from '../agari/agari-win-params.js';
+
+export type { AgariWinParams } from '../agari/agari-win-params.js';
 
 export type AgariYakuContext = {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -10,26 +11,10 @@ export type AgariYakuContext = {
   readonly round: number;
   readonly doraIndicatorTileIds: readonly TileId[];
   readonly player: PlayerState;
-  readonly winningTileId: TileId;
-  readonly isTsumo: boolean;
-  /** Ron: called tile when it is not already listed in concealed tiles. */
-  readonly extraWinningTileId: TileId | null;
+  readonly winningTileId: AgariWinParams['winningTileId'];
+  readonly isTsumo: AgariWinParams['isTsumo'];
   readonly chiitoitsuMode: ChiitoitsuModeId;
 };
-
-export type AgariWinParams = {
-  readonly isTsumo: boolean;
-  readonly winningTileId: TileId;
-};
-
-export function getExtraWinningTileIdForAgari(
-  player: PlayerState,
-  winParams: AgariWinParams,
-): TileId | null {
-  return winParams.isTsumo || player.concealedTileIds.includes(winParams.winningTileId)
-    ? null
-    : winParams.winningTileId;
-}
 
 export function createAgariYakuContextFromKyoku(
   kyoku: KyokuState,
@@ -45,7 +30,6 @@ export function createAgariYakuContextFromKyoku(
     player,
     winningTileId: winParams.winningTileId,
     isTsumo: winParams.isTsumo,
-    extraWinningTileId: getExtraWinningTileIdForAgari(player, winParams),
     chiitoitsuMode: kyoku.chiitoitsuMode,
   };
 }
@@ -53,13 +37,10 @@ export function createAgariYakuContextFromKyoku(
 /** @deprecated Tests and legacy callers — prefer {@link createAgariYakuContextFromKyoku}. */
 export function createAgariYakuContext(
   player: PlayerState,
-  options: {
-    readonly isTsumo: boolean;
-    readonly winningTileId: TileId;
+  options: AgariWinParams & {
     readonly chiitoitsuMode: ChiitoitsuModeId;
   },
 ): AgariYakuContext {
-  const extraWinningTileId = getExtraWinningTileIdForAgari(player, options);
   return {
     dealerOriginalSeat: player.originalSeat,
     winnerOriginalSeat: player.originalSeat,
@@ -68,25 +49,13 @@ export function createAgariYakuContext(
     player,
     winningTileId: options.winningTileId,
     isTsumo: options.isTsumo,
-    extraWinningTileId,
     chiitoitsuMode: options.chiitoitsuMode,
   };
 }
 
-export function getAgariHandTileIds(context: AgariYakuContext): readonly TileId[] {
-  return getAgariHandTileIdsForPlayer(
-    context.player.concealedTileIds,
-    context.extraWinningTileId,
-    context.player.melds,
-  );
-}
-
-export function getAgariHandTiles(context: AgariYakuContext): readonly HandTile[] {
-  return getAgariHandTilesForPlayer(
-    context.player.concealedTileIds,
-    context.extraWinningTileId,
-    context.isTsumo,
-    context.winningTileId,
-    context.player.melds,
-  );
+export function getAgariWinParamsForContext(context: AgariYakuContext): AgariWinParams {
+  return {
+    isTsumo: context.isTsumo,
+    winningTileId: context.winningTileId,
+  };
 }

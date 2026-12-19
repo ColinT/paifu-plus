@@ -43,7 +43,7 @@ function yakuForWinningHand(
   const context = createAgariYakuContext(player, options);
   const interpretations = getAgariInterpretations(
     player,
-    context.extraWinningTileId,
+    { isTsumo: options.isTsumo, winningTileId: options.winningTileId },
     options.chiitoitsuMode,
   );
   if (interpretations.length === 0) {

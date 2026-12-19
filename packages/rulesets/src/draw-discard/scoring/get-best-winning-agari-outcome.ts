@@ -8,7 +8,6 @@ import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import {
   createAgariYakuContextFromKyoku,
-  getAgariHandTileIds,
   type AgariWinParams,
 } from '../yaku/agari-yaku-context.js';
 import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
@@ -64,9 +63,8 @@ function scoreOutcomeForInterpretation(
   loser: OriginalSeat | null,
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
   const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
-  const handTileIds = getAgariHandTileIds(context);
   const baseYaku = getYakuLinesForInterpretation(ruleset, context, interpretation);
-  const doraHan = getDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
+  const doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
   const fu = getFuForInterpretation(kyoku, winnerOriginalSeat, interpretation, winParams.isTsumo);
@@ -95,11 +93,7 @@ export function getBestWinningAgariOutcome(
   loser: OriginalSeat | null,
 ): WinningAgariOutcome {
   const player = kyoku.players[winnerOriginalSeat];
-  const extraWinningTileId =
-    winParams.isTsumo || player.concealedTileIds.includes(winParams.winningTileId)
-      ? null
-      : winParams.winningTileId;
-  const interpretations = getAgariInterpretations(player, extraWinningTileId, kyoku.chiitoitsuMode);
+  const interpretations = getAgariInterpretations(player, winParams, kyoku.chiitoitsuMode);
   if (interpretations.length === 0) {
     throw new Error('getBestWinningAgariOutcome requires a winning hand');
   }

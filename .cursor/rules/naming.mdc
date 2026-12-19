@@ -13,7 +13,7 @@ Do not abbreviate **`error`** as `err`.
 
 In `packages/`, `services/`, and `apps/mahjong-web/`:
 
-- A single **`TileId`** field or parameter is **`tileId`** (or a domain prefix: `pairTileId`, `winningTileId`, `extraWinningTileId`).
+- A single **`TileId`** field or parameter is **`tileId`** (or a domain prefix: `pairTileId`, `winningTileId`).
 - A homogeneous list of **`TileId`** values is **`tileIds`** or a descriptive `*TileIds` (`concealedTileIds`, `agariHandTileIds`, `doraIndicatorTileIds`) — **not** `tiles`.
 - Reserve **`tiles`** for arrays of **tile records** (objects), e.g. `MeldedTile`, `HandTile`, `GameActionMeldTile`, `PlayerMeldedTile` — where each element carries more than a bare id.
 

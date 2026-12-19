@@ -45,7 +45,7 @@ describe('getAgariInterpretations', () => {
     ]);
     const interpretations = getAgariInterpretations(
       playerWithConcealed(concealed),
-      null,
+      { isTsumo: true, winningTileId: concealed[concealed.length - 1]! },
       defaultChiitoitsuMode(),
     );
     expect(
@@ -72,7 +72,7 @@ describe('getAgariInterpretations', () => {
     ]);
     const interpretations = getAgariInterpretations(
       playerWithConcealed(concealed),
-      null,
+      { isTsumo: true, winningTileId: concealed[concealed.length - 1]! },
       defaultChiitoitsuMode(),
     );
     expect(interpretations.some((entry) => entry.kind === AgariInterpretationKind.SevenPairs)).toBe(
@@ -99,7 +99,7 @@ describe('getAgariInterpretations', () => {
     ]);
     const interpretations = getAgariInterpretations(
       playerWithConcealed(concealed),
-      null,
+      { isTsumo: true, winningTileId: concealed[concealed.length - 1]! },
       defaultChiitoitsuMode(),
     );
     const standard = interpretations.filter(

@@ -1,5 +1,6 @@
 import type { PlayerOpenMeld } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
+import type { AgariWinParams } from './agari-win-params.js';
 import { HandTileExposure, type HandTile } from './hand-tile.js';
 
 function getConcealedHandTileExposure(
@@ -15,20 +16,23 @@ function getConcealedHandTileExposure(
 
 export function getAgariHandTilesForPlayer(
   concealedTileIds: readonly TileId[],
-  extraWinningTileId: TileId | null,
-  isTsumo: boolean,
-  winningTileId: TileId,
   melds: readonly PlayerOpenMeld[],
+  winParams: AgariWinParams,
 ): readonly HandTile[] {
   const handTiles: HandTile[] = [];
   for (const tileId of concealedTileIds) {
     handTiles.push({
-      exposure: getConcealedHandTileExposure(tileId, winningTileId, isTsumo),
+      exposure: getConcealedHandTileExposure(tileId, winParams.winningTileId, winParams.isTsumo),
       tileId,
     });
   }
-  if (extraWinningTileId !== null) {
-    handTiles.push({ exposure: HandTileExposure.Ron, tileId: extraWinningTileId });
+  if (!winParams.isTsumo) {
+    if (!concealedTileIds.includes(winParams.winningTileId)) {
+      handTiles.push({
+        exposure: HandTileExposure.Ron,
+        tileId: winParams.winningTileId,
+      });
+    }
   }
   for (let meldIndex = 0; meldIndex < melds.length; meldIndex += 1) {
     const meld = melds[meldIndex]!;

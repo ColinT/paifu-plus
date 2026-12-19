@@ -19,7 +19,11 @@ export function isPlayerAgariOnTsumo(
   if (player.lastDrawnTile === null) {
     return false;
   }
-  return isStandardAgari(player, null, chiitoitsuMode);
+  return isStandardAgari(
+    player,
+    { isTsumo: true, winningTileId: player.lastDrawnTile },
+    chiitoitsuMode,
+  );
 }
 
 export function isPlayerAgariOnRon(
@@ -27,7 +31,7 @@ export function isPlayerAgariOnRon(
   calledTileId: TileId,
   chiitoitsuMode: KyokuState['chiitoitsuMode'],
 ): boolean {
-  return isStandardAgari(player, calledTileId, chiitoitsuMode);
+  return isStandardAgari(player, { isTsumo: false, winningTileId: calledTileId }, chiitoitsuMode);
 }
 
 function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSummary {

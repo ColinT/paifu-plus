@@ -5,7 +5,8 @@ import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { getBestWinningAgariOutcome } from '../scoring/get-best-winning-agari-outcome.js';
 import { getTotalHanFromYakuLines } from '../scoring/get-total-han-from-yaku-lines.js';
-import type { AgariYakuContext, AgariWinParams } from './agari-yaku-context.js';
+import type { AgariWinParams } from '../agari/agari-win-params.js';
+import { getAgariWinParamsForContext, type AgariYakuContext } from './agari-yaku-context.js';
 import { getYakuLinesForInterpretation } from './get-yaku-lines-for-interpretation.js';
 
 /** Full table score (han, fu, dora, payments) — same interpretation as {@link applyTsumoWin} / ron hand-end. */
@@ -46,7 +47,7 @@ export function getAgariInterpretationsForContext(
 ): readonly AgariInterpretation[] {
   return getAgariInterpretations(
     context.player,
-    context.extraWinningTileId,
+    getAgariWinParamsForContext(context),
     context.chiitoitsuMode,
   );
 }
