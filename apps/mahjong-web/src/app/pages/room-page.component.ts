@@ -7,6 +7,7 @@ import {
   getWindForCompassSeatIndex,
   type RoomSeatState,
 } from '@paifu/game-protocol';
+import { getRulesetDisplayNameForRulesetId } from '@paifu/rulesets';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { RoomLinkKind, UnlinkedOutcomeKind } from '../core/game-room-link-state';
 import { isLinkedRoomHost, isSelfReadyInLinkedRoom } from '../core/linked-room-queries';
@@ -30,6 +31,7 @@ export class RoomPageComponent {
   protected readonly UnlinkedOutcomeKind = UnlinkedOutcomeKind;
   protected readonly isLinkedRoomHost = isLinkedRoomHost;
   protected readonly isSelfReadyInLinkedRoom = isSelfReadyInLinkedRoom;
+  protected readonly getRulesetDisplayNameForRulesetId = getRulesetDisplayNameForRulesetId;
 
   constructor() {
     effect(() => {

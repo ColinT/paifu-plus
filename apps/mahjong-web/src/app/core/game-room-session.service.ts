@@ -12,7 +12,7 @@ import {
   ServerMessageType,
   type TileId,
 } from '@paifu/game-protocol';
-import { isSameGameAction, RulesetId } from '@paifu/rulesets';
+import { isSameGameAction, rulesetRegistry } from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
@@ -34,14 +34,16 @@ export class GameRoomSessionService {
 
   readonly roomLink = signal<RoomLinkState>(unlinkedRoomLink());
 
-  readonly defaultRulesetId = RulesetId.DrawDiscardDemo;
-
-  async connectCreateRoom(): Promise<string> {
+  async connectCreateRoom(rulesetId: string): Promise<string> {
+    const registration = rulesetRegistry.get(rulesetId);
+    if (registration === undefined) {
+      throw new Error(`Unknown ruleset id "${rulesetId}"`);
+    }
     const socket = await this.getOpenWebSocket();
     socket.send(
       encodeJson({
         type: ClientMessageType.CreateRoom,
-        rulesetId: this.defaultRulesetId,
+        rulesetId: registration.id,
       }),
     );
     const state = await this.waitForFirstRoomState(socket);

@@ -1,6 +1,15 @@
 <h1>Lobby</h1>
 <p>Create or join a room. Ready up when seated; the ruleset decides when the match can start.</p>
 
+<label>
+  Ruleset
+  <select [ngModel]="createRulesetId()" (ngModelChange)="createRulesetId.set($event)">
+    @for (ruleset of registeredRulesets; track ruleset.id) {
+      <option [ngValue]="ruleset.id">{{ ruleset.displayName }}</option>
+    }
+  </select>
+</label>
+
 <div class="actions">
   <button type="button" [disabled]="busy()" (click)="createRoom()">Create room</button>
 </div>

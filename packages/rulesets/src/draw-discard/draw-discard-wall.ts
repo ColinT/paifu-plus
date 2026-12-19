@@ -52,7 +52,15 @@ type DealWallBuildResult = {
   readonly stacksPerSide: number;
 };
 
-function resolveWallBuildInputs(params: DrawDiscardWallBuildParams): {
+export type GenerateDrawDiscardDealParams = DrawDiscardWallBuildParams & {
+  readonly dealerOriginalSeat?: OriginalSeat;
+  readonly roundIndex?: number;
+  readonly honba?: number;
+  readonly riichiSticks?: number;
+};
+
+function resolveWallBuildInputs(params: GenerateDrawDiscardDealParams): {
+  readonly dealerOriginalSeat: OriginalSeat;
   readonly diceRoll: DealKyokuEvent['diceRoll'];
   readonly wallBreak: DealKyokuEvent['wallBreak'];
   readonly shuffled: readonly TileId[];
@@ -64,14 +72,14 @@ function resolveWallBuildInputs(params: DrawDiscardWallBuildParams): {
   const random = seededRandom(params.seed);
   const diceRoll = rollDice(params.diceCount, random);
   const shuffled = shuffleWall([...params.tileset.wallTileIds], random);
-  const dealerOriginalSeat = OriginalSeat.East;
+  const dealerOriginalSeat = params.dealerOriginalSeat ?? OriginalSeat.East;
   const wallBreak = computeWallBreak(dealerOriginalSeat, diceRoll.total, stacksPerSide);
-  return { diceRoll, wallBreak, shuffled, stacksPerSide };
+  return { dealerOriginalSeat, diceRoll, wallBreak, shuffled, stacksPerSide };
 }
 
-function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBuildResult {
-  const dealerOriginalSeat = OriginalSeat.East;
-  const { diceRoll, wallBreak, shuffled, stacksPerSide } = resolveWallBuildInputs(params);
+function buildWallAfterDealHands(params: GenerateDrawDiscardDealParams): DealWallBuildResult {
+  const { dealerOriginalSeat, diceRoll, wallBreak, shuffled, stacksPerSide } =
+    resolveWallBuildInputs(params);
   const canonicalTiles = mapShuffledTileIdsToCanonicalWallTiles(shuffled);
   const rotatedTiles = rotateWallTilesToLiveStart(canonicalTiles, wallBreak, stacksPerSide);
   let wall = createWallFromOrderedWallTiles(rotatedTiles, wallBreak);
@@ -104,10 +112,13 @@ function buildWallAfterDealHands(params: DrawDiscardWallBuildParams): DealWallBu
   return { wall, wallBreak, diceRoll, stacksPerSide };
 }
 
-export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): DealKyokuEvent {
+export function generateDrawDiscardDeal(params: GenerateDrawDiscardDealParams): DealKyokuEvent {
   const catalog = params.tileset.catalog;
-  const dealerOriginalSeat = OriginalSeat.East;
-  const { diceRoll, wallBreak, shuffled, stacksPerSide } = resolveWallBuildInputs(params);
+  const { dealerOriginalSeat, diceRoll, wallBreak, shuffled, stacksPerSide } =
+    resolveWallBuildInputs(params);
+  const roundIndex = params.roundIndex ?? 0;
+  const honba = params.honba ?? 0;
+  const riichiSticks = params.riichiSticks ?? 0;
   const canonicalTiles = mapShuffledTileIdsToCanonicalWallTiles(shuffled);
   const rotatedTiles = rotateWallTilesToLiveStart(canonicalTiles, wallBreak, stacksPerSide);
   let wall = createWallFromOrderedWallTiles(rotatedTiles, wallBreak);
@@ -158,9 +169,9 @@ export function generateDrawDiscardDeal(params: DrawDiscardWallBuildParams): Dea
     kind: KyokuEventKind.Deal,
     dealerOriginalSeat,
     seatMap: getOriginalToKyokuSeatMap(dealerOriginalSeat),
-    roundIndex: 0,
-    honba: 0,
-    riichiSticks: 0,
+    roundIndex,
+    honba,
+    riichiSticks,
     diceRoll,
     wallBreak,
     concealed,

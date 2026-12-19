@@ -101,6 +101,7 @@ export {
   type TileGameAction,
 } from './wire-game-action.js';
 export { createKyokuPlayers, mapKyokuPlayers, type KyokuPlayers } from './kyoku-players.js';
+export type { MatchContext } from './match-log/match-context.js';
 export type { MatchRecord } from './match-log/match-record.js';
 export type {
   ApplyPlayerActionResult,
@@ -115,6 +116,7 @@ export {
   type KyokuEvent,
   latestDealEvent,
 } from './match-log/kyoku-event.js';
+export { getKyokuEventsSinceLatestDeal } from './match-log/get-kyoku-events-since-latest-deal.js';
 export {
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
