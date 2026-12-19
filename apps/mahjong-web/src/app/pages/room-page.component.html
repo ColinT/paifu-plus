@@ -6,7 +6,9 @@
   <p><a routerLink="/lobby">Back to lobby</a></p>
 } @else if (link.kind === RoomLinkKind.Linked) {
   @let state = link.room;
-  <p>Ruleset: {{ state.rulesetId }} · phase {{ state.gamePhase }}</p>
+  <p>
+    Ruleset: {{ getRulesetDisplayNameForRulesetId(state.rulesetId) }} · phase {{ state.gamePhase }}
+  </p>
   @if (state.isReadyToStart && state.gamePhase === MatchGamePhase.Waiting) {
     <p class="ready-banner">Everyone is ready — host can start the hand.</p>
   }

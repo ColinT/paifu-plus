@@ -2,6 +2,7 @@ export {
   getCompleteHandSizeForRulesetId,
   getNormalHandSizeForRulesetId,
   getOpenCallTilePlacementModeForRulesetId,
+  getRulesetDisplayNameForRulesetId,
   rulesetRegistry,
   type GameRulesetRegistration,
 } from './registry.js';

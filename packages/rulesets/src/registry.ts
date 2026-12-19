@@ -71,6 +71,15 @@ export const rulesetRegistry = {
   },
 };
 
+/** Lobby / room label for a registered ruleset id (never returns the wire id). */
+export function getRulesetDisplayNameForRulesetId(rulesetId: string): string {
+  const registration = rulesetRegistry.get(rulesetId);
+  if (registration === undefined) {
+    return 'Unknown ruleset';
+  }
+  return registration.displayName;
+}
+
 export function getNormalHandSizeForRulesetId(rulesetId: string): number {
   const registration = rulesetRegistry.get(rulesetId);
   if (registration === undefined) {
