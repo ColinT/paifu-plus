@@ -3,11 +3,10 @@ import type { ChiitoitsuModeId, PlayerState } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import { AGARI_CANONICAL_TILE_IDS_IN_ORDER } from './agari-canonical-tile-id.js';
 import {
-  buildAgariTileCountsForWin,
+  buildAgariTileCountsForContext,
   getKokushiPairTileIdForAgariCounts,
   isChiitoitsuAgariCounts,
 } from './agari-tile-counts.js';
-import type { AgariWinParams } from './agari-win-params.js';
 import { AgariInterpretationKind } from './agari-interpretation-kind.js';
 import type {
   AgariInterpretation,
@@ -15,7 +14,8 @@ import type {
   ThirteenOrphansAgariInterpretation,
 } from './agari-interpretation.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
-import { getAgariHandTileIdsForPlayer } from './get-agari-hand-tile-ids.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
+import { getAgariHandTileIdsForContext } from './get-agari-hand-tile-ids.js';
 import { getStandardAgariInterpretations } from './get-standard-agari-interpretations.js';
 
 function tryKokushiInterpretation(
@@ -67,18 +67,11 @@ function trySevenPairsInterpretation(
   };
 }
 
-export function getAgariInterpretations(
-  player: PlayerState,
-  winParams: AgariWinParams,
-  chiitoitsuMode: ChiitoitsuModeId,
-): readonly AgariInterpretation[] {
-  const counts = buildAgariTileCountsForWin(player.concealedTileIds, winParams);
+export function getAgariInterpretations(context: AgariYakuContext): readonly AgariInterpretation[] {
+  const player: PlayerState = context.player;
+  const counts = buildAgariTileCountsForContext(context);
   const hasOpenMelds = player.melds.length > 0;
-  const agariHandTileIds = getAgariHandTileIdsForPlayer(
-    player.concealedTileIds,
-    player.melds,
-    winParams,
-  );
+  const agariHandTileIds = getAgariHandTileIdsForContext(context);
   const interpretations: AgariInterpretation[] = [];
 
   const kokushi = tryKokushiInterpretation(counts, hasOpenMelds, agariHandTileIds);
@@ -88,7 +81,7 @@ export function getAgariInterpretations(
 
   const sevenPairs = trySevenPairsInterpretation(
     counts,
-    chiitoitsuMode,
+    context.chiitoitsuMode,
     hasOpenMelds,
     agariHandTileIds,
   );
@@ -96,12 +89,7 @@ export function getAgariInterpretations(
     interpretations.push(sevenPairs);
   }
 
-  const standard = getStandardAgariInterpretations(
-    player.concealedTileIds,
-    winParams,
-    player.melds,
-    agariHandTileIds,
-  );
+  const standard = getStandardAgariInterpretations(context, agariHandTileIds);
   interpretations.push(...standard);
 
   return interpretations;

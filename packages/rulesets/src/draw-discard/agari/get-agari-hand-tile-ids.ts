@@ -1,17 +1,12 @@
-import type { PlayerOpenMeld } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
-import type { AgariWinParams } from './agari-win-params.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
 
-export function getAgariHandTileIdsForPlayer(
-  concealedTileIds: readonly TileId[],
-  melds: readonly PlayerOpenMeld[],
-  winParams: AgariWinParams,
-): readonly TileId[] {
-  const tileIds: TileId[] = [...concealedTileIds];
-  if (!winParams.isTsumo) {
-    tileIds.push(winParams.winningTileId);
+export function getAgariHandTileIdsForContext(context: AgariYakuContext): readonly TileId[] {
+  const tileIds: TileId[] = [...context.player.concealedTileIds];
+  if (!context.isTsumo) {
+    tileIds.push(context.winningTileId);
   }
-  for (const meld of melds) {
+  for (const meld of context.player.melds) {
     for (const meldTile of meld.tiles) {
       tileIds.push(meldTile.tileId);
     }

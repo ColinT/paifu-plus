@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
 import { defaultChiitoitsuMode, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../src/draw-discard/agari/agari-interpretation-kind.js';
+import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -21,6 +22,14 @@ function playerWithConcealed(concealedTileIds: readonly TileId[]) {
     isIppatsu: false,
     isMenzen: true,
   };
+}
+
+function contextForTsumoAgari(concealed: readonly TileId[]) {
+  return createAgariYakuContext(playerWithConcealed(concealed), {
+    isTsumo: true,
+    winningTileId: concealed[concealed.length - 1]!,
+    chiitoitsuMode: defaultChiitoitsuMode(),
+  });
 }
 
 describe('getAgariInterpretations', () => {
@@ -43,11 +52,7 @@ describe('getAgariInterpretations', () => {
       TileId.HonorChun,
       TileId.HonorChun,
     ]);
-    const interpretations = getAgariInterpretations(
-      playerWithConcealed(concealed),
-      { isTsumo: true, winningTileId: concealed[concealed.length - 1]! },
-      defaultChiitoitsuMode(),
-    );
+    const interpretations = getAgariInterpretations(contextForTsumoAgari(concealed));
     expect(
       interpretations.some((entry) => entry.kind === AgariInterpretationKind.ThirteenOrphans),
     ).toBe(true);
@@ -70,11 +75,7 @@ describe('getAgariInterpretations', () => {
       TileId.HonorEast,
       TileId.HonorEast,
     ]);
-    const interpretations = getAgariInterpretations(
-      playerWithConcealed(concealed),
-      { isTsumo: true, winningTileId: concealed[concealed.length - 1]! },
-      defaultChiitoitsuMode(),
-    );
+    const interpretations = getAgariInterpretations(contextForTsumoAgari(concealed));
     expect(interpretations.some((entry) => entry.kind === AgariInterpretationKind.SevenPairs)).toBe(
       true,
     );
@@ -97,11 +98,7 @@ describe('getAgariInterpretations', () => {
       TileId.Sou7,
       TileId.Sou7,
     ]);
-    const interpretations = getAgariInterpretations(
-      playerWithConcealed(concealed),
-      { isTsumo: true, winningTileId: concealed[concealed.length - 1]! },
-      defaultChiitoitsuMode(),
-    );
+    const interpretations = getAgariInterpretations(contextForTsumoAgari(concealed));
     const standard = interpretations.filter(
       (entry) => entry.kind === AgariInterpretationKind.Standard,
     );

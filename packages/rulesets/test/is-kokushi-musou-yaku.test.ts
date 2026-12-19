@@ -11,10 +11,7 @@ import {
 } from '@paifu/riichi-core';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import {
-  createAgariYakuContext,
-  getAgariWinParamsForContext,
-} from '../src/draw-discard/yaku/agari-yaku-context.js';
+import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { isKokushiMusouYaku } from '../src/draw-discard/yaku/is-kokushi-musou-yaku.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -51,11 +48,7 @@ function isKokushiMusouYakuForWinningHand(
     ...options,
     chiitoitsuMode: defaultChiitoitsuMode(),
   });
-  const interpretations = getAgariInterpretations(
-    player,
-    getAgariWinParamsForContext(context),
-    context.chiitoitsuMode,
-  );
+  const interpretations = getAgariInterpretations(context);
   return interpretations.some((interpretation) =>
     isKokushiMusouYaku(interpretation, ruleset, context),
   );

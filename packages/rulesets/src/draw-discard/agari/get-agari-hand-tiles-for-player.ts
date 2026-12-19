@@ -1,6 +1,5 @@
-import type { PlayerOpenMeld } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
-import type { AgariWinParams } from './agari-win-params.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
 import { HandTileExposure, type HandTile } from './hand-tile.js';
 
 function getConcealedHandTileExposure(
@@ -14,28 +13,24 @@ function getConcealedHandTileExposure(
   return isTsumo ? HandTileExposure.Tsumo : HandTileExposure.Ron;
 }
 
-export function getAgariHandTilesForPlayer(
-  concealedTileIds: readonly TileId[],
-  melds: readonly PlayerOpenMeld[],
-  winParams: AgariWinParams,
-): readonly HandTile[] {
+export function getAgariHandTilesForContext(context: AgariYakuContext): readonly HandTile[] {
   const handTiles: HandTile[] = [];
-  for (const tileId of concealedTileIds) {
+  for (const tileId of context.player.concealedTileIds) {
     handTiles.push({
-      exposure: getConcealedHandTileExposure(tileId, winParams.winningTileId, winParams.isTsumo),
+      exposure: getConcealedHandTileExposure(tileId, context.winningTileId, context.isTsumo),
       tileId,
     });
   }
-  if (!winParams.isTsumo) {
-    if (!concealedTileIds.includes(winParams.winningTileId)) {
+  if (!context.isTsumo) {
+    if (!context.player.concealedTileIds.includes(context.winningTileId)) {
       handTiles.push({
         exposure: HandTileExposure.Ron,
-        tileId: winParams.winningTileId,
+        tileId: context.winningTileId,
       });
     }
   }
-  for (let meldIndex = 0; meldIndex < melds.length; meldIndex += 1) {
-    const meld = melds[meldIndex]!;
+  for (let meldIndex = 0; meldIndex < context.player.melds.length; meldIndex += 1) {
+    const meld = context.player.melds[meldIndex]!;
     for (const meldTile of meld.tiles) {
       handTiles.push({
         exposure: HandTileExposure.Open,

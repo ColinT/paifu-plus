@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { defaultChiitoitsuMode, OriginalSeat, type PlayerState } from '@paifu/riichi-core';
+import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { isStandardAgari } from '../src/draw-discard/agari/is-standard-agari.js';
 
 function player(concealedTileIds: readonly TileId[]): PlayerState {
@@ -20,6 +21,16 @@ function player(concealedTileIds: readonly TileId[]): PlayerState {
     isIppatsu: false,
     isMenzen: true,
   };
+}
+
+function contextForWin(
+  playerState: PlayerState,
+  options: { readonly isTsumo: boolean; readonly winningTileId: TileId },
+) {
+  return createAgariYakuContext(playerState, {
+    ...options,
+    chiitoitsuMode: defaultChiitoitsuMode(),
+  });
 }
 
 describe('isStandardAgari', () => {
@@ -42,9 +53,10 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
-        player(tiles),
-        { isTsumo: true, winningTileId: tiles[tiles.length - 1]! },
-        defaultChiitoitsuMode(),
+        contextForWin(player(tiles), {
+          isTsumo: true,
+          winningTileId: tiles[tiles.length - 1]!,
+        }),
       ),
     ).toBe(true);
   });
@@ -67,9 +79,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
-        player(tiles),
-        { isTsumo: false, winningTileId: TileId.HonorEast },
-        defaultChiitoitsuMode(),
+        contextForWin(player(tiles), { isTsumo: false, winningTileId: TileId.HonorEast }),
       ),
     ).toBe(true);
   });
@@ -92,9 +102,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
-        player(tiles),
-        { isTsumo: true, winningTileId: TileId.HonorEast },
-        defaultChiitoitsuMode(),
+        contextForWin(player(tiles), { isTsumo: true, winningTileId: TileId.HonorEast }),
       ),
     ).toBe(false);
   });
@@ -127,11 +135,7 @@ describe('isStandardAgari', () => {
       ],
     };
     expect(
-      isStandardAgari(
-        south,
-        { isTsumo: false, winningTileId: TileId.Pin5 },
-        defaultChiitoitsuMode(),
-      ),
+      isStandardAgari(contextForWin(south, { isTsumo: false, winningTileId: TileId.Pin5 })),
     ).toBe(true);
   });
 });

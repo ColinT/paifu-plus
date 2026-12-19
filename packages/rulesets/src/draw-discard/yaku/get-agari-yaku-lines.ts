@@ -1,13 +1,10 @@
 import type { HandEndYakuLine } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from '../draw-discard-ruleset.js';
-import {
-  createAgariYakuContext,
-  createAgariYakuContextFromKyoku,
-  type AgariWinParams,
-} from './agari-yaku-context.js';
+import type { AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import { createAgariYakuContext } from './agari-yaku-context.js';
 import {
   getYakuLinesForBestScoredAgariInterpretation,
   getYakuLinesForHighestHanAgariInterpretation,
@@ -21,14 +18,14 @@ export function getAgariYakuLinesForKyoku(
   ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
-  winParams: AgariWinParams,
+  winCompletion: AgariYakuWinCompletion,
   loser: OriginalSeat | null,
 ): readonly HandEndYakuLine[] {
   return getYakuLinesForBestScoredAgariInterpretation(
     ruleset,
     kyoku,
     winnerOriginalSeat,
-    winParams,
+    winCompletion,
     loser,
   );
 }
@@ -47,11 +44,7 @@ export function getAgariYakuLines(
   ruleset: DrawDiscardRuleset = drawDiscardDemoRuleset,
 ): readonly HandEndYakuLine[] {
   const context = createAgariYakuContext(player, options);
-  const interpretations = getAgariInterpretations(
-    context.player,
-    { isTsumo: context.isTsumo, winningTileId: context.winningTileId },
-    context.chiitoitsuMode,
-  );
+  const interpretations = getAgariInterpretations(context);
   if (interpretations.length === 0) {
     return [];
   }

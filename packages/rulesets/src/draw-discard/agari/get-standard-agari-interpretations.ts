@@ -4,8 +4,8 @@ import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   getNumberedSuitSequenceTripleAfter,
 } from './agari-canonical-tile-id.js';
-import { buildAgariTileCountsForWin } from './agari-tile-counts.js';
-import type { AgariWinParams } from './agari-win-params.js';
+import { buildAgariTileCountsForContext } from './agari-tile-counts.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
 import { AgariInterpretationKind } from './agari-interpretation-kind.js';
 import type { StandardAgariInterpretation } from './agari-interpretation.js';
 import { AgariMeldGroupKind } from './agari-meld-group-kind.js';
@@ -87,11 +87,10 @@ function getStandardInterpretationDedupKey(
 }
 
 export function getStandardAgariInterpretations(
-  concealedTileIds: readonly TileId[],
-  winParams: AgariWinParams,
-  melds: readonly PlayerOpenMeld[],
+  context: AgariYakuContext,
   agariHandTileIds: readonly TileId[],
 ): readonly StandardAgariInterpretation[] {
+  const melds = context.player.melds;
   const openMeldGroups = getOpenAgariMeldGroups(melds);
   const openMeldCount = openMeldGroups.length;
   const setsNeeded = 4 - openMeldCount;
@@ -99,7 +98,7 @@ export function getStandardAgariInterpretations(
     return [];
   }
 
-  const counts = buildAgariTileCountsForWin(concealedTileIds, winParams);
+  const counts = buildAgariTileCountsForContext(context);
   const interpretations: StandardAgariInterpretation[] = [];
   const seenKeys = new Set<string>();
 

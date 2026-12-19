@@ -1,12 +1,11 @@
 import type { HandEndYakuLine } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
+import type { AgariYakuContext, AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { getBestWinningAgariOutcome } from '../scoring/get-best-winning-agari-outcome.js';
 import { getTotalHanFromYakuLines } from '../scoring/get-total-han-from-yaku-lines.js';
-import type { AgariWinParams } from '../agari/agari-win-params.js';
-import { getAgariWinParamsForContext, type AgariYakuContext } from './agari-yaku-context.js';
 import { getYakuLinesForInterpretation } from './get-yaku-lines-for-interpretation.js';
 
 /** Full table score (han, fu, dora, payments) — same interpretation as {@link applyTsumoWin} / ron hand-end. */
@@ -14,10 +13,10 @@ export function getYakuLinesForBestScoredAgariInterpretation(
   ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
-  winParams: AgariWinParams,
+  winCompletion: AgariYakuWinCompletion,
   loser: OriginalSeat | null,
 ): readonly HandEndYakuLine[] {
-  return getBestWinningAgariOutcome(ruleset, kyoku, winnerOriginalSeat, winParams, loser).yaku;
+  return getBestWinningAgariOutcome(ruleset, kyoku, winnerOriginalSeat, winCompletion, loser).yaku;
 }
 
 /**
@@ -45,9 +44,5 @@ export function getYakuLinesForHighestHanAgariInterpretation(
 export function getAgariInterpretationsForContext(
   context: AgariYakuContext,
 ): readonly AgariInterpretation[] {
-  return getAgariInterpretations(
-    context.player,
-    getAgariWinParamsForContext(context),
-    context.chiitoitsuMode,
-  );
+  return getAgariInterpretations(context);
 }

@@ -8,6 +8,7 @@ import {
   type PlayerState,
   type TileId,
 } from '@paifu/riichi-core';
+import { createAgariYakuContext } from './agari/agari-yaku-context.js';
 import { isStandardAgari } from './agari/is-standard-agari.js';
 import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
@@ -20,9 +21,11 @@ export function isPlayerAgariOnTsumo(
     return false;
   }
   return isStandardAgari(
-    player,
-    { isTsumo: true, winningTileId: player.lastDrawnTile },
-    chiitoitsuMode,
+    createAgariYakuContext(player, {
+      isTsumo: true,
+      winningTileId: player.lastDrawnTile,
+      chiitoitsuMode,
+    }),
   );
 }
 
@@ -31,7 +34,13 @@ export function isPlayerAgariOnRon(
   calledTileId: TileId,
   chiitoitsuMode: KyokuState['chiitoitsuMode'],
 ): boolean {
-  return isStandardAgari(player, { isTsumo: false, winningTileId: calledTileId }, chiitoitsuMode);
+  return isStandardAgari(
+    createAgariYakuContext(player, {
+      isTsumo: false,
+      winningTileId: calledTileId,
+      chiitoitsuMode,
+    }),
+  );
 }
 
 function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSummary {

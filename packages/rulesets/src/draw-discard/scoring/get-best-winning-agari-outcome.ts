@@ -4,12 +4,13 @@ import { Yaku } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import {
   createAgariYakuContextFromKyoku,
-  type AgariWinParams,
-} from '../yaku/agari-yaku-context.js';
+  type AgariYakuContext,
+  type AgariYakuWinCompletion,
+} from '../agari/agari-yaku-context.js';
+import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
 import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
@@ -35,7 +36,7 @@ function getFuForInterpretation(
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   interpretation: AgariInterpretation,
-  isTsumo: boolean,
+  context: AgariYakuContext,
 ): number {
   switch (interpretation.kind) {
     case AgariInterpretationKind.ThirteenOrphans:
@@ -43,7 +44,12 @@ function getFuForInterpretation(
     case AgariInterpretationKind.SevenPairs:
       return FU_FOR_CHIITOITSU;
     case AgariInterpretationKind.Standard:
-      return getFuForStandardInterpretation(kyoku, winnerOriginalSeat, interpretation, isTsumo);
+      return getFuForStandardInterpretation(
+        kyoku,
+        winnerOriginalSeat,
+        interpretation,
+        context.isTsumo,
+      );
   }
 }
 
@@ -57,26 +63,24 @@ function getYakumanCountFromYakuLines(yakuLines: readonly HandEndYakuLine[]): nu
 function scoreOutcomeForInterpretation(
   ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
-  winnerOriginalSeat: OriginalSeat,
-  winParams: AgariWinParams,
+  context: AgariYakuContext,
   interpretation: AgariInterpretation,
   loser: OriginalSeat | null,
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
-  const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
   const baseYaku = getYakuLinesForInterpretation(ruleset, context, interpretation);
   const doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
-  const fu = getFuForInterpretation(kyoku, winnerOriginalSeat, interpretation, winParams.isTsumo);
+  const fu = getFuForInterpretation(kyoku, context.winnerOriginalSeat, interpretation, context);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
   const { base, limitName } = getLimitBase(han, fu, yakumanCount);
-  const isDealer = winnerOriginalSeat === kyoku.dealerOriginalSeat;
-  const scoreText = getScoreText(base, fu, han, limitName, isDealer, winParams.isTsumo);
+  const isDealer = context.winnerOriginalSeat === kyoku.dealerOriginalSeat;
+  const scoreText = getScoreText(base, fu, han, limitName, isDealer, context.isTsumo);
   const { scoreDeltas, winnerGain } = getAgariScoreDeltas({
-    winner: winnerOriginalSeat,
+    winner: context.winnerOriginalSeat,
     loser,
     dealerOriginalSeat: kyoku.dealerOriginalSeat,
-    isTsumo: winParams.isTsumo,
+    isTsumo: context.isTsumo,
     base,
     honba: kyoku.honba,
     riichiSticks: kyoku.riichiSticks,
@@ -89,11 +93,11 @@ export function getBestWinningAgariOutcome(
   ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
-  winParams: AgariWinParams,
+  winCompletion: AgariYakuWinCompletion,
   loser: OriginalSeat | null,
 ): WinningAgariOutcome {
-  const player = kyoku.players[winnerOriginalSeat];
-  const interpretations = getAgariInterpretations(player, winParams, kyoku.chiitoitsuMode);
+  const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winCompletion);
+  const interpretations = getAgariInterpretations(context);
   if (interpretations.length === 0) {
     throw new Error('getBestWinningAgariOutcome requires a winning hand');
   }
@@ -101,14 +105,7 @@ export function getBestWinningAgariOutcome(
   let bestOutcome: WinningAgariOutcome | null = null;
   let bestWinnerGain = -1;
   for (const interpretation of interpretations) {
-    const scored = scoreOutcomeForInterpretation(
-      ruleset,
-      kyoku,
-      winnerOriginalSeat,
-      winParams,
-      interpretation,
-      loser,
-    );
+    const scored = scoreOutcomeForInterpretation(ruleset, kyoku, context, interpretation, loser);
     if (scored.winnerGain > bestWinnerGain) {
       bestWinnerGain = scored.winnerGain;
       bestOutcome = scored.outcome;
