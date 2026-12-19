@@ -1,12 +1,12 @@
 import type { Yaku } from '@paifu/game-protocol';
-import type { HandTile } from '../agari/hand-tile.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export type AgariYakuDefinition = {
   readonly yaku: Yaku;
   readonly checker: (
-    handTiles: readonly HandTile[],
+    interpretation: AgariInterpretation,
     ruleset: DrawDiscardRuleset,
     context: AgariYakuContext,
   ) => boolean;

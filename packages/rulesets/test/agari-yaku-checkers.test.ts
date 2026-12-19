@@ -11,7 +11,7 @@ import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-int
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getYakuLinesForAgariHand } from '../src/draw-discard/yaku/get-yaku-lines-for-agari-hand.js';
+import { getYakuLinesForHighestHanAgariInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
 function eastPlayer(concealedTileIds: readonly TileId[], melds: [] = []) {
   const players = createKyokuPlayers((originalSeat) => ({
@@ -49,7 +49,13 @@ function yakuForWinningHand(
   if (interpretations.length === 0) {
     return [];
   }
-  return [...getYakuLinesForAgariHand(drawDiscardDemoRuleset, context)];
+  return [
+    ...getYakuLinesForHighestHanAgariInterpretation(
+      drawDiscardDemoRuleset,
+      context,
+      interpretations,
+    ),
+  ];
 }
 
 describe('agari yaku checkers', () => {

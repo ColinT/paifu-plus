@@ -1,8 +1,9 @@
 import type { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
+import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
-import { getStandardAgariInterpretationsForHandTiles } from '../agari/get-standard-agari-interpretations-for-hand-tiles.js';
-import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
+import { isMenzenAgariInterpretation } from '../agari/is-menzen-agari-interpretation.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
@@ -32,14 +33,15 @@ function getDuplicateConcealedSequencePairCount(
 }
 
 export function isIipeikouYaku(
-  handTiles: readonly HandTile[],
+  interpretation: AgariInterpretation,
   _ruleset: DrawDiscardRuleset,
-  context: AgariYakuContext,
+  _context: AgariYakuContext,
 ): boolean {
-  if (handTiles.some((handTile) => handTile.exposure === HandTileExposure.Open)) {
+  if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  return getStandardAgariInterpretationsForHandTiles(handTiles, context).some(
-    (interpretation) => getDuplicateConcealedSequencePairCount(interpretation) === 1,
-  );
+  if (!isMenzenAgariInterpretation(interpretation)) {
+    return false;
+  }
+  return getDuplicateConcealedSequencePairCount(interpretation) === 1;
 }
