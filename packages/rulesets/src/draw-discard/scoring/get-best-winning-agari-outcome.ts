@@ -26,7 +26,10 @@ export type WinningAgariOutcome = HandEndWinScoring & {
   readonly scoreDeltas: readonly [number, number, number, number];
 };
 
-/** Kokushi is yakuman-class; fu does not affect limit or payments. */
+/**
+ * Kokushi is yakuman-class here; fu does not affect limit or payments.
+ * Aotenjou (or other rulesets without yakuman caps) may need real kokushi fu later — out of scope for draw/discard demo.
+ */
 const NOMINAL_FU_WHEN_YAKUMAN = 30;
 
 /** Chiitoitsu is always 25 fu under standard Japanese rules. */
