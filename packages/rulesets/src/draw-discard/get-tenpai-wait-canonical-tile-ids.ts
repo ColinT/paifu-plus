@@ -1,4 +1,4 @@
-import type { TileId } from '@paifu/riichi-core';
+import type { TileId } from '@paifu/tiles';
 import {
   addTileToAgariCounts,
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,

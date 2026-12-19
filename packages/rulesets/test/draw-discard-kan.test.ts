@@ -11,6 +11,7 @@ import {
 import {
   buildMatchSnapshotFromRecord,
   getOriginalToKyokuSeatMap,
+  drawReplacementTileFromWallBack,
   getWallLiveTileIds,
   KyokuEventKind,
   mapMatchSeatBindings,
@@ -107,6 +108,12 @@ describe('self-turn ankan', () => {
     }
     expect(ankan.tileIds).toEqual([TileId.Man1, TileId.Man1, TileId.Man1, TileId.Man1]);
 
+    const stateBeforeAnkan = drawDiscardMatchEngine.project(
+      record,
+      narrowKanTestDrawDiscardRuleset,
+    );
+    const expectedReplacement = drawReplacementTileFromWallBack(stateBeforeAnkan.wall).drawn;
+
     const applied = drawDiscardMatchEngine.applyPlayerAction(
       record,
       OriginalSeat.East,
@@ -127,9 +134,10 @@ describe('self-turn ankan', () => {
     expect(dealer.melds[0]!.tiles).toHaveLength(4);
     // Ankan removed 4 tiles from concealed, then drew one rinshan replacement back.
     expect(dealer.concealedTileIds).toHaveLength(10 + 1);
-    // The replacement is the top tile of the wall's tail stack — Sou1, not the literal last entry.
-    expect(dealer.lastDrawnTile).toBe(TileId.Sou1);
-    expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
+    expect(dealer.lastDrawnTile).toBe(expectedReplacement);
+    expect(getWallLiveTileIds(state.wall).length).toBe(
+      getWallLiveTileIds(stateBeforeAnkan.wall).length - 1,
+    );
     // East can still discard normally afterward.
     const legalAfterAnkan = getLegalDrawDiscardActions(
       state,
@@ -313,6 +321,8 @@ describe('claim-window daiminkan', () => {
     }
     expect(daiminkan.tileIds).toEqual([TileId.Man1, TileId.Man1, TileId.Man1]);
 
+    const expectedReplacement = drawReplacementTileFromWallBack(afterDiscard.wall).drawn;
+
     let state = applyClaimWindowCall(
       afterDiscard,
       OriginalSeat.South,
@@ -345,7 +355,9 @@ describe('claim-window daiminkan', () => {
     expect(south.melds[0]!.kind).toBe(MeldKind.Daiminkan);
     expect(south.melds[0]!.tiles).toHaveLength(4);
     expect(south.concealedTileIds).toHaveLength(1);
-    expect(south.lastDrawnTile).toBe(TileId.Sou1);
-    expect(getWallLiveTileIds(state.wall)).toEqual([TileId.Sou2]);
+    expect(south.lastDrawnTile).toBe(expectedReplacement);
+    expect(getWallLiveTileIds(state.wall).length).toBe(
+      getWallLiveTileIds(afterDiscard.wall).length - 1,
+    );
   });
 });

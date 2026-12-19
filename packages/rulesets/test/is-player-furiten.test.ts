@@ -20,6 +20,7 @@ import {
 } from '../src/draw-discard/draw-discard-claim-replay.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import {
+  applyRonWin,
   isPlayerAgariOnRon,
   isPlayerRonLegal,
 } from '../src/draw-discard/draw-discard-win-replay.js';
@@ -112,6 +113,17 @@ describe('tile furiten', () => {
     expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast)).toBe(false);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(false);
+  });
+
+  it('throws when applyRonWin is attempted in tile furiten', () => {
+    const state = buildRonWaitingFixture({
+      southDiscards: [{ tileId: TileId.HonorEast, isTsumogiri: false }],
+      westMelds: [],
+    });
+    const lastDiscard = { seat: OriginalSeat.East, tileId: TileId.HonorEast };
+    expect(() => applyRonWin(state, OriginalSeat.South, lastDiscard)).toThrow(
+      'ron while in tile furiten',
+    );
   });
 
   it('blocks ron when a current wait was called off the pond', () => {

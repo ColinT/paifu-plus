@@ -17,7 +17,7 @@ import {
   type StartMatchResult,
   type TileGameAction,
 } from '@paifu/riichi-core';
-import { createKanDoraRevealEventsAfterPlayerAction } from './draw-discard-kan-wall-effects.js';
+import { createKanDoraRevealEventsIfKanMeldIncreased } from './draw-discard-kan-wall-effects.js';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
 import {
   getLegalClaimWindowActions,
@@ -89,7 +89,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       { ...record, kyokuLog: [...record.kyokuLog, playerActionEvent] },
       ruleset,
     );
-    const doraEvents = createKanDoraRevealEventsAfterPlayerAction(state, stateAfter, ruleset);
+    const doraEvents = createKanDoraRevealEventsIfKanMeldIncreased(state, stateAfter, ruleset);
     return {
       ok: true,
       events: [playerActionEvent, ...doraEvents],
@@ -116,7 +116,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         { ...record, kyokuLog: [...record.kyokuLog, passEvent] },
         ruleset,
       );
-      const doraEvents = createKanDoraRevealEventsAfterPlayerAction(state, stateAfter, ruleset);
+      const doraEvents = createKanDoraRevealEventsIfKanMeldIncreased(state, stateAfter, ruleset);
       return [passEvent, ...doraEvents];
     }
     return null;

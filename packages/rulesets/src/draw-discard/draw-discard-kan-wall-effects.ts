@@ -252,7 +252,7 @@ function getKanMeldKindIfCountIncreased(
   return null;
 }
 
-export function createKanDoraRevealEventsAfterPlayerAction(
+export function createKanDoraRevealEventsIfKanMeldIncreased(
   stateBefore: KyokuState,
   stateAfter: KyokuState,
   ruleset: MatchRuleset,

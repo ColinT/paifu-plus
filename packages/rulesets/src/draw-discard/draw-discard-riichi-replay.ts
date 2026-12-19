@@ -19,14 +19,8 @@ function isDoubleRiichiWindow(state: KyokuState): boolean {
   return false;
 }
 
-function getPlayerRiichiDeclarationForDeclare(
-  menzen: boolean,
-  isDouble: boolean,
-): PlayerRiichiDeclaration {
-  if (menzen) {
-    return isDouble ? PlayerRiichiDeclaration.DoubleRiichi : PlayerRiichiDeclaration.Riichi;
-  }
-  return isDouble ? PlayerRiichiDeclaration.DoubleOpenRiichi : PlayerRiichiDeclaration.OpenRiichi;
+function getPlayerRiichiDeclarationForDeclare(isDouble: boolean): PlayerRiichiDeclaration {
+  return isDouble ? PlayerRiichiDeclaration.DoubleRiichi : PlayerRiichiDeclaration.Riichi;
 }
 
 export function applyRiichiDeclaration(state: KyokuState, originalSeat: OriginalSeat): KyokuState {
@@ -34,10 +28,7 @@ export function applyRiichiDeclaration(state: KyokuState, originalSeat: Original
   if (player.riichiDeclaration !== PlayerRiichiDeclaration.None) {
     return state;
   }
-  const declaration = getPlayerRiichiDeclarationForDeclare(
-    isPlayerMenzen(player),
-    isDoubleRiichiWindow(state),
-  );
+  const declaration = getPlayerRiichiDeclarationForDeclare(isDoubleRiichiWindow(state));
   player.riichiDeclaration = declaration;
   state.riichiDeclaredThisTurnOriginalSeat = originalSeat;
   state.ippatsuEligibleOriginalSeat = originalSeat;

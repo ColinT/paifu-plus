@@ -33,6 +33,18 @@ function isThirteenTileTenpaiFromCounts(
   return isTenpai;
 }
 
+export function getTenpaiWaitCanonicalTileIdsForPlayer(
+  kyoku: KyokuState,
+  originalSeat: OriginalSeat,
+): readonly TileId[] {
+  const player = kyoku.players[originalSeat];
+  return getTenpaiWaitCanonicalTileIds(
+    getAgariTileCountsForHandTileIds(player.concealedTileIds),
+    player.melds.length,
+    isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode),
+  );
+}
+
 /** True when the seat's current concealed tiles wait on at least one catalog tile. */
 export function isPlayerTenpai(kyoku: KyokuState, originalSeat: OriginalSeat): boolean {
   const player = kyoku.players[originalSeat];

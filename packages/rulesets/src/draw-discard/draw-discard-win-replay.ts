@@ -126,8 +126,11 @@ export function applyRonWin(
   winner: OriginalSeat,
   lastDiscard: KyokuLastDiscard,
 ): KyokuState {
-  if (!isPlayerRonLegal(state, winner, lastDiscard.tileId)) {
+  if (!isPlayerAgariOnRon(state, winner, lastDiscard.tileId)) {
     throw new Error('ron on non-agari hand');
+  }
+  if (isPlayerInTileFuriten(state, winner)) {
+    throw new Error('ron while in tile furiten');
   }
   const isChankan =
     state.phase === KyokuTurnPhase.ClaimWindow && state.claimWindowKind === ClaimWindowKind.Kakan;
