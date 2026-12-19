@@ -122,6 +122,55 @@ describe('getBestWinningAgariOutcome', () => {
       null,
     );
     expect(outcome.yaku.some((line) => line.yaku === Yaku.ThirteenOrphans)).toBe(true);
+    expect(
+      outcome.yaku.every((line) => line.yaku === Yaku.ThirteenOrphans || line.yaku === Yaku.Dora),
+    ).toBe(true);
     expect(outcome.scoreText.startsWith('役満')).toBe(true);
+  });
+
+  it('scores only yakuman yaku lines when kokushi also qualifies for situational han', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man1,
+      TileId.Man9,
+      TileId.Pin1,
+      TileId.Pin9,
+      TileId.Sou1,
+      TileId.Sou9,
+      TileId.HonorEast,
+      TileId.HonorSouth,
+      TileId.HonorWest,
+      TileId.HonorNorth,
+      TileId.HonorHaku,
+      TileId.HonorHatsu,
+      TileId.HonorChun,
+      TileId.HonorChun,
+    ]);
+    const players = createKyokuPlayers((originalSeat) => ({
+      originalSeat,
+      playerId: '',
+      displayName: '',
+      score: 25_000,
+      concealedTileIds: originalSeat === OriginalSeat.East ? concealed : [],
+      melds: [],
+      discards: [],
+      lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.HonorChun : null,
+      riichiDeclaration:
+        originalSeat === OriginalSeat.East
+          ? PlayerRiichiDeclaration.Riichi
+          : PlayerRiichiDeclaration.None,
+    }));
+    const kyoku = baseKyoku(players);
+    kyoku.ippatsuEligibleOriginalSeat = OriginalSeat.East;
+    const outcome = getBestWinningAgariOutcome(
+      drawDiscardDemoRuleset,
+      kyoku,
+      OriginalSeat.East,
+      { isTsumo: true, winningTileId: TileId.HonorChun },
+      null,
+    );
+    expect(outcome.yaku.some((line) => line.yaku === Yaku.ThirteenOrphans)).toBe(true);
+    expect(outcome.yaku.some((line) => line.yaku === Yaku.Riichi)).toBe(false);
+    expect(outcome.yaku.some((line) => line.yaku === Yaku.Ippatsu)).toBe(false);
+    expect(outcome.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(false);
   });
 });

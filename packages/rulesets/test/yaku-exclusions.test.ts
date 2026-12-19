@@ -47,4 +47,32 @@ describe('getYakuLinesAfterExclusions', () => {
     );
     expect(lines).toEqual([{ yaku: Yaku.FullFlush, han: 6 }]);
   });
+
+  it('keeps only yakuman lines when any yakuman is present', () => {
+    const lines = getYakuLinesAfterExclusions(
+      [
+        { yaku: Yaku.ThirteenOrphans, han: 13 },
+        { yaku: Yaku.Riichi, han: 1 },
+        { yaku: Yaku.AllSimples, han: 1 },
+        { yaku: Yaku.ClosedTsumo, han: 1 },
+      ],
+      AgariInterpretationKind.ThirteenOrphans,
+    );
+    expect(lines).toEqual([{ yaku: Yaku.ThirteenOrphans, han: 13 }]);
+  });
+
+  it('keeps every yakuman line when several yakuman apply', () => {
+    const lines = getYakuLinesAfterExclusions(
+      [
+        { yaku: Yaku.BigThreeDragons, han: 13 },
+        { yaku: Yaku.ThirteenOrphans, han: 13 },
+        { yaku: Yaku.Toitoi, han: 2 },
+      ],
+      AgariInterpretationKind.Standard,
+    );
+    expect(lines).toEqual([
+      { yaku: Yaku.BigThreeDragons, han: 13 },
+      { yaku: Yaku.ThirteenOrphans, han: 13 },
+    ]);
+  });
 });

@@ -226,6 +226,34 @@ describe('agari yaku checkers', () => {
     expect(lines).toContainEqual({ yaku: Yaku.ClosedTsumo, han: 1 });
   });
 
+  it('detects daburi riichi yaku without plain riichi line', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin2,
+      TileId.Pin2,
+    ]);
+    const player = eastPlayer(concealed, [], {
+      riichiDeclaration: PlayerRiichiDeclaration.DoubleRiichi,
+    });
+    const lines = yakuForWinningHand(player, {
+      isTsumo: true,
+      winningTileId: TileId.Pin2,
+    });
+    expect(lines).toContainEqual({ yaku: Yaku.DoubleRiichi, han: 2 });
+    expect(lines.some((line) => line.yaku === Yaku.Riichi)).toBe(false);
+  });
+
   it('detects riichi and ippatsu from player flags', () => {
     const concealed = sortHand(catalog, [
       TileId.Man2,
@@ -254,6 +282,33 @@ describe('agari yaku checkers', () => {
     );
     expect(lines).toContainEqual({ yaku: Yaku.Riichi, han: 1 });
     expect(lines).toContainEqual({ yaku: Yaku.Ippatsu, han: 1 });
+  });
+
+  it('does not score ippatsu when replay scratch is not live', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin2,
+      TileId.Pin2,
+    ]);
+    const player = eastPlayer(concealed, [], { riichiDeclaration: PlayerRiichiDeclaration.Riichi });
+    const lines = yakuForWinningHand(
+      player,
+      { isTsumo: true, winningTileId: TileId.Pin2 },
+      { isIppatsuLive: false },
+    );
+    expect(lines).toContainEqual({ yaku: Yaku.Riichi, han: 1 });
+    expect(lines.some((line) => line.yaku === Yaku.Ippatsu)).toBe(false);
   });
 
   it('detects full flush without counting half flush', () => {
