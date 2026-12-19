@@ -53,7 +53,10 @@ function getTableSeatConcealedHandForPlayer(
   }));
 }
 
-export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | null {
+export function buildTableViewModel(
+  snapshot: MatchSnapshot,
+  isRiichiArmed: boolean,
+): TableViewModel | null {
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
     return null;
   }
@@ -62,6 +65,12 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
   const openCallTilePlacementMode = getOpenCallTilePlacementModeForRulesetId(snapshot.rulesetId);
   const legalDiscardTileIds: TileId[] = [];
   for (const action of matchHand.legalActions) {
+    if (isRiichiArmed) {
+      if (action.kind === GameActionKind.Riichi) {
+        legalDiscardTileIds.push(action.tileId);
+      }
+      continue;
+    }
     if (action.kind === GameActionKind.Discard) {
       legalDiscardTileIds.push(action.tileId);
     }

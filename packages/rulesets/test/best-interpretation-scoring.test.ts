@@ -173,4 +173,48 @@ describe('getBestWinningAgariOutcome', () => {
     expect(outcome.yaku.some((line) => line.yaku === Yaku.Ippatsu)).toBe(false);
     expect(outcome.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(false);
   });
+
+  it('counts ura dora han when the winner is in riichi', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin5,
+      TileId.Pin5,
+    ]);
+    const players = createKyokuPlayers((originalSeat) => ({
+      originalSeat,
+      playerId: '',
+      displayName: '',
+      score: 25_000,
+      concealedTileIds: originalSeat === OriginalSeat.East ? concealed : [],
+      melds: [],
+      discards: [],
+      lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.Pin5 : null,
+      riichiDeclaration:
+        originalSeat === OriginalSeat.East
+          ? PlayerRiichiDeclaration.Riichi
+          : PlayerRiichiDeclaration.None,
+    }));
+    const kyoku = baseKyoku(players);
+    kyoku.uraIndicatorTileIds = [TileId.Pin4];
+    const outcome = getBestWinningAgariOutcome(
+      drawDiscardDemoRuleset,
+      kyoku,
+      OriginalSeat.East,
+      { isTsumo: true, winningTileId: TileId.Pin5 },
+      null,
+    );
+    const doraLine = outcome.yaku.find((line) => line.yaku === Yaku.Dora);
+    expect(doraLine?.han).toBeGreaterThanOrEqual(2);
+  });
 });

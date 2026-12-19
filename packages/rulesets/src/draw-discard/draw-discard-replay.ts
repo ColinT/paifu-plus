@@ -17,6 +17,9 @@ import {
   gameActionFromWire,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
+  getLiveWallTileCount,
+  isPlayerInRiichi,
+  isPlayerMenzen,
   removeDiscardedTile,
   sortHand,
   type DealKyokuEvent,
@@ -44,6 +47,7 @@ import {
   applyClaimWindowCall,
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
+  openClaimWindowAfterKakan,
   getStateAfterResolvingClaimWindowIfReady,
 } from './draw-discard-claim-replay.js';
 import {
@@ -54,11 +58,16 @@ import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
 import { getChiitoitsuModeForMatchRuleset } from './draw-discard-ruleset.js';
 import {
+  acceptPendingRiichiDeclaration,
   applyRiichiDeclaration,
   clearRiichiDeclaredThisTurnOnKyoku,
+  getRiichiStickPaymentScoreDeltas,
+  isLegalRiichiDeclaration,
   voidIppatsuIfDeclarerDiscards,
 } from './draw-discard-riichi-replay.js';
 import { applyTsumoWin, isPlayerAgariOnTsumo } from './draw-discard-win-replay.js';
+import { getLegalRiichiDiscardTileIds } from './is-player-tenpai.js';
+import { RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT, RIICHI_STICK_POINTS } from './riichi-stick.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
   return {
@@ -126,7 +135,7 @@ function endExhaustive(state: KyokuState): KyokuState {
     phase: KyokuTurnPhase.Ended,
     handEnd: {
       kind: HandEndKind.Ryuukyoku,
-      scoreDeltas: [0, 0, 0, 0],
+      scoreDeltas: getRiichiStickPaymentScoreDeltas(state, [0, 0, 0, 0]),
       tenpaiSeats: [],
     },
   };
@@ -138,6 +147,8 @@ function drawForSeat(
   latestDiscardOrCall: LatestDiscardOrCallLocation | null,
   ruleset: MatchRuleset,
 ): KyokuState {
+  acceptPendingRiichiDeclaration(state);
+  clearRiichiDeclaredThisTurnOnKyoku(state);
   const deadWallTileCount = getDeadWallTileCountForRuleset(ruleset);
   if (getWallLiveTileIds(state.wall, deadWallTileCount).length === 0) {
     return endExhaustive(state);
@@ -157,24 +168,25 @@ function drawForSeat(
   };
 }
 
-function applyDiscard(
+function applyDiscardToPond(
   state: KyokuState,
   originalSeat: OriginalSeat,
   tileId: TileId,
   source: DiscardSource,
-  ruleset: MatchRuleset,
-): KyokuState {
-  if (state.phase !== KyokuTurnPhase.Discard) {
-    throw new Error('discard outside discard phase');
-  }
+): void {
   const player = state.players[originalSeat];
   removeDiscardedTile(player, tileId, source);
   player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds);
   player.discards.push({ tileId, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
-  voidIppatsuIfDeclarerDiscards(state, originalSeat);
-  clearRiichiDeclaredThisTurnOnKyoku(state);
+}
 
+function continueAfterDiscard(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tileId: TileId,
+  ruleset: MatchRuleset,
+): KyokuState {
   if (ruleset.openCallPolicy === null) {
     const latestDiscardOrCall: LatestDiscardOrCallLocation = {
       kind: LatestDiscardOrCallLocationKind.Pond,
@@ -190,6 +202,36 @@ function applyDiscard(
   }
 
   return openClaimWindowAfterDiscard(state, originalSeat, tileId);
+}
+
+function applyDiscard(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tileId: TileId,
+  source: DiscardSource,
+  ruleset: MatchRuleset,
+): KyokuState {
+  if (state.phase !== KyokuTurnPhase.Discard) {
+    throw new Error('discard outside discard phase');
+  }
+  applyDiscardToPond(state, originalSeat, tileId, source);
+  voidIppatsuIfDeclarerDiscards(state, originalSeat);
+  return continueAfterDiscard(state, originalSeat, tileId, ruleset);
+}
+
+function applyRiichiDeclareAndDiscard(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tileId: TileId,
+  source: DiscardSource,
+  ruleset: MatchRuleset,
+): KyokuState {
+  if (!isLegalRiichiDeclaration(state, originalSeat, tileId, source)) {
+    throw new Error('illegal riichi declaration');
+  }
+  applyRiichiDeclaration(state, originalSeat);
+  applyDiscardToPond(state, originalSeat, tileId, source);
+  return continueAfterDiscard(state, originalSeat, tileId, ruleset);
 }
 
 function applySelfAnkan(
@@ -223,12 +265,7 @@ function applySelfAnkan(
   };
 }
 
-function applySelfKakan(
-  state: KyokuState,
-  originalSeat: OriginalSeat,
-  tileId: TileId,
-  ruleset: MatchRuleset,
-): KyokuState {
+function applySelfKakan(state: KyokuState, originalSeat: OriginalSeat, tileId: TileId): KyokuState {
   const player = state.players[originalSeat];
   const ponMeldIndex = player.melds.findIndex(
     (meld) =>
@@ -236,35 +273,13 @@ function applySelfKakan(
       meld.tiles[0] !== undefined &&
       getTileEquivalentOptions(meld.tiles[0].tileId).includes(tileId),
   );
-  const ponMeld = player.melds[ponMeldIndex];
-  if (ponMeldIndex < 0 || ponMeld === undefined) {
+  if (ponMeldIndex < 0) {
     throw new Error('kakan has no matching pon meld');
   }
   removeTilesFromConcealed(player.concealedTileIds, [tileId]);
-  const upgradedMeld: PlayerOpenMeld = {
-    kind: MeldKind.Kakan,
-    tiles: [...ponMeld.tiles, { origin: MeldedTileOrigin.Added, tileId }],
-  };
-  player.melds = [
-    ...player.melds.slice(0, ponMeldIndex),
-    upgradedMeld,
-    ...player.melds.slice(ponMeldIndex + 1),
-  ];
-
-  const { drawn, wall } = drawKanReplacementTileForKyokuState(state, ruleset);
-  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds, drawn);
-  player.lastDrawnTile = drawn;
-  const wallSynced = withWallAndDeadWallSynced(state, wall, ruleset);
-  return {
-    ...kyokuStateSharedFields(wallSynced),
-    phase: KyokuTurnPhase.Discard,
-    turnOriginalSeat: originalSeat,
-    latestDiscardOrCall: {
-      kind: LatestDiscardOrCallLocationKind.Meld,
-      seat: originalSeat,
-      isKan: true,
-    },
-  };
+  player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds);
+  player.lastDrawnTile = null;
+  return openClaimWindowAfterKakan(state, originalSeat, tileId);
 }
 
 function applyPlayerActionToState(
@@ -280,7 +295,7 @@ function applyPlayerActionToState(
     return applySelfAnkan(state, originalSeat, action.tileIds, ruleset);
   }
   if (action.kind === GameActionKind.Kakan) {
-    return applySelfKakan(state, originalSeat, action.tileId, ruleset);
+    return applySelfKakan(state, originalSeat, action.tileId);
   }
   if (
     action.kind === GameActionKind.Pass ||
@@ -296,7 +311,7 @@ function applyPlayerActionToState(
     return applyTsumoWin(state, originalSeat);
   }
   if (action.kind === GameActionKind.Riichi) {
-    return applyRiichiDeclaration(state, originalSeat);
+    return applyRiichiDeclareAndDiscard(state, originalSeat, action.tileId, action.source, ruleset);
   }
   throw new Error(`unsupported action ${action.kind as string}`);
 }
@@ -324,7 +339,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
           phase: KyokuTurnPhase.Ended,
           handEnd: {
             kind: HandEndKind.Ryuukyoku,
-            scoreDeltas: [0, 0, 0, 0],
+            scoreDeltas: getRiichiStickPaymentScoreDeltas(state, [0, 0, 0, 0]),
             tenpaiSeats: [],
           },
         };
@@ -342,6 +357,17 @@ export function getLegalDiscardActions(
   if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== originalSeat) return [];
   const player = state.players[originalSeat];
   const actions: TileGameAction[] = [];
+  if (isPlayerInRiichi(player.riichiDeclaration)) {
+    const drawnTileId = player.lastDrawnTile;
+    if (drawnTileId !== null && player.concealedTileIds.includes(drawnTileId)) {
+      actions.push({
+        kind: GameActionKind.Discard,
+        tileId: drawnTileId,
+        source: DiscardSource.Tsumogiri,
+      });
+    }
+    return actions;
+  }
   const seen = new Set<TileId>();
   for (const tileId of player.concealedTileIds) {
     if (seen.has(tileId)) continue;
@@ -355,6 +381,37 @@ export function getLegalDiscardActions(
   return actions;
 }
 
+function getLegalRiichiActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+  const player = state.players[originalSeat];
+  if (isPlayerInRiichi(player.riichiDeclaration) || !isPlayerMenzen(player)) {
+    return [];
+  }
+  if (player.score < RIICHI_STICK_POINTS) {
+    return [];
+  }
+  const liveWallTileCount = getLiveWallTileCount(state.wall, state.deadWallTileIds.length);
+  if (liveWallTileCount < RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT) {
+    return [];
+  }
+  const discardActions = getLegalDiscardActions(state, originalSeat);
+  const tenpaiDiscardTileIds = new Set(getLegalRiichiDiscardTileIds(state, originalSeat));
+  const actions: TileGameAction[] = [];
+  for (const discardAction of discardActions) {
+    if (discardAction.kind !== GameActionKind.Discard) {
+      continue;
+    }
+    if (!tenpaiDiscardTileIds.has(discardAction.tileId)) {
+      continue;
+    }
+    actions.push({
+      kind: GameActionKind.Riichi,
+      tileId: discardAction.tileId,
+      source: discardAction.source,
+    });
+  }
+  return actions;
+}
+
 /**
  * Ankan and kakan are self-declared on the player's own turn, not subject to the ruleset's
  * open-call policy (that policy governs other seats calling pon/chi/daiminkan on *your*
@@ -362,6 +419,9 @@ export function getLegalDiscardActions(
  */
 function getLegalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
   const player = state.players[originalSeat];
+  if (isPlayerInRiichi(player.riichiDeclaration)) {
+    return [];
+  }
   const actions: TileGameAction[] = [];
   for (const tileIds of getAnkanTileGroupsFromConcealed(player.concealedTileIds)) {
     actions.push({ kind: GameActionKind.Ankan, tileIds });
@@ -393,6 +453,7 @@ export function getLegalDrawDiscardActions(
     return [
       ...getLegalTsumoAction(state, originalSeat),
       ...discardActions,
+      ...getLegalRiichiActions(state, originalSeat),
       ...getLegalSelfKanActions(state, originalSeat),
     ];
   }

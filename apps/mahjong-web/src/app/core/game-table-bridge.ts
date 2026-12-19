@@ -36,7 +36,7 @@ export class GameTableBridge {
     if (link.kind !== RoomLinkKind.Linked || link.hand.kind !== HandViewKind.Shown) {
       return;
     }
-    const viewModel = buildTableViewModel(link.hand.snapshot);
+    const viewModel = buildTableViewModel(link.hand.snapshot, this.room.isRiichiArmed());
     if (viewModel === null) {
       return;
     }

@@ -1,4 +1,4 @@
-import { GameActionKind, MeldKind } from '@paifu/game-protocol';
+import { MeldKind } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import type { TileGameAction } from '@paifu/riichi-core';
 import {
@@ -19,6 +19,7 @@ import {
 } from '@paifu/riichi-core';
 import {
   getKanDoraIndicatorWallStackPosition,
+  getKanUraIndicatorWallStackPosition,
   getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
 } from './riichi-dead-wall-layout.js';
@@ -163,28 +164,80 @@ export function applyDoraRevealedEvent(
   if (orderedIndex >= 0) {
     wall = revealWallTileAtOrderedIndex(wall, orderedIndex);
   }
+  const uraIndicatorTileIds = [...state.uraIndicatorTileIds];
+  if (
+    ruleset.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall &&
+    Object.keys(state.rulesetSpecialWallSlots).length > 0
+  ) {
+    const uraStackPosition = getKanUraIndicatorWallStackPosition(
+      state.rulesetSpecialWallSlots,
+      state.doraIndicatorTileIds.length,
+    );
+    if (uraStackPosition !== null) {
+      const uraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
+        wall,
+        uraStackPosition.stackIndex,
+        uraStackPosition.positionInStack,
+      );
+      const uraWallTile = uraOrderedIndex >= 0 ? wall.orderedTiles[uraOrderedIndex] : undefined;
+      if (uraWallTile !== undefined && !uraIndicatorTileIds.includes(uraWallTile.tileId)) {
+        uraIndicatorTileIds.push(uraWallTile.tileId);
+      }
+    }
+  }
   return {
     ...state,
     wall,
     doraIndicatorTileIds: [...state.doraIndicatorTileIds, event.tileId],
+    uraIndicatorTileIds,
     deadWallTileIds: [...getWallDeadWallTileIds(wall, deadWallTileCount)],
   };
+}
+
+function getKanMeldKindIfCountIncreased(
+  stateBefore: KyokuState,
+  stateAfter: KyokuState,
+): MeldKind | null {
+  if (getKanMeldCount(stateAfter) <= getKanMeldCount(stateBefore)) {
+    return null;
+  }
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    const beforeMelds = stateBefore.players[originalSeat].melds;
+    const afterMelds = stateAfter.players[originalSeat].melds;
+    if (afterMelds.length > beforeMelds.length) {
+      const newest = afterMelds[afterMelds.length - 1];
+      if (
+        newest !== undefined &&
+        (newest.kind === MeldKind.Ankan ||
+          newest.kind === MeldKind.Kakan ||
+          newest.kind === MeldKind.Daiminkan)
+      ) {
+        return newest.kind;
+      }
+    }
+    for (let meldIndex = 0; meldIndex < afterMelds.length; meldIndex += 1) {
+      const beforeMeld = beforeMelds[meldIndex];
+      const afterMeld = afterMelds[meldIndex];
+      if (
+        beforeMeld !== undefined &&
+        afterMeld !== undefined &&
+        beforeMeld.kind === MeldKind.Pon &&
+        afterMeld.kind === MeldKind.Kakan
+      ) {
+        return MeldKind.Kakan;
+      }
+    }
+  }
+  return null;
 }
 
 export function createKanDoraRevealEventsAfterPlayerAction(
   stateBefore: KyokuState,
   stateAfter: KyokuState,
-  action: TileGameAction,
+  _action: TileGameAction,
   ruleset: MatchRuleset,
 ): readonly DoraRevealedKyokuEvent[] {
-  let kanMeldKind: MeldKind | null = null;
-  if (action.kind === GameActionKind.Ankan) {
-    kanMeldKind = MeldKind.Ankan;
-  } else if (action.kind === GameActionKind.Kakan) {
-    kanMeldKind = MeldKind.Kakan;
-  } else if (action.kind === GameActionKind.Daiminkan) {
-    kanMeldKind = MeldKind.Daiminkan;
-  }
+  const kanMeldKind = getKanMeldKindIfCountIncreased(stateBefore, stateAfter);
   if (kanMeldKind === null) {
     return [];
   }

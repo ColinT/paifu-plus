@@ -4,6 +4,13 @@
 </header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
+  @if (canDeclareRiichi()) {
+    <div class="claim-actions" role="toolbar" aria-label="Riichi">
+      <button type="button" class="claim-action claim-action-label" (click)="onToggleRiichi()">
+        {{ room.isRiichiArmed() ? 'Cancel riichi' : 'Riichi' }}
+      </button>
+    </div>
+  }
   @if (tsumoAction(); as tsumo) {
     <div class="claim-actions" role="toolbar" aria-label="Win">
       <button type="button" class="claim-action claim-action-label" (click)="onWinAction(tsumo)">

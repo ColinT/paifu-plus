@@ -1,6 +1,7 @@
 import { Yaku } from '@paifu/game-protocol';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { isBakazeYaku } from './yaku/is-bakaze-yaku.js';
+import { isChankanYaku } from './yaku/is-chankan-yaku.js';
 import { isChantaYaku } from './yaku/is-chanta-yaku.js';
 import { isChiitoitsuYaku } from './yaku/is-chiitoitsu-yaku.js';
 import { isChinitsuYaku } from './yaku/is-chinitsu-yaku.js';
@@ -19,8 +20,11 @@ import { isKokushiMusouYaku } from './yaku/is-kokushi-musou-yaku.js';
 import { isMenzenTsumoYaku } from './yaku/is-menzen-tsumo-yaku.js';
 import { isPinfuYaku } from './yaku/is-pinfu-yaku.js';
 import { isDaburiRiichiYaku } from './yaku/is-daburi-riichi-yaku.js';
+import { isHaiteiYaku } from './yaku/is-haitei-yaku.js';
+import { isHouteiYaku } from './yaku/is-houtei-yaku.js';
 import { isOpenRiichiYaku } from './yaku/is-open-riichi-yaku.js';
 import { isRiichiYaku } from './yaku/is-riichi-yaku.js';
+import { isRinshanYaku } from './yaku/is-rinshan-yaku.js';
 import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
 import { isRyuiisouYaku } from './yaku/is-ryuiisou-yaku.js';
 import { isSanankouYaku } from './yaku/is-sanankou-yaku.js';
@@ -241,6 +245,30 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
     checker: isMenzenTsumoYaku,
     closedHan: 1,
     openHan: 0,
+  },
+  {
+    yaku: Yaku.Haitei,
+    checker: isHaiteiYaku,
+    closedHan: 1,
+    openHan: 1,
+  },
+  {
+    yaku: Yaku.Houtei,
+    checker: isHouteiYaku,
+    closedHan: 1,
+    openHan: 1,
+  },
+  {
+    yaku: Yaku.Rinshan,
+    checker: isRinshanYaku,
+    closedHan: 1,
+    openHan: 1,
+  },
+  {
+    yaku: Yaku.Chankan,
+    checker: isChankanYaku,
+    closedHan: 1,
+    openHan: 1,
   },
   {
     yaku: Yaku.AllSimples,

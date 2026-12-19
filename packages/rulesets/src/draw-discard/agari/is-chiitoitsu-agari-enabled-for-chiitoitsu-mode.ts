@@ -8,6 +8,8 @@ export function isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset(
   return isChiitoitsuAgariEnabledForChiitoitsuMode(ruleset.chiitoitsuMode);
 }
 
-function isChiitoitsuAgariEnabledForChiitoitsuMode(chiitoitsuMode: ChiitoitsuModeId): boolean {
+export function isChiitoitsuAgariEnabledForChiitoitsuMode(
+  chiitoitsuMode: ChiitoitsuModeId,
+): boolean {
   return chiitoitsuMode === ChiitoitsuMode.Standard;
 }

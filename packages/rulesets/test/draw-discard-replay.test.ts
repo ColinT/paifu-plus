@@ -36,7 +36,7 @@ describe('draw-discard match engine', () => {
       guard += 1;
       const implicit = engine.nextImplicitAction(record, drawDiscardDemoRuleset);
       if (implicit !== null) {
-        record = { ...record, kyokuLog: [...record.kyokuLog, implicit] };
+        record = { ...record, kyokuLog: [...record.kyokuLog, ...implicit] };
         state = engine.project(record, drawDiscardDemoRuleset);
         continue;
       }
@@ -110,7 +110,7 @@ describe('draw-discard match engine', () => {
       guard += 1;
       const implicit = engine.nextImplicitAction(record, drawDiscardDemoRuleset);
       if (implicit !== null) {
-        record = { ...record, kyokuLog: [...record.kyokuLog, implicit] };
+        record = { ...record, kyokuLog: [...record.kyokuLog, ...implicit] };
         state = engine.project(record, drawDiscardDemoRuleset);
         continue;
       }

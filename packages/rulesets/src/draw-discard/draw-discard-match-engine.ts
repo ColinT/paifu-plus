@@ -111,11 +111,22 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       if (!isPassOnlyLegalAction(legal)) {
         continue;
       }
-      return {
+      const passEvent: KyokuEvent = {
         kind: KyokuEventKind.PlayerAction,
         seat: originalSeat,
         action: { kind: GameActionKind.Pass },
       };
+      const stateAfter = replayDrawDiscardKyoku(
+        { ...record, kyokuLog: [...record.kyokuLog, passEvent] },
+        ruleset,
+      );
+      const doraEvents = createKanDoraRevealEventsAfterPlayerAction(
+        state,
+        stateAfter,
+        { kind: GameActionKind.Pass },
+        ruleset,
+      );
+      return [passEvent, ...doraEvents];
     }
     return null;
   },

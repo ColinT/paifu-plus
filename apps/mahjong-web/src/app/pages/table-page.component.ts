@@ -107,6 +107,17 @@ export class TablePageComponent implements AfterViewInit {
    * claimed from another seat's discard — offered whenever legal during `Discard` phase on the
    * self seat, same turn as the discard-tile hand interaction.
    */
+  readonly canDeclareRiichi = computed((): boolean => {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
+      return false;
+    }
+    if (matchHand.kyoku.turnOriginalSeat !== matchHand.selfOriginalSeat) {
+      return false;
+    }
+    return matchHand.legalActions.some((action) => action.kind === GameActionKind.Riichi);
+  });
+
   readonly tsumoAction = computed((): GameAction | undefined => {
     const matchHand = this.shownMatchHand();
     if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
@@ -232,6 +243,16 @@ export class TablePageComponent implements AfterViewInit {
   constructor() {
     effect(() => {
       const link = this.room.roomLink();
+      if (
+        link.kind !== RoomLinkKind.Linked ||
+        link.hand.kind !== HandViewKind.Shown ||
+        link.hand.snapshot.hand.kind !== MatchSnapshotHandKind.Shown ||
+        !link.hand.snapshot.hand.legalActions.some(
+          (action) => action.kind === GameActionKind.Riichi,
+        )
+      ) {
+        this.room.setRiichiArmed(false);
+      }
       this.tableBridge.pushRoomLink(link);
       if (
         link.kind === RoomLinkKind.Linked &&
@@ -258,5 +279,10 @@ export class TablePageComponent implements AfterViewInit {
 
   onWinAction(action: GameAction): void {
     this.room.submitGameAction(action);
+  }
+
+  onToggleRiichi(): void {
+    this.room.setRiichiArmed(!this.room.isRiichiArmed());
+    this.tableBridge.pushRoomLink(this.room.roomLink());
   }
 }

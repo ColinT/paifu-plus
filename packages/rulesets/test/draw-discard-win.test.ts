@@ -143,8 +143,6 @@ describe('draw-discard wins', () => {
     let state: KyokuState = {
       ...buildTsumoReadyState(),
       players,
-      phase: KyokuTurnPhase.ClaimWindow,
-      turnOriginalSeat: OriginalSeat.East,
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.HonorEast);
     const south = state.players[OriginalSeat.South];
@@ -197,8 +195,6 @@ describe('draw-discard wins', () => {
     let state: KyokuState = {
       ...buildTsumoReadyState(),
       players,
-      phase: KyokuTurnPhase.ClaimWindow,
-      turnOriginalSeat: OriginalSeat.East,
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.Pin5);
     const south = state.players[OriginalSeat.South];

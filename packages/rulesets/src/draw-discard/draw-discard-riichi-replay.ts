@@ -1,5 +1,16 @@
-import { KyokuTurnPhase, PlayerRiichiDeclaration } from '@paifu/game-protocol';
-import { isPlayerMenzen, type KyokuState, type OriginalSeat } from '@paifu/riichi-core';
+import { DiscardSource, KyokuTurnPhase, PlayerRiichiDeclaration } from '@paifu/game-protocol';
+import {
+  getLiveWallTileCount,
+  isPlayerInRiichi,
+  isPlayerMenzen,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  originalSeatOrdinal,
+  type KyokuState,
+  type OriginalSeat,
+  type TileId,
+} from '@paifu/riichi-core';
+import { isPlayerTenpaiAfterDiscard } from './is-player-tenpai.js';
+import { RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT, RIICHI_STICK_POINTS } from './riichi-stick.js';
 
 function isDoubleRiichiWindow(state: KyokuState): boolean {
   if (state.phase === KyokuTurnPhase.Draw || state.phase === KyokuTurnPhase.Discard) {
@@ -33,6 +44,64 @@ export function applyRiichiDeclaration(state: KyokuState, originalSeat: Original
   return state;
 }
 
+export function isLegalRiichiDeclaration(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  tileId: TileId,
+  source: DiscardSource,
+): boolean {
+  if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== originalSeat) {
+    return false;
+  }
+  const player = state.players[originalSeat];
+  if (isPlayerInRiichi(player.riichiDeclaration)) {
+    return false;
+  }
+  if (!isPlayerMenzen(player)) {
+    return false;
+  }
+  if (player.score < RIICHI_STICK_POINTS) {
+    return false;
+  }
+  const liveWallTileCount = getLiveWallTileCount(state.wall, state.deadWallTileIds.length);
+  if (liveWallTileCount < RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT) {
+    return false;
+  }
+  if (source === DiscardSource.Tsumogiri) {
+    if (player.lastDrawnTile !== tileId) {
+      return false;
+    }
+  } else if (!player.concealedTileIds.includes(tileId)) {
+    return false;
+  }
+  return isPlayerTenpaiAfterDiscard(state, originalSeat, tileId);
+}
+
+export function acceptPendingRiichiDeclaration(state: KyokuState): void {
+  const originalSeat = state.riichiDeclaredThisTurnOriginalSeat;
+  if (originalSeat === null) {
+    return;
+  }
+  const player = state.players[originalSeat];
+  if (!isPlayerInRiichi(player.riichiDeclaration)) {
+    return;
+  }
+  player.score -= RIICHI_STICK_POINTS;
+  state.riichiSticks += 1;
+}
+
+export function revertPendingRiichiDeclaration(
+  state: KyokuState,
+  discardingOriginalSeat: OriginalSeat,
+): void {
+  if (state.riichiDeclaredThisTurnOriginalSeat !== discardingOriginalSeat) {
+    return;
+  }
+  const player = state.players[discardingOriginalSeat];
+  player.riichiDeclaration = PlayerRiichiDeclaration.None;
+  state.ippatsuEligibleOriginalSeat = null;
+}
+
 export function clearRiichiDeclaredThisTurnOnKyoku(state: KyokuState): void {
   state.riichiDeclaredThisTurnOriginalSeat = null;
 }
@@ -48,4 +117,24 @@ export function voidIppatsuIfDeclarerDiscards(
 
 export function voidIppatsuOnOpenCall(state: KyokuState): void {
   state.ippatsuEligibleOriginalSeat = null;
+}
+
+export function getRiichiStickPaymentScoreDeltas(
+  state: KyokuState,
+  scoreDeltas: readonly [number, number, number, number],
+): readonly [number, number, number, number] {
+  const nextDeltas: [number, number, number, number] = [
+    scoreDeltas[0],
+    scoreDeltas[1],
+    scoreDeltas[2],
+    scoreDeltas[3],
+  ];
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    if (!isPlayerInRiichi(state.players[originalSeat].riichiDeclaration)) {
+      continue;
+    }
+    const ordinal = originalSeatOrdinal(originalSeat);
+    nextDeltas[ordinal] -= RIICHI_STICK_POINTS;
+  }
+  return nextDeltas;
 }

@@ -53,6 +53,12 @@ const KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex
   RiichiDeadWallSlotIndex.FourthDoraIndicator,
 ];
 
+const KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex[] = [
+  RiichiDeadWallSlotIndex.SecondUraIndicator,
+  RiichiDeadWallSlotIndex.ThirdUraIndicator,
+  RiichiDeadWallSlotIndex.FourthUraIndicator,
+];
+
 /** Yonma: initial dora stack is two stacks before the wall-break stack on the perimeter ring. */
 export const YONMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK = 2;
 
@@ -136,6 +142,21 @@ export function getKanDoraIndicatorWallStackPosition(
     return null;
   }
   const slotKey = KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1];
+  if (slotKey === undefined) {
+    return null;
+  }
+  return rulesetSpecialWallSlots[slotKey] ?? null;
+}
+
+/** Kan-ura indicator stack position after `kanCountAfterDeal` kans (1 = first kan after deal). */
+export function getKanUraIndicatorWallStackPosition(
+  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
+  kanCountAfterDeal: number,
+): WallStackTilePosition | null {
+  if (kanCountAfterDeal <= 0) {
+    return null;
+  }
+  const slotKey = KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1];
   if (slotKey === undefined) {
     return null;
   }

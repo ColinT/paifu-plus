@@ -1,5 +1,6 @@
 import { HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import {
+  ClaimWindowKind,
   kyokuStateSharedFields,
   type HandEndSummary,
   type KyokuLastDiscard,
@@ -10,6 +11,10 @@ import {
 import { createAgariYakuContextFromKyoku } from './agari/agari-yaku-context.js';
 import { isStandardAgari } from './agari/is-standard-agari.js';
 import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
+import {
+  getRiichiStickPaymentScoreDeltas,
+  revertPendingRiichiDeclaration,
+} from './draw-discard-riichi-replay.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
 
 export function isPlayerAgariOnTsumo(kyoku: KyokuState, winnerOriginalSeat: OriginalSeat): boolean {
@@ -57,7 +62,7 @@ function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSumm
     kind: HandEndKind.Tsumo,
     winner,
     winningTileId,
-    scoreDeltas: scoring.scoreDeltas,
+    scoreDeltas: getRiichiStickPaymentScoreDeltas(state, scoring.scoreDeltas),
     han: scoring.han,
     fu: scoring.fu,
     scoreText: scoring.scoreText,
@@ -82,7 +87,7 @@ function buildRonHandEnd(
     winner,
     loser: lastDiscard.seat,
     winningTileId: lastDiscard.tileId,
-    scoreDeltas: scoring.scoreDeltas,
+    scoreDeltas: getRiichiStickPaymentScoreDeltas(state, scoring.scoreDeltas),
     han: scoring.han,
     fu: scoring.fu,
     scoreText: scoring.scoreText,
@@ -112,12 +117,17 @@ export function applyRonWin(
   if (!isPlayerAgariOnRon(state, winner, lastDiscard.tileId)) {
     throw new Error('ron on non-agari hand');
   }
-  const discarder = state.players[lastDiscard.seat];
-  const pondEntry = discarder.discards[discarder.discards.length - 1];
-  if (pondEntry === undefined || pondEntry.tileId !== lastDiscard.tileId) {
-    throw new Error('ron tile is not the latest discard');
+  const isChankan =
+    state.phase === KyokuTurnPhase.ClaimWindow && state.claimWindowKind === ClaimWindowKind.Kakan;
+  if (!isChankan) {
+    revertPendingRiichiDeclaration(state, lastDiscard.seat);
+    const discarder = state.players[lastDiscard.seat];
+    const pondEntry = discarder.discards[discarder.discards.length - 1];
+    if (pondEntry === undefined || pondEntry.tileId !== lastDiscard.tileId) {
+      throw new Error('ron tile is not the latest discard');
+    }
+    discarder.discards.pop();
   }
-  discarder.discards.pop();
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.Ended,

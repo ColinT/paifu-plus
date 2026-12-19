@@ -6,6 +6,7 @@ import type { KyokuPlayers } from './kyoku-players.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat } from './seats/original-seat.js';
 import type { HandEndSummary } from './hand-end-summary.js';
 import type { LatestDiscardOrCallLocation } from '@paifu/game-protocol';
+import type { ClaimWindowKind } from './claim-window-kind.js';
 import type { DiceRoll } from './dice-roll.js';
 import type { RulesetSpecialWallSlots, Wall } from './wall.js';
 import type { TileGameAction } from './wire-game-action.js';
@@ -67,7 +68,11 @@ export type KyokuState =
       /** `null` only before the very first discard of the hand. */
       latestDiscardOrCall: LatestDiscardOrCallLocation | null;
     })
-  | (KyokuStateShared & { phase: KyokuTurnPhase.ClaimWindow; lastDiscard: KyokuLastDiscard })
+  | (KyokuStateShared & {
+      phase: KyokuTurnPhase.ClaimWindow;
+      lastDiscard: KyokuLastDiscard;
+      claimWindowKind: ClaimWindowKind;
+    })
   | (KyokuStateShared & {
       phase: KyokuTurnPhase.ExhaustiveDraw;
       turnOriginalSeat: OriginalSeat;
