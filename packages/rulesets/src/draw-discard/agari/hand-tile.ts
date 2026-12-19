@@ -41,10 +41,6 @@ export type AgariHandPair = {
   readonly tileId: TileId;
 };
 
-export function isOpenMeldHandTileExposure(exposure: HandTileExposure): boolean {
-  return exposure === HandTileExposure.Open;
-}
-
 /** Concealed for triplet fu and ankou-class yaku (sanankou, suuankou, …). Ron counts as open. */
 export function isConcealedHandTileForFuAndAnkou(handTile: HandTile): boolean {
   switch (handTile.exposure) {

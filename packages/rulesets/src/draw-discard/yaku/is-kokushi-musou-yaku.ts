@@ -2,7 +2,7 @@ import type { TileId } from '@paifu/tiles';
 import { getPairs } from '../agari/get-pairs.js';
 import { getCanonicalKokushiMusouTileIdsForRuleset } from '../agari/get-canonical-kokushi-musou-tile-ids.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
-import { isOpenMeldHandTileExposure, type HandTile } from '../agari/hand-tile.js';
+import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
 
 function getCanonicalTileIdsInHand(
   handTiles: readonly HandTile[],
@@ -20,7 +20,7 @@ export function isKokushiMusouYaku(
   ruleset: DrawDiscardRuleset,
 ): boolean {
   for (const handTile of handTiles) {
-    if (isOpenMeldHandTileExposure(handTile.exposure)) {
+    if (handTile.exposure === HandTileExposure.Open) {
       return false;
     }
   }
