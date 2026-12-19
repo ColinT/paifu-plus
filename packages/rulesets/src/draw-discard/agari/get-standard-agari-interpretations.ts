@@ -43,7 +43,7 @@ function collectConcealedSets(
     counts.set(pivotTileId, pivotCount - 3);
     current.push({
       kind: AgariMeldGroupKind.Triplet,
-      tiles: [pivotTileId, pivotTileId, pivotTileId],
+      tileIds: [pivotTileId, pivotTileId, pivotTileId],
     });
     collectConcealedSets(counts, setsNeeded - 1, current, results);
     current.pop();
@@ -61,7 +61,7 @@ function collectConcealedSets(
       counts.set(endTileId, endCount - 1);
       current.push({
         kind: AgariMeldGroupKind.Sequence,
-        tiles: [pivotTileId, middleTileId, endTileId],
+        tileIds: [pivotTileId, middleTileId, endTileId],
       });
       collectConcealedSets(counts, setsNeeded - 1, current, results);
       current.pop();
@@ -78,7 +78,7 @@ function getStandardInterpretationDedupKey(
   concealedMeldGroups: readonly AgariMeldGroup[],
 ): string {
   function groupKey(group: AgariMeldGroup): string {
-    return `${group.kind}:${group.tiles.join(',')}`;
+    return `${group.kind}:${group.tileIds.join(',')}`;
   }
   const openPart = openMeldGroups.map(groupKey).join('|');
   const concealedPart = concealedMeldGroups.map(groupKey).sort().join('|');

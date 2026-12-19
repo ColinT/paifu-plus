@@ -53,7 +53,7 @@ export function getFuForStandardInterpretation(
 
   for (const group of interpretation.openMeldGroups) {
     if (group.kind === AgariMeldGroupKind.Triplet) {
-      const tileId = group.tiles[0];
+      const tileId = group.tileIds[0];
       if (tileId !== undefined) {
         fu += fuForTriplet(true, tileId);
       }
@@ -61,7 +61,7 @@ export function getFuForStandardInterpretation(
   }
   for (const group of interpretation.concealedMeldGroups) {
     if (group.kind === AgariMeldGroupKind.Triplet) {
-      const tileId = group.tiles[0];
+      const tileId = group.tileIds[0];
       if (tileId !== undefined) {
         fu += fuForTriplet(false, tileId);
       }

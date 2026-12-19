@@ -11,7 +11,7 @@ export function getOpenAgariMeldGroups(
   for (const meld of melds) {
     const tileIds = meld.tiles.map((meldTile) => meldTile.tileId);
     if (meld.kind === MeldKind.Chi) {
-      groups.push({ kind: AgariMeldGroupKind.Sequence, tiles: tileIds });
+      groups.push({ kind: AgariMeldGroupKind.Sequence, tileIds });
       continue;
     }
     if (
@@ -26,7 +26,7 @@ export function getOpenAgariMeldGroups(
       }
       groups.push({
         kind: AgariMeldGroupKind.Triplet,
-        tiles: [tripletTileId, tripletTileId, tripletTileId],
+        tileIds: [tripletTileId, tripletTileId, tripletTileId],
       });
     }
   }

@@ -8,7 +8,7 @@ export function getAllMeldGroupsForStandardInterpretation(
 ): readonly AgariMeldGroup[] {
   const pairGroup: AgariMeldGroup = {
     kind: AgariMeldGroupKind.Pair,
-    tiles: [interpretation.pairTileId, interpretation.pairTileId],
+    tileIds: [interpretation.pairTileId, interpretation.pairTileId],
   };
   return [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups, pairGroup];
 }
@@ -25,7 +25,7 @@ export function getDuplicateConcealedSequencePairCountForStandardInterpretation(
     if (group.kind !== AgariMeldGroupKind.Sequence) {
       continue;
     }
-    keys.push(getConcealedSequenceKey(group.tiles));
+    keys.push(getConcealedSequenceKey(group.tileIds));
   }
   const counts = new Map<string, number>();
   for (const key of keys) {
@@ -43,8 +43,8 @@ export function doesAgariMeldGroupTouchTerminalOrHonor(
   isTerminalOrHonor: (tileId: TileId) => boolean,
 ): boolean {
   if (group.kind === AgariMeldGroupKind.Pair) {
-    const pairTileId = group.tiles[0];
+    const pairTileId = group.tileIds[0];
     return pairTileId !== undefined && isTerminalOrHonor(pairTileId);
   }
-  return group.tiles.some((tileId) => isTerminalOrHonor(tileId));
+  return group.tileIds.some((tileId) => isTerminalOrHonor(tileId));
 }
