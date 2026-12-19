@@ -33,7 +33,8 @@ import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
-  return legal.length === 1 && legal[0]!.kind === GameActionKind.Pass;
+  const onlyAction = legal[0];
+  return legal.length === 1 && onlyAction !== undefined && onlyAction.kind === GameActionKind.Pass;
 }
 
 export const drawDiscardMatchEngine: MatchEnginePolicy = {
@@ -167,7 +168,11 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
       const ordinal = originalSeatOrdinal(originalSeat);
       const current = scores.get(originalSeat) ?? ruleset.startingScore;
-      scores.set(originalSeat, current + state.handEnd.scoreDeltas[ordinal]!);
+      const scoreDelta = state.handEnd.scoreDeltas[ordinal];
+      if (scoreDelta === undefined) {
+        throw new Error('hand end score delta missing for seat');
+      }
+      scores.set(originalSeat, current + scoreDelta);
     }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
     return {

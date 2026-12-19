@@ -68,10 +68,14 @@ describe('draw-discard match engine', () => {
       const originalSeat = state.turnOriginalSeat;
       const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
       expect(legal.length).toBeGreaterThan(0);
+      const action = legal[0];
+      if (action === undefined) {
+        throw new Error('expected at least one legal action');
+      }
       const applied = engine.applyPlayerAction(
         record,
         originalSeat,
-        legal[0]!,
+        action,
         drawDiscardDemoRuleset,
       );
       expect(applied.ok).toBe(true);
@@ -145,11 +149,15 @@ describe('draw-discard match engine', () => {
       // Prefer a tedashi discard (discarding a tile other than the one just drawn)
       // so a duplicate, separated draw tile is left stranded at the tail of
       // `concealed` if it is not re-sorted after the discard.
+      const fallbackAction = legal[0];
+      if (fallbackAction === undefined) {
+        throw new Error('expected at least one legal action');
+      }
       const tedashiAction =
         legal.find(
           (action) =>
             action.kind === GameActionKind.Discard && action.source !== DiscardSource.Tsumogiri,
-        ) ?? legal[0]!;
+        ) ?? fallbackAction;
       const applied = engine.applyPlayerAction(
         record,
         originalSeat,

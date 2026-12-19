@@ -155,7 +155,10 @@ function drawForSeat(
   }
   const catalog = state.tileCatalog;
   const drawn = drawFromWall(state.wall, 1, deadWallTileCount);
-  const tile = drawn.drawn[0]!;
+  const tile = drawn.drawn[0];
+  if (tile === undefined) {
+    throw new Error('draw from wall returned no tile');
+  }
   const player = state.players[originalSeat];
   player.concealedTileIds = sortHand(catalog, player.concealedTileIds, tile);
   player.lastDrawnTile = tile;

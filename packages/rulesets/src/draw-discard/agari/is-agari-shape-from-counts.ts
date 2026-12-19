@@ -2,6 +2,7 @@ import type { TileId } from '@paifu/tiles';
 import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   getAgariCanonicalTileId,
+  getNumberedSuitSequenceTripleAfter,
 } from './agari-canonical-tile-id.js';
 import {
   getKokushiPairTileIdForAgariCounts,
@@ -9,27 +10,6 @@ import {
 } from './agari-tile-counts.js';
 import { isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
-
-const SEQUENCE_FOLLOWERS_BY_START_TILE_ID: ReadonlyMap<TileId, readonly [TileId, TileId]> =
-  createSequenceFollowersByStartTileId();
-
-function createSequenceFollowersByStartTileId(): ReadonlyMap<TileId, readonly [TileId, TileId]> {
-  const followers = new Map<TileId, readonly [TileId, TileId]>();
-  const numberedSuitStarts: readonly (readonly TileId[])[] = [
-    AGARI_CANONICAL_TILE_IDS_IN_ORDER.slice(0, 9),
-    AGARI_CANONICAL_TILE_IDS_IN_ORDER.slice(9, 18),
-    AGARI_CANONICAL_TILE_IDS_IN_ORDER.slice(18, 27),
-  ];
-  for (const suitTileIds of numberedSuitStarts) {
-    for (let rankOffset = 0; rankOffset <= 6; rankOffset += 1) {
-      followers.set(suitTileIds[rankOffset]!, [
-        suitTileIds[rankOffset + 1]!,
-        suitTileIds[rankOffset + 2]!,
-      ]);
-    }
-  }
-  return followers;
-}
 
 function hasConcealedSets(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded === 0) {
@@ -58,9 +38,9 @@ function hasConcealedSets(counts: Map<TileId, number>, setsNeeded: number): bool
     counts.set(pivotTileId, pivotCount);
   }
 
-  const sequenceFollowers = SEQUENCE_FOLLOWERS_BY_START_TILE_ID.get(pivotTileId);
-  if (sequenceFollowers !== undefined) {
-    const [middleTileId, endTileId] = sequenceFollowers;
+  const sequenceTriple = getNumberedSuitSequenceTripleAfter(pivotTileId);
+  if (sequenceTriple !== null) {
+    const [, middleTileId, endTileId] = sequenceTriple;
     const middleCount = counts.get(middleTileId) ?? 0;
     const endCount = counts.get(endTileId) ?? 0;
     if (pivotCount > 0 && middleCount > 0 && endCount > 0) {
