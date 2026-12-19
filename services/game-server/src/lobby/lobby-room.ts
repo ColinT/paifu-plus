@@ -11,6 +11,7 @@ import {
 import type { GameRulesetRegistration } from '@paifu/rulesets';
 import { gameActionFromWire, originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
+import { FinishHandOutcomeKind } from './finish-hand-outcome-kind.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import {
   getActiveHandWithKyokuLogEvents,
@@ -352,14 +353,14 @@ export class LobbyRoom {
 
   private finishHandIfNeeded(): void {
     const outcome = finishHandIfEnded(this.activeHand, this.ruleset.matchRuleset);
-    if (outcome.kind === 'unchanged') return;
+    if (outcome.kind === FinishHandOutcomeKind.Unchanged) return;
 
     this.activeHand = outcome.activeHand;
     this.gamePhase = outcome.gamePhaseAfterBroadcast;
     this.matchRevision += 1;
     this.broadcastSnapshots();
 
-    if (outcome.kind === 'matchContinuing') {
+    if (outcome.kind === FinishHandOutcomeKind.MatchContinuing) {
       this.runTableAutomation();
       return;
     }

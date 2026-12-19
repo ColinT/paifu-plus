@@ -6,6 +6,7 @@ import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
+import { FinishHandOutcomeKind } from './finish-hand-outcome-kind.js';
 import { runCpuDiscardTurns } from './run-cpu-discard-turns.js';
 
 export function getActiveHandWithKyokuLogEvents(
@@ -53,14 +54,14 @@ export function startActiveHand(
 }
 
 export type FinishHandOutcome =
-  | { readonly kind: 'unchanged' }
+  | { readonly kind: FinishHandOutcomeKind.Unchanged }
   | {
-      readonly kind: 'matchEnded';
+      readonly kind: FinishHandOutcomeKind.MatchEnded;
       readonly activeHand: ActiveHandState;
       readonly gamePhaseAfterBroadcast: MatchGamePhase.HandEnd;
     }
   | {
-      readonly kind: 'matchContinuing';
+      readonly kind: FinishHandOutcomeKind.MatchContinuing;
       readonly activeHand: ActiveHandState;
       readonly gamePhaseAfterBroadcast: MatchGamePhase.Playing;
     };
@@ -70,13 +71,13 @@ export function finishHandIfEnded(
   matchRuleset: MatchRuleset,
 ): FinishHandOutcome {
   if (activeHand.kind !== ActiveHandKind.Present) {
-    return { kind: 'unchanged' };
+    return { kind: FinishHandOutcomeKind.Unchanged };
   }
   const engine = matchRuleset.matchEngine;
   const record = activeHand.record;
   const kyoku = engine.project(record, matchRuleset);
   if (kyoku.phase !== KyokuTurnPhase.Ended) {
-    return { kind: 'unchanged' };
+    return { kind: FinishHandOutcomeKind.Unchanged };
   }
 
   const ended = engine.endKyoku(record, matchRuleset);
@@ -86,7 +87,7 @@ export function finishHandIfEnded(
   const nextKyokuLog = [...record.kyokuLog, ...ended.handEndEvents, ...ended.nextKyokuEvents];
   if (ended.isMatchContinuing) {
     return {
-      kind: 'matchContinuing',
+      kind: FinishHandOutcomeKind.MatchContinuing,
       gamePhaseAfterBroadcast: MatchGamePhase.Playing,
       activeHand: {
         kind: ActiveHandKind.Present,
@@ -100,7 +101,7 @@ export function finishHandIfEnded(
   }
 
   return {
-    kind: 'matchEnded',
+    kind: FinishHandOutcomeKind.MatchEnded,
     gamePhaseAfterBroadcast: MatchGamePhase.HandEnd,
     activeHand: {
       kind: ActiveHandKind.Present,
