@@ -14,19 +14,40 @@ import {
   type DoraRevealedKyokuEvent,
   type KyokuState,
   type MatchRuleset,
+  type RulesetSpecialWallSlots,
   type Wall,
   type WallStackTilePosition,
 } from '@paifu/riichi-core';
 import {
-  getKanDoraIndicatorWallStackPosition,
-  getKanUraIndicatorWallStackPosition,
   getRulesetSpecialWallSlotPosition,
+  KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL,
+  KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL,
   RiichiDeadWallSlotIndex,
 } from './riichi-dead-wall-layout.js';
 
-function getKanDoraIndicatorStackPositionForState(state: KyokuState): WallStackTilePosition | null {
-  const kanCountAfterDeal = state.doraIndicatorTileIds.length;
-  return getKanDoraIndicatorWallStackPosition(state.rulesetSpecialWallSlots, kanCountAfterDeal);
+function getWallStackPositionForKanIndicatorAfterDeal(
+  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
+  kanIndicatorSlotsAfterDeal: readonly RiichiDeadWallSlotIndex[],
+  kanCountAfterDeal: number,
+): WallStackTilePosition | undefined {
+  if (kanCountAfterDeal <= 0) {
+    return undefined;
+  }
+  const slotKey = kanIndicatorSlotsAfterDeal[kanCountAfterDeal - 1];
+  if (slotKey === undefined) {
+    return undefined;
+  }
+  return getRulesetSpecialWallSlotPosition(rulesetSpecialWallSlots, slotKey);
+}
+
+function getKanDoraIndicatorStackPositionForState(
+  state: KyokuState,
+): WallStackTilePosition | undefined {
+  return getWallStackPositionForKanIndicatorAfterDeal(
+    state.rulesetSpecialWallSlots,
+    KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL,
+    state.doraIndicatorTileIds.length,
+  );
 }
 
 function getIndicatorTileIdFromSpecialWallSlot(
@@ -120,7 +141,7 @@ export function createKanDoraRevealEventsForRuleset(
     return [];
   }
   const stackPosition = getKanDoraIndicatorStackPositionForState(state);
-  if (stackPosition === null) {
+  if (stackPosition === undefined) {
     return [];
   }
   const indicatorTileId = getIndicatorTileIdFromSpecialWallSlot(
@@ -153,7 +174,7 @@ export function applyDoraRevealedEvent(
     Object.keys(state.rulesetSpecialWallSlots).length > 0
   ) {
     const stackPosition = getKanDoraIndicatorStackPositionForState(state);
-    if (stackPosition !== null) {
+    if (stackPosition !== undefined) {
       orderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
         wall,
         stackPosition.stackIndex,
@@ -169,11 +190,12 @@ export function applyDoraRevealedEvent(
     ruleset.wallPolicy === MatchWallPolicyKind.RiichiFourteenTileDeadWall &&
     Object.keys(state.rulesetSpecialWallSlots).length > 0
   ) {
-    const uraStackPosition = getKanUraIndicatorWallStackPosition(
+    const uraStackPosition = getWallStackPositionForKanIndicatorAfterDeal(
       state.rulesetSpecialWallSlots,
+      KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL,
       state.doraIndicatorTileIds.length,
     );
-    if (uraStackPosition !== null) {
+    if (uraStackPosition !== undefined) {
       const uraOrderedIndex = getOrderedIndexOfWallTileAtPerimeterStack(
         wall,
         uraStackPosition.stackIndex,

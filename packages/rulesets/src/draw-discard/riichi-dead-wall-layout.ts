@@ -47,13 +47,15 @@ export const RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE: readonly RiichiDeadWall
   RiichiDeadWallSlotIndex.Reserve1,
 ];
 
-const KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex[] = [
+/** Kan-dora indicator slots, in order (first kan after deal → second stack indicator, …). */
+export const KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex[] = [
   RiichiDeadWallSlotIndex.SecondDoraIndicator,
   RiichiDeadWallSlotIndex.ThirdDoraIndicator,
   RiichiDeadWallSlotIndex.FourthDoraIndicator,
 ];
 
-const KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex[] = [
+/** Kan-ura indicator slots paired with {@link KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL}. */
+export const KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL: readonly RiichiDeadWallSlotIndex[] = [
   RiichiDeadWallSlotIndex.SecondUraIndicator,
   RiichiDeadWallSlotIndex.ThirdUraIndicator,
   RiichiDeadWallSlotIndex.FourthUraIndicator,
@@ -131,36 +133,6 @@ export function getInitialDoraStacksFromWallEndForYonma(): number {
 
 export function getInitialDoraStacksFromWallEndForSanma(): number {
   return SANMA_INITIAL_DORA_STACK_OFFSET_BEFORE_WALL_BREAK;
-}
-
-/** Kan-dora indicator stack position after `kanCountAfterDeal` kans (1 = first kan after deal). */
-export function getKanDoraIndicatorWallStackPosition(
-  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
-  kanCountAfterDeal: number,
-): WallStackTilePosition | null {
-  if (kanCountAfterDeal <= 0) {
-    return null;
-  }
-  const slotKey = KAN_DORA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1];
-  if (slotKey === undefined) {
-    return null;
-  }
-  return rulesetSpecialWallSlots[slotKey] ?? null;
-}
-
-/** Kan-ura indicator stack position after `kanCountAfterDeal` kans (1 = first kan after deal). */
-export function getKanUraIndicatorWallStackPosition(
-  rulesetSpecialWallSlots: RulesetSpecialWallSlots,
-  kanCountAfterDeal: number,
-): WallStackTilePosition | null {
-  if (kanCountAfterDeal <= 0) {
-    return null;
-  }
-  const slotKey = KAN_URA_INDICATOR_WALL_SLOTS_AFTER_DEAL[kanCountAfterDeal - 1];
-  if (slotKey === undefined) {
-    return null;
-  }
-  return rulesetSpecialWallSlots[slotKey] ?? null;
 }
 
 export function getRulesetSpecialWallSlotPosition(
