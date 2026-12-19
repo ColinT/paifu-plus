@@ -19,5 +19,6 @@ export function isKokushiMusouYakuForAgariInterpretation(
     return false;
   }
   const pairs = getPairs(handTiles);
-  return pairs[0]!.tileId === ruleset.getAgariCanonicalTileId(interpretation.pairTileId);
+  const expectedPairTileId = ruleset.getAgariCanonicalTileId(interpretation.pairTileId);
+  return pairs.some((pair) => pair.tileId === expectedPairTileId);
 }

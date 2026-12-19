@@ -46,6 +46,5 @@ export function isKokushiMusouYaku(
   }
 
   const pairs = getPairs(handTiles);
-  const isPairValid = pairs.length === 1 && kokushiMusouTileIdSet.has(pairs[0]!.tileId);
-  return isPairValid;
+  return pairs.length === 1 && pairs.some((pair) => kokushiMusouTileIdSet.has(pair.tileId));
 }
