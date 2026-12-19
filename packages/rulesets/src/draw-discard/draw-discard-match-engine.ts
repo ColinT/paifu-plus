@@ -12,6 +12,7 @@ import {
   KyokuEventKind,
   type KyokuEvent,
   type MatchEnginePolicy,
+  type MatchContext,
   type MatchRecord,
   type MatchRuleset,
   type StartMatchResult,
@@ -166,7 +167,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
     const matchLength = getDrawDiscardMatchLengthForRuleset(ruleset);
-    const matchAfterScores: MatchRecord['match'] = {
+    const matchAfterScores: MatchContext = {
       ...record.match,
       scores,
       roundIndex: state.round,

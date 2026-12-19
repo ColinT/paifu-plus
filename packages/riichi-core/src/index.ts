@@ -101,6 +101,7 @@ export {
   type TileGameAction,
 } from './wire-game-action.js';
 export { createKyokuPlayers, mapKyokuPlayers, type KyokuPlayers } from './kyoku-players.js';
+export type { MatchContext } from './match-log/match-context.js';
 export type { MatchRecord } from './match-log/match-record.js';
 export type {
   ApplyPlayerActionResult,

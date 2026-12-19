@@ -14,6 +14,7 @@ import {
   getKyokuEventsSinceLatestDeal,
   latestDealEvent,
   nextOriginalSeat,
+  type MatchContext,
   type MatchRecord,
   OriginalSeat,
   gameActionFromWire,
@@ -87,7 +88,7 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
 function stateFromDeal(
   deal: DealKyokuEvent,
   ruleset: MatchRuleset,
-  match: MatchRecord['match'],
+  match: MatchContext,
 ): KyokuState {
   const catalog = ruleset.tileset.catalog;
   const dealerOriginalSeat = deal.dealerOriginalSeat;

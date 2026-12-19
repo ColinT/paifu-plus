@@ -4,7 +4,7 @@ import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   type HandEndSummary,
   type KyokuState,
-  type MatchRecord,
+  type MatchContext,
   type OriginalSeat,
 } from '@paifu/riichi-core';
 import {
@@ -14,8 +14,6 @@ import {
   TONPU_WEST_FIRST_ROUND_INDEX,
 } from './draw-discard-match-length.js';
 import { RIICHI_STICK_POINTS } from './riichi-stick.js';
-
-type MatchContext = MatchRecord['match'];
 
 export type TonpuDealParams = {
   readonly dealerOriginalSeat: OriginalSeat;

@@ -6,7 +6,7 @@ import {
   OriginalSeat,
   type HandEndSummary,
   type KyokuState,
-  type MatchRecord,
+  type MatchContext,
 } from '@paifu/riichi-core';
 import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
@@ -59,7 +59,7 @@ function createMatchContext(options: {
   readonly honba: number;
   readonly riichiSticks: number;
   readonly scores?: ReadonlyMap<OriginalSeat, number>;
-}): MatchRecord['match'] {
+}): MatchContext {
   const scores =
     options.scores ??
     new Map([
