@@ -3,7 +3,10 @@ import type { HandEndWinScoring } from '@paifu/riichi-core';
 import { Yaku } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
+import type {
+  AgariInterpretation,
+  StandardAgariInterpretation,
+} from '../agari/agari-interpretation.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import {
@@ -41,7 +44,7 @@ function isSevenPairsYakuInLines(yakuLines: readonly HandEndYakuLine[]): boolean
 }
 
 function getStandardInterpretationsForFuScoring(
-  interpretations: readonly ReturnType<typeof getAgariInterpretations>,
+  interpretations: readonly AgariInterpretation[],
 ): readonly StandardAgariInterpretation[] {
   return interpretations.filter(
     (interpretation): interpretation is StandardAgariInterpretation =>
