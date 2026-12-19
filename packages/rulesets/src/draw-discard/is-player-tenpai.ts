@@ -1,15 +1,12 @@
 import type { KyokuState, OriginalSeat, TileId } from '@paifu/riichi-core';
 import {
-  addTileToAgariCounts,
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   getAgariCanonicalTileId,
 } from './agari/agari-canonical-tile-id.js';
 import { getAgariTileCountsForHandTileIds } from './agari/agari-tile-counts.js';
 import { isChiitoitsuAgariEnabledForChiitoitsuMode } from './agari/is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
-import {
-  isAgariShapeFromCountsForChiitoitsuMode,
-  removeTileFromAgariCounts,
-} from './agari/is-agari-shape-from-counts.js';
+import { removeTileFromAgariCounts } from './agari/is-agari-shape-from-counts.js';
+import { getTenpaiWaitCanonicalTileIds } from './get-tenpai-wait-canonical-tile-ids.js';
 
 const tenpaiCache = new Map<string, boolean>();
 
@@ -31,20 +28,7 @@ function isThirteenTileTenpaiFromCounts(
   if (cached !== undefined) {
     return cached;
   }
-  let isTenpai = false;
-  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
-    const currentCount = counts.get(canonicalTileId) ?? 0;
-    if (currentCount >= 4) {
-      continue;
-    }
-    addTileToAgariCounts(counts, canonicalTileId);
-    const isAgari = isAgariShapeFromCountsForChiitoitsuMode(counts, meldCount, isChiitoitsuEnabled);
-    counts.set(canonicalTileId, currentCount);
-    if (isAgari) {
-      isTenpai = true;
-      break;
-    }
-  }
+  const isTenpai = getTenpaiWaitCanonicalTileIds(counts, meldCount, isChiitoitsuEnabled).length > 0;
   tenpaiCache.set(cacheKey, isTenpai);
   return isTenpai;
 }

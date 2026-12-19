@@ -15,6 +15,7 @@ import {
   getRiichiStickPaymentScoreDeltas,
   revertPendingRiichiDeclaration,
 } from './draw-discard-riichi-replay.js';
+import { isPlayerInTileFuriten } from './is-player-in-tile-furiten.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
 
 export function isPlayerAgariOnTsumo(kyoku: KyokuState, winnerOriginalSeat: OriginalSeat): boolean {
@@ -42,6 +43,17 @@ export function isPlayerAgariOnRon(
       isTsumo: false,
       winningTileId: calledTileId,
     }),
+  );
+}
+
+export function isPlayerRonLegal(
+  kyoku: KyokuState,
+  winnerOriginalSeat: OriginalSeat,
+  calledTileId: TileId,
+): boolean {
+  return (
+    isPlayerAgariOnRon(kyoku, winnerOriginalSeat, calledTileId) &&
+    !isPlayerInTileFuriten(kyoku, winnerOriginalSeat)
   );
 }
 
@@ -114,7 +126,7 @@ export function applyRonWin(
   winner: OriginalSeat,
   lastDiscard: KyokuLastDiscard,
 ): KyokuState {
-  if (!isPlayerAgariOnRon(state, winner, lastDiscard.tileId)) {
+  if (!isPlayerRonLegal(state, winner, lastDiscard.tileId)) {
     throw new Error('ron on non-agari hand');
   }
   const isChankan =
