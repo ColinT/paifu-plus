@@ -24,7 +24,7 @@ import {
   generateInitialDrawDiscardDealForMatch,
 } from './generate-draw-discard-deal-for-match.js';
 import { getTonpuMatchProgressAfterHandEnd } from './get-tonpu-match-progress-after-hand-end.js';
-import { type DrawDiscardRuleset } from './draw-discard-ruleset.js';
+import { getDrawDiscardMatchLengthForRuleset } from './is-draw-discard-ruleset.js';
 import {
   getLegalClaimWindowActions,
   getStateAfterResolvingClaimWindowIfReady,
@@ -37,13 +37,6 @@ import {
 } from './draw-discard-replay.js';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
-
-function getDrawDiscardMatchLength(ruleset: MatchRuleset): DrawDiscardRuleset['matchLength'] {
-  if ('matchLength' in ruleset) {
-    return (ruleset as DrawDiscardRuleset).matchLength;
-  }
-  return DrawDiscardMatchLength.OneKyoku;
-}
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
   const onlyAction = legal[0];
@@ -172,7 +165,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       scores.set(originalSeat, current + scoreDelta);
     }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
-    const matchLength = getDrawDiscardMatchLength(ruleset);
+    const matchLength = getDrawDiscardMatchLengthForRuleset(ruleset);
     const matchAfterScores: MatchRecord['match'] = {
       ...record.match,
       scores,
