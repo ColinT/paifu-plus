@@ -3,29 +3,29 @@ import { TileId } from '@paifu/tiles';
 import {
   HandTileExposure,
   isConcealedHandTileForFuAndAnkou,
-  isMenzenHandTile,
+  isOpenMeldHandTileExposure,
 } from '../src/draw-discard/agari/hand-tile.js';
 
 describe('HandTileExposure semantics', () => {
-  it('treats ron as menzen but open for fu and ankou', () => {
+  it('treats ron as open for fu and ankou', () => {
     const ronTile = { exposure: HandTileExposure.Ron, tileId: TileId.Man1 } as const;
-    expect(isMenzenHandTile(ronTile)).toBe(true);
+    expect(isOpenMeldHandTileExposure(ronTile.exposure)).toBe(false);
     expect(isConcealedHandTileForFuAndAnkou(ronTile)).toBe(false);
   });
 
-  it('treats tsumo as menzen and concealed for fu and ankou', () => {
+  it('treats tsumo as concealed for fu and ankou', () => {
     const tsumoTile = { exposure: HandTileExposure.Tsumo, tileId: TileId.Man1 } as const;
-    expect(isMenzenHandTile(tsumoTile)).toBe(true);
+    expect(isOpenMeldHandTileExposure(tsumoTile.exposure)).toBe(false);
     expect(isConcealedHandTileForFuAndAnkou(tsumoTile)).toBe(true);
   });
 
-  it('treats open meld as not menzen and open for fu', () => {
+  it('treats open meld exposure as open for fu', () => {
     const openTile = {
       exposure: HandTileExposure.Open,
       tileId: TileId.Man1,
       meldIndex: 0,
     } as const;
-    expect(isMenzenHandTile(openTile)).toBe(false);
+    expect(isOpenMeldHandTileExposure(openTile.exposure)).toBe(true);
     expect(isConcealedHandTileForFuAndAnkou(openTile)).toBe(false);
   });
 });
