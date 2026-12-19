@@ -23,4 +23,8 @@ alwaysApply: true
 
 **Yakuhai family:** `sangen` (dragon triplet), `jikaze` (seat wind), `bakaze` (prevalent wind).
 
+## Out of scope (draw/discard demo)
+
+- **Double yakuman** on a single pattern (e.g. suuankou tanki ron, junsei chuuren): each `Yaku` yakuman line counts as **one** yakuman; stacking is only for **multiple distinct** yakuman lines on the same win.
+
 Complements `no-parse-enum-string-values.mdc` and `enum-closed-sets-not-string-arrays.mdc`.
