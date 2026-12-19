@@ -31,7 +31,16 @@ describe('isKokushiMusouYaku', () => {
     expect(isKokushiMusouYaku(handTiles, ruleset)).toBe(true);
   });
 
-  it('rejects open tiles', () => {
+  it('allows ron winning tile exposure on menzen kokushi', () => {
+    const handTiles = [
+      ...kokushiMusouSingles,
+      closed(TileId.HonorChun),
+      { exposure: HandTileExposure.Ron, tileId: TileId.HonorChun },
+    ];
+    expect(isKokushiMusouYaku(handTiles, ruleset)).toBe(true);
+  });
+
+  it('rejects open meld tiles', () => {
     const handTiles = [
       ...kokushiMusouSingles,
       closed(TileId.HonorChun),

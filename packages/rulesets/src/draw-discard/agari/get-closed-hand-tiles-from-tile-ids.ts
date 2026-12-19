@@ -1,7 +1,10 @@
 import type { TileId } from '@paifu/tiles';
-import { HandTileExposure, type HandTile } from './hand-tile.js';
+import { HandTileExposure, type ConcealedHandTile } from './hand-tile.js';
 
-export function getClosedHandTilesFromTileIds(tileIds: readonly TileId[]): readonly HandTile[] {
+/** Test helper — every tile tagged closed (no win / meld metadata). */
+export function getClosedHandTilesFromTileIds(
+  tileIds: readonly TileId[],
+): readonly ConcealedHandTile[] {
   return tileIds.map((tileId) => ({
     exposure: HandTileExposure.Closed,
     tileId,

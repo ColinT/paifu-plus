@@ -1,6 +1,6 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { getClosedHandTilesFromTileIds } from '../agari/get-closed-hand-tiles-from-tile-ids.js';
+import { getAgariHandTilesForPlayer } from '../agari/get-agari-hand-tiles-for-player.js';
 import { getPairs } from '../agari/get-pairs.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
@@ -9,12 +9,18 @@ import { isKokushiMusouYaku } from './is-kokushi-musou-yaku.js';
 export function isKokushiMusouYakuForAgariInterpretation(
   interpretation: AgariInterpretation,
   ruleset: DrawDiscardRuleset,
-  _context: AgariYakuContext,
+  context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.ThirteenOrphans) {
     return false;
   }
-  const handTiles = getClosedHandTilesFromTileIds(interpretation.agariHandTileIds);
+  const handTiles = getAgariHandTilesForPlayer(
+    context.player.concealedTileIds,
+    context.extraWinningTileId,
+    context.isTsumo,
+    context.winningTileId,
+    context.player.melds,
+  );
   if (!isKokushiMusouYaku(handTiles, ruleset)) {
     return false;
   }
