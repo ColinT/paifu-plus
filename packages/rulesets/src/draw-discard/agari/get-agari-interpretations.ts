@@ -2,7 +2,11 @@ import { ChiitoitsuMode } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId, PlayerState } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import { AGARI_CANONICAL_TILE_IDS_IN_ORDER } from './agari-canonical-tile-id.js';
-import { buildAgariTileCounts, isChiitoitsuAgariCounts } from './agari-tile-counts.js';
+import {
+  buildAgariTileCounts,
+  getKokushiPairTileIdForAgariCounts,
+  isChiitoitsuAgariCounts,
+} from './agari-tile-counts.js';
 import { AgariInterpretationKind } from './agari-interpretation-kind.js';
 import type {
   AgariInterpretation,
@@ -19,29 +23,7 @@ function tryKokushiInterpretation(
   if (hasOpenMelds) {
     return null;
   }
-  let pairTileId: TileId | null = null;
-  for (const kokushiTileId of KOKUSHI_AGARI_TILE_IDS) {
-    const count = counts.get(kokushiTileId) ?? 0;
-    if (count === 0) {
-      return null;
-    }
-    if (count === 2) {
-      if (pairTileId !== null) {
-        return null;
-      }
-      pairTileId = kokushiTileId;
-    } else if (count !== 1) {
-      return null;
-    }
-  }
-  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
-    if (KOKUSHI_AGARI_TILE_IDS.includes(canonicalTileId)) {
-      continue;
-    }
-    if ((counts.get(canonicalTileId) ?? 0) !== 0) {
-      return null;
-    }
-  }
+  const pairTileId = getKokushiPairTileIdForAgariCounts(counts);
   if (pairTileId === null) {
     return null;
   }

@@ -4,6 +4,7 @@ import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   createEmptyAgariTileCounts,
 } from './agari-canonical-tile-id.js';
+import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 
 export function buildAgariTileCounts(
   concealedTileIds: readonly TileId[],
@@ -30,4 +31,35 @@ export function isChiitoitsuAgariCounts(counts: Map<TileId, number>): boolean {
     }
   }
   return pairs === 7;
+}
+
+/** One of each kokushi type plus a second copy of exactly one kokushi type; no other tiles. */
+export function getKokushiPairTileIdForAgariCounts(counts: Map<TileId, number>): TileId | null {
+  let pairTileId: TileId | null = null;
+  for (const kokushiTileId of KOKUSHI_AGARI_TILE_IDS) {
+    const count = counts.get(kokushiTileId) ?? 0;
+    if (count === 0) {
+      return null;
+    }
+    if (count === 2) {
+      if (pairTileId !== null) {
+        return null;
+      }
+      pairTileId = kokushiTileId;
+    } else if (count !== 1) {
+      return null;
+    }
+  }
+  for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
+    if (KOKUSHI_AGARI_TILE_IDS.includes(canonicalTileId)) {
+      continue;
+    }
+    if ((counts.get(canonicalTileId) ?? 0) !== 0) {
+      return null;
+    }
+  }
+  if (pairTileId === null) {
+    return null;
+  }
+  return pairTileId;
 }
