@@ -1,5 +1,6 @@
 import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
+import { isYakumanYaku } from './yakuman-yaku.js';
 
 type YakuExclusionRule = {
   readonly ifPresent: Yaku;
@@ -11,6 +12,9 @@ const YAKU_EXCLUSION_RULES: readonly YakuExclusionRule[] = [
   { ifPresent: Yaku.Ryanpeikou, remove: Yaku.Iipeikou },
   { ifPresent: Yaku.Junchan, remove: Yaku.Chanta },
   { ifPresent: Yaku.FullFlush, remove: Yaku.HalfFlush },
+  { ifPresent: Yaku.BigThreeDragons, remove: Yaku.LittleThreeDragons },
+  { ifPresent: Yaku.BigFourWinds, remove: Yaku.LittleFourWinds },
+  { ifPresent: Yaku.NineGates, remove: Yaku.FullFlush },
 ];
 
 function hasYaku(lines: readonly HandEndYakuLine[], yaku: Yaku): boolean {
@@ -33,6 +37,9 @@ export function getYakuLinesAfterExclusions(
       continue;
     }
     filtered = filtered.filter((line) => line.yaku !== rule.remove);
+  }
+  if (filtered.some((line) => isYakumanYaku(line.yaku))) {
+    return filtered.filter((line) => isYakumanYaku(line.yaku));
   }
   return filtered;
 }

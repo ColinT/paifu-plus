@@ -4,7 +4,12 @@ import { isBakazeYaku } from './yaku/is-bakaze-yaku.js';
 import { isChantaYaku } from './yaku/is-chanta-yaku.js';
 import { isChiitoitsuYaku } from './yaku/is-chiitoitsu-yaku.js';
 import { isChinitsuYaku } from './yaku/is-chinitsu-yaku.js';
+import { isChinroutouYaku } from './yaku/is-chinroutou-yaku.js';
+import { isChuurenPoutouYaku } from './yaku/is-chuuren-poutou-yaku.js';
+import { isDaisangenYaku } from './yaku/is-daisangen-yaku.js';
+import { isDaisuushiiYaku } from './yaku/is-daisuushii-yaku.js';
 import { isHonitsuYaku } from './yaku/is-honitsu-yaku.js';
+import { isHonroutouYaku } from './yaku/is-honroutou-yaku.js';
 import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
 import { isIppatsuYaku } from './yaku/is-ippatsu-yaku.js';
 import { isIttsuuYaku } from './yaku/is-ittsuu-yaku.js';
@@ -15,18 +20,79 @@ import { isMenzenTsumoYaku } from './yaku/is-menzen-tsumo-yaku.js';
 import { isPinfuYaku } from './yaku/is-pinfu-yaku.js';
 import { isRiichiYaku } from './yaku/is-riichi-yaku.js';
 import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
+import { isRyuiisouYaku } from './yaku/is-ryuiisou-yaku.js';
 import { isSanankouYaku } from './yaku/is-sanankou-yaku.js';
 import { isSangenYaku } from './yaku/is-sangen-yaku.js';
+import { isSankantsuYaku } from './yaku/is-sankantsu-yaku.js';
 import { isSanshokuDoujunYaku } from './yaku/is-sanshoku-doujun-yaku.js';
 import { isSanshokuDoukouYaku } from './yaku/is-sanshoku-doukou-yaku.js';
+import { isShousangenYaku } from './yaku/is-shousangen-yaku.js';
+import { isShousuushiiYaku } from './yaku/is-shousuushii-yaku.js';
+import { isSuuankouYaku } from './yaku/is-suuankou-yaku.js';
+import { isSuukantsuYaku } from './yaku/is-suukantsu-yaku.js';
 import { isTanyaoYaku } from './yaku/is-tanyao-yaku.js';
 import { isToitoiYaku } from './yaku/is-toitoi-yaku.js';
+import { isTsuuiisouYaku } from './yaku/is-tsuuiisou-yaku.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
 export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
   {
     yaku: Yaku.ThirteenOrphans,
     checker: isKokushiMusouYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.NineGates,
+    checker: isChuurenPoutouYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.FourConcealedTriplets,
+    checker: isSuuankouYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.FourQuads,
+    checker: isSuukantsuYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.BigThreeDragons,
+    checker: isDaisangenYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.BigFourWinds,
+    checker: isDaisuushiiYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.LittleFourWinds,
+    checker: isShousuushiiYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.AllHonors,
+    checker: isTsuuiisouYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.AllGreen,
+    checker: isRyuiisouYaku,
+    closedHan: 13,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.AllTerminals,
+    checker: isChinroutouYaku,
     closedHan: 13,
     openHan: 0,
   },
@@ -41,6 +107,24 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
     checker: isRyanpeikouYaku,
     closedHan: 3,
     openHan: 0,
+  },
+  {
+    yaku: Yaku.LittleThreeDragons,
+    checker: isShousangenYaku,
+    closedHan: 2,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.AllTerminalsAndHonors,
+    checker: isHonroutouYaku,
+    closedHan: 2,
+    openHan: 2,
+  },
+  {
+    yaku: Yaku.ThreeQuads,
+    checker: isSankantsuYaku,
+    closedHan: 2,
+    openHan: 2,
   },
   {
     yaku: Yaku.FullFlush,

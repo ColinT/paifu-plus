@@ -1,6 +1,4 @@
-import type { HandEndYakuLine } from '@paifu/game-protocol';
 import type { HandEndWinScoring } from '@paifu/riichi-core';
-import { Yaku } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
@@ -17,6 +15,7 @@ import { getFuForStandardInterpretation } from './get-fu-for-standard-interpreta
 import { getAgariScoreDeltas } from './get-agari-score-deltas.js';
 import { getLimitBase } from './get-limit-base.js';
 import { getScoreText } from './get-score-text.js';
+import { getYakumanCountFromYakuLines } from './get-yakuman-count-from-yaku-lines.js';
 import { getTotalHanFromYakuLines } from './get-total-han-from-yaku-lines.js';
 
 export type WinningAgariOutcome = HandEndWinScoring & {
@@ -53,13 +52,6 @@ function getFuForInterpretation(
   }
 }
 
-function getYakumanCountFromYakuLines(yakuLines: readonly HandEndYakuLine[]): number {
-  if (yakuLines.some((line) => line.yaku === Yaku.ThirteenOrphans)) {
-    return 1;
-  }
-  return 0;
-}
-
 function scoreOutcomeForInterpretation(
   ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
@@ -71,8 +63,11 @@ function scoreOutcomeForInterpretation(
   const doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
-  const fu = getFuForInterpretation(kyoku, context.winnerOriginalSeat, interpretation, context);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
+  let fu = getFuForInterpretation(kyoku, context.winnerOriginalSeat, interpretation, context);
+  if (yakumanCount > 0) {
+    fu = NOMINAL_FU_WHEN_YAKUMAN;
+  }
   const { base, limitName } = getLimitBase(han, fu, yakumanCount);
   const isDealer = context.winnerOriginalSeat === kyoku.dealerOriginalSeat;
   const scoreText = getScoreText(base, fu, han, limitName, isDealer, context.isTsumo);

@@ -55,25 +55,24 @@ describe('agari yaku checkers', () => {
   it('detects all simples and closed tsumo on a closed simple hand', () => {
     const concealed = sortHand(catalog, [
       TileId.Man2,
-      TileId.Man2,
-      TileId.Man2,
-      TileId.Man5,
-      TileId.Man5,
-      TileId.Man5,
-      TileId.Pin3,
-      TileId.Pin3,
-      TileId.Pin3,
-      TileId.Sou7,
-      TileId.Sou7,
-      TileId.Sou7,
-      TileId.HonorEast,
-      TileId.HonorEast,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin2,
+      TileId.Pin2,
     ]);
-    const winningTileId = concealed[concealed.length - 1]!;
     const player = eastPlayer(concealed);
     const lines = yakuForWinningHand(player, {
       isTsumo: true,
-      winningTileId,
+      winningTileId: TileId.Pin2,
     });
     expect(lines).toContainEqual({ yaku: Yaku.ClosedTsumo, han: 1 });
   });
@@ -292,15 +291,27 @@ describe('agari yaku checkers', () => {
       TileId.Pin3,
       TileId.Sou7,
       TileId.Sou7,
-      TileId.Sou7,
-      TileId.HonorEast,
-      TileId.HonorEast,
     ]);
-    const player = eastPlayer(concealed);
+    const player = eastPlayer(concealed, [
+      {
+        kind: MeldKind.Pon,
+        tiles: [
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+          {
+            origin: MeldedTileOrigin.FromDiscard,
+            tileId: TileId.HonorEast,
+            isTsumogiri: false,
+            fromOriginalSeat: OriginalSeat.South,
+          },
+        ],
+      },
+    ]);
     const lines = yakuForWinningHand(player, {
       isTsumo: true,
-      winningTileId: TileId.HonorEast,
+      winningTileId: TileId.Sou7,
     });
     expect(lines).toContainEqual({ yaku: Yaku.AllTriplets, han: 2 });
+    expect(lines.some((line) => line.yaku === Yaku.FourConcealedTriplets)).toBe(false);
   });
 });

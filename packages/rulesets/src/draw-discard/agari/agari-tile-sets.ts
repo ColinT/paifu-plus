@@ -46,6 +46,24 @@ export function isHonorAgariTile(tileId: TileId): boolean {
   return AGARI_HONOR_TILE_IDS.has(getAgariCanonicalTileId(tileId));
 }
 
+export function isTerminalAgariTile(tileId: TileId): boolean {
+  return AGARI_TERMINAL_TILE_IDS.has(getAgariCanonicalTileId(tileId));
+}
+
+/** 緑一色 — sou 2/3/4/6/8 and hatsu only. */
+export const AGARI_GREEN_TILE_IDS: ReadonlySet<TileId> = new Set([
+  TileId.Sou2,
+  TileId.Sou3,
+  TileId.Sou4,
+  TileId.Sou6,
+  TileId.Sou8,
+  TileId.HonorHatsu,
+]);
+
+export function isGreenAgariTile(tileId: TileId): boolean {
+  return AGARI_GREEN_TILE_IDS.has(getAgariCanonicalTileId(tileId));
+}
+
 export function isSimpleAgariTile(tileId: TileId): boolean {
   return !isTerminalOrHonorAgariTile(tileId);
 }
