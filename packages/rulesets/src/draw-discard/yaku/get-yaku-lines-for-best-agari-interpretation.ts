@@ -24,14 +24,19 @@ export function getYakuLinesForBestScoredAgariInterpretation(
  * Use {@link getYakuLinesForBestScoredAgariInterpretation} when kyoku state is available.
  */
 export function getYakuLinesForHighestHanAgariInterpretation(
-  agariYakuDefinitions: DrawDiscardRuleset['agariYakuDefinitions'],
+  ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
   interpretations: readonly AgariInterpretation[],
 ): readonly HandEndYakuLine[] {
   let bestLines: HandEndYakuLine[] = [];
   let bestHan = -1;
   for (const interpretation of interpretations) {
-    const lines = getYakuLinesForInterpretation(agariYakuDefinitions, context, interpretation);
+    const lines = getYakuLinesForInterpretation(
+      ruleset.agariYakuDefinitions,
+      context,
+      interpretation,
+      ruleset.agariScoring,
+    );
     const han = getTotalHanFromYakuLines(lines);
     if (han > bestHan) {
       bestHan = han;

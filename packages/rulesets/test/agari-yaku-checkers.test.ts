@@ -53,6 +53,7 @@ function yakuAcrossInterpretations(
         drawDiscardDemoRuleset.agariYakuDefinitions,
         context,
         interpretation,
+        drawDiscardDemoRuleset.agariScoring,
       ),
     );
   }

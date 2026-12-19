@@ -51,9 +51,5 @@ export function getAgariYakuLines(
   if (interpretations.length === 0) {
     return [];
   }
-  return getYakuLinesForHighestHanAgariInterpretation(
-    ruleset.agariYakuDefinitions,
-    context,
-    interpretations,
-  );
+  return getYakuLinesForHighestHanAgariInterpretation(ruleset, context, interpretations);
 }

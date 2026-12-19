@@ -7,13 +7,13 @@ import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
 import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
 import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
 import { isSevenPairsYaku } from './yaku/is-seven-pairs-yaku.js';
-import { isThirteenOrphansYaku } from './yaku/is-thirteen-orphans-yaku.js';
+import { isKokushiMusouYakuForAgariInterpretation } from './yaku/is-kokushi-musou-yaku-for-agari-interpretation.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
 export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
   {
     yaku: Yaku.ThirteenOrphans,
-    checker: isThirteenOrphansYaku,
+    checker: isKokushiMusouYakuForAgariInterpretation,
     closedHan: 13,
     openHan: 0,
   },

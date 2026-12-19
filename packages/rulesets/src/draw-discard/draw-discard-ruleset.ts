@@ -14,6 +14,10 @@ import {
   DRAW_DISCARD_DEMO_WALL_POLICY,
   isStandardRiichiKanDoraIndicatorRevealedForKan,
 } from './draw-discard-ruleset-wall-policy.js';
+import {
+  DRAW_DISCARD_DEMO_AGARI_SCORING_POLICY,
+  type DrawDiscardAgariScoringPolicy,
+} from './draw-discard-agari-scoring-policy.js';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
@@ -21,6 +25,7 @@ const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
 const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
 export type DrawDiscardRuleset = MatchRuleset & {
+  readonly agariScoring: DrawDiscardAgariScoringPolicy;
   readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
 };
 
@@ -38,6 +43,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
   isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
   matchEngine: drawDiscardMatchEngine,
+  agariScoring: DRAW_DISCARD_DEMO_AGARI_SCORING_POLICY,
   agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);

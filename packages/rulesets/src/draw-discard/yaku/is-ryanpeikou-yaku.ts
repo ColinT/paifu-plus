@@ -4,6 +4,7 @@ import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { isMenzenAgariInterpretation } from '../agari/is-menzen-agari-interpretation.js';
+import type { DrawDiscardAgariScoringPolicy } from '../draw-discard-agari-scoring-policy.js';
 
 function getConcealedSequenceKey(tiles: readonly TileId[]): string {
   return tiles.join(',');
@@ -28,7 +29,10 @@ function countDuplicateConcealedSequencePairs(interpretation: StandardAgariInter
   return pairs;
 }
 
-export function isRyanpeikouYaku(interpretation: AgariInterpretation): boolean {
+export function isRyanpeikouYaku(
+  interpretation: AgariInterpretation,
+  _agariScoring: DrawDiscardAgariScoringPolicy,
+): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }

@@ -62,6 +62,7 @@ function scoreOutcomeForInterpretation(
     ruleset.agariYakuDefinitions,
     context,
     interpretation,
+    ruleset.agariScoring,
   );
   const doraHan = getDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);

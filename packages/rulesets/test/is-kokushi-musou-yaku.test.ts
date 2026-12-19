@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { TileId } from '@paifu/tiles';
+import { DRAW_DISCARD_DEMO_AGARI_SCORING_POLICY } from '../src/draw-discard/draw-discard-agari-scoring-policy.js';
+import { HandTileExposure } from '../src/draw-discard/agari/hand-tile.js';
+import { isKokushiMusouYaku } from '../src/draw-discard/yaku/is-kokushi-musou-yaku.js';
+
+function closed(tileId: TileId) {
+  return { exposure: HandTileExposure.Closed, tileId } as const;
+}
+
+describe('isKokushiMusouYaku', () => {
+  const agariScoring = DRAW_DISCARD_DEMO_AGARI_SCORING_POLICY;
+
+  const kokushiMusouSingles = [
+    TileId.Man1,
+    TileId.Man9,
+    TileId.Pin1,
+    TileId.Pin9,
+    TileId.Sou1,
+    TileId.Sou9,
+    TileId.HonorEast,
+    TileId.HonorSouth,
+    TileId.HonorWest,
+    TileId.HonorNorth,
+    TileId.HonorHaku,
+    TileId.HonorHatsu,
+  ].map((tileId) => closed(tileId));
+
+  it('accepts kokushi musou with one honor chun pair', () => {
+    const handTiles = [...kokushiMusouSingles, closed(TileId.HonorChun), closed(TileId.HonorChun)];
+    expect(isKokushiMusouYaku(handTiles, agariScoring)).toBe(true);
+  });
+
+  it('rejects open tiles', () => {
+    const handTiles = [
+      ...kokushiMusouSingles,
+      closed(TileId.HonorChun),
+      {
+        exposure: HandTileExposure.Open,
+        tileId: TileId.HonorChun,
+        meldIndex: 0,
+      },
+    ];
+    expect(isKokushiMusouYaku(handTiles, agariScoring)).toBe(false);
+  });
+
+  it('rejects a simple tile in the hand', () => {
+    const handTiles = [...kokushiMusouSingles, closed(TileId.HonorChun), closed(TileId.Man5)];
+    expect(isKokushiMusouYaku(handTiles, agariScoring)).toBe(false);
+  });
+
+  it('rejects when a kokushi musou type is missing', () => {
+    const withoutMan9 = kokushiMusouSingles.filter((handTile) => handTile.tileId !== TileId.Man9);
+    const handTiles = [...withoutMan9, closed(TileId.HonorChun), closed(TileId.HonorChun)];
+    expect(isKokushiMusouYaku(handTiles, agariScoring)).toBe(false);
+  });
+});
