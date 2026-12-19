@@ -48,7 +48,12 @@ function cloneKyokuState(state: KyokuState): KyokuState {
         latestDiscardOrCall: state.latestDiscardOrCall,
       };
     case KyokuTurnPhase.ClaimWindow:
-      return { ...base, phase: KyokuTurnPhase.ClaimWindow, lastDiscard: { ...state.lastDiscard } };
+      return {
+        ...base,
+        phase: KyokuTurnPhase.ClaimWindow,
+        lastDiscard: { ...state.lastDiscard },
+        claimWindowKind: state.claimWindowKind,
+      };
     case KyokuTurnPhase.ExhaustiveDraw:
       return {
         ...base,

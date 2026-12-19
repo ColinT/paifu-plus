@@ -63,6 +63,7 @@ function buildMatchSnapshotHand(
  * Per-recipient `match_snapshot`: only information that seat (or spectator with null seat) may
  * know — own hand on `hand.concealed`, opponents via hidden `concealedTiles`, open melds via
  * {@link MatchRuleset.getSnapshotMeldForViewer}, wall via `wallRemaining` and redacted `wall`.
+ * `hand.legalActions` is computed only for `viewerOriginalSeat` (never other seats’ legal sets).
  * Full authority stays on {@link MatchRecord} / engine state.
  */
 export function buildMatchSnapshotFromRecord(

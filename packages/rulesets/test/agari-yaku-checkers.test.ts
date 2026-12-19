@@ -5,6 +5,7 @@ import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
+import { AgariWinSituation } from '../src/draw-discard/agari/agari-win-situation.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { getYakuLinesForHighestHanAgariInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
@@ -33,7 +34,10 @@ function eastPlayer(
 function yakuForWinningHand(
   player: ReturnType<typeof eastPlayer>,
   winCompletion: { readonly isTsumo: boolean; readonly winningTileId: TileId },
-  testOptions: { readonly isIppatsuLive?: boolean } = {},
+  testOptions: {
+    readonly isIppatsuLive?: boolean;
+    readonly winSituation?: AgariWinSituation;
+  } = {},
 ) {
   const context = createAgariYakuContext(player, winCompletion, testOptions);
   const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
@@ -372,5 +376,56 @@ describe('agari yaku checkers', () => {
     });
     expect(lines).toContainEqual({ yaku: Yaku.AllTriplets, han: 2 });
     expect(lines.some((line) => line.yaku === Yaku.FourConcealedTriplets)).toBe(false);
+  });
+
+  it('detects haitei, rinshan, houtei, and chankan from win situation', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin2,
+      TileId.Pin2,
+    ]);
+    const player = eastPlayer(concealed);
+    expect(
+      yakuForWinningHand(
+        player,
+        { isTsumo: true, winningTileId: TileId.Pin2 },
+        { winSituation: AgariWinSituation.Haitei },
+      ),
+    ).toContainEqual({ yaku: Yaku.Haitei, han: 1 });
+    expect(
+      yakuForWinningHand(
+        player,
+        { isTsumo: true, winningTileId: TileId.Pin2 },
+        { winSituation: AgariWinSituation.Rinshan },
+      ),
+    ).toContainEqual({ yaku: Yaku.Rinshan, han: 1 });
+    const ronPlayer = eastPlayer(
+      concealed.filter((tileId) => tileId !== TileId.Pin2).concat([TileId.Pin2]),
+    );
+    expect(
+      yakuForWinningHand(
+        ronPlayer,
+        { isTsumo: false, winningTileId: TileId.Pin2 },
+        { winSituation: AgariWinSituation.Houtei },
+      ),
+    ).toContainEqual({ yaku: Yaku.Houtei, han: 1 });
+    expect(
+      yakuForWinningHand(
+        ronPlayer,
+        { isTsumo: false, winningTileId: TileId.Pin2 },
+        { winSituation: AgariWinSituation.Chankan },
+      ),
+    ).toContainEqual({ yaku: Yaku.Chankan, han: 1 });
   });
 });

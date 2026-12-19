@@ -17,7 +17,6 @@ import {
 import {
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
-  getKanDoraIndicatorWallStackPosition,
   getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
   RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE,
@@ -172,9 +171,9 @@ describe('riichi dead wall deal', () => {
       drawDiscardDemoRuleset,
     );
     const wallAfterRinshan = rinshanDraw.wall;
-    const kanDoraStackPosition = getKanDoraIndicatorWallStackPosition(
+    const kanDoraStackPosition = getRulesetSpecialWallSlotPosition(
       state.rulesetSpecialWallSlots,
-      1,
+      RiichiDeadWallSlotIndex.SecondDoraIndicator,
     );
     expect(kanDoraStackPosition).toEqual(
       state.rulesetSpecialWallSlots[RiichiDeadWallSlotIndex.SecondDoraIndicator],

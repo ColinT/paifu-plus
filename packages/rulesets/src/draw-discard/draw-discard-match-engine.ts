@@ -17,7 +17,7 @@ import {
   type StartMatchResult,
   type TileGameAction,
 } from '@paifu/riichi-core';
-import { createKanDoraRevealEventsAfterPlayerAction } from './draw-discard-kan-wall-effects.js';
+import { createKanDoraRevealEventsIfKanMeldIncreased } from './draw-discard-kan-wall-effects.js';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
 import {
   getLegalClaimWindowActions,
@@ -33,7 +33,8 @@ import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
 
 function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
-  return legal.length === 1 && legal[0]!.kind === GameActionKind.Pass;
+  const onlyAction = legal[0];
+  return legal.length === 1 && onlyAction !== undefined && onlyAction.kind === GameActionKind.Pass;
 }
 
 export const drawDiscardMatchEngine: MatchEnginePolicy = {
@@ -88,12 +89,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       { ...record, kyokuLog: [...record.kyokuLog, playerActionEvent] },
       ruleset,
     );
-    const doraEvents = createKanDoraRevealEventsAfterPlayerAction(
-      state,
-      stateAfter,
-      action,
-      ruleset,
-    );
+    const doraEvents = createKanDoraRevealEventsIfKanMeldIncreased(state, stateAfter, ruleset);
     return {
       ok: true,
       events: [playerActionEvent, ...doraEvents],
@@ -111,11 +107,17 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       if (!isPassOnlyLegalAction(legal)) {
         continue;
       }
-      return {
+      const passEvent: KyokuEvent = {
         kind: KyokuEventKind.PlayerAction,
         seat: originalSeat,
         action: { kind: GameActionKind.Pass },
       };
+      const stateAfter = replayDrawDiscardKyoku(
+        { ...record, kyokuLog: [...record.kyokuLog, passEvent] },
+        ruleset,
+      );
+      const doraEvents = createKanDoraRevealEventsIfKanMeldIncreased(state, stateAfter, ruleset);
+      return [passEvent, ...doraEvents];
     }
     return null;
   },
@@ -156,7 +158,11 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
       const ordinal = originalSeatOrdinal(originalSeat);
       const current = scores.get(originalSeat) ?? ruleset.startingScore;
-      scores.set(originalSeat, current + state.handEnd.scoreDeltas[ordinal]!);
+      const scoreDelta = state.handEnd.scoreDeltas[ordinal];
+      if (scoreDelta === undefined) {
+        throw new Error('hand end score delta missing for seat');
+      }
+      scores.set(originalSeat, current + scoreDelta);
     }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
     return {

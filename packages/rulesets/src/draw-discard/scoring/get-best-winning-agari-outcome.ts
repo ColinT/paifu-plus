@@ -1,4 +1,4 @@
-import type { HandEndWinScoring } from '@paifu/riichi-core';
+import { isPlayerInRiichi, type HandEndWinScoring } from '@paifu/riichi-core';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
@@ -60,7 +60,10 @@ function scoreOutcomeForInterpretation(
   loser: OriginalSeat | null,
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
   const baseYaku = getYakuLinesForInterpretation(ruleset, context, interpretation);
-  const doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds);
+  let doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds);
+  if (isPlayerInRiichi(context.player.riichiDeclaration)) {
+    doraHan += getDoraHan(interpretation.agariHandTileIds, kyoku.uraIndicatorTileIds);
+  }
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);

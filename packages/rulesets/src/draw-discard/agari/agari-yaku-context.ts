@@ -1,10 +1,14 @@
+import { KyokuTurnPhase, LatestDiscardOrCallLocationKind } from '@paifu/game-protocol';
 import {
+  ClaimWindowKind,
+  getLiveWallTileCount,
   isIppatsuLiveForOriginalSeat,
   type KyokuState,
   type OriginalSeat,
   type PlayerState,
 } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
+import { AgariWinSituation } from './agari-win-situation.js';
 
 export type AgariYakuContext = {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -15,12 +19,45 @@ export type AgariYakuContext = {
   readonly winningTileId: TileId;
   readonly isTsumo: boolean;
   readonly isIppatsuLive: boolean;
+  readonly winSituation: AgariWinSituation;
 };
 
 export type AgariYakuWinCompletion = {
   readonly isTsumo: boolean;
   readonly winningTileId: TileId;
 };
+
+export function getAgariWinSituationFromKyoku(
+  kyoku: KyokuState,
+  isTsumo: boolean,
+): AgariWinSituation {
+  if (
+    !isTsumo &&
+    kyoku.phase === KyokuTurnPhase.ClaimWindow &&
+    kyoku.claimWindowKind === ClaimWindowKind.Kakan
+  ) {
+    return AgariWinSituation.Chankan;
+  }
+  const liveWallTileCount = getLiveWallTileCount(kyoku.wall, kyoku.deadWallTileIds.length);
+  if (isTsumo) {
+    if (
+      kyoku.phase === KyokuTurnPhase.Discard &&
+      kyoku.latestDiscardOrCall !== null &&
+      kyoku.latestDiscardOrCall.kind === LatestDiscardOrCallLocationKind.Meld &&
+      kyoku.latestDiscardOrCall.isKan
+    ) {
+      return AgariWinSituation.Rinshan;
+    }
+    if (liveWallTileCount === 0) {
+      return AgariWinSituation.Haitei;
+    }
+    return AgariWinSituation.Standard;
+  }
+  if (liveWallTileCount === 0) {
+    return AgariWinSituation.Houtei;
+  }
+  return AgariWinSituation.Standard;
+}
 
 export function createAgariYakuContextFromKyoku(
   kyoku: KyokuState,
@@ -37,11 +74,13 @@ export function createAgariYakuContextFromKyoku(
     winningTileId: winCompletion.winningTileId,
     isTsumo: winCompletion.isTsumo,
     isIppatsuLive: isIppatsuLiveForOriginalSeat(kyoku, winnerOriginalSeat),
+    winSituation: getAgariWinSituationFromKyoku(kyoku, winCompletion.isTsumo),
   };
 }
 
 export type AgariYakuContextTestOptions = {
   readonly isIppatsuLive?: boolean;
+  readonly winSituation?: AgariWinSituation;
 };
 
 /** @deprecated Tests and legacy callers — prefer {@link createAgariYakuContextFromKyoku}. */
@@ -59,5 +98,6 @@ export function createAgariYakuContext(
     winningTileId: winCompletion.winningTileId,
     isTsumo: winCompletion.isTsumo,
     isIppatsuLive: testOptions.isIppatsuLive ?? false,
+    winSituation: testOptions.winSituation ?? AgariWinSituation.Standard,
   };
 }

@@ -52,7 +52,7 @@ export interface MatchEnginePolicy {
    * Pass-only seats that need not message the server (e.g. claim window pass).
    * Returns at most one synthetic pass per call; caller loops until null.
    */
-  nextImplicitAction(record: MatchRecord, ruleset: MatchRuleset): KyokuEvent | null;
+  nextImplicitAction(record: MatchRecord, ruleset: MatchRuleset): readonly KyokuEvent[] | null;
   startMatch(params: StartMatchParams, ruleset: MatchRuleset): StartMatchResult;
   endKyoku(record: MatchRecord, ruleset: MatchRuleset): EndKyokuResult | { readonly error: string };
 }

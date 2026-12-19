@@ -45,9 +45,9 @@ export async function runCpuDiscardTurns(options: {
   for (let guard = 0; guard < MAX_CPU_TURN_GUARD; guard += 1) {
     let record = options.getRecord();
 
-    const implicitAction = engine.nextImplicitAction(record, options.matchRuleset);
-    if (implicitAction !== null) {
-      options.appendEvents([implicitAction]);
+    const implicitEvents = engine.nextImplicitAction(record, options.matchRuleset);
+    if (implicitEvents !== null) {
+      options.appendEvents(implicitEvents);
       continue;
     }
 

@@ -67,6 +67,7 @@ export { isPlayerInRiichi } from './is-player-in-riichi.js';
 export { isPlayerMenzen } from './is-player-menzen.js';
 export { isIppatsuLiveForOriginalSeat } from './is-ippatsu-live-for-original-seat.js';
 export type { PlayerOpenMeld, PlayerMeldedTile } from './player-open-meld.js';
+export { ClaimWindowKind } from './claim-window-kind.js';
 export type {
   ExhaustiveDrawProgress,
   KyokuLastDiscard,

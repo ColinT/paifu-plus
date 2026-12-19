@@ -116,7 +116,12 @@ export function getNumberedSuitSequenceTripleAfter(
   for (const suitSequence of NUMBERED_SUIT_SEQUENCES) {
     const startIndex = suitSequence.indexOf(startTileId);
     if (startIndex >= 0 && startIndex <= 6) {
-      return [startTileId, suitSequence[startIndex + 1]!, suitSequence[startIndex + 2]!];
+      const middleTileId = suitSequence[startIndex + 1];
+      const endTileId = suitSequence[startIndex + 2];
+      if (middleTileId === undefined || endTileId === undefined) {
+        return null;
+      }
+      return [startTileId, middleTileId, endTileId];
     }
   }
   return null;

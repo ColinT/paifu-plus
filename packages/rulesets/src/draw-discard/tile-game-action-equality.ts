@@ -14,6 +14,9 @@ export function isSameTileGameAction(left: TileGameAction, right: TileGameAction
   if (left.kind === GameActionKind.Discard && right.kind === GameActionKind.Discard) {
     return left.tileId === right.tileId && left.source === right.source;
   }
+  if (left.kind === GameActionKind.Riichi && right.kind === GameActionKind.Riichi) {
+    return left.tileId === right.tileId && left.source === right.source;
+  }
   if (
     (left.kind === GameActionKind.Chi && right.kind === GameActionKind.Chi) ||
     (left.kind === GameActionKind.Pon && right.kind === GameActionKind.Pon)

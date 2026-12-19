@@ -101,6 +101,12 @@ export class GameRoomSessionService {
     this.sendRoomMessage({ type: ClientMessageType.StartMatch });
   }
 
+  readonly isRiichiArmed = signal(false);
+
+  setRiichiArmed(isArmed: boolean): void {
+    this.isRiichiArmed.set(isArmed);
+  }
+
   discardTile(tileId: TileId): void {
     const link = this.roomLink();
     if (
@@ -112,6 +118,15 @@ export class GameRoomSessionService {
     }
     const snap = link.hand.snapshot;
     if (snap.hand.kind !== MatchSnapshotHandKind.Shown) {
+      return;
+    }
+    if (this.isRiichiArmed()) {
+      const riichi = snap.hand.legalActions.find(
+        (action: GameAction) => action.kind === GameActionKind.Riichi && action.tileId === tileId,
+      );
+      if (!riichi || riichi.kind !== GameActionKind.Riichi) return;
+      this.sendGameActionIfLegal(link.room.roomId, snap.hand.legalActions, riichi);
+      this.isRiichiArmed.set(false);
       return;
     }
     const legal = snap.hand.legalActions.find(
