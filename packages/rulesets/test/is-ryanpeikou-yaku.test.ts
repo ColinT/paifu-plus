@@ -1,13 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { sortHand } from '@paifu/riichi-core';
+import {
+  createKyokuPlayers,
+  defaultChiitoitsuMode,
+  OriginalSeat,
+  sortHand,
+} from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { HandTileExposure, type HandTile } from '../src/draw-discard/agari/hand-tile.js';
+import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
 import { isRyanpeikouYaku } from '../src/draw-discard/yaku/is-ryanpeikou-yaku.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
 const catalog = ladderYonmaDrawDiscardTileset().catalog;
 const ruleset = drawDiscardDemoRuleset;
+
+const yakuContext = createAgariYakuContext(
+  createKyokuPlayers((originalSeat) => ({
+    originalSeat,
+    playerId: '',
+    displayName: '',
+    score: 25_000,
+    concealedTileIds: [],
+    melds: [],
+    discards: [],
+    lastDrawnTile: null,
+    isRiichi: false,
+    isOpenRiichi: false,
+    isRiichiDeclaredThisTurn: false,
+    isIppatsu: false,
+    isMenzen: true,
+  }))[OriginalSeat.East],
+  {
+    isTsumo: true,
+    winningTileId: TileId.Man1,
+    chiitoitsuMode: defaultChiitoitsuMode(),
+  },
+);
 
 function closedHandTiles(tileIds: readonly TileId[]): readonly HandTile[] {
   return tileIds.map((tileId) => ({
@@ -242,6 +271,6 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
 describe('isRyanpeikouYaku', () => {
   it.each(RYANPEIKOU_YAKU_CASES)('$label', ({ getHandTiles, isExpected }) => {
     const handTiles = getHandTiles();
-    expect(isRyanpeikouYaku(handTiles, ruleset)).toBe(isExpected);
+    expect(isRyanpeikouYaku(handTiles, ruleset, yakuContext)).toBe(isExpected);
   });
 });

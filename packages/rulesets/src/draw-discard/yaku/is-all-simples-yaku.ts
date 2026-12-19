@@ -9,7 +9,7 @@ export function isAllSimplesYaku(
   ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
-  if (isKokushiMusouYaku(handTiles, ruleset)) {
+  if (isKokushiMusouYaku(handTiles, ruleset, _context)) {
     return false;
   }
   if (handTiles.length === 0) {

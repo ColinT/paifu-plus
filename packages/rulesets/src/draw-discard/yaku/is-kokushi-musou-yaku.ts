@@ -7,7 +7,7 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 export function isKokushiMusouYaku(
   handTiles: readonly HandTile[],
   ruleset: DrawDiscardRuleset,
-  _context?: AgariYakuContext,
+  _context: AgariYakuContext,
 ): boolean {
   for (const handTile of handTiles) {
     if (handTile.exposure === HandTileExposure.Open) {

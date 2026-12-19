@@ -9,7 +9,7 @@ export function isClosedTsumoAgariShape(
   ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
 ): boolean {
-  if (isKokushiMusouYaku(handTiles, ruleset)) {
+  if (isKokushiMusouYaku(handTiles, ruleset, context)) {
     return false;
   }
   if (!context.isTsumo) {

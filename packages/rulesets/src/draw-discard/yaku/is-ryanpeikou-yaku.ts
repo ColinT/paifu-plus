@@ -7,7 +7,7 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 export function isRyanpeikouYaku(
   handTiles: readonly HandTile[],
   ruleset: DrawDiscardRuleset,
-  _context?: AgariYakuContext,
+  _context: AgariYakuContext,
 ): boolean {
   const isMenzen = handTiles.every((handTile) => handTile.exposure !== HandTileExposure.Open);
   const isSevenPairs = getPairs(handTiles).length === 7;
