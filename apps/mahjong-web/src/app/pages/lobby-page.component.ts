@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { rulesetRegistry, RulesetId, type GameRulesetRegistration } from '@paifu/rulesets';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { getUnlinkedErrorMessage } from '../core/game-room-link-state';
 import {
@@ -20,6 +21,8 @@ export class LobbyPageComponent {
   private readonly room = inject(GameRoomSessionService);
 
   readonly joinRoomId = signal('');
+  readonly createRulesetId = signal(RulesetId.DrawDiscardDemo);
+  readonly registeredRulesets: readonly GameRulesetRegistration[] = rulesetRegistry.getRulesets();
   readonly busy = signal(false);
   readonly status = signal<LobbyFormStatus>(idleLobbyFormStatus());
 
@@ -29,7 +32,7 @@ export class LobbyPageComponent {
     this.busy.set(true);
     this.status.set(idleLobbyFormStatus());
     try {
-      const assignedRoomId = await this.room.connectCreateRoom();
+      const assignedRoomId = await this.room.connectCreateRoom(this.createRulesetId());
       await this.router.navigate(['/room', assignedRoomId]);
     } catch {
       const message = getUnlinkedErrorMessage(this.room.roomLink()) ?? 'Could not create room';
