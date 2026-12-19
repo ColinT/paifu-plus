@@ -7,8 +7,8 @@ import {
   createAgariYakuContextFromKyoku,
   type AgariWinParams,
 } from './agari-yaku-context.js';
+import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import {
-  getAgariInterpretationsForContext,
   getYakuLinesForBestScoredAgariInterpretation,
   getYakuLinesForHighestHanAgariInterpretation,
 } from './get-yaku-lines-for-best-agari-interpretation.js';
@@ -47,9 +47,13 @@ export function getAgariYakuLines(
   ruleset: DrawDiscardRuleset = drawDiscardDemoRuleset,
 ): readonly HandEndYakuLine[] {
   const context = createAgariYakuContext(player, options);
-  const interpretations = getAgariInterpretationsForContext(context);
+  const interpretations = getAgariInterpretations(
+    context.player,
+    context.extraWinningTileId,
+    context.chiitoitsuMode,
+  );
   if (interpretations.length === 0) {
     return [];
   }
-  return getYakuLinesForHighestHanAgariInterpretation(ruleset, context, interpretations);
+  return getYakuLinesForHighestHanAgariInterpretation(ruleset, context);
 }

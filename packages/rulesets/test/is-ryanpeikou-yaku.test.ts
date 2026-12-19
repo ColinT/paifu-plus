@@ -23,7 +23,7 @@ function sortedClosedHandTiles(tileIds: readonly TileId[]): readonly HandTile[] 
 type RyanpeikouYakuCase = {
   readonly label: string;
   readonly getHandTiles: () => readonly HandTile[];
-  readonly expected: boolean;
+  readonly isExpected: boolean;
 };
 
 const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
@@ -46,7 +46,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
         TileId.Sou7,
         TileId.Sou7,
       ]),
-    expected: true,
+    isExpected: true,
   },
   {
     label: 'accepts double 234m and double 234p with honor east pair',
@@ -67,7 +67,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
         TileId.HonorEast,
         TileId.HonorEast,
       ]),
-    expected: true,
+    isExpected: true,
   },
   {
     label: 'allows ron exposure on the pair tile',
@@ -95,7 +95,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
       handTiles.push({ exposure: HandTileExposure.Ron, tileId: TileId.Sou7 });
       return handTiles;
     },
-    expected: true,
+    isExpected: true,
   },
   {
     label: 'allows tsumo exposure on a winning self-draw tile',
@@ -123,7 +123,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
       handTiles.push({ exposure: HandTileExposure.Tsumo, tileId: TileId.Sou7 });
       return handTiles;
     },
-    expected: true,
+    isExpected: true,
   },
   {
     label: 'rejects an open meld tile',
@@ -152,7 +152,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
         },
       ];
     },
-    expected: false,
+    isExpected: false,
   },
   {
     label: 'rejects chiitoitsu seven pairs with no four-sequence decomposition',
@@ -173,7 +173,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
         TileId.HonorEast,
         TileId.HonorEast,
       ]),
-    expected: false,
+    isExpected: false,
   },
   {
     label: 'rejects a triplet hand that is not seven pair groups',
@@ -194,7 +194,7 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
         TileId.HonorEast,
         TileId.HonorEast,
       ]),
-    expected: false,
+    isExpected: false,
   },
   {
     label: 'rejects when pair groups are fewer than seven',
@@ -214,13 +214,13 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
         TileId.Pin4,
         TileId.Sou7,
       ]),
-    expected: false,
+    isExpected: false,
   },
 ];
 
 describe('isRyanpeikouYaku', () => {
-  it.each(RYANPEIKOU_YAKU_CASES)('$label', ({ getHandTiles, expected }) => {
+  it.each(RYANPEIKOU_YAKU_CASES)('$label', ({ getHandTiles, isExpected }) => {
     const handTiles = getHandTiles();
-    expect(isRyanpeikouYaku(handTiles, ruleset)).toBe(expected);
+    expect(isRyanpeikouYaku(handTiles, ruleset)).toBe(isExpected);
   });
 });

@@ -1,9 +1,8 @@
 import type { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
-import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
-import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { isMenzenAgariInterpretation } from '../agari/is-menzen-agari-interpretation.js';
+import { getStandardAgariInterpretationsForYakuContext } from '../agari/get-standard-agari-interpretations-for-yaku-context.js';
+import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
@@ -11,7 +10,9 @@ function getConcealedSequenceKey(tiles: readonly TileId[]): string {
   return tiles.join(',');
 }
 
-function countDuplicateConcealedSequencePairs(interpretation: StandardAgariInterpretation): number {
+function getDuplicateConcealedSequencePairCount(
+  interpretation: StandardAgariInterpretation,
+): number {
   const keys: string[] = [];
   for (const group of interpretation.concealedMeldGroups) {
     if (group.kind !== AgariMeldGroupKind.Sequence) {
@@ -30,16 +31,21 @@ function countDuplicateConcealedSequencePairs(interpretation: StandardAgariInter
   return pairs;
 }
 
-export function isIipeikouYaku(
-  interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
-  _context: AgariYakuContext,
+function isIipeikouYakuForStandardInterpretation(
+  interpretation: StandardAgariInterpretation,
 ): boolean {
-  if (interpretation.kind !== AgariInterpretationKind.Standard) {
+  return getDuplicateConcealedSequencePairCount(interpretation) === 1;
+}
+
+export function isIipeikouYaku(
+  handTiles: readonly HandTile[],
+  _ruleset: DrawDiscardRuleset,
+  context: AgariYakuContext,
+): boolean {
+  if (handTiles.some((handTile) => handTile.exposure === HandTileExposure.Open)) {
     return false;
   }
-  if (!isMenzenAgariInterpretation(interpretation)) {
-    return false;
-  }
-  return countDuplicateConcealedSequencePairs(interpretation) === 1;
+  return getStandardAgariInterpretationsForYakuContext(context).some((interpretation) =>
+    isIipeikouYakuForStandardInterpretation(interpretation),
+  );
 }

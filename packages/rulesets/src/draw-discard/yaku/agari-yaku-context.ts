@@ -1,6 +1,8 @@
 import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
+import { getAgariHandTilesForPlayer } from '../agari/get-agari-hand-tiles-for-player.js';
 import { getAgariHandTileIdsForPlayer } from '../agari/get-agari-hand-tile-ids.js';
+import type { HandTile } from '../agari/hand-tile.js';
 
 export type AgariYakuContext = {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -75,6 +77,16 @@ export function getAgariHandTileIds(context: AgariYakuContext): readonly TileId[
   return getAgariHandTileIdsForPlayer(
     context.player.concealedTileIds,
     context.extraWinningTileId,
+    context.player.melds,
+  );
+}
+
+export function getAgariHandTiles(context: AgariYakuContext): readonly HandTile[] {
+  return getAgariHandTilesForPlayer(
+    context.player.concealedTileIds,
+    context.extraWinningTileId,
+    context.isTsumo,
+    context.winningTileId,
     context.player.melds,
   );
 }

@@ -11,7 +11,7 @@ import {
   getAgariHandTileIds,
   type AgariWinParams,
 } from '../yaku/agari-yaku-context.js';
-import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
+import { getYakuLinesForAgariHand } from '../yaku/get-yaku-lines-for-agari-hand.js';
 import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
 import { getFuForSevenPairs } from './get-fu-for-seven-pairs.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
@@ -49,19 +49,14 @@ function getYakumanCountFromYakuLines(yakuLines: readonly HandEndYakuLine[]): nu
 }
 
 function scoreOutcomeForInterpretation(
-  ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winParams: AgariWinParams,
   interpretation: AgariInterpretation,
   loser: OriginalSeat | null,
+  yaku: readonly HandEndYakuLine[],
+  han: number,
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
-  const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
-  const handTileIds = getAgariHandTileIds(context);
-  const baseYaku = getYakuLinesForInterpretation(ruleset, context, interpretation);
-  const doraHan = getDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
-  const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
-  const han = getTotalHanFromYakuLines(yaku);
   const fu = getFuForInterpretation(kyoku, winnerOriginalSeat, interpretation, winParams.isTsumo);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
   const { base, limitName } = getLimitBase(han, fu, yakumanCount);
@@ -97,16 +92,24 @@ export function getBestWinningAgariOutcome(
     throw new Error('getBestWinningAgariOutcome requires a winning hand');
   }
 
+  const context = createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, winParams);
+  const handTileIds = getAgariHandTileIds(context);
+  const baseYaku = getYakuLinesForAgariHand(ruleset, context);
+  const doraHan = getDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
+  const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
+  const han = getTotalHanFromYakuLines(yaku);
+
   let bestOutcome: WinningAgariOutcome | null = null;
   let bestWinnerGain = -1;
   for (const interpretation of interpretations) {
     const scored = scoreOutcomeForInterpretation(
-      ruleset,
       kyoku,
       winnerOriginalSeat,
       winParams,
       interpretation,
       loser,
+      yaku,
+      han,
     );
     if (scored.winnerGain > bestWinnerGain) {
       bestWinnerGain = scored.winnerGain;

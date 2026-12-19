@@ -1,20 +1,19 @@
-import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { isMenzenAgariInterpretation } from '../agari/is-menzen-agari-interpretation.js';
+import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
+import { isKokushiMusouYaku } from './is-kokushi-musou-yaku.js';
 
 /** 門前清自摸和 */
 export function isClosedTsumoAgariShape(
-  interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  handTiles: readonly HandTile[],
+  ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
 ): boolean {
-  if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
+  if (isKokushiMusouYaku(handTiles, ruleset)) {
     return false;
   }
   if (!context.isTsumo) {
     return false;
   }
-  return isMenzenAgariInterpretation(interpretation);
+  return handTiles.every((handTile) => handTile.exposure !== HandTileExposure.Open);
 }

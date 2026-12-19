@@ -2,10 +2,12 @@ import type { TileId } from '@paifu/tiles';
 import { getPairs } from '../agari/get-pairs.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
+import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isKokushiMusouYaku(
   handTiles: readonly HandTile[],
   ruleset: DrawDiscardRuleset,
+  _context?: AgariYakuContext,
 ): boolean {
   for (const handTile of handTiles) {
     if (handTile.exposure === HandTileExposure.Open) {

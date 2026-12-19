@@ -11,7 +11,7 @@ import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-int
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getYakuLinesForInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-interpretation.js';
+import { getYakuLinesForAgariHand } from '../src/draw-discard/yaku/get-yaku-lines-for-agari-hand.js';
 
 function eastPlayer(concealedTileIds: readonly TileId[], melds: [] = []) {
   const players = createKyokuPlayers((originalSeat) => ({
@@ -32,7 +32,7 @@ function eastPlayer(concealedTileIds: readonly TileId[], melds: [] = []) {
   return players[OriginalSeat.East];
 }
 
-function yakuAcrossInterpretations(
+function yakuForWinningHand(
   player: ReturnType<typeof eastPlayer>,
   options: {
     readonly isTsumo: boolean;
@@ -46,11 +46,10 @@ function yakuAcrossInterpretations(
     context.extraWinningTileId,
     options.chiitoitsuMode,
   );
-  const lines = [];
-  for (const interpretation of interpretations) {
-    lines.push(...getYakuLinesForInterpretation(drawDiscardDemoRuleset, context, interpretation));
+  if (interpretations.length === 0) {
+    return [];
   }
-  return lines;
+  return [...getYakuLinesForAgariHand(drawDiscardDemoRuleset, context)];
 }
 
 describe('agari yaku checkers', () => {
@@ -75,7 +74,7 @@ describe('agari yaku checkers', () => {
     ]);
     const winningTileId = concealed[concealed.length - 1]!;
     const player = eastPlayer(concealed);
-    const lines = yakuAcrossInterpretations(player, {
+    const lines = yakuForWinningHand(player, {
       isTsumo: true,
       winningTileId,
       chiitoitsuMode: defaultChiitoitsuMode(),
@@ -111,7 +110,7 @@ describe('agari yaku checkers', () => {
         ],
       },
     ]);
-    const lines = yakuAcrossInterpretations(player, {
+    const lines = yakuForWinningHand(player, {
       isTsumo: true,
       winningTileId: TileId.Pin5,
       chiitoitsuMode: defaultChiitoitsuMode(),
@@ -137,7 +136,7 @@ describe('agari yaku checkers', () => {
       TileId.HonorEast,
     ]);
     const player = eastPlayer(concealed);
-    const lines = yakuAcrossInterpretations(player, {
+    const lines = yakuForWinningHand(player, {
       isTsumo: true,
       winningTileId: TileId.HonorEast,
       chiitoitsuMode: defaultChiitoitsuMode(),
@@ -163,7 +162,7 @@ describe('agari yaku checkers', () => {
       TileId.Man9,
     ]);
     const player = eastPlayer(concealed);
-    const lines = yakuAcrossInterpretations(player, {
+    const lines = yakuForWinningHand(player, {
       isTsumo: true,
       winningTileId: TileId.Man9,
       chiitoitsuMode: defaultChiitoitsuMode(),
@@ -201,7 +200,7 @@ describe('agari yaku checkers', () => {
         ],
       },
     ]);
-    const lines = yakuAcrossInterpretations(player, {
+    const lines = yakuForWinningHand(player, {
       isTsumo: true,
       winningTileId: TileId.HonorSouth,
       chiitoitsuMode: defaultChiitoitsuMode(),
