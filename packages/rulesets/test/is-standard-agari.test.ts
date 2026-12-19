@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
+import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { OriginalSeat, type PlayerState } from '@paifu/riichi-core';
 import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
@@ -16,11 +16,7 @@ function player(concealedTileIds: readonly TileId[]): PlayerState {
     melds: [],
     discards: [],
     lastDrawnTile: concealedTileIds[concealedTileIds.length - 1] ?? null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   };
 }
 
@@ -123,7 +119,6 @@ describe('isStandardAgari', () => {
         TileId.Man8,
         TileId.Pin5,
       ],
-      isMenzen: false,
       melds: [
         {
           kind: MeldKind.Pon,

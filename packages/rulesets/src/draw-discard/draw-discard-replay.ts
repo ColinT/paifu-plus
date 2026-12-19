@@ -5,6 +5,7 @@ import {
   KyokuTurnPhase,
   MeldedTileOrigin,
   MeldKind,
+  PlayerRiichiDeclaration,
 } from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
@@ -52,6 +53,11 @@ import {
 import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
 import { getChiitoitsuModeForMatchRuleset } from './draw-discard-ruleset.js';
+import {
+  applyRiichiDeclaration,
+  clearRiichiDeclaredThisTurnOnKyoku,
+  voidIppatsuIfDeclarerDiscards,
+} from './draw-discard-riichi-replay.js';
 import { applyTsumoWin, isPlayerAgariOnTsumo } from './draw-discard-win-replay.js';
 
 function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
@@ -64,11 +70,7 @@ function emptyPlayer(originalSeat: OriginalSeat, score: number): PlayerState {
     melds: [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   };
 }
 
@@ -113,6 +115,8 @@ function stateFromDeal(deal: DealKyokuEvent, ruleset: MatchRuleset): KyokuState 
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
+    riichiDeclaredThisTurnOriginalSeat: null,
+    ippatsuEligibleOriginalSeat: null,
   };
 }
 
@@ -168,6 +172,8 @@ function applyDiscard(
   player.concealedTileIds = sortHand(state.tileCatalog, player.concealedTileIds);
   player.discards.push({ tileId, isTsumogiri: source === DiscardSource.Tsumogiri });
   player.lastDrawnTile = null;
+  voidIppatsuIfDeclarerDiscards(state, originalSeat);
+  clearRiichiDeclaredThisTurnOnKyoku(state);
 
   if (ruleset.openCallPolicy === null) {
     const latestDiscardOrCall: LatestDiscardOrCallLocation = {
@@ -288,6 +294,9 @@ function applyPlayerActionToState(
   }
   if (action.kind === GameActionKind.Tsumo) {
     return applyTsumoWin(state, originalSeat);
+  }
+  if (action.kind === GameActionKind.Riichi) {
+    return applyRiichiDeclaration(state, originalSeat);
   }
   throw new Error(`unsupported action ${action.kind as string}`);
 }

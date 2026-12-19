@@ -5,6 +5,7 @@ import {
   KyokuTurnPhase,
   MeldKind,
   MeldedTileOrigin,
+  PlayerRiichiDeclaration,
   Yaku,
 } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
@@ -62,11 +63,7 @@ function buildTsumoReadyState(): KyokuState {
     melds: originalSeat === OriginalSeat.East ? [...eastOpenPon] : [],
     discards: [],
     lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.Sou7 : null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: originalSeat !== OriginalSeat.East,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   return {
     tileCatalog: catalog,
@@ -91,6 +88,8 @@ function buildTsumoReadyState(): KyokuState {
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
+    riichiDeclaredThisTurnOriginalSeat: null,
+    ippatsuEligibleOriginalSeat: null,
   };
 }
 
@@ -139,11 +138,7 @@ describe('draw-discard wins', () => {
           ? [{ tileId: TileId.HonorEast, isTsumogiri: false }]
           : [],
       lastDrawnTile: null,
-      isRiichi: false,
-      isOpenRiichi: false,
-      isRiichiDeclaredThisTurn: false,
-      isIppatsu: false,
-      isMenzen: true,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     let state: KyokuState = {
       ...buildTsumoReadyState(),
@@ -197,11 +192,7 @@ describe('draw-discard wins', () => {
           : [],
       discards: [],
       lastDrawnTile: null,
-      isRiichi: false,
-      isOpenRiichi: false,
-      isRiichiDeclaredThisTurn: false,
-      isIppatsu: false,
-      isMenzen: originalSeat !== OriginalSeat.South,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     let state: KyokuState = {
       ...buildTsumoReadyState(),

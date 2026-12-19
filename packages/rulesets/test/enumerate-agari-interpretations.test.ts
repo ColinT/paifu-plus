@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../src/draw-discard/agari/agari-interpretation-kind.js';
@@ -17,11 +18,7 @@ function playerWithConcealed(concealedTileIds: readonly TileId[]) {
     melds: [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   };
 }
 

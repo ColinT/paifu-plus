@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
+import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
   OriginalSeat,
@@ -27,11 +27,7 @@ function eastPlayer(concealedTileIds: readonly TileId[], melds: readonly PlayerO
     melds: originalSeat === OriginalSeat.East ? [...melds] : [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: melds.length === 0,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   return players[OriginalSeat.East];
 }

@@ -18,6 +18,8 @@ import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
 import { isKokushiMusouYaku } from './yaku/is-kokushi-musou-yaku.js';
 import { isMenzenTsumoYaku } from './yaku/is-menzen-tsumo-yaku.js';
 import { isPinfuYaku } from './yaku/is-pinfu-yaku.js';
+import { isDaburiRiichiYaku } from './yaku/is-daburi-riichi-yaku.js';
+import { isOpenRiichiYaku } from './yaku/is-open-riichi-yaku.js';
 import { isRiichiYaku } from './yaku/is-riichi-yaku.js';
 import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
 import { isRyuiisouYaku } from './yaku/is-ryuiisou-yaku.js';
@@ -215,6 +217,18 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
     checker: isRiichiYaku,
     closedHan: 1,
     openHan: 0,
+  },
+  {
+    yaku: Yaku.DoubleRiichi,
+    checker: isDaburiRiichiYaku,
+    closedHan: 2,
+    openHan: 0,
+  },
+  {
+    yaku: Yaku.OpenRiichi,
+    checker: isOpenRiichiYaku,
+    closedHan: 1,
+    openHan: 1,
   },
   {
     yaku: Yaku.Ippatsu,

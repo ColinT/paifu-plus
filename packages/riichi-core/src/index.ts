@@ -63,6 +63,9 @@ export {
 } from './discard-source-validation.js';
 export type { PlayerAction, LegalAction, ActionResult } from './actions.js';
 export * from './player-state.js';
+export { isPlayerInRiichi } from './is-player-in-riichi.js';
+export { isPlayerMenzen } from './is-player-menzen.js';
+export { isIppatsuLiveForOriginalSeat } from './is-ippatsu-live-for-original-seat.js';
 export type { PlayerOpenMeld, PlayerMeldedTile } from './player-open-meld.js';
 export type {
   ExhaustiveDrawProgress,

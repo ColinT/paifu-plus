@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MeldKind, MeldedTileOrigin, Yaku } from '@paifu/game-protocol';
+import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration, Yaku } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
@@ -11,7 +11,10 @@ import { getYakuLinesForHighestHanAgariInterpretation } from '../src/draw-discar
 function eastPlayer(
   concealedTileIds: readonly TileId[],
   melds: [] = [],
-  flags: { readonly isRiichi?: boolean; readonly isIppatsu?: boolean } = {},
+  flags: {
+    readonly riichiDeclaration?: PlayerRiichiDeclaration;
+    readonly isIppatsuLive?: boolean;
+  } = {},
 ) {
   const players = createKyokuPlayers((originalSeat) => ({
     originalSeat,
@@ -22,11 +25,7 @@ function eastPlayer(
     melds: originalSeat === OriginalSeat.East ? melds : [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: flags.isRiichi ?? false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: flags.isIppatsu ?? false,
-    isMenzen: melds.length === 0,
+    riichiDeclaration: flags.riichiDeclaration ?? PlayerRiichiDeclaration.None,
   }));
   return players[OriginalSeat.East];
 }
@@ -34,8 +33,9 @@ function eastPlayer(
 function yakuForWinningHand(
   player: ReturnType<typeof eastPlayer>,
   winCompletion: { readonly isTsumo: boolean; readonly winningTileId: TileId },
+  testOptions: { readonly isIppatsuLive?: boolean } = {},
 ) {
-  const context = createAgariYakuContext(player, winCompletion);
+  const context = createAgariYakuContext(player, winCompletion, testOptions);
   const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
   if (interpretations.length === 0) {
     return [];
@@ -243,11 +243,15 @@ describe('agari yaku checkers', () => {
       TileId.Pin2,
       TileId.Pin2,
     ]);
-    const player = eastPlayer(concealed, [], { isRiichi: true, isIppatsu: true });
-    const lines = yakuForWinningHand(player, {
-      isTsumo: true,
-      winningTileId: TileId.Pin2,
-    });
+    const player = eastPlayer(concealed, [], { riichiDeclaration: PlayerRiichiDeclaration.Riichi });
+    const lines = yakuForWinningHand(
+      player,
+      {
+        isTsumo: true,
+        winningTileId: TileId.Pin2,
+      },
+      { isIppatsuLive: true },
+    );
     expect(lines).toContainEqual({ yaku: Yaku.Riichi, han: 1 });
     expect(lines).toContainEqual({ yaku: Yaku.Ippatsu, han: 1 });
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Yaku } from '@paifu/game-protocol';
+import { Yaku, PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
@@ -38,6 +38,8 @@ function baseKyoku(players: KyokuState['players']): KyokuState {
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
+    riichiDeclaredThisTurnOriginalSeat: null,
+    ippatsuEligibleOriginalSeat: null,
   };
 }
 
@@ -70,11 +72,7 @@ describe('getBestWinningAgariOutcome', () => {
       melds: [],
       discards: [],
       lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.Sou7 : null,
-      isRiichi: false,
-      isOpenRiichi: false,
-      isRiichiDeclaredThisTurn: false,
-      isIppatsu: false,
-      isMenzen: true,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     const outcome = getBestWinningAgariOutcome(
       drawDiscardDemoRuleset,
@@ -114,11 +112,7 @@ describe('getBestWinningAgariOutcome', () => {
       melds: [],
       discards: [],
       lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.HonorChun : null,
-      isRiichi: false,
-      isOpenRiichi: false,
-      isRiichiDeclaredThisTurn: false,
-      isIppatsu: false,
-      isMenzen: true,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     const outcome = getBestWinningAgariOutcome(
       drawDiscardDemoRuleset,

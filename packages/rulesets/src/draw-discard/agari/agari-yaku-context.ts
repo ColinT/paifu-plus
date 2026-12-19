@@ -1,4 +1,9 @@
-import type { KyokuState, OriginalSeat, PlayerState } from '@paifu/riichi-core';
+import {
+  isIppatsuLiveForOriginalSeat,
+  type KyokuState,
+  type OriginalSeat,
+  type PlayerState,
+} from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
 export type AgariYakuContext = {
@@ -9,6 +14,7 @@ export type AgariYakuContext = {
   readonly player: PlayerState;
   readonly winningTileId: TileId;
   readonly isTsumo: boolean;
+  readonly isIppatsuLive: boolean;
 };
 
 export type AgariYakuWinCompletion = Pick<AgariYakuContext, 'isTsumo' | 'winningTileId'>;
@@ -27,13 +33,19 @@ export function createAgariYakuContextFromKyoku(
     player,
     winningTileId: winCompletion.winningTileId,
     isTsumo: winCompletion.isTsumo,
+    isIppatsuLive: isIppatsuLiveForOriginalSeat(kyoku, winnerOriginalSeat),
   };
 }
+
+export type AgariYakuContextTestOptions = {
+  readonly isIppatsuLive?: boolean;
+};
 
 /** @deprecated Tests and legacy callers — prefer {@link createAgariYakuContextFromKyoku}. */
 export function createAgariYakuContext(
   player: PlayerState,
   winCompletion: AgariYakuWinCompletion,
+  testOptions: AgariYakuContextTestOptions = {},
 ): AgariYakuContext {
   return {
     dealerOriginalSeat: player.originalSeat,
@@ -43,5 +55,6 @@ export function createAgariYakuContext(
     player,
     winningTileId: winCompletion.winningTileId,
     isTsumo: winCompletion.isTsumo,
+    isIppatsuLive: testOptions.isIppatsuLive ?? false,
   };
 }

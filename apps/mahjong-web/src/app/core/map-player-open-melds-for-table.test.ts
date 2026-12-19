@@ -4,6 +4,7 @@ import {
   MeldKind,
   MeldedTileOrigin,
   OriginalSeat,
+  PlayerRiichiDeclaration,
   type Meld,
   type Player,
 } from '@paifu/game-protocol';
@@ -21,7 +22,7 @@ function createPlayerWithMelds(melds: readonly Meld[]): Player {
     melds: [...melds],
     discards: [],
     concealedCount: 10,
-    isRiichi: false,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   };
 }
 

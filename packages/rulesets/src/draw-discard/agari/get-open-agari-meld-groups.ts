@@ -17,8 +17,7 @@ export function getOpenAgariMeldGroups(
     if (
       meld.kind === MeldKind.Pon ||
       meld.kind === MeldKind.Daiminkan ||
-      meld.kind === MeldKind.Kakan ||
-      meld.kind === MeldKind.Ankan
+      meld.kind === MeldKind.Kakan
     ) {
       const tripletTileId = tileIds[0];
       if (tripletTileId === undefined) {

@@ -10,6 +10,7 @@ import { AgariInterpretationKind } from './agari-interpretation-kind.js';
 import type { StandardAgariInterpretation } from './agari-interpretation.js';
 import { AgariMeldGroupKind } from './agari-meld-group-kind.js';
 import type { AgariMeldGroup } from './agari-meld-group.js';
+import { getAnkanAgariMeldGroups } from './get-ankan-agari-meld-groups.js';
 import { getOpenAgariMeldGroups } from './get-open-agari-meld-groups.js';
 
 function collectConcealedSets(
@@ -92,8 +93,9 @@ export function getStandardAgariInterpretations(
 ): readonly StandardAgariInterpretation[] {
   const melds = context.player.melds;
   const openMeldGroups = getOpenAgariMeldGroups(melds);
-  const openMeldCount = openMeldGroups.length;
-  const setsNeeded = 4 - openMeldCount;
+  const ankanMeldGroups = getAnkanAgariMeldGroups(melds);
+  const fixedMeldCount = openMeldGroups.length + ankanMeldGroups.length;
+  const setsNeeded = 4 - fixedMeldCount;
   if (setsNeeded < 0) {
     return [];
   }
@@ -112,7 +114,8 @@ export function getStandardAgariInterpretations(
     const concealedResults: AgariMeldGroup[][] = [];
     const scratch = new Map(working);
     collectConcealedSets(scratch, setsNeeded, [], concealedResults);
-    for (const concealedMeldGroups of concealedResults) {
+    for (const concealedMeldGroupsFromHand of concealedResults) {
+      const concealedMeldGroups = [...ankanMeldGroups, ...concealedMeldGroupsFromHand];
       const key = getStandardInterpretationDedupKey(
         openMeldGroups,
         pairTileId,

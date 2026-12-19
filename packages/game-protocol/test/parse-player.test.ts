@@ -47,7 +47,7 @@ function basePlayerRecord(melds: readonly unknown[]): Record<string, unknown> {
     playerId: 'player-1',
     displayName: 'Player One',
     score: 25_000,
-    isRiichi: false,
+    riichiDeclaration: 'none',
     melds,
     discards: [],
     concealedCount: 0,

@@ -111,6 +111,7 @@ export {
   type LatestDiscardOrCallLocation,
 } from './parse-kyoku.js';
 export { parsePlayer } from './parse-player.js';
+export { PlayerRiichiDeclaration, isPlayerInRiichi } from './player-riichi-declaration.js';
 
 export { encodeJson } from './encode-json.js';
 

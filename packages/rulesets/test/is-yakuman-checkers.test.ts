@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Yaku } from '@paifu/game-protocol';
+import { PlayerRiichiDeclaration, Yaku } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { isChuurenPoutouForHandTileIds } from '../src/draw-discard/yaku/is-chuuren-poutou-yaku.js';
@@ -22,11 +22,7 @@ function yakuForEastConcealed(
     melds: [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   const context = createAgariYakuContext(players[OriginalSeat.East], winCompletion);
   const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
