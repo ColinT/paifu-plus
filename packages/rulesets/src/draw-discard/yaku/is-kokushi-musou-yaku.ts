@@ -1,5 +1,5 @@
+import type { TileId } from '@paifu/tiles';
 import { getPairs } from '../agari/get-pairs.js';
-import { getCanonicalKokushiMusouTileIdsForRuleset } from '../agari/get-canonical-kokushi-musou-tile-ids.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { HandTileExposure, type HandTile } from '../agari/hand-tile.js';
 
@@ -14,7 +14,11 @@ export function isKokushiMusouYaku(
   }
 
   const pairs = getPairs(handTiles);
-  const canonicalKokushiMusouTileIds = getCanonicalKokushiMusouTileIdsForRuleset(ruleset);
+  const canonicalKokushiMusouTileIds: TileId[] = [
+    ...new Set(
+      ruleset.kokushiMusouTileIds.map((tileId) => ruleset.getAgariCanonicalTileId(tileId)),
+    ),
+  ];
   const kokushiMusouTileIdSet = new Set(canonicalKokushiMusouTileIds);
 
   const isPairValid =
