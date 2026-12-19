@@ -40,10 +40,17 @@ export function isChiitoitsuAgariCounts(counts: Map<TileId, number>): boolean {
   return pairs === 7;
 }
 
-/** One of each kokushi type plus a second copy of exactly one kokushi type; no other tiles. */
-export function getKokushiPairTileIdForAgariCounts(counts: Map<TileId, number>): TileId | null {
+/**
+ * One of each kokushi type plus a second copy of exactly one kokushi type; no other tiles.
+ * {@link kokushiAgariTileIds} are canonical agari tile ids (same shape as {@link KOKUSHI_AGARI_TILE_IDS}).
+ */
+export function getKokushiPairTileIdForAgariCounts(
+  counts: Map<TileId, number>,
+  kokushiAgariTileIds: readonly TileId[] = KOKUSHI_AGARI_TILE_IDS,
+): TileId | null {
+  const kokushiAgariTileIdSet = new Set(kokushiAgariTileIds);
   let pairTileId: TileId | null = null;
-  for (const kokushiTileId of KOKUSHI_AGARI_TILE_IDS) {
+  for (const kokushiTileId of kokushiAgariTileIds) {
     const count = counts.get(kokushiTileId) ?? 0;
     if (count === 0) {
       return null;
@@ -58,7 +65,7 @@ export function getKokushiPairTileIdForAgariCounts(counts: Map<TileId, number>):
     }
   }
   for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
-    if (KOKUSHI_AGARI_TILE_IDS.includes(canonicalTileId)) {
+    if (kokushiAgariTileIdSet.has(canonicalTileId)) {
       continue;
     }
     if ((counts.get(canonicalTileId) ?? 0) !== 0) {
