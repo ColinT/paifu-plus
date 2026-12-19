@@ -15,7 +15,6 @@ import { getYakuLinesForAgariHand } from '../yaku/get-yaku-lines-for-agari-hand.
 import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
 import { getFuForSevenPairs } from './get-fu-for-seven-pairs.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
-import { getFuForThirteenOrphans } from './get-fu-for-thirteen-orphans.js';
 import { getAgariScoreDeltas } from './get-agari-score-deltas.js';
 import { getLimitBase } from './get-limit-base.js';
 import { getScoreText } from './get-score-text.js';
@@ -25,6 +24,9 @@ export type WinningAgariOutcome = HandEndWinScoring & {
   readonly scoreDeltas: readonly [number, number, number, number];
 };
 
+/** Kokushi is yakuman-class; fu does not affect limit or payments. */
+const NOMINAL_FU_WHEN_YAKUMAN = 30;
+
 function getFuForInterpretation(
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
@@ -33,7 +35,7 @@ function getFuForInterpretation(
 ): number {
   switch (interpretation.kind) {
     case AgariInterpretationKind.ThirteenOrphans:
-      return getFuForThirteenOrphans();
+      throw new Error('kokushi fu is not scored');
     case AgariInterpretationKind.SevenPairs:
       return getFuForSevenPairs();
     case AgariInterpretationKind.Standard:
@@ -48,16 +50,23 @@ function getYakumanCountFromYakuLines(yakuLines: readonly HandEndYakuLine[]): nu
   return 0;
 }
 
-function scoreOutcomeForInterpretation(
+function getInterpretationsForFuScoring(
+  interpretations: readonly AgariInterpretation[],
+): readonly AgariInterpretation[] {
+  return interpretations.filter(
+    (interpretation) => interpretation.kind !== AgariInterpretationKind.ThirteenOrphans,
+  );
+}
+
+function getWinningAgariOutcomeForScoredHand(
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winParams: AgariWinParams,
-  interpretation: AgariInterpretation,
   loser: OriginalSeat | null,
   yaku: readonly HandEndYakuLine[],
   han: number,
+  fu: number,
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
-  const fu = getFuForInterpretation(kyoku, winnerOriginalSeat, interpretation, winParams.isTsumo);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
   const { base, limitName } = getLimitBase(han, fu, yakumanCount);
   const isDealer = winnerOriginalSeat === kyoku.dealerOriginalSeat;
@@ -98,18 +107,37 @@ export function getBestWinningAgariOutcome(
   const doraHan = getDoraHan(handTileIds, kyoku.doraIndicatorTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
+  const yakumanCount = getYakumanCountFromYakuLines(yaku);
 
-  let bestOutcome: WinningAgariOutcome | null = null;
-  let bestWinnerGain = -1;
-  for (const interpretation of interpretations) {
-    const scored = scoreOutcomeForInterpretation(
+  if (yakumanCount > 0) {
+    return getWinningAgariOutcomeForScoredHand(
       kyoku,
       winnerOriginalSeat,
       winParams,
-      interpretation,
       loser,
       yaku,
       han,
+      NOMINAL_FU_WHEN_YAKUMAN,
+    ).outcome;
+  }
+
+  const interpretationsForFu = getInterpretationsForFuScoring(interpretations);
+  if (interpretationsForFu.length === 0) {
+    throw new Error('getBestWinningAgariOutcome requires a non-kokushi fu shape');
+  }
+
+  let bestOutcome: WinningAgariOutcome | null = null;
+  let bestWinnerGain = -1;
+  for (const interpretation of interpretationsForFu) {
+    const fu = getFuForInterpretation(kyoku, winnerOriginalSeat, interpretation, winParams.isTsumo);
+    const scored = getWinningAgariOutcomeForScoredHand(
+      kyoku,
+      winnerOriginalSeat,
+      winParams,
+      loser,
+      yaku,
+      han,
+      fu,
     );
     if (scored.winnerGain > bestWinnerGain) {
       bestWinnerGain = scored.winnerGain;

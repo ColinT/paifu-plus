@@ -216,6 +216,27 @@ const RYANPEIKOU_YAKU_CASES: readonly RyanpeikouYakuCase[] = [
       ]),
     isExpected: false,
   },
+  {
+    label: 'accepts 23423434534599 case with overlapping sequences',
+    getHandTiles: () =>
+      sortedClosedHandTiles([
+        TileId.Man2,
+        TileId.Man3,
+        TileId.Man4,
+        TileId.Man2,
+        TileId.Man3,
+        TileId.Man4,
+        TileId.Man3,
+        TileId.Man4,
+        TileId.Man5,
+        TileId.Man3,
+        TileId.Man4,
+        TileId.Man5,
+        TileId.Man9,
+        TileId.Man9,
+      ]),
+    isExpected: true,
+  },
 ];
 
 describe('isRyanpeikouYaku', () => {
