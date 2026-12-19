@@ -13,8 +13,8 @@ export function getAllMeldGroupsForStandardInterpretation(
   return [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups, pairGroup];
 }
 
-function getConcealedSequenceKey(tiles: readonly TileId[]): string {
-  return tiles.join(',');
+function getConcealedSequenceKey(tileIds: readonly TileId[]): string {
+  return tileIds.join(',');
 }
 
 export function getDuplicateConcealedSequencePairCountForStandardInterpretation(
