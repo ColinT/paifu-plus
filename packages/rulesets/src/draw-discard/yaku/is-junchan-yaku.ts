@@ -5,16 +5,14 @@ import {
   getAllMeldGroupsForStandardInterpretation,
 } from '../agari/get-standard-interpretation-meld-groups.js';
 import { isHonorAgariTile, isTerminalOrHonorAgariTile } from '../agari/agari-tile-sets.js';
-import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
-import { getAgariHandTileIds } from './agari-yaku-context.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 
 /** 純全帯幺九 — honors disqualify; otherwise same group rules as chanta (legacy paifu-plus shape). */
-export function isJunchanYaku(params: AgariYakuCheckerParams): boolean {
-  const { context, interpretation } = params;
+export function isJunchanYaku(interpretation: AgariInterpretation): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  const handTileIds = getAgariHandTileIds(context);
+  const handTileIds = interpretation.agariHandTileIds;
   if (handTileIds.some((tileId) => isHonorAgariTile(tileId))) {
     return false;
   }

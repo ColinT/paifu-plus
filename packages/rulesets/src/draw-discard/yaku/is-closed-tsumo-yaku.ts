@@ -1,13 +1,11 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
+import { isMenzenAgariInterpretation } from '../agari/is-menzen-agari-interpretation.js';
 
-export function isClosedTsumoYaku(params: AgariYakuCheckerParams): boolean {
-  const { context, interpretation } = params;
+/** Hand shape for 門前清自摸和 — {@link getYakuLinesForInterpretation} also requires a tsumo win. */
+export function isClosedTsumoAgariShape(interpretation: AgariInterpretation): boolean {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
     return false;
   }
-  if (!context.isTsumo || context.player.melds.length > 0) {
-    return false;
-  }
-  return true;
+  return isMenzenAgariInterpretation(interpretation);
 }

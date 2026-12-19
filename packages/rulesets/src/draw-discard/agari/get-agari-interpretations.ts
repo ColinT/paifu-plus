@@ -14,11 +14,13 @@ import type {
   ThirteenOrphansAgariInterpretation,
 } from './agari-interpretation.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
+import { getAgariHandTileIdsForPlayer } from './get-agari-hand-tile-ids.js';
 import { getStandardAgariInterpretations } from './get-standard-agari-interpretations.js';
 
 function tryKokushiInterpretation(
   counts: Map<TileId, number>,
   hasOpenMelds: boolean,
+  agariHandTileIds: readonly TileId[],
 ): ThirteenOrphansAgariInterpretation | null {
   if (hasOpenMelds) {
     return null;
@@ -31,6 +33,7 @@ function tryKokushiInterpretation(
     kind: AgariInterpretationKind.ThirteenOrphans,
     pairTileId,
     kokushiTileIds: KOKUSHI_AGARI_TILE_IDS,
+    agariHandTileIds,
   };
 }
 
@@ -38,6 +41,7 @@ function trySevenPairsInterpretation(
   counts: Map<TileId, number>,
   chiitoitsuMode: ChiitoitsuModeId,
   hasOpenMelds: boolean,
+  agariHandTileIds: readonly TileId[],
 ): SevenPairsAgariInterpretation | null {
   if (hasOpenMelds) {
     return null;
@@ -58,6 +62,7 @@ function trySevenPairsInterpretation(
   return {
     kind: AgariInterpretationKind.SevenPairs,
     pairTileIds,
+    agariHandTileIds,
   };
 }
 
@@ -71,14 +76,24 @@ export function getAgariInterpretations(
 ): readonly AgariInterpretation[] {
   const counts = buildAgariTileCounts(player.concealedTileIds, extraWinningTileId);
   const hasOpenMelds = player.melds.length > 0;
+  const agariHandTileIds = getAgariHandTileIdsForPlayer(
+    player.concealedTileIds,
+    extraWinningTileId,
+    player.melds,
+  );
   const interpretations: AgariInterpretation[] = [];
 
-  const kokushi = tryKokushiInterpretation(counts, hasOpenMelds);
+  const kokushi = tryKokushiInterpretation(counts, hasOpenMelds, agariHandTileIds);
   if (kokushi !== null) {
     interpretations.push(kokushi);
   }
 
-  const sevenPairs = trySevenPairsInterpretation(counts, chiitoitsuMode, hasOpenMelds);
+  const sevenPairs = trySevenPairsInterpretation(
+    counts,
+    chiitoitsuMode,
+    hasOpenMelds,
+    agariHandTileIds,
+  );
   if (sevenPairs !== null) {
     interpretations.push(sevenPairs);
   }
@@ -87,6 +102,7 @@ export function getAgariInterpretations(
     player.concealedTileIds,
     extraWinningTileId,
     player.melds,
+    agariHandTileIds,
   );
   interpretations.push(...standard);
 

@@ -89,6 +89,7 @@ export function getStandardAgariInterpretations(
   concealedTileIds: readonly TileId[],
   extraWinningTileId: TileId | null,
   melds: readonly PlayerOpenMeld[],
+  agariHandTileIds: readonly TileId[],
 ): readonly StandardAgariInterpretation[] {
   const openMeldGroups = getOpenAgariMeldGroups(melds);
   const openMeldCount = openMeldGroups.length;
@@ -126,6 +127,7 @@ export function getStandardAgariInterpretations(
         openMeldGroups,
         pairTileId,
         concealedMeldGroups,
+        agariHandTileIds,
       });
     }
     working.set(pairTileId, pairCount);

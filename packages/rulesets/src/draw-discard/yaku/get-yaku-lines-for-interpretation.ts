@@ -4,6 +4,16 @@ import { getYakuLinesAfterExclusions } from './get-yaku-lines-after-exclusions.j
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import type { AgariYakuDefinition } from './agari-yaku-definition.js';
 import { getHanForAgariYakuDefinition } from './get-han-for-agari-yaku-definition.js';
+function isAgariYakuDefinitionMet(
+  definition: AgariYakuDefinition,
+  context: AgariYakuContext,
+  interpretation: AgariInterpretation,
+): boolean {
+  if (definition.yaku === Yaku.ClosedTsumo) {
+    return context.isTsumo && definition.checker(interpretation);
+  }
+  return definition.checker(interpretation);
+}
 
 function appendDefinitionLineIf(
   lines: HandEndYakuLine[],
@@ -11,8 +21,7 @@ function appendDefinitionLineIf(
   context: AgariYakuContext,
   interpretation: AgariInterpretation,
 ): void {
-  const params = { context, interpretation };
-  if (!definition.checker(params)) {
+  if (!isAgariYakuDefinitionMet(definition, context, interpretation)) {
     return;
   }
   lines.push({

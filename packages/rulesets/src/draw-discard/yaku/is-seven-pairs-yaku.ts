@@ -1,14 +1,10 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 
 const AGARI_SEVEN_PAIRS_COUNT = 7;
 
-export function isSevenPairsYaku(params: AgariYakuCheckerParams): boolean {
-  const { context, interpretation } = params;
+export function isSevenPairsYaku(interpretation: AgariInterpretation): boolean {
   if (interpretation.kind !== AgariInterpretationKind.SevenPairs) {
-    return false;
-  }
-  if (context.player.melds.length > 0) {
     return false;
   }
   return interpretation.pairTileIds.length === AGARI_SEVEN_PAIRS_COUNT;

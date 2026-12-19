@@ -2,7 +2,7 @@ import { Yaku } from '@paifu/game-protocol';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { isAllSimplesYaku } from './yaku/is-all-simples-yaku.js';
 import { isChantaYaku } from './yaku/is-chanta-yaku.js';
-import { isClosedTsumoYaku } from './yaku/is-closed-tsumo-yaku.js';
+import { isClosedTsumoAgariShape } from './yaku/is-closed-tsumo-yaku.js';
 import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
 import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
 import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
@@ -49,7 +49,7 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.ClosedTsumo,
-    checker: isClosedTsumoYaku,
+    checker: isClosedTsumoAgariShape,
     closedHan: 1,
     openHan: 0,
   },

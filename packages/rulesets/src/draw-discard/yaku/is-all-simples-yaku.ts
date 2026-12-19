@@ -1,14 +1,12 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { isSimpleAgariTile } from '../agari/agari-tile-sets.js';
-import type { AgariYakuCheckerParams } from './agari-yaku-definition.js';
-import { getAgariHandTileIds } from './agari-yaku-context.js';
+import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 
-export function isAllSimplesYaku(params: AgariYakuCheckerParams): boolean {
-  const { context, interpretation } = params;
+export function isAllSimplesYaku(interpretation: AgariInterpretation): boolean {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
     return false;
   }
-  const handTileIds = getAgariHandTileIds(context);
+  const handTileIds = interpretation.agariHandTileIds;
   if (handTileIds.length === 0) {
     return false;
   }
