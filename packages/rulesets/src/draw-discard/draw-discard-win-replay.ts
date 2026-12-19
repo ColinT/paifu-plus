@@ -5,40 +5,35 @@ import {
   type KyokuLastDiscard,
   type KyokuState,
   type OriginalSeat,
-  type PlayerState,
   type TileId,
 } from '@paifu/riichi-core';
-import { createAgariYakuContext } from './agari/agari-yaku-context.js';
+import { createAgariYakuContextFromKyoku } from './agari/agari-yaku-context.js';
 import { isStandardAgari } from './agari/is-standard-agari.js';
 import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
 
-export function isPlayerAgariOnTsumo(
-  player: PlayerState,
-  chiitoitsuMode: KyokuState['chiitoitsuMode'],
-): boolean {
+export function isPlayerAgariOnTsumo(kyoku: KyokuState, winnerOriginalSeat: OriginalSeat): boolean {
+  const player = kyoku.players[winnerOriginalSeat];
   if (player.lastDrawnTile === null) {
     return false;
   }
   return isStandardAgari(
-    createAgariYakuContext(player, {
+    createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, {
       isTsumo: true,
       winningTileId: player.lastDrawnTile,
-      chiitoitsuMode,
     }),
   );
 }
 
 export function isPlayerAgariOnRon(
-  player: PlayerState,
+  kyoku: KyokuState,
+  winnerOriginalSeat: OriginalSeat,
   calledTileId: TileId,
-  chiitoitsuMode: KyokuState['chiitoitsuMode'],
 ): boolean {
   return isStandardAgari(
-    createAgariYakuContext(player, {
+    createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, {
       isTsumo: false,
       winningTileId: calledTileId,
-      chiitoitsuMode,
     }),
   );
 }
@@ -97,8 +92,7 @@ export function applyTsumoWin(state: KyokuState, winner: OriginalSeat): KyokuSta
   if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== winner) {
     throw new Error('tsumo outside own discard phase');
   }
-  const player = state.players[winner];
-  if (!isPlayerAgariOnTsumo(player, state.chiitoitsuMode)) {
+  if (!isPlayerAgariOnTsumo(state, winner)) {
     throw new Error('tsumo on non-agari hand');
   }
   return {
@@ -113,8 +107,7 @@ export function applyRonWin(
   winner: OriginalSeat,
   lastDiscard: KyokuLastDiscard,
 ): KyokuState {
-  const player = state.players[winner];
-  if (!isPlayerAgariOnRon(player, lastDiscard.tileId, state.chiitoitsuMode)) {
+  if (!isPlayerAgariOnRon(state, winner, lastDiscard.tileId)) {
     throw new Error('ron on non-agari hand');
   }
   const discarder = state.players[lastDiscard.seat];

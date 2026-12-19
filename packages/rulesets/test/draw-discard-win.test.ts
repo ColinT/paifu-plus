@@ -93,8 +93,9 @@ describe('draw-discard wins', () => {
       throw new Error('expected ended phase');
     }
     expect(ended.handEnd.kind).toBe(HandEndKind.Tsumo);
-    expect(ended.handEnd.scoreText).toBe('40符1飜700点∀');
+    expect(ended.handEnd.scoreText).toBe('40符3飜2600点∀');
     expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(true);
+    expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.AllTriplets)).toBe(true);
     expect(ended.handEnd.yaku.length).toBeGreaterThan(0);
     expect(ended.handEnd.scoreDeltas.reduce((sum, delta) => sum + delta, 0)).toBe(0);
   });
@@ -142,7 +143,7 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.HonorEast);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(south, TileId.HonorEast, state.chiitoitsuMode)).toBe(true);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast)).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
@@ -200,7 +201,7 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.Pin5);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(south, TileId.Pin5, state.chiitoitsuMode)).toBe(true);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.Pin5)).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });

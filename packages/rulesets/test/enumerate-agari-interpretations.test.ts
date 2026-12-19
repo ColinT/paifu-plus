@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { defaultChiitoitsuMode, OriginalSeat, sortHand } from '@paifu/riichi-core';
+import { OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../src/draw-discard/agari/agari-interpretation-kind.js';
 import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
@@ -28,7 +28,6 @@ function contextForTsumoAgari(concealed: readonly TileId[]) {
   return createAgariYakuContext(playerWithConcealed(concealed), {
     isTsumo: true,
     winningTileId: concealed[concealed.length - 1]!,
-    chiitoitsuMode: defaultChiitoitsuMode(),
   });
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
-import { defaultChiitoitsuMode, OriginalSeat, type PlayerState } from '@paifu/riichi-core';
+import { OriginalSeat, type PlayerState } from '@paifu/riichi-core';
 import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { isStandardAgari } from '../src/draw-discard/agari/is-standard-agari.js';
 
@@ -27,10 +27,7 @@ function contextForWin(
   playerState: PlayerState,
   options: { readonly isTsumo: boolean; readonly winningTileId: TileId },
 ) {
-  return createAgariYakuContext(playerState, {
-    ...options,
-    chiitoitsuMode: defaultChiitoitsuMode(),
-  });
+  return createAgariYakuContext(playerState, options);
 }
 
 describe('isStandardAgari', () => {

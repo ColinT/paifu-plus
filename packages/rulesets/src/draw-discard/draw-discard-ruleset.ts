@@ -9,10 +9,6 @@ import { RulesetId } from '../ruleset-id.js';
 import { getAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari/agari-tile-sets.js';
 import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './draw-discard-agari-yaku-definitions.js';
-import {
-  DRAW_DISCARD_DEMO_CHIITOITSU_POLICY,
-  type DrawDiscardChiitoitsuPolicy,
-} from './draw-discard-chiitoitsu-policy.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
@@ -35,7 +31,6 @@ export type DrawDiscardRuleset = MatchRuleset & {
   readonly kokushiMusouTileIds: readonly TileId[];
   readonly getAgariCanonicalTileId: (tileId: TileId) => TileId;
   readonly chiSequences: readonly DrawDiscardChiSequenceTriple[];
-  readonly chiitoitsuPolicy: DrawDiscardChiitoitsuPolicy;
   readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
 };
 
@@ -56,7 +51,6 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
   getAgariCanonicalTileId,
   chiSequences: DRAW_DISCARD_CHI_SEQUENCE_TRIPLES,
-  chiitoitsuPolicy: DRAW_DISCARD_DEMO_CHIITOITSU_POLICY,
   agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS,
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE, melds);

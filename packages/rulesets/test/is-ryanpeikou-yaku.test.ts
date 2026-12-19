@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
 import {
   createKyokuPlayers,
-  defaultChiitoitsuMode,
   OriginalSeat,
   sortHand,
   type PlayerOpenMeld,
@@ -44,10 +43,7 @@ function isRyanpeikouYakuForWinningHand(
     readonly winningTileId: TileId;
   },
 ): boolean {
-  const context = createAgariYakuContext(player, {
-    ...options,
-    chiitoitsuMode: defaultChiitoitsuMode(),
-  });
+  const context = createAgariYakuContext(player, options);
   const interpretations = getAgariInterpretations(context);
   return interpretations.some((interpretation) =>
     isRyanpeikouYaku(interpretation, ruleset, context),

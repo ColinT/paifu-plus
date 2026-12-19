@@ -151,7 +151,7 @@ export function getLegalClaimWindowActions(
 
   if (
     policy.callKindPriorityHighestFirst.includes(GameActionKind.Ron) &&
-    isPlayerAgariOnRon(player, calledTile, state.chiitoitsuMode)
+    isPlayerAgariOnRon(state, player.originalSeat, calledTile)
   ) {
     actions.push({ kind: GameActionKind.Ron });
   }

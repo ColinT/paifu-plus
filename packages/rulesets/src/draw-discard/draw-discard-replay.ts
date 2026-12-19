@@ -368,7 +368,7 @@ function getLegalTsumoAction(state: KyokuState, originalSeat: OriginalSeat): Til
     return [];
   }
   const player = state.players[originalSeat];
-  if (!isPlayerAgariOnTsumo(player, state.chiitoitsuMode)) {
+  if (!isPlayerAgariOnTsumo(state, player.originalSeat)) {
     return [];
   }
   return [{ kind: GameActionKind.Tsumo }];

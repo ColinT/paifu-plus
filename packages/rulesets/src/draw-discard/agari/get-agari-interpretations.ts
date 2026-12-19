@@ -1,5 +1,4 @@
-import { ChiitoitsuMode } from '@paifu/riichi-core';
-import type { ChiitoitsuModeId, PlayerState } from '@paifu/riichi-core';
+import type { PlayerState } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import { AGARI_CANONICAL_TILE_IDS_IN_ORDER } from './agari-canonical-tile-id.js';
 import {
@@ -16,6 +15,7 @@ import type {
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import { getAgariHandTileIdsForContext } from './get-agari-hand-tile-ids.js';
+import { isChiitoitsuAgariEnabledForChiitoitsuMode } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getStandardAgariInterpretations } from './get-standard-agari-interpretations.js';
 
 function tryKokushiInterpretation(
@@ -40,14 +40,14 @@ function tryKokushiInterpretation(
 
 function trySevenPairsInterpretation(
   counts: Map<TileId, number>,
-  chiitoitsuMode: ChiitoitsuModeId,
+  context: AgariYakuContext,
   hasOpenMelds: boolean,
   agariHandTileIds: readonly TileId[],
 ): SevenPairsAgariInterpretation | null {
   if (hasOpenMelds) {
     return null;
   }
-  if (chiitoitsuMode !== ChiitoitsuMode.Standard) {
+  if (!isChiitoitsuAgariEnabledForChiitoitsuMode(context.chiitoitsuMode)) {
     return null;
   }
   if (!isChiitoitsuAgariCounts(counts)) {
@@ -79,12 +79,7 @@ export function getAgariInterpretations(context: AgariYakuContext): readonly Aga
     interpretations.push(kokushi);
   }
 
-  const sevenPairs = trySevenPairsInterpretation(
-    counts,
-    context.chiitoitsuMode,
-    hasOpenMelds,
-    agariHandTileIds,
-  );
+  const sevenPairs = trySevenPairsInterpretation(counts, context, hasOpenMelds, agariHandTileIds);
   if (sevenPairs !== null) {
     interpretations.push(sevenPairs);
   }

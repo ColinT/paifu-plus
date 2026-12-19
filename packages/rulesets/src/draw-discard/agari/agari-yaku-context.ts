@@ -1,5 +1,6 @@
 import type { KyokuState, OriginalSeat, PlayerState } from '@paifu/riichi-core';
 import type { ChiitoitsuModeId } from '@paifu/riichi-core';
+import { defaultChiitoitsuMode } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 
 export type AgariYakuContext = {
@@ -33,12 +34,14 @@ export function createAgariYakuContextFromKyoku(
   };
 }
 
-/** @deprecated Tests and legacy callers — prefer {@link createAgariYakuContextFromKyoku}. */
+/**
+ * Tests and legacy callers without a full kyoku — prefer {@link createAgariYakuContextFromKyoku}.
+ * Chiitoitsu variant comes from {@link defaultChiitoitsuMode} unless you pass {@link chiitoitsuMode}.
+ */
 export function createAgariYakuContext(
   player: PlayerState,
-  options: AgariYakuWinCompletion & {
-    readonly chiitoitsuMode: ChiitoitsuModeId;
-  },
+  winCompletion: AgariYakuWinCompletion,
+  chiitoitsuMode: ChiitoitsuModeId = defaultChiitoitsuMode(),
 ): AgariYakuContext {
   return {
     dealerOriginalSeat: player.originalSeat,
@@ -46,8 +49,8 @@ export function createAgariYakuContext(
     round: 0,
     doraIndicatorTileIds: [],
     player,
-    winningTileId: options.winningTileId,
-    isTsumo: options.isTsumo,
-    chiitoitsuMode: options.chiitoitsuMode,
+    winningTileId: winCompletion.winningTileId,
+    isTsumo: winCompletion.isTsumo,
+    chiitoitsuMode,
   };
 }

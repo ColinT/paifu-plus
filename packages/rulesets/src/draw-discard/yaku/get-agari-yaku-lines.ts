@@ -1,6 +1,5 @@
 import type { HandEndYakuLine } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
-import type { ChiitoitsuModeId } from '@paifu/riichi-core';
 import type { AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from '../draw-discard-ruleset.js';
@@ -36,14 +35,10 @@ export function getAgariYakuLinesForKyoku(
  */
 export function getAgariYakuLines(
   player: PlayerState,
-  options: {
-    readonly isTsumo: boolean;
-    readonly winningTileId: TileId;
-    readonly chiitoitsuMode: ChiitoitsuModeId;
-  },
+  winCompletion: AgariYakuWinCompletion,
   ruleset: DrawDiscardRuleset = drawDiscardDemoRuleset,
 ): readonly HandEndYakuLine[] {
-  const context = createAgariYakuContext(player, options);
+  const context = createAgariYakuContext(player, winCompletion);
   const interpretations = getAgariInterpretations(context);
   if (interpretations.length === 0) {
     return [];
