@@ -1,6 +1,5 @@
 import { MeldKind } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
-import type { TileGameAction } from '@paifu/riichi-core';
 import {
   drawDeadWallTileAtOrderedIndex,
   drawReplacementTileFromWallBack,
@@ -256,7 +255,6 @@ function getKanMeldKindIfCountIncreased(
 export function createKanDoraRevealEventsAfterPlayerAction(
   stateBefore: KyokuState,
   stateAfter: KyokuState,
-  _action: TileGameAction,
   ruleset: MatchRuleset,
 ): readonly DoraRevealedKyokuEvent[] {
   const kanMeldKind = getKanMeldKindIfCountIncreased(stateBefore, stateAfter);

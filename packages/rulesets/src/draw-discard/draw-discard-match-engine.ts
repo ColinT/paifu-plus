@@ -89,12 +89,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       { ...record, kyokuLog: [...record.kyokuLog, playerActionEvent] },
       ruleset,
     );
-    const doraEvents = createKanDoraRevealEventsAfterPlayerAction(
-      state,
-      stateAfter,
-      action,
-      ruleset,
-    );
+    const doraEvents = createKanDoraRevealEventsAfterPlayerAction(state, stateAfter, ruleset);
     return {
       ok: true,
       events: [playerActionEvent, ...doraEvents],
@@ -121,12 +116,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         { ...record, kyokuLog: [...record.kyokuLog, passEvent] },
         ruleset,
       );
-      const doraEvents = createKanDoraRevealEventsAfterPlayerAction(
-        state,
-        stateAfter,
-        { kind: GameActionKind.Pass },
-        ruleset,
-      );
+      const doraEvents = createKanDoraRevealEventsAfterPlayerAction(state, stateAfter, ruleset);
       return [passEvent, ...doraEvents];
     }
     return null;
