@@ -47,6 +47,10 @@ export type KyokuStateShared = {
   /** Non-pass responses on the current claim window (ron / open meld), before resolution. */
   claimWindowCalls: Map<OriginalSeat, TileGameAction>;
   pendingClaims: OriginalSeat[];
+  /** Seat that declared riichi on the current turn (cleared on turn advance). */
+  riichiDeclaredThisTurnOriginalSeat: OriginalSeat | null;
+  /** Seat with live ippatsu after riichi declare; `null` when voided. */
+  ippatsuEligibleOriginalSeat: OriginalSeat | null;
 };
 
 export type KyokuState =
@@ -89,6 +93,8 @@ export function kyokuStateSharedFields(state: KyokuState): KyokuStateShared {
     claimPasses: state.claimPasses,
     claimWindowCalls: state.claimWindowCalls,
     pendingClaims: state.pendingClaims,
+    riichiDeclaredThisTurnOriginalSeat: state.riichiDeclaredThisTurnOriginalSeat,
+    ippatsuEligibleOriginalSeat: state.ippatsuEligibleOriginalSeat,
   };
 }
 

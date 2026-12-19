@@ -1,3 +1,4 @@
+import type { PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import type { OriginalSeat } from './seats/original-seat.js';
 import type { PondDiscard } from './discard-pond.js';
@@ -13,11 +14,5 @@ export interface PlayerState {
   discards: PondDiscard[];
   /** Tile just drawn (or rinshan); cleared after discard. */
   lastDrawnTile: TileId | null;
-  isRiichi: boolean;
-  /** Riichi declared while not menzen (open hand). */
-  isOpenRiichi: boolean;
-  isRiichiDeclaredThisTurn: boolean;
-  isIppatsu: boolean;
-  /** Locked after first discard once menzen path matters. */
-  isMenzen: boolean;
+  riichiDeclaration: PlayerRiichiDeclaration;
 }

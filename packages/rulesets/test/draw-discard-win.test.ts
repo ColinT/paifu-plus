@@ -5,12 +5,13 @@ import {
   KyokuTurnPhase,
   MeldKind,
   MeldedTileOrigin,
+  PlayerRiichiDeclaration,
+  Yaku,
 } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
   createWall,
-  defaultChiitoitsuMode,
   OriginalSeat,
   sortHand,
   type KyokuState,
@@ -25,6 +26,21 @@ import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-
 
 function buildTsumoReadyState(): KyokuState {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const eastOpenPon = [
+    {
+      kind: MeldKind.Pon,
+      tiles: [
+        { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+        { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+        {
+          origin: MeldedTileOrigin.FromDiscard,
+          tileId: TileId.HonorEast,
+          isTsumogiri: false,
+          fromOriginalSeat: OriginalSeat.South,
+        },
+      ],
+    },
+  ] as const;
   const concealed = sortHand(catalog, [
     TileId.Man2,
     TileId.Man2,
@@ -37,9 +53,6 @@ function buildTsumoReadyState(): KyokuState {
     TileId.Pin3,
     TileId.Sou7,
     TileId.Sou7,
-    TileId.Sou7,
-    TileId.HonorEast,
-    TileId.HonorEast,
   ]);
   const players = createKyokuPlayers((originalSeat) => ({
     originalSeat,
@@ -47,19 +60,14 @@ function buildTsumoReadyState(): KyokuState {
     displayName: '',
     score: 25_000,
     concealedTileIds: originalSeat === OriginalSeat.East ? concealed : [],
-    melds: [],
+    melds: originalSeat === OriginalSeat.East ? [...eastOpenPon] : [],
     discards: [],
-    lastDrawnTile:
-      originalSeat === OriginalSeat.East ? (concealed[concealed.length - 1] ?? null) : null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.Sou7 : null,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: defaultChiitoitsuMode(),
+    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,
@@ -80,11 +88,13 @@ function buildTsumoReadyState(): KyokuState {
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
+    riichiDeclaredThisTurnOriginalSeat: null,
+    ippatsuEligibleOriginalSeat: null,
   };
 }
 
 describe('draw-discard wins', () => {
-  it('ends the hand on tsumo with fixed demo scoring', () => {
+  it('ends the hand on tsumo with table scoring', () => {
     const state = buildTsumoReadyState();
     const ended = applyTsumoWin(state, OriginalSeat.East);
     expect(ended.phase).toBe(KyokuTurnPhase.Ended);
@@ -92,7 +102,9 @@ describe('draw-discard wins', () => {
       throw new Error('expected ended phase');
     }
     expect(ended.handEnd.kind).toBe(HandEndKind.Tsumo);
-    expect(ended.handEnd.scoreText).toBe('3900 all');
+    expect(ended.handEnd.scoreText).toBe('満貫4000点∀');
+    expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.AllTriplets)).toBe(true);
+    expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(false);
     expect(ended.handEnd.yaku.length).toBeGreaterThan(0);
     expect(ended.handEnd.scoreDeltas.reduce((sum, delta) => sum + delta, 0)).toBe(0);
   });
@@ -126,11 +138,7 @@ describe('draw-discard wins', () => {
           ? [{ tileId: TileId.HonorEast, isTsumogiri: false }]
           : [],
       lastDrawnTile: null,
-      isRiichi: false,
-      isOpenRiichi: false,
-      isRiichiDeclaredThisTurn: false,
-      isIppatsu: false,
-      isMenzen: true,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     let state: KyokuState = {
       ...buildTsumoReadyState(),
@@ -140,7 +148,7 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.HonorEast);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(south, TileId.HonorEast, state.chiitoitsuMode)).toBe(true);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast)).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
@@ -184,11 +192,7 @@ describe('draw-discard wins', () => {
           : [],
       discards: [],
       lastDrawnTile: null,
-      isRiichi: false,
-      isOpenRiichi: false,
-      isRiichiDeclaredThisTurn: false,
-      isIppatsu: false,
-      isMenzen: originalSeat !== OriginalSeat.South,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     let state: KyokuState = {
       ...buildTsumoReadyState(),
@@ -198,7 +202,7 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.Pin5);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(south, TileId.Pin5, state.chiitoitsuMode)).toBe(true);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.Pin5)).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });

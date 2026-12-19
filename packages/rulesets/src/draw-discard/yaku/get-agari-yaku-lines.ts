@@ -1,0 +1,47 @@
+import type { HandEndYakuLine } from '@paifu/game-protocol';
+import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
+import type { AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
+import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
+import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import { createAgariYakuContext } from './agari-yaku-context.js';
+import {
+  getYakuLinesForBestScoredAgariInterpretation,
+  getYakuLinesForHighestHanAgariInterpretation,
+} from './get-yaku-lines-for-best-agari-interpretation.js';
+
+/**
+ * Yaku from the winning interpretation (max payment), including dora on the best shape.
+ * Not {@link getAgariInterpretations}[0] — order is kokushi → chiitoitsu → standard decompositions.
+ */
+export function getAgariYakuLinesForKyoku(
+  ruleset: DrawDiscardRuleset,
+  kyoku: KyokuState,
+  winnerOriginalSeat: OriginalSeat,
+  winCompletion: AgariYakuWinCompletion,
+  loser: OriginalSeat | null,
+): readonly HandEndYakuLine[] {
+  return getYakuLinesForBestScoredAgariInterpretation(
+    ruleset,
+    kyoku,
+    winnerOriginalSeat,
+    winCompletion,
+    loser,
+  );
+}
+
+/**
+ * @deprecated Prefer {@link getAgariYakuLinesForKyoku} (full score) or scoring helpers.
+ * Picks the interpretation with the highest yaku-line han only (no fu/dora/payments).
+ */
+export function getAgariYakuLines(
+  player: PlayerState,
+  winCompletion: AgariYakuWinCompletion,
+  ruleset: DrawDiscardRuleset = drawDiscardDemoRuleset,
+): readonly HandEndYakuLine[] {
+  const context = createAgariYakuContext(player, winCompletion);
+  const interpretations = getAgariInterpretations(ruleset, context);
+  if (interpretations.length === 0) {
+    return [];
+  }
+  return getYakuLinesForHighestHanAgariInterpretation(ruleset, context, interpretations);
+}

@@ -11,6 +11,7 @@ import {
   getRoundWindForRoundIndex,
   getSeatWindForOriginalSeat,
   getWindDisplayLabel,
+  isPlayerInRiichi,
   type TileId,
 } from '@paifu/game-protocol';
 import {
@@ -146,7 +147,7 @@ export function buildTableViewModel(snapshot: MatchSnapshot): TableViewModel | n
       seatWind,
       seatWindLabel,
       isDealer,
-      isRiichi: seatState.player.isRiichi,
+      isRiichi: isPlayerInRiichi(seatState.player.riichiDeclaration),
       isOccupied: true,
       isSelfSeat,
       discards,

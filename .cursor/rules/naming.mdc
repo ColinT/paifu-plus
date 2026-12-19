@@ -9,6 +9,14 @@ Do not use **single-character** variable, parameter, or callback argument names 
 
 Do not abbreviate **`error`** as `err`.
 
+## Tile identity vs tile objects
+
+In `packages/`, `services/`, and `apps/mahjong-web/`:
+
+- A single **`TileId`** field or parameter is **`tileId`** (or a domain prefix: `pairTileId`, `winningTileId`).
+- A homogeneous list of **`TileId`** values is **`tileIds`** or a descriptive `*TileIds` (`concealedTileIds`, `agariHandTileIds`, `doraIndicatorTileIds`) — **not** `tiles`.
+- Reserve **`tiles`** for arrays of **tile records** (objects), e.g. `MeldedTile`, `HandTile`, `GameActionMeldTile`, `PlayerMeldedTile` — where each element carries more than a bare id.
+
 ## Pure queries (`get*`)
 
 Functions and methods that **return a value** without mutating meaningful state use a **`get`** prefix:
@@ -18,11 +26,17 @@ Functions and methods that **return a value** without mutating meaningful state 
 
 Prefer **`get`** over **`read`**, **`fetch`**, or **`resolve`** for extractors. Files should match (`get-json-body.ts`).
 
+**Exported** module functions that compute and return a value without mutating meaningful state must use **`get*`** (or **`is*`** when the return type is `boolean`). Do not export pure helpers under `check*`, `select*`, `enumerate*`, `sum*`, `count*`, `calculate*`, or `append*`. **`apply*`** is for mutating replay/kernel state (e.g. `applyTsumoWin`); pure list transforms use **`get*`** (e.g. `getYakuLinesAfterExclusions`).
+
+`npm run check:naming` enforces exported `check*` / `select*` / `enumerate*` / `sum*` / `count*` / `calculate*` / `append*` on `packages/`, `services/`, and `apps/mahjong-web/`.
+
 ## Booleans (`is*`)
 
 Properties, methods, and functions returning `boolean` use **`is`** (`isReadyToStart`, `isAllOccupiedAndReady`, `isCorsOriginAllowlisted`). Wire JSON boolean fields follow the same rule — `isReady`, `isRiichi`, `isTsumogiri`, `isCalledTileTsumogiri`, not `ready`, `riichi`, `tsumogiri`.
 
-`check:naming` enforces this on every `name: boolean;` / `readonly name: boolean;` field declaration. The only exemptions are discriminated-union tag fields already covered by `discriminated-unions-over-null.mdc` (`occupied`, `ok` — e.g. `{ ok: true } | { ok: false; message: string }`); everything else needs `is`.
+Do not name boolean predicates **`check*`** — use **`is*`** (e.g. `isChantaYaku`, not `checkChantaYaku`).
+
+`check:naming` enforces this on every `name: boolean;` / `readonly name: boolean;` field declaration and on exported `check*` function names. The only exemptions are discriminated-union tag fields already covered by `discriminated-unions-over-null.mdc` (`occupied`, `ok` — e.g. `{ ok: true } | { ok: false; message: string }`); everything else needs `is`.
 
 ## Allowed non-`get` verbs
 

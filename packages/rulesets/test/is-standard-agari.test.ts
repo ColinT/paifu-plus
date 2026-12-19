@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MeldKind, MeldedTileOrigin } from '@paifu/game-protocol';
+import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
-import { defaultChiitoitsuMode, OriginalSeat, type PlayerState } from '@paifu/riichi-core';
+import { OriginalSeat, type PlayerState } from '@paifu/riichi-core';
+import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
 import { isStandardAgari } from '../src/draw-discard/agari/is-standard-agari.js';
+import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 
 function player(concealedTileIds: readonly TileId[]): PlayerState {
   return {
@@ -14,12 +16,15 @@ function player(concealedTileIds: readonly TileId[]): PlayerState {
     melds: [],
     discards: [],
     lastDrawnTile: concealedTileIds[concealedTileIds.length - 1] ?? null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   };
+}
+
+function contextForWin(
+  playerState: PlayerState,
+  options: { readonly isTsumo: boolean; readonly winningTileId: TileId },
+) {
+  return createAgariYakuContext(playerState, options);
 }
 
 describe('isStandardAgari', () => {
@@ -40,7 +45,15 @@ describe('isStandardAgari', () => {
       TileId.HonorEast,
       TileId.HonorEast,
     ];
-    expect(isStandardAgari(player(tiles), null, defaultChiitoitsuMode())).toBe(true);
+    expect(
+      isStandardAgari(
+        drawDiscardDemoRuleset,
+        contextForWin(player(tiles), {
+          isTsumo: true,
+          winningTileId: tiles[tiles.length - 1]!,
+        }),
+      ),
+    ).toBe(true);
   });
 
   it('accepts ron when the called tile completes the hand', () => {
@@ -59,7 +72,12 @@ describe('isStandardAgari', () => {
       TileId.Sou7,
       TileId.HonorEast,
     ];
-    expect(isStandardAgari(player(tiles), TileId.HonorEast, defaultChiitoitsuMode())).toBe(true);
+    expect(
+      isStandardAgari(
+        drawDiscardDemoRuleset,
+        contextForWin(player(tiles), { isTsumo: false, winningTileId: TileId.HonorEast }),
+      ),
+    ).toBe(true);
   });
 
   it('rejects one tile short of agari', () => {
@@ -78,7 +96,12 @@ describe('isStandardAgari', () => {
       TileId.Sou7,
       TileId.HonorEast,
     ];
-    expect(isStandardAgari(player(tiles), null, defaultChiitoitsuMode())).toBe(false);
+    expect(
+      isStandardAgari(
+        drawDiscardDemoRuleset,
+        contextForWin(player(tiles), { isTsumo: true, winningTileId: TileId.HonorEast }),
+      ),
+    ).toBe(false);
   });
 
   it('accepts ron with one open meld when the called tile is not in concealed', () => {
@@ -96,7 +119,6 @@ describe('isStandardAgari', () => {
         TileId.Man8,
         TileId.Pin5,
       ],
-      isMenzen: false,
       melds: [
         {
           kind: MeldKind.Pon,
@@ -108,6 +130,11 @@ describe('isStandardAgari', () => {
         },
       ],
     };
-    expect(isStandardAgari(south, TileId.Pin5, defaultChiitoitsuMode())).toBe(true);
+    expect(
+      isStandardAgari(
+        drawDiscardDemoRuleset,
+        contextForWin(south, { isTsumo: false, winningTileId: TileId.Pin5 }),
+      ),
+    ).toBe(true);
   });
 });

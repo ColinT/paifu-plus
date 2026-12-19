@@ -16,6 +16,7 @@ import { OriginalSeat } from './original-seat.js';
 import type { ConcealedTileWire } from './concealed-tile-wire.js';
 import { parseConcealedTileWire } from './concealed-tile-wire.js';
 import { parseWireTileIdInCatalog, type TileCatalogMembership } from './parse-tile-id.js';
+import { PlayerRiichiDeclaration } from './player-riichi-declaration.js';
 
 /** One seated player on `match_snapshot`. */
 export type Player = {
@@ -23,7 +24,7 @@ export type Player = {
   readonly playerId: string;
   readonly displayName: string;
   readonly score: number;
-  readonly isRiichi: boolean;
+  readonly riichiDeclaration: PlayerRiichiDeclaration;
   readonly melds: readonly Meld[];
   readonly discards: readonly { readonly tileId: TileId; readonly isTsumogiri: boolean }[];
   readonly concealedCount: number;
@@ -43,7 +44,11 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
     playerId: parseStringOrThrow(record['playerId'], 'player.playerId must be a string'),
     displayName: parseStringOrThrow(record['displayName'], 'player.displayName must be a string'),
     score: parseNumberOrThrow(record['score'], 'player.score must be a number'),
-    isRiichi: parseBooleanOrThrow(record['isRiichi'], 'player.isRiichi must be a boolean'),
+    riichiDeclaration: parseStringFromEnumOrThrow(
+      record['riichiDeclaration'],
+      PlayerRiichiDeclaration,
+      `player.riichiDeclaration must be one of: ${stringEnumAllowedList(PlayerRiichiDeclaration)}`,
+    ),
     melds: parsePlayerMelds(record['melds'], catalog, tileIdsAllowed),
     discards: parseDiscardPond(record['discards'], catalog, tileIdsAllowed),
     concealedCount: parseNumberOrThrow(

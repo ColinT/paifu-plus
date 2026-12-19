@@ -13,7 +13,7 @@ import { gameActionFromWire, originalSeatFromCompassIndex } from '@paifu/riichi-
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import {
-  appendKyokuLogEvents,
+  getActiveHandWithKyokuLogEvents,
   finishHandIfEnded,
   resetHumanReadyAfterHand,
   runMatchAutomation,
@@ -235,7 +235,7 @@ export class LobbyRoom {
       this.rejectAction(connectionId, applied.error);
       return;
     }
-    this.activeHand = appendKyokuLogEvents(this.activeHand, applied.events);
+    this.activeHand = getActiveHandWithKyokuLogEvents(this.activeHand, applied.events);
     this.finishHandIfNeeded();
     this.matchRevision += 1;
     this.broadcastAll();

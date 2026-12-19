@@ -8,7 +8,7 @@ import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 import { runCpuDiscardTurns } from './run-cpu-discard-turns.js';
 
-export function appendKyokuLogEvents(
+export function getActiveHandWithKyokuLogEvents(
   activeHand: ActiveHandState,
   events: readonly KyokuEvent[],
 ): ActiveHandState {
@@ -124,7 +124,7 @@ export async function runMatchAutomation(options: {
       return activeHand.record;
     },
     appendEvents: (events) => {
-      options.setActiveHand(appendKyokuLogEvents(options.getActiveHand(), events));
+      options.setActiveHand(getActiveHandWithKyokuLogEvents(options.getActiveHand(), events));
     },
     onCpuActionApplied: options.onCpuActionApplied,
   });

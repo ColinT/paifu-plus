@@ -72,6 +72,7 @@ export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mod
 export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 export { HandEndKind } from './hand-end-kind.js';
 export { Yaku } from './yaku.js';
+export { getYakuRomanizedName } from './get-yaku-romanized-name.js';
 export { Wind } from './wind.js';
 export {
   WINDS_IN_COMPASS_SEAT_ORDER,
@@ -110,6 +111,7 @@ export {
   type LatestDiscardOrCallLocation,
 } from './parse-kyoku.js';
 export { parsePlayer } from './parse-player.js';
+export { PlayerRiichiDeclaration, isPlayerInRiichi } from './player-riichi-declaration.js';
 
 export { encodeJson } from './encode-json.js';
 

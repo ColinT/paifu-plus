@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { GameActionKind, KyokuTurnPhase, MeldedTileOrigin } from '@paifu/game-protocol';
+import {
+  GameActionKind,
+  KyokuTurnPhase,
+  MeldedTileOrigin,
+  PlayerRiichiDeclaration,
+} from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import {
   createKyokuPlayers,
   createWall,
-  defaultChiitoitsuMode,
   OpenCallTilePlacementMode,
   OriginalSeat,
   type KyokuState,
@@ -424,11 +428,7 @@ function createClaimWindowFixture(options: {
     melds: [],
     discards: [],
     lastDrawnTile: null,
-    isRiichi: false,
-    isOpenRiichi: false,
-    isRiichiDeclaredThisTurn: false,
-    isIppatsu: false,
-    isMenzen: true,
+    riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   players[options.discarder].discards.push({ tileId: options.calledTileId, isTsumogiri: false });
   players[OriginalSeat.South].concealedTileIds = [...options.southConcealedTileIds];
@@ -436,7 +436,7 @@ function createClaimWindowFixture(options: {
 
   const base: KyokuState = {
     tileCatalog: drawDiscardDemoRuleset.tileset.catalog,
-    chiitoitsuMode: defaultChiitoitsuMode(),
+    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,
@@ -454,6 +454,8 @@ function createClaimWindowFixture(options: {
     claimPasses: new Set(),
     claimWindowCalls: new Map(),
     pendingClaims: [],
+    riichiDeclaredThisTurnOriginalSeat: null,
+    ippatsuEligibleOriginalSeat: null,
     phase: KyokuTurnPhase.Discard,
     turnOriginalSeat: options.discarder,
   };
