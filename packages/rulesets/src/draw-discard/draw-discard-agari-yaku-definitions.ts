@@ -1,26 +1,26 @@
 import { Yaku } from '@paifu/game-protocol';
 import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
-import { isAllSimplesYaku } from './yaku/is-all-simples-yaku.js';
-import { isAllTripletsYaku } from './yaku/is-all-triplets-yaku.js';
+import { isBakazeYaku } from './yaku/is-bakaze-yaku.js';
 import { isChantaYaku } from './yaku/is-chanta-yaku.js';
-import { isClosedTsumoAgariShape } from './yaku/is-closed-tsumo-yaku.js';
-import { isDragonTripletYaku } from './yaku/is-dragon-triplet-yaku.js';
-import { isFullFlushYaku } from './yaku/is-full-flush-yaku.js';
-import { isHalfFlushYaku } from './yaku/is-half-flush-yaku.js';
+import { isChiitoitsuYaku } from './yaku/is-chiitoitsu-yaku.js';
+import { isChinitsuYaku } from './yaku/is-chinitsu-yaku.js';
+import { isHonitsuYaku } from './yaku/is-honitsu-yaku.js';
 import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
 import { isIppatsuYaku } from './yaku/is-ippatsu-yaku.js';
+import { isIttsuuYaku } from './yaku/is-ittsuu-yaku.js';
+import { isJikazeYaku } from './yaku/is-jikaze-yaku.js';
 import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
 import { isKokushiMusouYaku } from './yaku/is-kokushi-musou-yaku.js';
-import { isMixedTripleSequenceYaku } from './yaku/is-mixed-triple-sequence-yaku.js';
+import { isMenzenTsumoYaku } from './yaku/is-menzen-tsumo-yaku.js';
 import { isPinfuYaku } from './yaku/is-pinfu-yaku.js';
-import { isPrevalentWindYaku } from './yaku/is-prevalent-wind-yaku.js';
 import { isRiichiYaku } from './yaku/is-riichi-yaku.js';
 import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
-import { isSeatWindYaku } from './yaku/is-seat-wind-yaku.js';
-import { isSevenPairsYaku } from './yaku/is-seven-pairs-yaku.js';
-import { isStraightYaku } from './yaku/is-straight-yaku.js';
-import { isThreeConcealedTripletsYaku } from './yaku/is-three-concealed-triplets-yaku.js';
-import { isTripleTripletsYaku } from './yaku/is-triple-triplets-yaku.js';
+import { isSanankouYaku } from './yaku/is-sanankou-yaku.js';
+import { isSangenYaku } from './yaku/is-sangen-yaku.js';
+import { isSanshokuDoujunYaku } from './yaku/is-sanshoku-doujun-yaku.js';
+import { isSanshokuDoukouYaku } from './yaku/is-sanshoku-doukou-yaku.js';
+import { isTanyaoYaku } from './yaku/is-tanyao-yaku.js';
+import { isToitoiYaku } from './yaku/is-toitoi-yaku.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
 export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
@@ -32,7 +32,7 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.SevenPairs,
-    checker: isSevenPairsYaku,
+    checker: isChiitoitsuYaku,
     closedHan: 2,
     openHan: 0,
   },
@@ -44,13 +44,13 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.FullFlush,
-    checker: isFullFlushYaku,
+    checker: isChinitsuYaku,
     closedHan: 6,
     openHan: 5,
   },
   {
     yaku: Yaku.HalfFlush,
-    checker: isHalfFlushYaku,
+    checker: isHonitsuYaku,
     closedHan: 3,
     openHan: 2,
   },
@@ -74,31 +74,31 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.Straight,
-    checker: isStraightYaku,
+    checker: isIttsuuYaku,
     closedHan: 2,
     openHan: 1,
   },
   {
     yaku: Yaku.MixedTripleSequence,
-    checker: isMixedTripleSequenceYaku,
+    checker: isSanshokuDoujunYaku,
     closedHan: 2,
     openHan: 1,
   },
   {
     yaku: Yaku.TripleTriplets,
-    checker: isTripleTripletsYaku,
+    checker: isSanshokuDoukouYaku,
     closedHan: 2,
     openHan: 2,
   },
   {
     yaku: Yaku.AllTriplets,
-    checker: isAllTripletsYaku,
+    checker: isToitoiYaku,
     closedHan: 2,
     openHan: 2,
   },
   {
     yaku: Yaku.ThreeConcealedTriplets,
-    checker: isThreeConcealedTripletsYaku,
+    checker: isSanankouYaku,
     closedHan: 2,
     openHan: 0,
   },
@@ -110,19 +110,19 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.DragonTriplet,
-    checker: isDragonTripletYaku,
+    checker: isSangenYaku,
     closedHan: 1,
     openHan: 1,
   },
   {
     yaku: Yaku.SeatWind,
-    checker: isSeatWindYaku,
+    checker: isJikazeYaku,
     closedHan: 1,
     openHan: 1,
   },
   {
     yaku: Yaku.PrevalentWind,
-    checker: isPrevalentWindYaku,
+    checker: isBakazeYaku,
     closedHan: 1,
     openHan: 1,
   },
@@ -140,13 +140,13 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.ClosedTsumo,
-    checker: isClosedTsumoAgariShape,
+    checker: isMenzenTsumoYaku,
     closedHan: 1,
     openHan: 0,
   },
   {
     yaku: Yaku.AllSimples,
-    checker: isAllSimplesYaku,
+    checker: isTanyaoYaku,
     closedHan: 1,
     openHan: 1,
   },

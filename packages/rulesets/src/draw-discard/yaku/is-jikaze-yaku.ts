@@ -1,4 +1,4 @@
-import { getRoundWindForRoundIndex } from '@paifu/game-protocol';
+import { getSeatWindForOriginalSeat } from '@paifu/game-protocol';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { doesStandardInterpretationHaveTripletOfTileId } from '../agari/does-standard-interpretation-have-triplet-of-tile-id.js';
@@ -6,7 +6,7 @@ import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
-export function isPrevalentWindYaku(
+export function isJikazeYaku(
   interpretation: AgariInterpretation,
   _ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
@@ -14,9 +14,12 @@ export function isPrevalentWindYaku(
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  const roundWind = getRoundWindForRoundIndex(context.round);
+  const seatWind = getSeatWindForOriginalSeat(
+    context.winnerOriginalSeat,
+    context.dealerOriginalSeat,
+  );
   return doesStandardInterpretationHaveTripletOfTileId(
     interpretation,
-    getHonorTileIdForWind(roundWind),
+    getHonorTileIdForWind(seatWind),
   );
 }

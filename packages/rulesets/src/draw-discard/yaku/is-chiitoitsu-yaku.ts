@@ -6,7 +6,7 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 
 const AGARI_SEVEN_PAIRS_COUNT = 7;
 
-export function isSevenPairsYaku(
+export function isChiitoitsuYaku(
   interpretation: AgariInterpretation,
   ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,

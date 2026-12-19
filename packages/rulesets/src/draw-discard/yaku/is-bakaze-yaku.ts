@@ -1,25 +1,22 @@
-import { TileId } from '@paifu/tiles';
+import { getRoundWindForRoundIndex } from '@paifu/game-protocol';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { doesStandardInterpretationHaveTripletOfTileId } from '../agari/does-standard-interpretation-have-triplet-of-tile-id.js';
+import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
-const DRAGON_CANONICAL_TRIPLET_TILE_IDS: readonly TileId[] = [
-  TileId.HonorHaku,
-  TileId.HonorHatsu,
-  TileId.HonorChun,
-];
-
-export function isDragonTripletYaku(
+export function isBakazeYaku(
   interpretation: AgariInterpretation,
   _ruleset: DrawDiscardRuleset,
-  _context: AgariYakuContext,
+  context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  return DRAGON_CANONICAL_TRIPLET_TILE_IDS.some((tileId) =>
-    doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId),
+  const roundWind = getRoundWindForRoundIndex(context.round);
+  return doesStandardInterpretationHaveTripletOfTileId(
+    interpretation,
+    getHonorTileIdForWind(roundWind),
   );
 }

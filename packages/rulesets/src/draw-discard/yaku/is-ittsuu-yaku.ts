@@ -1,20 +1,16 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import { isSimpleAgariTile } from '../agari/agari-tile-sets.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
+import { isIttsuuYakuForStandardInterpretation } from '../agari/get-standard-interpretation-sequence-starts.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
-export function isAllSimplesYaku(
+export function isIttsuuYaku(
   interpretation: AgariInterpretation,
   _ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
-  if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
+  if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  const handTileIds = interpretation.agariHandTileIds;
-  if (handTileIds.length === 0) {
-    return false;
-  }
-  return handTileIds.every((tileId) => isSimpleAgariTile(tileId));
+  return isIttsuuYakuForStandardInterpretation(interpretation);
 }

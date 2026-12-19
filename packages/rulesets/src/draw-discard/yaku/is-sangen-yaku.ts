@@ -1,25 +1,25 @@
-import { getSeatWindForOriginalSeat } from '@paifu/game-protocol';
+import { TileId } from '@paifu/tiles';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { doesStandardInterpretationHaveTripletOfTileId } from '../agari/does-standard-interpretation-have-triplet-of-tile-id.js';
-import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
-export function isSeatWindYaku(
+const DRAGON_CANONICAL_TRIPLET_TILE_IDS: readonly TileId[] = [
+  TileId.HonorHaku,
+  TileId.HonorHatsu,
+  TileId.HonorChun,
+];
+
+export function isSangenYaku(
   interpretation: AgariInterpretation,
   _ruleset: DrawDiscardRuleset,
-  context: AgariYakuContext,
+  _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  const seatWind = getSeatWindForOriginalSeat(
-    context.winnerOriginalSeat,
-    context.dealerOriginalSeat,
-  );
-  return doesStandardInterpretationHaveTripletOfTileId(
-    interpretation,
-    getHonorTileIdForWind(seatWind),
+  return DRAGON_CANONICAL_TRIPLET_TILE_IDS.some((tileId) =>
+    doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId),
   );
 }

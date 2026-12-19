@@ -31,7 +31,7 @@ function getSequenceStartCanonicalTileIdsForSuit(
   return starts;
 }
 
-export function isStraightSequenceYakuForStandardInterpretation(
+export function isIttsuuYakuForStandardInterpretation(
   interpretation: StandardAgariInterpretation,
 ): boolean {
   for (const suit of getNumberedSuitsInOrder()) {
@@ -54,7 +54,7 @@ export function isStraightSequenceYakuForStandardInterpretation(
   return false;
 }
 
-export function isMixedTripleSequenceYakuForStandardInterpretation(
+export function isSanshokuDoujunYakuForStandardInterpretation(
   interpretation: StandardAgariInterpretation,
 ): boolean {
   const suitsInOrder = getNumberedSuitsInOrder();
@@ -79,7 +79,7 @@ export function isMixedTripleSequenceYakuForStandardInterpretation(
   return false;
 }
 
-export function isTripleTripletsYakuForStandardInterpretation(
+export function isSanshokuDoukouYakuForStandardInterpretation(
   interpretation: StandardAgariInterpretation,
 ): boolean {
   const suitsInOrder = getNumberedSuitsInOrder();

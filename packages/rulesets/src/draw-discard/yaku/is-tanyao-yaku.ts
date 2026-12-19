@@ -1,10 +1,10 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
+import { isSimpleAgariTile } from '../agari/agari-tile-sets.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { isFullFlushForAgariHandTileIds } from '../agari/is-full-or-half-flush-for-agari-hand-tile-ids.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
-export function isFullFlushYaku(
+export function isTanyaoYaku(
   interpretation: AgariInterpretation,
   _ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
@@ -12,5 +12,9 @@ export function isFullFlushYaku(
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
     return false;
   }
-  return isFullFlushForAgariHandTileIds(interpretation.agariHandTileIds);
+  const handTileIds = interpretation.agariHandTileIds;
+  if (handTileIds.length === 0) {
+    return false;
+  }
+  return handTileIds.every((tileId) => isSimpleAgariTile(tileId));
 }

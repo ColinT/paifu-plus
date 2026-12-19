@@ -4,7 +4,7 @@ import { isHonorAgariTile } from './agari-tile-sets.js';
 import { getNumberedSuitForCanonicalTileId } from './get-numbered-suit-for-canonical-tile-id.js';
 import type { NumberedSuit } from './numbered-suit.js';
 
-export function isFullFlushForAgariHandTileIds(handTileIds: readonly TileId[]): boolean {
+export function isChinitsuForAgariHandTileIds(handTileIds: readonly TileId[]): boolean {
   let flushSuit: NumberedSuit | null = null;
   for (const tileId of handTileIds) {
     const canonicalTileId = getAgariCanonicalTileId(tileId);
@@ -24,7 +24,7 @@ export function isFullFlushForAgariHandTileIds(handTileIds: readonly TileId[]): 
   return flushSuit !== null;
 }
 
-export function isHalfFlushForAgariHandTileIds(handTileIds: readonly TileId[]): boolean {
+export function isHonitsuForAgariHandTileIds(handTileIds: readonly TileId[]): boolean {
   let flushSuit: NumberedSuit | null = null;
   let hasHonor = false;
   for (const tileId of handTileIds) {
