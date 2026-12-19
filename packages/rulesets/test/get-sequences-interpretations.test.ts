@@ -4,7 +4,7 @@ import { TileId } from '@paifu/tiles';
 import { getSequencesInterpretations } from '../src/draw-discard/agari/get-sequences-interpretations.js';
 import { HandTileExposure } from '../src/draw-discard/agari/hand-tile.js';
 import { getPairs } from '../src/draw-discard/agari/get-pairs.js';
-import { isRyanpeikouYakuForHandTiles } from '../src/draw-discard/yaku/is-ryanpeikou-yaku.js';
+import { isRyanpeikouYaku } from '../src/draw-discard/yaku/is-ryanpeikou-yaku.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -39,6 +39,6 @@ describe('getSequencesInterpretations', () => {
       drawDiscardDemoRuleset,
     );
     expect(interpretations.some((interpretation) => interpretation.length === 4)).toBe(true);
-    expect(isRyanpeikouYakuForHandTiles(handTiles, drawDiscardDemoRuleset)).toBe(true);
+    expect(isRyanpeikouYaku(handTiles, drawDiscardDemoRuleset)).toBe(true);
   });
 });

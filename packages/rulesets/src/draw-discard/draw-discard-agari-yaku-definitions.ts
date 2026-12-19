@@ -5,7 +5,7 @@ import { isChantaYaku } from './yaku/is-chanta-yaku.js';
 import { isClosedTsumoAgariShape } from './yaku/is-closed-tsumo-yaku.js';
 import { isIipeikouYaku } from './yaku/is-iipeikou-yaku.js';
 import { isJunchanYaku } from './yaku/is-junchan-yaku.js';
-import { isRyanpeikouYaku } from './yaku/is-ryanpeikou-yaku.js';
+import { isRyanpeikouYakuForAgariInterpretation } from './yaku/is-ryanpeikou-yaku-for-agari-interpretation.js';
 import { isSevenPairsYaku } from './yaku/is-seven-pairs-yaku.js';
 import { isKokushiMusouYakuForAgariInterpretation } from './yaku/is-kokushi-musou-yaku-for-agari-interpretation.js';
 
@@ -25,7 +25,7 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
   },
   {
     yaku: Yaku.Ryanpeikou,
-    checker: isRyanpeikouYaku,
+    checker: isRyanpeikouYakuForAgariInterpretation,
     closedHan: 3,
     openHan: 0,
   },

@@ -17,7 +17,7 @@ function getTileCounts(tileIds: readonly TileId[]): Map<TileId, number> {
   return counts;
 }
 
-function subtractSequenceTripleFromCounts(
+function getTileCountsAfterRemovingSequenceTriple(
   counts: Map<TileId, number>,
   sequence: DrawDiscardChiSequenceTriple,
 ): Map<TileId, number> | null {
@@ -76,6 +76,13 @@ function getChiSequenceTriplesForNumberedSuit(
   return chiSequences.filter((sequence) => isCanonicalTileIdInNumberedSuit(sequence[0], suit));
 }
 
+export function getAllUniqueSequences(
+  suitedTiles: readonly TileId[],
+  chiSequences: readonly DrawDiscardChiSequenceTriple[],
+): readonly DrawDiscardChiSequenceTriple[] {
+  return getAllUniqueSequencesPresentInCounts(getTileCounts(suitedTiles), chiSequences);
+}
+
 function getAllUniqueSequencesPresentInCounts(
   counts: Map<TileId, number>,
   chiSequences: readonly DrawDiscardChiSequenceTriple[],
@@ -83,7 +90,7 @@ function getAllUniqueSequencesPresentInCounts(
   const presentSequences: DrawDiscardChiSequenceTriple[] = [];
   const seenKeys = new Set<string>();
   for (const sequence of chiSequences) {
-    if (subtractSequenceTripleFromCounts(counts, sequence) === null) {
+    if (getTileCountsAfterRemovingSequenceTriple(counts, sequence) === null) {
       continue;
     }
     const key = getSequenceTripleKey(sequence);
@@ -122,7 +129,7 @@ function getSequenceInterpretationsForSuitedTileCounts(
   const seenInterpretationKeys = new Set<string>();
 
   for (const sequence of presentSequences) {
-    const nextCounts = subtractSequenceTripleFromCounts(suitedTileCounts, sequence);
+    const nextCounts = getTileCountsAfterRemovingSequenceTriple(suitedTileCounts, sequence);
     if (nextCounts === null) {
       continue;
     }
@@ -144,7 +151,7 @@ function getSequenceInterpretationsForSuitedTileCounts(
   return interpretations;
 }
 
-function combineSequenceInterpretationsAcrossSuits(
+function getCombinedSequenceInterpretationsAcrossSuits(
   suitInterpretations: readonly (readonly (readonly DrawDiscardChiSequenceTriple[])[])[],
 ): readonly (readonly DrawDiscardChiSequenceTriple[])[] {
   let combined: (readonly DrawDiscardChiSequenceTriple[])[] = [[]];
@@ -195,6 +202,6 @@ export function getSequencesInterpretations(
   }
 
   return getUniqueSequenceInterpretations(
-    combineSequenceInterpretationsAcrossSuits(suitInterpretations),
+    getCombinedSequenceInterpretationsAcrossSuits(suitInterpretations),
   );
 }
