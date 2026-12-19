@@ -29,6 +29,7 @@
     "check:no-numeric-enums": "node scripts/check-no-numeric-enums.mjs",
     "check:naming": "node scripts/check-naming-conventions.mjs",
     "check:no-numeric-tile-id-index": "node scripts/check-no-numeric-tile-id-index.mjs",
+    "check:static": "npm run format:check && npm run check:editorconfig && npm run check:naming && npm run check:no-string-unions && npm run check:no-numeric-enums && npm run check:no-numeric-tile-id-index",
     "smoke:game-server": "node scripts/smoke-game-server.mjs",
     "prepare": "husky"
   },

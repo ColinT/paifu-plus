@@ -17,7 +17,10 @@ export type AgariYakuContext = {
   readonly isIppatsuLive: boolean;
 };
 
-export type AgariYakuWinCompletion = Pick<AgariYakuContext, 'isTsumo' | 'winningTileId'>;
+export type AgariYakuWinCompletion = {
+  readonly isTsumo: boolean;
+  readonly winningTileId: TileId;
+};
 
 export function createAgariYakuContextFromKyoku(
   kyoku: KyokuState,
