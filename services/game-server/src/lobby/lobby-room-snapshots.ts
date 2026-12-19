@@ -54,6 +54,7 @@ export function getLobbySeatBindings(
   });
 }
 
+/** One {@link buildMatchSnapshotFromRecord} per recipient — legal actions stay per viewer seat. */
 export function broadcastMatchSnapshots(options: {
   readonly roomId: string;
   readonly ruleset: GameRulesetRegistration;

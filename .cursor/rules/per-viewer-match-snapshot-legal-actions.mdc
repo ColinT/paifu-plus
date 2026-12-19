@@ -1,0 +1,19 @@
+# Per-viewer match snapshot legal actions
+
+`match_snapshot` **`hand.legalActions`** is **only** what the **recipient seat** may do. It must never list another seat’s options (kakan, ankan, riichi discards, claim-window pon/chi/ron, etc.).
+
+## Do
+
+- Build snapshots with `buildMatchSnapshotFromRecord(..., viewerOriginalSeat, ...)` and send **one JSON payload per connected human** (`broadcastMatchSnapshots` in `lobby-room-snapshots.ts`).
+- Compute legality with `matchEngine.legalTileActions(record, viewerOriginalSeat, ruleset)` inside snapshot build — not `legalTileActionsBySeat` on the wire.
+- Reject inbound `game_action` on the server via `applyPlayerAction` for the **sender’s seat only** (client UI may filter against its own snapshot; authority is server replay).
+
+## Do not
+
+- Broadcast a single shared `MatchSnapshot` that includes legal actions for multiple seats.
+- Put per-seat legal action maps on `@paifu/game-protocol` wire types.
+- Infer opponent hidden choices from snapshot fields (`ClaimWindowKind` and other `KyokuState` fields stay server/replay-only; not in `toKyoku`).
+
+`hand.kind: absent` when `viewerOriginalSeat` is null (no seated hand / legal list for that connection).
+
+Complements `discriminated-unions-over-null.mdc` (`MatchSnapshotHand` per viewer).
