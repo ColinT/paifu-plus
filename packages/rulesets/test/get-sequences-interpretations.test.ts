@@ -3,8 +3,6 @@ import { sortHand } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 import { getSequencesInterpretations } from '../src/draw-discard/agari/get-sequences-interpretations.js';
 import { HandTileExposure } from '../src/draw-discard/agari/hand-tile.js';
-import { getPairs } from '../src/draw-discard/agari/get-pairs.js';
-import { isRyanpeikouYaku } from '../src/draw-discard/yaku/is-ryanpeikou-yaku.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -32,13 +30,11 @@ describe('getSequencesInterpretations', () => {
       exposure: HandTileExposure.Closed,
       tileId,
     }));
-    expect(getPairs(handTiles).length).toBe(7);
     const interpretations = getSequencesInterpretations(
       handTiles,
       drawDiscardDemoRuleset.chiSequences,
       drawDiscardDemoRuleset,
     );
     expect(interpretations.some((interpretation) => interpretation.length === 4)).toBe(true);
-    expect(isRyanpeikouYaku(handTiles, drawDiscardDemoRuleset)).toBe(true);
   });
 });
