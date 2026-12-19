@@ -25,6 +25,21 @@ import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-
 
 function buildTsumoReadyState(): KyokuState {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const eastOpenPon = [
+    {
+      kind: MeldKind.Pon,
+      tiles: [
+        { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+        { origin: MeldedTileOrigin.FromHand, tileId: TileId.HonorEast },
+        {
+          origin: MeldedTileOrigin.FromDiscard,
+          tileId: TileId.HonorEast,
+          isTsumogiri: false,
+          fromOriginalSeat: OriginalSeat.South,
+        },
+      ],
+    },
+  ] as const;
   const concealed = sortHand(catalog, [
     TileId.Man2,
     TileId.Man2,
@@ -37,9 +52,6 @@ function buildTsumoReadyState(): KyokuState {
     TileId.Pin3,
     TileId.Sou7,
     TileId.Sou7,
-    TileId.Sou7,
-    TileId.HonorEast,
-    TileId.HonorEast,
   ]);
   const players = createKyokuPlayers((originalSeat) => ({
     originalSeat,
@@ -47,15 +59,14 @@ function buildTsumoReadyState(): KyokuState {
     displayName: '',
     score: 25_000,
     concealedTileIds: originalSeat === OriginalSeat.East ? concealed : [],
-    melds: [],
+    melds: originalSeat === OriginalSeat.East ? [...eastOpenPon] : [],
     discards: [],
-    lastDrawnTile:
-      originalSeat === OriginalSeat.East ? (concealed[concealed.length - 1] ?? null) : null,
+    lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.Sou7 : null,
     isRiichi: false,
     isOpenRiichi: false,
     isRiichiDeclaredThisTurn: false,
     isIppatsu: false,
-    isMenzen: true,
+    isMenzen: originalSeat !== OriginalSeat.East,
   }));
   return {
     tileCatalog: catalog,
@@ -93,8 +104,8 @@ describe('draw-discard wins', () => {
     }
     expect(ended.handEnd.kind).toBe(HandEndKind.Tsumo);
     expect(ended.handEnd.scoreText).toBe('40符3飜2600点∀');
-    expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(true);
     expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.AllTriplets)).toBe(true);
+    expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(false);
     expect(ended.handEnd.yaku.length).toBeGreaterThan(0);
     expect(ended.handEnd.scoreDeltas.reduce((sum, delta) => sum + delta, 0)).toBe(0);
   });
