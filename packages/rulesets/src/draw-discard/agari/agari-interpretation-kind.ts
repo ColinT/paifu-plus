@@ -1,5 +1,5 @@
 export enum AgariInterpretationKind {
-  ThirteenOrphans = 'thirteen_orphans',
-  SevenPairs = 'seven_pairs',
+  ThirteenOrphans = 'kokushi_musou',
+  SevenPairs = 'chiitoitsu',
   Standard = 'standard',
 }

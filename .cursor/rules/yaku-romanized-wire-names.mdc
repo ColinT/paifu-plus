@@ -1,0 +1,24 @@
+---
+description: Yaku wire ids and labels use romanized Japanese (romaji), not English glosses
+alwaysApply: true
+---
+
+# Yaku romanized wire names
+
+**Wire and JSON** identify scoring yaku with **`Yaku`** string enum values from `@paifu/game-protocol` (`handEnd.yaku[].yaku`). Values are **romanized Japanese** in **snake_case** (e.g. `tanyao`, `kokushi_musou`, `menzen_tsumo`, `sanshoku_doujun`) — not English descriptions (`all_simples`, `thirteen_orphans`, `closed_tsumo`).
+
+## Do
+
+- Add new members to `packages/game-protocol/src/yaku.ts` with romaji wire values; keep TypeScript member names in PascalCase English for code clarity.
+- Parse inbound yaku only via `parseStringFromEnumOrThrow(..., Yaku, ...)`.
+- Present yaku in UI by indexing a `Record<Yaku, string>` or `getYakuRomanizedName(yaku)` — do not invent parallel English slug tables.
+
+## Do not
+
+- Use English phrase wire ids for yaku (`full_flush`, `dragon_triplet`, `mixed_triple_sequence`, …).
+- Parse or branch on `yaku` enum string payloads (`split`, `startsWith`, deriving han/names from the slug).
+- Put kanji or kana on the wire for `Yaku` ids (display localization may use kanji elsewhere; wire stays romaji).
+
+**Yakuhai family:** `sangen` (dragon triplet), `jikaze` (seat wind), `bakaze` (prevalent wind).
+
+Complements `no-parse-enum-string-values.mdc` and `enum-closed-sets-not-string-arrays.mdc`.
