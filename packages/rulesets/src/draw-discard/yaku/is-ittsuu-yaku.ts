@@ -1,8 +1,66 @@
+import type { TileId } from '@paifu/tiles';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
-import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import { isIttsuuYakuForStandardInterpretation } from '../agari/get-standard-interpretation-sequence-starts.js';
+import type {
+  AgariInterpretation,
+  StandardAgariInterpretation,
+} from '../agari/agari-interpretation.js';
+import { getAgariCanonicalTileId } from '../agari/agari-canonical-tile-id.js';
+import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
+import { getNumberedSuitForCanonicalTileId } from '../agari/get-numbered-suit-for-canonical-tile-id.js';
+import {
+  getCanonicalTileIdsForNumberedSuit,
+  getNumberedSuitsInOrder,
+  type NumberedSuit,
+} from '../agari/numbered-suit.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
+
+export function getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
+  interpretation: StandardAgariInterpretation,
+  suit: NumberedSuit,
+): ReadonlySet<TileId> {
+  const starts = new Set<TileId>();
+  for (const group of [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups]) {
+    if (group.kind !== AgariMeldGroupKind.Sequence) {
+      continue;
+    }
+    const startTileId = group.tileIds[0];
+    if (startTileId === undefined) {
+      continue;
+    }
+    const canonicalStartTileId = getAgariCanonicalTileId(startTileId);
+    if (getNumberedSuitForCanonicalTileId(canonicalStartTileId) === suit) {
+      starts.add(canonicalStartTileId);
+    }
+  }
+  return starts;
+}
+
+function isIttsuuShapeOnStandardInterpretation(
+  interpretation: StandardAgariInterpretation,
+): boolean {
+  for (const suit of getNumberedSuitsInOrder()) {
+    const suitSequence = getCanonicalTileIdsForNumberedSuit(suit);
+    const starts = getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
+      interpretation,
+      suit,
+    );
+    const lowStart = suitSequence[0];
+    const midStart = suitSequence[3];
+    const highStart = suitSequence[6];
+    if (
+      lowStart !== undefined &&
+      midStart !== undefined &&
+      highStart !== undefined &&
+      starts.has(lowStart) &&
+      starts.has(midStart) &&
+      starts.has(highStart)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export function isIttsuuYaku(
   interpretation: AgariInterpretation,
@@ -12,5 +70,5 @@ export function isIttsuuYaku(
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  return isIttsuuYakuForStandardInterpretation(interpretation);
+  return isIttsuuShapeOnStandardInterpretation(interpretation);
 }

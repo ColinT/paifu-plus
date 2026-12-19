@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Yaku } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
-import { isChuurenPoutouForAgariHandTileIds } from '../src/draw-discard/agari/is-chuuren-poutou-for-agari-hand-tile-ids.js';
+import { isChuurenPoutouForHandTileIds } from '../src/draw-discard/yaku/is-chuuren-poutou-yaku.js';
 import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
@@ -37,7 +37,7 @@ function yakuForEastConcealed(
   );
 }
 
-describe('isChuurenPoutouForAgariHandTileIds', () => {
+describe('isChuurenPoutouForHandTileIds', () => {
   it('accepts a closed man nine-gates hand', () => {
     const hand = [
       TileId.Man1,
@@ -55,7 +55,7 @@ describe('isChuurenPoutouForAgariHandTileIds', () => {
       TileId.Man9,
       TileId.Man5,
     ];
-    expect(isChuurenPoutouForAgariHandTileIds(hand)).toBe(true);
+    expect(isChuurenPoutouForHandTileIds(hand)).toBe(true);
   });
 });
 
