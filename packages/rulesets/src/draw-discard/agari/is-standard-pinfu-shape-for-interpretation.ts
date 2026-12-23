@@ -4,10 +4,7 @@ import { isMenzenAgariInterpretation } from './is-menzen-agari-interpretation.js
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import { isYakuhaiPairTileIdForContext } from './is-yakuhai-pair-tile-id-for-context.js';
 
-/**
- * Menzen four-sequence pinfu shape — wait type not refined ({@link getFuForStandardInterpretation}
- * assumes ryanmen until interpretations carry wait metadata).
- */
+/** Menzen four-sequence shape; ryanmen wait is checked in {@link isPinfuYaku}. */
 export function isStandardPinfuShapeForInterpretation(
   interpretation: StandardAgariInterpretation,
   context: AgariYakuContext,

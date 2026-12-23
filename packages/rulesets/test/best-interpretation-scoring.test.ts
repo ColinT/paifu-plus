@@ -125,7 +125,7 @@ describe('getBestWinningAgariOutcome', () => {
     expect(
       outcome.yaku.every((line) => line.yaku === Yaku.ThirteenOrphans || line.yaku === Yaku.Dora),
     ).toBe(true);
-    expect(outcome.scoreText.startsWith('役満')).toBe(true);
+    expect(outcome.scoreText.startsWith('Yakuman')).toBe(true);
   });
 
   it('scores only yakuman yaku lines when kokushi also qualifies for situational han', () => {

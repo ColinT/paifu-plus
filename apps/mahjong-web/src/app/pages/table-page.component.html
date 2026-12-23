@@ -82,20 +82,112 @@
 
           @if (handEnd.kind === handEndKind.Tsumo || handEnd.kind === handEndKind.Ron) {
             <p class="hand-end-score-text">
+              {{ getDisplayNameForOriginalSeat(handEnd.winner) }}
+              @if (handEnd.kind === handEndKind.Tsumo) {
+                <span> · Tsumo</span>
+              } @else {
+                <span> · Ron</span>
+              }
+            </p>
+            <p class="hand-end-score-text">
               {{ handEnd.scoreText }} · {{ handEnd.han }} han · {{ handEnd.fu }} fu
             </p>
             <ul class="hand-end-yaku">
               @for (line of handEnd.yaku; track line.yaku) {
-                <li>{{ getYakuRomanizedName(line.yaku) }} ({{ line.han }})</li>
+                <li>{{ getYakuEnglishDisplayName(line.yaku) }} ({{ line.han }})</li>
               }
             </ul>
+            @if (getEndedKyokuDoraIndicatorTileIds().length > 0) {
+              <section class="hand-end-section" aria-label="Dora indicators">
+                <h3>Dora</h3>
+                <div class="hand-end-indicator-tiles">
+                  @for (
+                    indicatorTileId of getEndedKyokuDoraIndicatorTileIds();
+                    track indicatorTileId
+                  ) {
+                    <span class="claim-tile">
+                      <span
+                        class="claim-tile-face"
+                        [style.background-image]="
+                          'url(' + getTileFaceImageUrl(indicatorTileId) + '), url(/tiles/front.svg)'
+                        "
+                      ></span>
+                    </span>
+                  }
+                </div>
+              </section>
+            }
+            @if (getEndedKyokuUraIndicatorTileIds().length > 0) {
+              <section class="hand-end-section" aria-label="Ura dora indicators">
+                <h3>Ura dora</h3>
+                <div class="hand-end-indicator-tiles">
+                  @for (
+                    indicatorTileId of getEndedKyokuUraIndicatorTileIds();
+                    track indicatorTileId
+                  ) {
+                    <span class="claim-tile">
+                      <span
+                        class="claim-tile-face"
+                        [style.background-image]="
+                          'url(' + getTileFaceImageUrl(indicatorTileId) + '), url(/tiles/front.svg)'
+                        "
+                      ></span>
+                    </span>
+                  }
+                </div>
+              </section>
+            }
+            @for (reveal of getHandEndWinReveals(); track reveal.originalSeat) {
+              <section class="hand-end-section" aria-label="Winning hand">
+                <h3>{{ getDisplayNameForOriginalSeat(reveal.originalSeat) }}</h3>
+                <div class="hand-end-win-hand">
+                  @for (tileId of reveal.concealedTileIds; track $index) {
+                    <span
+                      class="claim-tile"
+                      [class.hand-end-win-tile]="tileId === reveal.winningTileId"
+                    >
+                      <span
+                        class="claim-tile-face"
+                        [style.background-image]="
+                          'url(' + getTileFaceImageUrl(tileId) + '), url(/tiles/front.svg)'
+                        "
+                      ></span>
+                    </span>
+                  }
+                  @for (meld of reveal.melds; track $index) {
+                    <span class="hand-end-meld">
+                      @for (meldedTile of meld.tiles; track $index) {
+                        @if (getShownTileIdForHandEndMeldedTile(meldedTile); as meldTileId) {
+                          <span
+                            class="claim-tile"
+                            [class.claim-tile-rotated]="
+                              meldedTile.origin === meldedTileOrigin.FromDiscard
+                            "
+                            [class.hand-end-win-tile]="meldTileId === reveal.winningTileId"
+                          >
+                            <span
+                              class="claim-tile-face"
+                              [style.background-image]="
+                                'url(' +
+                                getTileFaceImageUrl(meldTileId) +
+                                '), url(/tiles/front.svg)'
+                              "
+                            ></span>
+                          </span>
+                        }
+                      }
+                    </span>
+                  }
+                </div>
+              </section>
+            }
           } @else {
-            <p class="hand-end-score-text">Ryuukyoku (exhaustive draw)</p>
+            <p class="hand-end-score-text">Exhaustive draw</p>
             @if (handEnd.tenpaiSeats.length > 0) {
               <p class="hand-end-tenpai">
                 Tenpai:
                 @for (tenpaiSeat of handEnd.tenpaiSeats; track tenpaiSeat; let last = $last) {
-                  {{ getHandEndPaymentPartyLabel(tenpaiSeat) }}
+                  {{ getDisplayNameForOriginalSeat(tenpaiSeat) }}
                   @if (!last) {
                     <span>, </span>
                   }
@@ -110,9 +202,9 @@
               @for (payment of handEnd.payments; track $index) {
                 <li>
                   <span class="payment-kind">{{ getHandEndPaymentKindLabel(payment.kind) }}</span>
-                  {{ getHandEndPaymentPartyLabel(payment.from) }}
+                  {{ getHandEndPaymentPartyDisplayLabel(payment.from) }}
                   →
-                  {{ getHandEndPaymentPartyLabel(payment.to) }}
+                  {{ getHandEndPaymentPartyDisplayLabel(payment.to) }}
                   <span class="payment-points">{{ payment.points }}</span>
                 </li>
               }
@@ -120,9 +212,9 @@
                 @for (payment of review.matchEndPayments; track $index) {
                   <li>
                     <span class="payment-kind">{{ getHandEndPaymentKindLabel(payment.kind) }}</span>
-                    {{ getHandEndPaymentPartyLabel(payment.from) }}
+                    {{ getHandEndPaymentPartyDisplayLabel(payment.from) }}
                     →
-                    {{ getHandEndPaymentPartyLabel(payment.to) }}
+                    {{ getHandEndPaymentPartyDisplayLabel(payment.to) }}
                     <span class="payment-points">{{ payment.points }}</span>
                   </li>
                 }
@@ -135,7 +227,12 @@
             <ul class="hand-end-net">
               @for (seat of occupiedSnapshotSeats(); track seat.player.originalSeat) {
                 <li>
-                  <span>{{ seat.player.displayName }}</span>
+                  <span class="net-name">{{ seat.player.displayName }}</span>
+                  <span class="net-before">{{
+                    formatScorePoints(
+                      getSeatScoreBeforeForOriginalSeat(seat.player.originalSeat, seat.player.score)
+                    )
+                  }}</span>
                   <span
                     class="net-delta"
                     [class.net-delta-positive]="
@@ -149,7 +246,7 @@
                       formatScoreDelta(getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat))
                     }}
                   </span>
-                  <span class="net-total">{{ seat.player.score }}</span>
+                  <span class="net-total">{{ formatScorePoints(seat.player.score) }}</span>
                 </li>
               }
             </ul>

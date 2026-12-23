@@ -48,12 +48,7 @@ function getFuForInterpretation(
     case AgariInterpretationKind.SevenPairs:
       return FU_FOR_CHIITOITSU;
     case AgariInterpretationKind.Standard:
-      return getFuForStandardInterpretation(
-        kyoku,
-        winnerOriginalSeat,
-        interpretation,
-        context.isTsumo,
-      );
+      return getFuForStandardInterpretation(kyoku, winnerOriginalSeat, interpretation, context);
   }
 }
 

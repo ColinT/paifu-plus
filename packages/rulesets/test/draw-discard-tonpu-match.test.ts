@@ -90,6 +90,7 @@ const ronHandEnd = (winner: OriginalSeat, loser: OriginalSeat): HandEndSummary =
   fu: 30,
   scoreText: '1,000',
   yaku: [],
+  winReveals: [],
 });
 
 describe('tonpu match progression', () => {

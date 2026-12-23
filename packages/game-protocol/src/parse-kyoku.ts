@@ -96,6 +96,8 @@ export type Kyoku =
   | (KyokuBase & {
       readonly phase: KyokuTurnPhase.Ended;
       readonly handEnd: HandEnd;
+      /** Empty unless a riichi winner revealed ura dora this hand. */
+      readonly uraIndicatorTileIds: readonly TileId[];
     });
 
 function parseKyokuBase(
@@ -220,6 +222,7 @@ function rejectFieldIfPresent(record: Record<string, unknown>, field: string, ph
 export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku {
   const record = parseRecordOrThrow(raw, 'snapshot.kyoku must be an object');
   const base = parseKyokuBase(record, catalog);
+  const tileIdsAllowed = stringEnumAllowedList(TileId);
   const phase = parseStringFromEnumOrThrow(
     record['phase'],
     KyokuTurnPhase,
@@ -310,6 +313,11 @@ export function parseKyoku(raw: unknown, catalog: TileCatalogMembership): Kyoku 
         ...base,
         phase,
         handEnd: parseHandEndInCatalog(record['handEnd'], catalog),
+        uraIndicatorTileIds: parseKyokuDoraIndicatorTileIds(
+          record['uraIndicatorTileIds'] ?? [],
+          catalog,
+          tileIdsAllowed,
+        ),
       };
     default: {
       const _exhaustive: never = phase;

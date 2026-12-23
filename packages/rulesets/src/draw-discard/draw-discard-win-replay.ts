@@ -17,6 +17,10 @@ import {
 } from './draw-discard-riichi-replay.js';
 import { getScoreDeltasFromHandEndPayments } from './scoring/get-agari-hand-end-payments.js';
 import { isPlayerInTileFuriten } from './is-player-in-tile-furiten.js';
+import {
+  getHandEndWinRevealsForRon,
+  getHandEndWinRevealsForTsumo,
+} from './get-hand-end-win-reveals.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
 
 export function isPlayerAgariOnTsumo(kyoku: KyokuState, winnerOriginalSeat: OriginalSeat): boolean {
@@ -82,6 +86,7 @@ function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSumm
     fu: scoring.fu,
     scoreText: scoring.scoreText,
     yaku: scoring.yaku,
+    winReveals: getHandEndWinRevealsForTsumo(state, winner, winningTileId),
   };
 }
 
@@ -109,6 +114,7 @@ function buildRonHandEnd(
     fu: scoring.fu,
     scoreText: scoring.scoreText,
     yaku: scoring.yaku,
+    winReveals: getHandEndWinRevealsForRon(state, winner, lastDiscard.tileId, []),
   };
 }
 

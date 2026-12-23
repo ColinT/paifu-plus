@@ -49,8 +49,8 @@ $claim-tile-height: 44px;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  max-width: 28rem;
-  max-height: min(90%, 36rem);
+  max-width: 36rem;
+  max-height: min(92%, 42rem);
   padding: 1.25rem 1.35rem;
   overflow: auto;
   border-radius: 0.5rem;
@@ -128,9 +128,45 @@ $claim-tile-height: 44px;
   color: #e88a8a;
 }
 
+.net-name {
+  flex: 1 1 6rem;
+  min-width: 5rem;
+}
+
+.net-before,
 .net-total {
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+.net-before {
+  opacity: 0.65;
+}
+
+.net-total {
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.hand-end-indicator-tiles,
+.hand-end-win-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  align-items: flex-end;
+}
+
+.hand-end-meld {
+  display: inline-flex;
+  gap: 0.15rem;
+  margin-left: 0.35rem;
+}
+
+.hand-end-win-tile {
+  outline: 2px solid #f4d35e;
+  outline-offset: 1px;
+  border-radius: 0.15rem;
 }
 
 .hand-end-dismiss {

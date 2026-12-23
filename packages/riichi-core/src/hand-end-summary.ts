@@ -2,6 +2,7 @@ import {
   HandEndKind,
   type HandEnd,
   type HandEndPayment,
+  type HandEndWinReveal,
   type HandEndYakuLine,
 } from '@paifu/game-protocol';
 import type { OriginalSeat } from './seats/original-seat.js';
@@ -27,13 +28,18 @@ export type HandEndRonWinnerSummary = {
   readonly winningTileId: TileId;
 } & HandEndWinScoring;
 
+export type HandEndWinWithReveal = {
+  readonly winReveals: readonly HandEndWinReveal[];
+};
+
 export type HandEndSummary =
   | ({
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
       readonly winningTileId: TileId;
     } & HandEndWinScoring &
-      HandEndSettlement)
+      HandEndSettlement &
+      HandEndWinWithReveal)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
@@ -41,7 +47,8 @@ export type HandEndSummary =
       readonly winningTileId: TileId;
       readonly additionalRonWinners?: readonly HandEndRonWinnerSummary[];
     } & HandEndWinScoring &
-      HandEndSettlement)
+      HandEndSettlement &
+      HandEndWinWithReveal)
   | ({
       readonly kind: HandEndKind.Ryuukyoku;
       readonly tenpaiSeats: readonly OriginalSeat[];
@@ -66,6 +73,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
         yaku: handEnd.yaku,
+        winReveals: [...handEnd.winReveals],
         ...settlement,
       };
     case HandEndKind.Ron:
@@ -78,6 +86,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
         yaku: handEnd.yaku,
+        winReveals: [...handEnd.winReveals],
         additionalRonWinners: handEnd.additionalRonWinners?.map((extra) => ({
           winner: extra.winner,
           losingSeat: extra.loser,

@@ -1,0 +1,21 @@
+# English hand-end and scoring display (wire)
+
+User-facing scoring copy on the match wire and in **mahjong-web** hand-end UI must be **English only** — no kanji, kana, or Japanese punctuation in display strings.
+
+## Applies to
+
+- `handEnd.scoreText` and `handEnd.*.scoreText` (ron extras)
+- Limit names composed into score text (`getLimitBase` / `getScoreText` in rulesets)
+- Yaku **labels** shown in the client (`getYakuEnglishDisplayName`) — not the `Yaku` enum wire ids (those stay romanized snake_case per `yaku-romanized-wire-names.mdc`)
+
+## Do
+
+- Use ASCII English phrases: `Mangan`, `4 han 30 fu`, `All triplets`, `Closed tsumo`, `7,000 all`, etc.
+- Add or extend `Record<Yaku, string>` English display tables in `@paifu/game-protocol` for UI.
+
+## Do not
+
+- Emit Japanese fu/han/limit strings on the wire (`満貫`, `符`, `飜`, `役満`, …).
+- Show romaji slug tables (`menzen_tsumo`, `tanyao`) as the primary yaku label in hand-end UI when an English display name exists.
+
+Complements `yaku-romanized-wire-names.mdc` (enum ids) and `no-parse-enum-string-values.mdc`.

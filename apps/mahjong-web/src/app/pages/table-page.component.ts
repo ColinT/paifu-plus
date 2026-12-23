@@ -12,10 +12,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   GameActionKind,
   HandEndKind,
-  KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
-  getYakuRomanizedName,
+  getYakuEnglishDisplayName,
+  HandEndPaymentParticipant,
+  MeldedTileOrigin,
+  KyokuTurnPhase,
+  type HandEndPaymentParty,
+  type HandEndWinReveal,
   type OriginalSeat,
   type GameAction,
   type GameActionMeldTile,
@@ -29,7 +33,7 @@ import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
 import { getHandEndPaymentKindLabel } from '../core/get-hand-end-payment-kind-label';
-import { getHandEndPaymentPartyLabel } from '../core/get-hand-end-payment-party-label';
+import { getShownTileIdForHandEndMeldedTile } from '../core/get-shown-tile-id-for-hand-end-melded-tile';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
 
@@ -67,8 +71,9 @@ export class TablePageComponent implements AfterViewInit {
 
   protected readonly handEndKind = HandEndKind;
   protected readonly getHandEndPaymentKindLabel = getHandEndPaymentKindLabel;
-  protected readonly getHandEndPaymentPartyLabel = getHandEndPaymentPartyLabel;
-  protected readonly getYakuRomanizedName = getYakuRomanizedName;
+  protected readonly meldedTileOrigin = MeldedTileOrigin;
+  protected readonly getYakuEnglishDisplayName = getYakuEnglishDisplayName;
+  protected readonly getShownTileIdForHandEndMeldedTile = getShownTileIdForHandEndMeldedTile;
 
   readonly handEndReview = computed(() => this.shownMatchSnapshot()?.handEndReview);
 
@@ -113,6 +118,55 @@ export class TablePageComponent implements AfterViewInit {
       return `+${delta}`;
     }
     return String(delta);
+  }
+
+  formatScorePoints(score: number): string {
+    return score.toLocaleString('en-US');
+  }
+
+  getDisplayNameForOriginalSeat(originalSeat: OriginalSeat): string {
+    const seat = this.occupiedSnapshotSeats().find(
+      (entry) => entry.player.originalSeat === originalSeat,
+    );
+    return seat?.player.displayName ?? originalSeat;
+  }
+
+  getHandEndPaymentPartyDisplayLabel(party: HandEndPaymentParty): string {
+    if (party === HandEndPaymentParticipant.Bank) {
+      return 'Table';
+    }
+    return this.getDisplayNameForOriginalSeat(party);
+  }
+
+  getSeatScoreBeforeForOriginalSeat(originalSeat: OriginalSeat, scoreAfter: number): number {
+    return scoreAfter - this.getSeatScoreDeltaForOriginalSeat(originalSeat);
+  }
+
+  getEndedKyokuDoraIndicatorTileIds(): readonly TileId[] {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Ended) {
+      return [];
+    }
+    return matchHand.kyoku.doraIndicatorTileIds;
+  }
+
+  getEndedKyokuUraIndicatorTileIds(): readonly TileId[] {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Ended) {
+      return [];
+    }
+    return matchHand.kyoku.uraIndicatorTileIds;
+  }
+
+  getHandEndWinReveals(): readonly HandEndWinReveal[] {
+    const handEnd = this.endedHandEnd();
+    if (
+      handEnd === undefined ||
+      (handEnd.kind !== HandEndKind.Tsumo && handEnd.kind !== HandEndKind.Ron)
+    ) {
+      return [];
+    }
+    return handEnd.winReveals;
   }
 
   getSeatScoreDeltaForOriginalSeat(originalSeat: OriginalSeat): number {

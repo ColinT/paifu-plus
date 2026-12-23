@@ -17,6 +17,12 @@ import {
   parseWireTileIdInCatalog,
   type TileCatalogMembership,
 } from './parse-tile-id.js';
+import {
+  parseHandEndWinRevealsInCatalog,
+  type HandEndWinReveal,
+} from './parse-hand-end-win-reveal.js';
+
+export type { HandEndWinReveal } from './parse-hand-end-win-reveal.js';
 
 export type HandEndYakuLine = {
   readonly yaku: Yaku;
@@ -35,6 +41,10 @@ export type HandEndWin = {
   readonly yaku: readonly HandEndYakuLine[];
 };
 
+export type HandEndWinWithReveal = HandEndWin & {
+  readonly winReveals: readonly HandEndWinReveal[];
+};
+
 export type HandEndRonWinner = HandEndWin & {
   readonly winner: OriginalSeat;
   readonly losingSeat: OriginalSeat;
@@ -46,7 +56,7 @@ export type HandEnd =
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
       readonly winningTileId: TileId;
-    } & HandEndWin &
+    } & HandEndWinWithReveal &
       HandEndSettlement)
   | ({
       readonly kind: HandEndKind.Ron;
@@ -55,7 +65,7 @@ export type HandEnd =
       readonly winningTileId: TileId;
       /** Additional simultaneous ron winners on the same discard. */
       readonly additionalRonWinners?: readonly HandEndRonWinner[];
-    } & HandEndWin &
+    } & HandEndWinWithReveal &
       HandEndSettlement)
   | ({
       readonly kind: HandEndKind.Ryuukyoku;
@@ -82,7 +92,11 @@ type ParseWinningTileId = (
   notInCatalogErrorMessage: (tileId: TileId) => string,
 ) => TileId;
 
-function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId): HandEnd {
+function parseHandEndCore(
+  raw: unknown,
+  parseWinningTileId: ParseWinningTileId,
+  catalog: TileCatalogMembership | undefined,
+): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -110,6 +124,10 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYaku(record['yaku']),
+        winReveals:
+          catalog === undefined
+            ? []
+            : parseHandEndWinRevealsInCatalog(record['winReveals'], catalog),
         ...settlement,
       };
     case HandEndKind.Ron: {
@@ -138,6 +156,10 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
         fu: primary.fu,
         scoreText: primary.scoreText,
         yaku: primary.yaku,
+        winReveals:
+          catalog === undefined
+            ? []
+            : parseHandEndWinRevealsInCatalog(record['winReveals'], catalog),
         additionalRonWinners,
         ...settlement,
       };
@@ -167,15 +189,26 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
 
 /** Standalone `handEnd` JSON: global {@link TileId} on winning tiles. */
 export function parseHandEnd(raw: unknown): HandEnd {
-  return parseHandEndCore(raw, (tileRaw, invalidTileIdErrorMessage, _notInCatalogErrorMessage) =>
-    parseWireTileId(tileRaw, invalidTileIdErrorMessage),
+  return parseHandEndCore(
+    raw,
+    (tileRaw, invalidTileIdErrorMessage, _notInCatalogErrorMessage) =>
+      parseWireTileId(tileRaw, invalidTileIdErrorMessage),
+    undefined,
   );
 }
 
 /** `handEnd` inside `match_snapshot` kyoku: winning tiles must be in the match catalog. */
 export function parseHandEndInCatalog(raw: unknown, catalog: TileCatalogMembership): HandEnd {
-  return parseHandEndCore(raw, (tileRaw, invalidTileIdErrorMessage, notInCatalogErrorMessage) =>
-    parseWireTileIdInCatalog(tileRaw, catalog, invalidTileIdErrorMessage, notInCatalogErrorMessage),
+  return parseHandEndCore(
+    raw,
+    (tileRaw, invalidTileIdErrorMessage, notInCatalogErrorMessage) =>
+      parseWireTileIdInCatalog(
+        tileRaw,
+        catalog,
+        invalidTileIdErrorMessage,
+        notInCatalogErrorMessage,
+      ),
+    catalog,
   );
 }
 
