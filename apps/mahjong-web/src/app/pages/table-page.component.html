@@ -67,6 +67,94 @@
       }
     </div>
   }
+  @if (showHandEndOverlay(); as _overlay) {
+    @if (endedHandEnd(); as handEnd) {
+      <div
+        class="hand-end-overlay"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="isMatchEndOverlay() ? 'Match results' : 'Hand results'"
+      >
+        <div class="hand-end-overlay-panel">
+          <h2 class="hand-end-title">
+            {{ isMatchEndOverlay() ? 'Match over' : 'Hand over' }}
+          </h2>
+
+          @if (handEnd.kind === handEndKind.Tsumo || handEnd.kind === handEndKind.Ron) {
+            <p class="hand-end-score-text">
+              {{ handEnd.scoreText }} · {{ handEnd.han }} han · {{ handEnd.fu }} fu
+            </p>
+            <ul class="hand-end-yaku">
+              @for (line of handEnd.yaku; track line.yaku) {
+                <li>{{ getYakuRomanizedName(line.yaku) }} ({{ line.han }})</li>
+              }
+            </ul>
+          } @else {
+            <p class="hand-end-score-text">Ryuukyoku (exhaustive draw)</p>
+          }
+
+          <section class="hand-end-section" aria-label="Payments">
+            <h3>Payments</h3>
+            <ul class="hand-end-payments">
+              @for (payment of handEnd.payments; track $index) {
+                <li>
+                  <span class="payment-kind">{{ getHandEndPaymentKindLabel(payment.kind) }}</span>
+                  {{ getHandEndPaymentPartyLabel(payment.from) }}
+                  →
+                  {{ getHandEndPaymentPartyLabel(payment.to) }}
+                  <span class="payment-points">{{ payment.points }}</span>
+                </li>
+              }
+              @if (handEndReview(); as review) {
+                @for (payment of review.matchEndPayments; track $index) {
+                  <li>
+                    <span class="payment-kind">{{ getHandEndPaymentKindLabel(payment.kind) }}</span>
+                    {{ getHandEndPaymentPartyLabel(payment.from) }}
+                    →
+                    {{ getHandEndPaymentPartyLabel(payment.to) }}
+                    <span class="payment-points">{{ payment.points }}</span>
+                  </li>
+                }
+              }
+            </ul>
+          </section>
+
+          <section class="hand-end-section" aria-label="Net score changes">
+            <h3>Net</h3>
+            <ul class="hand-end-net">
+              @for (seat of occupiedSnapshotSeats(); track seat.player.originalSeat) {
+                <li>
+                  <span>{{ seat.player.displayName }}</span>
+                  <span
+                    class="net-delta"
+                    [class.net-delta-positive]="
+                      getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat) > 0
+                    "
+                    [class.net-delta-negative]="
+                      getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat) < 0
+                    "
+                  >
+                    {{
+                      formatScoreDelta(getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat))
+                    }}
+                  </span>
+                  <span class="net-total">{{ seat.player.score }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+
+          @if (hasSelfDismissedHandEnd()) {
+            <p class="hand-end-waiting">Waiting for other players…</p>
+          } @else {
+            <button type="button" class="hand-end-dismiss" (click)="onDismissHandEnd()">
+              {{ isMatchEndOverlay() ? 'Continue to room' : 'Continue' }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
   <ng-template #meldPreviewSlotTemplate let-slot>
     @if (slot.kind === meldPreviewSlotKind.Single) {
       <span class="claim-tile" [class.claim-tile-rotated]="slot.tile.isCalledTile">

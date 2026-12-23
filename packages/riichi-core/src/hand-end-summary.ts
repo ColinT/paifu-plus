@@ -1,8 +1,18 @@
-import { HandEndKind, type HandEnd, type HandEndYakuLine } from '@paifu/game-protocol';
+import {
+  HandEndKind,
+  type HandEnd,
+  type HandEndPayment,
+  type HandEndYakuLine,
+} from '@paifu/game-protocol';
 import type { OriginalSeat } from './seats/original-seat.js';
 import type { TileId } from '@paifu/tiles';
 
 export type { HandEndYakuLine } from '@paifu/game-protocol';
+
+export type HandEndSettlement = {
+  readonly scoreDeltas: readonly [number, number, number, number];
+  readonly payments: readonly HandEndPayment[];
+};
 
 export type HandEndWinScoring = {
   readonly han: number;
@@ -22,23 +32,30 @@ export type HandEndSummary =
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
       readonly winningTileId: TileId;
-      readonly scoreDeltas: readonly [number, number, number, number];
-    } & HandEndWinScoring)
+    } & HandEndWinScoring &
+      HandEndSettlement)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
       readonly loser: OriginalSeat;
       readonly winningTileId: TileId;
-      readonly scoreDeltas: readonly [number, number, number, number];
       readonly additionalRonWinners?: readonly HandEndRonWinnerSummary[];
-    } & HandEndWinScoring)
-  | {
+    } & HandEndWinScoring &
+      HandEndSettlement)
+  | ({
       readonly kind: HandEndKind.Ryuukyoku;
-      readonly scoreDeltas: readonly [number, number, number, number];
       readonly tenpaiSeats: readonly OriginalSeat[];
-    };
+    } & HandEndSettlement);
+
+function toHandEndSettlement(handEnd: HandEndSettlement): HandEndSettlement {
+  return {
+    scoreDeltas: [...handEnd.scoreDeltas] as [number, number, number, number],
+    payments: [...handEnd.payments],
+  };
+}
 
 export function toHandEnd(handEnd: HandEndSummary): HandEnd {
+  const settlement = toHandEndSettlement(handEnd);
   switch (handEnd.kind) {
     case HandEndKind.Tsumo:
       return {
@@ -49,6 +66,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
         yaku: handEnd.yaku,
+        ...settlement,
       };
     case HandEndKind.Ron:
       return {
@@ -69,8 +87,13 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
           scoreText: extra.scoreText,
           yaku: extra.yaku,
         })),
+        ...settlement,
       };
     case HandEndKind.Ryuukyoku:
-      return { kind: HandEndKind.Ryuukyoku, tenpaiSeats: [...handEnd.tenpaiSeats] };
+      return {
+        kind: HandEndKind.Ryuukyoku,
+        tenpaiSeats: [...handEnd.tenpaiSeats],
+        ...settlement,
+      };
   }
 }

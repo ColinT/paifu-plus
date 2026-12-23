@@ -12,9 +12,10 @@ import { createAgariYakuContextFromKyoku } from './agari/agari-yaku-context.js';
 import { isStandardAgari } from './agari/is-standard-agari.js';
 import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
 import {
-  getRiichiStickPaymentScoreDeltas,
+  getHandEndPaymentsWithRiichiDeposits,
   revertPendingRiichiDeclaration,
 } from './draw-discard-riichi-replay.js';
+import { getScoreDeltasFromHandEndPayments } from './scoring/get-agari-hand-end-payments.js';
 import { isPlayerInTileFuriten } from './is-player-in-tile-furiten.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
 
@@ -70,11 +71,13 @@ function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSumm
     { isTsumo: true, winningTileId },
     null,
   );
+  const payments = getHandEndPaymentsWithRiichiDeposits(state, scoring.payments);
   return {
     kind: HandEndKind.Tsumo,
     winner,
     winningTileId,
-    scoreDeltas: getRiichiStickPaymentScoreDeltas(state, scoring.scoreDeltas),
+    payments,
+    scoreDeltas: getScoreDeltasFromHandEndPayments(payments),
     han: scoring.han,
     fu: scoring.fu,
     scoreText: scoring.scoreText,
@@ -94,12 +97,14 @@ function buildRonHandEnd(
     { isTsumo: false, winningTileId: lastDiscard.tileId },
     lastDiscard.seat,
   );
+  const payments = getHandEndPaymentsWithRiichiDeposits(state, scoring.payments);
   return {
     kind: HandEndKind.Ron,
     winner,
     loser: lastDiscard.seat,
     winningTileId: lastDiscard.tileId,
-    scoreDeltas: getRiichiStickPaymentScoreDeltas(state, scoring.scoreDeltas),
+    payments,
+    scoreDeltas: getScoreDeltasFromHandEndPayments(payments),
     han: scoring.han,
     fu: scoring.fu,
     scoreText: scoring.scoreText,

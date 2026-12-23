@@ -103,6 +103,10 @@ export class GameRoomSessionService {
     this.sendRoomMessage({ type: ClientMessageType.StartMatch });
   }
 
+  dismissHandEnd(): void {
+    this.sendRoomMessage({ type: ClientMessageType.DismissHandEnd });
+  }
+
   readonly isRiichiArmed = signal(false);
 
   setRiichiArmed(isArmed: boolean): void {
@@ -393,7 +397,8 @@ export class GameRoomSessionService {
       | { type: ClientMessageType.AssignCpu; seat: number }
       | { type: ClientMessageType.UnassignCpu; seat: number }
       | { type: ClientMessageType.KickPlayer; seat: number }
-      | { type: ClientMessageType.StartMatch },
+      | { type: ClientMessageType.StartMatch }
+      | { type: ClientMessageType.DismissHandEnd },
   ): void {
     const roomId = getLinkedRoomId(this.roomLink());
     if (!this.socket || roomId === undefined) return;

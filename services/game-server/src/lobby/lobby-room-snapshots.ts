@@ -11,10 +11,12 @@ import {
   mapMatchSeatBindings,
   originalSeatFromCompassIndex,
 } from '@paifu/riichi-core';
-import type { MatchRecord, MatchSeatBindings } from '@paifu/riichi-core';
+import type { MatchSeatBindings } from '@paifu/riichi-core';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 import { SeatBindingKind } from './seat-binding-state.js';
+import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
+import { getHandEndReviewFromActiveHand } from './lobby-room-match.js';
 
 export type LobbyHumanProfile = {
   readonly playerId: string;
@@ -60,11 +62,16 @@ export function broadcastMatchSnapshots(options: {
   readonly ruleset: GameRulesetRegistration;
   readonly matchRevision: number;
   readonly gamePhase: MatchGamePhase;
-  readonly record: MatchRecord;
+  readonly activeHand: ActiveHandState;
   readonly slots: readonly SlotState[];
   readonly getHumanProfile: (connectionId: string) => LobbyHumanProfile | undefined;
   readonly recipients: Iterable<MatchSnapshotRecipient>;
 }): void {
+  if (options.activeHand.kind !== ActiveHandKind.Present) {
+    return;
+  }
+  const record = options.activeHand.record;
+  const handEndReview = getHandEndReviewFromActiveHand(options.activeHand);
   const seatBindings = getLobbySeatBindings(options.slots, options.getHumanProfile);
   const matchRuleset = options.ruleset.matchRuleset;
   for (const recipient of options.recipients) {
@@ -73,9 +80,10 @@ export function broadcastMatchSnapshots(options: {
       options.matchRevision,
       options.gamePhase,
       seatBindings,
-      options.record,
+      record,
       originalSeatFromCompassIndex(recipient.seat),
       matchRuleset,
+      handEndReview,
     );
     const message = encodeJson({
       type: ServerMessageType.MatchSnapshot,

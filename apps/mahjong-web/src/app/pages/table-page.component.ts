@@ -11,19 +11,27 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   GameActionKind,
+  HandEndKind,
   KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
+  getYakuRomanizedName,
+  type OriginalSeat,
   type GameAction,
   type GameActionMeldTile,
+  type HandEnd,
   type MatchSnapshot,
   type MatchSnapshotHandShown,
+  type OccupiedSnapshotSeatState,
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
+import { getHandEndPaymentKindLabel } from '../core/get-hand-end-payment-kind-label';
+import { getHandEndPaymentPartyLabel } from '../core/get-hand-end-payment-party-label';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
+import { originalSeatOrdinal } from '@paifu/riichi-core';
 
 /** A slot in a meld-preview row: one tile, or (kakan only) the called tile with the added tile
  * layered on top of it — the same pairing the 3D table render places beside each other. */
@@ -56,6 +64,64 @@ export class TablePageComponent implements AfterViewInit {
   readonly tableCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('tableCanvas');
 
   readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
+
+  protected readonly handEndKind = HandEndKind;
+  protected readonly getHandEndPaymentKindLabel = getHandEndPaymentKindLabel;
+  protected readonly getHandEndPaymentPartyLabel = getHandEndPaymentPartyLabel;
+  protected readonly getYakuRomanizedName = getYakuRomanizedName;
+
+  readonly handEndReview = computed(() => this.shownMatchSnapshot()?.handEndReview);
+
+  readonly endedHandEnd = computed((): HandEnd | undefined => {
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Ended) {
+      return undefined;
+    }
+    return matchHand.kyoku.handEnd;
+  });
+
+  readonly occupiedSnapshotSeats = computed((): readonly OccupiedSnapshotSeatState[] => {
+    const snapshot = this.shownMatchSnapshot();
+    if (snapshot === undefined) {
+      return [];
+    }
+    return snapshot.seats.filter((seat): seat is OccupiedSnapshotSeatState => seat.occupied);
+  });
+
+  readonly showHandEndOverlay = computed(() => {
+    const link = this.room.roomLink();
+    return (
+      link.kind === RoomLinkKind.Linked &&
+      link.room.gamePhase === MatchGamePhase.HandEnd &&
+      this.endedHandEnd() !== undefined
+    );
+  });
+
+  readonly isMatchEndOverlay = computed(() => this.handEndReview()?.isMatchEnded === true);
+
+  hasSelfDismissedHandEnd(): boolean {
+    const review = this.handEndReview();
+    const selfSeat = this.shownMatchHand()?.selfOriginalSeat;
+    if (review === undefined || selfSeat === undefined) {
+      return false;
+    }
+    return review.dismissedOriginalSeats.includes(selfSeat);
+  }
+
+  formatScoreDelta(delta: number): string {
+    if (delta > 0) {
+      return `+${delta}`;
+    }
+    return String(delta);
+  }
+
+  getSeatScoreDeltaForOriginalSeat(originalSeat: OriginalSeat): number {
+    const handEnd = this.endedHandEnd();
+    if (handEnd === undefined) {
+      return 0;
+    }
+    return handEnd.scoreDeltas[originalSeatOrdinal(originalSeat)];
+  }
 
   readonly shownMatchSnapshot = computed((): MatchSnapshot | undefined => {
     const link = this.room.roomLink();
@@ -284,5 +350,9 @@ export class TablePageComponent implements AfterViewInit {
   onToggleRiichi(): void {
     this.room.setRiichiArmed(!this.room.isRiichiArmed());
     this.tableBridge.pushRoomLink(this.room.roomLink());
+  }
+
+  onDismissHandEnd(): void {
+    this.room.dismissHandEnd();
   }
 }

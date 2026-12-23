@@ -45,7 +45,8 @@ export class RoomPageComponent {
       if (
         link.kind === RoomLinkKind.Linked &&
         link.room.roomId === this.roomId &&
-        link.room.gamePhase === MatchGamePhase.Playing
+        (link.room.gamePhase === MatchGamePhase.Playing ||
+          link.room.gamePhase === MatchGamePhase.HandEnd)
       ) {
         void this.router.navigate(['/room', this.roomId, 'table']);
       }

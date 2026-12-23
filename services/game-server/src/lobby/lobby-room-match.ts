@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { KyokuTurnPhase, MatchGamePhase } from '@paifu/game-protocol';
+import { KyokuTurnPhase, MatchGamePhase, type OriginalSeat } from '@paifu/game-protocol';
 import { type GameRulesetRegistration } from '@paifu/rulesets';
-import type { KyokuEvent, MatchRecord, MatchRuleset, OriginalSeat } from '@paifu/riichi-core';
+import type { KyokuEvent, MatchRecord, MatchRuleset } from '@paifu/riichi-core';
 import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 import { FinishHandOutcomeKind } from './finish-hand-outcome-kind.js';
+import type { PendingAfterHandEnd } from './pending-after-hand-end.js';
 import { runCpuDiscardTurns } from './run-cpu-discard-turns.js';
 
 export function getActiveHandWithKyokuLogEvents(
@@ -23,6 +24,7 @@ export function getActiveHandWithKyokuLogEvents(
       ...record,
       kyokuLog: [...record.kyokuLog, ...events],
     },
+    pendingAfterHandEnd: activeHand.pendingAfterHandEnd,
   };
 }
 
@@ -56,21 +58,28 @@ export function startActiveHand(
 export type FinishHandOutcome =
   | { readonly kind: FinishHandOutcomeKind.Unchanged }
   | {
-      readonly kind: FinishHandOutcomeKind.MatchEnded;
+      readonly kind: FinishHandOutcomeKind.AwaitingDismiss;
       readonly activeHand: ActiveHandState;
       readonly gamePhaseAfterBroadcast: MatchGamePhase.HandEnd;
-    }
-  | {
-      readonly kind: FinishHandOutcomeKind.MatchContinuing;
-      readonly activeHand: ActiveHandState;
-      readonly gamePhaseAfterBroadcast: MatchGamePhase.Playing;
     };
+
+function getCpuDismissedOriginalSeats(slots: readonly SlotState[]): OriginalSeat[] {
+  const dismissed: OriginalSeat[] = [];
+  for (let chairIndex = 0; chairIndex < slots.length; chairIndex += 1) {
+    const slot = slots[chairIndex];
+    if (slot !== undefined && slot.kind === LobbySlotKind.Cpu) {
+      dismissed.push(originalSeatFromCompassIndex(chairIndex));
+    }
+  }
+  return dismissed;
+}
 
 export function finishHandIfEnded(
   activeHand: ActiveHandState,
   matchRuleset: MatchRuleset,
+  slots: readonly SlotState[],
 ): FinishHandOutcome {
-  if (activeHand.kind !== ActiveHandKind.Present) {
+  if (activeHand.kind !== ActiveHandKind.Present || activeHand.pendingAfterHandEnd !== undefined) {
     return { kind: FinishHandOutcomeKind.Unchanged };
   }
   const engine = matchRuleset.matchEngine;
@@ -84,24 +93,16 @@ export function finishHandIfEnded(
   if ('error' in ended) {
     throw new Error(ended.error);
   }
-  const nextKyokuLog = [...record.kyokuLog, ...ended.handEndEvents, ...ended.nextKyokuEvents];
-  if (ended.isMatchContinuing) {
-    return {
-      kind: FinishHandOutcomeKind.MatchContinuing,
-      gamePhaseAfterBroadcast: MatchGamePhase.Playing,
-      activeHand: {
-        kind: ActiveHandKind.Present,
-        record: {
-          ...record,
-          match: ended.match,
-          kyokuLog: nextKyokuLog,
-        },
-      },
-    };
-  }
+  const nextKyokuLog = [...record.kyokuLog, ...ended.handEndEvents];
+  const pendingAfterHandEnd: PendingAfterHandEnd = {
+    nextKyokuEvents: ended.nextKyokuEvents,
+    isMatchEnded: !ended.isMatchContinuing,
+    matchEndPayments: ended.matchEndPayments,
+    dismissedOriginalSeats: getCpuDismissedOriginalSeats(slots),
+  };
 
   return {
-    kind: FinishHandOutcomeKind.MatchEnded,
+    kind: FinishHandOutcomeKind.AwaitingDismiss,
     gamePhaseAfterBroadcast: MatchGamePhase.HandEnd,
     activeHand: {
       kind: ActiveHandKind.Present,
@@ -110,6 +111,79 @@ export function finishHandIfEnded(
         match: ended.match,
         kyokuLog: nextKyokuLog,
       },
+      pendingAfterHandEnd,
+    },
+  };
+}
+
+export function dismissHandEndForSeat(
+  activeHand: ActiveHandState,
+  originalSeat: OriginalSeat,
+): ActiveHandState {
+  if (activeHand.kind !== ActiveHandKind.Present || activeHand.pendingAfterHandEnd === undefined) {
+    return activeHand;
+  }
+  const pending = activeHand.pendingAfterHandEnd;
+  if (pending.dismissedOriginalSeats.includes(originalSeat)) {
+    return activeHand;
+  }
+  return {
+    ...activeHand,
+    pendingAfterHandEnd: {
+      ...pending,
+      dismissedOriginalSeats: [...pending.dismissedOriginalSeats, originalSeat],
+    },
+  };
+}
+
+export function getHumanOriginalSeatsAwaitingHandEndDismiss(
+  slots: readonly SlotState[],
+  dismissedOriginalSeats: readonly OriginalSeat[],
+): OriginalSeat[] {
+  const awaiting: OriginalSeat[] = [];
+  for (let chairIndex = 0; chairIndex < slots.length; chairIndex += 1) {
+    const slot = slots[chairIndex];
+    if (slot === undefined || slot.kind !== LobbySlotKind.Human) {
+      continue;
+    }
+    const originalSeat = originalSeatFromCompassIndex(chairIndex);
+    if (!dismissedOriginalSeats.includes(originalSeat)) {
+      awaiting.push(originalSeat);
+    }
+  }
+  return awaiting;
+}
+
+export function isHandEndDismissComplete(
+  slots: readonly SlotState[],
+  dismissedOriginalSeats: readonly OriginalSeat[],
+): boolean {
+  return getHumanOriginalSeatsAwaitingHandEndDismiss(slots, dismissedOriginalSeats).length === 0;
+}
+
+export function completeHandEndAfterDismiss(activeHand: ActiveHandState): {
+  readonly activeHand: ActiveHandState;
+  readonly isMatchEnded: boolean;
+} {
+  if (activeHand.kind !== ActiveHandKind.Present || activeHand.pendingAfterHandEnd === undefined) {
+    throw new Error('completeHandEndAfterDismiss without pending hand end');
+  }
+  const pending = activeHand.pendingAfterHandEnd;
+  const record: MatchRecord = {
+    ...activeHand.record,
+    kyokuLog: [...activeHand.record.kyokuLog, ...pending.nextKyokuEvents],
+  };
+  if (pending.isMatchEnded) {
+    return {
+      isMatchEnded: true,
+      activeHand: { kind: ActiveHandKind.Absent },
+    };
+  }
+  return {
+    isMatchEnded: false,
+    activeHand: {
+      kind: ActiveHandKind.Present,
+      record,
     },
   };
 }
@@ -150,4 +224,16 @@ export async function runMatchAutomation(options: {
     },
     onCpuActionApplied: options.onCpuActionApplied,
   });
+}
+
+export function getHandEndReviewFromActiveHand(activeHand: ActiveHandState) {
+  if (activeHand.kind !== ActiveHandKind.Present || activeHand.pendingAfterHandEnd === undefined) {
+    return undefined;
+  }
+  const pending = activeHand.pendingAfterHandEnd;
+  return {
+    isMatchEnded: pending.isMatchEnded,
+    matchEndPayments: pending.matchEndPayments,
+    dismissedOriginalSeats: pending.dismissedOriginalSeats,
+  };
 }

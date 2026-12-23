@@ -63,7 +63,7 @@ import {
   acceptPendingRiichiDeclaration,
   applyRiichiDeclaration,
   clearRiichiDeclaredThisTurnOnKyoku,
-  getRiichiStickPaymentScoreDeltas,
+  getRyuukyokuHandEndScoreFields,
   isLegalRiichiDeclaration,
   voidIppatsuIfDeclarerDiscards,
 } from './draw-discard-riichi-replay.js';
@@ -136,12 +136,14 @@ function stateFromDeal(
 }
 
 function endExhaustive(state: KyokuState): KyokuState {
+  const scoreFields = getRyuukyokuHandEndScoreFields(state);
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.Ended,
     handEnd: {
       kind: HandEndKind.Ryuukyoku,
-      scoreDeltas: getRiichiStickPaymentScoreDeltas(state, [0, 0, 0, 0]),
+      scoreDeltas: scoreFields.scoreDeltas,
+      payments: scoreFields.payments,
       tenpaiSeats: [],
     },
   };
@@ -344,12 +346,14 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
     }
     if (event.kind === KyokuEventKind.HandEnd) {
       if (state.phase !== KyokuTurnPhase.Ended) {
+        const scoreFields = getRyuukyokuHandEndScoreFields(state);
         state = {
           ...kyokuStateSharedFields(state),
           phase: KyokuTurnPhase.Ended,
           handEnd: {
             kind: HandEndKind.Ryuukyoku,
-            scoreDeltas: getRiichiStickPaymentScoreDeltas(state, [0, 0, 0, 0]),
+            scoreDeltas: scoreFields.scoreDeltas,
+            payments: scoreFields.payments,
             tenpaiSeats: [],
           },
         };

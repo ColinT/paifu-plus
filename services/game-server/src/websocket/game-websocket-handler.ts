@@ -168,6 +168,18 @@ export function attachGameWebSocketHandler(
           roomManager.applyGameAction(connectionId, clientMessage.roomId, clientMessage.action);
           return;
         }
+        case ClientMessageType.DismissHandEnd: {
+          if (!firebaseUser) {
+            sendProtocolError(webSocket, ProtocolErrorCode.Unauthenticated, 'Authenticate first');
+            return;
+          }
+          roomManager.dismissHandEnd(connectionId, clientMessage.roomId);
+          return;
+        }
+        default: {
+          const _exhaustive: never = clientMessage;
+          throw new Error(`Unhandled client message: ${String(_exhaustive)}`);
+        }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'invalid message';

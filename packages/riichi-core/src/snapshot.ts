@@ -8,6 +8,7 @@ import {
   type GameAction,
   type MatchSnapshot,
   type MatchSnapshotHand,
+  type MatchSnapshotHandEndReview,
   type Player,
   type SnapshotSeatState,
 } from '@paifu/game-protocol';
@@ -74,6 +75,7 @@ export function buildMatchSnapshotFromRecord(
   record: MatchRecord | null,
   viewerOriginalSeat: OriginalSeat | null,
   ruleset: MatchRuleset,
+  handEndReview: MatchSnapshotHandEndReview | undefined = undefined,
 ): MatchSnapshot {
   const engine = ruleset.matchEngine;
   const catalog = record?.tileCatalog ?? ruleset.tileset.catalog;
@@ -88,11 +90,15 @@ export function buildMatchSnapshotFromRecord(
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
       const player = kyoku.players[originalSeat];
       const concealedCount = player.concealedTileIds.length;
+      const scoreFromMatch =
+        gamePhase === MatchGamePhase.HandEnd && record !== null
+          ? record.match.scores.get(originalSeat)
+          : undefined;
       setSnapshotSeatPlayer(seats, {
         originalSeat,
         playerId: player.playerId,
         displayName: player.displayName,
-        score: player.score,
+        score: scoreFromMatch ?? player.score,
         riichiDeclaration: player.riichiDeclaration,
         melds: player.melds.map((meld) =>
           ruleset.getSnapshotMeldForViewer(meld, originalSeat, viewerOriginalSeat),
@@ -165,12 +171,16 @@ export function buildMatchSnapshotFromRecord(
     hand,
   };
 
+  const handEndReviewFields =
+    gamePhase === MatchGamePhase.HandEnd && handEndReview !== undefined ? { handEndReview } : {};
+
   if (record !== null && hand.kind === MatchSnapshotHandKind.Shown) {
     return {
       ...snapshot,
       opponentTedashiAnimationSeed: record.match.opponentTedashiAnimationSeed,
+      ...handEndReviewFields,
     };
   }
 
-  return snapshot;
+  return { ...snapshot, ...handEndReviewFields };
 }

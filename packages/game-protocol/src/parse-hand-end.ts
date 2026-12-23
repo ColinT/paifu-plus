@@ -2,12 +2,14 @@ import { TileId } from '@paifu/tiles';
 import { HandEndKind } from './hand-end-kind.js';
 import { Yaku } from './yaku.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { parseHandEndPayments, type HandEndPayment } from './parse-hand-end-payment.js';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import {
@@ -19,6 +21,11 @@ import {
 export type HandEndYakuLine = {
   readonly yaku: Yaku;
   readonly han: number;
+};
+
+export type HandEndSettlement = {
+  readonly scoreDeltas: readonly [number, number, number, number];
+  readonly payments: readonly HandEndPayment[];
 };
 
 export type HandEndWin = {
@@ -39,7 +46,8 @@ export type HandEnd =
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
       readonly winningTileId: TileId;
-    } & HandEndWin)
+    } & HandEndWin &
+      HandEndSettlement)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
@@ -47,11 +55,26 @@ export type HandEnd =
       readonly winningTileId: TileId;
       /** Additional simultaneous ron winners on the same discard. */
       readonly additionalRonWinners?: readonly HandEndRonWinner[];
-    } & HandEndWin)
-  | {
+    } & HandEndWin &
+      HandEndSettlement)
+  | ({
       readonly kind: HandEndKind.Ryuukyoku;
       readonly tenpaiSeats: readonly OriginalSeat[];
-    };
+    } & HandEndSettlement);
+
+function parseHandEndSettlement(record: Record<string, unknown>): HandEndSettlement {
+  const scoreDeltasRaw = parseNumberArrayOrThrow(
+    record['scoreDeltas'],
+    'handEnd.scoreDeltas must be an array',
+  );
+  if (scoreDeltasRaw.length !== 4) {
+    throw new Error('handEnd.scoreDeltas must have length 4');
+  }
+  return {
+    scoreDeltas: [scoreDeltasRaw[0]!, scoreDeltasRaw[1]!, scoreDeltasRaw[2]!, scoreDeltasRaw[3]!],
+    payments: parseHandEndPayments(record['payments']),
+  };
+}
 
 type ParseWinningTileId = (
   raw: unknown,
@@ -68,6 +91,7 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
   );
   const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
   const tileIdsAllowed = stringEnumAllowedList(TileId);
+  const settlement = parseHandEndSettlement(record);
 
   switch (kind) {
     case HandEndKind.Tsumo:
@@ -86,6 +110,7 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYaku(record['yaku']),
+        ...settlement,
       };
     case HandEndKind.Ron: {
       const primary = parseRonHandEndWin(
@@ -114,6 +139,7 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
         scoreText: primary.scoreText,
         yaku: primary.yaku,
         additionalRonWinners,
+        ...settlement,
       };
     }
     case HandEndKind.Ryuukyoku: {
@@ -129,6 +155,7 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
             `handEnd.tenpaiSeats[${index}] must be one of: ${originalSeatsAllowed}`,
           ),
         ),
+        ...settlement,
       };
     }
     default: {
