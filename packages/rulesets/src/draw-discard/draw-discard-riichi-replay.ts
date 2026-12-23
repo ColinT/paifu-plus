@@ -143,7 +143,10 @@ export function getRyuukyokuHandEndScoreFields(state: KyokuState): {
   readonly scoreDeltas: readonly [number, number, number, number];
   readonly tenpaiSeats: readonly OriginalSeat[];
 } {
-  const tenpaiSeats = getTenpaiOriginalSeatsForKyoku(state);
+  const isTenpaiByOriginalSeat = getTenpaiOriginalSeatsForKyoku(state);
+  const tenpaiSeats = ORIGINAL_SEATS_COMPASS_ORDER.filter(
+    (originalSeat) => isTenpaiByOriginalSeat[originalSeat],
+  );
   const payments = [
     ...getRyuukyokuNotenPayments(tenpaiSeats),
     ...getRiichiDepositPayments(getRiichiDeclaredOriginalSeats(state)),

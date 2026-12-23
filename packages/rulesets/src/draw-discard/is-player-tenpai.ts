@@ -78,14 +78,13 @@ export function isPlayerTenpaiAfterDiscard(
   );
 }
 
-export function getTenpaiOriginalSeatsForKyoku(kyoku: KyokuState): OriginalSeat[] {
-  const tenpaiSeats: OriginalSeat[] = [];
+/** Per-seat tenpai at exhaustive draw (`true` = waiting on at least one tile). */
+export function getTenpaiOriginalSeatsForKyoku(kyoku: KyokuState): Record<OriginalSeat, boolean> {
+  const isTenpaiByOriginalSeat = {} as Record<OriginalSeat, boolean>;
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-    if (isPlayerTenpai(kyoku, originalSeat)) {
-      tenpaiSeats.push(originalSeat);
-    }
+    isTenpaiByOriginalSeat[originalSeat] = isPlayerTenpai(kyoku, originalSeat);
   }
-  return tenpaiSeats;
+  return isTenpaiByOriginalSeat;
 }
 
 export function getLegalRiichiDiscardTileIds(
