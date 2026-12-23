@@ -12,6 +12,8 @@ export function getHandEndPaymentKindLabel(kind: HandEndPaymentKind): string {
       return 'Riichi deposit';
     case HandEndPaymentKind.MatchRiichiPot:
       return 'Match riichi pot';
+    case HandEndPaymentKind.RyuukyokuNoten:
+      return 'Noten payment';
     default: {
       const _exhaustive: never = kind;
       return String(_exhaustive);

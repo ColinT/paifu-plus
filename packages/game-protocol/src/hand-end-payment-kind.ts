@@ -5,4 +5,5 @@ export enum HandEndPaymentKind {
   TableRiichiSticks = 'table_riichi_sticks',
   RiichiDeposit = 'riichi_deposit',
   MatchRiichiPot = 'match_riichi_pot',
+  RyuukyokuNoten = 'ryuukyoku_noten',
 }

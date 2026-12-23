@@ -17,8 +17,10 @@ import {
 import { isPlayerTenpaiAfterDiscard } from './is-player-tenpai.js';
 import {
   getRiichiDepositPayments,
+  getRyuukyokuNotenPayments,
   getScoreDeltasFromHandEndPayments,
 } from './scoring/get-agari-hand-end-payments.js';
+import { getTenpaiOriginalSeatsForKyoku } from './is-player-tenpai.js';
 import { RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT, RIICHI_STICK_POINTS } from './riichi-stick.js';
 
 function isDoubleRiichiWindow(state: KyokuState): boolean {
@@ -139,9 +141,18 @@ export function getHandEndPaymentsWithRiichiDeposits(
 export function getRyuukyokuHandEndScoreFields(state: KyokuState): {
   readonly payments: HandEndPayment[];
   readonly scoreDeltas: readonly [number, number, number, number];
+  readonly tenpaiSeats: readonly OriginalSeat[];
 } {
-  const payments = getRiichiDepositPayments(getRiichiDeclaredOriginalSeats(state));
-  return { payments, scoreDeltas: getScoreDeltasFromHandEndPayments(payments) };
+  const tenpaiSeats = getTenpaiOriginalSeatsForKyoku(state);
+  const payments = [
+    ...getRyuukyokuNotenPayments(tenpaiSeats),
+    ...getRiichiDepositPayments(getRiichiDeclaredOriginalSeats(state)),
+  ];
+  return {
+    payments,
+    scoreDeltas: getScoreDeltasFromHandEndPayments(payments),
+    tenpaiSeats,
+  };
 }
 
 export function getRiichiStickPaymentScoreDeltas(

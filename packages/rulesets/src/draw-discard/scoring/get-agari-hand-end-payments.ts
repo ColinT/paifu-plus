@@ -21,6 +21,38 @@ function seatParty(originalSeat: OriginalSeat): HandEndPaymentParty {
 
 const bankParty: HandEndPaymentParty = HandEndPaymentParticipant.Bank;
 
+const RYUUKYOKU_NOTEN_POINT_POOL = 3000;
+
+/** Noten → tenpai transfers on exhaustive draw (zero when all or none are tenpai). */
+export function getRyuukyokuNotenPayments(
+  tenpaiOriginalSeats: readonly OriginalSeat[],
+): HandEndPayment[] {
+  const tenpaiCount = tenpaiOriginalSeats.length;
+  if (tenpaiCount === 0 || tenpaiCount === 4) {
+    return [];
+  }
+  const notenCount = ORIGINAL_SEATS_COMPASS_ORDER.length - tenpaiCount;
+  const payPerNotenSeat = RYUUKYOKU_NOTEN_POINT_POOL / notenCount;
+  const payPerNotenToTenpaiPair = payPerNotenSeat / tenpaiCount;
+  const payments: HandEndPayment[] = [];
+  const tenpaiSet = new Set(tenpaiOriginalSeats);
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    if (tenpaiSet.has(originalSeat)) {
+      continue;
+    }
+    const from = seatParty(originalSeat);
+    for (const tenpaiSeat of tenpaiOriginalSeats) {
+      payments.push({
+        kind: HandEndPaymentKind.RyuukyokuNoten,
+        from,
+        to: seatParty(tenpaiSeat),
+        points: payPerNotenToTenpaiPair,
+      });
+    }
+  }
+  return payments;
+}
+
 export function getTableRiichiStickPayments(options: {
   readonly winner: OriginalSeat;
   readonly riichiSticks: number;

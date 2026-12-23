@@ -144,7 +144,7 @@ function endExhaustive(state: KyokuState): KyokuState {
       kind: HandEndKind.Ryuukyoku,
       scoreDeltas: scoreFields.scoreDeltas,
       payments: scoreFields.payments,
-      tenpaiSeats: [],
+      tenpaiSeats: [...scoreFields.tenpaiSeats],
     },
   };
 }
@@ -354,7 +354,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
             kind: HandEndKind.Ryuukyoku,
             scoreDeltas: scoreFields.scoreDeltas,
             payments: scoreFields.payments,
-            tenpaiSeats: [],
+            tenpaiSeats: [...scoreFields.tenpaiSeats],
           },
         };
       }

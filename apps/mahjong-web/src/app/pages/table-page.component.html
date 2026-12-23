@@ -91,6 +91,17 @@
             </ul>
           } @else {
             <p class="hand-end-score-text">Ryuukyoku (exhaustive draw)</p>
+            @if (handEnd.tenpaiSeats.length > 0) {
+              <p class="hand-end-tenpai">
+                Tenpai:
+                @for (tenpaiSeat of handEnd.tenpaiSeats; track tenpaiSeat; let last = $last) {
+                  {{ getHandEndPaymentPartyLabel(tenpaiSeat) }}
+                  @if (!last) {
+                    <span>, </span>
+                  }
+                }
+              </p>
+            }
           }
 
           <section class="hand-end-section" aria-label="Payments">
