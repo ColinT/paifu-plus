@@ -1,0 +1,19 @@
+---
+description: Do not commit new work on feature branches whose PR is already merged
+alwaysApply: true
+---
+
+# No new commits on merged feature branches
+
+Once a feature or fix branch’s pull request is **merged** into the default base (e.g. `master`), treat that branch as **closed**. Do **not** add further commits or push new work to it.
+
+## Do
+
+- `git fetch` and branch from the updated base: `git switch master` → `git pull` → `git switch -c chore/...` or `feature/...`
+- Put follow-up changes (including Cursor rules) on a **new branch** and a **new PR**
+- If work was committed only on an old merged branch, **cherry-pick** those commits onto a new branch from current `master` (new commit hashes are fine)
+
+## Do not
+
+- Commit or push on a branch whose PR is already merged, even if the local checkout is still on that branch
+- Rely on “the branch still exists on remote” as a reason to keep pushing there

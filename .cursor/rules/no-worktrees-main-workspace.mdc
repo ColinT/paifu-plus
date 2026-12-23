@@ -1,0 +1,20 @@
+---
+description: Use branches in C:/git/paifu-plus only — do not create git worktrees (temporary)
+alwaysApply: true
+---
+
+# No worktrees — main workspace branches only
+
+**For now**, do all branch work in the **primary clone** `C:/git/paifu-plus`. Do **not** create sibling worktrees (`git worktree add`, `C:/git/paifu-plus-<slug>/`, etc.).
+
+## Do
+
+- `git switch -c feature/...` / `git checkout -b ...` in `C:/git/paifu-plus`
+- Commit, push, and open or update PRs from that same checkout (only while the branch’s PR is still open — see `no-commits-on-merged-branches.mdc`)
+
+## Do not
+
+- `git worktree add` for new features or fixes in this repo
+- Tell the user to open a separate worktree path for agent work
+
+This overrides global “dedicated worktree per branch” guidance until the user revokes or updates this rule.
