@@ -10,7 +10,7 @@ alwaysApply: true
 ## Do
 
 - `git switch -c feature/...` / `git checkout -b ...` in `C:/git/paifu-plus`
-- Commit, push, and open or update PRs from that same checkout
+- Commit, push, and open or update PRs from that same checkout (only while the branch’s PR is still open — see `no-commits-on-merged-branches.mdc`)
 
 ## Do not
 
