@@ -109,10 +109,7 @@
                       {{ getHandEndSeatPrefixedDisplayName(scoringStep.winner) }}
                       <span> · {{ getHandEndAgariWinKindLabel(scoringStep) }}</span>
                     </p>
-                    <p class="hand-end-score-text">
-                      {{ scoringStep.scoreText }} · {{ scoringStep.han }} han ·
-                      {{ scoringStep.fu }} fu
-                    </p>
+                    <p class="hand-end-score-text">{{ scoringStep.scoreText }}</p>
                   </div>
 
                   @if (scoringStep.winReveal; as reveal) {
