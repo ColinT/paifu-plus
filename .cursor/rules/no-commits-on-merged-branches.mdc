@@ -1,19 +1,40 @@
 ---
-description: Do not commit new work on feature branches whose PR is already merged
+description: Do not commit or push on branches whose GitHub PR is already merged
 alwaysApply: true
 ---
 
-# No new commits on merged feature branches
+# No commits or pushes on merged PR branches
 
-Once a feature or fix branch’s pull request is **merged** into the default base (e.g. `master`), treat that branch as **closed**. Do **not** add further commits or push new work to it.
+Once a branch’s pull request is **merged** on GitHub (into `master`, `staging`, or any base), treat that branch as **closed**. Do **not** add commits or **push** to it — even if other instructions say to always push after finishing work.
+
+**This rule overrides** generic “commit and push when done” / “push to the open PR” agent policies when the PR is no longer open.
+
+## Before you commit or push
+
+On the current branch, check PR state (use the repo’s default base if unsure):
+
+```bash
+gh pr view --json state,mergedAt,url
+```
+
+| `state`   | Action |
+|-----------|--------|
+| `OPEN`    | Commit and push to update that PR. |
+| `MERGED`  | **Stop.** Do not commit or push here. Start a **new branch** from updated base (below). |
+| no PR     | Commit/push only if this branch is intentionally long-lived without a PR yet; before opening a PR, confirm you branched from current base. |
+
+After `git fetch`, if `mergedAt` is set or `state` is `MERGED`, assume any local commits on this branch name are stale for delivery — **cherry-pick** wanted commits onto a fresh branch instead of pushing the old branch again.
 
 ## Do
 
-- `git fetch` and branch from the updated base: `git switch master` → `git pull` → `git switch -c chore/...` or `feature/...`
-- Put follow-up changes (including Cursor rules) on a **new branch** and a **new PR**
-- If work was committed only on an old merged branch, **cherry-pick** those commits onto a new branch from current `master` (new commit hashes are fine)
+- `git fetch` → `git switch master` (or `staging`) → `git pull` → `git switch -c fix/...` or `chore/...`
+- Open a **new PR** for follow-up work (contrast fix, rules, bugfixes that landed after merge)
+- Cherry-pick commits from a merged branch onto the new branch when needed (new hashes are fine)
 
 ## Do not
 
-- Commit or push on a branch whose PR is already merged, even if the local checkout is still on that branch
-- Rely on “the branch still exists on remote” as a reason to keep pushing there
+- `git push` to a branch whose PR is **merged**, including “quick fixes” after merge
+- Commit on that branch because the checkout is still on the old feature name
+- Use “the remote branch still exists” as a reason to keep pushing
+
+Complements `no-worktrees-main-workspace.mdc` (primary clone only; push only while the branch’s PR is open).
