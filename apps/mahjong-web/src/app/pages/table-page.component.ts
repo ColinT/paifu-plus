@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -22,7 +23,6 @@ import {
   KyokuTurnPhase,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type HandEndPaymentParty,
-  type HandEndWinReveal,
   type OriginalSeat,
   type GameAction,
   type GameActionMeldTile,
@@ -36,6 +36,11 @@ import { GameTableBridge } from '../core/game-table-bridge';
 import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
 import { getHandEndPaymentKindLabel } from '../core/get-hand-end-payment-kind-label';
+import {
+  getHandEndAgariScoringSteps,
+  getHandEndAgariWinKindLabel,
+} from '../core/get-hand-end-agari-scoring-steps';
+import { HandEndOverlayStepKind } from '../core/hand-end-overlay-step-kind';
 import { getShownTileIdForHandEndMeldedTile } from '../core/get-shown-tile-id-for-hand-end-melded-tile';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
@@ -63,6 +68,8 @@ export type MeldPreviewSlot =
   styleUrl: './table-page.component.scss',
 })
 export class TablePageComponent implements AfterViewInit {
+  private handEndOverlayResetKey: string | undefined;
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tableBridge = inject(GameTableBridge);
@@ -73,6 +80,8 @@ export class TablePageComponent implements AfterViewInit {
   readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
 
   protected readonly handEndKind = HandEndKind;
+  protected readonly handEndOverlayStepKind = HandEndOverlayStepKind;
+  protected readonly getHandEndAgariWinKindLabel = getHandEndAgariWinKindLabel;
   protected readonly getHandEndPaymentKindLabel = getHandEndPaymentKindLabel;
   protected readonly meldedTileOrigin = MeldedTileOrigin;
   protected readonly getYakuEnglishDisplayName = getYakuEnglishDisplayName;
@@ -106,6 +115,64 @@ export class TablePageComponent implements AfterViewInit {
   });
 
   readonly isMatchEndOverlay = computed(() => this.handEndReview()?.isMatchEnded === true);
+
+  readonly handEndOverlayStepIndex = signal(0);
+
+  readonly handEndAgariScoringSteps = computed(() => {
+    const handEnd = this.endedHandEnd();
+    const matchHand = this.shownMatchHand();
+    if (handEnd === undefined || matchHand === undefined) {
+      return [];
+    }
+    if (handEnd.kind !== HandEndKind.Tsumo && handEnd.kind !== HandEndKind.Ron) {
+      return [];
+    }
+    return getHandEndAgariScoringSteps(
+      handEnd,
+      matchHand.kyoku.dealerOriginalSeat,
+      handEnd.winReveals,
+    );
+  });
+
+  readonly handEndOverlayStepKindForIndex = computed((): HandEndOverlayStepKind => {
+    const handEnd = this.endedHandEnd();
+    if (handEnd === undefined) {
+      return HandEndOverlayStepKind.Scoring;
+    }
+    if (handEnd.kind === HandEndKind.Ryuukyoku) {
+      return this.handEndOverlayStepIndex() === 0
+        ? HandEndOverlayStepKind.Scoring
+        : HandEndOverlayStepKind.Settlement;
+    }
+    const scoringCount = this.handEndAgariScoringSteps().length;
+    return this.handEndOverlayStepIndex() < scoringCount
+      ? HandEndOverlayStepKind.Scoring
+      : HandEndOverlayStepKind.Settlement;
+  });
+
+  readonly handEndOverlayScoringStep = computed(() => {
+    if (this.handEndOverlayStepKindForIndex() !== HandEndOverlayStepKind.Scoring) {
+      return undefined;
+    }
+    const handEnd = this.endedHandEnd();
+    if (handEnd?.kind === HandEndKind.Ryuukyoku) {
+      return undefined;
+    }
+    return this.handEndAgariScoringSteps()[this.handEndOverlayStepIndex()];
+  });
+
+  readonly handEndOverlayStepCount = computed((): number => {
+    const handEnd = this.endedHandEnd();
+    if (handEnd === undefined) {
+      return 0;
+    }
+    if (handEnd.kind === HandEndKind.Ryuukyoku) {
+      return 2;
+    }
+    return this.handEndAgariScoringSteps().length + 1;
+  });
+
+  readonly handEndOverlayStepHumanIndex = computed(() => this.handEndOverlayStepIndex() + 1);
 
   hasSelfDismissedHandEnd(): boolean {
     const review = this.handEndReview();
@@ -184,17 +251,6 @@ export class TablePageComponent implements AfterViewInit {
       return [];
     }
     return matchHand.kyoku.uraIndicatorTileIds;
-  }
-
-  getHandEndWinReveals(): readonly HandEndWinReveal[] {
-    const handEnd = this.endedHandEnd();
-    if (
-      handEnd === undefined ||
-      (handEnd.kind !== HandEndKind.Tsumo && handEnd.kind !== HandEndKind.Ron)
-    ) {
-      return [];
-    }
-    return handEnd.winReveals;
   }
 
   getSeatScoreDeltaForOriginalSeat(originalSeat: OriginalSeat): number {
@@ -390,6 +446,20 @@ export class TablePageComponent implements AfterViewInit {
 
   constructor() {
     effect(() => {
+      const show = this.showHandEndOverlay();
+      const handEnd = this.endedHandEnd();
+      if (!show || handEnd === undefined) {
+        this.handEndOverlayResetKey = undefined;
+        return;
+      }
+      const resetKey = this.getHandEndOverlayResetKey(handEnd);
+      if (resetKey !== this.handEndOverlayResetKey) {
+        this.handEndOverlayResetKey = resetKey;
+        this.handEndOverlayStepIndex.set(0);
+      }
+    });
+
+    effect(() => {
       const link = this.room.roomLink();
       if (
         link.kind !== RoomLinkKind.Linked ||
@@ -432,6 +502,39 @@ export class TablePageComponent implements AfterViewInit {
   onToggleRiichi(): void {
     this.room.setRiichiArmed(!this.room.isRiichiArmed());
     this.tableBridge.pushRoomLink(this.room.roomLink());
+  }
+
+  private getHandEndOverlayResetKey(handEnd: HandEnd): string {
+    if (handEnd.kind === HandEndKind.Ryuukyoku) {
+      return `ryuukyoku:${handEnd.tenpaiSeats.join(',')}`;
+    }
+    if (handEnd.kind === HandEndKind.Tsumo) {
+      return `tsumo:${handEnd.winner}`;
+    }
+    const extra = handEnd.additionalRonWinners?.map((entry) => entry.winner).join(',') ?? '';
+    return `ron:${handEnd.loser}:${handEnd.winner}:${extra}`;
+  }
+
+  isHandEndOverlayOnLastStep(): boolean {
+    return this.handEndOverlayStepIndex() >= this.handEndOverlayStepCount() - 1;
+  }
+
+  getHandEndOverlayAdvanceLabel(): string {
+    if (this.isHandEndOverlayOnLastStep()) {
+      return this.isMatchEndOverlay() ? 'Continue to room' : 'Continue';
+    }
+    return 'Next';
+  }
+
+  onAdvanceHandEndOverlay(): void {
+    if (this.hasSelfDismissedHandEnd()) {
+      return;
+    }
+    if (this.isHandEndOverlayOnLastStep()) {
+      this.room.dismissHandEnd();
+      return;
+    }
+    this.handEndOverlayStepIndex.update((step) => step + 1);
   }
 
   onDismissHandEnd(): void {
