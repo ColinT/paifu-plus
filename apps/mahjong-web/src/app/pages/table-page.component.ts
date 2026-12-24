@@ -54,7 +54,11 @@ import {
   getMeldPreviewSlotsForGameActionMeldTiles,
   MeldPreviewSlotKind,
 } from '../core/meld-preview-slot';
-import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
+import type { TileId } from '@paifu/tiles';
+import {
+  getClaimTileFaceBackgroundImageForMeldPreviewTile,
+  getClaimTileFaceBackgroundImageForTileId,
+} from '../core/get-claim-tile-face-background-image';
 import {
   getOpenCallTilePlacementModeForRulesetId,
   getSeatCountForRulesetId,
@@ -86,6 +90,10 @@ export class TablePageComponent implements AfterViewInit {
   protected readonly getYakuRomanizedName = getYakuRomanizedName;
   protected readonly handEndWinHandSegmentKind = HandEndWinHandSegmentKind;
   protected readonly getHandEndWinHandSegments = getHandEndWinHandSegments;
+  protected readonly getClaimTileFaceBackgroundImageForTileId =
+    getClaimTileFaceBackgroundImageForTileId;
+  protected readonly getClaimTileFaceBackgroundImageForMeldPreviewTile =
+    getClaimTileFaceBackgroundImageForMeldPreviewTile;
 
   readonly handEndReview = computed(() => this.shownMatchSnapshot()?.handEndReview);
 
@@ -443,10 +451,6 @@ export class TablePageComponent implements AfterViewInit {
     >,
   ) {
     return getMeldPreviewSlotsForGameActionMeldTiles(this.getMeldTilesForAction(action));
-  }
-
-  getTileFaceImageUrl(tileId: TileId): string {
-    return `/tiles/${getTileFaceAssetBasename(tileId)}.svg`;
   }
 
   readonly statusLine = computed(() => {

@@ -130,9 +130,7 @@
                                   <span
                                     class="claim-tile-face"
                                     [style.background-image]="
-                                      'url(' +
-                                      getTileFaceImageUrl(tileId) +
-                                      '), url(/tiles/front.svg)'
+                                      getClaimTileFaceBackgroundImageForTileId(tileId)
                                     "
                                   ></span>
                                 </span>
@@ -158,9 +156,7 @@
                                 <span
                                   class="claim-tile-face"
                                   [style.background-image]="
-                                    'url(' +
-                                    getTileFaceImageUrl(segment.tileId) +
-                                    '), url(/tiles/front.svg)'
+                                    getClaimTileFaceBackgroundImageForTileId(segment.tileId)
                                   "
                                 ></span>
                               </span>
@@ -191,9 +187,7 @@
                                 <span
                                   class="claim-tile-face"
                                   [style.background-image]="
-                                    'url(' +
-                                    getTileFaceImageUrl(indicatorTileId) +
-                                    '), url(/tiles/front.svg)'
+                                    getClaimTileFaceBackgroundImageForTileId(indicatorTileId)
                                   "
                                 ></span>
                               </span>
@@ -216,9 +210,7 @@
                                 <span
                                   class="claim-tile-face"
                                   [style.background-image]="
-                                    'url(' +
-                                    getTileFaceImageUrl(indicatorTileId) +
-                                    '), url(/tiles/front.svg)'
+                                    getClaimTileFaceBackgroundImageForTileId(indicatorTileId)
                                   "
                                 ></span>
                               </span>
@@ -357,11 +349,7 @@
       <span class="claim-tile" [class.claim-tile-rotated]="slot.tile.isCalledTile">
         <span
           class="claim-tile-face"
-          [style.background-image]="
-            slot.tile.isConcealedFromOtherPlayers
-              ? 'url(/tiles/front.svg)'
-              : 'url(' + getTileFaceImageUrl(slot.tile.tileId) + '), url(/tiles/front.svg)'
-          "
+          [style.background-image]="getClaimTileFaceBackgroundImageForMeldPreviewTile(slot.tile)"
         ></span>
         @if (slot.tile.isCalledTile && isCalledDiscardIndicatorShown !== false) {
           <span class="claim-tile-called-indicator" aria-hidden="true"></span>
@@ -373,7 +361,7 @@
           <span
             class="claim-tile-face"
             [style.background-image]="
-              'url(' + getTileFaceImageUrl(slot.addedTile.tileId) + '), url(/tiles/front.svg)'
+              getClaimTileFaceBackgroundImageForMeldPreviewTile(slot.addedTile)
             "
           ></span>
         </span>
@@ -381,7 +369,7 @@
           <span
             class="claim-tile-face"
             [style.background-image]="
-              'url(' + getTileFaceImageUrl(slot.calledTile.tileId) + '), url(/tiles/front.svg)'
+              getClaimTileFaceBackgroundImageForMeldPreviewTile(slot.calledTile)
             "
           ></span>
         </span>
