@@ -1,4 +1,6 @@
 :host {
+  --table-overlay-fg: #fff;
+
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -302,7 +304,7 @@ $claim-tile-height: 44px;
   border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 0.35rem;
   background: rgb(20 24 28 / 88%);
-  color: #fff;
+  color: var(--table-overlay-fg);
   cursor: pointer;
 
   &:hover {
