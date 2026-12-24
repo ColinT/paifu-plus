@@ -6,12 +6,12 @@
 .ping {
   margin-top: 1.5rem;
   padding: 1rem;
-  border: 1px solid #e7e5e4;
-  border-radius: 0.5rem;
-  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .status {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.9rem;
 }

@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@theme {
+  /* App shell */
+  --color-background: #f6f4ef;
+  --color-foreground: #1c1917;
+  --color-link: #9a3412;
+  --color-muted-foreground: #57534e;
+  --color-border: #e7e5e4;
+  --color-border-subtle: #d6d3d1;
+  --color-surface: #ffffff;
+  --color-surface-hover: #fafaf9;
+  --color-danger: #b91c1c;
+
+  /* Table / dark overlay UI */
+  --color-table-canvas: #1e2228;
+  --color-table-overlay-foreground: #ffffff;
+  --color-table-overlay-muted: #c8ccd2;
+  --color-table-panel: #252a33;
+  --color-table-panel-foreground: #e8eaed;
+  --color-table-overlay-scrim: rgb(8 10 14 / 72%);
+  --color-table-panel-shadow: rgb(0 0 0 / 45%);
+  --color-table-hint-shadow: rgb(0 0 0 / 65%);
+  --color-claim-action-background: rgb(20 24 28 / 88%);
+  --color-claim-action-background-hover: rgb(36 44 52 / 92%);
+  --color-claim-action-border: rgb(255 255 255 / 25%);
+  --color-claim-accent: #f2d93f;
+  --color-primary: #3d6fd6;
+  --color-primary-foreground: #ffffff;
+  --color-score-positive: #7dcea0;
+  --color-score-negative: #e88a8a;
+  --color-called-indicator: #49d6f2;
+  --color-pass-icon: #f2f4f6;
+
+  --radius-sm: 0.35rem;
+  --radius-md: 0.4rem;
+  --radius-lg: 0.5rem;
+
+  --font-mono: ui-monospace, monospace;
+}
