@@ -1,10 +1,13 @@
-import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
+import type { TileId } from '@paifu/tiles';
+import { getMahjongWebTileFaceSvgPath } from './get-mahjong-web-tile-face-svg-path.js';
+import { MahjongWebTileAssetPath } from './mahjong-web-tile-asset-path.js';
 
-/** Tile body under the face art (matches `claim-tile-face` in `table-page.component.scss`). */
-export const CLAIM_TILE_BODY_BACKGROUND_IMAGE = 'url(/tiles/front.svg)';
+export function getClaimTileBodyBackgroundImage(): string {
+  return `url(${MahjongWebTileAssetPath.TileFrontBody})`;
+}
 
 export function getClaimTileFaceBackgroundImageForTileId(tileId: TileId): string {
-  return `url(/tiles/${getTileFaceAssetBasename(tileId)}.svg), ${CLAIM_TILE_BODY_BACKGROUND_IMAGE}`;
+  return `url(${getMahjongWebTileFaceSvgPath(tileId)}), ${getClaimTileBodyBackgroundImage()}`;
 }
 
 export function getClaimTileFaceBackgroundImageForMeldPreviewTile(tile: {
@@ -12,7 +15,7 @@ export function getClaimTileFaceBackgroundImageForMeldPreviewTile(tile: {
   readonly isConcealedFromOtherPlayers: boolean;
 }): string {
   if (tile.isConcealedFromOtherPlayers) {
-    return CLAIM_TILE_BODY_BACKGROUND_IMAGE;
+    return getClaimTileBodyBackgroundImage();
   }
   return getClaimTileFaceBackgroundImageForTileId(tile.tileId);
 }

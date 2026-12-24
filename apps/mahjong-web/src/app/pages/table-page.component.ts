@@ -42,11 +42,14 @@ import {
 import {
   createHiddenHandEndOverlayPagination,
   getHandEndOverlayPaginationState,
-  getHandEndOverlayResetKey,
   getHandEndOverlayStepIndexFromPagination,
   getHandEndOverlayUserPaginationAfterAdvance,
   type HandEndOverlayPaginationState,
 } from '../core/hand-end-overlay-pagination';
+import {
+  getHandEndOverlaySessionIdentity,
+  type HandEndOverlaySessionIdentity,
+} from '../core/hand-end-overlay-session-identity';
 import { HandEndOverlayStepKind } from '../core/hand-end-overlay-step-kind';
 import { getHandEndWinHandSegments } from '../core/get-hand-end-win-hand-segments';
 import { HandEndWinHandSegmentKind } from '../core/hand-end-win-hand-segment-kind';
@@ -124,16 +127,18 @@ export class TablePageComponent implements AfterViewInit {
 
   readonly isMatchEndOverlay = computed(() => this.handEndReview()?.isMatchEnded === true);
 
-  readonly handEndOverlaySessionResetKey = computed((): string | undefined => {
-    if (!this.isHandEndOverlayShown()) {
-      return undefined;
-    }
-    const handEnd = this.endedHandEnd();
-    if (handEnd === undefined) {
-      return undefined;
-    }
-    return getHandEndOverlayResetKey(handEnd);
-  });
+  readonly handEndOverlaySessionIdentity = computed(
+    (): HandEndOverlaySessionIdentity | undefined => {
+      if (!this.isHandEndOverlayShown()) {
+        return undefined;
+      }
+      const handEnd = this.endedHandEnd();
+      if (handEnd === undefined) {
+        return undefined;
+      }
+      return getHandEndOverlaySessionIdentity(handEnd);
+    },
+  );
 
   private readonly handEndOverlayUserPagination = signal<HandEndOverlayPaginationState>(
     createHiddenHandEndOverlayPagination(),
@@ -141,7 +146,7 @@ export class TablePageComponent implements AfterViewInit {
 
   readonly handEndOverlayPagination = computed(() =>
     getHandEndOverlayPaginationState(
-      this.handEndOverlaySessionResetKey(),
+      this.handEndOverlaySessionIdentity(),
       this.handEndOverlayUserPagination(),
     ),
   );
@@ -535,13 +540,13 @@ export class TablePageComponent implements AfterViewInit {
       this.room.dismissHandEnd();
       return;
     }
-    const sessionResetKey = this.handEndOverlaySessionResetKey();
-    if (sessionResetKey === undefined) {
+    const sessionIdentity = this.handEndOverlaySessionIdentity();
+    if (sessionIdentity === undefined) {
       return;
     }
     this.handEndOverlayUserPagination.set(
       getHandEndOverlayUserPaginationAfterAdvance(
-        sessionResetKey,
+        sessionIdentity,
         this.handEndOverlayUserPagination(),
       ),
     );

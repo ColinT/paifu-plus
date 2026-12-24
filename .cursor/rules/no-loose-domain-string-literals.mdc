@@ -1,0 +1,33 @@
+---
+description: Domain identity and static paths use enums/unions, not encoded string literals
+alwaysApply: true
+---
+
+# No loose domain string literals
+
+Do not represent **domain identity**, **session/mode keys**, or **repeated static asset paths** as ad-hoc
+delimiter-separated strings (`tsumo:${seat}`, `ron:${a}:${b}`, hard-coded `/tiles/front.svg` in many
+files).
+
+## Use instead
+
+- **Discriminated unions** with an existing **`string enum`** tag (`HandEndKind`, `ClientMessageType`, …)
+  and typed fields (`OriginalSeat`, `TileId`, …) — see `hand-end-overlay-session-identity.ts`.
+- **`isSame…` helpers** (or exhaustive `switch` on the tag) to compare identities — not string
+  equality on encoded keys.
+- **One module** for mahjong-web public tile URLs: `MahjongWebTileAssetPath` + `getMahjongWebTileFaceSvgPath`
+  — not scattered `/tiles/…` literals in templates or helpers.
+
+## Do not
+
+- Introduce `resetKey`, `cacheKey`, or `sessionKey` **`string`** fields built from template literals
+  when the underlying data is already structured (`HandEnd`, seats, payments, …).
+- Parse or `split` self-invented string payloads to recover domain fields (same spirit as
+  `no-parse-enum-string-values.mdc`).
+
+## Wire / JSON
+
+At trust boundaries, use `@paifu/parse` and protocol enums — not new encoded-string formats for
+internal client state.
+
+Complements `no-string-unions.mdc`, `discriminated-unions-over-null.mdc`, and `enum-closed-sets-not-string-arrays.mdc`.

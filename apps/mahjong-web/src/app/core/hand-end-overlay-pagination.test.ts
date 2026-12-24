@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { HandEndKind, OriginalSeat, type HandEnd } from '@paifu/game-protocol';
+import { getHandEndOverlaySessionIdentity } from './hand-end-overlay-session-identity.js';
 import { HandEndOverlayPaginationKind } from './hand-end-overlay-pagination-kind.js';
 import {
   createHiddenHandEndOverlayPagination,
   getHandEndOverlayPaginationState,
-  getHandEndOverlayResetKey,
   getHandEndOverlayUserPaginationAfterAdvance,
 } from './hand-end-overlay-pagination.js';
 
@@ -30,58 +30,58 @@ describe('getHandEndOverlayPaginationState', () => {
     });
   });
 
-  it('starts at step 0 for a new session key', () => {
-    const resetKey = getHandEndOverlayResetKey(tsumoHandEnd);
+  it('starts at step 0 for a new session identity', () => {
+    const sessionIdentity = getHandEndOverlaySessionIdentity(tsumoHandEnd);
     expect(
-      getHandEndOverlayPaginationState(resetKey, createHiddenHandEndOverlayPagination()),
+      getHandEndOverlayPaginationState(sessionIdentity, createHiddenHandEndOverlayPagination()),
     ).toEqual({
       kind: HandEndOverlayPaginationKind.Paginating,
-      resetKey,
+      sessionIdentity,
       stepIndex: 0,
     });
   });
 
-  it('resets to step 0 when the session key changes', () => {
-    const firstKey = getHandEndOverlayResetKey(tsumoHandEnd);
+  it('resets to step 0 when the session identity changes', () => {
+    const firstIdentity = getHandEndOverlaySessionIdentity(tsumoHandEnd);
     const user = {
       kind: HandEndOverlayPaginationKind.Paginating as const,
-      resetKey: firstKey,
+      sessionIdentity: firstIdentity,
       stepIndex: 2,
     };
-    const ronKey = getHandEndOverlayResetKey({
+    const ronIdentity = getHandEndOverlaySessionIdentity({
       ...tsumoHandEnd,
       kind: HandEndKind.Ron,
       loser: OriginalSeat.South,
     } as HandEnd);
-    expect(getHandEndOverlayPaginationState(ronKey, user)).toEqual({
+    expect(getHandEndOverlayPaginationState(ronIdentity, user)).toEqual({
       kind: HandEndOverlayPaginationKind.Paginating,
-      resetKey: ronKey,
+      sessionIdentity: ronIdentity,
       stepIndex: 0,
     });
   });
 
-  it('keeps the user step while the session key is unchanged', () => {
-    const resetKey = getHandEndOverlayResetKey(tsumoHandEnd);
+  it('keeps the user step while the session identity is unchanged', () => {
+    const sessionIdentity = getHandEndOverlaySessionIdentity(tsumoHandEnd);
     const user = {
       kind: HandEndOverlayPaginationKind.Paginating as const,
-      resetKey,
+      sessionIdentity,
       stepIndex: 1,
     };
-    expect(getHandEndOverlayPaginationState(resetKey, user)).toEqual(user);
+    expect(getHandEndOverlayPaginationState(sessionIdentity, user)).toEqual(user);
   });
 });
 
 describe('getHandEndOverlayUserPaginationAfterAdvance', () => {
-  it('advances from the effective step for the current session key', () => {
-    const resetKey = getHandEndOverlayResetKey(tsumoHandEnd);
+  it('advances from the effective step for the current session identity', () => {
+    const sessionIdentity = getHandEndOverlaySessionIdentity(tsumoHandEnd);
     const user = {
       kind: HandEndOverlayPaginationKind.Paginating as const,
-      resetKey,
+      sessionIdentity,
       stepIndex: 0,
     };
-    expect(getHandEndOverlayUserPaginationAfterAdvance(resetKey, user)).toEqual({
+    expect(getHandEndOverlayUserPaginationAfterAdvance(sessionIdentity, user)).toEqual({
       kind: HandEndOverlayPaginationKind.Paginating,
-      resetKey,
+      sessionIdentity,
       stepIndex: 1,
     });
   });

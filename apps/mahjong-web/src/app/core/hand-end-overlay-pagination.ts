@@ -1,11 +1,12 @@
-import { HandEndKind, type HandEnd } from '@paifu/game-protocol';
+import type { HandEndOverlaySessionIdentity } from './hand-end-overlay-session-identity.js';
+import { isSameHandEndOverlaySessionIdentity } from './hand-end-overlay-session-identity.js';
 import { HandEndOverlayPaginationKind } from './hand-end-overlay-pagination-kind.js';
 
 export type HandEndOverlayPaginationState =
   | { readonly kind: HandEndOverlayPaginationKind.Hidden }
   | {
       readonly kind: HandEndOverlayPaginationKind.Paginating;
-      readonly resetKey: string;
+      readonly sessionIdentity: HandEndOverlaySessionIdentity;
       readonly stepIndex: number;
     };
 
@@ -13,36 +14,25 @@ export function createHiddenHandEndOverlayPagination(): HandEndOverlayPagination
   return { kind: HandEndOverlayPaginationKind.Hidden };
 }
 
-export function getHandEndOverlayResetKey(handEnd: HandEnd): string {
-  if (handEnd.kind === HandEndKind.Ryuukyoku) {
-    return `ryuukyoku:${handEnd.tenpaiSeats.join(',')}`;
-  }
-  if (handEnd.kind === HandEndKind.Tsumo) {
-    return `tsumo:${handEnd.winner}`;
-  }
-  const extra = handEnd.additionalRonWinners?.map((entry) => entry.winner).join(',') ?? '';
-  return `ron:${handEnd.loser}:${handEnd.winner}:${extra}`;
-}
-
 /**
- * Resolves effective overlay pagination from wire/session identity (`sessionResetKey`)
- * and user-driven {@link HandEndOverlayPaginationState}. When the session key changes,
+ * Resolves effective overlay pagination from session identity and user-driven
+ * {@link HandEndOverlayPaginationState}. When the session identity changes,
  * pagination returns to step 0 without effects.
  */
 export function getHandEndOverlayPaginationState(
-  sessionResetKey: string | undefined,
+  sessionIdentity: HandEndOverlaySessionIdentity | undefined,
   userPagination: HandEndOverlayPaginationState,
 ): HandEndOverlayPaginationState {
-  if (sessionResetKey === undefined) {
+  if (sessionIdentity === undefined) {
     return createHiddenHandEndOverlayPagination();
   }
   if (
     userPagination.kind !== HandEndOverlayPaginationKind.Paginating ||
-    userPagination.resetKey !== sessionResetKey
+    !isSameHandEndOverlaySessionIdentity(userPagination.sessionIdentity, sessionIdentity)
   ) {
     return {
       kind: HandEndOverlayPaginationKind.Paginating,
-      resetKey: sessionResetKey,
+      sessionIdentity,
       stepIndex: 0,
     };
   }
@@ -50,16 +40,16 @@ export function getHandEndOverlayPaginationState(
 }
 
 export function getHandEndOverlayUserPaginationAfterAdvance(
-  sessionResetKey: string,
+  sessionIdentity: HandEndOverlaySessionIdentity,
   userPagination: HandEndOverlayPaginationState,
 ): HandEndOverlayPaginationState {
-  const effective = getHandEndOverlayPaginationState(sessionResetKey, userPagination);
+  const effective = getHandEndOverlayPaginationState(sessionIdentity, userPagination);
   if (effective.kind === HandEndOverlayPaginationKind.Hidden) {
     throw new Error('cannot advance hand-end overlay pagination while hidden');
   }
   return {
     kind: HandEndOverlayPaginationKind.Paginating,
-    resetKey: sessionResetKey,
+    sessionIdentity,
     stepIndex: effective.stepIndex + 1,
   };
 }
