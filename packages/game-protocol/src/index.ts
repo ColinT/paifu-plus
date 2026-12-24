@@ -78,7 +78,6 @@ export type { HandEndRonWinner, HandEndSettlement } from './parse-hand-end.js';
 export type { MatchSnapshotHandEndReview } from './parse-match-snapshot-hand-end-review.js';
 export { Yaku } from './yaku.js';
 export { getYakuRomanizedName } from './get-yaku-romanized-name.js';
-export { getYakuEnglishDisplayName } from './get-yaku-english-display-name.js';
 export type { HandEndWinReveal } from './parse-hand-end-win-reveal.js';
 export { Wind } from './wind.js';
 export {

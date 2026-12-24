@@ -12,7 +12,7 @@ alwaysApply: true
 - Add new members to `packages/game-protocol/src/yaku.ts` with romaji wire values; keep TypeScript member names in PascalCase English for code clarity.
 - Implement yaku checkers as `is{Romaji}Yaku` in `packages/rulesets/.../yaku/is-{romaji}-yaku.ts` (same romaji as the `Yaku` wire value: `isSanankouYaku`, `isIttsuuYaku`, `isSanshokuDoujunYaku`, …). **Colocate** each checker with its shape logic in that file (`function` helpers below the export); keep `agari/` for interpretation enumeration and shared primitives used across many checkers (e.g. `doesStandardInterpretationHaveTripletOfTileId`), not one-off yaku predicates.
 - Parse inbound yaku only via `parseStringFromEnumOrThrow(..., Yaku, ...)`.
-- Present yaku in UI by indexing a `Record<Yaku, string>` or `getYakuRomanizedName(yaku)` — do not invent parallel English slug tables.
+- Present yaku in **UI** the same as on the wire: `getYakuRomanizedName(yaku)` (or `Record<Yaku, string>` keyed by `Yaku` whose values are the enum’s romaji strings). Do not invent parallel English gloss tables or humanized English labels for hand-end / score screens.
 
 ## Do not
 
