@@ -34,6 +34,9 @@ export class GameRoomSessionService {
 
   readonly roomLink = signal<RoomLinkState>(unlinkedRoomLink());
 
+  /** Latest `action_rejected` reason from the game server, for table UI feedback. */
+  readonly lastActionRejectionReason = signal<string | null>(null);
+
   async connectCreateRoom(rulesetId: string): Promise<string> {
     const registration = rulesetRegistry.get(rulesetId);
     if (registration === undefined) {
@@ -241,7 +244,11 @@ export class GameRoomSessionService {
           this.applyRoomState(message);
         }
         if (message.type === ServerMessageType.MatchSnapshot) {
+          this.lastActionRejectionReason.set(null);
           this.applyMatchSnapshot(message.snapshot);
+        }
+        if (message.type === ServerMessageType.ActionRejected) {
+          this.lastActionRejectionReason.set(message.reason);
         }
         if (message.type === ServerMessageType.RoomKicked) {
           this.roomLink.set({ kind: RoomLinkKind.Kicked, reason: message.reason });
