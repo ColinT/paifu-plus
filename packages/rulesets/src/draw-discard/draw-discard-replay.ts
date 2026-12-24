@@ -13,7 +13,7 @@ import {
   getWallLiveTileIds,
   getKyokuEventsSinceLatestDeal,
   latestDealEvent,
-  nextOriginalSeat,
+  getNextOriginalSeat,
   type MatchContext,
   type MatchRecord,
   OriginalSeat,
@@ -63,7 +63,7 @@ import {
   acceptPendingRiichiDeclaration,
   applyRiichiDeclaration,
   clearRiichiDeclaredThisTurnOnKyoku,
-  getRiichiStickPaymentScoreDeltas,
+  getRyuukyokuHandEndScoreFields,
   isLegalRiichiDeclaration,
   voidIppatsuIfDeclarerDiscards,
 } from './draw-discard-riichi-replay.js';
@@ -136,13 +136,15 @@ function stateFromDeal(
 }
 
 function endExhaustive(state: KyokuState): KyokuState {
+  const scoreFields = getRyuukyokuHandEndScoreFields(state);
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.Ended,
     handEnd: {
       kind: HandEndKind.Ryuukyoku,
-      scoreDeltas: getRiichiStickPaymentScoreDeltas(state, [0, 0, 0, 0]),
-      tenpaiSeats: [],
+      scoreDeltas: scoreFields.scoreDeltas,
+      payments: scoreFields.payments,
+      tenpaiSeats: [...scoreFields.tenpaiSeats],
     },
   };
 }
@@ -207,7 +209,12 @@ function continueAfterDiscard(
       turnOriginalSeat: originalSeat,
       latestDiscardOrCall,
     };
-    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall, ruleset);
+    return drawForSeat(
+      afterDiscard,
+      getNextOriginalSeat(originalSeat),
+      latestDiscardOrCall,
+      ruleset,
+    );
   }
 
   return openClaimWindowAfterDiscard(state, originalSeat, tileId);
@@ -344,13 +351,15 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
     }
     if (event.kind === KyokuEventKind.HandEnd) {
       if (state.phase !== KyokuTurnPhase.Ended) {
+        const scoreFields = getRyuukyokuHandEndScoreFields(state);
         state = {
           ...kyokuStateSharedFields(state),
           phase: KyokuTurnPhase.Ended,
           handEnd: {
             kind: HandEndKind.Ryuukyoku,
-            scoreDeltas: getRiichiStickPaymentScoreDeltas(state, [0, 0, 0, 0]),
-            tenpaiSeats: [],
+            scoreDeltas: scoreFields.scoreDeltas,
+            payments: scoreFields.payments,
+            tenpaiSeats: [...scoreFields.tenpaiSeats],
           },
         };
       }

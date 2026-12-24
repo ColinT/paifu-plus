@@ -14,8 +14,12 @@ import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { FinishHandOutcomeKind } from './finish-hand-outcome-kind.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import {
+  completeHandEndAfterDismiss,
+  dismissHandEndForSeat,
   getActiveHandWithKyokuLogEvents,
   finishHandIfEnded,
+  getHandEndReviewFromActiveHand,
+  isHandEndDismissComplete,
   resetHumanReadyAfterHand,
   runMatchAutomation,
   startActiveHand,
@@ -351,32 +355,61 @@ export class LobbyRoom {
       });
   }
 
+  dismissHandEnd(connectionId: string): void {
+    const player = this.players.get(connectionId);
+    if (!player || this.gamePhase !== MatchGamePhase.HandEnd) {
+      return;
+    }
+    const originalSeat = originalSeatFromCompassIndex(player.seat);
+    this.activeHand = dismissHandEndForSeat(this.activeHand, originalSeat);
+    this.tryCompleteHandEndDismiss();
+  }
+
+  private tryCompleteHandEndDismiss(): void {
+    if (
+      this.activeHand.kind !== ActiveHandKind.Present ||
+      this.activeHand.pendingAfterHandEnd === undefined
+    ) {
+      return;
+    }
+    this.matchRevision += 1;
+    this.broadcastSnapshots();
+    const pending = this.activeHand.pendingAfterHandEnd;
+    if (!isHandEndDismissComplete(this.slots, pending.dismissedOriginalSeats)) {
+      return;
+    }
+    const completed = completeHandEndAfterDismiss(this.activeHand);
+    this.activeHand = completed.activeHand;
+    if (completed.isMatchEnded) {
+      this.gamePhase = MatchGamePhase.Waiting;
+      resetHumanReadyAfterHand(this.slots);
+      for (const slot of this.slots) {
+        if (slot.kind === LobbySlotKind.Human) {
+          const human = this.players.get(slot.connectionId);
+          if (human) {
+            human.isReady = false;
+          }
+        }
+      }
+      this.matchRevision += 1;
+      this.broadcastRoomState();
+      return;
+    }
+    this.gamePhase = MatchGamePhase.Playing;
+    this.matchRevision += 1;
+    this.broadcastAll();
+    this.runTableAutomation();
+  }
+
   private finishHandIfNeeded(): void {
-    const outcome = finishHandIfEnded(this.activeHand, this.ruleset.matchRuleset);
+    const outcome = finishHandIfEnded(this.activeHand, this.ruleset.matchRuleset, this.slots);
     if (outcome.kind === FinishHandOutcomeKind.Unchanged) return;
 
     this.activeHand = outcome.activeHand;
     this.gamePhase = outcome.gamePhaseAfterBroadcast;
     this.matchRevision += 1;
     this.broadcastSnapshots();
-
-    if (outcome.kind === FinishHandOutcomeKind.MatchContinuing) {
-      this.runTableAutomation();
-      return;
-    }
-
-    this.activeHand = { kind: ActiveHandKind.Absent };
-    this.gamePhase = MatchGamePhase.Waiting;
-    resetHumanReadyAfterHand(this.slots);
-    for (const slot of this.slots) {
-      if (slot.kind === LobbySlotKind.Human) {
-        const player = this.players.get(slot.connectionId);
-        if (player) {
-          player.isReady = false;
-        }
-      }
-    }
-    this.broadcastRoomState();
+    this.tryCompleteHandEndDismiss();
   }
 
   private getSeatSnapshots(): readonly { occupied: boolean; isReady: boolean }[] {
@@ -474,7 +507,7 @@ export class LobbyRoom {
       ruleset: this.ruleset,
       matchRevision: this.matchRevision,
       gamePhase: this.gamePhase,
-      record: this.activeHand.record,
+      activeHand: this.activeHand,
       slots: this.slots,
       getHumanProfile: (connectionId) => {
         const player = this.players.get(connectionId);
@@ -492,7 +525,7 @@ export class LobbyRoom {
       ruleset: this.ruleset,
       matchRevision: this.matchRevision,
       gamePhase: this.gamePhase,
-      record: this.activeHand.record,
+      activeHand: this.activeHand,
       slots: this.slots,
       getHumanProfile: (connectionId) => {
         const player = this.players.get(connectionId);

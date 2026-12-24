@@ -49,6 +49,7 @@ function createEndedKyokuStub(options: {
     handEnd: {
       kind: HandEndKind.Ryuukyoku,
       scoreDeltas: [0, 0, 0, 0],
+      payments: [],
       tenpaiSeats: [],
     },
   };
@@ -84,10 +85,12 @@ const ronHandEnd = (winner: OriginalSeat, loser: OriginalSeat): HandEndSummary =
   loser,
   winningTileId: drawDiscardTonpuEastRuleset.tileset.catalog[0]!,
   scoreDeltas: [0, 0, 2000, -2000],
+  payments: [],
   han: 1,
   fu: 30,
   scoreText: '1,000',
   yaku: [],
+  winReveals: [],
 });
 
 describe('tonpu match progression', () => {
@@ -95,6 +98,7 @@ describe('tonpu match progression', () => {
     const handEnd: HandEndSummary = {
       kind: HandEndKind.Ryuukyoku,
       scoreDeltas: [0, 0, 0, 0],
+      payments: [],
       tenpaiSeats: [],
     };
     const progress = getTonpuMatchProgressAfterHandEnd({
@@ -247,6 +251,7 @@ describe('tonpu match progression', () => {
       handEnd: {
         kind: HandEndKind.Ryuukyoku,
         scoreDeltas: [0, 0, 0, 0],
+        payments: [],
         tenpaiSeats: [],
       },
     });

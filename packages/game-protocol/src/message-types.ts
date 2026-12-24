@@ -16,6 +16,7 @@ export enum ClientMessageType {
   KickPlayer = 'kick_player',
   StartMatch = 'start_match',
   GameAction = 'game_action',
+  DismissHandEnd = 'dismiss_hand_end',
 }
 
 export enum ServerMessageType {
@@ -31,7 +32,7 @@ export enum ServerMessageType {
 
 export type { GameAction } from './game-action.js';
 
-export type { HandEnd, HandEndWin, HandEndYakuLine } from './parse-hand-end.js';
+export type { HandEnd, HandEndRonWinner, HandEndWin, HandEndYakuLine } from './parse-hand-end.js';
 export { Yaku } from './yaku.js';
 
 export type { Meld } from './meld.js';
@@ -53,6 +54,7 @@ export type { UnassignCpuClientMessage } from './parse-unassign-cpu-client-messa
 export type { KickPlayerClientMessage } from './parse-kick-player-client-message.js';
 export type { StartMatchClientMessage } from './parse-start-match-client-message.js';
 export type { GameActionClientMessage } from './parse-game-action-client-message.js';
+export type { DismissHandEndClientMessage } from './parse-dismiss-hand-end-client-message.js';
 
 export type { PongServerMessage } from './parse-pong-server-message.js';
 export type { HelloServerMessage } from './parse-hello-server-message.js';
@@ -68,6 +70,7 @@ import type { AssignCpuClientMessage } from './parse-assign-cpu-client-message.j
 import type { AuthenticateClientMessage } from './parse-authenticate-client-message.js';
 import type { CancelReadyClientMessage } from './parse-cancel-ready-client-message.js';
 import type { CreateRoomClientMessage } from './parse-create-room-client-message.js';
+import type { DismissHandEndClientMessage } from './parse-dismiss-hand-end-client-message.js';
 import type { GameActionClientMessage } from './parse-game-action-client-message.js';
 import type { JoinRoomClientMessage } from './parse-join-room-client-message.js';
 import type { KickPlayerClientMessage } from './parse-kick-player-client-message.js';
@@ -98,7 +101,8 @@ export type ClientMessage =
   | UnassignCpuClientMessage
   | KickPlayerClientMessage
   | StartMatchClientMessage
-  | GameActionClientMessage;
+  | GameActionClientMessage
+  | DismissHandEndClientMessage;
 
 /** JSON on the wire from game-server → client. */
 export type ServerMessage =

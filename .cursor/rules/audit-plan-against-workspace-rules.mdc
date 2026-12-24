@@ -30,6 +30,8 @@ especially the ones that are easy to introduce by habit from other codebases:
   closed set.
 - **`original-seat-not-numeric-index.mdc`** — seat identity is `OriginalSeat`, not `sideIndex` /
   `seatIndex` or numeric wire seats; ordinals only at fixed-array lookup boundaries.
+- **`no-loose-domain-string-literals.mdc`** — session/cache identity is a discriminated union + `isSame*`,
+  not `` `tsumo:${seat}` `` strings; static client asset paths live in one enum/module.
 
 If a proposed signature trips one of these, fix it in the plan itself before presenting it —
 do not wait for the user to point it out.

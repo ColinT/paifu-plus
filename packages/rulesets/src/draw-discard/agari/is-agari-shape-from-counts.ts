@@ -11,7 +11,7 @@ import {
 import { isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 
-function hasConcealedSets(counts: Map<TileId, number>, setsNeeded: number): boolean {
+function isConcealedSetsShape(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded === 0) {
     return AGARI_CANONICAL_TILE_IDS_IN_ORDER.every(
       (canonicalTileId) => (counts.get(canonicalTileId) ?? 0) === 0,
@@ -31,7 +31,7 @@ function hasConcealedSets(counts: Map<TileId, number>, setsNeeded: number): bool
   const pivotCount = counts.get(pivotTileId) ?? 0;
   if (pivotCount >= 3) {
     counts.set(pivotTileId, pivotCount - 3);
-    if (hasConcealedSets(counts, setsNeeded - 1)) {
+    if (isConcealedSetsShape(counts, setsNeeded - 1)) {
       counts.set(pivotTileId, pivotCount);
       return true;
     }
@@ -47,7 +47,7 @@ function hasConcealedSets(counts: Map<TileId, number>, setsNeeded: number): bool
       counts.set(pivotTileId, pivotCount - 1);
       counts.set(middleTileId, middleCount - 1);
       counts.set(endTileId, endCount - 1);
-      if (hasConcealedSets(counts, setsNeeded - 1)) {
+      if (isConcealedSetsShape(counts, setsNeeded - 1)) {
         counts.set(pivotTileId, pivotCount);
         counts.set(middleTileId, middleCount);
         counts.set(endTileId, endCount);
@@ -61,7 +61,7 @@ function hasConcealedSets(counts: Map<TileId, number>, setsNeeded: number): bool
   return false;
 }
 
-function hasStandardAgariFromCounts(counts: Map<TileId, number>, setsNeeded: number): boolean {
+function isStandardAgariFromCounts(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded < 0) {
     return false;
   }
@@ -71,7 +71,7 @@ function hasStandardAgariFromCounts(counts: Map<TileId, number>, setsNeeded: num
       continue;
     }
     counts.set(pairTileId, pairCount - 2);
-    const matched = hasConcealedSets(counts, setsNeeded);
+    const matched = isConcealedSetsShape(counts, setsNeeded);
     counts.set(pairTileId, pairCount);
     if (matched) {
       return true;
@@ -96,7 +96,7 @@ export function isAgariShapeFromCounts(
   ) {
     return true;
   }
-  return hasStandardAgariFromCounts(counts, 4 - meldCount);
+  return isStandardAgariFromCounts(counts, 4 - meldCount);
 }
 
 export function isAgariShapeFromCountsForChiitoitsuMode(
@@ -110,7 +110,7 @@ export function isAgariShapeFromCountsForChiitoitsuMode(
   if (meldCount === 0 && isChiitoitsuEnabled && isChiitoitsuAgariCounts(counts)) {
     return true;
   }
-  return hasStandardAgariFromCounts(counts, 4 - meldCount);
+  return isStandardAgariFromCounts(counts, 4 - meldCount);
 }
 
 export function removeTileFromAgariCounts(counts: Map<TileId, number>, tileId: TileId): boolean {

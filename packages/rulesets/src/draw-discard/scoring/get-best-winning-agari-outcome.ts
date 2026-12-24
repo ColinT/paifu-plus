@@ -1,4 +1,5 @@
-import { isPlayerInRiichi, type HandEndWinScoring } from '@paifu/riichi-core';
+import type { HandEndPayment } from '@paifu/game-protocol';
+import { isPlayerInRiichi, originalSeatOrdinal, type HandEndWinScoring } from '@paifu/riichi-core';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
@@ -10,9 +11,13 @@ import {
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
-import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
+import { getAkaDoraHan, getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
+import { getRedTileIdsForRulesetId, getRedTileIdsInCatalog } from '../../ruleset-red-tile-ids.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
-import { getAgariScoreDeltas } from './get-agari-score-deltas.js';
+import {
+  getAgariHandEndPayments,
+  getScoreDeltasFromHandEndPayments,
+} from './get-agari-hand-end-payments.js';
 import { getLimitBase } from './get-limit-base.js';
 import { getScoreText } from './get-score-text.js';
 import { getYakumanCountFromYakuLines } from './get-yakuman-count-from-yaku-lines.js';
@@ -20,6 +25,7 @@ import { getTotalHanFromYakuLines } from './get-total-han-from-yaku-lines.js';
 
 export type WinningAgariOutcome = HandEndWinScoring & {
   readonly scoreDeltas: readonly [number, number, number, number];
+  readonly payments: readonly HandEndPayment[];
 };
 
 /**
@@ -43,12 +49,7 @@ function getFuForInterpretation(
     case AgariInterpretationKind.SevenPairs:
       return FU_FOR_CHIITOITSU;
     case AgariInterpretationKind.Standard:
-      return getFuForStandardInterpretation(
-        kyoku,
-        winnerOriginalSeat,
-        interpretation,
-        context.isTsumo,
-      );
+      return getFuForStandardInterpretation(kyoku, winnerOriginalSeat, interpretation, context);
   }
 }
 
@@ -64,6 +65,11 @@ function scoreOutcomeForInterpretation(
   if (isPlayerInRiichi(context.player.riichiDeclaration)) {
     doraHan += getDoraHan(interpretation.agariHandTileIds, kyoku.uraIndicatorTileIds);
   }
+  const redTileIds = getRedTileIdsInCatalog(
+    kyoku.tileCatalog.definitionTileIds,
+    getRedTileIdsForRulesetId(ruleset.id),
+  );
+  doraHan += getAkaDoraHan(interpretation.agariHandTileIds, redTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
@@ -74,7 +80,7 @@ function scoreOutcomeForInterpretation(
   const { base, limitName } = getLimitBase(han, fu, yakumanCount);
   const isDealer = context.winnerOriginalSeat === kyoku.dealerOriginalSeat;
   const scoreText = getScoreText(base, fu, han, limitName, isDealer, context.isTsumo);
-  const { scoreDeltas, winnerGain } = getAgariScoreDeltas({
+  const payments = getAgariHandEndPayments({
     winner: context.winnerOriginalSeat,
     loser,
     dealerOriginalSeat: kyoku.dealerOriginalSeat,
@@ -83,7 +89,9 @@ function scoreOutcomeForInterpretation(
     honba: kyoku.honba,
     riichiSticks: kyoku.riichiSticks,
   });
-  const outcome: WinningAgariOutcome = { han, fu, scoreText, yaku, scoreDeltas };
+  const scoreDeltas = getScoreDeltasFromHandEndPayments(payments);
+  const winnerGain = scoreDeltas[originalSeatOrdinal(context.winnerOriginalSeat)];
+  const outcome: WinningAgariOutcome = { han, fu, scoreText, yaku, scoreDeltas, payments };
   return { outcome, winnerGain };
 }
 

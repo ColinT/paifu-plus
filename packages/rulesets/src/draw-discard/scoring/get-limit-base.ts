@@ -8,27 +8,27 @@ export function getLimitBase(han: number, fu: number, yakumanCount: number): Sco
   if (yakumanCount > 0) {
     return {
       base: 8000 * yakumanCount,
-      limitName: yakumanCount === 1 ? '役満' : `${yakumanCount}倍役満`,
+      limitName: yakumanCount === 1 ? 'Yakuman' : `${yakumanCount}x Yakuman`,
     };
   }
   if (han >= 13) {
-    return { base: 8000, limitName: '数え役満' };
+    return { base: 8000, limitName: 'Counted yakuman' };
   }
   if (han >= 11) {
-    return { base: 6000, limitName: '三倍満' };
+    return { base: 6000, limitName: 'Sanbaiman' };
   }
   if (han >= 8) {
-    return { base: 4000, limitName: '倍満' };
+    return { base: 4000, limitName: 'Baiman' };
   }
   if (han >= 6) {
-    return { base: 3000, limitName: '跳満' };
+    return { base: 3000, limitName: 'Haneman' };
   }
   if (han >= 5) {
-    return { base: 2000, limitName: '満貫' };
+    return { base: 2000, limitName: 'Mangan' };
   }
   const base = fu * Math.pow(2, 2 + han);
   if (base >= 2000) {
-    return { base: 2000, limitName: '満貫' };
+    return { base: 2000, limitName: 'Mangan' };
   }
   return { base, limitName: null };
 }

@@ -224,7 +224,7 @@ describe('agari yaku checkers', () => {
     const player = eastPlayer(concealed);
     const lines = yakuForWinningHand(player, {
       isTsumo: true,
-      winningTileId: TileId.Pin2,
+      winningTileId: TileId.Pin8,
     });
     expect(lines).toContainEqual({ yaku: Yaku.Pinfu, han: 1 });
     expect(lines).toContainEqual({ yaku: Yaku.ClosedTsumo, han: 1 });

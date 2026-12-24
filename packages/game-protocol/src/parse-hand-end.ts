@@ -2,12 +2,14 @@ import { TileId } from '@paifu/tiles';
 import { HandEndKind } from './hand-end-kind.js';
 import { Yaku } from './yaku.js';
 import {
+  parseNumberArrayOrThrow,
   parseNumberOrThrow,
   parseRecordOrThrow,
   parseStringFromEnumOrThrow,
   parseStringOrThrow,
   stringEnumAllowedList,
 } from '@paifu/parse';
+import { parseHandEndPayments, type HandEndPayment } from './parse-hand-end-payment.js';
 import { parseOriginalSeat } from './parse-original-seat.js';
 import { OriginalSeat } from './original-seat.js';
 import {
@@ -15,10 +17,21 @@ import {
   parseWireTileIdInCatalog,
   type TileCatalogMembership,
 } from './parse-tile-id.js';
+import {
+  parseHandEndWinRevealsInCatalog,
+  type HandEndWinReveal,
+} from './parse-hand-end-win-reveal.js';
+
+export type { HandEndWinReveal } from './parse-hand-end-win-reveal.js';
 
 export type HandEndYakuLine = {
   readonly yaku: Yaku;
   readonly han: number;
+};
+
+export type HandEndSettlement = {
+  readonly scoreDeltas: readonly [number, number, number, number];
+  readonly payments: readonly HandEndPayment[];
 };
 
 export type HandEndWin = {
@@ -26,6 +39,10 @@ export type HandEndWin = {
   readonly fu: number;
   readonly scoreText: string;
   readonly yaku: readonly HandEndYakuLine[];
+};
+
+export type HandEndWinWithReveal = HandEndWin & {
+  readonly winReveals: readonly HandEndWinReveal[];
 };
 
 export type HandEndRonWinner = HandEndWin & {
@@ -39,7 +56,8 @@ export type HandEnd =
       readonly kind: HandEndKind.Tsumo;
       readonly winner: OriginalSeat;
       readonly winningTileId: TileId;
-    } & HandEndWin)
+    } & HandEndWinWithReveal &
+      HandEndSettlement)
   | ({
       readonly kind: HandEndKind.Ron;
       readonly winner: OriginalSeat;
@@ -47,11 +65,26 @@ export type HandEnd =
       readonly winningTileId: TileId;
       /** Additional simultaneous ron winners on the same discard. */
       readonly additionalRonWinners?: readonly HandEndRonWinner[];
-    } & HandEndWin)
-  | {
+    } & HandEndWinWithReveal &
+      HandEndSettlement)
+  | ({
       readonly kind: HandEndKind.Ryuukyoku;
       readonly tenpaiSeats: readonly OriginalSeat[];
-    };
+    } & HandEndSettlement);
+
+function parseHandEndSettlement(record: Record<string, unknown>): HandEndSettlement {
+  const scoreDeltasRaw = parseNumberArrayOrThrow(
+    record['scoreDeltas'],
+    'handEnd.scoreDeltas must be an array',
+  );
+  if (scoreDeltasRaw.length !== 4) {
+    throw new Error('handEnd.scoreDeltas must have length 4');
+  }
+  return {
+    scoreDeltas: [scoreDeltasRaw[0]!, scoreDeltasRaw[1]!, scoreDeltasRaw[2]!, scoreDeltasRaw[3]!],
+    payments: parseHandEndPayments(record['payments']),
+  };
+}
 
 type ParseWinningTileId = (
   raw: unknown,
@@ -59,7 +92,11 @@ type ParseWinningTileId = (
   notInCatalogErrorMessage: (tileId: TileId) => string,
 ) => TileId;
 
-function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId): HandEnd {
+function parseHandEndCore(
+  raw: unknown,
+  parseWinningTileId: ParseWinningTileId,
+  catalog: TileCatalogMembership | undefined,
+): HandEnd {
   const record = parseRecordOrThrow(raw, 'handEnd must be an object');
   const kind = parseStringFromEnumOrThrow(
     record['kind'],
@@ -68,6 +105,7 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
   );
   const originalSeatsAllowed = stringEnumAllowedList(OriginalSeat);
   const tileIdsAllowed = stringEnumAllowedList(TileId);
+  const settlement = parseHandEndSettlement(record);
 
   switch (kind) {
     case HandEndKind.Tsumo:
@@ -86,6 +124,11 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
         fu: parseNumberOrThrow(record['fu'], 'handEnd.fu must be a number'),
         scoreText: parseStringOrThrow(record['scoreText'], 'handEnd.scoreText must be a string'),
         yaku: parseHandEndYaku(record['yaku']),
+        winReveals:
+          catalog === undefined
+            ? []
+            : parseHandEndWinRevealsInCatalog(record['winReveals'], catalog),
+        ...settlement,
       };
     case HandEndKind.Ron: {
       const primary = parseRonHandEndWin(
@@ -113,7 +156,12 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
         fu: primary.fu,
         scoreText: primary.scoreText,
         yaku: primary.yaku,
+        winReveals:
+          catalog === undefined
+            ? []
+            : parseHandEndWinRevealsInCatalog(record['winReveals'], catalog),
         additionalRonWinners,
+        ...settlement,
       };
     }
     case HandEndKind.Ryuukyoku: {
@@ -129,6 +177,7 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
             `handEnd.tenpaiSeats[${index}] must be one of: ${originalSeatsAllowed}`,
           ),
         ),
+        ...settlement,
       };
     }
     default: {
@@ -140,15 +189,26 @@ function parseHandEndCore(raw: unknown, parseWinningTileId: ParseWinningTileId):
 
 /** Standalone `handEnd` JSON: global {@link TileId} on winning tiles. */
 export function parseHandEnd(raw: unknown): HandEnd {
-  return parseHandEndCore(raw, (tileRaw, invalidTileIdErrorMessage, _notInCatalogErrorMessage) =>
-    parseWireTileId(tileRaw, invalidTileIdErrorMessage),
+  return parseHandEndCore(
+    raw,
+    (tileRaw, invalidTileIdErrorMessage, _notInCatalogErrorMessage) =>
+      parseWireTileId(tileRaw, invalidTileIdErrorMessage),
+    undefined,
   );
 }
 
 /** `handEnd` inside `match_snapshot` kyoku: winning tiles must be in the match catalog. */
 export function parseHandEndInCatalog(raw: unknown, catalog: TileCatalogMembership): HandEnd {
-  return parseHandEndCore(raw, (tileRaw, invalidTileIdErrorMessage, notInCatalogErrorMessage) =>
-    parseWireTileIdInCatalog(tileRaw, catalog, invalidTileIdErrorMessage, notInCatalogErrorMessage),
+  return parseHandEndCore(
+    raw,
+    (tileRaw, invalidTileIdErrorMessage, notInCatalogErrorMessage) =>
+      parseWireTileIdInCatalog(
+        tileRaw,
+        catalog,
+        invalidTileIdErrorMessage,
+        notInCatalogErrorMessage,
+      ),
+    catalog,
   );
 }
 

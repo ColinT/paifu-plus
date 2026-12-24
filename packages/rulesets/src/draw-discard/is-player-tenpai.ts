@@ -1,4 +1,9 @@
-import type { KyokuState, OriginalSeat, TileId } from '@paifu/riichi-core';
+import {
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  type KyokuState,
+  type OriginalSeat,
+  type TileId,
+} from '@paifu/riichi-core';
 import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
   getAgariCanonicalTileId,
@@ -71,6 +76,15 @@ export function isPlayerTenpaiAfterDiscard(
     player.melds.length,
     isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode),
   );
+}
+
+/** Per-seat tenpai at exhaustive draw (`true` = waiting on at least one tile). */
+export function getTenpaiOriginalSeatsForKyoku(kyoku: KyokuState): Record<OriginalSeat, boolean> {
+  const isTenpaiByOriginalSeat = {} as Record<OriginalSeat, boolean>;
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    isTenpaiByOriginalSeat[originalSeat] = isPlayerTenpai(kyoku, originalSeat);
+  }
+  return isTenpaiByOriginalSeat;
 }
 
 export function getLegalRiichiDiscardTileIds(

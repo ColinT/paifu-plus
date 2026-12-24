@@ -19,6 +19,12 @@ import { parseMatchSnapshotHand } from './parse-match-snapshot-hand.js';
 import type { SnapshotSeatState } from './parse-match-snapshot-seat-state.js';
 import { parseSnapshotSeatStates } from './parse-match-snapshot-seat-state.js';
 import { getTileCatalogMembership, parseWireTileCatalog } from './parse-tile-id.js';
+import {
+  parseMatchSnapshotHandEndReview,
+  type MatchSnapshotHandEndReview,
+} from './parse-match-snapshot-hand-end-review.js';
+
+export type { MatchSnapshotHandEndReview } from './parse-match-snapshot-hand-end-review.js';
 
 export type MatchSnapshot = {
   readonly rulesetId: string;
@@ -31,6 +37,8 @@ export type MatchSnapshot = {
   readonly hand: MatchSnapshotHand;
   /** Present on in-hand snapshots only (opponent tedashi discard animation). */
   readonly opponentTedashiAnimationSeed?: string;
+  /** Present while {@link MatchGamePhase.HandEnd} — dismiss gating and match-end extras. */
+  readonly handEndReview?: MatchSnapshotHandEndReview;
 };
 
 function parseMatchGamePhase(raw: unknown): MatchGamePhase {
@@ -62,6 +70,10 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
     hand,
   };
 
+  const handEndReviewRaw = record['handEndReview'];
+  const handEndReview =
+    handEndReviewRaw === undefined ? undefined : parseMatchSnapshotHandEndReview(handEndReviewRaw);
+
   if (hand.kind === MatchSnapshotHandKind.Shown) {
     return {
       ...snapshot,
@@ -69,8 +81,12 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
         record['opponentTedashiAnimationSeed'],
         'snapshot.opponentTedashiAnimationSeed must be a string',
       ),
+      ...(handEndReview === undefined ? {} : { handEndReview }),
     };
   }
 
-  return snapshot;
+  if (handEndReview === undefined) {
+    return snapshot;
+  }
+  return { ...snapshot, handEndReview };
 }

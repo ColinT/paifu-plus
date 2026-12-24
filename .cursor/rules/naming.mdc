@@ -32,11 +32,27 @@ Prefer **`get`** over **`read`**, **`fetch`**, or **`resolve`** for extractors. 
 
 ## Booleans (`is*`)
 
-Properties, methods, and functions returning `boolean` use **`is`** (`isReadyToStart`, `isAllOccupiedAndReady`, `isCorsOriginAllowlisted`). Wire JSON boolean fields follow the same rule — `isReady`, `isRiichi`, `isTsumogiri`, `isCalledTileTsumogiri`, not `ready`, `riichi`, `tsumogiri`.
+Anything that holds or returns a **boolean** uses an **`is*`** name — not `has*`, `can*`, `should*`, `show*`, `any*`, or bare adjectives on fields (`ready`, `riichi`).
+
+**Applies to**
+
+- Type members: `readonly isReady: boolean`, wire JSON (`isReady`, `isRiichi`, `isTsumogiri`, `isCalledTileTsumogiri`).
+- Functions and methods: `isPlayerInRiichi`, `isCorsOriginAllowlisted` — including **non-exported** helpers and **component** methods.
+- Locals and parameters: `const isSomeWinnerInRiichi = …`, `isOpenMeldsPresent: boolean`.
+- Angular **signals / `computed`** whose value is boolean: `readonly isHandEndOverlayShown = computed(…)`.
+- Template **`@let`** / `ng-template` context keys that are booleans: `isCalledDiscardIndicatorShown`, not `showCalledDiscardIndicator`.
 
 Do not name boolean predicates **`check*`** — use **`is*`** (e.g. `isChantaYaku`, not `checkChantaYaku`).
 
-`check:naming` enforces this on every `name: boolean;` / `readonly name: boolean;` field declaration and on exported `check*` function names. The only exemptions are discriminated-union tag fields already covered by `discriminated-unions-over-null.mdc` (`occupied`, `ok` — e.g. `{ ok: true } | { ok: false; message: string }`); everything else needs `is`.
+`check:naming` enforces boolean naming on:
+
+- Field declarations `name: boolean` (exemptions: discriminated-union tags `occupied`, `ok` per `discriminated-unions-over-null.mdc`).
+- `function …(): boolean` and method `…(): boolean` whose names use `has|can|should|show|any` prefixes.
+- `const hasFoo =` / `let shouldFoo =` / etc. locals with those prefixes.
+- `readonly hasFoo = computed` / similar boolean signal bindings with those prefixes.
+- Exported `check*` function names and banned non-`get*` export patterns (see above).
+
+When renaming touched code, fix legacy `has*` / `can*` boolean symbols in the same file when the checker would fail CI.
 
 ## Allowed non-`get` verbs
 

@@ -4,6 +4,7 @@ import { parseAssignCpuClientMessage } from './parse-assign-cpu-client-message.j
 import { parseAuthenticateClientMessage } from './parse-authenticate-client-message.js';
 import { parseCancelReadyClientMessage } from './parse-cancel-ready-client-message.js';
 import { parseCreateRoomClientMessage } from './parse-create-room-client-message.js';
+import { parseDismissHandEndClientMessage } from './parse-dismiss-hand-end-client-message.js';
 import { parseGameActionClientMessage } from './parse-game-action-client-message.js';
 import { parseJoinRoomClientMessage } from './parse-join-room-client-message.js';
 import { parseKickPlayerClientMessage } from './parse-kick-player-client-message.js';
@@ -26,6 +27,7 @@ const CLIENT_MESSAGE_TYPE_SET = createStringSet(
   ClientMessageType.KickPlayer,
   ClientMessageType.StartMatch,
   ClientMessageType.GameAction,
+  ClientMessageType.DismissHandEnd,
 );
 
 export function parseClientMessage(raw: unknown): ClientMessage {
@@ -60,6 +62,8 @@ export function parseClientMessage(raw: unknown): ClientMessage {
       return parseStartMatchClientMessage(record);
     case ClientMessageType.GameAction:
       return parseGameActionClientMessage(record);
+    case ClientMessageType.DismissHandEnd:
+      return parseDismissHandEndClientMessage(record);
     default:
       throw new Error(`Unknown client message type: ${wireType}`);
   }

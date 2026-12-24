@@ -59,7 +59,7 @@ export function parsePlayer(raw: unknown, catalog: TileCatalogMembership): Playe
   };
 }
 
-function parsePlayerMelds(
+export function parsePlayerMelds(
   raw: unknown,
   catalog: TileCatalogMembership,
   tileIdsAllowed: string,

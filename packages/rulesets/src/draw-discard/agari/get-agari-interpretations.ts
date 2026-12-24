@@ -21,10 +21,10 @@ import { getStandardAgariInterpretations } from './get-standard-agari-interpreta
 
 function tryKokushiInterpretation(
   counts: Map<TileId, number>,
-  hasOpenMelds: boolean,
+  isOpenMeldsPresent: boolean,
   agariHandTileIds: readonly TileId[],
 ): ThirteenOrphansAgariInterpretation | null {
-  if (hasOpenMelds) {
+  if (isOpenMeldsPresent) {
     return null;
   }
   const pairTileId = getKokushiPairTileIdForAgariCounts(counts);
@@ -42,10 +42,10 @@ function tryKokushiInterpretation(
 function trySevenPairsInterpretation(
   ruleset: DrawDiscardRuleset,
   counts: Map<TileId, number>,
-  hasOpenMelds: boolean,
+  isOpenMeldsPresent: boolean,
   agariHandTileIds: readonly TileId[],
 ): SevenPairsAgariInterpretation | null {
-  if (hasOpenMelds) {
+  if (isOpenMeldsPresent) {
     return null;
   }
   if (!isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset(ruleset)) {
@@ -74,16 +74,21 @@ export function getAgariInterpretations(
 ): readonly AgariInterpretation[] {
   const player: PlayerState = context.player;
   const counts = buildAgariTileCountsForContext(context);
-  const hasOpenMelds = player.melds.length > 0;
+  const isOpenMeldsPresent = player.melds.length > 0;
   const agariHandTileIds = getAgariHandTileIdsForContext(context);
   const interpretations: AgariInterpretation[] = [];
 
-  const kokushi = tryKokushiInterpretation(counts, hasOpenMelds, agariHandTileIds);
+  const kokushi = tryKokushiInterpretation(counts, isOpenMeldsPresent, agariHandTileIds);
   if (kokushi !== null) {
     interpretations.push(kokushi);
   }
 
-  const sevenPairs = trySevenPairsInterpretation(ruleset, counts, hasOpenMelds, agariHandTileIds);
+  const sevenPairs = trySevenPairsInterpretation(
+    ruleset,
+    counts,
+    isOpenMeldsPresent,
+    agariHandTileIds,
+  );
   if (sevenPairs !== null) {
     interpretations.push(sevenPairs);
   }

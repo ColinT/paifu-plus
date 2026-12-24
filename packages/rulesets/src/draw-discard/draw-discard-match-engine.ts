@@ -181,6 +181,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         isMatchContinuing: false,
         nextKyokuEvents: [],
         handEndEvents,
+        matchEndPayments: [],
       };
     }
 
@@ -196,6 +197,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         isMatchContinuing: false,
         nextKyokuEvents: [],
         handEndEvents,
+        matchEndPayments: tonpuProgress.matchEndPayments,
       };
     }
 
@@ -209,6 +211,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       isMatchContinuing: true,
       nextKyokuEvents: [nextDeal],
       handEndEvents,
+      matchEndPayments: [],
     };
   },
 };

@@ -10,11 +10,11 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 
 function isHonitsuHandTileIds(handTileIds: readonly TileId[]): boolean {
   let flushSuit: NumberedSuit | null = null;
-  let hasHonor = false;
+  let isHonorPresent = false;
   for (const tileId of handTileIds) {
     const canonicalTileId = getAgariCanonicalTileId(tileId);
     if (isHonorAgariTile(canonicalTileId)) {
-      hasHonor = true;
+      isHonorPresent = true;
       continue;
     }
     const suit = getNumberedSuitForCanonicalTileId(canonicalTileId);
@@ -27,7 +27,7 @@ function isHonitsuHandTileIds(handTileIds: readonly TileId[]): boolean {
       return false;
     }
   }
-  return hasHonor && flushSuit !== null;
+  return isHonorPresent && flushSuit !== null;
 }
 
 export function isHonitsuYaku(

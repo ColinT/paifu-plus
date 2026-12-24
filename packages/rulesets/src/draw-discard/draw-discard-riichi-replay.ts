@@ -1,4 +1,9 @@
-import { DiscardSource, KyokuTurnPhase, PlayerRiichiDeclaration } from '@paifu/game-protocol';
+import {
+  DiscardSource,
+  KyokuTurnPhase,
+  PlayerRiichiDeclaration,
+  type HandEndPayment,
+} from '@paifu/game-protocol';
 import {
   getLiveWallTileCount,
   isPlayerInRiichi,
@@ -10,6 +15,12 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 import { isPlayerTenpaiAfterDiscard } from './is-player-tenpai.js';
+import {
+  getRiichiDepositPayments,
+  getRyuukyokuNotenPayments,
+  getScoreDeltasFromHandEndPayments,
+} from './scoring/get-agari-hand-end-payments.js';
+import { getTenpaiOriginalSeatsForKyoku } from './is-player-tenpai.js';
 import { RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT, RIICHI_STICK_POINTS } from './riichi-stick.js';
 
 function isDoubleRiichiWindow(state: KyokuState): boolean {
@@ -110,6 +121,43 @@ export function voidIppatsuOnOpenCall(state: KyokuState): void {
   state.ippatsuEligibleOriginalSeat = null;
 }
 
+export function getRiichiDeclaredOriginalSeats(state: KyokuState): OriginalSeat[] {
+  const seats: OriginalSeat[] = [];
+  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+    if (isPlayerInRiichi(state.players[originalSeat].riichiDeclaration)) {
+      seats.push(originalSeat);
+    }
+  }
+  return seats;
+}
+
+export function getHandEndPaymentsWithRiichiDeposits(
+  state: KyokuState,
+  agariPayments: readonly HandEndPayment[],
+): HandEndPayment[] {
+  return [...agariPayments, ...getRiichiDepositPayments(getRiichiDeclaredOriginalSeats(state))];
+}
+
+export function getRyuukyokuHandEndScoreFields(state: KyokuState): {
+  readonly payments: HandEndPayment[];
+  readonly scoreDeltas: readonly [number, number, number, number];
+  readonly tenpaiSeats: readonly OriginalSeat[];
+} {
+  const isTenpaiByOriginalSeat = getTenpaiOriginalSeatsForKyoku(state);
+  const tenpaiSeats = ORIGINAL_SEATS_COMPASS_ORDER.filter(
+    (originalSeat) => isTenpaiByOriginalSeat[originalSeat],
+  );
+  const payments = [
+    ...getRyuukyokuNotenPayments(tenpaiSeats),
+    ...getRiichiDepositPayments(getRiichiDeclaredOriginalSeats(state)),
+  ];
+  return {
+    payments,
+    scoreDeltas: getScoreDeltasFromHandEndPayments(payments),
+    tenpaiSeats,
+  };
+}
+
 export function getRiichiStickPaymentScoreDeltas(
   state: KyokuState,
   scoreDeltas: readonly [number, number, number, number],
@@ -120,12 +168,8 @@ export function getRiichiStickPaymentScoreDeltas(
     scoreDeltas[2],
     scoreDeltas[3],
   ];
-  for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-    if (!isPlayerInRiichi(state.players[originalSeat].riichiDeclaration)) {
-      continue;
-    }
-    const ordinal = originalSeatOrdinal(originalSeat);
-    nextDeltas[ordinal] -= RIICHI_STICK_POINTS;
+  for (const originalSeat of getRiichiDeclaredOriginalSeats(state)) {
+    nextDeltas[originalSeatOrdinal(originalSeat)] -= RIICHI_STICK_POINTS;
   }
   return nextDeltas;
 }

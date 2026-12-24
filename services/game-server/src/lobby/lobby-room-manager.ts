@@ -168,6 +168,14 @@ export class LobbyRoomManager {
     room.applyGameAction(connectionId, action);
   }
 
+  dismissHandEnd(connectionId: string, roomId: string): void {
+    const room = this.getRoom(roomId);
+    if (!room) {
+      return;
+    }
+    room.dismissHandEnd(connectionId);
+  }
+
   leaveConnection(connectionId: string): void {
     const roomId = this.connectionRooms.get(connectionId);
     if (!roomId) return;

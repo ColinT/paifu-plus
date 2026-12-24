@@ -5,10 +5,10 @@ import {
   isPlayerInRiichi,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
-  nextOriginalSeat,
+  getNextOriginalSeat,
+  getOriginalSeatsInTurnOrderAfterSeat,
   OpenCallTilePlacementMode,
   OriginalSeat,
-  ORIGINAL_SEATS_COMPASS_ORDER,
   sortHand,
   type KyokuLastDiscard,
   type KyokuState,
@@ -39,8 +39,6 @@ import {
 import { applyRonWin, isPlayerRonLegal } from './draw-discard-win-replay.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
 
-const NON_DISCARDER_SEAT_COUNT = ORIGINAL_SEATS_COMPASS_ORDER.length - 1;
-
 function getOpenCallPolicy(ruleset: MatchRuleset): MatchOpenCallPolicy | null {
   return ruleset.openCallPolicy;
 }
@@ -52,21 +50,19 @@ function isCallKindEnabled(
   return policy.callKindPriorityHighestFirst.includes(kind);
 }
 
-function getClaimSeatsInResponseOrder(lastDiscarder: OriginalSeat): OriginalSeat[] {
-  const seats: OriginalSeat[] = [];
-  let seat = nextOriginalSeat(lastDiscarder);
-  for (let index = 0; index < NON_DISCARDER_SEAT_COUNT; index += 1) {
-    seats.push(seat);
-    seat = nextOriginalSeat(seat);
-  }
-  return seats;
+function getClaimSeatsInResponseOrder(
+  lastDiscarder: OriginalSeat,
+  seatCount: number,
+): readonly OriginalSeat[] {
+  return getOriginalSeatsInTurnOrderAfterSeat(lastDiscarder, seatCount);
 }
 
 function getSeatResponseOrderFromDiscarder(
   lastDiscarder: OriginalSeat,
   seat: OriginalSeat,
+  seatCount: number,
 ): number {
-  const seatsInOrder = getClaimSeatsInResponseOrder(lastDiscarder);
+  const seatsInOrder = getClaimSeatsInResponseOrder(lastDiscarder, seatCount);
   const orderIndex = seatsInOrder.indexOf(seat);
   if (orderIndex < 0) {
     throw new Error('seat is not eligible to respond in claim window');
@@ -74,13 +70,17 @@ function getSeatResponseOrderFromDiscarder(
   return orderIndex;
 }
 
-function hasSeatRespondedToClaimWindow(state: KyokuState, seat: OriginalSeat): boolean {
+function isSeatRespondedToClaimWindow(state: KyokuState, seat: OriginalSeat): boolean {
   return state.claimPasses.has(seat) || state.claimWindowCalls.has(seat);
 }
 
-function allClaimSeatsResponded(state: KyokuState, lastDiscarder: OriginalSeat): boolean {
-  return getClaimSeatsInResponseOrder(lastDiscarder).every((seat) =>
-    hasSeatRespondedToClaimWindow(state, seat),
+function allClaimSeatsResponded(
+  state: KyokuState,
+  lastDiscarder: OriginalSeat,
+  seatCount: number,
+): boolean {
+  return getClaimSeatsInResponseOrder(lastDiscarder, seatCount).every((seat) =>
+    isSeatRespondedToClaimWindow(state, seat),
   );
 }
 
@@ -93,8 +93,8 @@ function clearClaimWindowFields(state: KyokuState): ReturnType<typeof kyokuState
   };
 }
 
-function canSeatCallChi(lastDiscarder: OriginalSeat, seat: OriginalSeat): boolean {
-  return seat === nextOriginalSeat(lastDiscarder);
+function isChiCallLegalForSeat(lastDiscarder: OriginalSeat, seat: OriginalSeat): boolean {
+  return seat === getNextOriginalSeat(lastDiscarder);
 }
 
 export function openClaimWindowAfterDiscard(
@@ -139,7 +139,7 @@ export function getLegalClaimWindowActions(
   if (lastDiscard.seat === seat) {
     return [];
   }
-  if (hasSeatRespondedToClaimWindow(state, seat)) {
+  if (isSeatRespondedToClaimWindow(state, seat)) {
     return [];
   }
 
@@ -171,7 +171,7 @@ export function getLegalClaimWindowActions(
     !isKakanWindow &&
     !isRiichiLocked &&
     isCallKindEnabled(policy, GameActionKind.Chi) &&
-    canSeatCallChi(lastDiscard.seat, seat)
+    isChiCallLegalForSeat(lastDiscard.seat, seat)
   ) {
     for (const pair of getChiCallPairsFromConcealed(player.concealedTileIds, calledTile)) {
       actions.push({ kind: GameActionKind.Chi, tileIds: pair });
@@ -197,13 +197,14 @@ function getWinningClaimSeat(
   state: KyokuState,
   lastDiscard: KyokuLastDiscard,
   policy: MatchOpenCallPolicy,
+  seatCount: number,
 ): OriginalSeat | null {
   let winningSeat: OriginalSeat | null = null;
   let winningPriority = Number.POSITIVE_INFINITY;
   let winningOrder = Number.POSITIVE_INFINITY;
   for (const [seat, action] of state.claimWindowCalls.entries()) {
     const priority = getCallKindPriorityRank(policy, action.kind);
-    const order = getSeatResponseOrderFromDiscarder(lastDiscard.seat, seat);
+    const order = getSeatResponseOrderFromDiscarder(lastDiscard.seat, seat, seatCount);
     if (priority < winningPriority || (priority === winningPriority && order < winningOrder)) {
       winningSeat = seat;
       winningPriority = priority;
@@ -448,17 +449,17 @@ export function getStateAfterResolvingClaimWindowIfReady(
     throw new Error('claim window without open call policy');
   }
   const lastDiscard = state.lastDiscard;
-  if (!allClaimSeatsResponded(state, lastDiscard.seat)) {
+  if (!allClaimSeatsResponded(state, lastDiscard.seat, ruleset.seatCount)) {
     return state;
   }
 
-  const winningSeat = getWinningClaimSeat(state, lastDiscard, policy);
+  const winningSeat = getWinningClaimSeat(state, lastDiscard, policy, ruleset.seatCount);
   if (winningSeat === null) {
     if (state.claimWindowKind === ClaimWindowKind.Kakan) {
       return completeKakanAfterClaimWindow(state, lastDiscard, ruleset);
     }
     const afterPass = clearClaimWindowFields(state);
-    const nextSeat = nextOriginalSeat(lastDiscard.seat);
+    const nextSeat = getNextOriginalSeat(lastDiscard.seat);
     // Nobody called it: the tile stays put in the discarder's pond.
     const latestDiscardOrCall: LatestDiscardOrCallLocation = {
       kind: LatestDiscardOrCallLocationKind.Pond,

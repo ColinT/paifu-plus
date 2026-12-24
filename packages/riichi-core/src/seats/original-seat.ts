@@ -6,7 +6,7 @@ export function originalSeatOrdinal(seat: OriginalSeat): number {
   return ORIGINAL_SEATS_COMPASS_ORDER.indexOf(seat);
 }
 
-export function nextOriginalSeat(seat: OriginalSeat): OriginalSeat {
+export function getNextOriginalSeat(seat: OriginalSeat): OriginalSeat {
   const ordinal = originalSeatOrdinal(seat);
   return ORIGINAL_SEATS_COMPASS_ORDER[(ordinal + 1) % ORIGINAL_SEATS_COMPASS_ORDER.length]!;
 }

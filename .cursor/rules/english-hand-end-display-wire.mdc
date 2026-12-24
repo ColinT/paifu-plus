@@ -1,0 +1,21 @@
+# English hand-end scoring copy (wire)
+
+ASCII **English** phrasing for **points / limits / fu / han** on the match wire and in **mahjong-web** — no kanji, kana, or Japanese punctuation in those strings.
+
+**Yaku names** are **not** part of this rule. Yaku identity and UI labels use **romaji wire ids** only (`getYakuRomanizedName`) per `yaku-romanized-wire-names.mdc`.
+
+## Applies to
+
+- `handEnd.scoreText` and `handEnd.*.scoreText` (ron extras)
+- Limit names composed into score text (`getLimitBase` / `getScoreText` in rulesets)
+
+## Do
+
+- Use ASCII English phrases: `Mangan`, `2 han 30 fu`, `2,900`, `2,000 / 4,000`, etc.
+
+## Do not
+
+- Emit Japanese fu/han/limit strings on the wire (`満貫`, `符`, `飜`, `役満`, …).
+- Add parallel English gloss tables for yaku (`getYakuEnglishDisplayName`, `All simples`, …).
+
+Complements `yaku-romanized-wire-names.mdc` and `no-parse-enum-string-values.mdc`.

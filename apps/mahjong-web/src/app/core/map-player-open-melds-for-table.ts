@@ -197,9 +197,16 @@ function mapWireMeldToTableOpenMeld(
   }
 }
 
+export function mapWireMeldsToTableOpenMelds(
+  melds: readonly Meld[],
+  tilePlacementMode: OpenCallTilePlacementMode,
+): readonly TableOpenMeld[] {
+  return melds.map((wireMeld) => mapWireMeldToTableOpenMeld(wireMeld, tilePlacementMode));
+}
+
 export function mapPlayerOpenMeldsForTable(
   player: Player,
   tilePlacementMode: OpenCallTilePlacementMode,
 ): readonly TableOpenMeld[] {
-  return player.melds.map((wireMeld) => mapWireMeldToTableOpenMeld(wireMeld, tilePlacementMode));
+  return mapWireMeldsToTableOpenMelds(player.melds, tilePlacementMode);
 }

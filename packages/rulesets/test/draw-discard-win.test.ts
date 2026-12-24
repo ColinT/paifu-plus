@@ -102,7 +102,7 @@ describe('draw-discard wins', () => {
       throw new Error('expected ended phase');
     }
     expect(ended.handEnd.kind).toBe(HandEndKind.Tsumo);
-    expect(ended.handEnd.scoreText).toBe('満貫4000点∀');
+    expect(ended.handEnd.scoreText).toBe('Mangan · 4,000 from each');
     expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.AllTriplets)).toBe(true);
     expect(ended.handEnd.yaku.some((line) => line.yaku === Yaku.ClosedTsumo)).toBe(false);
     expect(ended.handEnd.yaku.length).toBeGreaterThan(0);

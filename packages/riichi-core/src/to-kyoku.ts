@@ -7,6 +7,7 @@ import {
 import type { TileId } from '@paifu/tiles';
 import { ORIGINAL_SEATS_COMPASS_ORDER, type OriginalSeat } from './seats/original-seat.js';
 import type { KyokuState } from './kyoku-state.js';
+import { getRevealedUraIndicatorTileIdsForEndedKyoku } from './get-revealed-ura-indicator-tile-ids-for-ended-kyoku.js';
 import { toHandEnd } from './hand-end-summary.js';
 import type { DiceRoll } from './dice-roll.js';
 import { getKyokuWallForViewer } from './get-kyoku-wall-for-viewer.js';
@@ -88,6 +89,7 @@ export function toKyoku(kyoku: KyokuState, viewerOriginalSeat: OriginalSeat | nu
         ...base,
         phase: KyokuTurnPhase.Ended,
         handEnd: toHandEnd(kyoku.handEnd),
+        uraIndicatorTileIds: getRevealedUraIndicatorTileIdsForEndedKyoku(kyoku),
       };
     default: {
       const _exhaustive: never = kyoku;

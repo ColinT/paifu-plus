@@ -34,6 +34,240 @@ $claim-tile-height: 44px;
   height: 100%;
 }
 
+.hand-end-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(8 10 14 / 72%);
+}
+
+.hand-end-overlay-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(36rem, 100%);
+  max-height: min(92%, 42rem);
+  padding: 1.25rem 1.35rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #252a33;
+  color: #e8eaed;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+
+.hand-end-header {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hand-end-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.hand-end-step-label {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.hand-end-overlay-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.hand-end-scoring,
+.hand-end-settlement {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.hand-end-scoring-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hand-end-indicator-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  align-items: flex-start;
+}
+
+.hand-end-section {
+  margin: 0;
+}
+
+.hand-end-section-indicators {
+  flex: 0 1 auto;
+}
+
+.hand-end-score-text {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+.hand-end-yaku {
+  margin: 0.15rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.hand-end-section h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.hand-end-section-winning-hand .hand-end-win-hand {
+  margin-top: 0.1rem;
+}
+
+.hand-end-payments,
+.hand-end-net {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.hand-end-payments {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 4.5rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hand-end-payments > li,
+.hand-end-net > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding: 0.15rem 0;
+}
+
+.hand-end-net {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 4.5rem 5.5rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hand-end-payments-header,
+.hand-end-net-header {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.hand-end-payments-kind,
+.hand-end-payments-from,
+.hand-end-payments-to {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-end-payments-kind {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.hand-end-payments-points {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+.hand-end-net-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-end-net-before,
+.hand-end-net-delta,
+.hand-end-net-after {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hand-end-net-before {
+  opacity: 0.65;
+}
+
+.hand-end-net-after {
+  font-weight: 600;
+}
+
+.hand-end-net-delta {
+  font-weight: 600;
+}
+
+.hand-end-net-delta-positive {
+  color: #7dcea0;
+}
+
+.hand-end-net-delta-negative {
+  color: #e88a8a;
+}
+
+.hand-end-indicator-tiles,
+.hand-end-win-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  align-items: flex-end;
+}
+
+.hand-end-open-meld {
+  margin-left: 0.35rem;
+}
+
+.hand-end-winning-tile-slot {
+  margin-left: 0.45rem;
+}
+
+.hand-end-dismiss {
+  align-self: flex-end;
+  margin-top: 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 0.35rem;
+  background: #3d6fd6;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hand-end-waiting {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
 .table-hint {
   position: absolute;
   right: 0.75rem;

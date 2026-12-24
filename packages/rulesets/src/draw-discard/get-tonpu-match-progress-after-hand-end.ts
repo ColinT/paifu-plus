@@ -1,6 +1,6 @@
-import { HandEndKind } from '@paifu/game-protocol';
+import { HandEndKind, type HandEndPayment } from '@paifu/game-protocol';
 import {
-  nextOriginalSeat,
+  getNextOriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type HandEndSummary,
   type KyokuState,
@@ -13,6 +13,7 @@ import {
   TONPU_SUDDEN_DEATH_SCORE,
   TONPU_WEST_FIRST_ROUND_INDEX,
 } from './draw-discard-match-length.js';
+import { getMatchRiichiPotPayment } from './scoring/get-agari-hand-end-payments.js';
 import { RIICHI_STICK_POINTS } from './riichi-stick.js';
 
 export type TonpuDealParams = {
@@ -27,6 +28,7 @@ export type TonpuMatchProgressAfterHandEnd = {
   readonly match: MatchContext;
   readonly isMatchContinuing: boolean;
   readonly dealParams: TonpuDealParams | null;
+  readonly matchEndPayments: readonly HandEndPayment[];
 };
 
 function isTonpuRenchan(handEnd: HandEndSummary, dealerOriginalSeat: OriginalSeat): boolean {
@@ -93,9 +95,15 @@ function createMatchEndProgress(options: {
   readonly riichiSticksAfterHand: number;
 }): TonpuMatchProgressAfterHandEnd {
   const scoresWithPot = applyRiichiPotToFirstPlace(options.scores, options.riichiSticksAfterHand);
+  const firstPlace = getFirstPlaceOriginalSeatForMatchEnd(options.scores);
+  const potPayment = getMatchRiichiPotPayment({
+    recipient: firstPlace,
+    riichiSticks: options.riichiSticksAfterHand,
+  });
   return {
     isMatchContinuing: false,
     dealParams: null,
+    matchEndPayments: potPayment === null ? [] : [potPayment],
     match: {
       ...options.match,
       scores: scoresWithPot,
@@ -129,7 +137,7 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
   } else {
     honba = 0;
     roundIndex += 1;
-    nextDealer = nextOriginalSeat(dealerOriginalSeat);
+    nextDealer = getNextOriginalSeat(dealerOriginalSeat);
   }
 
   const scores = options.matchBeforeScores;
@@ -161,6 +169,7 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
   const dealSeed = `${options.match.seed}:kyoku:${roundIndex}:${honba}`;
   return {
     isMatchContinuing: true,
+    matchEndPayments: [],
     dealParams: {
       dealerOriginalSeat: nextDealer,
       roundIndex,

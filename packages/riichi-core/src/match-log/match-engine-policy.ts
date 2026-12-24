@@ -4,6 +4,7 @@ import type { TileGameAction } from '../wire-game-action.js';
 import type { OriginalSeat } from '../seats/original-seat.js';
 import type { KyokuEvent } from './kyoku-event.js';
 import type { MatchContext } from './match-context.js';
+import type { HandEndPayment } from '@paifu/game-protocol';
 import type { MatchRecord } from './match-record.js';
 
 export interface StartMatchParams {
@@ -22,6 +23,7 @@ export interface EndKyokuResult {
   readonly isMatchContinuing: boolean;
   readonly nextKyokuEvents: readonly KyokuEvent[];
   readonly handEndEvents: readonly KyokuEvent[];
+  readonly matchEndPayments: readonly HandEndPayment[];
 }
 
 export type ApplyPlayerActionResult =
