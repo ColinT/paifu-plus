@@ -250,8 +250,6 @@ export class TablePageComponent implements AfterViewInit {
     return actions;
   });
 
-  readonly isClaimWindowToolbarVisible = computed(() => this.claimWindowActions().length > 0);
-
   /**
    * Ankan/Kakan are self-declared on the player's own turn (an alternative to discarding), not
    * claimed from another seat's discard — offered whenever legal during `Discard` phase on the
@@ -374,10 +372,6 @@ export class TablePageComponent implements AfterViewInit {
   }
 
   readonly statusLine = computed(() => {
-    const rejection = this.room.lastActionRejectionReason();
-    if (rejection !== null) {
-      return `Action rejected: ${rejection}`;
-    }
     const link = this.room.roomLink();
     const matchHand = this.shownMatchHand();
     if (matchHand !== undefined) {
@@ -424,14 +418,6 @@ export class TablePageComponent implements AfterViewInit {
   }
 
   onClaimAction(action: GameAction): void {
-    if (action.kind === GameActionKind.Ron) {
-      this.room.submitGameAction({ kind: GameActionKind.Ron });
-      return;
-    }
-    if (action.kind === GameActionKind.Pass) {
-      this.room.submitGameAction({ kind: GameActionKind.Pass });
-      return;
-    }
     this.room.submitGameAction(action);
   }
 

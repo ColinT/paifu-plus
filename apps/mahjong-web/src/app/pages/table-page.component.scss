@@ -34,11 +34,6 @@ $claim-tile-height: 44px;
   height: 100%;
 }
 
-/** Claim-window controls are HTML on top of the canvas; stop PlayCanvas from eating those clicks. */
-.table-canvas.table-canvas-claim-overlay-active {
-  pointer-events: none;
-}
-
 .hand-end-overlay {
   position: absolute;
   inset: 0;
@@ -239,7 +234,6 @@ $claim-tile-height: 44px;
 
 .claim-actions {
   position: absolute;
-  z-index: 12;
   right: 0.75rem;
   /* Sits above the 2D hand row (bottom-anchored inside the canvas), clear of its hover lift. */
   bottom: 20%;

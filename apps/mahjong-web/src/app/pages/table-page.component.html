@@ -3,12 +3,7 @@
   <span>{{ statusLine() }}</span>
 </header>
 <div class="table-canvas-wrap">
-  <canvas
-    #tableCanvas
-    class="table-canvas"
-    [class.table-canvas-claim-overlay-active]="isClaimWindowToolbarVisible()"
-    aria-label="Mahjong table"
-  ></canvas>
+  <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
   @if (canDeclareRiichi()) {
     <div class="claim-actions" role="toolbar" aria-label="Riichi">
       <button type="button" class="claim-action claim-action-label" (click)="onToggleRiichi()">
