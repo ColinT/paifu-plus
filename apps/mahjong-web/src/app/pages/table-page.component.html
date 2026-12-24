@@ -119,10 +119,14 @@
                     >
                       <h3>{{ getHandEndSeatPrefixedDisplayName(reveal.originalSeat) }}</h3>
                       <div class="hand-end-win-hand">
-                        @for (tileId of reveal.concealedTileIds; track $index) {
+                        @let displayConcealed = getHandEndRevealConcealedTileIdsForDisplay(reveal);
+                        @for (tileId of displayConcealed; track $index) {
                           <span
                             class="claim-tile"
                             [class.hand-end-win-tile]="tileId === reveal.winningTileId"
+                            [class.hand-end-ron-tile-slot]="
+                              isHandEndRevealRonTileSlotIndex(reveal, $index, displayConcealed)
+                            "
                           >
                             <span
                               class="claim-tile-face"

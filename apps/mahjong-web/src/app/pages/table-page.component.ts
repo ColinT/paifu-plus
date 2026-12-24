@@ -41,6 +41,10 @@ import {
   getHandEndAgariWinKindLabel,
 } from '../core/get-hand-end-agari-scoring-steps';
 import { HandEndOverlayStepKind } from '../core/hand-end-overlay-step-kind';
+import {
+  getHandEndRevealConcealedTileIdsForDisplay,
+  isHandEndRevealRonTileSlotIndex,
+} from '../core/get-hand-end-reveal-concealed-tile-ids-for-display';
 import { getShownTileIdForHandEndMeldedTile } from '../core/get-shown-tile-id-for-hand-end-melded-tile';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
@@ -86,6 +90,9 @@ export class TablePageComponent implements AfterViewInit {
   protected readonly meldedTileOrigin = MeldedTileOrigin;
   protected readonly getYakuEnglishDisplayName = getYakuEnglishDisplayName;
   protected readonly getShownTileIdForHandEndMeldedTile = getShownTileIdForHandEndMeldedTile;
+  protected readonly getHandEndRevealConcealedTileIdsForDisplay =
+    getHandEndRevealConcealedTileIdsForDisplay;
+  protected readonly isHandEndRevealRonTileSlotIndex = isHandEndRevealRonTileSlotIndex;
 
   readonly handEndReview = computed(() => this.shownMatchSnapshot()?.handEndReview);
 
