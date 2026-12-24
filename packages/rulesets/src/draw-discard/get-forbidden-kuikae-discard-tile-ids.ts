@@ -15,13 +15,6 @@ function getPairKey(leftTileId: TileId, rightTileId: TileId): string {
   return `${rightTileId}\0${leftTileId}`;
 }
 
-function getChosenChiHandPairKeyFromMeld(fromHandTileIds: readonly TileId[]): string | null {
-  if (fromHandTileIds.length !== 2) {
-    return null;
-  }
-  return getPairKey(fromHandTileIds[0]!, fromHandTileIds[1]!);
-}
-
 /** Tile ids that cannot be discarded on the turn immediately after an open chi (kuikae). */
 export function getForbiddenKuikaeDiscardTileIds(
   state: KyokuState,
@@ -56,10 +49,15 @@ export function getForbiddenKuikaeDiscardTileIds(
   const fromHandTileIds = newestMeld.tiles
     .filter((tile) => tile.origin === MeldedTileOrigin.FromHand)
     .map((tile) => tile.tileId);
-  const chosenPairKey = getChosenChiHandPairKeyFromMeld(fromHandTileIds);
-  if (chosenPairKey === null) {
+  const [leftFromHandTileId, rightFromHandTileId, ...extraFromHandTileIds] = fromHandTileIds;
+  if (
+    leftFromHandTileId === undefined ||
+    rightFromHandTileId === undefined ||
+    extraFromHandTileIds.length > 0
+  ) {
     return new Set();
   }
+  const chosenPairKey = getPairKey(leftFromHandTileId, rightFromHandTileId);
 
   const concealedBeforeChi = [...player.concealedTileIds, ...fromHandTileIds];
   const alternatePairs = getChiCallPairsFromConcealed(concealedBeforeChi, calledTileId);
