@@ -47,7 +47,7 @@ function getConcealedTileIdsForWinHandRow(reveal: HandEndWinReveal): readonly Ti
   return concealed;
 }
 
-function shouldShowSeparateWinningTile(reveal: HandEndWinReveal): boolean {
+function isWinningTileShownInSeparateSegment(reveal: HandEndWinReveal): boolean {
   return !isWinningTileShownInRevealMelds(reveal);
 }
 
@@ -74,7 +74,7 @@ export function getHandEndWinHandSegments(
     });
   }
 
-  if (shouldShowSeparateWinningTile(reveal)) {
+  if (isWinningTileShownInSeparateSegment(reveal)) {
     segments.push({
       kind: HandEndWinHandSegmentKind.WinningTile,
       tileId: reveal.winningTileId,

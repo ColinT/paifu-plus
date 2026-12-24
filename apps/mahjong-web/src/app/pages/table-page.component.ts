@@ -171,7 +171,7 @@ export class TablePageComponent implements AfterViewInit {
 
   readonly handEndOverlayStepHumanIndex = computed(() => this.handEndOverlayStepIndex() + 1);
 
-  hasSelfDismissedHandEnd(): boolean {
+  isHandEndDismissedBySelf(): boolean {
     const review = this.handEndReview();
     const selfSeat = this.shownMatchHand()?.selfOriginalSeat;
     if (review === undefined || selfSeat === undefined) {
@@ -519,7 +519,7 @@ export class TablePageComponent implements AfterViewInit {
   }
 
   onAdvanceHandEndOverlay(): void {
-    if (this.hasSelfDismissedHandEnd()) {
+    if (this.isHandEndDismissedBySelf()) {
       return;
     }
     if (this.isHandEndOverlayOnLastStep()) {

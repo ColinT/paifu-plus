@@ -146,7 +146,7 @@
                                       meldPreviewSlotTemplate;
                                       context: {
                                         $implicit: slot,
-                                        showCalledDiscardIndicator: false,
+                                        isCalledDiscardIndicatorShown: false,
                                       }
                                     "
                                   ></ng-container>
@@ -337,7 +337,7 @@
             }
           </div>
 
-          @if (hasSelfDismissedHandEnd()) {
+          @if (isHandEndDismissedBySelf()) {
             <p class="hand-end-waiting">Waiting for other players…</p>
           } @else {
             <button type="button" class="hand-end-dismiss" (click)="onAdvanceHandEndOverlay()">
@@ -351,7 +351,7 @@
   <ng-template
     #meldPreviewSlotTemplate
     let-slot
-    let-showCalledDiscardIndicator="showCalledDiscardIndicator"
+    let-isCalledDiscardIndicatorShown="isCalledDiscardIndicatorShown"
   >
     @if (slot.kind === meldPreviewSlotKind.Single) {
       <span class="claim-tile" [class.claim-tile-rotated]="slot.tile.isCalledTile">
@@ -363,7 +363,7 @@
               : 'url(' + getTileFaceImageUrl(slot.tile.tileId) + '), url(/tiles/front.svg)'
           "
         ></span>
-        @if (slot.tile.isCalledTile && showCalledDiscardIndicator !== false) {
+        @if (slot.tile.isCalledTile && isCalledDiscardIndicatorShown !== false) {
           <span class="claim-tile-called-indicator" aria-hidden="true"></span>
         }
       </span>

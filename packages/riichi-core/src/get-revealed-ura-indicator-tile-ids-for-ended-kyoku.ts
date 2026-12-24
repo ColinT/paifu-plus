@@ -15,10 +15,10 @@ export function getRevealedUraIndicatorTileIdsForEndedKyoku(kyoku: KyokuState): 
     handEnd.kind === HandEndKind.Tsumo
       ? [handEnd.winner]
       : [handEnd.winner, ...(handEnd.additionalRonWinners?.map((extra) => extra.winner) ?? [])];
-  const anyWinnerInRiichi = winnerOriginalSeats.some((originalSeat) =>
+  const isSomeWinnerInRiichi = winnerOriginalSeats.some((originalSeat) =>
     isPlayerInRiichi(kyoku.players[originalSeat].riichiDeclaration),
   );
-  if (!anyWinnerInRiichi) {
+  if (!isSomeWinnerInRiichi) {
     return [];
   }
   return [...kyoku.uraIndicatorTileIds];
