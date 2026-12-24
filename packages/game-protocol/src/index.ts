@@ -74,7 +74,7 @@ export { HandEndKind } from './hand-end-kind.js';
 export { HandEndPaymentKind } from './hand-end-payment-kind.js';
 export { HandEndPaymentParticipant } from './hand-end-payment-participant.js';
 export type { HandEndPayment, HandEndPaymentParty } from './parse-hand-end-payment.js';
-export type { HandEndSettlement } from './parse-hand-end.js';
+export type { HandEndRonWinner, HandEndSettlement } from './parse-hand-end.js';
 export type { MatchSnapshotHandEndReview } from './parse-match-snapshot-hand-end-review.js';
 export { Yaku } from './yaku.js';
 export { getYakuRomanizedName } from './get-yaku-romanized-name.js';
