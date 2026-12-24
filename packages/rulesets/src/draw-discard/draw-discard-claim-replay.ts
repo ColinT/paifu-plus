@@ -70,7 +70,7 @@ function getSeatResponseOrderFromDiscarder(
   return orderIndex;
 }
 
-function hasSeatRespondedToClaimWindow(state: KyokuState, seat: OriginalSeat): boolean {
+function isSeatRespondedToClaimWindow(state: KyokuState, seat: OriginalSeat): boolean {
   return state.claimPasses.has(seat) || state.claimWindowCalls.has(seat);
 }
 
@@ -80,7 +80,7 @@ function allClaimSeatsResponded(
   seatCount: number,
 ): boolean {
   return getClaimSeatsInResponseOrder(lastDiscarder, seatCount).every((seat) =>
-    hasSeatRespondedToClaimWindow(state, seat),
+    isSeatRespondedToClaimWindow(state, seat),
   );
 }
 
@@ -93,7 +93,7 @@ function clearClaimWindowFields(state: KyokuState): ReturnType<typeof kyokuState
   };
 }
 
-function canSeatCallChi(lastDiscarder: OriginalSeat, seat: OriginalSeat): boolean {
+function isChiCallLegalForSeat(lastDiscarder: OriginalSeat, seat: OriginalSeat): boolean {
   return seat === getNextOriginalSeat(lastDiscarder);
 }
 
@@ -139,7 +139,7 @@ export function getLegalClaimWindowActions(
   if (lastDiscard.seat === seat) {
     return [];
   }
-  if (hasSeatRespondedToClaimWindow(state, seat)) {
+  if (isSeatRespondedToClaimWindow(state, seat)) {
     return [];
   }
 
@@ -171,7 +171,7 @@ export function getLegalClaimWindowActions(
     !isKakanWindow &&
     !isRiichiLocked &&
     isCallKindEnabled(policy, GameActionKind.Chi) &&
-    canSeatCallChi(lastDiscard.seat, seat)
+    isChiCallLegalForSeat(lastDiscard.seat, seat)
   ) {
     for (const pair of getChiCallPairsFromConcealed(player.concealedTileIds, calledTile)) {
       actions.push({ kind: GameActionKind.Chi, tileIds: pair });

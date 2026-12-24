@@ -17,7 +17,7 @@ const YAKU_EXCLUSION_RULES: readonly YakuExclusionRule[] = [
   { ifPresent: Yaku.NineGates, remove: Yaku.FullFlush },
 ];
 
-function hasYaku(lines: readonly HandEndYakuLine[], yaku: Yaku): boolean {
+function isYakuInLines(lines: readonly HandEndYakuLine[], yaku: Yaku): boolean {
   return lines.some((line) => line.yaku === yaku);
 }
 
@@ -27,7 +27,7 @@ export function getYakuLinesAfterExclusions(
 ): HandEndYakuLine[] {
   let filtered = [...lines];
   for (const rule of YAKU_EXCLUSION_RULES) {
-    if (!hasYaku(filtered, rule.ifPresent)) {
+    if (!isYakuInLines(filtered, rule.ifPresent)) {
       continue;
     }
     if (

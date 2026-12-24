@@ -2,11 +2,11 @@ import { DiscardSource } from '@paifu/game-protocol';
 import type { PlayerState } from './player-state.js';
 import type { TileId } from '@paifu/tiles';
 
-export function canOfferTsumogiriDiscard(player: PlayerState, tileId: TileId): boolean {
+export function isTsumogiriDiscardOffered(player: PlayerState, tileId: TileId): boolean {
   return player.lastDrawnTile !== null && player.lastDrawnTile === tileId;
 }
 
-export function canOfferTedashiDiscard(player: PlayerState, tileId: TileId): boolean {
+export function isTedashiDiscardOffered(player: PlayerState, tileId: TileId): boolean {
   if (!player.concealedTileIds.some((handTileId) => handTileId === tileId)) return false;
   if (player.lastDrawnTile === null) return true;
   if (tileId !== player.lastDrawnTile) return true;
@@ -21,11 +21,11 @@ export function validateDiscardSource(
   if (!player.concealedTileIds.some((handTileId) => handTileId === tileId))
     return 'tile not in hand';
   if (source === DiscardSource.Tsumogiri) {
-    if (!canOfferTsumogiriDiscard(player, tileId))
+    if (!isTsumogiriDiscardOffered(player, tileId))
       return 'tsumogiri discard requires the drawn tile';
     return null;
   }
-  if (!canOfferTedashiDiscard(player, tileId)) return 'tedashi discard not valid for this tile';
+  if (!isTedashiDiscardOffered(player, tileId)) return 'tedashi discard not valid for this tile';
   return null;
 }
 

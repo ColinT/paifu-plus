@@ -19,6 +19,22 @@ const BOOLEAN_FIELD_DECLARATION =
   /^\s*(?:readonly\s+)?([a-zA-Z_$][a-zA-Z0-9_$]*)\??:\s*boolean;\s*$/;
 /** Discriminated-union tag fields (see discriminated-unions-over-null.mdc) are not boolean flags. */
 const BOOLEAN_FIELD_NAME_ALLOWLIST = new Set(['occupied', 'ok']);
+const BOOLEAN_BAD_PREFIX = '(?:any|has|should|show|can)';
+const BOOLEAN_FUNCTION_DECLARATION = new RegExp(
+  `\\bfunction ${BOOLEAN_BAD_PREFIX}[A-Z][a-zA-Z0-9]*\\([^)]*\\)\\s*:\\s*boolean\\b`,
+);
+const BOOLEAN_METHOD_DECLARATION = new RegExp(
+  `^\\s*(?:(?:public|protected|private)\\s+)?${BOOLEAN_BAD_PREFIX}[A-Z][a-zA-Z0-9]*\\([^)]*\\)\\s*:\\s*boolean\\b`,
+);
+const BOOLEAN_LOCAL_BINDING = new RegExp(
+  `\\b(?:const|let) ${BOOLEAN_BAD_PREFIX}[A-Z][a-zA-Z0-9]*\\s*=`,
+);
+const BOOLEAN_READONLY_COMPUTED = new RegExp(
+  `\\breadonly ${BOOLEAN_BAD_PREFIX}[A-Z][a-zA-Z0-9]*\\s*=\\s*computed\\b`,
+);
+const BOOLEAN_PARAMETER = new RegExp(
+  `\\b${BOOLEAN_BAD_PREFIX}[A-Z][a-zA-Z0-9]*\\s*:\\s*boolean\\b`,
+);
 
 async function collectTypeScriptFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -97,6 +113,46 @@ function checkLine(line, file, lineNumber, violations) {
       file,
       line: lineNumber,
       reason: 'boolean fields need is prefix',
+      text: trimmed,
+    });
+  }
+  if (BOOLEAN_FUNCTION_DECLARATION.test(line)) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason: 'boolean functions need is* prefix (not has/can/should/show/any)',
+      text: trimmed,
+    });
+  }
+  if (BOOLEAN_METHOD_DECLARATION.test(line)) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason: 'boolean methods need is* prefix (not has/can/should/show/any)',
+      text: trimmed,
+    });
+  }
+  if (BOOLEAN_LOCAL_BINDING.test(line)) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason: 'boolean locals need is* prefix (not has/can/should/show/any)',
+      text: trimmed,
+    });
+  }
+  if (BOOLEAN_READONLY_COMPUTED.test(line)) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason: 'boolean computed signals need is* prefix (not has/can/should/show/any)',
+      text: trimmed,
+    });
+  }
+  if (BOOLEAN_PARAMETER.test(line)) {
+    violations.push({
+      file,
+      line: lineNumber,
+      reason: 'boolean parameters need is* prefix (not has/can/should/show/any)',
       text: trimmed,
     });
   }

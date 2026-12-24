@@ -56,8 +56,8 @@ export {
   type WallTile,
 } from './wall.js';
 export {
-  canOfferTedashiDiscard,
-  canOfferTsumogiriDiscard,
+  isTedashiDiscardOffered,
+  isTsumogiriDiscardOffered,
   removeDiscardedTile,
   validateDiscardSource,
 } from './discard-source-validation.js';

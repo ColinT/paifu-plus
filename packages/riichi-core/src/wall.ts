@@ -120,8 +120,8 @@ export function getLiveWallTileCount(wall: Wall, deadWallTileCount: number): num
   if (deadWallTileCount === 0) {
     return wall.orderedTiles.length;
   }
-  const hasDeadFlags = wall.orderedTiles.some((wallTile) => wallTile.isDeadWall);
-  if (hasDeadFlags) {
+  const isSomeDeadWallTile = wall.orderedTiles.some((wallTile) => wallTile.isDeadWall);
+  if (isSomeDeadWallTile) {
     return wall.orderedTiles.filter((wallTile) => !wallTile.isDeadWall).length;
   }
   return Math.max(0, wall.orderedTiles.length - deadWallTileCount);

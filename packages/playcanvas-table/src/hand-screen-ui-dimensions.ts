@@ -68,11 +68,11 @@ export function getHandUiSlotCenterPositionsPx(
   if (handTiles.length === 0) {
     return [];
   }
-  const hasTsumoGapInHand =
+  const isTsumoGapInHand =
     handTiles.length > 1 && handTiles[handTiles.length - 1]?.slotKind === HandTileSlotKind.Tsumo;
   const offsetsFromSlotZero = getHandUiLayoutRowSlotCenterOffsetsPx(
     handTiles.length,
-    hasTsumoGapInHand,
+    isTsumoGapInHand,
   );
   const slotZeroCenterPx = getHandUiRowSlotZeroCenterPx(normalHandSize);
   return offsetsFromSlotZero.map((offsetPx) => slotZeroCenterPx + offsetPx);

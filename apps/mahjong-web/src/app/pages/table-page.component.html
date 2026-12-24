@@ -4,7 +4,7 @@
 </header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
-  @if (canDeclareRiichi()) {
+  @if (isRiichiDeclarationOffered()) {
     <div class="claim-actions" role="toolbar" aria-label="Riichi">
       <button type="button" class="claim-action claim-action-label" (click)="onToggleRiichi()">
         {{ room.isRiichiArmed() ? 'Cancel riichi' : 'Riichi' }}
@@ -67,7 +67,7 @@
       }
     </div>
   }
-  @if (showHandEndOverlay(); as _overlay) {
+  @if (isHandEndOverlayShown(); as _overlay) {
     @if (endedHandEnd(); as handEnd) {
       <div
         class="hand-end-overlay"

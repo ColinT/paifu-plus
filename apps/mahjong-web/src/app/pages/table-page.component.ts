@@ -99,7 +99,7 @@ export class TablePageComponent implements AfterViewInit {
     return snapshot.seats.filter((seat): seat is OccupiedSnapshotSeatState => seat.occupied);
   });
 
-  readonly showHandEndOverlay = computed(() => {
+  readonly isHandEndOverlayShown = computed(() => {
     const link = this.room.roomLink();
     return (
       link.kind === RoomLinkKind.Linked &&
@@ -296,7 +296,7 @@ export class TablePageComponent implements AfterViewInit {
         action.kind === GameActionKind.Chi ||
         action.kind === GameActionKind.Daiminkan,
     );
-    const hasRealCallOption = actions.some(
+    const isSomeRealCallOption = actions.some(
       (action) =>
         action.kind === GameActionKind.Ron ||
         action.kind === GameActionKind.Pon ||
@@ -305,7 +305,7 @@ export class TablePageComponent implements AfterViewInit {
     );
     // Pass is always legal during a claim window, even with nothing to call — don't pop up a
     // choice when passing is the only option.
-    if (!hasRealCallOption) {
+    if (!isSomeRealCallOption) {
       return [];
     }
     return actions;
@@ -316,7 +316,7 @@ export class TablePageComponent implements AfterViewInit {
    * claimed from another seat's discard — offered whenever legal during `Discard` phase on the
    * self seat, same turn as the discard-tile hand interaction.
    */
-  readonly canDeclareRiichi = computed((): boolean => {
+  readonly isRiichiDeclarationOffered = computed((): boolean => {
     const matchHand = this.shownMatchHand();
     if (matchHand === undefined || matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
       return false;
@@ -438,9 +438,9 @@ export class TablePageComponent implements AfterViewInit {
 
   constructor() {
     effect(() => {
-      const show = this.showHandEndOverlay();
+      const isOverlayShown = this.isHandEndOverlayShown();
       const handEnd = this.endedHandEnd();
-      if (!show || handEnd === undefined) {
+      if (!isOverlayShown || handEnd === undefined) {
         this.handEndOverlayResetKey = undefined;
         return;
       }
