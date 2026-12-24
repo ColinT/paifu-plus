@@ -1,6 +1,14 @@
+---
+description: Riichi in-play tsumogiri auto vs manual — MatchRuleset + snapshot field
+alwaysApply: false
+---
+
 # Riichi in-play discard mode (`riichiInPlayDiscardMode`)
 
-Match presets declare how **after riichi** (not the declaration discard) clients should handle the sole legal tsumogiri discard, via `MatchRuleset.riichiInPlayDiscardMode`. The active value is on every **`match_snapshot`** as `riichiInPlayDiscardMode` (`RiichiInPlayDiscardMode` string enum from `@paifu/game-protocol`).
+Case study for **`wire-as-rule.mdc`**: match presets declare how **after riichi** (not the declaration
+discard) clients should handle the sole legal tsumogiri discard, via `MatchRuleset.riichiInPlayDiscardMode`.
+The active value is on every **`match_snapshot`** as `riichiInPlayDiscardMode` (`RiichiInPlayDiscardMode`
+string enum from `@paifu/game-protocol`).
 
 ## Do
 

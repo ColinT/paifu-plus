@@ -1,0 +1,46 @@
+---
+description: Match policy belongs on MatchRuleset and match_snapshot, not hardcoded in clients
+alwaysApply: true
+---
+
+# Wire as rule
+
+**Preset and table behavior** (what is legal, what clients may automate, declaration flows, scoring
+manifest choices) is declared on **`MatchRuleset`**, echoed on every **`match_snapshot`**, enforced in
+**replay / snapshot build on the server**, with shared **pure helpers in `@paifu/rulesets`** (and
+`@paifu/riichi-core` where the kernel owns the field). **Mahjong-web and PlayCanvas** read the snapshot
+and call those helpers — they do **not** embed house-rule policy.
+
+## Pipeline
+
+1. **`string enum`** (or structured field) on `MatchRuleset` in the ruleset preset.
+2. **Snapshot build** copies it onto `MatchSnapshot` (`buildMatchSnapshotFromRecord` / `toSnapshot` paths).
+3. **`parseMatchSnapshot`** validates the wire field with `parseStringFromEnumOrThrow` (or matching `parse*`).
+4. **Legality** uses ruleset + engine; optional **`get*`** / **`is*`** helpers in `@paifu/rulesets` encode
+   “given this policy + legal actions, what should happen?”
+5. **Client** gates UX (auto-submit, overlays, labels) on **`snapshot.*`** + helpers — never on ruleset id
+   strings, venue, or duplicated riichi logic.
+
+## Do
+
+- Add new preset knobs on `MatchRuleset` and the same fields on `match_snapshot`.
+- Keep **one** implementation of “is this action allowed / should we auto-send?” in rulesets or riichi-core.
+- Use **`hand.legalActions`** as authority for what may be sent; snapshot policy only chooses **client
+  automation** or presentation, not secret extra moves.
+
+## Do not
+
+- Hardcode match policy in `apps/mahjong-web` or `packages/playcanvas-table` (e.g. “always tsumogiri after
+  riichi”) without a wire field and ruleset default.
+- Branch on `ruleset.id` / room name in the client to infer rules.
+- Put preset-only policy only in client env or feature flags with no snapshot mirror.
+
+## Examples
+
+| Policy | Ruleset | Snapshot | Helper / note |
+| --- | --- | --- | --- |
+| Riichi in-play discard automation | `riichiInPlayDiscardMode` | `riichiInPlayDiscardMode` | `getAutoRiichiTsumogiriDiscardGameAction` — see `riichi-in-play-discard-mode.mdc` |
+| Exhaustive draw declarations | `exhaustiveDrawDeclarationMode` | `exhaustiveDrawDeclarationMode` | Server + `ExhaustiveDrawDeclarationStatus` on kyoku |
+
+Complements `per-viewer-match-snapshot-legal-actions.mdc`, `discriminated-unions-over-null.mdc`, and
+`existing-patterns-first.mdc`.
