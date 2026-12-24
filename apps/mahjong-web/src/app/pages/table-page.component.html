@@ -126,10 +126,7 @@
                           @switch (segment.kind) {
                             @case (handEndWinHandSegmentKind.Concealed) {
                               @for (tileId of segment.tileIds; track $index) {
-                                <span
-                                  class="claim-tile"
-                                  [class.hand-end-dora-tile]="isHandEndDisplayTileDora(tileId)"
-                                >
+                                <span class="claim-tile">
                                   <span
                                     class="claim-tile-face"
                                     [style.background-image]="
@@ -147,19 +144,17 @@
                                   <ng-container
                                     *ngTemplateOutlet="
                                       meldPreviewSlotTemplate;
-                                      context: { $implicit: slot, highlightDora: true }
+                                      context: {
+                                        $implicit: slot,
+                                        showCalledDiscardIndicator: false,
+                                      }
                                     "
                                   ></ng-container>
                                 }
                               </span>
                             }
                             @case (handEndWinHandSegmentKind.WinningTile) {
-                              <span
-                                class="claim-tile hand-end-winning-tile-slot"
-                                [class.hand-end-dora-tile]="
-                                  isHandEndDisplayTileDora(segment.tileId)
-                                "
-                              >
+                              <span class="claim-tile hand-end-winning-tile-slot">
                                 <span
                                   class="claim-tile-face"
                                   [style.background-image]="
@@ -353,17 +348,13 @@
       </div>
     }
   }
-  <ng-template #meldPreviewSlotTemplate let-slot let-highlightDora="highlightDora">
+  <ng-template
+    #meldPreviewSlotTemplate
+    let-slot
+    let-showCalledDiscardIndicator="showCalledDiscardIndicator"
+  >
     @if (slot.kind === meldPreviewSlotKind.Single) {
-      <span
-        class="claim-tile"
-        [class.claim-tile-rotated]="slot.tile.isCalledTile"
-        [class.hand-end-dora-tile]="
-          highlightDora &&
-          !slot.tile.isConcealedFromOtherPlayers &&
-          isHandEndDisplayTileDora(slot.tile.tileId)
-        "
-      >
+      <span class="claim-tile" [class.claim-tile-rotated]="slot.tile.isCalledTile">
         <span
           class="claim-tile-face"
           [style.background-image]="
@@ -372,18 +363,13 @@
               : 'url(' + getTileFaceImageUrl(slot.tile.tileId) + '), url(/tiles/front.svg)'
           "
         ></span>
-        @if (slot.tile.isCalledTile) {
+        @if (slot.tile.isCalledTile && showCalledDiscardIndicator !== false) {
           <span class="claim-tile-called-indicator" aria-hidden="true"></span>
         }
       </span>
     } @else {
       <span class="claim-tile-stack">
-        <span
-          class="claim-tile claim-tile-rotated"
-          [class.hand-end-dora-tile]="
-            highlightDora && isHandEndDisplayTileDora(slot.addedTile.tileId)
-          "
-        >
+        <span class="claim-tile claim-tile-rotated">
           <span
             class="claim-tile-face"
             [style.background-image]="
@@ -391,12 +377,7 @@
             "
           ></span>
         </span>
-        <span
-          class="claim-tile claim-tile-rotated"
-          [class.hand-end-dora-tile]="
-            highlightDora && isHandEndDisplayTileDora(slot.calledTile.tileId)
-          "
-        >
+        <span class="claim-tile claim-tile-rotated">
           <span
             class="claim-tile-face"
             [style.background-image]="

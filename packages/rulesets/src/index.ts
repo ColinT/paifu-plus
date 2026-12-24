@@ -19,5 +19,3 @@ export {
   isRedTileId,
 } from './ruleset-red-tile-ids.js';
 export { isSameGameAction } from './game-action-equality.js';
-export { getAgariCanonicalTileId } from './draw-discard/agari/agari-canonical-tile-id.js';
-export { getDoraTileIdForIndicator } from './draw-discard/scoring/get-dora-tile-id-for-indicator.js';

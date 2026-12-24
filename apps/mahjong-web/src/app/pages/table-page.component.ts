@@ -40,7 +40,6 @@ import {
   getHandEndAgariWinKindLabel,
 } from '../core/get-hand-end-agari-scoring-steps';
 import { HandEndOverlayStepKind } from '../core/hand-end-overlay-step-kind';
-import { isHandEndDisplayTileDora } from '../core/is-hand-end-display-tile-dora';
 import { getHandEndWinHandSegments } from '../core/get-hand-end-win-hand-segments';
 import { HandEndWinHandSegmentKind } from '../core/hand-end-win-hand-segment-kind';
 import {
@@ -245,17 +244,6 @@ export class TablePageComponent implements AfterViewInit {
       return [];
     }
     return matchHand.kyoku.uraIndicatorTileIds;
-  }
-
-  getHandEndDoraAndUraIndicatorTileIds(): readonly TileId[] {
-    return [
-      ...this.getEndedKyokuDoraIndicatorTileIds(),
-      ...this.getEndedKyokuUraIndicatorTileIds(),
-    ];
-  }
-
-  isHandEndDisplayTileDora(tileId: TileId): boolean {
-    return isHandEndDisplayTileDora(tileId, this.getHandEndDoraAndUraIndicatorTileIds());
   }
 
   getSeatScoreDeltaForOriginalSeat(originalSeat: OriginalSeat): number {
