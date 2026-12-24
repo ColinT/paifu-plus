@@ -29,7 +29,8 @@ export type HandEndRonWinnerSummary = {
 } & HandEndWinScoring;
 
 export type HandEndWinWithReveal = {
-  readonly winReveals: readonly HandEndWinReveal[];
+  /** Omitted on older in-memory summaries until rulesets dist is rebuilt. */
+  readonly winReveals?: readonly HandEndWinReveal[];
 };
 
 export type HandEndSummary =
@@ -61,6 +62,12 @@ function toHandEndSettlement(handEnd: HandEndSettlement): HandEndSettlement {
   };
 }
 
+function getWinRevealsForTsumoOrRonHandEnd(
+  handEnd: HandEndSummary & HandEndWinWithReveal,
+): readonly HandEndWinReveal[] {
+  return handEnd.winReveals === undefined ? [] : [...handEnd.winReveals];
+}
+
 export function toHandEnd(handEnd: HandEndSummary): HandEnd {
   const settlement = toHandEndSettlement(handEnd);
   switch (handEnd.kind) {
@@ -73,7 +80,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
         yaku: handEnd.yaku,
-        winReveals: [...handEnd.winReveals],
+        winReveals: getWinRevealsForTsumoOrRonHandEnd(handEnd),
         ...settlement,
       };
     case HandEndKind.Ron:
@@ -86,7 +93,7 @@ export function toHandEnd(handEnd: HandEndSummary): HandEnd {
         fu: handEnd.fu,
         scoreText: handEnd.scoreText,
         yaku: handEnd.yaku,
-        winReveals: [...handEnd.winReveals],
+        winReveals: getWinRevealsForTsumoOrRonHandEnd(handEnd),
         additionalRonWinners: handEnd.additionalRonWinners?.map((extra) => ({
           winner: extra.winner,
           losingSeat: extra.loser,
