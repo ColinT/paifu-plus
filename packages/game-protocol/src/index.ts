@@ -69,6 +69,7 @@ export type {
 } from './parse-match-snapshot-seat-state.js';
 export { KyokuTurnPhase } from './kyoku-turn-phase.js';
 export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
+export { RiichiInPlayDiscardMode } from './riichi-in-play-discard-mode.js';
 export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 export { HandEndKind } from './hand-end-kind.js';
 export { HandEndPaymentKind } from './hand-end-payment-kind.js';

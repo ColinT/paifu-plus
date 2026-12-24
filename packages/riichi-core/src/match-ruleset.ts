@@ -1,5 +1,6 @@
 import type {
   ExhaustiveDrawDeclarationMode,
+  RiichiInPlayDiscardMode,
   GameActionCandidateTile,
   GameActionMeldTile,
   Meld,
@@ -29,6 +30,8 @@ export interface MatchRuleset {
   readonly diceCount: number;
   readonly startingScore: number;
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
+  /** After riichi, whether the sole legal tsumogiri discard is client-auto-sent or hand-tapped. */
+  readonly riichiInPlayDiscardMode: RiichiInPlayDiscardMode;
   /** When set, discards open a claim window with these call kinds and priority. */
   readonly openCallPolicy: MatchOpenCallPolicy | null;
   readonly matchEngine: MatchEnginePolicy;

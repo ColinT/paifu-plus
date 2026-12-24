@@ -167,6 +167,7 @@ export function buildMatchSnapshotFromRecord(
     gamePhase,
     tileCatalog,
     exhaustiveDrawDeclarationMode: ruleset.exhaustiveDrawDeclarationMode,
+    riichiInPlayDiscardMode: ruleset.riichiInPlayDiscardMode,
     seats,
     hand,
   };

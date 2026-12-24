@@ -1,0 +1,15 @@
+# Riichi in-play discard mode (`riichiInPlayDiscardMode`)
+
+Match presets declare how **after riichi** (not the declaration discard) clients should handle the sole legal tsumogiri discard, via `MatchRuleset.riichiInPlayDiscardMode`. The active value is on every **`match_snapshot`** as `riichiInPlayDiscardMode` (`RiichiInPlayDiscardMode` string enum from `@paifu/game-protocol`).
+
+## Do
+
+- Set the mode on each `MatchRuleset` (draw/discard presets use `RiichiInPlayDiscardMode.AutomaticTsumogiri`).
+- Gate client auto-submit with `getAutoRiichiTsumogiriDiscardGameAction(legalActions, snapshot.riichiInPlayDiscardMode, isSelfInRiichi)` in `@paifu/rulesets` — do not hardcode automatic riichi discards in mahjong-web.
+- Still require a hand tap for the **riichi declaration** discard (`isRiichiArmed` + `GameActionKind.Riichi`).
+
+## Do not
+
+- Auto-send riichi tsumogiri when `riichiInPlayDiscardMode` is `manual`, when self is not in riichi, when more than one discard is legal, or when `GameActionKind.Tsumo` is also in `hand.legalActions`.
+
+Complements `per-viewer-match-snapshot-legal-actions.mdc` and `exhaustiveDrawDeclarationMode` on the same snapshot manifest pattern.

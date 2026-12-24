@@ -15,7 +15,11 @@ import {
   ServerMessageType,
   type TileId,
 } from '@paifu/game-protocol';
-import { isSameGameAction, rulesetRegistry } from '@paifu/rulesets';
+import {
+  getAutoRiichiTsumogiriDiscardGameAction,
+  isSameGameAction,
+  rulesetRegistry,
+} from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
@@ -346,21 +350,12 @@ export class GameRoomSessionService {
     if (selfSeatState?.occupied !== true) {
       return;
     }
-    if (!isPlayerInRiichi(selfSeatState.player.riichiDeclaration)) {
-      return;
-    }
-
-    const legalActions = matchHand.legalActions;
-    if (legalActions.some((action) => action.kind === GameActionKind.Tsumo)) {
-      return;
-    }
-
-    const discardActions = legalActions.filter((action) => action.kind === GameActionKind.Discard);
-    if (discardActions.length !== 1) {
-      return;
-    }
-    const discardAction = discardActions[0];
-    if (discardAction === undefined || discardAction.kind !== GameActionKind.Discard) {
+    const discardAction = getAutoRiichiTsumogiriDiscardGameAction(
+      matchHand.legalActions,
+      snapshot.riichiInPlayDiscardMode,
+      isPlayerInRiichi(selfSeatState.player.riichiDeclaration),
+    );
+    if (discardAction === null) {
       return;
     }
 
@@ -370,7 +365,7 @@ export class GameRoomSessionService {
     }
 
     this.lastAutoRiichiDiscardSnapshotRevision = snapshot.revision;
-    this.sendGameActionIfLegal(link.room.roomId, legalActions, discardAction);
+    this.sendGameActionIfLegal(link.room.roomId, matchHand.legalActions, discardAction);
   }
 
   private waitForFirstRoomState(socket: WebSocket): Promise<RoomStateServerMessage> {
