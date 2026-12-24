@@ -13,7 +13,7 @@ import {
   getWallLiveTileIds,
   getKyokuEventsSinceLatestDeal,
   latestDealEvent,
-  nextOriginalSeat,
+  getNextOriginalSeat,
   type MatchContext,
   type MatchRecord,
   OriginalSeat,
@@ -209,7 +209,12 @@ function continueAfterDiscard(
       turnOriginalSeat: originalSeat,
       latestDiscardOrCall,
     };
-    return drawForSeat(afterDiscard, nextOriginalSeat(originalSeat), latestDiscardOrCall, ruleset);
+    return drawForSeat(
+      afterDiscard,
+      getNextOriginalSeat(originalSeat),
+      latestDiscardOrCall,
+      ruleset,
+    );
   }
 
   return openClaimWindowAfterDiscard(state, originalSeat, tileId);

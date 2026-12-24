@@ -125,7 +125,7 @@ export {
   kyokuSeatToOriginalSeat,
   originalSeatOrdinal,
   originalSeatFromCompassIndex,
-  nextOriginalSeat,
+  getNextOriginalSeat,
   getOriginalToKyokuSeatMap,
   originalSeatToKyokuSeat,
   kyokuSeatOrdinal,

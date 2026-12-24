@@ -6,7 +6,7 @@ import {
   type HandEndYakuLine,
   type OriginalSeat,
 } from '@paifu/game-protocol';
-import { nextOriginalSeat } from '@paifu/riichi-core';
+import { getNextOriginalSeat } from '@paifu/riichi-core';
 
 export type HandEndAgariScoringStep = {
   readonly winner: OriginalSeat;
@@ -36,14 +36,14 @@ function getRonWinnerEntriesInDealInOrder(
   const ordered: HandEndRonWinner[] = [];
   const seenWinners = new Set<OriginalSeat>();
 
-  let seat = nextOriginalSeat(handEnd.loser);
+  let seat = getNextOriginalSeat(handEnd.loser);
   for (let walk = 0; walk < 3; walk++) {
     const entry = winnerBySeat.get(seat);
     if (entry !== undefined) {
       ordered.push(entry);
       seenWinners.add(entry.winner);
     }
-    seat = nextOriginalSeat(seat);
+    seat = getNextOriginalSeat(seat);
   }
 
   for (const entry of allWinners) {

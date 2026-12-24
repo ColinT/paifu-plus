@@ -1,6 +1,6 @@
 import { HandEndKind, type HandEndPayment } from '@paifu/game-protocol';
 import {
-  nextOriginalSeat,
+  getNextOriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type HandEndSummary,
   type KyokuState,
@@ -137,7 +137,7 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
   } else {
     honba = 0;
     roundIndex += 1;
-    nextDealer = nextOriginalSeat(dealerOriginalSeat);
+    nextDealer = getNextOriginalSeat(dealerOriginalSeat);
   }
 
   const scores = options.matchBeforeScores;

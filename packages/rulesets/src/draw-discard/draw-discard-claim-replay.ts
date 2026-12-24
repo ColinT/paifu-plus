@@ -5,7 +5,7 @@ import {
   isPlayerInRiichi,
   kyokuStateSharedFields,
   LatestDiscardOrCallLocationKind,
-  nextOriginalSeat,
+  getNextOriginalSeat,
   OpenCallTilePlacementMode,
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
@@ -54,10 +54,10 @@ function isCallKindEnabled(
 
 function getClaimSeatsInResponseOrder(lastDiscarder: OriginalSeat): OriginalSeat[] {
   const seats: OriginalSeat[] = [];
-  let seat = nextOriginalSeat(lastDiscarder);
+  let seat = getNextOriginalSeat(lastDiscarder);
   for (let index = 0; index < NON_DISCARDER_SEAT_COUNT; index += 1) {
     seats.push(seat);
-    seat = nextOriginalSeat(seat);
+    seat = getNextOriginalSeat(seat);
   }
   return seats;
 }
@@ -94,7 +94,7 @@ function clearClaimWindowFields(state: KyokuState): ReturnType<typeof kyokuState
 }
 
 function canSeatCallChi(lastDiscarder: OriginalSeat, seat: OriginalSeat): boolean {
-  return seat === nextOriginalSeat(lastDiscarder);
+  return seat === getNextOriginalSeat(lastDiscarder);
 }
 
 export function openClaimWindowAfterDiscard(
@@ -458,7 +458,7 @@ export function getStateAfterResolvingClaimWindowIfReady(
       return completeKakanAfterClaimWindow(state, lastDiscard, ruleset);
     }
     const afterPass = clearClaimWindowFields(state);
-    const nextSeat = nextOriginalSeat(lastDiscard.seat);
+    const nextSeat = getNextOriginalSeat(lastDiscard.seat);
     // Nobody called it: the tile stays put in the discarder's pond.
     const latestDiscardOrCall: LatestDiscardOrCallLocation = {
       kind: LatestDiscardOrCallLocationKind.Pond,

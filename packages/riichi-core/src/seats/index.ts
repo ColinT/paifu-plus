@@ -1,7 +1,7 @@
 export {
   OriginalSeat,
   ORIGINAL_SEATS_COMPASS_ORDER,
-  nextOriginalSeat,
+  getNextOriginalSeat,
   originalSeatFromCompassIndex,
   originalSeatOrdinal,
 } from './original-seat.js';
