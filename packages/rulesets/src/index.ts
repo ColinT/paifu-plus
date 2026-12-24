@@ -3,9 +3,11 @@ export {
   getNormalHandSizeForRulesetId,
   getOpenCallTilePlacementModeForRulesetId,
   getRulesetDisplayNameForRulesetId,
+  getSeatCountForRulesetId,
   rulesetRegistry,
   type GameRulesetRegistration,
 } from './registry.js';
+export { getHandEndRonWinnersInDealInOrder } from './draw-discard/get-hand-end-ron-winners-in-deal-in-order.js';
 export { RulesetId } from './ruleset-id.js';
 export { OpenCallTilePlacementMode } from '@paifu/riichi-core';
 export {

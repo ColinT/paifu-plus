@@ -49,6 +49,7 @@ import {
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
 import {
   getOpenCallTilePlacementModeForRulesetId,
+  getSeatCountForRulesetId,
   OpenCallTilePlacementMode,
 } from '@paifu/rulesets';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
@@ -114,16 +115,19 @@ export class TablePageComponent implements AfterViewInit {
   readonly handEndAgariScoringSteps = computed(() => {
     const handEnd = this.endedHandEnd();
     const matchHand = this.shownMatchHand();
-    if (handEnd === undefined || matchHand === undefined) {
+    const snapshot = this.shownMatchSnapshot();
+    if (handEnd === undefined || matchHand === undefined || snapshot === undefined) {
       return [];
     }
     if (handEnd.kind !== HandEndKind.Tsumo && handEnd.kind !== HandEndKind.Ron) {
       return [];
     }
+    const seatCount = getSeatCountForRulesetId(snapshot.rulesetId);
     return getHandEndAgariScoringSteps(
       handEnd,
       matchHand.kyoku.dealerOriginalSeat,
       handEnd.winReveals,
+      seatCount,
     );
   });
 

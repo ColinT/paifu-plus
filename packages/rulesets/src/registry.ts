@@ -88,6 +88,14 @@ export function getNormalHandSizeForRulesetId(rulesetId: string): number {
   return registration.matchRuleset.normalHandSize;
 }
 
+export function getSeatCountForRulesetId(rulesetId: string): number {
+  const registration = rulesetRegistry.get(rulesetId);
+  if (registration === undefined) {
+    throw new Error(`Unknown ruleset id "${rulesetId}"`);
+  }
+  return registration.seatCount;
+}
+
 /**
  * Complete (pre-win, concealed + melded) tile count for a hand holding `melds`, per this
  * ruleset's {@link MatchRuleset.getCompleteHandSizeForMelds} — not just {@link normalHandSize}

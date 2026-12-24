@@ -1,12 +1,11 @@
 import {
   HandEndKind,
   type HandEnd,
-  type HandEndRonWinner,
   type HandEndWinReveal,
   type HandEndYakuLine,
   type OriginalSeat,
 } from '@paifu/game-protocol';
-import { getNextOriginalSeat } from '@paifu/riichi-core';
+import { getHandEndRonWinnersInDealInOrder } from '@paifu/rulesets';
 
 export type HandEndAgariScoringStep = {
   readonly winner: OriginalSeat;
@@ -19,42 +18,6 @@ export type HandEndAgariScoringStep = {
   readonly winReveal: HandEndWinReveal | undefined;
 };
 
-function getRonWinnerEntriesInDealInOrder(
-  handEnd: Extract<HandEnd, { kind: HandEndKind.Ron }>,
-): readonly HandEndRonWinner[] {
-  const primary: HandEndRonWinner = {
-    winner: handEnd.winner,
-    losingSeat: handEnd.loser,
-    winningTileId: handEnd.winningTileId,
-    han: handEnd.han,
-    fu: handEnd.fu,
-    scoreText: handEnd.scoreText,
-    yaku: handEnd.yaku,
-  };
-  const allWinners = [primary, ...(handEnd.additionalRonWinners ?? [])];
-  const winnerBySeat = new Map(allWinners.map((entry) => [entry.winner, entry] as const));
-  const ordered: HandEndRonWinner[] = [];
-  const seenWinners = new Set<OriginalSeat>();
-
-  let seat = getNextOriginalSeat(handEnd.loser);
-  for (let walk = 0; walk < 3; walk++) {
-    const entry = winnerBySeat.get(seat);
-    if (entry !== undefined) {
-      ordered.push(entry);
-      seenWinners.add(entry.winner);
-    }
-    seat = getNextOriginalSeat(seat);
-  }
-
-  for (const entry of allWinners) {
-    if (!seenWinners.has(entry.winner)) {
-      ordered.push(entry);
-    }
-  }
-
-  return ordered;
-}
-
 function getWinRevealForWinner(
   winReveals: readonly HandEndWinReveal[],
   winner: OriginalSeat,
@@ -66,6 +29,7 @@ export function getHandEndAgariScoringSteps(
   handEnd: HandEnd,
   dealerOriginalSeat: OriginalSeat,
   winReveals: readonly HandEndWinReveal[],
+  seatCount: number,
 ): readonly HandEndAgariScoringStep[] {
   if (handEnd.kind === HandEndKind.Tsumo) {
     return [
@@ -82,7 +46,7 @@ export function getHandEndAgariScoringSteps(
     ];
   }
   if (handEnd.kind === HandEndKind.Ron) {
-    return getRonWinnerEntriesInDealInOrder(handEnd).map((entry) => ({
+    return getHandEndRonWinnersInDealInOrder(handEnd, seatCount).map((entry) => ({
       winner: entry.winner,
       winKind: HandEndKind.Ron,
       isDealerWin: entry.winner === dealerOriginalSeat,
