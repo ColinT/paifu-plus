@@ -39,7 +39,7 @@ export function getMeldPreviewSlotsForGameActionMeldTiles(
 
 function tableOpenMeldTileToGameActionMeldTile(
   tile: TableOpenMeld['tiles'][number],
-): GameActionMeldTile | null {
+): GameActionMeldTile {
   if (tile.face === TableOpenMeldTileFace.Hidden) {
     return {
       tileId: TileId.Man1,
@@ -73,9 +73,6 @@ export function getMeldPreviewSlotsForTableOpenMeld(
       continue;
     }
     const previewTile = tableOpenMeldTileToGameActionMeldTile(tableTile);
-    if (previewTile === null) {
-      continue;
-    }
     if (
       addedTile !== undefined &&
       previewTile.isCalledTile &&
