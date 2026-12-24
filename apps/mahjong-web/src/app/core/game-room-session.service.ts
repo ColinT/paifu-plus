@@ -319,14 +319,14 @@ export class GameRoomSessionService {
         hand: { kind: HandViewKind.Shown, snapshot },
       };
     });
-    this.maybeSubmitAutoRiichiTsumogiriDiscard(snapshot);
+    this.submitAutoRiichiTsumogiriDiscard(snapshot);
   }
 
   /**
    * After riichi, each draw has only one legal discard (tsumogiri). Submit it without a hand click
    * when tsumo win is not also offered.
    */
-  private maybeSubmitAutoRiichiTsumogiriDiscard(snapshot: MatchSnapshot): void {
+  private submitAutoRiichiTsumogiriDiscard(snapshot: MatchSnapshot): void {
     if (this.isRiichiArmed()) {
       return;
     }
