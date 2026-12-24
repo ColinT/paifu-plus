@@ -228,6 +228,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
       viewModel.handTiles,
       viewModel.normalHandSize,
       viewModel.legalDiscardTileIds,
+      viewModel.isRiichiArmed,
     );
     handScreenUi.updateHover(hoveredHandTileIndex);
   }

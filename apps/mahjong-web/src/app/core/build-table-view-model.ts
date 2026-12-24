@@ -176,6 +176,7 @@ export function buildTableViewModel(
     phaseLabel: matchHand.kyoku.phase,
     opponentTedashiAnimationSeed,
     legalDiscardTileIds,
+    isRiichiArmed,
     selfOriginalSeat: matchHand.selfOriginalSeat,
     compassCenter,
     wall: kyoku.wall,

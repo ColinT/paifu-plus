@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, effect, inject } from '@angular/core';
 import { createTableScene, type TableSceneHandle } from '@paifu/playcanvas-table';
 import type { TileId } from '@paifu/game-protocol';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
@@ -11,6 +11,14 @@ export class GameTableBridge {
   private readonly destroyRef = inject(DestroyRef);
   private readonly room = inject(GameRoomSessionService);
   private scene: TableSceneHandle | null = null;
+
+  constructor() {
+    effect(() => {
+      this.room.roomLink();
+      this.room.isRiichiArmed();
+      this.pushRoomLink(this.room.roomLink());
+    });
+  }
 
   mountTableCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
