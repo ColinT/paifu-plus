@@ -36,6 +36,9 @@ function getConcealedTileIdsForWinHandRow(reveal: HandEndWinReveal): readonly Ti
   if (isWinningTileShownInRevealMelds(reveal)) {
     return [...reveal.concealedTileIds];
   }
+  if (!reveal.isWinningTileFromDraw) {
+    return [...reveal.concealedTileIds];
+  }
   const concealed = [...reveal.concealedTileIds];
   const winIndex = concealed.indexOf(reveal.winningTileId);
   if (winIndex >= 0) {
