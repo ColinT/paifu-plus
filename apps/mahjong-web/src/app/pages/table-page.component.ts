@@ -39,6 +39,14 @@ import {
   getHandEndAgariScoringSteps,
   getHandEndAgariWinKindLabel,
 } from '../core/get-hand-end-agari-scoring-steps';
+import {
+  createHiddenHandEndOverlayPagination,
+  getHandEndOverlayPaginationState,
+  getHandEndOverlayResetKey,
+  getHandEndOverlayStepIndexFromPagination,
+  getHandEndOverlayUserPaginationAfterAdvance,
+  type HandEndOverlayPaginationState,
+} from '../core/hand-end-overlay-pagination';
 import { HandEndOverlayStepKind } from '../core/hand-end-overlay-step-kind';
 import { getHandEndWinHandSegments } from '../core/get-hand-end-win-hand-segments';
 import { HandEndWinHandSegmentKind } from '../core/hand-end-win-hand-segment-kind';
@@ -62,8 +70,6 @@ import { originalSeatOrdinal } from '@paifu/riichi-core';
   styleUrl: './table-page.component.scss',
 })
 export class TablePageComponent implements AfterViewInit {
-  private handEndOverlayResetKey: string | undefined;
-
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tableBridge = inject(GameTableBridge);
@@ -110,7 +116,31 @@ export class TablePageComponent implements AfterViewInit {
 
   readonly isMatchEndOverlay = computed(() => this.handEndReview()?.isMatchEnded === true);
 
-  readonly handEndOverlayStepIndex = signal(0);
+  readonly handEndOverlaySessionResetKey = computed((): string | undefined => {
+    if (!this.isHandEndOverlayShown()) {
+      return undefined;
+    }
+    const handEnd = this.endedHandEnd();
+    if (handEnd === undefined) {
+      return undefined;
+    }
+    return getHandEndOverlayResetKey(handEnd);
+  });
+
+  private readonly handEndOverlayUserPagination = signal<HandEndOverlayPaginationState>(
+    createHiddenHandEndOverlayPagination(),
+  );
+
+  readonly handEndOverlayPagination = computed(() =>
+    getHandEndOverlayPaginationState(
+      this.handEndOverlaySessionResetKey(),
+      this.handEndOverlayUserPagination(),
+    ),
+  );
+
+  readonly handEndOverlayStepIndex = computed(() =>
+    getHandEndOverlayStepIndexFromPagination(this.handEndOverlayPagination()),
+  );
 
   readonly handEndAgariScoringSteps = computed(() => {
     const handEnd = this.endedHandEnd();
@@ -438,20 +468,6 @@ export class TablePageComponent implements AfterViewInit {
 
   constructor() {
     effect(() => {
-      const isOverlayShown = this.isHandEndOverlayShown();
-      const handEnd = this.endedHandEnd();
-      if (!isOverlayShown || handEnd === undefined) {
-        this.handEndOverlayResetKey = undefined;
-        return;
-      }
-      const resetKey = this.getHandEndOverlayResetKey(handEnd);
-      if (resetKey !== this.handEndOverlayResetKey) {
-        this.handEndOverlayResetKey = resetKey;
-        this.handEndOverlayStepIndex.set(0);
-      }
-    });
-
-    effect(() => {
       const link = this.room.roomLink();
       if (
         link.kind !== RoomLinkKind.Linked ||
@@ -496,17 +512,6 @@ export class TablePageComponent implements AfterViewInit {
     this.tableBridge.pushRoomLink(this.room.roomLink());
   }
 
-  private getHandEndOverlayResetKey(handEnd: HandEnd): string {
-    if (handEnd.kind === HandEndKind.Ryuukyoku) {
-      return `ryuukyoku:${handEnd.tenpaiSeats.join(',')}`;
-    }
-    if (handEnd.kind === HandEndKind.Tsumo) {
-      return `tsumo:${handEnd.winner}`;
-    }
-    const extra = handEnd.additionalRonWinners?.map((entry) => entry.winner).join(',') ?? '';
-    return `ron:${handEnd.loser}:${handEnd.winner}:${extra}`;
-  }
-
   isHandEndOverlayOnLastStep(): boolean {
     return this.handEndOverlayStepIndex() >= this.handEndOverlayStepCount() - 1;
   }
@@ -526,7 +531,16 @@ export class TablePageComponent implements AfterViewInit {
       this.room.dismissHandEnd();
       return;
     }
-    this.handEndOverlayStepIndex.update((step) => step + 1);
+    const sessionResetKey = this.handEndOverlaySessionResetKey();
+    if (sessionResetKey === undefined) {
+      return;
+    }
+    this.handEndOverlayUserPagination.set(
+      getHandEndOverlayUserPaginationAfterAdvance(
+        sessionResetKey,
+        this.handEndOverlayUserPagination(),
+      ),
+    );
   }
 
   onDismissHandEnd(): void {
