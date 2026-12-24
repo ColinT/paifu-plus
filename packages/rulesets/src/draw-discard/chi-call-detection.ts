@@ -56,6 +56,14 @@ function getConcealedTilesForSlot(
   return slotOptions.filter((tile) => concealedHasTile(concealed, tile));
 }
 
+/** Stable key for two hand tiles that form a chi pair, independent of argument order. */
+export function getChiCallHandPairKey(leftHandTileId: TileId, rightHandTileId: TileId): string {
+  if (leftHandTileId < rightHandTileId) {
+    return `${leftHandTileId}\0${rightHandTileId}`;
+  }
+  return `${rightHandTileId}\0${leftHandTileId}`;
+}
+
 /** Distinct hand pairs that complete a chi with `calledTile`, in low-high pair order. */
 export function getChiCallPairsFromConcealed(
   concealed: readonly TileId[],
@@ -73,7 +81,7 @@ export function getChiCallPairsFromConcealed(
     const rightTileOptions = getConcealedTilesForSlot(concealed, otherSlots[1]!);
     for (const leftTile of leftTileOptions) {
       for (const rightTile of rightTileOptions) {
-        const pairKey = `${leftTile}\0${rightTile}`;
+        const pairKey = getChiCallHandPairKey(leftTile, rightTile);
         if (seenPairKeys.has(pairKey)) {
           continue;
         }

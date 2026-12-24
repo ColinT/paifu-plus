@@ -104,8 +104,6 @@ export type TableViewModel = {
   readonly phaseLabel: string;
   readonly opponentTedashiAnimationSeed: string;
   readonly legalDiscardTileIds: readonly TileId[];
-  /** True while the player is choosing which tile to discard for a riichi declaration. */
-  readonly isRiichiArmed: boolean;
   readonly selfOriginalSeat: OriginalSeat | null;
   readonly compassCenter: TableCompassCenter;
   /** Sanitized kernel wall for 3D placement (`wallBreak` + `orderedTiles`). */

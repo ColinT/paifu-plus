@@ -50,7 +50,6 @@ export type HandScreenUiSetup = {
     handTiles: readonly TableHandTile[],
     normalHandSize: number,
     legalDiscardTileIds: readonly TileId[],
-    isRiichiArmed: boolean,
   ) => void;
   readonly updateHover: (hoveredHandTileIndex: number | undefined) => void;
   readonly setHandUiAppearance: () => void;
@@ -78,15 +77,6 @@ export function createHandScreenUi(
   application.root.addChild(screenEntity);
 
   let legalDiscardTiles = new Set<TileId>();
-  let isRiichiArmedForHandSelection = false;
-
-  function isHandTileSelectableForCurrentDiscard(tileId: TileId): boolean {
-    return legalDiscardTiles.has(tileId);
-  }
-
-  function isHandDiscardSelectionActive(): boolean {
-    return isRiichiArmedForHandSelection || legalDiscardTiles.size > 0;
-  }
 
   const createPoolSlot = (handTileIndex: number): HandScreenPoolSlot => {
     const slotEntity = new Entity(`hand-slot-${handTileIndex}`);
@@ -135,11 +125,7 @@ export function createHandScreenUi(
       });
       slotElement.on(ElementComponent.EVENT_MOUSEDOWN, () => {
         const tileId = poolSlot.tileId;
-        if (
-          !poolSlot.isActive ||
-          tileId === undefined ||
-          !isHandTileSelectableForCurrentDiscard(tileId)
-        ) {
+        if (!poolSlot.isActive || tileId === undefined || !legalDiscardTiles.has(tileId)) {
           return;
         }
         handlers.onDiscardTileId(tileId);
@@ -177,10 +163,8 @@ export function createHandScreenUi(
     handTiles: readonly TableHandTile[],
     normalHandSize: number,
     legalDiscardTileIds: readonly TileId[],
-    isRiichiArmed: boolean,
   ): void => {
     legalDiscardTiles = new Set(legalDiscardTileIds);
-    isRiichiArmedForHandSelection = isRiichiArmed;
     const centerPositionsPx = getHandUiSlotCenterPositionsPx(handTiles, normalHandSize);
     handTiles.forEach((handTile, index) => {
       const poolSlot = pool[index];
@@ -229,10 +213,11 @@ export function createHandScreenUi(
         continue;
       }
       const tileId = poolSlot.tileId;
+      const isDiscardSelectionActive = legalDiscardTiles.size > 0;
       const isHovered =
         poolSlot.handTileIndex === hoveredHandTileIndex &&
         tileId !== undefined &&
-        (!isHandDiscardSelectionActive() || isHandTileSelectableForCurrentDiscard(tileId));
+        (!isDiscardSelectionActive || legalDiscardTiles.has(tileId));
       let lift: number;
       if (isHovered) {
         lift = HAND_UI_HOVER_LIFT_PX;
@@ -255,7 +240,7 @@ export function createHandScreenUi(
   function setHandUiAppearance(): void {
     const tuning = getTableLightingTuningValues();
     const baseTint = new Color(tuning.handUiTintRed, tuning.handUiTintGreen, tuning.handUiTintBlue);
-    const isDiscardSelectionActive = isHandDiscardSelectionActive();
+    const isDiscardSelectionActive = legalDiscardTiles.size > 0;
     const nonDiscardableTintGain = getTableDiscardAlignmentTuningValues().tsumogiriFaceEmissiveGain;
     for (const poolSlot of pool) {
       const tileElement = poolSlot.tileEntity.element;
@@ -268,7 +253,7 @@ export function createHandScreenUi(
         isDiscardSelectionActive &&
         poolSlot.isActive &&
         tileId !== undefined &&
-        !isHandTileSelectableForCurrentDiscard(tileId)
+        !legalDiscardTiles.has(tileId)
       ) {
         tint = new Color(
           baseTint.r * nonDiscardableTintGain,

@@ -2,7 +2,6 @@ import { Injectable, inject, signal } from '@angular/core';
 import {
   ClientMessageType,
   GameActionKind,
-  KyokuTurnPhase,
   MatchGamePhase,
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
@@ -337,14 +336,11 @@ export class GameRoomSessionService {
     if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
       return;
     }
-    const matchHand = snapshot.hand;
-    if (matchHand.kyoku.phase !== KyokuTurnPhase.Discard) {
-      return;
-    }
     if (snapshot.revision === this.lastAutoRiichiDiscardSnapshotRevision) {
       return;
     }
 
+    const matchHand = snapshot.hand;
     const selfSeatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(matchHand.selfOriginalSeat);
     const selfSeatState = snapshot.seats[selfSeatIndex];
     if (selfSeatState?.occupied !== true) {

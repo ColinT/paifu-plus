@@ -6,14 +6,7 @@ import {
   type TileId,
 } from '@paifu/game-protocol';
 import { type KyokuState, type OriginalSeat } from '@paifu/riichi-core';
-import { getChiCallPairsFromConcealed } from './chi-call-detection.js';
-
-function getPairKey(leftTileId: TileId, rightTileId: TileId): string {
-  if (leftTileId < rightTileId) {
-    return `${leftTileId}\0${rightTileId}`;
-  }
-  return `${rightTileId}\0${leftTileId}`;
-}
+import { getChiCallHandPairKey, getChiCallPairsFromConcealed } from './chi-call-detection.js';
 
 /** Tile ids that cannot be discarded on the turn immediately after an open chi (kuikae). */
 export function getForbiddenKuikaeDiscardTileIds(
@@ -57,13 +50,13 @@ export function getForbiddenKuikaeDiscardTileIds(
   ) {
     return new Set();
   }
-  const chosenPairKey = getPairKey(leftFromHandTileId, rightFromHandTileId);
+  const chosenPairKey = getChiCallHandPairKey(leftFromHandTileId, rightFromHandTileId);
 
   const concealedBeforeChi = [...player.concealedTileIds, ...fromHandTileIds];
   const alternatePairs = getChiCallPairsFromConcealed(concealedBeforeChi, calledTileId);
   const forbidden = new Set<TileId>();
   for (const pair of alternatePairs) {
-    if (getPairKey(pair[0], pair[1]) === chosenPairKey) {
+    if (getChiCallHandPairKey(pair[0], pair[1]) === chosenPairKey) {
       continue;
     }
     forbidden.add(pair[0]);
