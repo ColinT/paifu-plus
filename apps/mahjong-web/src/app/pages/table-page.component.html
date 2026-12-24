@@ -199,23 +199,43 @@
           <section class="hand-end-section" aria-label="Payments">
             <h3>Payments</h3>
             <ul class="hand-end-payments">
+              <li class="hand-end-payments-header">
+                <span>Item</span>
+                <span>From</span>
+                <span>To</span>
+                <span>Points</span>
+              </li>
               @for (payment of handEnd.payments; track $index) {
-                <li>
-                  <span class="payment-kind">{{ getHandEndPaymentKindLabel(payment.kind) }}</span>
-                  {{ getHandEndPaymentPartyDisplayLabel(payment.from) }}
-                  →
-                  {{ getHandEndPaymentPartyDisplayLabel(payment.to) }}
-                  <span class="payment-points">{{ payment.points }}</span>
+                <li class="hand-end-payments-row">
+                  <span class="hand-end-payments-kind">{{
+                    getHandEndPaymentKindLabel(payment.kind)
+                  }}</span>
+                  <span class="hand-end-payments-from">{{
+                    getHandEndPaymentPartyDisplayLabel(payment.from)
+                  }}</span>
+                  <span class="hand-end-payments-to">{{
+                    getHandEndPaymentPartyDisplayLabel(payment.to)
+                  }}</span>
+                  <span class="hand-end-payments-points">{{
+                    formatScorePoints(payment.points)
+                  }}</span>
                 </li>
               }
               @if (handEndReview(); as review) {
                 @for (payment of review.matchEndPayments; track $index) {
-                  <li>
-                    <span class="payment-kind">{{ getHandEndPaymentKindLabel(payment.kind) }}</span>
-                    {{ getHandEndPaymentPartyDisplayLabel(payment.from) }}
-                    →
-                    {{ getHandEndPaymentPartyDisplayLabel(payment.to) }}
-                    <span class="payment-points">{{ payment.points }}</span>
+                  <li class="hand-end-payments-row">
+                    <span class="hand-end-payments-kind">{{
+                      getHandEndPaymentKindLabel(payment.kind)
+                    }}</span>
+                    <span class="hand-end-payments-from">{{
+                      getHandEndPaymentPartyDisplayLabel(payment.from)
+                    }}</span>
+                    <span class="hand-end-payments-to">{{
+                      getHandEndPaymentPartyDisplayLabel(payment.to)
+                    }}</span>
+                    <span class="hand-end-payments-points">{{
+                      formatScorePoints(payment.points)
+                    }}</span>
                   </li>
                 }
               }

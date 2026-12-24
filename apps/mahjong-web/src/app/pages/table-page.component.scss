@@ -95,13 +95,20 @@ $claim-tile-height: 44px;
   font-size: 0.85rem;
 }
 
-.hand-end-payments li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.5rem;
+.hand-end-payments {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 4.5rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hand-end-payments > li,
+.hand-end-net > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
   align-items: baseline;
-  justify-content: space-between;
-  padding: 0.2rem 0;
+  padding: 0.15rem 0;
 }
 
 .hand-end-net {
@@ -111,20 +118,33 @@ $claim-tile-height: 44px;
   row-gap: 0.25rem;
 }
 
-.hand-end-net > li {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  align-items: baseline;
-  padding: 0.15rem 0;
-}
-
+.hand-end-payments-header,
 .hand-end-net-header {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.55;
+}
+
+.hand-end-payments-kind,
+.hand-end-payments-from,
+.hand-end-payments-to {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-end-payments-kind {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.hand-end-payments-points {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
 }
 
 .hand-end-net-name {
@@ -159,16 +179,6 @@ $claim-tile-height: 44px;
 
 .hand-end-net-delta-negative {
   color: #e88a8a;
-}
-
-.payment-kind {
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.payment-points::before {
-  content: '· ';
-  opacity: 0.5;
 }
 
 .hand-end-indicator-tiles,
