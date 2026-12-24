@@ -19,7 +19,6 @@ import {
   getSeatWindForOriginalSeat,
   getWindCompassLetter,
   HandEndPaymentParticipant,
-  MeldedTileOrigin,
   KyokuTurnPhase,
   ORIGINAL_SEATS_COMPASS_ORDER,
   type HandEndPaymentParty,
@@ -41,28 +40,18 @@ import {
   getHandEndAgariWinKindLabel,
 } from '../core/get-hand-end-agari-scoring-steps';
 import { HandEndOverlayStepKind } from '../core/hand-end-overlay-step-kind';
+import { getHandEndWinHandSegments } from '../core/get-hand-end-win-hand-segments';
+import { HandEndWinHandSegmentKind } from '../core/hand-end-win-hand-segment-kind';
 import {
-  getHandEndRevealConcealedTileIdsForDisplay,
-  isHandEndRevealRonTileSlotIndex,
-} from '../core/get-hand-end-reveal-concealed-tile-ids-for-display';
-import { getShownTileIdForHandEndMeldedTile } from '../core/get-shown-tile-id-for-hand-end-melded-tile';
+  getMeldPreviewSlotsForGameActionMeldTiles,
+  MeldPreviewSlotKind,
+} from '../core/meld-preview-slot';
 import { getTileFaceAssetBasename, type TileId } from '@paifu/tiles';
+import {
+  getOpenCallTilePlacementModeForRulesetId,
+  OpenCallTilePlacementMode,
+} from '@paifu/rulesets';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
-
-/** A slot in a meld-preview row: one tile, or (kakan only) the called tile with the added tile
- * layered on top of it — the same pairing the 3D table render places beside each other. */
-export enum MeldPreviewSlotKind {
-  Single = 'single',
-  CalledWithAdded = 'calledWithAdded',
-}
-
-export type MeldPreviewSlot =
-  | { readonly kind: MeldPreviewSlotKind.Single; readonly tile: GameActionMeldTile }
-  | {
-      readonly kind: MeldPreviewSlotKind.CalledWithAdded;
-      readonly calledTile: GameActionMeldTile;
-      readonly addedTile: GameActionMeldTile;
-    };
 
 @Component({
   selector: 'app-table',
@@ -87,12 +76,9 @@ export class TablePageComponent implements AfterViewInit {
   protected readonly handEndOverlayStepKind = HandEndOverlayStepKind;
   protected readonly getHandEndAgariWinKindLabel = getHandEndAgariWinKindLabel;
   protected readonly getHandEndPaymentKindLabel = getHandEndPaymentKindLabel;
-  protected readonly meldedTileOrigin = MeldedTileOrigin;
   protected readonly getYakuRomanizedName = getYakuRomanizedName;
-  protected readonly getShownTileIdForHandEndMeldedTile = getShownTileIdForHandEndMeldedTile;
-  protected readonly getHandEndRevealConcealedTileIdsForDisplay =
-    getHandEndRevealConcealedTileIdsForDisplay;
-  protected readonly isHandEndRevealRonTileSlotIndex = isHandEndRevealRonTileSlotIndex;
+  protected readonly handEndWinHandSegmentKind = HandEndWinHandSegmentKind;
+  protected readonly getHandEndWinHandSegments = getHandEndWinHandSegments;
 
   readonly handEndReview = computed(() => this.shownMatchSnapshot()?.handEndReview);
 
@@ -276,6 +262,14 @@ export class TablePageComponent implements AfterViewInit {
     return link.hand.snapshot;
   });
 
+  readonly openCallTilePlacementMode = computed(() => {
+    const snapshot = this.shownMatchSnapshot();
+    if (snapshot === undefined) {
+      return OpenCallTilePlacementMode.SeatRelationRotated;
+    }
+    return getOpenCallTilePlacementModeForRulesetId(snapshot.rulesetId);
+  });
+
   readonly shownMatchHand = computed((): MatchSnapshotHandShown | undefined => {
     const snapshot = this.shownMatchSnapshot();
     if (snapshot === undefined) {
@@ -413,21 +407,8 @@ export class TablePageComponent implements AfterViewInit {
           | GameActionKind.Kakan;
       }
     >,
-  ): readonly MeldPreviewSlot[] {
-    const tiles = this.getMeldTilesForAction(action);
-    const addedTile = tiles.find((tile) => tile.isAddedTile);
-    const slots: MeldPreviewSlot[] = [];
-    for (const tile of tiles) {
-      if (tile.isAddedTile) {
-        continue;
-      }
-      if (addedTile !== undefined && tile.isCalledTile) {
-        slots.push({ kind: MeldPreviewSlotKind.CalledWithAdded, calledTile: tile, addedTile });
-      } else {
-        slots.push({ kind: MeldPreviewSlotKind.Single, tile });
-      }
-    }
-    return slots;
+  ) {
+    return getMeldPreviewSlotsForGameActionMeldTiles(this.getMeldTilesForAction(action));
   }
 
   getTileFaceImageUrl(tileId: TileId): string {

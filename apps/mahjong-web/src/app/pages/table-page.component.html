@@ -119,46 +119,50 @@
                     >
                       <h3>{{ getHandEndSeatPrefixedDisplayName(reveal.originalSeat) }}</h3>
                       <div class="hand-end-win-hand">
-                        @let displayConcealed = getHandEndRevealConcealedTileIdsForDisplay(reveal);
-                        @for (tileId of displayConcealed; track $index) {
-                          <span
-                            class="claim-tile"
-                            [class.hand-end-win-tile]="tileId === reveal.winningTileId"
-                            [class.hand-end-ron-tile-slot]="
-                              isHandEndRevealRonTileSlotIndex(reveal, $index, displayConcealed)
-                            "
-                          >
-                            <span
-                              class="claim-tile-face"
-                              [style.background-image]="
-                                'url(' + getTileFaceImageUrl(tileId) + '), url(/tiles/front.svg)'
-                              "
-                            ></span>
-                          </span>
-                        }
-                        @for (meld of reveal.melds; track $index) {
-                          <span class="hand-end-meld">
-                            @for (meldedTile of meld.tiles; track $index) {
-                              @if (getShownTileIdForHandEndMeldedTile(meldedTile); as meldTileId) {
-                                <span
-                                  class="claim-tile"
-                                  [class.claim-tile-rotated]="
-                                    meldedTile.origin === meldedTileOrigin.FromDiscard
-                                  "
-                                  [class.hand-end-win-tile]="meldTileId === reveal.winningTileId"
-                                >
+                        @for (
+                          segment of getHandEndWinHandSegments(reveal, openCallTilePlacementMode());
+                          track $index
+                        ) {
+                          @switch (segment.kind) {
+                            @case (handEndWinHandSegmentKind.Concealed) {
+                              @for (tileId of segment.tileIds; track $index) {
+                                <span class="claim-tile">
                                   <span
                                     class="claim-tile-face"
                                     [style.background-image]="
                                       'url(' +
-                                      getTileFaceImageUrl(meldTileId) +
+                                      getTileFaceImageUrl(tileId) +
                                       '), url(/tiles/front.svg)'
                                     "
                                   ></span>
                                 </span>
                               }
                             }
-                          </span>
+                            @case (handEndWinHandSegmentKind.OpenMeld) {
+                              <span class="hand-end-open-meld claim-meld-tiles">
+                                @for (slot of segment.previewSlots; track $index) {
+                                  <ng-container
+                                    *ngTemplateOutlet="
+                                      meldPreviewSlotTemplate;
+                                      context: { $implicit: slot }
+                                    "
+                                  ></ng-container>
+                                }
+                              </span>
+                            }
+                            @case (handEndWinHandSegmentKind.WinningTile) {
+                              <span class="claim-tile hand-end-winning-tile-slot hand-end-win-tile">
+                                <span
+                                  class="claim-tile-face"
+                                  [style.background-image]="
+                                    'url(' +
+                                    getTileFaceImageUrl(segment.tileId) +
+                                    '), url(/tiles/front.svg)'
+                                  "
+                                ></span>
+                              </span>
+                            }
+                          }
                         }
                       </div>
                     </section>
@@ -347,7 +351,9 @@
         <span
           class="claim-tile-face"
           [style.background-image]="
-            'url(' + getTileFaceImageUrl(slot.tile.tileId) + '), url(/tiles/front.svg)'
+            slot.tile.isConcealedFromOtherPlayers
+              ? 'url(/tiles/front.svg)'
+              : 'url(' + getTileFaceImageUrl(slot.tile.tileId) + '), url(/tiles/front.svg)'
           "
         ></span>
         @if (slot.tile.isCalledTile) {

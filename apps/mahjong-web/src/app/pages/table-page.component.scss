@@ -246,20 +246,18 @@ $claim-tile-height: 44px;
   gap: 0.35rem;
 }
 
-.hand-end-meld {
-  display: inline-flex;
-  gap: 0.15rem;
+.hand-end-open-meld {
   margin-left: 0.35rem;
+}
+
+.hand-end-winning-tile-slot {
+  margin-left: 0.45rem;
 }
 
 .hand-end-win-tile {
   outline: 2px solid #f4d35e;
   outline-offset: 1px;
   border-radius: 0.15rem;
-}
-
-.hand-end-ron-tile-slot {
-  margin-left: 0.45rem;
 }
 
 .hand-end-dismiss {

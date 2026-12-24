@@ -1,37 +1,7 @@
 import type { HandEndWinReveal } from '@paifu/game-protocol';
-import type { KyokuState, OriginalSeat, PlayerOpenMeld, TileId } from '@paifu/riichi-core';
+import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
 import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
-
-function isWinningTileShownInOpenMelds(
-  melds: readonly PlayerOpenMeld[],
-  winningTileId: TileId,
-): boolean {
-  for (const meld of melds) {
-    for (const tile of meld.tiles) {
-      if (tile.tileId === winningTileId) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-function getConcealedTileIdsForHandEndWinReveal(
-  concealedTileIds: readonly TileId[],
-  melds: readonly PlayerOpenMeld[],
-  winningTileId: TileId,
-  isWinningTileFromDraw: boolean,
-): readonly TileId[] {
-  const concealed = [...concealedTileIds];
-  if (isWinningTileFromDraw) {
-    return concealed;
-  }
-  if (concealed.includes(winningTileId) || isWinningTileShownInOpenMelds(melds, winningTileId)) {
-    return concealed;
-  }
-  return [...concealed, winningTileId];
-}
 
 function getHandEndWinRevealForSeat(
   kyoku: KyokuState,
@@ -42,12 +12,7 @@ function getHandEndWinRevealForSeat(
   const player = kyoku.players[winnerOriginalSeat];
   return {
     originalSeat: winnerOriginalSeat,
-    concealedTileIds: getConcealedTileIdsForHandEndWinReveal(
-      player.concealedTileIds,
-      player.melds,
-      winningTileId,
-      isWinningTileFromDraw,
-    ),
+    concealedTileIds: [...player.concealedTileIds],
     melds: player.melds.map((meld) =>
       getDrawDiscardSnapshotMeldForViewer(
         drawDiscardDemoRuleset.tileset.catalog,
