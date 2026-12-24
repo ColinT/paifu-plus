@@ -85,6 +85,34 @@ $claim-tile-height: 44px;
   overflow: auto;
 }
 
+.hand-end-scoring,
+.hand-end-settlement {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.hand-end-scoring-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hand-end-indicator-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  align-items: flex-start;
+}
+
+.hand-end-section {
+  margin: 0;
+}
+
+.hand-end-section-indicators {
+  flex: 0 1 auto;
+}
+
 .hand-end-score-text {
   margin: 0;
   font-size: 0.95rem;
@@ -92,19 +120,24 @@ $claim-tile-height: 44px;
 }
 
 .hand-end-yaku {
-  margin: 0;
+  margin: 0.15rem 0 0;
   padding-left: 1.15rem;
   font-size: 0.85rem;
+  line-height: 1.55;
   opacity: 0.88;
 }
 
 .hand-end-section h3 {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.55rem;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.7;
+}
+
+.hand-end-section-winning-hand .hand-end-win-hand {
+  margin-top: 0.1rem;
 }
 
 .hand-end-payments,
@@ -205,8 +238,12 @@ $claim-tile-height: 44px;
 .hand-end-win-hand {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  gap: 0.25rem;
   align-items: flex-end;
+}
+
+.hand-end-indicator-tiles {
+  gap: 0.35rem;
 }
 
 .hand-end-meld {
