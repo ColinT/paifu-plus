@@ -68,6 +68,7 @@ import {
   voidIppatsuIfDeclarerDiscards,
 } from './draw-discard-riichi-replay.js';
 import { applyTsumoWin, isPlayerAgariOnTsumo } from './draw-discard-win-replay.js';
+import { getForbiddenKuikaeDiscardTileIds } from './get-forbidden-kuikae-discard-tile-ids.js';
 import { getLegalRiichiDiscardTileIds } from './is-player-tenpai.js';
 import { RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT, RIICHI_STICK_POINTS } from './riichi-stick.js';
 
@@ -387,9 +388,11 @@ export function getLegalDiscardActions(
     }
     return actions;
   }
+  const forbiddenKuikaeTileIds = getForbiddenKuikaeDiscardTileIds(state, originalSeat);
   const seen = new Set<TileId>();
   for (const tileId of player.concealedTileIds) {
     if (seen.has(tileId)) continue;
+    if (forbiddenKuikaeTileIds.has(tileId)) continue;
     seen.add(tileId);
     const source =
       player.lastDrawnTile !== null && tileId === player.lastDrawnTile
