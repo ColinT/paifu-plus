@@ -4,27 +4,27 @@ body {
 }
 
 body {
-  background: #f6f4ef;
-  color: #1c1917;
+  background: var(--color-background);
+  color: var(--color-foreground);
   font-family: system-ui, sans-serif;
   line-height: 1.45;
 }
 
 a {
-  color: #9a3412;
+  color: var(--color-link);
 }
 
 button {
   font: inherit;
   cursor: pointer;
-  border: 1px solid #d6d3d1;
-  border-radius: 0.4rem;
-  background: #fff;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   padding: 0.4rem 0.75rem;
 }
 
 button:hover {
-  background: #fafaf9;
+  background: var(--color-surface-hover);
 }
 
 code {
