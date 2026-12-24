@@ -15,9 +15,12 @@ import {
   MatchGamePhase,
   MatchSnapshotHandKind,
   getYakuEnglishDisplayName,
+  getSeatWindForOriginalSeat,
+  getWindCompassLetter,
   HandEndPaymentParticipant,
   MeldedTileOrigin,
   KyokuTurnPhase,
+  ORIGINAL_SEATS_COMPASS_ORDER,
   type HandEndPaymentParty,
   type HandEndWinReveal,
   type OriginalSeat,
@@ -131,11 +134,36 @@ export class TablePageComponent implements AfterViewInit {
     return seat?.player.displayName ?? originalSeat;
   }
 
+  /** Round seat wind prefix plus Firestore display name, e.g. `(E) Foobar`. */
+  getHandEndSeatPrefixedDisplayName(originalSeat: OriginalSeat): string {
+    const displayName = this.getDisplayNameForOriginalSeat(originalSeat);
+    const matchHand = this.shownMatchHand();
+    if (matchHand === undefined) {
+      return displayName;
+    }
+    const seatWind = getSeatWindForOriginalSeat(originalSeat, matchHand.kyoku.dealerOriginalSeat);
+    return `(${getWindCompassLetter(seatWind)}) ${displayName}`;
+  }
+
+  readonly handEndNetSeatsInRoundOrder = computed((): readonly OccupiedSnapshotSeatState[] => {
+    const byOriginalSeat = new Map(
+      this.occupiedSnapshotSeats().map((seat) => [seat.player.originalSeat, seat] as const),
+    );
+    const ordered: OccupiedSnapshotSeatState[] = [];
+    for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
+      const seat = byOriginalSeat.get(originalSeat);
+      if (seat !== undefined) {
+        ordered.push(seat);
+      }
+    }
+    return ordered;
+  });
+
   getHandEndPaymentPartyDisplayLabel(party: HandEndPaymentParty): string {
     if (party === HandEndPaymentParticipant.Bank) {
       return 'Table';
     }
-    return this.getDisplayNameForOriginalSeat(party);
+    return this.getHandEndSeatPrefixedDisplayName(party);
   }
 
   getSeatScoreBeforeForOriginalSeat(originalSeat: OriginalSeat, scoreAfter: number): number {

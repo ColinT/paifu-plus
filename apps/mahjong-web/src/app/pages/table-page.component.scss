@@ -95,14 +95,70 @@ $claim-tile-height: 44px;
   font-size: 0.85rem;
 }
 
-.hand-end-payments li,
-.hand-end-net li {
+.hand-end-payments li {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.5rem;
   align-items: baseline;
   justify-content: space-between;
   padding: 0.2rem 0;
+}
+
+.hand-end-net {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 4.5rem 5.5rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hand-end-net > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding: 0.15rem 0;
+}
+
+.hand-end-net-header {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.hand-end-net-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-end-net-before,
+.hand-end-net-delta,
+.hand-end-net-after {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hand-end-net-before {
+  opacity: 0.65;
+}
+
+.hand-end-net-after {
+  font-weight: 600;
+}
+
+.hand-end-net-delta {
+  font-weight: 600;
+}
+
+.hand-end-net-delta-positive {
+  color: #7dcea0;
+}
+
+.hand-end-net-delta-negative {
+  color: #e88a8a;
 }
 
 .payment-kind {
@@ -113,40 +169,6 @@ $claim-tile-height: 44px;
 .payment-points::before {
   content: '· ';
   opacity: 0.5;
-}
-
-.net-delta {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.net-delta-positive {
-  color: #7dcea0;
-}
-
-.net-delta-negative {
-  color: #e88a8a;
-}
-
-.net-name {
-  flex: 1 1 6rem;
-  min-width: 5rem;
-}
-
-.net-before,
-.net-total {
-  font-variant-numeric: tabular-nums;
-  min-width: 3.5rem;
-  text-align: right;
-}
-
-.net-before {
-  opacity: 0.65;
-}
-
-.net-total {
-  opacity: 0.9;
-  font-weight: 600;
 }
 
 .hand-end-indicator-tiles,

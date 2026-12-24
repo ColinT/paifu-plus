@@ -82,7 +82,7 @@
 
           @if (handEnd.kind === handEndKind.Tsumo || handEnd.kind === handEndKind.Ron) {
             <p class="hand-end-score-text">
-              {{ getDisplayNameForOriginalSeat(handEnd.winner) }}
+              {{ getHandEndSeatPrefixedDisplayName(handEnd.winner) }}
               @if (handEnd.kind === handEndKind.Tsumo) {
                 <span> · Tsumo</span>
               } @else {
@@ -139,7 +139,7 @@
             }
             @for (reveal of getHandEndWinReveals(); track reveal.originalSeat) {
               <section class="hand-end-section" aria-label="Winning hand">
-                <h3>{{ getDisplayNameForOriginalSeat(reveal.originalSeat) }}</h3>
+                <h3>{{ getHandEndSeatPrefixedDisplayName(reveal.originalSeat) }}</h3>
                 <div class="hand-end-win-hand">
                   @for (tileId of reveal.concealedTileIds; track $index) {
                     <span
@@ -187,7 +187,7 @@
               <p class="hand-end-tenpai">
                 Tenpai:
                 @for (tenpaiSeat of handEnd.tenpaiSeats; track tenpaiSeat; let last = $last) {
-                  {{ getDisplayNameForOriginalSeat(tenpaiSeat) }}
+                  {{ getHandEndSeatPrefixedDisplayName(tenpaiSeat) }}
                   @if (!last) {
                     <span>, </span>
                   }
@@ -225,20 +225,28 @@
           <section class="hand-end-section" aria-label="Net score changes">
             <h3>Net</h3>
             <ul class="hand-end-net">
-              @for (seat of occupiedSnapshotSeats(); track seat.player.originalSeat) {
-                <li>
-                  <span class="net-name">{{ seat.player.displayName }}</span>
-                  <span class="net-before">{{
+              <li class="hand-end-net-header">
+                <span>Player</span>
+                <span>Before</span>
+                <span>Change</span>
+                <span>After</span>
+              </li>
+              @for (seat of handEndNetSeatsInRoundOrder(); track seat.player.originalSeat) {
+                <li class="hand-end-net-row">
+                  <span class="hand-end-net-name">{{
+                    getHandEndSeatPrefixedDisplayName(seat.player.originalSeat)
+                  }}</span>
+                  <span class="hand-end-net-before">{{
                     formatScorePoints(
                       getSeatScoreBeforeForOriginalSeat(seat.player.originalSeat, seat.player.score)
                     )
                   }}</span>
                   <span
-                    class="net-delta"
-                    [class.net-delta-positive]="
+                    class="hand-end-net-delta"
+                    [class.hand-end-net-delta-positive]="
                       getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat) > 0
                     "
-                    [class.net-delta-negative]="
+                    [class.hand-end-net-delta-negative]="
                       getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat) < 0
                     "
                   >
@@ -246,7 +254,7 @@
                       formatScoreDelta(getSeatScoreDeltaForOriginalSeat(seat.player.originalSeat))
                     }}
                   </span>
-                  <span class="net-total">{{ formatScorePoints(seat.player.score) }}</span>
+                  <span class="hand-end-net-after">{{ formatScorePoints(seat.player.score) }}</span>
                 </li>
               }
             </ul>
