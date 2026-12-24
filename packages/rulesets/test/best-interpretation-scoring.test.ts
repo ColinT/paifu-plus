@@ -217,4 +217,43 @@ describe('getBestWinningAgariOutcome', () => {
     const doraLine = outcome.yaku.find((line) => line.yaku === Yaku.Dora);
     expect(doraLine?.han).toBeGreaterThanOrEqual(2);
   });
+
+  it('counts aka dora han for each red five in the winning hand', () => {
+    const concealed = sortHand(catalog, [
+      TileId.Man2,
+      TileId.Man3,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin6,
+      TileId.Pin7,
+      TileId.Pin8,
+      TileId.Sou2,
+      TileId.Sou3,
+      TileId.Sou4,
+      TileId.Pin5,
+      TileId.Pin5Red,
+    ]);
+    const players = createKyokuPlayers((originalSeat) => ({
+      originalSeat,
+      playerId: '',
+      displayName: '',
+      score: 25_000,
+      concealedTileIds: originalSeat === OriginalSeat.East ? concealed : [],
+      melds: [],
+      discards: [],
+      lastDrawnTile: originalSeat === OriginalSeat.East ? TileId.Pin5Red : null,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
+    }));
+    const outcome = getBestWinningAgariOutcome(
+      drawDiscardDemoRuleset,
+      baseKyoku(players),
+      OriginalSeat.East,
+      { isTsumo: true, winningTileId: TileId.Pin5Red },
+      null,
+    );
+    const doraLine = outcome.yaku.find((line) => line.yaku === Yaku.Dora);
+    expect(doraLine?.han).toBe(1);
+  });
 });

@@ -11,7 +11,8 @@ import {
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
-import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
+import { getAkaDoraHan, getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
+import { getRedTileIdsForRulesetId, getRedTileIdsInCatalog } from '../../ruleset-red-tile-ids.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
 import {
   getAgariHandEndPayments,
@@ -64,6 +65,11 @@ function scoreOutcomeForInterpretation(
   if (isPlayerInRiichi(context.player.riichiDeclaration)) {
     doraHan += getDoraHan(interpretation.agariHandTileIds, kyoku.uraIndicatorTileIds);
   }
+  const redTileIds = getRedTileIdsInCatalog(
+    kyoku.tileCatalog.definitionTileIds,
+    getRedTileIdsForRulesetId(ruleset.id),
+  );
+  doraHan += getAkaDoraHan(interpretation.agariHandTileIds, redTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
