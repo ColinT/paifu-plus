@@ -1,4 +1,5 @@
 import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
+import { RulesetRegistryMember } from '../ruleset-registry-member.js';
 import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from './draw-discard-ruleset.js';
 import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
 
@@ -38,7 +39,7 @@ export const drawDiscardHanchanYonmaRuleset: DrawDiscardRuleset = {
 export const drawDiscardHanchanYonmaDisplayName = 'Riichi hanchan (East + South, yonma)';
 
 export const drawDiscardHanchanYonmaGameRulesetRegistration = createGameRulesetRegistration({
-  registryMember: 'DrawDiscardHanchanYonma',
+  registryMember: RulesetRegistryMember.DrawDiscardHanchanYonma,
   displayName: drawDiscardHanchanYonmaDisplayName,
   matchRuleset: drawDiscardHanchanYonmaRuleset,
 });

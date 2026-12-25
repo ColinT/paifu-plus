@@ -13,4 +13,4 @@ export const gameRulesetRegistrations = [
   drawDiscardTonpuEastGameRulesetRegistration,
   drawDiscardHanchanYonmaGameRulesetRegistration,
   narrowKanTestGameRulesetRegistration,
-] as const satisfies readonly RegisteredGameRuleset<string>[];
+] as const satisfies readonly RegisteredGameRuleset[];

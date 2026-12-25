@@ -1,5 +1,6 @@
 import type { MatchRuleset } from '@paifu/riichi-core';
 import { isAllOccupiedAndReady, type LobbySeatSnapshot } from './lobby-ruleset.js';
+import type { RulesetRegistryMember } from './ruleset-registry-member.js';
 
 export type GameRulesetRegistration = {
   readonly id: string;
@@ -9,15 +10,15 @@ export type GameRulesetRegistration = {
   isReadyToStart(seats: readonly LobbySeatSnapshot[]): boolean;
 };
 
-export type RegisteredGameRuleset<RegistryMember extends string> = GameRulesetRegistration & {
-  readonly registryMember: RegistryMember;
+export type RegisteredGameRuleset = GameRulesetRegistration & {
+  readonly registryMember: RulesetRegistryMember;
 };
 
-export function createGameRulesetRegistration<RegistryMember extends string>(options: {
-  readonly registryMember: RegistryMember;
+export function createGameRulesetRegistration(options: {
+  readonly registryMember: RulesetRegistryMember;
   readonly displayName: string;
   readonly matchRuleset: MatchRuleset;
-}): RegisteredGameRuleset<RegistryMember> {
+}): RegisteredGameRuleset {
   const seatCount = options.matchRuleset.seatCount;
   return {
     registryMember: options.registryMember,

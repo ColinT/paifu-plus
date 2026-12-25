@@ -5,6 +5,7 @@ import {
   type MatchRuleset,
 } from '@paifu/riichi-core';
 import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
+import { RulesetRegistryMember } from '../ruleset-registry-member.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
@@ -77,7 +78,7 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
 export const narrowKanTestDrawDiscardDisplayName = 'Narrow kan test (man + honors, one kyoku)';
 
 export const narrowKanTestGameRulesetRegistration = createGameRulesetRegistration({
-  registryMember: 'NarrowKanTestDemo',
+  registryMember: RulesetRegistryMember.NarrowKanTestDemo,
   displayName: narrowKanTestDrawDiscardDisplayName,
   matchRuleset: narrowKanTestDrawDiscardRuleset,
 });

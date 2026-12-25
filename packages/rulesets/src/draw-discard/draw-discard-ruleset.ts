@@ -9,6 +9,7 @@ import {
   type MatchRuleset,
 } from '@paifu/riichi-core';
 import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
+import { RulesetRegistryMember } from '../ruleset-registry-member.js';
 import { getStandardRiichiAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari/agari-tile-sets.js';
 import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './draw-discard-agari-yaku-definitions.js';
@@ -99,7 +100,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
 export const drawDiscardDemoDisplayName = 'Draw/discard demo (one kyoku)';
 
 export const drawDiscardDemoGameRulesetRegistration = createGameRulesetRegistration({
-  registryMember: 'DrawDiscardDemo',
+  registryMember: RulesetRegistryMember.DrawDiscardDemo,
   displayName: drawDiscardDemoDisplayName,
   matchRuleset: drawDiscardDemoRuleset,
 });

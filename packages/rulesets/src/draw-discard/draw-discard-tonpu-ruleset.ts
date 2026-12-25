@@ -1,4 +1,5 @@
 import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
+import { RulesetRegistryMember } from '../ruleset-registry-member.js';
 import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from './draw-discard-ruleset.js';
 import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
 
@@ -37,7 +38,7 @@ export const drawDiscardTonpuEastRuleset: DrawDiscardRuleset = {
 export const drawDiscardTonpuEastDisplayName = 'Draw/discard tonpu (East only)';
 
 export const drawDiscardTonpuEastGameRulesetRegistration = createGameRulesetRegistration({
-  registryMember: 'DrawDiscardTonpuEast',
+  registryMember: RulesetRegistryMember.DrawDiscardTonpuEast,
   displayName: drawDiscardTonpuEastDisplayName,
   matchRuleset: drawDiscardTonpuEastRuleset,
 });
