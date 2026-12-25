@@ -5,10 +5,60 @@ import {
   type MatchSnapshotHandShown,
 } from '@paifu/game-protocol';
 import {
+  TableActionButtonPresentationKind,
   type TableActionBarViewModel,
+  type TableActionButtonViewModel,
   type TableActionScreenViewModel,
 } from '@paifu/playcanvas-table';
+import { getMeldPreviewSlotsForGameActionMeldTiles } from './meld-preview-slot.js';
+import { mapMeldPreviewSlotsToTableViewModel } from './map-meld-preview-slot-to-table-view-model.js';
 import { getGameActionButtonLabel } from './get-game-action-button-label.js';
+
+function isMeldFormingActionForTableBar(action: GameAction): action is Extract<
+  GameAction,
+  {
+    kind:
+      | GameActionKind.Pon
+      | GameActionKind.Chi
+      | GameActionKind.Ankan
+      | GameActionKind.Daiminkan
+      | GameActionKind.Kakan;
+  }
+> {
+  return (
+    action.kind === GameActionKind.Pon ||
+    action.kind === GameActionKind.Chi ||
+    action.kind === GameActionKind.Ankan ||
+    action.kind === GameActionKind.Daiminkan ||
+    action.kind === GameActionKind.Kakan
+  );
+}
+
+function mapActionToButtonViewModel(
+  action: GameAction,
+  wireIndex: number,
+): TableActionButtonViewModel {
+  if (action.kind === GameActionKind.Pass) {
+    return {
+      presentationKind: TableActionButtonPresentationKind.Pass,
+      wireIndex,
+    };
+  }
+  if (isMeldFormingActionForTableBar(action)) {
+    return {
+      presentationKind: TableActionButtonPresentationKind.MeldPreview,
+      wireIndex,
+      meldPreviewSlots: mapMeldPreviewSlotsToTableViewModel(
+        getMeldPreviewSlotsForGameActionMeldTiles(action.tiles),
+      ),
+    };
+  }
+  return {
+    presentationKind: TableActionButtonPresentationKind.Text,
+    wireIndex,
+    label: getGameActionButtonLabel(action),
+  };
+}
 
 function createBarFromActions(
   actions: readonly GameAction[],
@@ -16,10 +66,9 @@ function createBarFromActions(
 ): { readonly bar: TableActionBarViewModel; readonly nextWireIndex: number } {
   return {
     bar: {
-      buttons: actions.map((action, index) => ({
-        wireIndex: wireIndexStart + index,
-        label: getGameActionButtonLabel(action),
-      })),
+      buttons: actions.map((action, index) =>
+        mapActionToButtonViewModel(action, wireIndexStart + index),
+      ),
     },
     nextWireIndex: wireIndexStart + actions.length,
   };

@@ -37,8 +37,25 @@ import {
   SCREEN_UI_REFERENCE_WIDTH_PX,
   SCREEN_UI_TEXT_COLOR_HEX,
 } from '../screen-ui/screen-ui-dimensions.js';
-import { getTableActionButtonPosition } from './table-action-screen-layout.js';
-import { TableHandEndOverlayKind, type TableOverlayViewModel } from './table-action-view-model.js';
+import type { PaifuTileTextureCache } from '../paifu-tile-texture-cache.js';
+import { populateTableMeldPreviewSlotEntities } from './create-table-meld-preview-tile-entities.js';
+import {
+  getTableActionButtonPosition,
+  getTableActionButtonPositionsForBar,
+  getTableActionButtonWidthPx,
+} from './table-action-screen-layout.js';
+import { getTableMeldPreviewButtonHeightPx } from './get-table-meld-preview-button-width-px.js';
+import { TABLE_MELD_PREVIEW_BUTTON_PADDING_PX } from './table-meld-preview-dimensions.js';
+import {
+  createTableHandEndOverlayContentEntities,
+  syncTableHandEndOverlayContent,
+} from './sync-table-hand-end-overlay-content.js';
+import {
+  TableActionButtonPresentationKind,
+  TableHandEndOverlayKind,
+  type TableActionButtonViewModel,
+  type TableOverlayViewModel,
+} from './table-action-view-model.js';
 
 export type TableOverlayScreenUiHandlers = {
   readonly onRiichiToggle: () => void;
@@ -55,6 +72,85 @@ type ScreenButtonSlot = {
   readonly widthPx: number;
   readonly heightPx: number;
 };
+
+type MeldPreviewButtonSlot = {
+  readonly hitEntity: Entity;
+  readonly hitElement: ElementComponent;
+  readonly contentRoot: Entity;
+  isEnabled: boolean;
+  onClick: (() => void) | undefined;
+};
+
+function createMeldPreviewButtonSlot(
+  parent: Entity,
+  graphicsDevice: GraphicsDevice,
+): MeldPreviewButtonSlot {
+  const hitEntity = new Entity('meld-preview-button');
+  parent.addChild(hitEntity);
+  hitEntity.addComponent(PlayCanvasEntityComponentName.Element, {
+    type: ELEMENTTYPE_IMAGE,
+    anchor: new Vec4(0.5, 0, 0.5, 0),
+    pivot: new Vec2(0.5, 0),
+    width: SCREEN_UI_BUTTON_MIN_WIDTH_PX,
+    height: getTableMeldPreviewButtonHeightPx(),
+    color: Color.WHITE,
+    useInput: true,
+  });
+  const hitElement = hitEntity.element;
+  if (hitElement === undefined) {
+    throw new Error('Meld preview button is missing an element component');
+  }
+  setElementSolidTexture(graphicsDevice, hitEntity, SCREEN_UI_BUTTON_COLOR_HEX);
+  const contentRoot = new Entity('meld-preview-content');
+  hitEntity.addChild(contentRoot);
+  contentRoot.setLocalPosition(
+    new Vec3(
+      -SCREEN_UI_BUTTON_MIN_WIDTH_PX / 2 + TABLE_MELD_PREVIEW_BUTTON_PADDING_PX,
+      TABLE_MELD_PREVIEW_BUTTON_PADDING_PX,
+      0,
+    ),
+  );
+  const slot: MeldPreviewButtonSlot = {
+    hitEntity,
+    hitElement,
+    contentRoot,
+    isEnabled: true,
+    onClick: undefined,
+  };
+  hitElement.on(ElementComponent.EVENT_MOUSEENTER, () => {
+    if (!slot.isEnabled) {
+      return;
+    }
+    setElementSolidTexture(graphicsDevice, hitEntity, SCREEN_UI_BUTTON_HOVER_COLOR_HEX);
+  });
+  hitElement.on(ElementComponent.EVENT_MOUSELEAVE, () => {
+    const backgroundHex =
+      slot.onClick === undefined ? SCREEN_UI_BUTTON_DISABLED_COLOR_HEX : SCREEN_UI_BUTTON_COLOR_HEX;
+    setElementSolidTexture(graphicsDevice, hitEntity, backgroundHex);
+  });
+  hitElement.on(ElementComponent.EVENT_CLICK, () => {
+    if (!slot.isEnabled || slot.onClick === undefined) {
+      return;
+    }
+    slot.onClick();
+  });
+  return slot;
+}
+
+function getTextLabelForActionButton(button: TableActionButtonViewModel): string {
+  switch (button.presentationKind) {
+    case TableActionButtonPresentationKind.Text:
+      return button.label;
+    case TableActionButtonPresentationKind.Pass:
+      return 'Pass';
+    case TableActionButtonPresentationKind.MeldPreview:
+      return 'Meld';
+    default: {
+      const exhaustive: never = button;
+      return exhaustive;
+    }
+  }
+}
 
 function createScreenRoot(application: AppBase, name: string, priority: number): Entity {
   const screenEntity = new Entity(name);
@@ -238,6 +334,7 @@ export type TableOverlayScreenUiSetup = {
 
 export function createTableOverlayScreenUi(
   application: AppBase,
+  tileTextureCache: PaifuTileTextureCache,
   handlers: TableOverlayScreenUiHandlers,
 ): TableOverlayScreenUiSetup {
   const graphicsDevice = application.graphicsDevice;
@@ -255,6 +352,7 @@ export function createTableOverlayScreenUi(
   riichiToggleButton.entity.enabled = false;
 
   const actionBarButtons: ScreenButtonSlot[] = [];
+  const meldPreviewButtons: MeldPreviewButtonSlot[] = [];
 
   const handEndScrim = new Entity('hand-end-scrim');
   handEndScreen.addChild(handEndScrim);
@@ -310,17 +408,7 @@ export function createTableOverlayScreenUi(
     useInput: false,
   });
 
-  const handEndBody = new Entity('hand-end-body');
-  handEndPanel.addChild(handEndBody);
-  handEndBody.setLocalPosition(0, 20, 0);
-  handEndBody.addComponent(PlayCanvasEntityComponentName.Element, {
-    type: ELEMENTTYPE_IMAGE,
-    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
-    pivot: new Vec2(0.5, 0.5),
-    width: 580,
-    height: 260,
-    useInput: false,
-  });
+  const handEndContent = createTableHandEndOverlayContentEntities(handEndPanel);
 
   const handEndWaiting = new Entity('hand-end-waiting');
   handEndPanel.addChild(handEndWaiting);
@@ -384,14 +472,11 @@ export function createTableOverlayScreenUi(
       } else {
         handEndStepLabel.enabled = false;
       }
-      setMultilineTextEntityTexture(
-        handEndBody,
+      syncTableHandEndOverlayContent(
+        handEndContent,
         graphicsDevice,
-        viewModel.handEnd.bodyLines,
-        SCREEN_UI_TEXT_COLOR_HEX,
-        580,
-        260,
-        SCREEN_UI_PANEL_COLOR_HEX,
+        tileTextureCache,
+        viewModel.handEnd,
       );
       if (viewModel.handEnd.waitingMessage !== undefined) {
         handEndWaiting.enabled = true;
@@ -437,44 +522,66 @@ export function createTableOverlayScreenUi(
       riichiToggleButton.isEnabled = true;
     }
 
-    let totalButtonsNeeded = 0;
-    for (const bar of actions.bars) {
-      totalButtonsNeeded += bar.buttons.length;
-    }
-    while (actionBarButtons.length < totalButtonsNeeded) {
-      const slotIndex = actionBarButtons.length;
-      const button = createScreenButton(
-        actionScreen,
-        graphicsDevice,
-        `Action ${slotIndex}`,
-        getTableActionButtonPosition(0, 0, 1),
-        SCREEN_UI_BUTTON_MIN_WIDTH_PX,
-        SCREEN_UI_BUTTON_HEIGHT_PX,
-      );
-      actionBarButtons.push(button);
-    }
-
-    let slotIndex = 0;
+    let textButtonPoolIndex = 0;
+    let meldButtonPoolIndex = 0;
     for (let barIndex = 0; barIndex < actions.bars.length; barIndex += 1) {
       const bar = actions.bars[barIndex]!;
-      const buttonCount = bar.buttons.length;
+      const positions = getTableActionButtonPositionsForBar(bar.buttons, barIndex);
       for (let buttonIndex = 0; buttonIndex < bar.buttons.length; buttonIndex += 1) {
         const buttonModel = bar.buttons[buttonIndex]!;
-        const slot = actionBarButtons[slotIndex]!;
-        slotIndex += 1;
-        slot.entity.enabled = true;
-        const position = getTableActionButtonPosition(barIndex, buttonIndex, buttonCount);
-        slot.entity.setLocalPosition(position);
-        setButtonTexture(graphicsDevice, slot, buttonModel.label, SCREEN_UI_BUTTON_COLOR_HEX);
-        slot.isEnabled = true;
+        const position = positions[buttonIndex]!;
         const wireIndex = buttonModel.wireIndex;
-        slot.onClick = () => {
+        const onClick = () => {
           handlers.onActionWireIndex(wireIndex);
         };
+        if (buttonModel.presentationKind === TableActionButtonPresentationKind.MeldPreview) {
+          while (meldPreviewButtons.length <= meldButtonPoolIndex) {
+            meldPreviewButtons.push(createMeldPreviewButtonSlot(actionScreen, graphicsDevice));
+          }
+          const slot = meldPreviewButtons[meldButtonPoolIndex]!;
+          meldButtonPoolIndex += 1;
+          slot.hitEntity.enabled = true;
+          slot.hitEntity.setLocalPosition(position);
+          const widthPx = getTableActionButtonWidthPx(buttonModel);
+          slot.hitElement.width = widthPx;
+          setElementSolidTexture(graphicsDevice, slot.hitEntity, SCREEN_UI_BUTTON_COLOR_HEX);
+          populateTableMeldPreviewSlotEntities(
+            slot.contentRoot,
+            graphicsDevice,
+            tileTextureCache,
+            buttonModel.meldPreviewSlots,
+          );
+          slot.isEnabled = true;
+          slot.onClick = onClick;
+          continue;
+        }
+        while (actionBarButtons.length <= textButtonPoolIndex) {
+          actionBarButtons.push(
+            createScreenButton(
+              actionScreen,
+              graphicsDevice,
+              'Action',
+              getTableActionButtonPosition(0, 0, 1),
+              SCREEN_UI_BUTTON_MIN_WIDTH_PX,
+              SCREEN_UI_BUTTON_HEIGHT_PX,
+            ),
+          );
+        }
+        const slot = actionBarButtons[textButtonPoolIndex]!;
+        textButtonPoolIndex += 1;
+        slot.entity.enabled = true;
+        slot.entity.setLocalPosition(position);
+        const label = getTextLabelForActionButton(buttonModel);
+        setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_COLOR_HEX);
+        slot.isEnabled = true;
+        slot.onClick = onClick;
       }
     }
-    for (; slotIndex < actionBarButtons.length; slotIndex += 1) {
-      actionBarButtons[slotIndex]!.entity.enabled = false;
+    for (let index = textButtonPoolIndex; index < actionBarButtons.length; index += 1) {
+      actionBarButtons[index]!.entity.enabled = false;
+    }
+    for (let index = meldButtonPoolIndex; index < meldPreviewButtons.length; index += 1) {
+      meldPreviewButtons[index]!.hitEntity.enabled = false;
     }
   }
 

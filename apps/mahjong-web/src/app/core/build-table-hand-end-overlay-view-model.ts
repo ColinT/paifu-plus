@@ -10,6 +10,7 @@ import {
   getYakuRomanizedName,
   type HandEnd,
   type HandEndPaymentParty,
+  type HandEndWinReveal,
   type MatchSnapshot,
   type MatchSnapshotHandShown,
   type OccupiedSnapshotSeatState,
@@ -17,9 +18,19 @@ import {
 } from '@paifu/game-protocol';
 import {
   TableHandEndOverlayKind,
+  TableHandEndOverlayStepPresentationKind,
+  TableHandEndWinHandSegmentKind,
+  type TableHandEndNetRowViewModel,
   type TableHandEndOverlayViewModel,
+  type TableHandEndPaymentRowViewModel,
+  type TableHandEndScoringStepViewModel,
+  type TableHandEndSettlementStepViewModel,
+  type TableHandEndWinHandSegmentViewModel,
 } from '@paifu/playcanvas-table';
-import { getSeatCountForRulesetId } from '@paifu/rulesets';
+import {
+  getOpenCallTilePlacementModeForRulesetId,
+  getSeatCountForRulesetId,
+} from '@paifu/rulesets';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
 import {
   getHandEndAgariScoringSteps,
@@ -37,6 +48,9 @@ import {
 } from './hand-end-overlay-session-identity.js';
 import { HandEndOverlayStepKind } from './hand-end-overlay-step-kind.js';
 import { HandViewKind, RoomLinkKind, type RoomLinkState } from './game-room-link-state.js';
+import { getHandEndWinHandSegments } from './get-hand-end-win-hand-segments.js';
+import { HandEndWinHandSegmentKind } from './hand-end-win-hand-segment-kind.js';
+import { mapMeldPreviewSlotsToTableViewModel } from './map-meld-preview-slot-to-table-view-model.js';
 
 function formatScorePoints(score: number): string {
   return score.toLocaleString('en-US');
@@ -82,25 +96,57 @@ function getSeatScoreDeltaForOriginalSeat(handEnd: HandEnd, originalSeat: Origin
   return handEnd.scoreDeltas[originalSeatOrdinal(originalSeat)];
 }
 
-function buildScoringBodyLines(options: {
+function buildRyuukyokuSummaryLines(
+  handEnd: Extract<HandEnd, { kind: HandEndKind.Ryuukyoku }>,
+  matchHand: MatchSnapshotHandShown,
+  occupiedSeats: readonly OccupiedSnapshotSeatState[],
+): readonly string[] {
+  const lines = ['Exhaustive draw'];
+  if (handEnd.tenpaiSeats.length > 0) {
+    const tenpaiNames = handEnd.tenpaiSeats
+      .map((seat) => getHandEndSeatPrefixedDisplayName(occupiedSeats, matchHand, seat))
+      .join(', ');
+    lines.push(`Tenpai: ${tenpaiNames}`);
+  }
+  return lines;
+}
+
+function mapWinHandSegmentsToViewModel(
+  snapshot: MatchSnapshot,
+  reveal: HandEndWinReveal,
+): readonly TableHandEndWinHandSegmentViewModel[] {
+  const openCallTilePlacementMode = getOpenCallTilePlacementModeForRulesetId(snapshot.rulesetId);
+  return getHandEndWinHandSegments(reveal, openCallTilePlacementMode).map((segment) => {
+    if (segment.kind === HandEndWinHandSegmentKind.Concealed) {
+      return {
+        kind: TableHandEndWinHandSegmentKind.Concealed,
+        tileIds: segment.tileIds,
+      };
+    }
+    if (segment.kind === HandEndWinHandSegmentKind.OpenMeld) {
+      return {
+        kind: TableHandEndWinHandSegmentKind.OpenMeld,
+        meldPreviewSlots: mapMeldPreviewSlotsToTableViewModel(segment.previewSlots),
+      };
+    }
+    return {
+      kind: TableHandEndWinHandSegmentKind.WinningTile,
+      tileId: segment.tileId,
+    };
+  });
+}
+
+function buildScoringStepViewModel(options: {
   readonly handEnd: HandEnd;
   readonly matchHand: MatchSnapshotHandShown;
   readonly snapshot: MatchSnapshot;
   readonly occupiedSeats: readonly OccupiedSnapshotSeatState[];
   readonly stepIndex: number;
-}): readonly string[] {
+}): TableHandEndScoringStepViewModel | undefined {
   const { handEnd, matchHand, snapshot, occupiedSeats, stepIndex } = options;
   if (handEnd.kind === HandEndKind.Ryuukyoku) {
-    const lines = ['Exhaustive draw'];
-    if (handEnd.tenpaiSeats.length > 0) {
-      const tenpaiNames = handEnd.tenpaiSeats
-        .map((seat) => getHandEndSeatPrefixedDisplayName(occupiedSeats, matchHand, seat))
-        .join(', ');
-      lines.push(`Tenpai: ${tenpaiNames}`);
-    }
-    return lines;
+    return undefined;
   }
-
   const seatCount = getSeatCountForRulesetId(snapshot.rulesetId);
   const scoringSteps = getHandEndAgariScoringSteps(
     handEnd,
@@ -110,45 +156,55 @@ function buildScoringBodyLines(options: {
   );
   const scoringStep = scoringSteps[stepIndex];
   if (scoringStep === undefined) {
-    return [];
+    return undefined;
   }
-
-  const lines: string[] = [
+  const summaryLines = [
     `${getHandEndSeatPrefixedDisplayName(occupiedSeats, matchHand, scoringStep.winner)} · ${getHandEndAgariWinKindLabel(scoringStep)}`,
     scoringStep.scoreText,
   ];
-  for (const line of scoringStep.yaku) {
-    lines.push(`${getYakuRomanizedName(line.yaku)} (${line.han})`);
-  }
-  return lines;
+  const yakuLines = scoringStep.yaku.map(
+    (line) => `${getYakuRomanizedName(line.yaku)} (${line.han})`,
+  );
+  const winReveal = scoringStep.winReveal;
+  const endedKyoku = matchHand.kyoku.phase === KyokuTurnPhase.Ended ? matchHand.kyoku : undefined;
+  return {
+    summaryLines,
+    winHandSegments:
+      winReveal === undefined ? [] : mapWinHandSegmentsToViewModel(snapshot, winReveal),
+    doraIndicatorTileIds: endedKyoku?.doraIndicatorTileIds ?? [],
+    uraIndicatorTileIds: endedKyoku?.uraIndicatorTileIds ?? [],
+    yakuLines,
+  };
 }
 
-function buildSettlementBodyLines(options: {
+function buildSettlementStepViewModel(options: {
   readonly handEnd: HandEnd;
   readonly matchHand: MatchSnapshotHandShown;
   readonly snapshot: MatchSnapshot;
   readonly occupiedSeats: readonly OccupiedSnapshotSeatState[];
-}): readonly string[] {
+}): TableHandEndSettlementStepViewModel {
   const { handEnd, matchHand, occupiedSeats, snapshot } = options;
-  const lines: string[] = ['Payments'];
-  for (const payment of handEnd.payments) {
-    lines.push(
-      `${getHandEndPaymentKindLabel(payment.kind)} · ${getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.from)} → ${getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.to)} · ${formatScorePoints(payment.points)}`,
-    );
-  }
+  const paymentRows: TableHandEndPaymentRowViewModel[] = handEnd.payments.map((payment) => ({
+    kindLabel: getHandEndPaymentKindLabel(payment.kind),
+    fromLabel: getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.from),
+    toLabel: getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.to),
+    pointsLabel: formatScorePoints(payment.points),
+  }));
   const review = snapshot.handEndReview;
   if (review !== undefined) {
     for (const payment of review.matchEndPayments) {
-      lines.push(
-        `${getHandEndPaymentKindLabel(payment.kind)} · ${getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.from)} → ${getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.to)} · ${formatScorePoints(payment.points)}`,
-      );
+      paymentRows.push({
+        kindLabel: getHandEndPaymentKindLabel(payment.kind),
+        fromLabel: getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.from),
+        toLabel: getHandEndPaymentPartyDisplayLabel(occupiedSeats, matchHand, payment.to),
+        pointsLabel: formatScorePoints(payment.points),
+      });
     }
   }
-  lines.push('');
-  lines.push('Net');
   const byOriginalSeat = new Map(
     occupiedSeats.map((seat) => [seat.player.originalSeat, seat] as const),
   );
+  const netRows: TableHandEndNetRowViewModel[] = [];
   for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
     const seat = byOriginalSeat.get(originalSeat);
     if (seat === undefined) {
@@ -156,11 +212,16 @@ function buildSettlementBodyLines(options: {
     }
     const delta = getSeatScoreDeltaForOriginalSeat(handEnd, originalSeat);
     const before = seat.player.score - delta;
-    lines.push(
-      `${getHandEndSeatPrefixedDisplayName(occupiedSeats, matchHand, originalSeat)} · ${formatScorePoints(before)} → ${formatScoreDelta(delta)} → ${formatScorePoints(seat.player.score)}`,
-    );
+    netRows.push({
+      nameLabel: getHandEndSeatPrefixedDisplayName(occupiedSeats, matchHand, originalSeat),
+      beforeLabel: formatScorePoints(before),
+      deltaLabel: formatScoreDelta(delta),
+      afterLabel: formatScorePoints(seat.player.score),
+      isDeltaPositive: delta > 0,
+      isDeltaNegative: delta < 0,
+    });
   }
-  return lines;
+  return { paymentRows, netRows };
 }
 
 export function buildTableHandEndOverlayViewModel(options: {
@@ -217,16 +278,31 @@ export function buildTableHandEndOverlayViewModel(options: {
   const title = isMatchEnd ? 'Match over' : 'Hand over';
   const stepLabel = stepCount > 1 ? `Step ${stepIndex + 1} of ${stepCount}` : undefined;
 
-  const bodyLines =
+  const stepPresentation =
     stepKind === HandEndOverlayStepKind.Scoring
-      ? buildScoringBodyLines({
+      ? TableHandEndOverlayStepPresentationKind.Scoring
+      : TableHandEndOverlayStepPresentationKind.Settlement;
+
+  const ryuukyokuSummaryLines =
+    handEnd.kind === HandEndKind.Ryuukyoku && stepKind === HandEndOverlayStepKind.Scoring
+      ? buildRyuukyokuSummaryLines(handEnd, matchHand, occupiedSeats)
+      : undefined;
+
+  const scoringStep =
+    stepKind === HandEndOverlayStepKind.Scoring
+      ? buildScoringStepViewModel({
           handEnd,
           matchHand,
           snapshot,
           occupiedSeats,
           stepIndex,
         })
-      : buildSettlementBodyLines({ handEnd, matchHand, snapshot, occupiedSeats });
+      : undefined;
+
+  const settlementStep =
+    stepKind === HandEndOverlayStepKind.Settlement
+      ? buildSettlementStepViewModel({ handEnd, matchHand, snapshot, occupiedSeats })
+      : undefined;
 
   const review = snapshot.handEndReview;
   const selfSeat = matchHand.selfOriginalSeat;
@@ -240,7 +316,10 @@ export function buildTableHandEndOverlayViewModel(options: {
       kind: TableHandEndOverlayKind.Shown,
       title,
       stepLabel,
-      bodyLines,
+      stepPresentation,
+      scoringStep,
+      settlementStep,
+      ryuukyokuSummaryLines,
       advanceButtonLabel,
       isAdvanceButtonShown: false,
       waitingMessage: 'Waiting for other players…',
@@ -251,7 +330,10 @@ export function buildTableHandEndOverlayViewModel(options: {
     kind: TableHandEndOverlayKind.Shown,
     title,
     stepLabel,
-    bodyLines,
+    stepPresentation,
+    scoringStep,
+    settlementStep,
+    ryuukyokuSummaryLines,
     advanceButtonLabel,
     isAdvanceButtonShown: true,
   };

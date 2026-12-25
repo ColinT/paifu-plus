@@ -24,11 +24,22 @@ export {
   getJoinRoomIdAfterDigit,
 } from './lobby-room/get-join-room-id-after-key.js';
 export {
+  TableActionButtonPresentationKind,
   TableHandEndOverlayKind,
+  TableHandEndOverlayStepPresentationKind,
+  TableHandEndWinHandSegmentKind,
+  TableMeldPreviewSlotKind,
   type TableActionBarViewModel,
   type TableActionButtonViewModel,
   type TableActionScreenViewModel,
+  type TableHandEndNetRowViewModel,
   type TableHandEndOverlayViewModel,
+  type TableHandEndPaymentRowViewModel,
+  type TableHandEndScoringStepViewModel,
+  type TableHandEndSettlementStepViewModel,
+  type TableHandEndWinHandSegmentViewModel,
+  type TableMeldPreviewSlotViewModel,
+  type TableMeldPreviewTileViewModel,
   type TableOverlayViewModel,
 } from './table-action/table-action-view-model.js';
 export {

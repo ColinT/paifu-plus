@@ -180,7 +180,11 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     },
     tileMoveAnimator,
   );
-  const tableOverlayScreenUi = createTableOverlayScreenUi(app, options.overlayHandlers);
+  const tableOverlayScreenUi = createTableOverlayScreenUi(
+    app,
+    tileTextureCache,
+    options.overlayHandlers,
+  );
 
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));

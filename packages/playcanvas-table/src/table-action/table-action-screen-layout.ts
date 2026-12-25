@@ -1,9 +1,15 @@
 import { Vec3 } from 'playcanvas';
 import {
+  SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
   SCREEN_UI_BUTTON_GAP_PX,
   SCREEN_UI_BUTTON_HEIGHT_PX,
   SCREEN_UI_BUTTON_MIN_WIDTH_PX,
 } from '../screen-ui/screen-ui-dimensions.js';
+import {
+  TableActionButtonPresentationKind,
+  type TableActionButtonViewModel,
+} from './table-action-view-model.js';
+import { getTableMeldPreviewButtonWidthPx } from './get-table-meld-preview-button-width-px.js';
 
 /** Bottom inset for the lowest action bar (screen reference space). */
 export const TABLE_ACTION_BAR_BOTTOM_INSET_PX = 144;
@@ -27,4 +33,39 @@ export function getTableActionButtonPosition(
   const x = startX + buttonIndex * (SCREEN_UI_BUTTON_MIN_WIDTH_PX + SCREEN_UI_BUTTON_GAP_PX);
   const y = getTableActionBarCenterY(rowIndexFromBottom);
   return new Vec3(x, y, 0);
+}
+
+export function getTableActionButtonWidthPx(button: TableActionButtonViewModel): number {
+  switch (button.presentationKind) {
+    case TableActionButtonPresentationKind.MeldPreview:
+      return getTableMeldPreviewButtonWidthPx(button.meldPreviewSlots);
+    case TableActionButtonPresentationKind.Pass:
+      return SCREEN_UI_ACTION_BUTTON_WIDTH_PX;
+    case TableActionButtonPresentationKind.Text:
+      return SCREEN_UI_BUTTON_MIN_WIDTH_PX;
+    default: {
+      const exhaustive: never = button;
+      return exhaustive;
+    }
+  }
+}
+
+export function getTableActionButtonPositionsForBar(
+  buttons: readonly TableActionButtonViewModel[],
+  rowIndexFromBottom: number,
+): readonly Vec3[] {
+  const gapPx = SCREEN_UI_BUTTON_GAP_PX;
+  const widths = buttons.map((button) => getTableActionButtonWidthPx(button));
+  const totalWidth =
+    widths.reduce((sum, width) => sum + width, 0) + Math.max(0, buttons.length - 1) * gapPx;
+  let cursorX = -totalWidth / 2;
+  const centerY = getTableActionBarCenterY(rowIndexFromBottom);
+  const positions: Vec3[] = [];
+  for (let index = 0; index < buttons.length; index += 1) {
+    const widthPx = widths[index]!;
+    cursorX += widthPx / 2;
+    positions.push(new Vec3(cursorX, centerY, 0));
+    cursorX += widthPx / 2 + gapPx;
+  }
+  return positions;
 }
