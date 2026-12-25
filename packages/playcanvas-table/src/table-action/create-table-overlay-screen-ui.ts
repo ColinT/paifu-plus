@@ -51,6 +51,9 @@ type ScreenButtonSlot = {
   readonly element: ElementComponent;
   isEnabled: boolean;
   onClick: (() => void) | undefined;
+  currentLabel: string;
+  readonly widthPx: number;
+  readonly heightPx: number;
 };
 
 function createScreenRoot(application: AppBase, name: string, priority: number): Entity {
@@ -83,9 +86,11 @@ function setButtonTexture(
   slot: ScreenButtonSlot,
   label: string,
   backgroundHex: string,
-  widthPx: number,
-  heightPx: number,
 ): void {
+  slot.currentLabel = label;
+  slot.entity.name = label;
+  const widthPx = slot.widthPx;
+  const heightPx = slot.heightPx;
   const { texture } = createScreenLabelTexture(graphicsDevice, {
     label,
     style: ScreenLabelTextureStyle.Button,
@@ -104,7 +109,7 @@ function createScreenButton(
   parent: Entity,
   graphicsDevice: GraphicsDevice,
   label: string,
-  position: import('playcanvas').Vec3,
+  position: Vec3,
   widthPx: number,
   heightPx: number,
 ): ScreenButtonSlot {
@@ -125,26 +130,26 @@ function createScreenButton(
     throw new Error('Screen button is missing an element component');
   }
   element.fitMode = FITMODE_STRETCH;
-  const slot: ScreenButtonSlot = { entity, element, isEnabled: true, onClick: undefined };
-  entity.name = label;
-  setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_COLOR_HEX, widthPx, heightPx);
+  const slot: ScreenButtonSlot = {
+    entity,
+    element,
+    isEnabled: true,
+    onClick: undefined,
+    currentLabel: label,
+    widthPx,
+    heightPx,
+  };
+  setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_COLOR_HEX);
   element.on(ElementComponent.EVENT_MOUSEENTER, () => {
     if (!slot.isEnabled) {
       return;
     }
-    setButtonTexture(
-      graphicsDevice,
-      slot,
-      label,
-      SCREEN_UI_BUTTON_HOVER_COLOR_HEX,
-      widthPx,
-      heightPx,
-    );
+    setButtonTexture(graphicsDevice, slot, slot.currentLabel, SCREEN_UI_BUTTON_HOVER_COLOR_HEX);
   });
   element.on(ElementComponent.EVENT_MOUSELEAVE, () => {
     const backgroundHex =
       slot.onClick === undefined ? SCREEN_UI_BUTTON_DISABLED_COLOR_HEX : SCREEN_UI_BUTTON_COLOR_HEX;
-    setButtonTexture(graphicsDevice, slot, label, backgroundHex, widthPx, heightPx);
+    setButtonTexture(graphicsDevice, slot, slot.currentLabel, backgroundHex);
   });
   element.on(ElementComponent.EVENT_CLICK, () => {
     if (!slot.isEnabled || slot.onClick === undefined) {
@@ -408,8 +413,6 @@ export function createTableOverlayScreenUi(
           handEndAdvanceButton,
           viewModel.handEnd.advanceButtonLabel,
           SCREEN_UI_BUTTON_COLOR_HEX,
-          SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
-          SCREEN_UI_BUTTON_HEIGHT_PX,
         );
         handEndAdvanceButton.isEnabled = true;
         handEndAdvanceButton.onClick = () => {
@@ -430,8 +433,6 @@ export function createTableOverlayScreenUi(
         riichiToggleButton,
         actions.riichiToggleLabel,
         SCREEN_UI_BUTTON_COLOR_HEX,
-        SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
-        SCREEN_UI_BUTTON_HEIGHT_PX,
       );
       riichiToggleButton.isEnabled = true;
     }
@@ -464,14 +465,7 @@ export function createTableOverlayScreenUi(
         slot.entity.enabled = true;
         const position = getTableActionButtonPosition(barIndex, buttonIndex, buttonCount);
         slot.entity.setLocalPosition(position);
-        setButtonTexture(
-          graphicsDevice,
-          slot,
-          buttonModel.label,
-          SCREEN_UI_BUTTON_COLOR_HEX,
-          SCREEN_UI_BUTTON_MIN_WIDTH_PX,
-          SCREEN_UI_BUTTON_HEIGHT_PX,
-        );
+        setButtonTexture(graphicsDevice, slot, buttonModel.label, SCREEN_UI_BUTTON_COLOR_HEX);
         slot.isEnabled = true;
         const wireIndex = buttonModel.wireIndex;
         slot.onClick = () => {
