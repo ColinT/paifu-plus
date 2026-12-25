@@ -27,6 +27,7 @@ import {
 } from './draw-discard-chi-sequence-triple.js';
 import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
 import { isDrawDiscardRuleset } from './is-draw-discard-ruleset.js';
+import { getLadderYonmaAkaDoraHan } from './scoring/get-ladder-yonma-aka-dora-han.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 
 const DRAW_DISCARD_DEMO_NORMAL_HAND_SIZE = 14;
@@ -59,6 +60,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   chiitoitsuMode: ChiitoitsuMode.Standard,
   kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
   getAgariCanonicalTileId: getStandardRiichiAgariCanonicalTileId,
+  getAkaDoraHan: getLadderYonmaAkaDoraHan,
   chiSequences: DRAW_DISCARD_CHI_SEQUENCE_TRIPLES,
   agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS,
   getCompleteHandSizeForMelds(melds) {

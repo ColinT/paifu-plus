@@ -45,10 +45,9 @@ export function narrowKanTestDrawDiscardTileset(): MatchTileset {
       `expected ${expectedWallTileCount} wall tiles, got ${NARROW_KAN_TEST_WALL_TILE_IDS.length}`,
     );
   }
-  /** `Man5Red` is in the catalog for wall variety; aka han is off until `akaDoraTileIds` is set. */
+  /** `Man5Red` may appear in the catalog/wall; aka dora han is disabled on {@link narrowKanTestDrawDiscardRuleset}. */
   return createMatchTileset({
     catalogTileIds: NARROW_KAN_TEST_CATALOG_TILE_IDS,
     wallTileIds: NARROW_KAN_TEST_WALL_TILE_IDS,
-    akaDoraTileIds: [],
   });
 }

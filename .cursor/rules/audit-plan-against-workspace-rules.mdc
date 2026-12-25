@@ -34,9 +34,9 @@ especially the ones that are easy to introduce by habit from other codebases:
   not `` `tsumo:${seat}` `` strings; static client asset paths live in one enum/module.
 - **`wire-as-rule.mdc`** — is this preset/client behavior only in mahjong-web or keyed off `ruleset.id`?
   Put it on `MatchRuleset`, mirror on `match_snapshot`, and use `@paifu/rulesets` helpers for client gates.
-- **`ruleset-tile-variants.mdc`** — aka dora or canonical folding keyed off `ruleset.id` / `get*ForRulesetId`
-  instead of `MatchTileset.akaDoraTileIds` and `MatchRuleset.getAgariCanonicalTileId`? Static canonical
-  imports at agari/scoring call sites when a `MatchRuleset` should be threaded?
+- **`ruleset-tile-variants.mdc`** — aka dora or canonical folding keyed off `ruleset.id` / tileset-only
+  fields instead of `MatchRuleset.getAkaDoraHan` and `getAgariCanonicalTileId`? Static canonical imports
+  at agari/scoring call sites when a `MatchRuleset` should be threaded?
 - **`local-checks-before-commit.mdc`** — Husky **pre-commit** (staged format + `check:lint`) and **pre-push** (`check:ci`) mirror PR CI; plan for hook failures before push, not a separate manual static pass unless hooks are bypassed.
 
 If a proposed signature trips one of these, fix it in the plan itself before presenting it —

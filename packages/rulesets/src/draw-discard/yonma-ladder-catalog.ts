@@ -193,6 +193,5 @@ export function ladderYonmaDrawDiscardTileset(): MatchTileset {
   return createMatchTileset({
     catalogTileIds: LADDER_YONMA_CATALOG_TILE_IDS,
     wallTileIds: LADDER_YONMA_WALL_TILE_IDS,
-    akaDoraTileIds: LADDER_YONMA_RED_TILE_IDS,
   });
 }
