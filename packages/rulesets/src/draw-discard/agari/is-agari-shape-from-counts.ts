@@ -8,8 +8,7 @@ import {
   getKokushiPairTileIdForAgariCounts,
   isChiitoitsuAgariCounts,
 } from './agari-tile-counts.js';
-import { isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import { isChiitoitsuSevenPairsAgariEnabledForMatchRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 
 function isConcealedSetsShape(counts: Map<TileId, number>, setsNeeded: number): boolean {
   if (setsNeeded === 0) {
@@ -82,7 +81,7 @@ function isStandardAgariFromCounts(counts: Map<TileId, number>, setsNeeded: numb
 
 /** Shape-only agari check used for tenpai / riichi legality. */
 export function isAgariShapeFromCounts(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   counts: Map<TileId, number>,
   meldCount: number,
 ): boolean {
@@ -91,7 +90,7 @@ export function isAgariShapeFromCounts(
   }
   if (
     meldCount === 0 &&
-    isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset(ruleset) &&
+    isChiitoitsuSevenPairsAgariEnabledForMatchRuleset(ruleset) &&
     isChiitoitsuAgariCounts(counts)
   ) {
     return true;

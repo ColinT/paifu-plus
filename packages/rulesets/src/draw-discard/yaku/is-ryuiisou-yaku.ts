@@ -1,12 +1,12 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import { isGreenAgariTile } from '../agari/agari-tile-sets.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isRyuiisouYaku(
   interpretation: AgariInterpretation,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {

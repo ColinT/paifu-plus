@@ -9,7 +9,7 @@ import {
   type AgariYakuWinCompletion,
 } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
 import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
@@ -37,7 +37,7 @@ const NOMINAL_FU_WHEN_YAKUMAN = 30;
 const FU_FOR_CHIITOITSU = 25;
 
 function getFuForInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   interpretation: AgariInterpretation,
@@ -60,7 +60,7 @@ function getFuForInterpretation(
 }
 
 function scoreOutcomeForInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   kyoku: KyokuState,
   context: AgariYakuContext,
   interpretation: AgariInterpretation,
@@ -104,7 +104,7 @@ function scoreOutcomeForInterpretation(
 }
 
 export function getBestWinningAgariOutcome(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winCompletion: AgariYakuWinCompletion,

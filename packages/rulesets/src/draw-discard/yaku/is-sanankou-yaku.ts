@@ -1,14 +1,14 @@
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 const CONCEALED_TRIPLETS_REQUIRED_FOR_SANANKOU = 3;
 
 export function isSanankouYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  _ruleset: MatchRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {

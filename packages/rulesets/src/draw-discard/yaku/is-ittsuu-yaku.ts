@@ -12,7 +12,6 @@ import {
   getNumberedSuitsInOrder,
   type NumberedSuit,
 } from '../agari/numbered-suit.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
@@ -38,7 +37,7 @@ export function getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
 }
 
 function isIttsuuShapeOnStandardInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   interpretation: StandardAgariInterpretation,
 ): boolean {
   for (const suit of getNumberedSuitsInOrder()) {
@@ -67,7 +66,7 @@ function isIttsuuShapeOnStandardInterpretation(
 
 export function isIttsuuYaku(
   interpretation: AgariInterpretation,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {

@@ -1,12 +1,12 @@
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { AgariWinSituation } from '../agari/agari-win-situation.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 /** 海底摸月 */
 export function isHaiteiYaku(
   _interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  _ruleset: MatchRuleset,
   context: AgariYakuContext,
 ): boolean {
   return context.isTsumo && context.winSituation === AgariWinSituation.Haitei;

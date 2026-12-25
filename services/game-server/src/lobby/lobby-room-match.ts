@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { KyokuTurnPhase, MatchGamePhase, type OriginalSeat } from '@paifu/game-protocol';
-import { type GameRulesetRegistration } from '@paifu/rulesets';
+import type { RegisteredMatchRuleset } from '@paifu/rulesets';
 import type { KyokuEvent, MatchRecord, MatchRuleset } from '@paifu/riichi-core';
 import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
@@ -198,7 +198,7 @@ export function resetHumanReadyAfterHand(slots: SlotState[]): void {
 }
 
 export async function runMatchAutomation(options: {
-  readonly ruleset: GameRulesetRegistration;
+  readonly ruleset: RegisteredMatchRuleset;
   readonly slots: readonly SlotState[];
   getActiveHand: () => ActiveHandState;
   setActiveHand: (activeHand: ActiveHandState) => void;
@@ -208,7 +208,7 @@ export async function runMatchAutomation(options: {
   if (options.gamePhase !== MatchGamePhase.Playing) {
     return;
   }
-  const matchRuleset = options.ruleset.matchRuleset;
+  const matchRuleset = options.ruleset;
   await runCpuDiscardTurns({
     slots: options.slots,
     matchRuleset,

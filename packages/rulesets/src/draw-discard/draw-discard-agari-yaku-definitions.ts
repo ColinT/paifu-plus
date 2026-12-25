@@ -1,5 +1,6 @@
 import { Yaku } from '@paifu/game-protocol';
-import type { AgariYakuDefinition } from './yaku/agari-yaku-definition.js';
+import type { AgariYakuDefinition } from '@paifu/riichi-core';
+import type { TypedAgariYakuDefinition } from './yaku/agari-yaku-definition.js';
 import { isBakazeYaku } from './yaku/is-bakaze-yaku.js';
 import { isChankanYaku } from './yaku/is-chankan-yaku.js';
 import { isChantaYaku } from './yaku/is-chanta-yaku.js';
@@ -41,7 +42,7 @@ import { isToitoiYaku } from './yaku/is-toitoi-yaku.js';
 import { isTsuuiisouYaku } from './yaku/is-tsuuiisou-yaku.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
-export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] = [
+const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS_TYPED = [
   {
     yaku: Yaku.ThirteenOrphans,
     checker: isKokushiMusouYaku,
@@ -276,4 +277,7 @@ export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[]
     closedHan: 1,
     openHan: 1,
   },
-];
+] as const satisfies readonly TypedAgariYakuDefinition[];
+
+export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] =
+  DRAW_DISCARD_AGARI_YAKU_DEFINITIONS_TYPED as readonly AgariYakuDefinition[];

@@ -1,9 +1,9 @@
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import { getAgariTileCountsForHandTileIds } from './agari-tile-counts.js';
 import { isAgariShapeFromCounts } from './is-agari-shape-from-counts.js';
 
-export function isStandardAgari(ruleset: DrawDiscardRuleset, context: AgariYakuContext): boolean {
+export function isStandardAgari(ruleset: MatchRuleset, context: AgariYakuContext): boolean {
   const tileIds = [...context.player.concealedTileIds];
   if (!context.isTsumo) {
     tileIds.push(context.winningTileId);

@@ -4,13 +4,10 @@ import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { isHonorAgariTile } from '../agari/agari-tile-sets.js';
 import { getNumberedSuitForCanonicalTileId } from '../agari/get-numbered-suit-for-canonical-tile-id.js';
 import type { NumberedSuit } from '../agari/numbered-suit.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
-function isHonitsuHandTileIds(
-  handTileIds: readonly TileId[],
-  ruleset: DrawDiscardRuleset,
-): boolean {
+function isHonitsuHandTileIds(handTileIds: readonly TileId[], ruleset: MatchRuleset): boolean {
   let flushSuit: NumberedSuit | null = null;
   let isHonorPresent = false;
   for (const tileId of handTileIds) {
@@ -34,7 +31,7 @@ function isHonitsuHandTileIds(
 
 export function isHonitsuYaku(
   interpretation: AgariInterpretation,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {

@@ -1,10 +1,8 @@
 import { ChiitoitsuMode, type ChiitoitsuModeId } from '@paifu/riichi-core';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 
 /** Whether this ruleset’s chiitoitsu variant allows seven-pair shape and yaku (draw/discard demo). */
-export function isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset(
-  ruleset: DrawDiscardRuleset,
-): boolean {
+export function isChiitoitsuSevenPairsAgariEnabledForMatchRuleset(ruleset: MatchRuleset): boolean {
   return isChiitoitsuAgariEnabledForChiitoitsuMode(ruleset.chiitoitsuMode);
 }
 

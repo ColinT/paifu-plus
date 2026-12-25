@@ -1,11 +1,15 @@
-import type { DealKyokuEvent, MatchContext, MatchRuleset } from '@paifu/riichi-core';
-import type { TonpuDealParams } from './get-tonpu-match-progress-after-hand-end.js';
+import type {
+  DealKyokuEvent,
+  MatchContext,
+  MatchNextKyokuDealParams,
+  MatchRuleset,
+} from '@paifu/riichi-core';
 import { generateDrawDiscardDeal } from './draw-discard-wall.js';
 
 export function generateDrawDiscardDealForMatch(
   matchRuleset: MatchRuleset,
   _match: MatchContext,
-  dealParams: TonpuDealParams,
+  dealParams: MatchNextKyokuDealParams,
 ): DealKyokuEvent {
   return generateDrawDiscardDeal({
     tileset: matchRuleset.tileset,

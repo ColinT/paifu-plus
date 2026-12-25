@@ -1,7 +1,6 @@
-import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
-import { RulesetRegistryMember } from '../ruleset-registry-member.js';
-import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from './draw-discard-ruleset.js';
-import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
+import { registerMatchRuleset } from '../register-match-ruleset.js';
+import { createLadderYonmaRegisteredMatchRuleset } from './create-ladder-yonma-registered-match-ruleset.js';
+import { getEndKyokuMatchContinuationForTonpuEast } from './get-end-kyoku-match-continuation-from-tonpu-progress.js';
 
 export const drawDiscardTonpuEastRulesetWireId = 'draw-discard-tonpu-east' as const;
 
@@ -13,32 +12,17 @@ const DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS = 600;
  * South 1–4 sudden death (`round` 4–7); 30k during South ends immediately; South 4 is final (no
  * West). Remaining riichi sticks at match end go to first place (tie: East, then South, West, North).
  */
-export const drawDiscardTonpuEastRuleset: DrawDiscardRuleset = {
-  ...drawDiscardDemoRuleset,
+export const drawDiscardTonpuEastGameRuleset = createLadderYonmaRegisteredMatchRuleset({
   id: drawDiscardTonpuEastRulesetWireId,
-  matchLength: DrawDiscardMatchLength.TonpuEast,
+  displayName: 'Draw/discard tonpu (East only)',
   cpuMoveDelayMilliseconds: DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS,
-  getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
-    return drawDiscardDemoRuleset.getGameActionMeldTiles(
-      action,
-      candidateTiles,
-      existingMelds,
-      meldPreviewContext,
-    );
-  },
-  getSnapshotMeldForViewer(meld, meldOwnerOriginalSeat, viewerOriginalSeat) {
-    return drawDiscardDemoRuleset.getSnapshotMeldForViewer(
-      meld,
-      meldOwnerOriginalSeat,
-      viewerOriginalSeat,
-    );
-  },
-};
-
-export const drawDiscardTonpuEastDisplayName = 'Draw/discard tonpu (East only)';
-
-export const drawDiscardTonpuEastGameRulesetRegistration = createGameRulesetRegistration({
-  registryMember: RulesetRegistryMember.DrawDiscardTonpuEast,
-  displayName: drawDiscardTonpuEastDisplayName,
-  matchRuleset: drawDiscardTonpuEastRuleset,
+  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForTonpuEast,
 });
+
+/** @deprecated Use {@link drawDiscardTonpuEastGameRuleset}. */
+export const drawDiscardTonpuEastRuleset = drawDiscardTonpuEastGameRuleset;
+
+/** @deprecated Use {@link drawDiscardTonpuEastGameRuleset.displayName}. */
+export const drawDiscardTonpuEastDisplayName = drawDiscardTonpuEastGameRuleset.displayName;
+
+registerMatchRuleset(drawDiscardTonpuEastGameRuleset);

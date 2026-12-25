@@ -17,7 +17,7 @@ import {
 import {
   getAutoRiichiTsumogiriDiscardGameAction,
   isSameGameAction,
-  rulesetRegistry,
+  getRulesetService,
 } from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
@@ -42,15 +42,15 @@ export class GameRoomSessionService {
   readonly roomLink = signal<RoomLinkState>(unlinkedRoomLink());
 
   async connectCreateRoom(rulesetId: string): Promise<string> {
-    const registration = rulesetRegistry.get(rulesetId);
-    if (registration === undefined) {
+    const ruleset = getRulesetService().getRuleset(rulesetId);
+    if (ruleset === undefined) {
       throw new Error(`Unknown ruleset id "${rulesetId}"`);
     }
     const socket = await this.getOpenWebSocket();
     socket.send(
       encodeJson({
         type: ClientMessageType.CreateRoom,
-        rulesetId: registration.id,
+        rulesetId: ruleset.id,
       }),
     );
     const state = await this.waitForFirstRoomState(socket);

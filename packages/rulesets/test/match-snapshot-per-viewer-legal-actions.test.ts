@@ -8,7 +8,7 @@ import {
   OriginalSeat,
 } from '@paifu/riichi-core';
 import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
-import { narrowKanTestDrawDiscardRuleset } from '../src/draw-discard/narrow-kan-test-ruleset.js';
+import { drawDiscardDemoGameRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
 
 function getLegalActionKindsForViewer(
   viewerOriginalSeat: OriginalSeat,
@@ -20,13 +20,13 @@ function getLegalActionKindsForViewer(
     displayName: 'Player',
   }));
   const snapshot = buildMatchSnapshotFromRecord(
-    narrowKanTestDrawDiscardRuleset.id,
+    drawDiscardDemoGameRuleset.id,
     1,
     MatchGamePhase.InHand,
     seatBindings,
     record,
     viewerOriginalSeat,
-    narrowKanTestDrawDiscardRuleset,
+    drawDiscardDemoGameRuleset,
   );
   expect(snapshot.hand.kind).toBe(MatchSnapshotHandKind.Shown);
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
@@ -37,40 +37,38 @@ function getLegalActionKindsForViewer(
 
 describe('match snapshot legalActions', () => {
   it('includes self-kan only on the acting seat viewer snapshot', () => {
-    const concealed: Partial<Record<OriginalSeat, readonly TileId[]>> = {
-      [OriginalSeat.East]: [
-        TileId.Man1,
-        TileId.Man1,
-        TileId.Man1,
-        TileId.Man1,
-        TileId.Man2,
-        TileId.Man3,
-        TileId.Man4,
-        TileId.Man5,
-        TileId.Man6,
-        TileId.Man7,
-        TileId.Man8,
-        TileId.Man9,
-        TileId.HonorEast,
-      ],
-      [OriginalSeat.South]: [],
-      [OriginalSeat.West]: [],
-      [OriginalSeat.North]: [],
-    };
     const started = drawDiscardMatchEngine.startMatch(
       {
         seed: 'legal-actions-viewer-test',
         opponentTedashiAnimationSeed: 'legal-actions-viewer-tedashi',
         startingScores: new Map(),
       },
-      narrowKanTestDrawDiscardRuleset,
+      drawDiscardDemoGameRuleset,
     );
+    const dealEvent = started.events[0]!;
     const record = {
       ...started.record,
       kyokuLog: [
         {
-          ...started.events[0]!,
-          concealed,
+          ...dealEvent,
+          concealed: {
+            ...dealEvent.concealed,
+            [OriginalSeat.East]: [
+              TileId.Man1,
+              TileId.Man1,
+              TileId.Man1,
+              TileId.Man1,
+              TileId.Man2,
+              TileId.Man3,
+              TileId.Man4,
+              TileId.Man5,
+              TileId.Man6,
+              TileId.Man7,
+              TileId.Man8,
+              TileId.Man9,
+              TileId.HonorEast,
+            ],
+          },
         },
         ...started.events.slice(1),
       ],

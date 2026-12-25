@@ -4,14 +4,14 @@ import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import { isHonorAgariTile } from '../agari/agari-tile-sets.js';
 import { getNumberedSuitForCanonicalTileId } from '../agari/get-numbered-suit-for-canonical-tile-id.js';
 import { getCanonicalTileIdsForNumberedSuit, type NumberedSuit } from '../agari/numbered-suit.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 const CHUUREN_MIN_COUNT_BY_RANK_INDEX = [3, 1, 1, 1, 1, 1, 1, 1, 3] as const;
 
 function getFlushSuitForHandTileIds(
   handTileIds: readonly TileId[],
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
 ): NumberedSuit | null {
   let flushSuit: NumberedSuit | null = null;
   for (const tileId of handTileIds) {
@@ -35,7 +35,7 @@ function getFlushSuitForHandTileIds(
 /** 九蓮宝燈 shape on the full 14-tile winning hand (any one wait). */
 export function isChuurenPoutouForHandTileIds(
   handTileIds: readonly TileId[],
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
 ): boolean {
   if (handTileIds.length === 0) {
     return false;
@@ -64,7 +64,7 @@ export function isChuurenPoutouForHandTileIds(
 
 export function isChuurenPoutouYaku(
   interpretation: AgariInterpretation,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {

@@ -58,7 +58,6 @@ import {
 } from './kan-call-detection.js';
 import { removeTilesFromConcealed } from './open-call-meld-tiles.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
-import { getChiitoitsuModeForMatchRuleset } from './draw-discard-ruleset.js';
 import {
   acceptPendingRiichiDeclaration,
   applyRiichiDeclaration,
@@ -113,7 +112,7 @@ function stateFromDeal(
 
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: getChiitoitsuModeForMatchRuleset(ruleset),
+    chiitoitsuMode: ruleset.chiitoitsuMode,
     round: deal.roundIndex,
     honba: deal.honba,
     riichiSticks: deal.riichiSticks,

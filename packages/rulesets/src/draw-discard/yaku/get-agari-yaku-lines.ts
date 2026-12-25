@@ -2,7 +2,8 @@ import type { HandEndYakuLine } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riichi-core';
 import type { AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
-import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
+import { drawDiscardDemoRuleset } from '../draw-discard-ruleset.js';
 import { createAgariYakuContext } from './agari-yaku-context.js';
 import {
   getYakuLinesForBestScoredAgariInterpretation,
@@ -14,7 +15,7 @@ import {
  * Not {@link getAgariInterpretations}[0] — order is kokushi → chiitoitsu → standard decompositions.
  */
 export function getAgariYakuLinesForKyoku(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winCompletion: AgariYakuWinCompletion,
@@ -36,7 +37,7 @@ export function getAgariYakuLinesForKyoku(
 export function getAgariYakuLines(
   player: PlayerState,
   winCompletion: AgariYakuWinCompletion,
-  ruleset: DrawDiscardRuleset = drawDiscardDemoRuleset,
+  ruleset: MatchRuleset = drawDiscardDemoRuleset,
 ): readonly HandEndYakuLine[] {
   const context = createAgariYakuContext(player, winCompletion);
   const interpretations = getAgariInterpretations(ruleset, context);

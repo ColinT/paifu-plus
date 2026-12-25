@@ -1,15 +1,15 @@
 import { Yaku, type HandEndYakuLine } from '@paifu/game-protocol';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { getYakuLinesAfterExclusions } from './get-yaku-lines-after-exclusions.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
-import type { AgariYakuDefinition } from './agari-yaku-definition.js';
+import type { AgariYakuDefinition } from '@paifu/riichi-core';
 import { getHanForAgariYakuDefinition } from './get-han-for-agari-yaku-definition.js';
 
 function appendDefinitionLineIf(
   lines: HandEndYakuLine[],
   definition: AgariYakuDefinition,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   context: AgariYakuContext,
   interpretation: AgariInterpretation,
 ): void {
@@ -23,7 +23,7 @@ function appendDefinitionLineIf(
 }
 
 export function getYakuLinesForInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   context: AgariYakuContext,
   interpretation: AgariInterpretation,
 ): readonly HandEndYakuLine[] {

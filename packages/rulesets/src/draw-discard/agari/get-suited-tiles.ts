@@ -1,5 +1,5 @@
 import type { TileId } from '@paifu/tiles';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { getCanonicalTileIdsForNumberedSuit, type NumberedSuit } from './numbered-suit.js';
 import type { HandTile } from './hand-tile.js';
 
@@ -7,7 +7,7 @@ import type { HandTile } from './hand-tile.js';
 export function getSuitedTiles(
   handTiles: readonly HandTile[],
   suit: NumberedSuit,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
 ): readonly TileId[] {
   const suitTileIdSet = new Set(getCanonicalTileIdsForNumberedSuit(suit));
   const suitedTiles: TileId[] = [];

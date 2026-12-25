@@ -1,6 +1,6 @@
 import type { TileId } from '@paifu/tiles';
 import type { DrawDiscardChiSequenceTriple } from '../draw-discard-chi-sequence-triple.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { HandTile } from './hand-tile.js';
 import {
   getNumberedSuitsInOrder,
@@ -186,7 +186,7 @@ function getUniqueSequenceInterpretations(
 export function getSequencesInterpretations(
   handTiles: readonly HandTile[],
   chiSequences: readonly DrawDiscardChiSequenceTriple[],
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
 ): readonly (readonly DrawDiscardChiSequenceTriple[])[] {
   const suitInterpretations: (readonly (readonly DrawDiscardChiSequenceTriple[])[])[] = [];
 

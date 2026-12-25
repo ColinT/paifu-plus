@@ -19,13 +19,10 @@ import {
   type TileGameAction,
 } from '@paifu/riichi-core';
 import { createKanDoraRevealEventsIfKanMeldIncreased } from './draw-discard-kan-wall-effects.js';
-import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
 import {
   generateDrawDiscardDealForMatch,
   generateInitialDrawDiscardDealForMatch,
 } from './generate-draw-discard-deal-for-match.js';
-import { getDrawDiscardMultiKyokuMatchProgressAfterHandEnd } from './get-tonpu-match-progress-after-hand-end.js';
-import { getDrawDiscardMatchLengthForRuleset } from './is-draw-discard-ruleset.js';
 import {
   getLegalClaimWindowActions,
   getStateAfterResolvingClaimWindowIfReady,
@@ -166,7 +163,6 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       scores.set(originalSeat, current + scoreDelta);
     }
     const handEndEvents: KyokuEvent[] = [{ kind: KyokuEventKind.HandEnd }];
-    const matchLength = getDrawDiscardMatchLengthForRuleset(ruleset);
     const matchAfterScores: MatchContext = {
       ...record.match,
       scores,
@@ -175,40 +171,30 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       riichiSticks: state.riichiSticks,
     };
 
-    if (matchLength === DrawDiscardMatchLength.OneKyoku) {
-      return {
-        match: matchAfterScores,
-        isMatchContinuing: false,
-        nextKyokuEvents: [],
-        handEndEvents,
-        matchEndPayments: [],
-      };
-    }
-
-    const multiKyokuProgress = getDrawDiscardMultiKyokuMatchProgressAfterHandEnd({
-      matchLength,
+    const continuation = ruleset.getEndKyokuMatchContinuation({
       matchBeforeScores: scores,
       match: matchAfterScores,
       endedKyoku: state,
       handEnd: state.handEnd,
     });
-    if (!multiKyokuProgress.isMatchContinuing || multiKyokuProgress.dealParams === null) {
+
+    if (!continuation.isMatchContinuing || continuation.nextDealParams === null) {
       return {
-        match: multiKyokuProgress.match,
+        match: continuation.match,
         isMatchContinuing: false,
         nextKyokuEvents: [],
         handEndEvents,
-        matchEndPayments: multiKyokuProgress.matchEndPayments,
+        matchEndPayments: continuation.matchEndPayments,
       };
     }
 
     const nextDeal = generateDrawDiscardDealForMatch(
       ruleset,
-      multiKyokuProgress.match,
-      multiKyokuProgress.dealParams,
+      continuation.match,
+      continuation.nextDealParams,
     );
     return {
-      match: multiKyokuProgress.match,
+      match: continuation.match,
       isMatchContinuing: true,
       nextKyokuEvents: [nextDeal],
       handEndEvents,

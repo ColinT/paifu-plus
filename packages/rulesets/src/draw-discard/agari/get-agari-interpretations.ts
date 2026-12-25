@@ -15,8 +15,8 @@ import type {
 import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import { getAgariHandTileIdsForContext } from './get-agari-hand-tile-ids.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
-import { isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
+import { isChiitoitsuSevenPairsAgariEnabledForMatchRuleset } from './is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getStandardAgariInterpretations } from './get-standard-agari-interpretations.js';
 
 function tryKokushiInterpretation(
@@ -40,7 +40,7 @@ function tryKokushiInterpretation(
 }
 
 function trySevenPairsInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   counts: Map<TileId, number>,
   isOpenMeldsPresent: boolean,
   agariHandTileIds: readonly TileId[],
@@ -48,7 +48,7 @@ function trySevenPairsInterpretation(
   if (isOpenMeldsPresent) {
     return null;
   }
-  if (!isChiitoitsuSevenPairsAgariEnabledForDrawDiscardRuleset(ruleset)) {
+  if (!isChiitoitsuSevenPairsAgariEnabledForMatchRuleset(ruleset)) {
     return null;
   }
   if (!isChiitoitsuAgariCounts(counts)) {
@@ -69,7 +69,7 @@ function trySevenPairsInterpretation(
 }
 
 export function getAgariInterpretations(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   context: AgariYakuContext,
 ): readonly AgariInterpretation[] {
   const player: PlayerState = context.player;

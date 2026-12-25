@@ -1,7 +1,7 @@
 import { MeldKind } from '@paifu/game-protocol';
 import type { PlayerOpenMeld } from '@paifu/riichi-core';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 const KANS_REQUIRED_FOR_SUUKANTSU = 4;
@@ -22,7 +22,7 @@ function getKanCountForPlayerMelds(melds: readonly PlayerOpenMeld[]): number {
 
 export function isSuukantsuYaku(
   _interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  _ruleset: MatchRuleset,
   context: AgariYakuContext,
 ): boolean {
   return getKanCountForPlayerMelds(context.player.melds) >= KANS_REQUIRED_FOR_SUUKANTSU;

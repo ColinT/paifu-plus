@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
 import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { narrowKanTestDrawDiscardRuleset } from '../src/draw-discard/narrow-kan-test-ruleset.js';
 import { getAkaDoraHanForHandTileIds } from '../src/draw-discard/scoring/get-dora-han.js';
 import { LADDER_YONMA_RED_TILE_IDS } from '../src/draw-discard/yonma-ladder-catalog.js';
 
@@ -10,12 +9,6 @@ describe('drawDiscardDemoRuleset.getAkaDoraHan', () => {
     expect(
       drawDiscardDemoRuleset.getAkaDoraHan([TileId.Pin5Red, TileId.Pin5, TileId.Man5Red]),
     ).toBe(2);
-  });
-});
-
-describe('narrowKanTestDrawDiscardRuleset.getAkaDoraHan', () => {
-  it('does not score aka while the preset disables it', () => {
-    expect(narrowKanTestDrawDiscardRuleset.getAkaDoraHan([TileId.Man5Red, TileId.Man5Red])).toBe(0);
   });
 });
 

@@ -16,10 +16,18 @@ import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
 import type { OpenCallMeldPreviewContext } from './open-call-meld-preview-context.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
 import type { TileId } from '@paifu/tiles';
+import type { AgariYakuDefinition } from './agari-yaku-definition.js';
+import type { ChiSequenceTriple } from './chi-sequence-triple.js';
+import type { ChiitoitsuModeId } from './chiitoitsu-mode.js';
+import type {
+  EndKyokuMatchContinuation,
+  EndKyokuMatchContinuationContext,
+} from './end-kyoku-match-continuation.js';
 
 /** Match preset for draw/discard and future full riichi (scoring hooks come in a follow-up PR). */
 export interface MatchRuleset {
   readonly id: string;
+  readonly displayName: string;
   readonly tileset: MatchTileset;
   readonly seatCount: number;
   /**
@@ -36,6 +44,10 @@ export interface MatchRuleset {
   /** When set, discards open a claim window with these call kinds and priority. */
   readonly openCallPolicy: MatchOpenCallPolicy | null;
   readonly matchEngine: MatchEnginePolicy;
+  readonly chiitoitsuMode: ChiitoitsuModeId;
+  readonly chiSequences: readonly ChiSequenceTriple[];
+  readonly kokushiMusouTileIds: readonly TileId[];
+  readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
   /** How long a CPU seat pauses before each of its actions, so the table reads as "thinking". */
   readonly cpuMoveDelayMilliseconds: number;
   /** Live wall vs dead-wall / dora layout (e.g. Chinese variants use {@link MatchWallPolicyKind.NoDeadWall}). */
@@ -93,4 +105,7 @@ export interface MatchRuleset {
     relation: OpenCallSeatRelation,
     meldTileCount: number,
   ): number;
+  getEndKyokuMatchContinuation(
+    context: EndKyokuMatchContinuationContext,
+  ): EndKyokuMatchContinuation;
 }

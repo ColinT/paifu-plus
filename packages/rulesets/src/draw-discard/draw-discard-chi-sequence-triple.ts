@@ -1,7 +1,8 @@
+import type { ChiSequenceTriple } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 
 /** One chi sequence as three canonical agari tile ids (low–high rank). */
-export type DrawDiscardChiSequenceTriple = readonly [TileId, TileId, TileId];
+export type DrawDiscardChiSequenceTriple = ChiSequenceTriple;
 
 /** Every numbered-suit chi sequence for draw/discard demo (canonical fives, no red variant). */
 export const DRAW_DISCARD_CHI_SEQUENCE_TRIPLES: readonly DrawDiscardChiSequenceTriple[] = [

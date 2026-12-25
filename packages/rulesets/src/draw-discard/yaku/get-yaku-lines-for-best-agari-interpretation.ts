@@ -3,14 +3,14 @@ import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
 import type { AgariInterpretation } from '../agari/agari-interpretation.js';
 import type { AgariYakuContext, AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { getBestWinningAgariOutcome } from '../scoring/get-best-winning-agari-outcome.js';
 import { getTotalHanFromYakuLines } from '../scoring/get-total-han-from-yaku-lines.js';
 import { getYakuLinesForInterpretation } from './get-yaku-lines-for-interpretation.js';
 
 /** Full table score (han, fu, dora, payments) — same interpretation as {@link applyTsumoWin} / ron hand-end. */
 export function getYakuLinesForBestScoredAgariInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   winCompletion: AgariYakuWinCompletion,
@@ -24,7 +24,7 @@ export function getYakuLinesForBestScoredAgariInterpretation(
  * Use {@link getYakuLinesForBestScoredAgariInterpretation} when kyoku state is available.
  */
 export function getYakuLinesForHighestHanAgariInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   context: AgariYakuContext,
   interpretations: readonly AgariInterpretation[],
 ): readonly HandEndYakuLine[] {
@@ -42,7 +42,7 @@ export function getYakuLinesForHighestHanAgariInterpretation(
 }
 
 export function getAgariInterpretationsForContext(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   context: AgariYakuContext,
 ): readonly AgariInterpretation[] {
   return getAgariInterpretations(ruleset, context);

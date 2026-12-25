@@ -1,7 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { rulesetRegistry, RulesetId, type GameRulesetRegistration } from '@paifu/rulesets';
+import {
+  drawDiscardDemoGameRuleset,
+  getRulesetService,
+  type RegisteredMatchRuleset,
+} from '@paifu/rulesets';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { getUnlinkedErrorMessage } from '../core/game-room-link-state';
 import {
@@ -21,8 +25,9 @@ export class LobbyPageComponent {
   private readonly room = inject(GameRoomSessionService);
 
   readonly joinRoomId = signal('');
-  readonly createRulesetId = signal(RulesetId.DrawDiscardDemo);
-  readonly registeredRulesets: readonly GameRulesetRegistration[] = rulesetRegistry.getRulesets();
+  readonly createRulesetId = signal(drawDiscardDemoGameRuleset.id);
+  readonly registeredRulesets: readonly RegisteredMatchRuleset[] =
+    getRulesetService().getAllRulesets();
   readonly busy = signal(false);
   readonly status = signal<LobbyFormStatus>(idleLobbyFormStatus());
 

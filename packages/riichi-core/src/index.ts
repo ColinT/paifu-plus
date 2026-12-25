@@ -13,6 +13,13 @@ export { getMatchTileset } from './get-match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
+export type { AgariYakuDefinition } from './agari-yaku-definition.js';
+export type { ChiSequenceTriple } from './chi-sequence-triple.js';
+export type {
+  EndKyokuMatchContinuation,
+  EndKyokuMatchContinuationContext,
+  MatchNextKyokuDealParams,
+} from './end-kyoku-match-continuation.js';
 export {
   OpenCallMeldPreviewContextKind,
   createAbsentOpenCallMeldPreviewContext,

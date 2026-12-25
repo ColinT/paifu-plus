@@ -7,12 +7,12 @@ import {
   getCanonicalTileIdsForNumberedSuit,
   getNumberedSuitsInOrder,
 } from '../agari/numbered-suit.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation } from './is-ittsuu-yaku.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 function isSanshokuDoujunShapeOnStandardInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   interpretation: StandardAgariInterpretation,
 ): boolean {
   const suitsInOrder = getNumberedSuitsInOrder();
@@ -45,7 +45,7 @@ function isSanshokuDoujunShapeOnStandardInterpretation(
 
 export function isSanshokuDoujunYaku(
   interpretation: AgariInterpretation,
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {

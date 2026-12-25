@@ -7,7 +7,6 @@ import { AgariStandardWaitKind } from '../agari/agari-standard-wait-kind.js';
 import { getStandardWaitKindForInterpretation } from '../agari/get-standard-wait-kind-for-interpretation.js';
 import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
 import { isStandardPinfuShapeForInterpretation } from '../agari/is-standard-pinfu-shape-for-interpretation.js';
-import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from '../agari/agari-yaku-context.js';
 import { isTerminalOrHonorAgariTile } from '../agari/agari-tile-sets.js';
 
@@ -24,7 +23,7 @@ function fuForTriplet(isOpen: boolean, tripletTileId: TileId, ruleset: MatchRule
 }
 
 export function getFuForStandardInterpretation(
-  ruleset: DrawDiscardRuleset,
+  ruleset: MatchRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   interpretation: StandardAgariInterpretation,

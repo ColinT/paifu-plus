@@ -1,6 +1,6 @@
 import type WebSocket from 'ws';
 import type { GameAction } from '@paifu/game-protocol';
-import { rulesetRegistry } from '@paifu/rulesets';
+import { getRulesetService } from '@paifu/rulesets';
 import {
   createLobbyRoomFail,
   type KickPlayerResult,
@@ -23,7 +23,7 @@ export class LobbyRoomManager {
     displayName: string,
     socket: WebSocket,
   ): LobbyRoomResult {
-    const ruleset = rulesetRegistry.get(rulesetId);
+    const ruleset = getRulesetService().getRuleset(rulesetId);
     if (!ruleset) {
       return createLobbyRoomFail(`unknown ruleset: ${rulesetId}`);
     }
