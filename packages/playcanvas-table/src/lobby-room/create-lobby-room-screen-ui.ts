@@ -19,6 +19,7 @@ import {
 } from '../screen-ui/create-screen-label-texture.js';
 import { createSolidColorTexture } from '../screen-ui/create-solid-color-texture.js';
 import { createHtmlOverlayTextInput } from '../screen-ui/create-html-overlay-text-input.js';
+import { createScreenLoadingSpinner } from '../screen-ui/create-screen-loading-spinner.js';
 import {
   SCREEN_UI_BACKGROUND_COLOR_HEX,
   SCREEN_UI_BUTTON_COLOR_HEX,
@@ -450,8 +451,16 @@ export function createLobbyRoomScreenUi(
     SCREEN_UI_BUTTON_HEIGHT_PX,
   );
 
+  const lobbyBusySpinner = createScreenLoadingSpinner(application, lobbyPanel, {
+    position: new Vec3(0, 0, 0),
+  });
+  const connectingSpinner = createScreenLoadingSpinner(application, connectingPanel, {
+    position: new Vec3(0, 36, 0),
+  });
+
   const connectingText = new Entity('connecting-text');
   connectingPanel.addChild(connectingText);
+  connectingText.setLocalPosition(0, -32, 0);
   connectingText.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
@@ -613,8 +622,12 @@ export function createLobbyRoomScreenUi(
       );
       cachedJoinRoomId = viewModel.joinRoomId;
       joinRoomHtmlInput.setValue(viewModel.joinRoomId);
-      joinRoomHtmlInput.setVisible(true);
-      joinRoomHtmlInput.syncPosition();
+      const isLobbyBusy = viewModel.isBusy;
+      lobbyBusySpinner.setVisible(isLobbyBusy);
+      joinRoomHtmlInput.setVisible(!isLobbyBusy);
+      if (!isLobbyBusy) {
+        joinRoomHtmlInput.syncPosition();
+      }
 
       while (rulesetButtons.length < viewModel.rulesetOptions.length) {
         const optionIndex = rulesetButtons.length;
@@ -657,8 +670,6 @@ export function createLobbyRoomScreenUi(
             };
       }
 
-      const isLobbyBusy = viewModel.isBusy;
-
       for (const numpadButton of numpadButtons) {
         numpadButton.isEnabled = !isLobbyBusy;
         numpadButton.entity.enabled = !isLobbyBusy;
@@ -681,8 +692,10 @@ export function createLobbyRoomScreenUi(
     }
 
     joinRoomHtmlInput.setVisible(false);
+    lobbyBusySpinner.setVisible(false);
 
     if (viewModel.kind === LobbyRoomScreenKind.RoomConnecting) {
+      connectingSpinner.setVisible(true);
       setTextEntityTexture(
         connectingText,
         graphicsDevice,
@@ -693,6 +706,8 @@ export function createLobbyRoomScreenUi(
       );
       return;
     }
+
+    connectingSpinner.setVisible(false);
 
     if (viewModel.kind === LobbyRoomScreenKind.RoomError) {
       setTextEntityTexture(
@@ -805,6 +820,8 @@ export function createLobbyRoomScreenUi(
     setViewModel,
     destroy: () => {
       application.graphicsDevice.off('resizecanvas', onResizeCanvas);
+      lobbyBusySpinner.destroy();
+      connectingSpinner.destroy();
       joinRoomHtmlInput.destroy();
     },
   };
