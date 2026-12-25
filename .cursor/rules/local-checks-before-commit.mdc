@@ -1,41 +1,49 @@
 ---
-description: Run CI-static checks locally before commit; Husky staged Prettier and union lint
+description: Husky enforces CI locally on commit (staged format + lint) and push (full verify)
 alwaysApply: true
 ---
 
 # Local checks before commit
 
-Mahjong-web PR CI runs, in order: `format:check` → `check:editorconfig` → `check:naming` → `check:no-string-unions` → `check:no-numeric-enums` → `check:no-numeric-tile-id-index` → build/test (see `.github/workflows/mahjong-web-hosting-pull-request.yml`).
+Mahjong-web PR CI runs **`npm run check:ci`** after `npm ci` (see `.github/workflows/mahjong-web-hosting-pull-request.yml`). That script is the single source of truth:
 
-**Do not push commits that have not passed the same static gates CI runs** — including edits under `.cursor/rules/` (EditorConfig indent must be multiples of 2; no accidental 3-space wrapped continuations in `.mdc`).
+`check:static` → `build:game-server` → `test -w @paifu/mahjong-web` → `build -w @paifu/mahjong-web`
 
-## Agents: mandatory before `git commit`
+`check:static` = `check:format-git` + `check:editorconfig-git` + `check:lint` (validates tracked blobs at `HEAD`, not CRLF-noisy working-tree copies on Windows)
 
-1. Stage the full intended commit (`git add …`).
-2. Run **`npm run check:pre-commit`** from the repo root (validates **staged index** content: Prettier + EditorConfig + string-union lint — matches what Husky runs).
-3. When you changed anything under `packages/`, `services/`, or `apps/mahjong-web/`, also run **`npm run check:static`** if the environment can (Linux / clean LF tree). On Windows, rely on **`check:pre-commit`** plus Husky for staged files; do not skip step 2.
-4. Only then **`git commit`**. Husky pre-commit re-runs staged checks; fix failures and create a **new** commit (do not amend after a hook failure).
+`check:lint` = `check:naming` + `check:no-string-unions` + `check:no-numeric-enums` + `check:no-numeric-tile-id-index`
 
-## Before you push (mahjong-web PR branches)
+## Husky (automatic after `npm install`)
 
-Run **`npm run check:static`** when possible so repo-wide `format:check` / `check:editorconfig` match GitHub CI, not only staged paths.
-
-## Husky pre-commit (automatic)
-
-After `npm install`, `.husky/pre-commit` runs on staged files:
+**pre-commit** (every commit):
 
 - `scripts/format-staged-prettier.mjs` — `prettier --write` staged paths, re-stage
 - `scripts/ensure-staged-eof-newline.mjs` — trailing newline on staged text files
-- `scripts/check-staged-prettier.mjs` — `prettier --check` on staged paths (catches format drift)
-- `scripts/check-staged-editorconfig.mjs` — EditorConfig on staged index blobs (LF), same rules as CI
-- `npm run check:no-string-unions` — whole `packages/`, `services/`, `apps/mahjong-web/`
+- `scripts/check-staged-prettier.mjs` — `prettier --check` on staged paths
+- `scripts/check-staged-editorconfig.mjs` — EditorConfig on staged index blobs (LF)
+- `npm run check:lint` — repo-wide naming / union / enum / tile-index gates (same as CI)
+
+**pre-push** (every push): `npm run check:ci` — full PR verify locally before the remote runs it.
+
+Do not use `--no-verify` to bypass hooks unless the user explicitly asks.
+
+## Agents: before `git commit`
+
+1. Stage the full intended commit (`git add …`).
+2. **`git commit`** — Husky pre-commit runs the steps above. If a hook fails, fix and create a **new** commit (do not amend after a hook failure unless amend rules allow).
+3. Optionally run `npm run check:pre-commit` before commit to fail faster without creating a rejected commit; it mirrors the staged + lint portion of the hook (not the format-staged write step).
+
+## Agents: before `git push`
+
+1. **`git push`** — Husky pre-push runs `npm run check:ci`. Fix failures locally; do not push with `--no-verify` unless the user explicitly requests it.
+2. You do **not** need a separate manual “run CI static checks” step when hooks are installed — pre-push **is** CI parity.
 
 ## Patterns that fail CI lint
 
 - **`Pick<T, 'fieldA' | 'fieldB'>`** — flagged as a string literal union; use an explicit object type with the same fields (see `no-string-unions.mdc`).
-- **Numeric enums, banned naming exports, numeric tile-index helpers** — same scripts as in `check:static`.
+- **Numeric enums, banned naming exports, numeric tile-index helpers** — same scripts as in `check:lint`.
 - **EditorConfig** — `indent_size = 2`; continuation lines must not use 3-space or other odd indents (reflow prose or use 2/4 spaces).
 
 ## Windows note
 
-`npm run format:check` on the **entire** repo may warn on many files if the working tree has CRLF while git/CI expect LF. Staged hooks + `npm run check:pre-commit` before commit are the reliable workflow; fix line endings on files you touch (`prettier --write` + ensure LF in the index before commit).
+`check:static` reads **git tree blobs** (`scripts/check-git-tree-*.mjs`), so pre-push `check:ci` matches Linux CI even when the working tree has CRLF. Use staged pre-commit hooks to format **what you commit** (`format-staged-prettier` writes through to the index). `npm run format:check` on the working tree may still warn on CRLF-only drift — prefer `npm run check:static` / hooks for gates.

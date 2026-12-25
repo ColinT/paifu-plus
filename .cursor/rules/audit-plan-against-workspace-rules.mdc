@@ -37,8 +37,7 @@ especially the ones that are easy to introduce by habit from other codebases:
 - **`ruleset-tile-variants.mdc`** — aka dora or canonical folding keyed off `ruleset.id` / `get*ForRulesetId`
   instead of `MatchTileset.akaDoraTileIds` and `MatchRuleset.getAgariCanonicalTileId`? Static canonical
   imports at agari/scoring call sites when a `MatchRuleset` should be threaded?
-- **`local-checks-before-commit.mdc`** — before landing the change, plan to stage and run **`npm run check:pre-commit`**
-  (and **`npm run check:static`** when practical) so CI format/editorconfig/naming gates do not fail on GitHub.
+- **`local-checks-before-commit.mdc`** — Husky **pre-commit** (staged format + `check:lint`) and **pre-push** (`check:ci`) mirror PR CI; plan for hook failures before push, not a separate manual static pass unless hooks are bypassed.
 
 If a proposed signature trips one of these, fix it in the plan itself before presenting it —
 do not wait for the user to point it out.
