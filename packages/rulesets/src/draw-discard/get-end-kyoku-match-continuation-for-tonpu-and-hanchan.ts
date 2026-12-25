@@ -28,5 +28,7 @@ export function getEndKyokuMatchContinuationForTonpu(
 export function getEndKyokuMatchContinuationForHanchan(
   context: EndKyokuMatchContinuationContext,
 ): EndKyokuMatchContinuation {
-  return getEndKyokuMatchContinuationFromMatchProgress(getHanchanMatchProgressAfterHandEnd(context));
+  return getEndKyokuMatchContinuationFromMatchProgress(
+    getHanchanMatchProgressAfterHandEnd(context),
+  );
 }
