@@ -15,7 +15,7 @@ import {
   HandEndKind,
   MatchGamePhase,
   MatchSnapshotHandKind,
-  getYakuDisplayName,
+  getYakuRomanizedName,
   getSeatWindForOriginalSeat,
   getWindCompassLetter,
   HandEndPaymentParticipant,
@@ -90,7 +90,7 @@ export class TablePageComponent implements AfterViewInit {
   protected readonly handEndOverlayStepKind = HandEndOverlayStepKind;
   protected readonly getHandEndAgariWinKindLabel = getHandEndAgariWinKindLabel;
   protected readonly getHandEndPaymentKindLabel = getHandEndPaymentKindLabel;
-  protected readonly getYakuDisplayName = getYakuDisplayName;
+  protected readonly getYakuRomanizedName = getYakuRomanizedName;
   protected readonly handEndWinHandSegmentKind = HandEndWinHandSegmentKind;
   protected readonly getHandEndWinHandSegments = getHandEndWinHandSegments;
   protected readonly getClaimTileFaceBackgroundImageForTileId =
