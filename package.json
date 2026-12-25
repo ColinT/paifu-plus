@@ -29,8 +29,10 @@
     "check:no-numeric-enums": "node scripts/check-no-numeric-enums.mjs",
     "check:naming": "node scripts/check-naming-conventions.mjs",
     "check:no-numeric-tile-id-index": "node scripts/check-no-numeric-tile-id-index.mjs",
-    "check:pre-commit": "node scripts/check-staged-prettier.mjs && node scripts/check-staged-editorconfig.mjs && npm run check:no-string-unions",
-    "check:static": "npm run format:check && npm run check:editorconfig && npm run check:naming && npm run check:no-string-unions && npm run check:no-numeric-enums && npm run check:no-numeric-tile-id-index",
+    "check:lint": "npm run check:naming && npm run check:no-string-unions && npm run check:no-numeric-enums && npm run check:no-numeric-tile-id-index",
+    "check:pre-commit": "node scripts/check-staged-prettier.mjs && node scripts/check-staged-editorconfig.mjs && npm run check:lint",
+    "check:static": "npm run format:check && npm run check:editorconfig && npm run check:lint",
+    "check:ci": "npm run check:static && npm run build:game-server && npm run test -w @paifu/mahjong-web -- --watch=false && npm run build -w @paifu/mahjong-web",
     "smoke:game-server": "node scripts/smoke-game-server.mjs",
     "prepare": "husky"
   },
