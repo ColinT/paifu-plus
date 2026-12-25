@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
   gitCheckRepoRoot as repoRoot,
   isEditorconfigCheckPath,
 } from './git-check-tracked-path-filters.mjs';
-
-const checkerCli = join(repoRoot, 'node_modules', 'editorconfig-checker', 'dist', 'index.js');
+import { runEditorconfigCheckerOrThrow } from './run-editorconfig-checker.mjs';
 const revision = process.argv[2] ?? 'HEAD';
 const stagingRoot = join(repoRoot, '.paifu-ci-staging', 'editorconfig');
 
@@ -25,13 +24,6 @@ function getGitBlobContent(relativePath) {
     cwd: repoRoot,
     maxBuffer: 64 * 1024 * 1024,
   });
-}
-
-if (!existsSync(checkerCli)) {
-  console.error(
-    'check-git-tree-editorconfig: editorconfig-checker is not installed. Run npm install.',
-  );
-  process.exit(1);
 }
 
 rmSync(stagingRoot, { recursive: true, force: true });
@@ -59,10 +51,7 @@ if (mirroredCount === 0) {
 }
 
 try {
-  execFileSync(process.execPath, [checkerCli, stagingRoot], {
-    stdio: 'inherit',
-    cwd: repoRoot,
-  });
+  runEditorconfigCheckerOrThrow([stagingRoot]);
   console.log(`check-git-tree-editorconfig: ok (${mirroredCount} file(s) at ${revision}).`);
 } finally {
   rmSync(stagingRoot, { recursive: true, force: true });
