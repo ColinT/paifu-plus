@@ -17,6 +17,15 @@ npm run dev:mahjong-web
 
 Then open `http://localhost:4200/`.
 
+### Styles (Tailwind v4 + PostCSS)
+
+Global tokens live in `src/theme.css`; Angular loads PostCSS from **`apps/mahjong-web/.postcssrc.json`** only (`postcss.config.mjs` is ignored by `@angular/build`).
+
+- **After pulling** changes to `.postcssrc.json` / `theme.css` setup, **stop and restart** `dev:mahjong-web` once (PostCSS is initialized at process start).
+- Edits to `theme.css` or component SCSS then rebuild on their own with `ng serve` or `npm run watch`.
+- If tokens still look missing: hard-refresh the browser (Ctrl+Shift+R), or delete `apps/mahjong-web/.angular/cache` and restart.
+- Sanity check in DevTools: `:root` should define `--color-background: #f6f4ef`.
+
 Optional WebSocket ping (dev configuration only) talks to `services/game-server`:
 
 Home → **Ping** sends `PingClientMessage` and expects `HelloServerMessage` / `PongServerMessage` from `@paifu/game-protocol`.

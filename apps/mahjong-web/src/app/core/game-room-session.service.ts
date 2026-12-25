@@ -4,7 +4,9 @@ import {
   GameActionKind,
   MatchGamePhase,
   MatchSnapshotHandKind,
+  ORIGINAL_SEATS_COMPASS_ORDER,
   encodeJson,
+  isPlayerInRiichi,
   parseServerMessage,
   type GameAction,
   type MatchSnapshot,
@@ -12,7 +14,11 @@ import {
   ServerMessageType,
   type TileId,
 } from '@paifu/game-protocol';
-import { isSameGameAction, rulesetRegistry } from '@paifu/rulesets';
+import {
+  getAutoRiichiTsumogiriDiscardGameAction,
+  isSameGameAction,
+  rulesetRegistry,
+} from '@paifu/rulesets';
 import { WebSocketEvent } from '@paifu/http';
 import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
@@ -31,6 +37,7 @@ import {
 export class GameRoomSessionService {
   private readonly auth = inject(AuthenticationService);
   private socket: WebSocket | null = null;
+  private lastAutoRiichiDiscardSnapshotRevision: number | null = null;
 
   readonly roomLink = signal<RoomLinkState>(unlinkedRoomLink());
 
@@ -315,6 +322,46 @@ export class GameRoomSessionService {
         hand: { kind: HandViewKind.Shown, snapshot },
       };
     });
+    this.submitAutoRiichiTsumogiriDiscard(snapshot);
+  }
+
+  /**
+   * After riichi, each draw has only one legal discard (tsumogiri). Submit it without a hand click
+   * when tsumo win is not also offered.
+   */
+  private submitAutoRiichiTsumogiriDiscard(snapshot: MatchSnapshot): void {
+    if (this.isRiichiArmed()) {
+      return;
+    }
+    if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
+      return;
+    }
+    if (snapshot.revision === this.lastAutoRiichiDiscardSnapshotRevision) {
+      return;
+    }
+
+    const matchHand = snapshot.hand;
+    const selfSeatIndex = ORIGINAL_SEATS_COMPASS_ORDER.indexOf(matchHand.selfOriginalSeat);
+    const selfSeatState = snapshot.seats[selfSeatIndex];
+    if (selfSeatState?.occupied !== true) {
+      return;
+    }
+    const discardAction = getAutoRiichiTsumogiriDiscardGameAction(
+      matchHand.legalActions,
+      snapshot.riichiInPlayDiscardMode,
+      isPlayerInRiichi(selfSeatState.player.riichiDeclaration),
+    );
+    if (discardAction === null) {
+      return;
+    }
+
+    const link = this.roomLink();
+    if (link.kind !== RoomLinkKind.Linked) {
+      return;
+    }
+
+    this.lastAutoRiichiDiscardSnapshotRevision = snapshot.revision;
+    this.sendGameActionIfLegal(link.room.roomId, matchHand.legalActions, discardAction);
   }
 
   private waitForFirstRoomState(socket: WebSocket): Promise<RoomStateServerMessage> {

@@ -1,4 +1,4 @@
-import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
+import { ExhaustiveDrawDeclarationMode, RiichiInPlayDiscardMode } from '@paifu/game-protocol';
 import {
   getStandardCalledTileSlotIndexForSeatRelation,
   getStandardKanCompleteHandSizeForMelds,
@@ -31,6 +31,7 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
   diceCount: 2,
   startingScore: 25_000,
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
+  riichiInPlayDiscardMode: RiichiInPlayDiscardMode.AutomaticTsumogiri,
   openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
   cpuMoveDelayMilliseconds: NARROW_KAN_TEST_CPU_MOVE_DELAY_MILLISECONDS,
   wallPolicy: NARROW_KAN_TEST_WALL_POLICY,

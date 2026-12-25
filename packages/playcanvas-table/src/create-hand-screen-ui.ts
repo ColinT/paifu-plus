@@ -25,6 +25,7 @@ import {
 import { PlayCanvasEntityComponentName } from './playcanvas-entity-component-name.js';
 import type { PaifuTileTextureCache } from './paifu-tile-texture-cache.js';
 import { getTableLightingTuningValues } from './hand-tile-materials.js';
+import { getTableDiscardAlignmentTuningValues } from './table-discard-alignment-tuning.js';
 import type { TableHandTile } from './table-view-model.js';
 import type { TileMoveAnimator } from './tile-move-animator.js';
 
@@ -211,7 +212,12 @@ export function createHandScreenUi(
       if (!poolSlot.isActive) {
         continue;
       }
-      const isHovered = poolSlot.handTileIndex === hoveredHandTileIndex;
+      const tileId = poolSlot.tileId;
+      const isDiscardSelectionActive = legalDiscardTiles.size > 0;
+      const isHovered =
+        poolSlot.handTileIndex === hoveredHandTileIndex &&
+        tileId !== undefined &&
+        (!isDiscardSelectionActive || legalDiscardTiles.has(tileId));
       let lift: number;
       if (isHovered) {
         lift = HAND_UI_HOVER_LIFT_PX;
@@ -233,11 +239,27 @@ export function createHandScreenUi(
 
   function setHandUiAppearance(): void {
     const tuning = getTableLightingTuningValues();
-    const tint = new Color(tuning.handUiTintRed, tuning.handUiTintGreen, tuning.handUiTintBlue);
+    const baseTint = new Color(tuning.handUiTintRed, tuning.handUiTintGreen, tuning.handUiTintBlue);
+    const isDiscardSelectionActive = legalDiscardTiles.size > 0;
+    const nonDiscardableTintGain = getTableDiscardAlignmentTuningValues().tsumogiriFaceEmissiveGain;
     for (const poolSlot of pool) {
       const tileElement = poolSlot.tileEntity.element;
       if (tileElement === undefined) {
         continue;
+      }
+      let tint = baseTint;
+      const tileId = poolSlot.tileId;
+      if (
+        isDiscardSelectionActive &&
+        poolSlot.isActive &&
+        tileId !== undefined &&
+        !legalDiscardTiles.has(tileId)
+      ) {
+        tint = new Color(
+          baseTint.r * nonDiscardableTintGain,
+          baseTint.g * nonDiscardableTintGain,
+          baseTint.b * nonDiscardableTintGain,
+        );
       }
       tileElement.color = tint;
       tileElement.opacity = tuning.handUiOpacity;

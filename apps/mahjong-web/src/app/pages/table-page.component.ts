@@ -478,6 +478,7 @@ export class TablePageComponent implements AfterViewInit {
   constructor() {
     effect(() => {
       const link = this.room.roomLink();
+      this.room.isRiichiArmed();
       if (
         link.kind !== RoomLinkKind.Linked ||
         link.hand.kind !== HandViewKind.Shown ||
@@ -518,7 +519,6 @@ export class TablePageComponent implements AfterViewInit {
 
   onToggleRiichi(): void {
     this.room.setRiichiArmed(!this.room.isRiichiArmed());
-    this.tableBridge.pushRoomLink(this.room.roomLink());
   }
 
   isHandEndOverlayOnLastStep(): boolean {

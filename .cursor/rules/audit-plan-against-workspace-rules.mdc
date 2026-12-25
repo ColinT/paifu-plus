@@ -32,6 +32,10 @@ especially the ones that are easy to introduce by habit from other codebases:
   `seatIndex` or numeric wire seats; ordinals only at fixed-array lookup boundaries.
 - **`no-loose-domain-string-literals.mdc`** — session/cache identity is a discriminated union + `isSame*`,
   not `` `tsumo:${seat}` `` strings; static client asset paths live in one enum/module.
+- **`wire-as-rule.mdc`** — is this preset/client behavior only in mahjong-web or keyed off `ruleset.id`?
+  Put it on `MatchRuleset`, mirror on `match_snapshot`, and use `@paifu/rulesets` helpers for client gates.
+- **`local-checks-before-commit.mdc`** — before landing the change, plan to stage and run **`npm run check:pre-commit`**
+  (and **`npm run check:static`** when practical) so CI format/editorconfig/naming gates do not fail on GitHub.
 
 If a proposed signature trips one of these, fix it in the plan itself before presenting it —
 do not wait for the user to point it out.

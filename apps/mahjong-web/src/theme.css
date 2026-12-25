@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
-@theme {
+/*
+ * Design tokens for mahjong-web SCSS (var(--color-*)) and future utilities.
+ * @theme static always emits variables on :root; plain @theme only keeps tokens
+ * referenced by Tailwind utility classes in scanned sources, not var() in SCSS.
+ * See https://tailwindcss.com/docs/theme#generating-all-css-variables
+ */
+@theme static {
   /* App shell */
   --color-background: #f6f4ef;
   --color-foreground: #1c1917;

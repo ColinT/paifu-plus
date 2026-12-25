@@ -1,4 +1,4 @@
-import { ExhaustiveDrawDeclarationMode } from '@paifu/game-protocol';
+import { ExhaustiveDrawDeclarationMode, RiichiInPlayDiscardMode } from '@paifu/game-protocol';
 import type { TileId } from '@paifu/tiles';
 import {
   ChiitoitsuMode,
@@ -50,6 +50,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   diceCount: 2,
   startingScore: 25_000,
   exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
+  riichiInPlayDiscardMode: RiichiInPlayDiscardMode.AutomaticTsumogiri,
   openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
   cpuMoveDelayMilliseconds: DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS,
   wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,

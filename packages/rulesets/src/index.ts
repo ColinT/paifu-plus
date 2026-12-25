@@ -21,3 +21,4 @@ export {
   isRedTileId,
 } from './ruleset-red-tile-ids.js';
 export { isSameGameAction } from './game-action-equality.js';
+export { getAutoRiichiTsumogiriDiscardGameAction } from './draw-discard/get-auto-riichi-tsumogiri-discard-game-action.js';
