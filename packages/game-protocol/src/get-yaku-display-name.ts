@@ -1,0 +1,50 @@
+import { Yaku } from './yaku.js';
+
+/** Short romaji labels for score UI (wire ids stay on `Yaku` enum values). */
+const YAKU_DISPLAY_NAME_BY_YAKU: Record<Yaku, string> = {
+  [Yaku.AllGreen]: 'ryuiisou',
+  [Yaku.AllHonors]: 'tsuuiisou',
+  [Yaku.AllSimples]: 'tanyao',
+  [Yaku.AllTerminals]: 'chinroutou',
+  [Yaku.AllTerminalsAndHonors]: 'honroutou',
+  [Yaku.AllTriplets]: 'toitoi',
+  [Yaku.BigFourWinds]: 'daisuushii',
+  [Yaku.BigThreeDragons]: 'daisangen',
+  [Yaku.Chankan]: 'chankan',
+  [Yaku.Chanta]: 'chanta',
+  [Yaku.ClosedTsumo]: 'tsumo',
+  [Yaku.Dora]: 'dora',
+  [Yaku.DoubleRiichi]: 'daburi',
+  [Yaku.DragonTriplet]: 'sangen',
+  [Yaku.FourConcealedTriplets]: 'suuankou',
+  [Yaku.FourQuads]: 'suukantsu',
+  [Yaku.FullFlush]: 'chinitsu',
+  [Yaku.HalfFlush]: 'honitsu',
+  [Yaku.Haitei]: 'haitei',
+  [Yaku.Houtei]: 'houtei',
+  [Yaku.Ippatsu]: 'ippatsu',
+  [Yaku.Iipeikou]: 'iipeikou',
+  [Yaku.Junchan]: 'junchan',
+  [Yaku.LittleFourWinds]: 'shousuushii',
+  [Yaku.LittleThreeDragons]: 'shousangen',
+  [Yaku.MixedTripleSequence]: 'sanshoku',
+  [Yaku.OpenRiichi]: 'open riichi',
+  [Yaku.OpenRiichiDealIn]: 'open riichi ron',
+  [Yaku.NineGates]: 'chuuren',
+  [Yaku.Pinfu]: 'pinfu',
+  [Yaku.PrevalentWind]: 'bakaze',
+  [Yaku.Riichi]: 'riichi',
+  [Yaku.Rinshan]: 'rinshan',
+  [Yaku.Ryanpeikou]: 'ryanpeikou',
+  [Yaku.SeatWind]: 'jikaze',
+  [Yaku.SevenPairs]: 'chiitoitsu',
+  [Yaku.Straight]: 'ittsuu',
+  [Yaku.ThreeConcealedTriplets]: 'sanankou',
+  [Yaku.ThreeQuads]: 'sankantsu',
+  [Yaku.ThirteenOrphans]: 'kokushi',
+  [Yaku.TripleTriplets]: 'sanshoku dokou',
+};
+
+export function getYakuDisplayName(yaku: Yaku): string {
+  return YAKU_DISPLAY_NAME_BY_YAKU[yaku];
+}
