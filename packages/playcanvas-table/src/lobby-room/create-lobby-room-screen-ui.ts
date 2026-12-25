@@ -16,6 +16,7 @@ import {
   createScreenLabelTexture,
   ScreenLabelTextureStyle,
 } from '../screen-ui/create-screen-label-texture.js';
+import { createSolidColorTexture } from '../screen-ui/create-solid-color-texture.js';
 import {
   SCREEN_UI_BACKGROUND_COLOR_HEX,
   SCREEN_UI_BUTTON_COLOR_HEX,
@@ -66,8 +67,21 @@ function createScreenRoot(application: AppBase): Entity {
   return screenEntity;
 }
 
+function setElementSolidTexture(
+  graphicsDevice: GraphicsDevice,
+  entity: Entity,
+  colorHex: string,
+): void {
+  const element = entity.element;
+  if (element === undefined) {
+    return;
+  }
+  element.texture = createSolidColorTexture(graphicsDevice, colorHex, 4, 4);
+}
+
 function createPanelBackground(
   screenRoot: Entity,
+  graphicsDevice: GraphicsDevice,
   name: string,
   widthPx: number,
   heightPx: number,
@@ -79,10 +93,11 @@ function createPanelBackground(
     pivot: new Vec2(0.5, 0.5),
     width: widthPx,
     height: heightPx,
-    color: hexToColor(SCREEN_UI_PANEL_COLOR_HEX),
+    color: Color.WHITE,
     useInput: false,
   });
   screenRoot.addChild(panel);
+  setElementSolidTexture(graphicsDevice, panel, SCREEN_UI_PANEL_COLOR_HEX);
   return panel;
 }
 
@@ -211,19 +226,29 @@ export function createLobbyRoomScreenUi(
     pivot: new Vec2(0, 0),
     width: SCREEN_UI_REFERENCE_WIDTH_PX,
     height: SCREEN_UI_REFERENCE_HEIGHT_PX,
-    color: hexToColor(SCREEN_UI_BACKGROUND_COLOR_HEX),
+    color: Color.WHITE,
     useInput: false,
   });
   screenRoot.addChild(background);
+  setElementSolidTexture(graphicsDevice, background, SCREEN_UI_BACKGROUND_COLOR_HEX);
 
-  const lobbyPanel = createPanelBackground(screenRoot, 'lobby-panel', 720, 620);
+  const lobbyPanel = createPanelBackground(screenRoot, graphicsDevice, 'lobby-panel', 720, 620);
   lobbyPanel.setLocalPosition(0, 0, 0);
-  const roomPanel = createPanelBackground(screenRoot, 'room-panel', 820, 640);
+  const roomPanel = createPanelBackground(screenRoot, graphicsDevice, 'room-panel', 820, 640);
   roomPanel.setLocalPosition(0, 0, 0);
-  const connectingPanel = createPanelBackground(screenRoot, 'connecting-panel', 520, 200);
+  const connectingPanel = createPanelBackground(
+    screenRoot,
+    graphicsDevice,
+    'connecting-panel',
+    520,
+    200,
+  );
   connectingPanel.setLocalPosition(0, 0, 0);
-  const errorPanel = createPanelBackground(screenRoot, 'error-panel', 620, 280);
+  const errorPanel = createPanelBackground(screenRoot, graphicsDevice, 'error-panel', 620, 280);
   errorPanel.setLocalPosition(0, 0, 0);
+  roomPanel.enabled = false;
+  connectingPanel.enabled = false;
+  errorPanel.enabled = false;
 
   const lobbyTitle = new Entity('lobby-title');
   lobbyPanel.addChild(lobbyTitle);

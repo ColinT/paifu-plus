@@ -7,6 +7,7 @@ import {
   RESOLUTION_AUTO,
   TouchDevice,
 } from 'playcanvas';
+import { createLobbyRoomUiCamera } from './create-lobby-room-ui-camera.js';
 import { createLobbyRoomScreenUi } from './create-lobby-room-screen-ui.js';
 import type { LobbyRoomSceneHandlers } from './lobby-room-scene-handlers.js';
 import type { LobbyRoomViewModel } from './lobby-room-view-model.js';
@@ -35,6 +36,7 @@ export function createLobbyRoomScene(options: LobbyRoomSceneOptions): LobbyRoomS
   app.setCanvasResolution(RESOLUTION_AUTO);
   app.start();
 
+  createLobbyRoomUiCamera(app);
   const screenUi = createLobbyRoomScreenUi(app, options.handlers);
 
   const keyDownHandler = (event: KeyboardEvent): void => {
