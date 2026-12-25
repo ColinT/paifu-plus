@@ -33,7 +33,26 @@ import {
   SCREEN_UI_REFERENCE_HEIGHT_PX,
   SCREEN_UI_REFERENCE_WIDTH_PX,
   SCREEN_UI_TEXT_COLOR_HEX,
+  SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+  SCREEN_UI_JOIN_FIELD_WIDTH_PX,
+  SCREEN_UI_LOBBY_PANEL_HEIGHT_PX,
+  SCREEN_UI_LOBBY_PANEL_WIDTH_PX,
+  SCREEN_UI_NUMPAD_CELL_HEIGHT_PX,
+  SCREEN_UI_NUMPAD_CELL_WIDTH_PX,
+  SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
 } from '../screen-ui/screen-ui-dimensions.js';
+import {
+  getLobbyNumpadButtonPosition,
+  getLobbyRulesetButtonPosition,
+  LOBBY_ACTION_COLUMN_X_PX,
+  LOBBY_RULESET_COLUMN_X_PX,
+  LOBBY_CREATE_ROOM_Y_PX,
+  LOBBY_ERROR_Y_PX,
+  LOBBY_JOIN_FIELD_Y_PX,
+  LOBBY_JOIN_ROOM_Y_PX,
+  LOBBY_RULESET_HEADER_Y_PX,
+  LOBBY_TITLE_Y_PX,
+} from './lobby-room-lobby-layout.js';
 import {
   getJoinRoomIdAfterBackspace,
   getJoinRoomIdAfterClear,
@@ -114,17 +133,21 @@ function setButtonTexture(
   slot: ScreenButtonSlot,
   label: string,
   backgroundHex: string,
+  widthPx: number,
+  heightPx: number,
 ): void {
-  const { texture, widthPx, heightPx } = createScreenLabelTexture(graphicsDevice, {
+  const { texture } = createScreenLabelTexture(graphicsDevice, {
     label,
     style: ScreenLabelTextureStyle.Button,
-    maxWidthPx: 320,
+    maxWidthPx: widthPx,
     textColorHex: SCREEN_UI_TEXT_COLOR_HEX,
     backgroundColorHex: backgroundHex,
+    fixedWidthPx: widthPx,
+    fixedHeightPx: heightPx,
   });
   slot.element.texture = texture;
-  slot.element.width = Math.max(SCREEN_UI_BUTTON_MIN_WIDTH_PX, widthPx);
-  slot.element.height = Math.max(SCREEN_UI_BUTTON_HEIGHT_PX, heightPx);
+  slot.element.width = widthPx;
+  slot.element.height = heightPx;
 }
 
 function createScreenButton(
@@ -132,6 +155,8 @@ function createScreenButton(
   graphicsDevice: GraphicsDevice,
   name: string,
   position: Vec3,
+  widthPx: number,
+  heightPx: number,
 ): ScreenButtonSlot {
   const entity = new Entity(name);
   entity.setLocalPosition(position);
@@ -139,8 +164,8 @@ function createScreenButton(
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
     pivot: new Vec2(0.5, 0.5),
-    width: SCREEN_UI_BUTTON_MIN_WIDTH_PX,
-    height: SCREEN_UI_BUTTON_HEIGHT_PX,
+    width: widthPx,
+    height: heightPx,
     fitMode: FITMODE_STRETCH,
     color: Color.WHITE,
     useInput: true,
@@ -156,13 +181,20 @@ function createScreenButton(
     isEnabled: true,
     onClick: undefined,
   };
-  setButtonTexture(graphicsDevice, slot, name, SCREEN_UI_BUTTON_COLOR_HEX);
+  setButtonTexture(graphicsDevice, slot, name, SCREEN_UI_BUTTON_COLOR_HEX, widthPx, heightPx);
   element.on(ElementComponent.EVENT_MOUSEENTER, () => {
     if (!slot.isEnabled || slot.onClick === undefined) {
       return;
     }
     const label = slot.entity.name;
-    setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_HOVER_COLOR_HEX);
+    setButtonTexture(
+      graphicsDevice,
+      slot,
+      label,
+      SCREEN_UI_BUTTON_HOVER_COLOR_HEX,
+      widthPx,
+      heightPx,
+    );
   });
   element.on(ElementComponent.EVENT_MOUSELEAVE, () => {
     if (!slot.isEnabled) {
@@ -171,7 +203,7 @@ function createScreenButton(
     const label = slot.entity.name;
     const backgroundHex =
       slot.onClick === undefined ? SCREEN_UI_BUTTON_DISABLED_COLOR_HEX : SCREEN_UI_BUTTON_COLOR_HEX;
-    setButtonTexture(graphicsDevice, slot, label, backgroundHex);
+    setButtonTexture(graphicsDevice, slot, label, backgroundHex, widthPx, heightPx);
   });
   element.on(ElementComponent.EVENT_CLICK, () => {
     if (!slot.isEnabled || slot.onClick === undefined) {
@@ -232,7 +264,13 @@ export function createLobbyRoomScreenUi(
   screenRoot.addChild(background);
   setElementSolidTexture(graphicsDevice, background, SCREEN_UI_BACKGROUND_COLOR_HEX);
 
-  const lobbyPanel = createPanelBackground(screenRoot, graphicsDevice, 'lobby-panel', 720, 620);
+  const lobbyPanel = createPanelBackground(
+    screenRoot,
+    graphicsDevice,
+    'lobby-panel',
+    SCREEN_UI_LOBBY_PANEL_WIDTH_PX,
+    SCREEN_UI_LOBBY_PANEL_HEIGHT_PX,
+  );
   lobbyPanel.setLocalPosition(0, 0, 0);
   const roomPanel = createPanelBackground(screenRoot, graphicsDevice, 'room-panel', 820, 640);
   roomPanel.setLocalPosition(0, 0, 0);
@@ -252,7 +290,7 @@ export function createLobbyRoomScreenUi(
 
   const lobbyTitle = new Entity('lobby-title');
   lobbyPanel.addChild(lobbyTitle);
-  lobbyTitle.setLocalPosition(0, 250, 0);
+  lobbyTitle.setLocalPosition(0, LOBBY_TITLE_Y_PX, 0);
   lobbyTitle.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
@@ -262,9 +300,21 @@ export function createLobbyRoomScreenUi(
     useInput: false,
   });
 
+  const rulesetHeader = new Entity('ruleset-header');
+  lobbyPanel.addChild(rulesetHeader);
+  rulesetHeader.setLocalPosition(LOBBY_RULESET_COLUMN_X_PX, LOBBY_RULESET_HEADER_Y_PX, 0);
+  rulesetHeader.addComponent(PlayCanvasEntityComponentName.Element, {
+    type: ELEMENTTYPE_IMAGE,
+    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
+    pivot: new Vec2(0.5, 0.5),
+    width: SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
+    height: 32,
+    useInput: false,
+  });
+
   const lobbyErrorText = new Entity('lobby-error');
   lobbyPanel.addChild(lobbyErrorText);
-  lobbyErrorText.setLocalPosition(0, -270, 0);
+  lobbyErrorText.setLocalPosition(0, LOBBY_ERROR_Y_PX, 0);
   lobbyErrorText.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
@@ -274,25 +324,33 @@ export function createLobbyRoomScreenUi(
     useInput: false,
   });
 
-  const rulesetGroup = new Entity('ruleset-group');
-  lobbyPanel.addChild(rulesetGroup);
-  rulesetGroup.setLocalPosition(-200, 120, 0);
   const rulesetButtons: ScreenButtonSlot[] = [];
 
   const createRoomButton = createScreenButton(
     lobbyPanel,
     graphicsDevice,
     'Create room',
-    new Vec3(200, 180, 0),
+    new Vec3(LOBBY_ACTION_COLUMN_X_PX, LOBBY_CREATE_ROOM_Y_PX, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
   const joinRoomButton = createScreenButton(
     lobbyPanel,
     graphicsDevice,
     'Join room',
-    new Vec3(200, -60, 0),
+    new Vec3(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_ROOM_Y_PX, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
 
-  const joinField = createScreenButton(lobbyPanel, graphicsDevice, '00000', new Vec3(200, 40, 0));
+  const joinField = createScreenButton(
+    lobbyPanel,
+    graphicsDevice,
+    'Room number',
+    new Vec3(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_FIELD_Y_PX, 0),
+    SCREEN_UI_JOIN_FIELD_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
+  );
   joinField.onClick = () => {
     isJoinFieldFocused = !isJoinFieldFocused;
     handlers.onJoinFieldFocusChange(isJoinFieldFocused);
@@ -301,21 +359,15 @@ export function createLobbyRoomScreenUi(
 
   const numpadButtons: ScreenButtonSlot[] = [];
   const numpadLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clr', '0', 'Bksp'];
-  const numpadStartX = 200;
-  const numpadStartY = -120;
   for (let index = 0; index < numpadLayout.length; index += 1) {
-    const column = index % 3;
-    const row = Math.floor(index / 3);
     const digitLabel = numpadLayout[index]!;
     const button = createScreenButton(
       lobbyPanel,
       graphicsDevice,
       digitLabel,
-      new Vec3(
-        numpadStartX + (column - 1) * (SCREEN_UI_BUTTON_MIN_WIDTH_PX + SCREEN_UI_BUTTON_GAP_PX),
-        numpadStartY - row * (SCREEN_UI_BUTTON_HEIGHT_PX + SCREEN_UI_BUTTON_GAP_PX),
-        0,
-      ),
+      getLobbyNumpadButtonPosition(index),
+      SCREEN_UI_NUMPAD_CELL_WIDTH_PX,
+      SCREEN_UI_NUMPAD_CELL_HEIGHT_PX,
     );
     numpadButtons.push(button);
   }
@@ -377,6 +429,8 @@ export function createLobbyRoomScreenUi(
       graphicsDevice,
       'Seat action',
       new Vec3(260, rowY, 0),
+      SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+      SCREEN_UI_BUTTON_HEIGHT_PX,
     );
     seatActionButtons.push(actionButton);
   }
@@ -386,24 +440,32 @@ export function createLobbyRoomScreenUi(
     graphicsDevice,
     'Ready',
     new Vec3(-180, -250, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
   const cancelReadyButton = createScreenButton(
     roomPanel,
     graphicsDevice,
     'Cancel ready',
     new Vec3(-180, -250, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
   const startHandButton = createScreenButton(
     roomPanel,
     graphicsDevice,
     'Start hand',
     new Vec3(20, -250, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
   const leaveRoomButton = createScreenButton(
     roomPanel,
     graphicsDevice,
     'Leave room',
     new Vec3(240, -250, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
 
   const connectingText = new Entity('connecting-text');
@@ -433,6 +495,8 @@ export function createLobbyRoomScreenUi(
     graphicsDevice,
     'Back to lobby',
     new Vec3(0, -60, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
   );
   backToLobbyButton.onClick = () => {
     handlers.onNavigateLobby();
@@ -447,7 +511,14 @@ export function createLobbyRoomScreenUi(
       ? SCREEN_UI_BUTTON_SELECTED_COLOR_HEX
       : SCREEN_UI_JOIN_FIELD_BORDER_HEX;
     joinField.entity.name = displayLabel;
-    setButtonTexture(graphicsDevice, joinField, displayLabel, borderHex);
+    setButtonTexture(
+      graphicsDevice,
+      joinField,
+      displayLabel,
+      borderHex,
+      SCREEN_UI_JOIN_FIELD_WIDTH_PX,
+      SCREEN_UI_BUTTON_HEIGHT_PX,
+    );
   }
 
   function applyJoinRoomId(nextJoinRoomId: string): void {
@@ -497,10 +568,24 @@ export function createLobbyRoomScreenUi(
     slot.entity.enabled = isEnabled;
     if (!isEnabled) {
       slot.onClick = undefined;
-      setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_DISABLED_COLOR_HEX);
+      setButtonTexture(
+        graphicsDevice,
+        slot,
+        label,
+        SCREEN_UI_BUTTON_DISABLED_COLOR_HEX,
+        slot.element.width,
+        slot.element.height,
+      );
       return;
     }
-    setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_COLOR_HEX);
+    setButtonTexture(
+      graphicsDevice,
+      slot,
+      label,
+      SCREEN_UI_BUTTON_COLOR_HEX,
+      slot.element.width,
+      slot.element.height,
+    );
   }
 
   function hostActionLabel(kind: LobbyRoomSeatHostActionKind): string | undefined {
@@ -528,6 +613,14 @@ export function createLobbyRoomScreenUi(
 
     if (viewModel.kind === LobbyRoomScreenKind.Lobby) {
       setTextEntityTexture(
+        rulesetHeader,
+        graphicsDevice,
+        'Ruleset',
+        ScreenLabelTextureStyle.Muted,
+        SCREEN_UI_MUTED_TEXT_COLOR_HEX,
+        SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
+      );
+      setTextEntityTexture(
         lobbyTitle,
         graphicsDevice,
         'Lobby',
@@ -541,10 +634,12 @@ export function createLobbyRoomScreenUi(
       while (rulesetButtons.length < viewModel.rulesetOptions.length) {
         const optionIndex = rulesetButtons.length;
         const rulesetButton = createScreenButton(
-          rulesetGroup,
+          lobbyPanel,
           graphicsDevice,
           `Ruleset ${optionIndex}`,
-          new Vec3(0, -optionIndex * (SCREEN_UI_BUTTON_HEIGHT_PX + 8), 0),
+          getLobbyRulesetButtonPosition(optionIndex),
+          SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
+          SCREEN_UI_BUTTON_HEIGHT_PX,
         );
         rulesetButtons.push(rulesetButton);
       }
@@ -560,7 +655,14 @@ export function createLobbyRoomScreenUi(
         const backgroundHex = option.isSelected
           ? SCREEN_UI_BUTTON_SELECTED_COLOR_HEX
           : SCREEN_UI_BUTTON_COLOR_HEX;
-        setButtonTexture(graphicsDevice, button, option.displayName, backgroundHex);
+        setButtonTexture(
+          graphicsDevice,
+          button,
+          option.displayName,
+          backgroundHex,
+          SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
+          SCREEN_UI_BUTTON_HEIGHT_PX,
+        );
         button.isEnabled = !viewModel.isBusy;
         const rulesetWireId = option.rulesetWireId;
         button.onClick = viewModel.isBusy
@@ -677,7 +779,14 @@ export function createLobbyRoomScreenUi(
         }
         actionButton.entity.enabled = true;
         actionButton.entity.name = actionLabel;
-        setButtonTexture(graphicsDevice, actionButton, actionLabel, SCREEN_UI_BUTTON_COLOR_HEX);
+        setButtonTexture(
+          graphicsDevice,
+          actionButton,
+          actionLabel,
+          SCREEN_UI_BUTTON_COLOR_HEX,
+          SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+          SCREEN_UI_BUTTON_HEIGHT_PX,
+        );
         actionButton.isEnabled = true;
         const wireSeatIndex = row.wireSeatIndex;
         const hostActionKind = row.hostActionKind;

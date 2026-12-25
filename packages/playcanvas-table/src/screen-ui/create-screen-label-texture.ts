@@ -23,6 +23,8 @@ export type ScreenLabelTextureOptions = {
   readonly maxWidthPx: number;
   readonly textColorHex: string;
   readonly backgroundColorHex?: string;
+  readonly fixedWidthPx?: number;
+  readonly fixedHeightPx?: number;
 };
 
 function getFontSizeForStyle(style: ScreenLabelTextureStyle): number {
@@ -64,7 +66,7 @@ export function createScreenLabelTexture(
   options: ScreenLabelTextureOptions,
 ): { readonly texture: Texture; readonly widthPx: number; readonly heightPx: number } {
   const canvas = document.createElement('canvas');
-  const heightPx = SCREEN_LABEL_TEXTURE_HEIGHT_PX;
+  const heightPx = options.fixedHeightPx ?? SCREEN_LABEL_TEXTURE_HEIGHT_PX;
   canvas.height = heightPx;
   const context = canvas.getContext('2d');
   if (context === null) {
@@ -74,8 +76,11 @@ export function createScreenLabelTexture(
   const fontSize = getFontSizeForStyle(options.style);
   const fontWeight = getFontWeightForStyle(options.style);
   context.font = `${fontWeight} ${fontSize}px ${SCREEN_UI_FONT_FAMILY}`;
-  const measuredWidth = Math.ceil(context.measureText(options.label).width) + 24;
-  const widthPx = Math.min(options.maxWidthPx, Math.max(48, measuredWidth));
+  let widthPx = options.fixedWidthPx;
+  if (widthPx === undefined) {
+    const measuredWidth = Math.ceil(context.measureText(options.label).width) + 24;
+    widthPx = Math.min(options.maxWidthPx, Math.max(48, measuredWidth));
+  }
   canvas.width = widthPx;
 
   context.font = `${fontWeight} ${fontSize}px ${SCREEN_UI_FONT_FAMILY}`;
