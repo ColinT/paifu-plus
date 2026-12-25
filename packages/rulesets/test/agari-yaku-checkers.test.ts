@@ -3,10 +3,10 @@ import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration, Yaku } from '@paif
 import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { getAgariInterpretations } from '../src/riichi/agari/get-agari-interpretations.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 import { createAgariYakuContext } from '../src/riichi/yaku/agari-yaku-context.js';
 import { AgariWinSituation } from '../src/riichi/agari/agari-win-situation.js';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { getYakuLinesForHighestHanAgariInterpretation } from '../src/riichi/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
 function eastPlayer(
@@ -40,21 +40,17 @@ function yakuForWinningHand(
   } = {},
 ) {
   const context = createAgariYakuContext(player, winCompletion, testOptions);
-  const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
+  const interpretations = getAgariInterpretations(kyokuGameRuleset, context);
   if (interpretations.length === 0) {
     return [];
   }
   return [
-    ...getYakuLinesForHighestHanAgariInterpretation(
-      drawDiscardDemoRuleset,
-      context,
-      interpretations,
-    ),
+    ...getYakuLinesForHighestHanAgariInterpretation(kyokuGameRuleset, context, interpretations),
   ];
 }
 
 describe('agari yaku checkers', () => {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
 
   it('detects all simples and closed tsumo on a closed simple hand', () => {
     const concealed = sortHand(catalog, [

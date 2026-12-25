@@ -11,18 +11,18 @@ import type { RegisteredMatchRuleset } from '../registered-match-ruleset.js';
 import type { AgariYakuDefinition } from '@paifu/riichi-core';
 import { getStandardRiichiAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari/agari-tile-sets.js';
-import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './ladder-agari-yaku-definitions.js';
-import { getDrawDiscardGameActionMeldTiles } from './game-action-meld-tiles.js';
-import { getDrawDiscardSnapshotMeldForViewer } from './snapshot-meld.js';
-import { drawDiscardMatchEngine } from './match-engine.js';
+import { LADDER_AGARI_YAKU_DEFINITIONS } from './ladder-agari-yaku-definitions.js';
+import { getRiichiGameActionMeldTiles } from './game-action-meld-tiles.js';
+import { getRiichiSnapshotMeldForViewer } from './snapshot-meld.js';
+import { riichiMatchEngine } from './match-engine.js';
 import { LADDER_YONMA_OPEN_CALL_POLICY } from './open-call-policy.js';
 import {
-  DRAW_DISCARD_DEMO_WALL_POLICY,
+  LADDER_YONMA_WALL_POLICY,
   isStandardRiichiKanDoraIndicatorRevealedForKan,
 } from './wall-policy.js';
-import { DRAW_DISCARD_CHI_SEQUENCE_TRIPLES } from './chi-sequence-triple.js';
+import { LADDER_YONMA_CHI_SEQUENCE_TRIPLES } from './chi-sequence-triple.js';
 import { getLadderYonmaAkaDoraHan } from './scoring/get-ladder-yonma-aka-dora-han.js';
-import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
+import { ladderYonmaTileset } from './yonma-ladder-catalog.js';
 import { isAllOccupiedAndReady, type LobbySeatSnapshot } from '../lobby-ruleset.js';
 
 const LADDER_YONMA_NORMAL_HAND_SIZE = 14;
@@ -39,7 +39,7 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
   const ruleset: RegisteredMatchRuleset = {
     id: options.id,
     displayName: options.displayName,
-    tileset: ladderYonmaDrawDiscardTileset(),
+    tileset: ladderYonmaTileset(),
     seatCount: 4,
     normalHandSize: LADDER_YONMA_NORMAL_HAND_SIZE,
     diceCount: 2,
@@ -48,21 +48,21 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
     riichiInPlayDiscardMode: RiichiInPlayDiscardMode.AutomaticTsumogiri,
     openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
     cpuMoveDelayMilliseconds: options.cpuMoveDelayMilliseconds,
-    wallPolicy: DRAW_DISCARD_DEMO_WALL_POLICY,
+    wallPolicy: LADDER_YONMA_WALL_POLICY,
     isKanDoraIndicatorRevealedForKan: isStandardRiichiKanDoraIndicatorRevealedForKan,
-    matchEngine: drawDiscardMatchEngine,
+    matchEngine: riichiMatchEngine,
     chiitoitsuMode: ChiitoitsuMode.Standard,
     kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
     getAgariCanonicalTileId: getStandardRiichiAgariCanonicalTileId,
     getAkaDoraHan: getLadderYonmaAkaDoraHan,
-    chiSequences: DRAW_DISCARD_CHI_SEQUENCE_TRIPLES,
-    agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS as readonly AgariYakuDefinition[],
+    chiSequences: LADDER_YONMA_CHI_SEQUENCE_TRIPLES,
+    agariYakuDefinitions: LADDER_AGARI_YAKU_DEFINITIONS as readonly AgariYakuDefinition[],
     getEndKyokuMatchContinuation: options.getEndKyokuMatchContinuation,
     getCompleteHandSizeForMelds(melds) {
       return getStandardKanCompleteHandSizeForMelds(LADDER_YONMA_NORMAL_HAND_SIZE, melds);
     },
     getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
-      return getDrawDiscardGameActionMeldTiles(
+      return getRiichiGameActionMeldTiles(
         ruleset.tileset.catalog,
         action,
         candidateTiles,
@@ -77,7 +77,7 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
       );
     },
     getSnapshotMeldForViewer(meld, meldOwnerOriginalSeat, viewerOriginalSeat) {
-      return getDrawDiscardSnapshotMeldForViewer(
+      return getRiichiSnapshotMeldForViewer(
         ruleset.tileset.catalog,
         meld,
         meldOwnerOriginalSeat,

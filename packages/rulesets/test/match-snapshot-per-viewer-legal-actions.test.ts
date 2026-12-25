@@ -7,8 +7,8 @@ import {
   MatchSeatBindingKind,
   OriginalSeat,
 } from '@paifu/riichi-core';
-import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
-import { drawDiscardDemoGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 function getLegalActionKindsForViewer(
   viewerOriginalSeat: OriginalSeat,
@@ -20,13 +20,13 @@ function getLegalActionKindsForViewer(
     displayName: 'Player',
   }));
   const snapshot = buildMatchSnapshotFromRecord(
-    drawDiscardDemoGameRuleset.id,
+    kyokuGameRuleset.id,
     1,
     MatchGamePhase.InHand,
     seatBindings,
     record,
     viewerOriginalSeat,
-    drawDiscardDemoGameRuleset,
+    kyokuGameRuleset,
   );
   expect(snapshot.hand.kind).toBe(MatchSnapshotHandKind.Shown);
   if (snapshot.hand.kind !== MatchSnapshotHandKind.Shown) {
@@ -37,13 +37,13 @@ function getLegalActionKindsForViewer(
 
 describe('match snapshot legalActions', () => {
   it('includes self-kan only on the acting seat viewer snapshot', () => {
-    const started = drawDiscardMatchEngine.startMatch(
+    const started = riichiMatchEngine.startMatch(
       {
         seed: 'legal-actions-viewer-test',
         opponentTedashiAnimationSeed: 'legal-actions-viewer-tedashi',
         startingScores: new Map(),
       },
-      drawDiscardDemoGameRuleset,
+      kyokuGameRuleset,
     );
     const dealEvent = started.events[0]!;
     const record = {

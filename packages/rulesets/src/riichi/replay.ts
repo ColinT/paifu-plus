@@ -37,14 +37,8 @@ import {
   type TileId,
 } from '@paifu/riichi-core';
 import { createWallFromDealEvent } from './wall.js';
-import {
-  applyDoraRevealedEvent,
-  drawKanReplacementTileForKyokuState,
-} from './kan-wall-effects.js';
-import {
-  getDeadWallTileCountForRuleset,
-  withWallAndDeadWallSynced,
-} from './wall-state.js';
+import { applyDoraRevealedEvent, drawKanReplacementTileForKyokuState } from './kan-wall-effects.js';
+import { getDeadWallTileCountForRuleset, withWallAndDeadWallSynced } from './wall-state.js';
 import {
   applyClaimWindowCall,
   getLegalClaimWindowActions,
@@ -332,7 +326,7 @@ function applyPlayerActionToState(
   throw new Error(`unsupported action ${action.kind as string}`);
 }
 
-export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRuleset): KyokuState {
+export function replayRiichiKyoku(record: MatchRecord, ruleset: MatchRuleset): KyokuState {
   const deal = latestDealEvent(record.kyokuLog);
   if (!deal) {
     throw new Error('kyoku log missing deal');
@@ -402,7 +396,7 @@ export function getLegalDiscardActions(
   return actions;
 }
 
-function getLegalRiichiActions(
+function getLegalRiichiDeclarationActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
   ruleset: MatchRuleset,
@@ -472,7 +466,7 @@ function getLegalTsumoAction(
   return [{ kind: GameActionKind.Tsumo }];
 }
 
-export function getLegalDrawDiscardActions(
+export function getLegalRiichiActions(
   state: KyokuState,
   originalSeat: OriginalSeat,
   ruleset: MatchRuleset,
@@ -482,7 +476,7 @@ export function getLegalDrawDiscardActions(
     return [
       ...getLegalTsumoAction(state, originalSeat, ruleset),
       ...discardActions,
-      ...getLegalRiichiActions(state, originalSeat, ruleset),
+      ...getLegalRiichiDeclarationActions(state, originalSeat, ruleset),
       ...getLegalSelfKanActions(state, originalSeat),
     ];
   }

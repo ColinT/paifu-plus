@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { getPairs } from '../src/riichi/agari/get-pairs.js';
 import { HandTileExposure } from '../src/riichi/agari/hand-tile.js';
 
@@ -10,7 +10,7 @@ function closed(tileId: TileId) {
 
 describe('getPairs', () => {
   it('folds red five into plain five for one pair', () => {
-    const pairs = getPairs([closed(TileId.Man5), closed(TileId.Man5Red)], drawDiscardDemoRuleset);
+    const pairs = getPairs([closed(TileId.Man5), closed(TileId.Man5Red)], kyokuGameRuleset);
     expect(pairs).toEqual([{ tileId: TileId.Man5 }]);
   });
 
@@ -31,7 +31,7 @@ describe('getPairs', () => {
     ].map((tileId) => closed(tileId));
     const pairs = getPairs(
       [...kokushiSingles, closed(TileId.HonorChun), closed(TileId.HonorChun)],
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     expect(pairs).toEqual([{ tileId: TileId.HonorChun }]);
   });

@@ -3,7 +3,7 @@ import type { KyokuState, OriginalSeat, PlayerState, TileId } from '@paifu/riich
 import type { AgariYakuWinCompletion } from '../agari/agari-yaku-context.js';
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { MatchRuleset } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../kyoku-ruleset.js';
 import { createAgariYakuContext } from './agari-yaku-context.js';
 import {
   getYakuLinesForBestScoredAgariInterpretation,
@@ -37,7 +37,7 @@ export function getAgariYakuLinesForKyoku(
 export function getAgariYakuLines(
   player: PlayerState,
   winCompletion: AgariYakuWinCompletion,
-  ruleset: MatchRuleset = drawDiscardDemoRuleset,
+  ruleset: MatchRuleset = kyokuGameRuleset,
 ): readonly HandEndYakuLine[] {
   const context = createAgariYakuContext(player, winCompletion);
   const interpretations = getAgariInterpretations(ruleset, context);

@@ -9,14 +9,14 @@ import {
   type MatchContext,
 } from '@paifu/riichi-core';
 import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
-import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
-import { generateDrawDiscardDealForMatch } from '../src/riichi/generate-deal-for-match.js';
-import { drawDiscardTonpuEastRuleset } from '../src/riichi/tonpu-ruleset.js';
+import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { generateRiichiDealForMatch } from '../src/riichi/generate-deal-for-match.js';
+import { tonpuGameRuleset } from '../src/riichi/tonpu-ruleset.js';
 import {
   getFirstPlaceOriginalSeatForMatchEnd,
   getTonpuMatchProgressAfterHandEnd,
 } from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
-import { replayDrawDiscardKyoku } from '../src/riichi/replay.js';
+import { replayRiichiKyoku } from '../src/riichi/replay.js';
 
 function createEndedKyokuStub(options: {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -25,8 +25,8 @@ function createEndedKyokuStub(options: {
   readonly riichiSticks: number;
 }): KyokuState {
   return {
-    tileCatalog: drawDiscardTonpuEastRuleset.tileset.catalog,
-    chiitoitsuMode: drawDiscardTonpuEastRuleset.chiitoitsuMode,
+    tileCatalog: tonpuGameRuleset.tileset.catalog,
+    chiitoitsuMode: tonpuGameRuleset.chiitoitsuMode,
     round: options.round,
     honba: options.honba,
     riichiSticks: options.riichiSticks,
@@ -83,7 +83,7 @@ const ronHandEnd = (winner: OriginalSeat, loser: OriginalSeat): HandEndSummary =
   kind: HandEndKind.Ron,
   winner,
   loser,
-  winningTileId: drawDiscardTonpuEastRuleset.tileset.catalog[0]!,
+  winningTileId: tonpuGameRuleset.tileset.catalog[0]!,
   scoreDeltas: [0, 0, 2000, -2000],
   payments: [],
   han: 1,
@@ -271,7 +271,7 @@ describe('tonpu match progression', () => {
   });
 
   it('replays only events after the latest deal in a multi-deal log', () => {
-    const engine = drawDiscardMatchEngine;
+    const engine = riichiMatchEngine;
     const startingScores = new Map([
       [OriginalSeat.East, 25_000],
       [OriginalSeat.South, 25_000],
@@ -284,7 +284,7 @@ describe('tonpu match progression', () => {
         opponentTedashiAnimationSeed: 'multi-deal-tedashi',
         startingScores,
       },
-      drawDiscardTonpuEastRuleset,
+      tonpuGameRuleset,
     );
     const firstDeal = started.events[0]!;
     if (firstDeal.kind !== KyokuEventKind.Deal) {
@@ -301,17 +301,13 @@ describe('tonpu match progression', () => {
       honba: 0,
       riichiSticks: 0,
     };
-    const secondDeal = generateDrawDiscardDealForMatch(
-      drawDiscardTonpuEastRuleset,
-      matchAfterFirst,
-      {
-        dealerOriginalSeat: OriginalSeat.South,
-        roundIndex: 1,
-        honba: 0,
-        riichiSticks: 0,
-        dealSeed: `${matchAfterFirst.seed}:kyoku:1:0`,
-      },
-    );
+    const secondDeal = generateRiichiDealForMatch(tonpuGameRuleset, matchAfterFirst, {
+      dealerOriginalSeat: OriginalSeat.South,
+      roundIndex: 1,
+      honba: 0,
+      riichiSticks: 0,
+      dealSeed: `${matchAfterFirst.seed}:kyoku:1:0`,
+    });
 
     const record = {
       ...started.record,
@@ -332,7 +328,7 @@ describe('tonpu match progression', () => {
       ],
     };
 
-    const state = replayDrawDiscardKyoku(record, drawDiscardTonpuEastRuleset);
+    const state = replayRiichiKyoku(record, tonpuGameRuleset);
     expect(state.round).toBe(1);
     expect(state.dealerOriginalSeat).toBe(OriginalSeat.South);
     expect(state.phase).toBe(KyokuTurnPhase.Discard);

@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { getAkaDoraHanForHandTileIds } from '../src/riichi/scoring/get-dora-han.js';
 import { LADDER_YONMA_RED_TILE_IDS } from '../src/riichi/yonma-ladder-catalog.js';
 
-describe('drawDiscardDemoRuleset.getAkaDoraHan', () => {
+describe('kyokuGameRuleset.getAkaDoraHan', () => {
   it('counts ladder red fives in the winning hand', () => {
-    expect(
-      drawDiscardDemoRuleset.getAkaDoraHan([TileId.Pin5Red, TileId.Pin5, TileId.Man5Red]),
-    ).toBe(2);
+    expect(kyokuGameRuleset.getAkaDoraHan([TileId.Pin5Red, TileId.Pin5, TileId.Man5Red])).toBe(2);
   });
 });
 

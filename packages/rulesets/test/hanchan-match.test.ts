@@ -6,7 +6,7 @@ import {
   type KyokuState,
   type MatchContext,
 } from '@paifu/riichi-core';
-import { drawDiscardHanchanYonmaRuleset } from '../src/riichi/hanchan-ruleset.js';
+import { hanchanGameRuleset } from '../src/riichi/hanchan-ruleset.js';
 import { getHanchanMatchProgressAfterHandEnd } from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
 
 function createEndedKyokuStub(options: {
@@ -16,8 +16,8 @@ function createEndedKyokuStub(options: {
   readonly riichiSticks: number;
 }): KyokuState {
   return {
-    tileCatalog: drawDiscardHanchanYonmaRuleset.tileset.catalog,
-    chiitoitsuMode: drawDiscardHanchanYonmaRuleset.chiitoitsuMode,
+    tileCatalog: hanchanGameRuleset.tileset.catalog,
+    chiitoitsuMode: hanchanGameRuleset.chiitoitsuMode,
     round: options.round,
     honba: options.honba,
     riichiSticks: options.riichiSticks,
@@ -74,7 +74,7 @@ const ronHandEnd = (winner: OriginalSeat, loser: OriginalSeat): HandEndSummary =
   kind: HandEndKind.Ron,
   winner,
   loser,
-  winningTileId: drawDiscardHanchanYonmaRuleset.tileset.catalog[0]!,
+  winningTileId: hanchanGameRuleset.tileset.catalog[0]!,
   scoreDeltas: [0, 0, 2000, -2000],
   payments: [],
   han: 1,

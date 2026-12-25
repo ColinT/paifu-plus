@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HandEndKind, OriginalSeat, type HandEnd } from '@paifu/game-protocol';
-import { drawDiscardDemoRuleset } from '@paifu/rulesets';
+import { kyokuGameRuleset } from '@paifu/rulesets';
 import { getHandEndAgariScoringSteps } from './get-hand-end-agari-scoring-steps.js';
 
 const dealer = OriginalSeat.East;
@@ -48,12 +48,7 @@ describe('getHandEndAgariScoringSteps', () => {
       ],
     };
 
-    const steps = getHandEndAgariScoringSteps(
-      handEnd,
-      dealer,
-      [],
-      drawDiscardDemoRuleset.seatCount,
-    );
+    const steps = getHandEndAgariScoringSteps(handEnd, dealer, [], kyokuGameRuleset.seatCount);
     expect(steps.map((step) => step.winner)).toEqual([
       OriginalSeat.South,
       OriginalSeat.West,

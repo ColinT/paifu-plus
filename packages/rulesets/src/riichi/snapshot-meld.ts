@@ -34,7 +34,7 @@ function getSnapshotMeldedTileAlwaysShown(tile: PlayerMeldedTile): MeldedTile {
   };
 }
 
-function getDrawDiscardSnapshotAnkanForViewer(
+function getRiichiSnapshotAnkanForViewer(
   catalog: TileCatalog,
   meld: PlayerOpenMeld,
   meldOwnerOriginalSeat: OriginalSeat,
@@ -64,16 +64,16 @@ function getDrawDiscardSnapshotAnkanForViewer(
 /**
  * Standard riichi visibility for open melds on {@link match_snapshot}: open calls are fully
  * public; ankan hides the two outer tiles (by catalog sort) from non-owners — same convention as
- * {@link getDrawDiscardGameActionMeldTiles}.
+ * {@link getRiichiGameActionMeldTiles}.
  */
-export function getDrawDiscardSnapshotMeldForViewer(
+export function getRiichiSnapshotMeldForViewer(
   catalog: TileCatalog,
   meld: PlayerOpenMeld,
   meldOwnerOriginalSeat: OriginalSeat,
   viewerOriginalSeat: OriginalSeat | null,
 ): Meld {
   if (meld.kind === MeldKind.Ankan) {
-    return getDrawDiscardSnapshotAnkanForViewer(
+    return getRiichiSnapshotAnkanForViewer(
       catalog,
       meld,
       meldOwnerOriginalSeat,

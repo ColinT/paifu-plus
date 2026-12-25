@@ -1,5 +1,5 @@
 import type { TileId } from '@paifu/tiles';
-import type { DrawDiscardChiSequenceTriple } from '../chi-sequence-triple.js';
+import type { ChiSequenceTriple } from '@paifu/riichi-core';
 import type { MatchRuleset } from '@paifu/riichi-core';
 import type { HandTile } from './hand-tile.js';
 import {
@@ -19,7 +19,7 @@ function getTileCounts(tileIds: readonly TileId[]): Map<TileId, number> {
 
 function getTileCountsAfterRemovingSequenceTriple(
   counts: Map<TileId, number>,
-  sequence: DrawDiscardChiSequenceTriple,
+  sequence: ChiSequenceTriple,
 ): Map<TileId, number> | null {
   const nextCounts = new Map(counts);
   for (const tileId of sequence) {
@@ -61,33 +61,33 @@ function isPairRemainderTileCounts(counts: Map<TileId, number>): boolean {
   return totalTileCount === 2 && pairTileId !== null;
 }
 
-function getSequenceTripleKey(sequence: DrawDiscardChiSequenceTriple): string {
+function getSequenceTripleKey(sequence: ChiSequenceTriple): string {
   return sequence.join(',');
 }
 
-function getSequenceInterpretationsKey(sequences: readonly DrawDiscardChiSequenceTriple[]): string {
+function getSequenceInterpretationsKey(sequences: readonly ChiSequenceTriple[]): string {
   return sequences.map((sequence) => getSequenceTripleKey(sequence)).join('|');
 }
 
 function getChiSequenceTriplesForNumberedSuit(
-  chiSequences: readonly DrawDiscardChiSequenceTriple[],
+  chiSequences: readonly ChiSequenceTriple[],
   suit: NumberedSuit,
-): readonly DrawDiscardChiSequenceTriple[] {
+): readonly ChiSequenceTriple[] {
   return chiSequences.filter((sequence) => isCanonicalTileIdInNumberedSuit(sequence[0], suit));
 }
 
 export function getAllUniqueSequences(
   suitedTiles: readonly TileId[],
-  chiSequences: readonly DrawDiscardChiSequenceTriple[],
-): readonly DrawDiscardChiSequenceTriple[] {
+  chiSequences: readonly ChiSequenceTriple[],
+): readonly ChiSequenceTriple[] {
   return getAllUniqueSequencesPresentInCounts(getTileCounts(suitedTiles), chiSequences);
 }
 
 function getAllUniqueSequencesPresentInCounts(
   counts: Map<TileId, number>,
-  chiSequences: readonly DrawDiscardChiSequenceTriple[],
-): readonly DrawDiscardChiSequenceTriple[] {
-  const presentSequences: DrawDiscardChiSequenceTriple[] = [];
+  chiSequences: readonly ChiSequenceTriple[],
+): readonly ChiSequenceTriple[] {
+  const presentSequences: ChiSequenceTriple[] = [];
   const seenKeys = new Set<string>();
   for (const sequence of chiSequences) {
     if (getTileCountsAfterRemovingSequenceTriple(counts, sequence) === null) {
@@ -105,8 +105,8 @@ function getAllUniqueSequencesPresentInCounts(
 
 function getSequenceInterpretationsForSuitedTileCounts(
   suitedTileCounts: Map<TileId, number>,
-  chiSequencesForSuit: readonly DrawDiscardChiSequenceTriple[],
-): readonly (readonly DrawDiscardChiSequenceTriple[])[] {
+  chiSequencesForSuit: readonly ChiSequenceTriple[],
+): readonly (readonly ChiSequenceTriple[])[] {
   if (isSequenceTripleEmpty(suitedTileCounts)) {
     return [[]];
   }
@@ -125,7 +125,7 @@ function getSequenceInterpretationsForSuitedTileCounts(
     return [];
   }
 
-  const interpretations: DrawDiscardChiSequenceTriple[][] = [];
+  const interpretations: ChiSequenceTriple[][] = [];
   const seenInterpretationKeys = new Set<string>();
 
   for (const sequence of presentSequences) {
@@ -138,7 +138,7 @@ function getSequenceInterpretationsForSuitedTileCounts(
       chiSequencesForSuit,
     );
     for (const subInterpretation of subInterpretations) {
-      const interpretation: DrawDiscardChiSequenceTriple[] = [sequence, ...subInterpretation];
+      const interpretation: ChiSequenceTriple[] = [sequence, ...subInterpretation];
       const interpretationKey = getSequenceInterpretationsKey(interpretation);
       if (seenInterpretationKeys.has(interpretationKey)) {
         continue;
@@ -152,11 +152,11 @@ function getSequenceInterpretationsForSuitedTileCounts(
 }
 
 function getCombinedSequenceInterpretationsAcrossSuits(
-  suitInterpretations: readonly (readonly (readonly DrawDiscardChiSequenceTriple[])[])[],
-): readonly (readonly DrawDiscardChiSequenceTriple[])[] {
-  let combined: (readonly DrawDiscardChiSequenceTriple[])[] = [[]];
+  suitInterpretations: readonly (readonly (readonly ChiSequenceTriple[])[])[],
+): readonly (readonly ChiSequenceTriple[])[] {
+  let combined: (readonly ChiSequenceTriple[])[] = [[]];
   for (const interpretationsForSuit of suitInterpretations) {
-    const nextCombined: DrawDiscardChiSequenceTriple[][] = [];
+    const nextCombined: ChiSequenceTriple[][] = [];
     for (const prefix of combined) {
       for (const suitInterpretation of interpretationsForSuit) {
         nextCombined.push([...prefix, ...suitInterpretation]);
@@ -168,9 +168,9 @@ function getCombinedSequenceInterpretationsAcrossSuits(
 }
 
 function getUniqueSequenceInterpretations(
-  interpretations: readonly (readonly DrawDiscardChiSequenceTriple[])[],
-): readonly (readonly DrawDiscardChiSequenceTriple[])[] {
-  const uniqueInterpretations: DrawDiscardChiSequenceTriple[][] = [];
+  interpretations: readonly (readonly ChiSequenceTriple[])[],
+): readonly (readonly ChiSequenceTriple[])[] {
+  const uniqueInterpretations: ChiSequenceTriple[][] = [];
   const seenKeys = new Set<string>();
   for (const interpretation of interpretations) {
     const key = getSequenceInterpretationsKey(interpretation);
@@ -185,10 +185,10 @@ function getUniqueSequenceInterpretations(
 
 export function getSequencesInterpretations(
   handTiles: readonly HandTile[],
-  chiSequences: readonly DrawDiscardChiSequenceTriple[],
+  chiSequences: readonly ChiSequenceTriple[],
   ruleset: MatchRuleset,
-): readonly (readonly DrawDiscardChiSequenceTriple[])[] {
-  const suitInterpretations: (readonly (readonly DrawDiscardChiSequenceTriple[])[])[] = [];
+): readonly (readonly ChiSequenceTriple[])[] {
+  const suitInterpretations: (readonly (readonly ChiSequenceTriple[])[])[] = [];
 
   for (const suit of getNumberedSuitsInOrder()) {
     const suitedTiles = getSuitedTiles(handTiles, suit, ruleset);

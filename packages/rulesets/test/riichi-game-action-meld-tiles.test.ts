@@ -7,9 +7,9 @@ import {
   getStandardCalledTileSlotIndexForSeatRelation,
   OriginalSeat,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 
-describe('getDrawDiscardGameActionMeldTiles via drawDiscardDemoRuleset', () => {
+describe('getRiichiGameActionMeldTiles via kyokuGameRuleset', () => {
   it('places the called tile in the seat-relation slot for a pon preview (toimen)', () => {
     const callerOriginalSeat = OriginalSeat.South;
     const discarderOriginalSeat = OriginalSeat.North;
@@ -18,7 +18,7 @@ describe('getDrawDiscardGameActionMeldTiles via drawDiscardDemoRuleset', () => {
       { tileId: TileId.Man5Red, isCalledTile: false },
       { tileId: TileId.Man5, isCalledTile: true },
     ];
-    const tiles = drawDiscardDemoRuleset.getGameActionMeldTiles(
+    const tiles = kyokuGameRuleset.getGameActionMeldTiles(
       { kind: GameActionKind.Pon, tileIds: [TileId.Man5, TileId.Man5Red] },
       candidateTiles,
       [],

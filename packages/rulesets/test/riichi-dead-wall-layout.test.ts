@@ -9,11 +9,10 @@ import {
   getWallStackTilePositionForRiichiDeadWallSlot,
   RiichiDeadWallSlotIndex,
 } from '../src/riichi/riichi-dead-wall-layout.js';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 describe('riichi dead wall perimeter layout from wall break', () => {
-  const stacksPerSide =
-    drawDiscardDemoRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
+  const stacksPerSide = kyokuGameRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
   const totalStacks = stacksPerSide * 4;
 
   it('places rinshan and dora stacks at break, break−1, break−2, break−3', () => {

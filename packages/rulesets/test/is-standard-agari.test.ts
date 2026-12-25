@@ -4,7 +4,7 @@ import { TileId } from '@paifu/tiles';
 import { OriginalSeat, type PlayerState } from '@paifu/riichi-core';
 import { createAgariYakuContext } from '../src/riichi/agari/agari-yaku-context.js';
 import { isStandardAgari } from '../src/riichi/agari/is-standard-agari.js';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 function player(concealedTileIds: readonly TileId[]): PlayerState {
   return {
@@ -47,7 +47,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
-        drawDiscardDemoRuleset,
+        kyokuGameRuleset,
         contextForWin(player(tiles), {
           isTsumo: true,
           winningTileId: tiles[tiles.length - 1]!,
@@ -74,7 +74,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
-        drawDiscardDemoRuleset,
+        kyokuGameRuleset,
         contextForWin(player(tiles), { isTsumo: false, winningTileId: TileId.HonorEast }),
       ),
     ).toBe(true);
@@ -98,7 +98,7 @@ describe('isStandardAgari', () => {
     ];
     expect(
       isStandardAgari(
-        drawDiscardDemoRuleset,
+        kyokuGameRuleset,
         contextForWin(player(tiles), { isTsumo: true, winningTileId: TileId.HonorEast }),
       ),
     ).toBe(false);
@@ -132,7 +132,7 @@ describe('isStandardAgari', () => {
     };
     expect(
       isStandardAgari(
-        drawDiscardDemoRuleset,
+        kyokuGameRuleset,
         contextForWin(south, { isTsumo: false, winningTileId: TileId.Pin5 }),
       ),
     ).toBe(true);

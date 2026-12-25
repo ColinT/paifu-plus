@@ -24,7 +24,7 @@ type TaggedTile = {
   readonly isCalledTile: boolean;
 };
 
-export type DrawDiscardOpenCallMeldPreviewParams = {
+export type RiichiOpenCallMeldPreviewParams = {
   readonly tilePlacementMode: OpenCallTilePlacementMode;
   readonly meldPreviewContext: OpenCallMeldPreviewContext;
   readonly getCalledTileSlotIndexForSeatRelation: MatchRuleset['getCalledTileSlotIndexForSeatRelation'];
@@ -105,7 +105,7 @@ function getOpenCallTaggedTiles(
   catalog: TileCatalog,
   handTileIds: readonly TileId[],
   calledTileId: TileId,
-  openCallPreview: DrawDiscardOpenCallMeldPreviewParams,
+  openCallPreview: RiichiOpenCallMeldPreviewParams,
 ): readonly TaggedTile[] {
   const calledTileSlotIndex =
     openCallPreview.tilePlacementMode === OpenCallTilePlacementMode.SeatRelationRotated
@@ -132,12 +132,12 @@ function getOpenCallTaggedTiles(
  * different rules (e.g. some Chinese variants show 0 of 4 ankan tiles) implements its own
  * version of this function instead — see {@link MatchRuleset.getGameActionMeldTiles}.
  */
-export function getDrawDiscardGameActionMeldTiles(
+export function getRiichiGameActionMeldTiles(
   catalog: TileCatalog,
   action: MeldFormingTileGameAction,
   candidateTiles: readonly GameActionCandidateTile[],
   existingMelds: readonly PlayerOpenMeld[],
-  openCallPreview: DrawDiscardOpenCallMeldPreviewParams,
+  openCallPreview: RiichiOpenCallMeldPreviewParams,
 ): readonly GameActionMeldTile[] {
   switch (action.kind) {
     case GameActionKind.Pon: {

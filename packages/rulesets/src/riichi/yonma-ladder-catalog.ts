@@ -186,7 +186,7 @@ export const LADDER_YONMA_WALL_TILE_IDS: readonly TileId[] = [
   TileId.HonorChun,
 ];
 
-export function ladderYonmaDrawDiscardTileset(): MatchTileset {
+export function ladderYonmaTileset(): MatchTileset {
   if (LADDER_YONMA_WALL_TILE_IDS.length !== 136) {
     throw new Error(`expected 136 wall tiles, got ${LADDER_YONMA_WALL_TILE_IDS.length}`);
   }

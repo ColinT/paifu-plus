@@ -42,7 +42,7 @@ import { isToitoiYaku } from './yaku/is-toitoi-yaku.js';
 import { isTsuuiisouYaku } from './yaku/is-tsuuiisou-yaku.js';
 
 /** Scoring yaku for draw/discard demo — checkers are boolean; han comes from closed/open columns. */
-const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS_TYPED = [
+const LADDER_AGARI_YAKU_DEFINITIONS_TYPED = [
   {
     yaku: Yaku.ThirteenOrphans,
     checker: isKokushiMusouYaku,
@@ -279,5 +279,5 @@ const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS_TYPED = [
   },
 ] as const satisfies readonly TypedAgariYakuDefinition[];
 
-export const DRAW_DISCARD_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] =
-  DRAW_DISCARD_AGARI_YAKU_DEFINITIONS_TYPED as readonly AgariYakuDefinition[];
+export const LADDER_AGARI_YAKU_DEFINITIONS: readonly AgariYakuDefinition[] =
+  LADDER_AGARI_YAKU_DEFINITIONS_TYPED as readonly AgariYakuDefinition[];

@@ -37,7 +37,7 @@ import {
   getRiichiRulesetSpecialWallSlotsFromWallBreak,
 } from './riichi-dead-wall-layout.js';
 
-export type DrawDiscardWallBuildParams = {
+export type RiichiWallBuildParams = {
   readonly tileset: MatchTileset;
   readonly seed: string;
   readonly normalHandSize: number;
@@ -52,14 +52,14 @@ type DealWallBuildResult = {
   readonly stacksPerSide: number;
 };
 
-export type GenerateDrawDiscardDealParams = DrawDiscardWallBuildParams & {
+export type GenerateRiichiDealParams = RiichiWallBuildParams & {
   readonly dealerOriginalSeat?: OriginalSeat;
   readonly roundIndex?: number;
   readonly honba?: number;
   readonly riichiSticks?: number;
 };
 
-function resolveWallBuildInputs(params: GenerateDrawDiscardDealParams): {
+function resolveWallBuildInputs(params: GenerateRiichiDealParams): {
   readonly dealerOriginalSeat: OriginalSeat;
   readonly diceRoll: DealKyokuEvent['diceRoll'];
   readonly wallBreak: DealKyokuEvent['wallBreak'];
@@ -77,7 +77,7 @@ function resolveWallBuildInputs(params: GenerateDrawDiscardDealParams): {
   return { dealerOriginalSeat, diceRoll, wallBreak, shuffled, stacksPerSide };
 }
 
-function buildWallAfterDealHands(params: GenerateDrawDiscardDealParams): DealWallBuildResult {
+function buildWallAfterDealHands(params: GenerateRiichiDealParams): DealWallBuildResult {
   const { dealerOriginalSeat, diceRoll, wallBreak, shuffled, stacksPerSide } =
     resolveWallBuildInputs(params);
   const canonicalTiles = mapShuffledTileIdsToCanonicalWallTiles(shuffled);
@@ -112,7 +112,7 @@ function buildWallAfterDealHands(params: GenerateDrawDiscardDealParams): DealWal
   return { wall, wallBreak, diceRoll, stacksPerSide };
 }
 
-export function generateDrawDiscardDeal(params: GenerateDrawDiscardDealParams): DealKyokuEvent {
+export function generateRiichiDeal(params: GenerateRiichiDealParams): DealKyokuEvent {
   const catalog = params.tileset.catalog;
   const { dealerOriginalSeat, diceRoll, wallBreak, shuffled, stacksPerSide } =
     resolveWallBuildInputs(params);

@@ -19,18 +19,18 @@ import {
   type KyokuState,
   type MatchRecord,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
-import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 import {
   applyRiichiDeclaration,
   voidIppatsuIfDeclarerDiscards,
   voidIppatsuOnOpenCall,
 } from '../src/riichi/riichi-replay.js';
-import { getLegalDrawDiscardActions } from '../src/riichi/replay.js';
+import { getLegalRiichiActions } from '../src/riichi/replay.js';
 
 function baseKyoku(overrides: Partial<KyokuState> = {}): KyokuState {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
   const players = createKyokuPlayers((originalSeat) => ({
     originalSeat,
     playerId: '',
@@ -44,7 +44,7 @@ function baseKyoku(overrides: Partial<KyokuState> = {}): KyokuState {
   }));
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
+    chiitoitsuMode: kyokuGameRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,
@@ -138,7 +138,7 @@ const TENPAI_AFTER_MAN1_DISCARD: readonly TileId[] = [
 ];
 
 function tenpaiRiichiState(): KyokuState {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
   const concealed = sortHand(catalog, [...TENPAI_AFTER_MAN1_DISCARD]);
   const state = baseKyoku();
   state.players[OriginalSeat.East].concealedTileIds = concealed;
@@ -166,8 +166,8 @@ function buildDealRecord(concealed: Partial<Record<OriginalSeat, readonly TileId
     seed: 'riichi-declare-seed',
   };
   return {
-    rulesetId: drawDiscardDemoRuleset.id,
-    tileCatalog: drawDiscardDemoRuleset.tileset.catalog,
+    rulesetId: kyokuGameRuleset.id,
+    tileCatalog: kyokuGameRuleset.tileset.catalog,
     match: {
       scores: new Map(),
       roundIndex: 0,
@@ -183,20 +183,16 @@ function buildDealRecord(concealed: Partial<Record<OriginalSeat, readonly TileId
 function passClaimWindow(record: MatchRecord): MatchRecord {
   let nextRecord = record;
   for (const originalSeat of [OriginalSeat.South, OriginalSeat.West, OriginalSeat.North]) {
-    const legal = drawDiscardMatchEngine.legalTileActions(
-      nextRecord,
-      originalSeat,
-      drawDiscardDemoRuleset,
-    );
+    const legal = riichiMatchEngine.legalTileActions(nextRecord, originalSeat, kyokuGameRuleset);
     const passAction = legal.find((action) => action.kind === GameActionKind.Pass);
     if (passAction === undefined) {
       continue;
     }
-    const applied = drawDiscardMatchEngine.applyPlayerAction(
+    const applied = riichiMatchEngine.applyPlayerAction(
       nextRecord,
       originalSeat,
       passAction,
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     expect(applied.ok).toBe(true);
     if (!applied.ok) {
@@ -204,21 +200,17 @@ function passClaimWindow(record: MatchRecord): MatchRecord {
     }
     nextRecord = { ...nextRecord, kyokuLog: [...nextRecord.kyokuLog, ...applied.events] };
   }
-  let implicit = drawDiscardMatchEngine.nextImplicitAction(nextRecord, drawDiscardDemoRuleset);
+  let implicit = riichiMatchEngine.nextImplicitAction(nextRecord, kyokuGameRuleset);
   while (implicit !== null) {
     nextRecord = { ...nextRecord, kyokuLog: [...nextRecord.kyokuLog, ...implicit] };
-    implicit = drawDiscardMatchEngine.nextImplicitAction(nextRecord, drawDiscardDemoRuleset);
+    implicit = riichiMatchEngine.nextImplicitAction(nextRecord, kyokuGameRuleset);
   }
   return nextRecord;
 }
 
 describe('riichi declare discard and sticks', () => {
   it('offers riichi when discarding Man1 leaves tenpai', () => {
-    const legal = getLegalDrawDiscardActions(
-      tenpaiRiichiState(),
-      OriginalSeat.East,
-      drawDiscardDemoRuleset,
-    );
+    const legal = getLegalRiichiActions(tenpaiRiichiState(), OriginalSeat.East, kyokuGameRuleset);
     expect(
       legal.some(
         (action) =>
@@ -236,11 +228,7 @@ describe('riichi declare discard and sticks', () => {
       [OriginalSeat.West]: [],
       [OriginalSeat.North]: [],
     });
-    const legal = drawDiscardMatchEngine.legalTileActions(
-      record,
-      OriginalSeat.East,
-      drawDiscardDemoRuleset,
-    );
+    const legal = riichiMatchEngine.legalTileActions(record, OriginalSeat.East, kyokuGameRuleset);
     const riichi = legal.find(
       (action) => action.kind === GameActionKind.Riichi && action.tileId === TileId.Man1,
     );
@@ -248,18 +236,18 @@ describe('riichi declare discard and sticks', () => {
     if (riichi === undefined) {
       throw new Error('expected riichi action');
     }
-    const applied = drawDiscardMatchEngine.applyPlayerAction(
+    const applied = riichiMatchEngine.applyPlayerAction(
       record,
       OriginalSeat.East,
       riichi,
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     expect(applied.ok).toBe(true);
     if (!applied.ok) {
       throw new Error('expected riichi to apply');
     }
     record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
-    let state = drawDiscardMatchEngine.project(record, drawDiscardDemoRuleset);
+    let state = riichiMatchEngine.project(record, kyokuGameRuleset);
     expect(state.players[OriginalSeat.East].riichiDeclaration).toBe(
       PlayerRiichiDeclaration.DoubleRiichi,
     );
@@ -267,7 +255,7 @@ describe('riichi declare discard and sticks', () => {
     expect(state.players[OriginalSeat.East].score).toBe(25_000);
 
     record = passClaimWindow(record);
-    state = drawDiscardMatchEngine.project(record, drawDiscardDemoRuleset);
+    state = riichiMatchEngine.project(record, kyokuGameRuleset);
     expect(state.riichiSticks).toBe(1);
     expect(state.players[OriginalSeat.East].score).toBe(24_000);
     expect(state.ippatsuEligibleOriginalSeat).toBe(OriginalSeat.East);
@@ -295,36 +283,36 @@ describe('riichi declare discard and sticks', () => {
       [OriginalSeat.West]: [],
       [OriginalSeat.North]: [],
     });
-    const riichi = drawDiscardMatchEngine
-      .legalTileActions(record, OriginalSeat.East, drawDiscardDemoRuleset)
+    const riichi = riichiMatchEngine
+      .legalTileActions(record, OriginalSeat.East, kyokuGameRuleset)
       .find((action) => action.kind === GameActionKind.Riichi && action.tileId === TileId.Man1);
     expect(riichi).toBeDefined();
     if (riichi === undefined) {
       throw new Error('expected riichi action');
     }
-    const declared = drawDiscardMatchEngine.applyPlayerAction(
+    const declared = riichiMatchEngine.applyPlayerAction(
       record,
       OriginalSeat.East,
       riichi,
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     expect(declared.ok).toBe(true);
     if (!declared.ok) {
       throw new Error('expected riichi to apply');
     }
     record = { ...record, kyokuLog: [...record.kyokuLog, ...declared.events] };
-    const ron = drawDiscardMatchEngine
-      .legalTileActions(record, OriginalSeat.South, drawDiscardDemoRuleset)
+    const ron = riichiMatchEngine
+      .legalTileActions(record, OriginalSeat.South, kyokuGameRuleset)
       .find((action) => action.kind === GameActionKind.Ron);
     expect(ron).toBeDefined();
     if (ron === undefined) {
       throw new Error('expected ron on riichi discard');
     }
-    const ronned = drawDiscardMatchEngine.applyPlayerAction(
+    const ronned = riichiMatchEngine.applyPlayerAction(
       record,
       OriginalSeat.South,
       ron,
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     expect(ronned.ok).toBe(true);
     if (!ronned.ok) {
@@ -332,7 +320,7 @@ describe('riichi declare discard and sticks', () => {
     }
     record = { ...record, kyokuLog: [...record.kyokuLog, ...ronned.events] };
     record = passClaimWindow(record);
-    const state = drawDiscardMatchEngine.project(record, drawDiscardDemoRuleset);
+    const state = riichiMatchEngine.project(record, kyokuGameRuleset);
     expect(state.phase).toBe(KyokuTurnPhase.Ended);
     if (state.phase !== KyokuTurnPhase.Ended) {
       throw new Error('expected ended phase');

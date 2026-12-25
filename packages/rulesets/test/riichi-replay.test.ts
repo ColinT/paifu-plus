@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DiscardSource, GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat, sortHand } from '@paifu/riichi-core';
-import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
+import { riichiMatchEngine } from '../src/riichi/match-engine.js';
 
-describe('draw-discard match engine', () => {
+describe('riichi match engine', () => {
   it('starts with dealer discard phase and ends when wall is empty', () => {
-    const engine = drawDiscardMatchEngine;
+    const engine = riichiMatchEngine;
     const startingScores = new Map([
       [OriginalSeat.East, 25_000],
       [OriginalSeat.South, 25_000],
@@ -15,10 +15,10 @@ describe('draw-discard match engine', () => {
     ]);
     const started = engine.startMatch(
       { seed: 'test-seed', opponentTedashiAnimationSeed: 'test-tedashi-animation', startingScores },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     let record = { ...started.record, kyokuLog: [...started.events] };
-    let state = engine.project(record, drawDiscardDemoRuleset);
+    let state = engine.project(record, kyokuGameRuleset);
     expect(state.phase).toBe(KyokuTurnPhase.Discard);
     if (state.phase !== KyokuTurnPhase.Discard) {
       throw new Error('expected discard phase at hand start');
@@ -34,15 +34,15 @@ describe('draw-discard match engine', () => {
     let guard = 0;
     while (state.phase !== KyokuTurnPhase.Ended && guard < 400) {
       guard += 1;
-      const implicit = engine.nextImplicitAction(record, drawDiscardDemoRuleset);
+      const implicit = engine.nextImplicitAction(record, kyokuGameRuleset);
       if (implicit !== null) {
         record = { ...record, kyokuLog: [...record.kyokuLog, ...implicit] };
-        state = engine.project(record, drawDiscardDemoRuleset);
+        state = engine.project(record, kyokuGameRuleset);
         continue;
       }
       if (state.phase === KyokuTurnPhase.ClaimWindow) {
         for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-          const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
+          const legal = engine.legalTileActions(record, originalSeat, kyokuGameRuleset);
           const passAction = legal.find((action) => action.kind === GameActionKind.Pass);
           if (passAction === undefined) {
             continue;
@@ -51,7 +51,7 @@ describe('draw-discard match engine', () => {
             record,
             originalSeat,
             passAction,
-            drawDiscardDemoRuleset,
+            kyokuGameRuleset,
           );
           expect(applied.ok).toBe(true);
           if (!applied.ok) {
@@ -59,29 +59,24 @@ describe('draw-discard match engine', () => {
           }
           record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
         }
-        state = engine.project(record, drawDiscardDemoRuleset);
+        state = engine.project(record, kyokuGameRuleset);
         continue;
       }
       if (state.phase !== KyokuTurnPhase.Discard) {
         continue;
       }
       const originalSeat = state.turnOriginalSeat;
-      const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
+      const legal = engine.legalTileActions(record, originalSeat, kyokuGameRuleset);
       expect(legal.length).toBeGreaterThan(0);
       const action = legal[0];
       if (action === undefined) {
         throw new Error('expected at least one legal action');
       }
-      const applied = engine.applyPlayerAction(
-        record,
-        originalSeat,
-        action,
-        drawDiscardDemoRuleset,
-      );
+      const applied = engine.applyPlayerAction(record, originalSeat, action, kyokuGameRuleset);
       expect(applied.ok).toBe(true);
       if (!applied.ok) break;
       record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
-      state = engine.project(record, drawDiscardDemoRuleset);
+      state = engine.project(record, kyokuGameRuleset);
     }
     expect(state.phase).toBe(KyokuTurnPhase.Ended);
     if (state.phase !== KyokuTurnPhase.Ended) {
@@ -91,7 +86,7 @@ describe('draw-discard match engine', () => {
   });
 
   it('keeps concealed hands fully sorted after a tedashi discard, even once a call option is available', () => {
-    const engine = drawDiscardMatchEngine;
+    const engine = riichiMatchEngine;
     const startingScores = new Map([
       [OriginalSeat.East, 25_000],
       [OriginalSeat.South, 25_000],
@@ -104,23 +99,23 @@ describe('draw-discard match engine', () => {
         opponentTedashiAnimationSeed: 'tedashi-sort-animation',
         startingScores,
       },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     let record = { ...started.record, kyokuLog: [...started.events] };
-    let state = engine.project(record, drawDiscardDemoRuleset);
+    let state = engine.project(record, kyokuGameRuleset);
 
     let guard = 0;
     while (state.phase !== KyokuTurnPhase.Ended && guard < 400) {
       guard += 1;
-      const implicit = engine.nextImplicitAction(record, drawDiscardDemoRuleset);
+      const implicit = engine.nextImplicitAction(record, kyokuGameRuleset);
       if (implicit !== null) {
         record = { ...record, kyokuLog: [...record.kyokuLog, ...implicit] };
-        state = engine.project(record, drawDiscardDemoRuleset);
+        state = engine.project(record, kyokuGameRuleset);
         continue;
       }
       if (state.phase === KyokuTurnPhase.ClaimWindow) {
         for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-          const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
+          const legal = engine.legalTileActions(record, originalSeat, kyokuGameRuleset);
           const passAction = legal.find((action) => action.kind === GameActionKind.Pass);
           if (passAction === undefined) {
             continue;
@@ -129,7 +124,7 @@ describe('draw-discard match engine', () => {
             record,
             originalSeat,
             passAction,
-            drawDiscardDemoRuleset,
+            kyokuGameRuleset,
           );
           expect(applied.ok).toBe(true);
           if (!applied.ok) {
@@ -137,14 +132,14 @@ describe('draw-discard match engine', () => {
           }
           record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
         }
-        state = engine.project(record, drawDiscardDemoRuleset);
+        state = engine.project(record, kyokuGameRuleset);
         continue;
       }
       if (state.phase !== KyokuTurnPhase.Discard) {
         continue;
       }
       const originalSeat = state.turnOriginalSeat;
-      const legal = engine.legalTileActions(record, originalSeat, drawDiscardDemoRuleset);
+      const legal = engine.legalTileActions(record, originalSeat, kyokuGameRuleset);
       expect(legal.length).toBeGreaterThan(0);
       // Prefer a tedashi discard (discarding a tile other than the one just drawn)
       // so a duplicate, separated draw tile is left stranded at the tail of
@@ -162,12 +157,12 @@ describe('draw-discard match engine', () => {
         record,
         originalSeat,
         tedashiAction,
-        drawDiscardDemoRuleset,
+        kyokuGameRuleset,
       );
       expect(applied.ok).toBe(true);
       if (!applied.ok) break;
       record = { ...record, kyokuLog: [...record.kyokuLog, ...applied.events] };
-      state = engine.project(record, drawDiscardDemoRuleset);
+      state = engine.project(record, kyokuGameRuleset);
 
       const discarder = state.players[originalSeat];
       expect(discarder.concealedTileIds).toEqual(

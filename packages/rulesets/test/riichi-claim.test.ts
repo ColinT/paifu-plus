@@ -15,7 +15,7 @@ import {
   type MatchRuleset,
   type PlayerMeldedTile,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import {
   applyClaimWindowCall,
   getLegalClaimWindowActions,
@@ -31,9 +31,9 @@ import { drawForSeat } from '../src/riichi/replay.js';
 
 /** Same ruleset, but open-call melds never rotate or special-case the called tile's position. */
 const unrotatedOpenCallRuleset: MatchRuleset = {
-  ...drawDiscardDemoRuleset,
+  ...kyokuGameRuleset,
   openCallPolicy: {
-    ...drawDiscardDemoRuleset.openCallPolicy!,
+    ...kyokuGameRuleset.openCallPolicy!,
     tilePlacementMode: OpenCallTilePlacementMode.Unrotated,
   },
 };
@@ -61,7 +61,7 @@ function getCalledTileFromMeldTiles(
   return calledTile;
 }
 
-describe('draw-discard open calls', () => {
+describe('riichi open calls', () => {
   it('finds chi pairs for a numbered called tile', () => {
     const concealed = [TileId.Man3, TileId.Man4, TileId.Pin9];
     const pairs = getChiCallPairsFromConcealed(concealed, TileId.Man5);
@@ -113,7 +113,7 @@ describe('draw-discard open calls', () => {
   it('places the called tile at the kamicha slot for chi, regardless of its rank', () => {
     // The called-tile slot comes from the discarder's seat relation to the caller (kamicha →
     // slot 0, toimen → slot 1, shimocha → slot 2), not the tile's rank — see the ruleset's
-    // getCalledTileSlotIndexForSeatRelation (drawDiscardDemoRuleset delegates to the standard
+    // getCalledTileSlotIndexForSeatRelation (kyokuGameRuleset delegates to the standard
     // getStandardCalledTileSlotIndexForSeatRelation). This ruleset's isChiCallLegalForSeat only lets kamicha call
     // chi (see "offers chi only to kamicha" below), so kamicha is the only relation exercised
     // here; Man5 is the highest rank in 3-4-5 and would sort last by rank alone, but still lands
@@ -128,21 +128,21 @@ describe('draw-discard open calls', () => {
       state,
       OriginalSeat.South,
       { kind: GameActionKind.Chi, tileIds: [TileId.Man3, TileId.Man4] },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.North,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
-    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, kyokuGameRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
     expect(meld!.tiles).toEqual([
@@ -268,21 +268,21 @@ describe('draw-discard open calls', () => {
       state,
       OriginalSeat.South,
       { kind: GameActionKind.Pon, tileIds: [TileId.Man5, TileId.Man5Red] },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.North,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
-    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, kyokuGameRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.South].melds;
     expect(meld).toBeDefined();
     expect(meld!.tiles.map((tile) => tile.tileId)).toContain(TileId.Man5Red);
@@ -302,21 +302,21 @@ describe('draw-discard open calls', () => {
       state,
       OriginalSeat.South,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
       { kind: GameActionKind.Pon, tileIds: [TileId.Man3, TileId.Man3] },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.North,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
-    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, kyokuGameRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.West].melds;
     expect(meld).toBeDefined();
     expect(meld!.tiles.indexOf(getCalledTileFromMeldTiles(meld!.tiles))).toBe(1);
@@ -335,21 +335,21 @@ describe('draw-discard open calls', () => {
       state,
       OriginalSeat.East,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.South,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
       { kind: GameActionKind.Pon, tileIds: [TileId.Man3, TileId.Man3] },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
-    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, kyokuGameRuleset, drawForSeat);
     const [meld] = state.players[OriginalSeat.West].melds;
     expect(meld).toBeDefined();
     expect(meld!.tiles.indexOf(getCalledTileFromMeldTiles(meld!.tiles))).toBe(2);
@@ -370,22 +370,22 @@ describe('draw-discard open calls', () => {
         kind: GameActionKind.Chi,
         tileIds: [TileId.Man1, TileId.Man2],
       },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.West,
       { kind: GameActionKind.Pon, tileIds: [TileId.Man3, TileId.Man3] },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     state = applyClaimWindowCall(
       state,
       OriginalSeat.North,
       { kind: GameActionKind.Pass },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
 
-    state = getStateAfterResolvingClaimWindowIfReady(state, drawDiscardDemoRuleset, drawForSeat);
+    state = getStateAfterResolvingClaimWindowIfReady(state, kyokuGameRuleset, drawForSeat);
     expect(state.phase).toBe(KyokuTurnPhase.Discard);
     if (state.phase !== KyokuTurnPhase.Discard) {
       throw new Error('expected discard phase after pon');
@@ -402,12 +402,8 @@ describe('draw-discard open calls', () => {
       southConcealedTileIds: [TileId.Man1, TileId.Man2],
       westConcealedTileIds: [TileId.Man1, TileId.Man2],
     });
-    const southLegal = getLegalClaimWindowActions(
-      state,
-      OriginalSeat.South,
-      drawDiscardDemoRuleset,
-    );
-    const westLegal = getLegalClaimWindowActions(state, OriginalSeat.West, drawDiscardDemoRuleset);
+    const southLegal = getLegalClaimWindowActions(state, OriginalSeat.South, kyokuGameRuleset);
+    const westLegal = getLegalClaimWindowActions(state, OriginalSeat.West, kyokuGameRuleset);
     expect(southLegal.some((action) => action.kind === GameActionKind.Chi)).toBe(true);
     expect(westLegal.some((action) => action.kind === GameActionKind.Chi)).toBe(false);
   });
@@ -435,8 +431,8 @@ function createClaimWindowFixture(options: {
   players[OriginalSeat.West].concealedTileIds = [...options.westConcealedTileIds];
 
   const base: KyokuState = {
-    tileCatalog: drawDiscardDemoRuleset.tileset.catalog,
-    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
+    tileCatalog: kyokuGameRuleset.tileset.catalog,
+    chiitoitsuMode: kyokuGameRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,

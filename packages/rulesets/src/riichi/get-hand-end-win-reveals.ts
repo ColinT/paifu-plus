@@ -1,6 +1,6 @@
 import type { HandEndWinReveal } from '@paifu/game-protocol';
 import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
-import { getDrawDiscardSnapshotMeldForViewer } from './snapshot-meld.js';
+import { getRiichiSnapshotMeldForViewer } from './snapshot-meld.js';
 
 function getHandEndWinRevealForSeat(
   kyoku: KyokuState,
@@ -13,7 +13,7 @@ function getHandEndWinRevealForSeat(
     originalSeat: winnerOriginalSeat,
     concealedTileIds: [...player.concealedTileIds],
     melds: player.melds.map((meld) =>
-      getDrawDiscardSnapshotMeldForViewer(
+      getRiichiSnapshotMeldForViewer(
         kyoku.tileCatalog,
         meld,
         winnerOriginalSeat,

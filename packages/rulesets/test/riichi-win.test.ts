@@ -16,16 +16,16 @@ import {
   sortHand,
   type KyokuState,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { applyTsumoWin, isPlayerAgariOnRon } from '../src/riichi/win-replay.js';
 import {
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
 } from '../src/riichi/claim-replay.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 function buildTsumoReadyState(): KyokuState {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
   const eastOpenPon = [
     {
       kind: MeldKind.Pon,
@@ -67,7 +67,7 @@ function buildTsumoReadyState(): KyokuState {
   }));
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
+    chiitoitsuMode: kyokuGameRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,
@@ -93,10 +93,10 @@ function buildTsumoReadyState(): KyokuState {
   };
 }
 
-describe('draw-discard wins', () => {
+describe('riichi wins', () => {
   it('ends the hand on tsumo with table scoring', () => {
     const state = buildTsumoReadyState();
-    const ended = applyTsumoWin(state, OriginalSeat.East, drawDiscardDemoRuleset);
+    const ended = applyTsumoWin(state, OriginalSeat.East, kyokuGameRuleset);
     expect(ended.phase).toBe(KyokuTurnPhase.Ended);
     if (ended.phase !== KyokuTurnPhase.Ended) {
       throw new Error('expected ended phase');
@@ -110,7 +110,7 @@ describe('draw-discard wins', () => {
   });
 
   it('offers ron in the claim window when agari on the discard', () => {
-    const catalog = ladderYonmaDrawDiscardTileset().catalog;
+    const catalog = ladderYonmaTileset().catalog;
     const waiting = sortHand(catalog, [
       TileId.Man2,
       TileId.Man2,
@@ -146,15 +146,15 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.HonorEast);
     const south = state.players[OriginalSeat.South];
-    expect(
-      isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
-    ).toBe(true);
-    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, kyokuGameRuleset)).toBe(
+      true,
+    );
+    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, kyokuGameRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
 
   it('offers ron in the claim window with an open meld when agari on the discard', () => {
-    const catalog = ladderYonmaDrawDiscardTileset().catalog;
+    const catalog = ladderYonmaTileset().catalog;
     const southConcealed = sortHand(catalog, [
       TileId.Man2,
       TileId.Man2,
@@ -200,10 +200,8 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.Pin5);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.Pin5, drawDiscardDemoRuleset)).toBe(
-      true,
-    );
-    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.Pin5, kyokuGameRuleset)).toBe(true);
+    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, kyokuGameRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
 });

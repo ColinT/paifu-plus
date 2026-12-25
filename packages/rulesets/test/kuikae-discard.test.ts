@@ -10,7 +10,7 @@ import {
 } from '@paifu/game-protocol';
 import { createKyokuPlayers, createWall, OriginalSeat, type KyokuState } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { getLegalDiscardActions } from '../src/riichi/replay.js';
 
 describe('kuikae discard restriction', () => {
@@ -52,8 +52,8 @@ describe('kuikae discard restriction', () => {
     removeTilesFromHand(south.concealedTileIds, chiHandTiles);
 
     const state: KyokuState = {
-      tileCatalog: drawDiscardDemoRuleset.tileset.catalog,
-      chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
+      tileCatalog: kyokuGameRuleset.tileset.catalog,
+      chiitoitsuMode: kyokuGameRuleset.chiitoitsuMode,
       round: 0,
       honba: 0,
       riichiSticks: 0,

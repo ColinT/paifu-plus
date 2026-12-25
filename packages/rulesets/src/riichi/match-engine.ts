@@ -20,8 +20,8 @@ import {
 } from '@paifu/riichi-core';
 import { createKanDoraRevealEventsIfKanMeldIncreased } from './kan-wall-effects.js';
 import {
-  generateDrawDiscardDealForMatch,
-  generateInitialDrawDiscardDealForMatch,
+  generateRiichiDealForMatch,
+  generateInitialRiichiDealForMatch,
 } from './generate-deal-for-match.js';
 import {
   getLegalClaimWindowActions,
@@ -30,8 +30,8 @@ import {
 import {
   drawForSeat,
   getDealerOriginalSeat,
-  getLegalDrawDiscardActions,
-  replayDrawDiscardKyoku,
+  getLegalRiichiActions,
+  replayRiichiKyoku,
 } from './replay.js';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
@@ -41,17 +41,17 @@ function isPassOnlyLegalAction(legal: readonly TileGameAction[]): boolean {
   return legal.length === 1 && onlyAction !== undefined && onlyAction.kind === GameActionKind.Pass;
 }
 
-export const drawDiscardMatchEngine: MatchEnginePolicy = {
+export const riichiMatchEngine: MatchEnginePolicy = {
   project(record, ruleset) {
-    return replayDrawDiscardKyoku(record, ruleset);
+    return replayRiichiKyoku(record, ruleset);
   },
 
   legalTileActionsBySeat(record, ruleset) {
-    const state = replayDrawDiscardKyoku(record, ruleset);
+    const state = replayRiichiKyoku(record, ruleset);
     const out = new Map<OriginalSeat, readonly TileGameAction[]>();
     if (state.phase === KyokuTurnPhase.Ended) return out;
     for (const originalSeat of ORIGINAL_SEATS_COMPASS_ORDER) {
-      const actions = getLegalDrawDiscardActions(state, originalSeat, ruleset);
+      const actions = getLegalRiichiActions(state, originalSeat, ruleset);
       if (actions.length > 0 && !isPassOnlyLegalAction(actions)) {
         out.set(originalSeat, actions);
       }
@@ -60,13 +60,13 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
   },
 
   legalTileActions(record, seat, ruleset) {
-    const state = replayDrawDiscardKyoku(record, ruleset);
-    return getLegalDrawDiscardActions(state, seat, ruleset);
+    const state = replayRiichiKyoku(record, ruleset);
+    return getLegalRiichiActions(state, seat, ruleset);
   },
 
   applyPlayerAction(record, seat, action, ruleset): ApplyPlayerActionResult {
-    const state = replayDrawDiscardKyoku(record, ruleset);
-    const legal = getLegalDrawDiscardActions(state, seat, ruleset);
+    const state = replayRiichiKyoku(record, ruleset);
+    const legal = getLegalRiichiActions(state, seat, ruleset);
     const allowed = legal.some((candidate) => isSameTileGameAction(candidate, action));
     if (!allowed) {
       return { ok: false, error: 'illegal action' };
@@ -89,7 +89,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       seat,
       action: wireAction,
     };
-    const stateAfter = replayDrawDiscardKyoku(
+    const stateAfter = replayRiichiKyoku(
       { ...record, kyokuLog: [...record.kyokuLog, playerActionEvent] },
       ruleset,
     );
@@ -101,7 +101,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
   },
 
   nextImplicitAction(record, ruleset) {
-    let state = replayDrawDiscardKyoku(record, ruleset);
+    let state = replayRiichiKyoku(record, ruleset);
     state = getStateAfterResolvingClaimWindowIfReady(state, ruleset, drawForSeat);
     if (state.phase !== KyokuTurnPhase.ClaimWindow) {
       return null;
@@ -116,7 +116,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
         seat: originalSeat,
         action: { kind: GameActionKind.Pass },
       };
-      const stateAfter = replayDrawDiscardKyoku(
+      const stateAfter = replayRiichiKyoku(
         { ...record, kyokuLog: [...record.kyokuLog, passEvent] },
         ruleset,
       );
@@ -127,7 +127,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
   },
 
   startMatch(params, ruleset): StartMatchResult {
-    const deal = generateInitialDrawDiscardDealForMatch(ruleset, params.seed);
+    const deal = generateInitialRiichiDealForMatch(ruleset, params.seed);
     const record: MatchRecord = {
       rulesetId: ruleset.id,
       tileCatalog: ruleset.tileset.catalog,
@@ -145,7 +145,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
   },
 
   endKyoku(record, ruleset) {
-    const state = replayDrawDiscardKyoku(record, ruleset);
+    const state = replayRiichiKyoku(record, ruleset);
     if (state.phase !== KyokuTurnPhase.Ended) {
       return { error: 'hand has not ended' };
     }
@@ -188,7 +188,7 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       };
     }
 
-    const nextDeal = generateDrawDiscardDealForMatch(
+    const nextDeal = generateRiichiDealForMatch(
       ruleset,
       continuation.match,
       continuation.nextDealParams,

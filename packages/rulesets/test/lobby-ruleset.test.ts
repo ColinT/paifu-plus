@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import '../src/load-hard-coded-rulesets.js';
-import { drawDiscardDemoGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { isAllOccupiedAndReady } from '../src/lobby-ruleset.js';
 
 describe('lobby rulesets', () => {
-  it('draw-discard demo requires all occupied and ready', () => {
-    const ruleset = drawDiscardDemoGameRuleset;
+  it('kyoku ruleset requires all occupied and ready', () => {
+    const ruleset = kyokuGameRuleset;
     const partial = [
       { occupied: true, isReady: true },
       { occupied: true, isReady: false },

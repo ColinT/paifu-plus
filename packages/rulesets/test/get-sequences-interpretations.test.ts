@@ -3,11 +3,11 @@ import { sortHand } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 import { getSequencesInterpretations } from '../src/riichi/agari/get-sequences-interpretations.js';
 import { HandTileExposure } from '../src/riichi/agari/hand-tile.js';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 describe('getSequencesInterpretations', () => {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
 
   it('finds four sequences for standard ryanpeikou tile multiset', () => {
     const concealed = sortHand(catalog, [
@@ -32,8 +32,8 @@ describe('getSequencesInterpretations', () => {
     }));
     const interpretations = getSequencesInterpretations(
       handTiles,
-      drawDiscardDemoRuleset.chiSequences,
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset.chiSequences,
+      kyokuGameRuleset,
     );
     expect(interpretations.some((interpretation) => interpretation.length === 4)).toBe(true);
   });

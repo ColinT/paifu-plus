@@ -9,6 +9,6 @@ export function isStandardRiichiKanDoraIndicatorRevealedForKan(kanMeldKind: Meld
   );
 }
 
-export const DRAW_DISCARD_DEMO_WALL_POLICY = MatchWallPolicyKind.RiichiFourteenTileDeadWall;
+export const LADDER_YONMA_WALL_POLICY = MatchWallPolicyKind.RiichiFourteenTileDeadWall;
 
 export const NARROW_KAN_TEST_WALL_POLICY = MatchWallPolicyKind.NoDeadWall;

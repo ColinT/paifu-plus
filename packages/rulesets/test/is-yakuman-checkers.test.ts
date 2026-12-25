@@ -4,8 +4,8 @@ import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { isChuurenPoutouForHandTileIds } from '../src/riichi/yaku/is-chuuren-poutou-yaku.js';
 import { getAgariInterpretations } from '../src/riichi/agari/get-agari-interpretations.js';
-import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 import { createAgariYakuContext } from '../src/riichi/yaku/agari-yaku-context.js';
 import { getYakuLinesForHighestHanAgariInterpretation } from '../src/riichi/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
@@ -25,12 +25,8 @@ function yakuForEastConcealed(
     riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   const context = createAgariYakuContext(players[OriginalSeat.East], winCompletion);
-  const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
-  return getYakuLinesForHighestHanAgariInterpretation(
-    drawDiscardDemoRuleset,
-    context,
-    interpretations,
-  );
+  const interpretations = getAgariInterpretations(kyokuGameRuleset, context);
+  return getYakuLinesForHighestHanAgariInterpretation(kyokuGameRuleset, context, interpretations);
 }
 
 describe('isChuurenPoutouForHandTileIds', () => {
@@ -51,12 +47,12 @@ describe('isChuurenPoutouForHandTileIds', () => {
       TileId.Man9,
       TileId.Man5,
     ];
-    expect(isChuurenPoutouForHandTileIds(hand, drawDiscardDemoRuleset)).toBe(true);
+    expect(isChuurenPoutouForHandTileIds(hand, kyokuGameRuleset)).toBe(true);
   });
 });
 
 describe('yakuman yaku checkers', () => {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
 
   it('detects daisangen', () => {
     const concealed = sortHand(catalog, [

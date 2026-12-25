@@ -2,22 +2,16 @@ import { registerMatchRuleset } from '../register-match-ruleset.js';
 import { createLadderYonmaRegisteredMatchRuleset } from './create-ladder-yonma-registered-match-ruleset.js';
 import { getEndKyokuMatchContinuationForKyoku } from './get-end-kyoku-match-continuation-for-kyoku.js';
 
-export const drawDiscardDemoRulesetWireId = 'draw-discard-demo' as const;
+export const kyokuRulesetWireId = 'kyoku' as const;
 
-const DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
+const KYOKU_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
 
-/** One-kyoku draw/discard with chi, pon, and table-scored tsumo / ron wins. */
-export const drawDiscardDemoGameRuleset = createLadderYonmaRegisteredMatchRuleset({
-  id: drawDiscardDemoRulesetWireId,
-  displayName: 'Draw/discard demo (one kyoku)',
-  cpuMoveDelayMilliseconds: DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS,
+/** One-kyoku riichi: chi, pon, and table-scored tsumo / ron wins. */
+export const kyokuGameRuleset = createLadderYonmaRegisteredMatchRuleset({
+  id: kyokuRulesetWireId,
+  displayName: 'Kyoku (one hand)',
+  cpuMoveDelayMilliseconds: KYOKU_CPU_MOVE_DELAY_MILLISECONDS,
   getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForKyoku,
 });
 
-/** @deprecated Use {@link drawDiscardDemoGameRuleset}. */
-export const drawDiscardDemoRuleset = drawDiscardDemoGameRuleset;
-
-/** @deprecated Use {@link drawDiscardDemoGameRuleset.displayName}. */
-export const drawDiscardDemoDisplayName = drawDiscardDemoGameRuleset.displayName;
-
-registerMatchRuleset(drawDiscardDemoGameRuleset);
+registerMatchRuleset(kyokuGameRuleset);

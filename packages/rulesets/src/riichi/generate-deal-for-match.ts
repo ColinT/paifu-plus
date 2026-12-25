@@ -4,14 +4,14 @@ import type {
   MatchNextKyokuDealParams,
   MatchRuleset,
 } from '@paifu/riichi-core';
-import { generateDrawDiscardDeal } from './wall.js';
+import { generateRiichiDeal } from './wall.js';
 
-export function generateDrawDiscardDealForMatch(
+export function generateRiichiDealForMatch(
   matchRuleset: MatchRuleset,
   _match: MatchContext,
   dealParams: MatchNextKyokuDealParams,
 ): DealKyokuEvent {
-  return generateDrawDiscardDeal({
+  return generateRiichiDeal({
     tileset: matchRuleset.tileset,
     seed: dealParams.dealSeed,
     normalHandSize: matchRuleset.normalHandSize,
@@ -24,11 +24,11 @@ export function generateDrawDiscardDealForMatch(
   });
 }
 
-export function generateInitialDrawDiscardDealForMatch(
+export function generateInitialRiichiDealForMatch(
   matchRuleset: MatchRuleset,
   matchSeed: string,
 ): DealKyokuEvent {
-  return generateDrawDiscardDeal({
+  return generateRiichiDeal({
     tileset: matchRuleset.tileset,
     seed: matchSeed,
     normalHandSize: matchRuleset.normalHandSize,
