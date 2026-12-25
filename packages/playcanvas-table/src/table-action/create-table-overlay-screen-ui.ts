@@ -37,9 +37,20 @@ import {
   SCREEN_UI_REFERENCE_WIDTH_PX,
   SCREEN_UI_TEXT_COLOR_HEX,
 } from '../screen-ui/screen-ui-dimensions.js';
+import {
+  createTableClaimActionLabelButtonTexture,
+  createTableClaimActionPassButtonTexture,
+  createTableClaimActionSolidButtonTexture,
+} from './create-table-claim-action-button-texture.js';
+import {
+  TABLE_CLAIM_ACTION_BACKGROUND_HOVER_RGBA,
+  TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
+  TABLE_CLAIM_PASS_BUTTON_WIDTH_PX,
+} from './table-claim-action-style.js';
 import type { PaifuTileTextureCache } from '../paifu-tile-texture-cache.js';
 import { populateTableMeldPreviewSlotEntities } from './create-table-meld-preview-tile-entities.js';
 import {
+  getTableActionButtonHeightPx,
   getTableActionButtonPosition,
   getTableActionButtonPositionsForBar,
   getTableActionButtonWidthPx,
@@ -93,6 +104,7 @@ function createMeldPreviewButtonSlot(
     pivot: new Vec2(0.5, 0),
     width: SCREEN_UI_BUTTON_MIN_WIDTH_PX,
     height: getTableMeldPreviewButtonHeightPx(),
+    fitMode: FITMODE_STRETCH,
     color: Color.WHITE,
     useInput: true,
   });
@@ -100,7 +112,12 @@ function createMeldPreviewButtonSlot(
   if (hitElement === undefined) {
     throw new Error('Meld preview button is missing an element component');
   }
-  setElementSolidTexture(graphicsDevice, hitEntity, SCREEN_UI_BUTTON_COLOR_HEX);
+  hitElement.texture = createTableClaimActionSolidButtonTexture(
+    graphicsDevice,
+    SCREEN_UI_BUTTON_MIN_WIDTH_PX,
+    getTableMeldPreviewButtonHeightPx(),
+    TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
+  );
   const contentRoot = new Entity('meld-preview-content');
   hitEntity.addChild(contentRoot);
   contentRoot.setLocalPosition(
@@ -121,12 +138,22 @@ function createMeldPreviewButtonSlot(
     if (!slot.isEnabled) {
       return;
     }
-    setElementSolidTexture(graphicsDevice, hitEntity, SCREEN_UI_BUTTON_HOVER_COLOR_HEX);
+    hitElement.texture = createTableClaimActionSolidButtonTexture(
+      graphicsDevice,
+      hitElement.width,
+      hitElement.height,
+      TABLE_CLAIM_ACTION_BACKGROUND_HOVER_RGBA,
+    );
   });
   hitElement.on(ElementComponent.EVENT_MOUSELEAVE, () => {
-    const backgroundHex =
-      slot.onClick === undefined ? SCREEN_UI_BUTTON_DISABLED_COLOR_HEX : SCREEN_UI_BUTTON_COLOR_HEX;
-    setElementSolidTexture(graphicsDevice, hitEntity, backgroundHex);
+    const backgroundRgba =
+      slot.onClick === undefined ? 'rgba(16, 20, 24, 0.72)' : TABLE_CLAIM_ACTION_BACKGROUND_RGBA;
+    hitElement.texture = createTableClaimActionSolidButtonTexture(
+      graphicsDevice,
+      hitElement.width,
+      hitElement.height,
+      backgroundRgba,
+    );
   });
   hitElement.on(ElementComponent.EVENT_CLICK, () => {
     if (!slot.isEnabled || slot.onClick === undefined) {
@@ -142,14 +169,67 @@ function getTextLabelForActionButton(button: TableActionButtonViewModel): string
     case TableActionButtonPresentationKind.Text:
       return button.label;
     case TableActionButtonPresentationKind.Pass:
-      return 'Pass';
     case TableActionButtonPresentationKind.MeldPreview:
-      return 'Meld';
+      return '';
     default: {
       const exhaustive: never = button;
       return exhaustive;
     }
   }
+}
+
+function syncMeldPreviewContentRootPosition(
+  slot: MeldPreviewButtonSlot,
+  buttonWidthPx: number,
+): void {
+  slot.contentRoot.setLocalPosition(
+    new Vec3(
+      -buttonWidthPx / 2 + TABLE_MELD_PREVIEW_BUTTON_PADDING_PX,
+      TABLE_MELD_PREVIEW_BUTTON_PADDING_PX,
+      0,
+    ),
+  );
+}
+
+function setClaimActionLabelButton(
+  graphicsDevice: GraphicsDevice,
+  slot: ScreenButtonSlot,
+  label: string,
+  widthPx: number,
+  heightPx: number,
+  backgroundRgba: string,
+): void {
+  slot.currentLabel = label;
+  slot.entity.name = label;
+  const { texture } = createTableClaimActionLabelButtonTexture(
+    graphicsDevice,
+    label,
+    heightPx,
+    backgroundRgba,
+    widthPx,
+  );
+  slot.element.texture = texture;
+  slot.element.width = widthPx;
+  slot.element.height = heightPx;
+}
+
+function setClaimActionPassButton(
+  graphicsDevice: GraphicsDevice,
+  slot: ScreenButtonSlot,
+  widthPx: number,
+  heightPx: number,
+  backgroundRgba: string,
+): void {
+  slot.currentLabel = 'Pass';
+  slot.entity.name = 'Pass';
+  slot.element.texture = createTableClaimActionPassButtonTexture(
+    graphicsDevice,
+    widthPx,
+    heightPx,
+    backgroundRgba,
+  );
+  slot.element.width = widthPx;
+  slot.element.height = heightPx;
 }
 
 function createScreenRoot(application: AppBase, name: string, priority: number): Entity {
@@ -235,17 +315,58 @@ function createScreenButton(
     widthPx,
     heightPx,
   };
-  setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_COLOR_HEX);
+  setClaimActionLabelButton(
+    graphicsDevice,
+    slot,
+    label,
+    widthPx,
+    heightPx,
+    TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
+  );
   element.on(ElementComponent.EVENT_MOUSEENTER, () => {
     if (!slot.isEnabled) {
       return;
     }
-    setButtonTexture(graphicsDevice, slot, slot.currentLabel, SCREEN_UI_BUTTON_HOVER_COLOR_HEX);
+    if (slot.currentLabel === 'Pass') {
+      setClaimActionPassButton(
+        graphicsDevice,
+        slot,
+        slot.element.width,
+        slot.element.height,
+        TABLE_CLAIM_ACTION_BACKGROUND_HOVER_RGBA,
+      );
+      return;
+    }
+    setClaimActionLabelButton(
+      graphicsDevice,
+      slot,
+      slot.currentLabel,
+      slot.element.width,
+      slot.element.height,
+      TABLE_CLAIM_ACTION_BACKGROUND_HOVER_RGBA,
+    );
   });
   element.on(ElementComponent.EVENT_MOUSELEAVE, () => {
-    const backgroundHex =
-      slot.onClick === undefined ? SCREEN_UI_BUTTON_DISABLED_COLOR_HEX : SCREEN_UI_BUTTON_COLOR_HEX;
-    setButtonTexture(graphicsDevice, slot, slot.currentLabel, backgroundHex);
+    const backgroundRgba =
+      slot.onClick === undefined ? 'rgba(16, 20, 24, 0.72)' : TABLE_CLAIM_ACTION_BACKGROUND_RGBA;
+    if (slot.currentLabel === 'Pass') {
+      setClaimActionPassButton(
+        graphicsDevice,
+        slot,
+        slot.element.width,
+        slot.element.height,
+        backgroundRgba,
+      );
+      return;
+    }
+    setClaimActionLabelButton(
+      graphicsDevice,
+      slot,
+      slot.currentLabel,
+      slot.element.width,
+      slot.element.height,
+      backgroundRgba,
+    );
   });
   element.on(ElementComponent.EVENT_CLICK, () => {
     if (!slot.isEnabled || slot.onClick === undefined) {
@@ -513,12 +634,16 @@ export function createTableOverlayScreenUi(
       riichiToggleButton.entity.setLocalPosition(
         getTableActionButtonPosition(riichiRowIndex, 0, 1),
       );
-      setButtonTexture(
+      const riichiHeightPx = getTableMeldPreviewButtonHeightPx();
+      setClaimActionLabelButton(
         graphicsDevice,
         riichiToggleButton,
         actions.riichiToggleLabel,
-        SCREEN_UI_BUTTON_COLOR_HEX,
+        SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+        riichiHeightPx,
+        TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
       );
+      riichiToggleButton.element.height = riichiHeightPx;
       riichiToggleButton.isEnabled = true;
     }
 
@@ -543,8 +668,16 @@ export function createTableOverlayScreenUi(
           slot.hitEntity.enabled = true;
           slot.hitEntity.setLocalPosition(position);
           const widthPx = getTableActionButtonWidthPx(buttonModel);
+          const heightPx = getTableActionButtonHeightPx(buttonModel);
           slot.hitElement.width = widthPx;
-          setElementSolidTexture(graphicsDevice, slot.hitEntity, SCREEN_UI_BUTTON_COLOR_HEX);
+          slot.hitElement.height = heightPx;
+          slot.hitElement.texture = createTableClaimActionSolidButtonTexture(
+            graphicsDevice,
+            widthPx,
+            heightPx,
+            TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
+          );
+          syncMeldPreviewContentRootPosition(slot, widthPx);
           populateTableMeldPreviewSlotEntities(
             slot.contentRoot,
             graphicsDevice,
@@ -571,8 +704,27 @@ export function createTableOverlayScreenUi(
         textButtonPoolIndex += 1;
         slot.entity.enabled = true;
         slot.entity.setLocalPosition(position);
-        const label = getTextLabelForActionButton(buttonModel);
-        setButtonTexture(graphicsDevice, slot, label, SCREEN_UI_BUTTON_COLOR_HEX);
+        const widthPx = getTableActionButtonWidthPx(buttonModel);
+        const heightPx = getTableActionButtonHeightPx(buttonModel);
+        if (buttonModel.presentationKind === TableActionButtonPresentationKind.Pass) {
+          setClaimActionPassButton(
+            graphicsDevice,
+            slot,
+            TABLE_CLAIM_PASS_BUTTON_WIDTH_PX,
+            heightPx,
+            TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
+          );
+        } else {
+          const label = getTextLabelForActionButton(buttonModel);
+          setClaimActionLabelButton(
+            graphicsDevice,
+            slot,
+            label,
+            widthPx,
+            heightPx,
+            TABLE_CLAIM_ACTION_BACKGROUND_RGBA,
+          );
+        }
         slot.isEnabled = true;
         slot.onClick = onClick;
       }

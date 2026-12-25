@@ -1,8 +1,16 @@
-import { ELEMENTTYPE_IMAGE, Entity, type GraphicsDevice, Vec2, Vec3, Vec4 } from 'playcanvas';
+import {
+  Color,
+  ELEMENTTYPE_IMAGE,
+  Entity,
+  FITMODE_STRETCH,
+  type GraphicsDevice,
+  Vec2,
+  Vec3,
+  Vec4,
+} from 'playcanvas';
 import type { TileId } from '@paifu/game-protocol';
 import { PlayCanvasEntityComponentName } from '../playcanvas-entity-component-name.js';
 import { createSolidColorTexture } from '../screen-ui/create-solid-color-texture.js';
-import { SCREEN_UI_BUTTON_COLOR_HEX } from '../screen-ui/screen-ui-dimensions.js';
 import type { PaifuTileTextureCache } from '../paifu-tile-texture-cache.js';
 import {
   TableMeldPreviewSlotKind,
@@ -41,7 +49,7 @@ function setTileFaceTexture(
     return;
   }
   if (tileId === null) {
-    element.texture = createSolidColorTexture(graphicsDevice, SCREEN_UI_BUTTON_COLOR_HEX, 8, 8);
+    element.texture = createSolidColorTexture(graphicsDevice, '#e8e2d6', 8, 8);
     return;
   }
   element.texture = tileTextureCache.getLoadedTileFace(tileId);
@@ -53,20 +61,23 @@ function appendPreviewTileEntity(
   tileTextureCache: PaifuTileTextureCache,
   tile: TableMeldPreviewTileViewModel,
   centerXPx: number,
+  bottomYPx = 0,
 ): number {
   const size = getTileEntitySizePx(tile);
   const entity = new Entity('meld-preview-tile');
   parent.addChild(entity);
-  entity.setLocalPosition(new Vec3(centerXPx, 0, 0));
+  entity.setLocalPosition(new Vec3(centerXPx, bottomYPx, 0));
   if (tile.isCalledTile) {
     entity.setLocalEulerAngles(0, 0, -90);
   }
   entity.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_IMAGE,
-    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
-    pivot: new Vec2(0.5, 0.5),
+    anchor: new Vec4(0.5, 0, 0.5, 0),
+    pivot: new Vec2(0.5, 0),
     width: size.widthPx,
     height: size.heightPx,
+    fitMode: FITMODE_STRETCH,
+    color: Color.WHITE,
     useInput: false,
   });
   setTileFaceTexture(graphicsDevice, tileTextureCache, entity, tile.tileId);
@@ -99,8 +110,22 @@ export function populateTableMeldPreviewSlotEntities(
     parent.addChild(stackEntity);
     const stackX = cursorXPx + getTileEntitySizePx(slot.calledTile).widthPx / 2;
     stackEntity.setLocalPosition(new Vec3(stackX, 0, 0));
-    appendPreviewTileEntity(stackEntity, graphicsDevice, tileTextureCache, slot.addedTile, 0);
-    appendPreviewTileEntity(stackEntity, graphicsDevice, tileTextureCache, slot.calledTile, 0);
+    const calledSize = getTileEntitySizePx(slot.calledTile);
+    appendPreviewTileEntity(
+      stackEntity,
+      graphicsDevice,
+      tileTextureCache,
+      slot.calledTile,
+      calledSize.widthPx / 2,
+    );
+    appendPreviewTileEntity(
+      stackEntity,
+      graphicsDevice,
+      tileTextureCache,
+      slot.addedTile,
+      calledSize.widthPx / 2,
+      calledSize.heightPx,
+    );
     cursorXPx += getTileEntitySizePx(slot.calledTile).widthPx;
   }
 }
