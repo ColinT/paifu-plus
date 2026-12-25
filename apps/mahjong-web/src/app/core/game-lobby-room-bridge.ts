@@ -25,15 +25,13 @@ export class GameLobbyRoomBridge {
     this.scene = createLobbyRoomScene({
       canvas,
       handlers: {
-        onCreateRoom: () => {
+        onCreateRoomWithRulesetWireId: (rulesetWireId: string) => {
+          this.uiState.createRulesetWireId.set(rulesetWireId);
+          this.pushViewModel();
           void this.createRoom();
         },
         onJoinRoom: () => {
           void this.joinRoom();
-        },
-        onSelectRulesetWireId: (rulesetWireId: string) => {
-          this.uiState.createRulesetWireId.set(rulesetWireId);
-          this.pushViewModel();
         },
         onJoinRoomIdChange: (joinRoomId: string) => {
           this.uiState.joinRoomId.set(joinRoomId);
@@ -100,6 +98,9 @@ export class GameLobbyRoomBridge {
   }
 
   private async createRoom(): Promise<void> {
+    if (this.uiState.isBusy()) {
+      return;
+    }
     this.uiState.isBusy.set(true);
     this.uiState.formStatus.set(idleLobbyFormStatus());
     try {
@@ -116,6 +117,9 @@ export class GameLobbyRoomBridge {
   }
 
   private async joinRoom(): Promise<void> {
+    if (this.uiState.isBusy()) {
+      return;
+    }
     this.uiState.isBusy.set(true);
     this.uiState.formStatus.set(idleLobbyFormStatus());
     const roomId = this.uiState.joinRoomId().trim();

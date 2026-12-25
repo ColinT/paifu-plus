@@ -36,6 +36,7 @@ import {
   SCREEN_UI_TEXT_COLOR_HEX,
   SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
   SCREEN_UI_JOIN_FIELD_WIDTH_PX,
+  SCREEN_UI_LOBBY_JOIN_ROOM_INPUT_PLACEHOLDER,
   SCREEN_UI_LOBBY_PANEL_HEIGHT_PX,
   SCREEN_UI_LOBBY_PANEL_WIDTH_PX,
   SCREEN_UI_NUMPAD_CELL_HEIGHT_PX,
@@ -46,19 +47,13 @@ import {
   getLobbyNumpadButtonPosition,
   getLobbyRulesetButtonPosition,
   LOBBY_ACTION_COLUMN_X_PX,
-  LOBBY_RULESET_COLUMN_X_PX,
-  LOBBY_CREATE_ROOM_Y_PX,
+  LOBBY_CREATE_ROOM_HEADER_Y_PX,
   LOBBY_ERROR_Y_PX,
   LOBBY_JOIN_FIELD_Y_PX,
-  LOBBY_JOIN_ROOM_Y_PX,
-  LOBBY_RULESET_HEADER_Y_PX,
-  LOBBY_TITLE_Y_PX,
+  LOBBY_JOIN_ROOM_HEADER_Y_PX,
+  LOBBY_RULESET_COLUMN_X_PX,
 } from './lobby-room-lobby-layout.js';
-import {
-  getJoinRoomIdAfterBackspace,
-  getJoinRoomIdAfterClear,
-  getJoinRoomIdAfterDigit,
-} from './get-join-room-id-after-key.js';
+import { getJoinRoomIdAfterClear, getJoinRoomIdAfterDigit } from './get-join-room-id-after-key.js';
 import {
   LobbyRoomFormStatusKind,
   LobbyRoomScreenKind,
@@ -290,26 +285,26 @@ export function createLobbyRoomScreenUi(
   connectingPanel.enabled = false;
   errorPanel.enabled = false;
 
-  const lobbyTitle = new Entity('lobby-title');
-  lobbyPanel.addChild(lobbyTitle);
-  lobbyTitle.setLocalPosition(0, LOBBY_TITLE_Y_PX, 0);
-  lobbyTitle.addComponent(PlayCanvasEntityComponentName.Element, {
-    type: ELEMENTTYPE_IMAGE,
-    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
-    pivot: new Vec2(0.5, 0.5),
-    width: 400,
-    height: 48,
-    useInput: false,
-  });
-
-  const rulesetHeader = new Entity('ruleset-header');
-  lobbyPanel.addChild(rulesetHeader);
-  rulesetHeader.setLocalPosition(LOBBY_RULESET_COLUMN_X_PX, LOBBY_RULESET_HEADER_Y_PX, 0);
-  rulesetHeader.addComponent(PlayCanvasEntityComponentName.Element, {
+  const createRoomHeader = new Entity('create-room-header');
+  lobbyPanel.addChild(createRoomHeader);
+  createRoomHeader.setLocalPosition(LOBBY_RULESET_COLUMN_X_PX, LOBBY_CREATE_ROOM_HEADER_Y_PX, 0);
+  createRoomHeader.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
     pivot: new Vec2(0.5, 0.5),
     width: SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
+    height: 32,
+    useInput: false,
+  });
+
+  const joinRoomHeader = new Entity('join-room-header');
+  lobbyPanel.addChild(joinRoomHeader);
+  joinRoomHeader.setLocalPosition(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_ROOM_HEADER_Y_PX, 0);
+  joinRoomHeader.addComponent(PlayCanvasEntityComponentName.Element, {
+    type: ELEMENTTYPE_IMAGE,
+    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
+    pivot: new Vec2(0.5, 0.5),
+    width: SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
     height: 32,
     useInput: false,
   });
@@ -328,23 +323,6 @@ export function createLobbyRoomScreenUi(
 
   const rulesetButtons: ScreenButtonSlot[] = [];
 
-  const createRoomButton = createScreenButton(
-    lobbyPanel,
-    graphicsDevice,
-    'Create room',
-    new Vec3(LOBBY_ACTION_COLUMN_X_PX, LOBBY_CREATE_ROOM_Y_PX, 0),
-    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
-    SCREEN_UI_BUTTON_HEIGHT_PX,
-  );
-  const joinRoomButton = createScreenButton(
-    lobbyPanel,
-    graphicsDevice,
-    'Join room',
-    new Vec3(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_ROOM_Y_PX, 0),
-    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
-    SCREEN_UI_BUTTON_HEIGHT_PX,
-  );
-
   const joinFieldHitEntity = new Entity('join-field-hit');
   lobbyPanel.addChild(joinFieldHitEntity);
   joinFieldHitEntity.setLocalPosition(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_FIELD_Y_PX, 0);
@@ -362,7 +340,7 @@ export function createLobbyRoomScreenUi(
   }
 
   const numpadButtons: ScreenButtonSlot[] = [];
-  const numpadLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clr', '0', 'Bksp'];
+  const numpadLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clr', '0', 'Enter'];
   for (let index = 0; index < numpadLayout.length; index += 1) {
     const digitLabel = numpadLayout[index]!;
     const button = createScreenButton(
@@ -512,9 +490,13 @@ export function createLobbyRoomScreenUi(
     canvas,
     anchorElement: joinFieldHitElement,
     maxLength: LOBBY_JOIN_ROOM_ID_MAX_LENGTH,
+    placeholder: SCREEN_UI_LOBBY_JOIN_ROOM_INPUT_PLACEHOLDER,
     onValueChange: (joinRoomId: string) => {
       cachedJoinRoomId = joinRoomId;
       handlers.onJoinRoomIdChange(joinRoomId);
+    },
+    onSubmit: () => {
+      handlers.onJoinRoom();
     },
   });
 
@@ -535,13 +517,6 @@ export function createLobbyRoomScreenUi(
     handlers.onJoinRoomIdChange(nextJoinRoomId);
   }
 
-  createRoomButton.onClick = () => {
-    handlers.onCreateRoom();
-  };
-  joinRoomButton.onClick = () => {
-    handlers.onJoinRoom();
-  };
-
   for (let index = 0; index < numpadButtons.length; index += 1) {
     const button = numpadButtons[index]!;
     const digitLabel = numpadLayout[index]!;
@@ -550,8 +525,8 @@ export function createLobbyRoomScreenUi(
         applyJoinRoomId(getJoinRoomIdAfterClear());
         return;
       }
-      if (digitLabel === 'Bksp') {
-        applyJoinRoomId(getJoinRoomIdAfterBackspace(cachedJoinRoomId));
+      if (digitLabel === 'Enter') {
+        handlers.onJoinRoom();
         return;
       }
       applyJoinRoomId(getJoinRoomIdAfterDigit(cachedJoinRoomId, digitLabel));
@@ -621,20 +596,20 @@ export function createLobbyRoomScreenUi(
 
     if (viewModel.kind === LobbyRoomScreenKind.Lobby) {
       setTextEntityTexture(
-        rulesetHeader,
+        createRoomHeader,
         graphicsDevice,
-        'Ruleset',
-        ScreenLabelTextureStyle.Muted,
-        SCREEN_UI_MUTED_TEXT_COLOR_HEX,
+        'Create room',
+        ScreenLabelTextureStyle.Title,
+        SCREEN_UI_TEXT_COLOR_HEX,
         SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
       );
       setTextEntityTexture(
-        lobbyTitle,
+        joinRoomHeader,
         graphicsDevice,
-        'Lobby',
+        'Join room',
         ScreenLabelTextureStyle.Title,
         SCREEN_UI_TEXT_COLOR_HEX,
-        400,
+        SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
       );
       cachedJoinRoomId = viewModel.joinRoomId;
       joinRoomHtmlInput.setValue(viewModel.joinRoomId);
@@ -678,15 +653,11 @@ export function createLobbyRoomScreenUi(
         button.onClick = viewModel.isBusy
           ? undefined
           : () => {
-              handlers.onSelectRulesetWireId(rulesetWireId);
+              handlers.onCreateRoomWithRulesetWireId(rulesetWireId);
             };
       }
 
       const isLobbyBusy = viewModel.isBusy;
-      setButtonEnabled(createRoomButton, !isLobbyBusy, 'Create room');
-      createRoomButton.onClick = isLobbyBusy ? undefined : () => handlers.onCreateRoom();
-      setButtonEnabled(joinRoomButton, !isLobbyBusy, 'Join room');
-      joinRoomButton.onClick = isLobbyBusy ? undefined : () => handlers.onJoinRoom();
 
       for (const numpadButton of numpadButtons) {
         numpadButton.isEnabled = !isLobbyBusy;

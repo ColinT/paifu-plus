@@ -23,7 +23,9 @@ export type HtmlOverlayTextInputOptions = {
   readonly canvas: HTMLCanvasElement;
   readonly anchorElement: ElementComponent;
   readonly maxLength: number;
+  readonly placeholder: string;
   readonly onValueChange: (value: string) => void;
+  readonly onSubmit: () => void;
 };
 
 function getSanitizedNumericInput(rawValue: string, maxLength: number): string {
@@ -91,6 +93,7 @@ export function createHtmlOverlayTextInput(
 ): HtmlOverlayTextInputSetup {
   const input = createInputDom();
   input.maxLength = options.maxLength;
+  input.placeholder = options.placeholder;
   document.body.appendChild(input);
 
   const onInput = (): void => {
@@ -102,6 +105,15 @@ export function createHtmlOverlayTextInput(
   };
 
   input.addEventListener('input', onInput);
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Enter') {
+      return;
+    }
+    event.preventDefault();
+    options.onSubmit();
+  };
+  input.addEventListener('keydown', onKeyDown);
 
   const onWindowResize = (): void => {
     syncInputDomPosition(options.canvas, options.anchorElement, input);
@@ -127,6 +139,7 @@ export function createHtmlOverlayTextInput(
     destroy: () => {
       window.removeEventListener('resize', onWindowResize);
       input.removeEventListener('input', onInput);
+      input.removeEventListener('keydown', onKeyDown);
       input.remove();
     },
   };
