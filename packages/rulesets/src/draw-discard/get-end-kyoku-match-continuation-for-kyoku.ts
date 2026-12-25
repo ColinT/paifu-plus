@@ -3,7 +3,8 @@ import type {
   EndKyokuMatchContinuationContext,
 } from '@paifu/riichi-core';
 
-export function getEndKyokuMatchContinuationForSingleKyoku(
+/** Match ends after one kyoku (no further deals). */
+export function getEndKyokuMatchContinuationForKyoku(
   context: EndKyokuMatchContinuationContext,
 ): EndKyokuMatchContinuation {
   return {

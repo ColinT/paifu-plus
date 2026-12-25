@@ -3,12 +3,12 @@ import type {
   EndKyokuMatchContinuationContext,
 } from '@paifu/riichi-core';
 import {
-  getHanchanYonmaMatchProgressAfterHandEnd,
+  getHanchanMatchProgressAfterHandEnd,
   getTonpuMatchProgressAfterHandEnd,
   type TonpuMatchProgressAfterHandEnd,
 } from './get-tonpu-match-progress-after-hand-end.js';
 
-function getEndKyokuMatchContinuationFromTonpuProgress(
+function getEndKyokuMatchContinuationFromMatchProgress(
   progress: TonpuMatchProgressAfterHandEnd,
 ): EndKyokuMatchContinuation {
   return {
@@ -19,16 +19,14 @@ function getEndKyokuMatchContinuationFromTonpuProgress(
   };
 }
 
-export function getEndKyokuMatchContinuationForTonpuEast(
+export function getEndKyokuMatchContinuationForTonpu(
   context: EndKyokuMatchContinuationContext,
 ): EndKyokuMatchContinuation {
-  return getEndKyokuMatchContinuationFromTonpuProgress(getTonpuMatchProgressAfterHandEnd(context));
+  return getEndKyokuMatchContinuationFromMatchProgress(getTonpuMatchProgressAfterHandEnd(context));
 }
 
-export function getEndKyokuMatchContinuationForHanchanYonma(
+export function getEndKyokuMatchContinuationForHanchan(
   context: EndKyokuMatchContinuationContext,
 ): EndKyokuMatchContinuation {
-  return getEndKyokuMatchContinuationFromTonpuProgress(
-    getHanchanYonmaMatchProgressAfterHandEnd(context),
-  );
+  return getEndKyokuMatchContinuationFromMatchProgress(getHanchanMatchProgressAfterHandEnd(context));
 }

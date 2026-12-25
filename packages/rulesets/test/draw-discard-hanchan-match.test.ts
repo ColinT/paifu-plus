@@ -7,7 +7,7 @@ import {
   type MatchContext,
 } from '@paifu/riichi-core';
 import { drawDiscardHanchanYonmaRuleset } from '../src/draw-discard/draw-discard-hanchan-yonma-ruleset.js';
-import { getHanchanYonmaMatchProgressAfterHandEnd } from '../src/draw-discard/get-tonpu-match-progress-after-hand-end.js';
+import { getHanchanMatchProgressAfterHandEnd } from '../src/draw-discard/get-tonpu-match-progress-after-hand-end.js';
 
 function createEndedKyokuStub(options: {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -92,7 +92,7 @@ describe('hanchan yonma match progression', () => {
       [OriginalSeat.West, 30_000],
       [OriginalSeat.North, 20_000],
     ]);
-    const progress = getHanchanYonmaMatchProgressAfterHandEnd({
+    const progress = getHanchanMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -115,7 +115,7 @@ describe('hanchan yonma match progression', () => {
       [OriginalSeat.West, 30_000],
       [OriginalSeat.North, 14_000],
     ]);
-    const progress = getHanchanYonmaMatchProgressAfterHandEnd({
+    const progress = getHanchanMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 5, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -137,7 +137,7 @@ describe('hanchan yonma match progression', () => {
       [OriginalSeat.West, 26_000],
       [OriginalSeat.North, 22_000],
     ]);
-    const progress = getHanchanYonmaMatchProgressAfterHandEnd({
+    const progress = getHanchanMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 7, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({

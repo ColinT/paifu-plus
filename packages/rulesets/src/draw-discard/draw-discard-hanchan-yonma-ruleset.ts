@@ -1,6 +1,6 @@
 import { registerMatchRuleset } from '../register-match-ruleset.js';
 import { createLadderYonmaRegisteredMatchRuleset } from './create-ladder-yonma-registered-match-ruleset.js';
-import { getEndKyokuMatchContinuationForHanchanYonma } from './get-end-kyoku-match-continuation-from-tonpu-progress.js';
+import { getEndKyokuMatchContinuationForHanchan } from './get-end-kyoku-match-continuation-for-tonpu-and-hanchan.js';
 
 export const drawDiscardHanchanYonmaRulesetWireId = 'draw-discard-hanchan-yonma' as const;
 
@@ -17,7 +17,7 @@ export const drawDiscardHanchanYonmaGameRuleset = createLadderYonmaRegisteredMat
   id: drawDiscardHanchanYonmaRulesetWireId,
   displayName: 'Riichi hanchan (East + South, yonma)',
   cpuMoveDelayMilliseconds: DRAW_DISCARD_HANCHAN_YONMA_CPU_MOVE_DELAY_MILLISECONDS,
-  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForHanchanYonma,
+  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForHanchan,
 });
 
 /** @deprecated Use {@link drawDiscardHanchanYonmaGameRuleset}. */

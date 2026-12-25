@@ -1,6 +1,6 @@
 import { registerMatchRuleset } from '../register-match-ruleset.js';
 import { createLadderYonmaRegisteredMatchRuleset } from './create-ladder-yonma-registered-match-ruleset.js';
-import { getEndKyokuMatchContinuationForTonpuEast } from './get-end-kyoku-match-continuation-from-tonpu-progress.js';
+import { getEndKyokuMatchContinuationForTonpu } from './get-end-kyoku-match-continuation-for-tonpu-and-hanchan.js';
 
 export const drawDiscardTonpuEastRulesetWireId = 'draw-discard-tonpu-east' as const;
 
@@ -16,7 +16,7 @@ export const drawDiscardTonpuEastGameRuleset = createLadderYonmaRegisteredMatchR
   id: drawDiscardTonpuEastRulesetWireId,
   displayName: 'Draw/discard tonpu (East only)',
   cpuMoveDelayMilliseconds: DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS,
-  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForTonpuEast,
+  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForTonpu,
 });
 
 /** @deprecated Use {@link drawDiscardTonpuEastGameRuleset}. */

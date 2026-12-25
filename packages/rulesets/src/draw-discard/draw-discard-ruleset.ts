@@ -1,6 +1,6 @@
 import { registerMatchRuleset } from '../register-match-ruleset.js';
 import { createLadderYonmaRegisteredMatchRuleset } from './create-ladder-yonma-registered-match-ruleset.js';
-import { getEndKyokuMatchContinuationForSingleKyoku } from './get-end-kyoku-match-continuation-for-single-kyoku.js';
+import { getEndKyokuMatchContinuationForKyoku } from './get-end-kyoku-match-continuation-for-kyoku.js';
 
 export const drawDiscardDemoRulesetWireId = 'draw-discard-demo' as const;
 
@@ -11,7 +11,7 @@ export const drawDiscardDemoGameRuleset = createLadderYonmaRegisteredMatchRulese
   id: drawDiscardDemoRulesetWireId,
   displayName: 'Draw/discard demo (one kyoku)',
   cpuMoveDelayMilliseconds: DRAW_DISCARD_DEMO_CPU_MOVE_DELAY_MILLISECONDS,
-  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForSingleKyoku,
+  getEndKyokuMatchContinuation: getEndKyokuMatchContinuationForKyoku,
 });
 
 /** @deprecated Use {@link drawDiscardDemoGameRuleset}. */
