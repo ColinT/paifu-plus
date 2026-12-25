@@ -53,16 +53,23 @@ import type { TableViewModel } from './table-view-model.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createTileMoveAnimator } from './tile-move-animator.js';
 import { createOpponentDrawFlyInWallOriginFromWallSnapshots } from './opponent-draw-fly-in-wall-origin.js';
+import {
+  createTableOverlayScreenUi,
+  type TableOverlayScreenUiHandlers,
+} from './table-action/create-table-overlay-screen-ui.js';
+import type { TableOverlayViewModel } from './table-action/table-action-view-model.js';
 
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
   /** HTTP base URL for paifu-plus tile SVGs (no trailing slash). */
   readonly tileAssetBaseUrl?: string;
   readonly onDiscardTile?: (tileId: TileId) => void;
+  readonly overlayHandlers: TableOverlayScreenUiHandlers;
 };
 
 export type TableSceneHandle = {
   readonly setViewModel: (viewModel: TableViewModel) => void;
+  readonly setOverlayViewModel: (viewModel: TableOverlayViewModel) => void;
   readonly destroy: () => void;
 };
 
@@ -173,6 +180,7 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     },
     tileMoveAnimator,
   );
+  const tableOverlayScreenUi = createTableOverlayScreenUi(app, options.overlayHandlers);
 
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));
@@ -239,8 +247,12 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
 
   return {
     setViewModel: syncViewModel,
+    setOverlayViewModel: (viewModel: TableOverlayViewModel) => {
+      tableOverlayScreenUi.setViewModel(viewModel);
+    },
     destroy: () => {
       viewModelSubscription.unsubscribe();
+      tableOverlayScreenUi.destroy();
       seatHands.destroy();
       discardPonds.destroy();
       tileMoveAnimator.destroy();

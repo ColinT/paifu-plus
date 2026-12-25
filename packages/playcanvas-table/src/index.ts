@@ -24,6 +24,14 @@ export {
   getJoinRoomIdAfterDigit,
 } from './lobby-room/get-join-room-id-after-key.js';
 export {
+  TableHandEndOverlayKind,
+  type TableActionBarViewModel,
+  type TableActionButtonViewModel,
+  type TableActionScreenViewModel,
+  type TableHandEndOverlayViewModel,
+  type TableOverlayViewModel,
+} from './table-action/table-action-view-model.js';
+export {
   HandTileSlotKind,
   TableOpenMeldTileFace,
   TableOpenMeldTileOrientation,
