@@ -58,7 +58,7 @@ function createScreenLoadingSpinnerTexture(
     mipmaps: false,
   });
   texture.setSource(canvas);
-  setTileFaceTextureSampling(texture);
+  setTileFaceTextureSampling(texture, graphicsDevice);
   return texture;
 }
 
