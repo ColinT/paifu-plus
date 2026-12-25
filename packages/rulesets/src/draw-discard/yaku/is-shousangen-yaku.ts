@@ -21,7 +21,7 @@ export function isShousangenYaku(
   }
   let dragonTriplets = 0;
   for (const tileId of SHOUSANGEN_DRAGON_TRIPLET_TILE_IDS) {
-    if (doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId)) {
+    if (doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId, ruleset)) {
       dragonTriplets += 1;
     }
   }

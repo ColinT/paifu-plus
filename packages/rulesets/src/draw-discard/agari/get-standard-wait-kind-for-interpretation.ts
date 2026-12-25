@@ -1,8 +1,8 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from './agari-interpretation.js';
 import { AgariMeldGroupKind } from './agari-meld-group-kind.js';
 import { AgariStandardWaitKind } from './agari-standard-wait-kind.js';
-import { getAgariCanonicalTileId } from './agari-canonical-tile-id.js';
 import { getCanonicalTileIdsForNumberedSuit, getNumberedSuitsInOrder } from './numbered-suit.js';
 
 function getNumberedTileRank(canonicalTileId: TileId): number | null {
@@ -16,11 +16,12 @@ function getNumberedTileRank(canonicalTileId: TileId): number | null {
 }
 
 function getSequenceWaitKindForWinningTile(
+  ruleset: MatchRuleset,
   sequenceTileIds: readonly TileId[],
   winningCanonicalTileId: TileId,
 ): AgariStandardWaitKind | null {
   const sortedTileIds = sequenceTileIds
-    .map((tileId) => getAgariCanonicalTileId(tileId))
+    .map((tileId) => ruleset.getAgariCanonicalTileId(tileId))
     .slice()
     .sort((left, right) => left.localeCompare(right));
   const winIndex = sortedTileIds.indexOf(winningCanonicalTileId);
@@ -44,11 +45,12 @@ function getSequenceWaitKindForWinningTile(
 }
 
 export function getStandardWaitKindForInterpretation(
+  ruleset: MatchRuleset,
   interpretation: StandardAgariInterpretation,
   winningTileId: TileId,
 ): AgariStandardWaitKind {
-  const winningCanonicalTileId = getAgariCanonicalTileId(winningTileId);
-  const pairCanonicalTileId = getAgariCanonicalTileId(interpretation.pairTileId);
+  const winningCanonicalTileId = ruleset.getAgariCanonicalTileId(winningTileId);
+  const pairCanonicalTileId = ruleset.getAgariCanonicalTileId(interpretation.pairTileId);
   if (winningCanonicalTileId === pairCanonicalTileId) {
     return AgariStandardWaitKind.Tanki;
   }
@@ -56,13 +58,17 @@ export function getStandardWaitKindForInterpretation(
   const meldGroups = [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups];
   for (const group of meldGroups) {
     if (group.kind === AgariMeldGroupKind.Sequence) {
-      const sequenceWait = getSequenceWaitKindForWinningTile(group.tileIds, winningCanonicalTileId);
+      const sequenceWait = getSequenceWaitKindForWinningTile(
+        ruleset,
+        group.tileIds,
+        winningCanonicalTileId,
+      );
       if (sequenceWait !== null) {
         return sequenceWait;
       }
     }
     if (group.kind === AgariMeldGroupKind.Triplet) {
-      const tripletCanonical = getAgariCanonicalTileId(group.tileIds[0] ?? winningTileId);
+      const tripletCanonical = ruleset.getAgariCanonicalTileId(group.tileIds[0] ?? winningTileId);
       if (
         tripletCanonical === winningCanonicalTileId &&
         pairCanonicalTileId !== winningCanonicalTileId

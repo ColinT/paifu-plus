@@ -1,10 +1,10 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import { AgariInterpretationKind } from '../agari/agari-interpretation-kind.js';
 import type {
   AgariInterpretation,
   StandardAgariInterpretation,
 } from '../agari/agari-interpretation.js';
-import { getAgariCanonicalTileId } from '../agari/agari-canonical-tile-id.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
 import { getNumberedSuitForCanonicalTileId } from '../agari/get-numbered-suit-for-canonical-tile-id.js';
 import {
@@ -16,6 +16,7 @@ import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
+  ruleset: MatchRuleset,
   interpretation: StandardAgariInterpretation,
   suit: NumberedSuit,
 ): ReadonlySet<TileId> {
@@ -28,7 +29,7 @@ export function getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
     if (startTileId === undefined) {
       continue;
     }
-    const canonicalStartTileId = getAgariCanonicalTileId(startTileId);
+    const canonicalStartTileId = ruleset.getAgariCanonicalTileId(startTileId);
     if (getNumberedSuitForCanonicalTileId(canonicalStartTileId) === suit) {
       starts.add(canonicalStartTileId);
     }
@@ -37,11 +38,13 @@ export function getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
 }
 
 function isIttsuuShapeOnStandardInterpretation(
+  ruleset: DrawDiscardRuleset,
   interpretation: StandardAgariInterpretation,
 ): boolean {
   for (const suit of getNumberedSuitsInOrder()) {
     const suitSequence = getCanonicalTileIdsForNumberedSuit(suit);
     const starts = getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
+      ruleset,
       interpretation,
       suit,
     );
@@ -64,11 +67,11 @@ function isIttsuuShapeOnStandardInterpretation(
 
 export function isIttsuuYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  return isIttsuuShapeOnStandardInterpretation(interpretation);
+  return isIttsuuShapeOnStandardInterpretation(ruleset, interpretation);
 }

@@ -96,9 +96,13 @@ function buildRonWaitingFixture(options: {
 describe('tile furiten', () => {
   it('allows ron when no current wait was discarded this hand', () => {
     const state = buildRonWaitingFixture({ southDiscards: [], westMelds: [] });
-    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast)).toBe(true);
-    expect(isPlayerInTileFuriten(state, OriginalSeat.South)).toBe(false);
-    expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast)).toBe(true);
+    expect(
+      isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
+    ).toBe(true);
+    expect(isPlayerInTileFuriten(state, OriginalSeat.South, drawDiscardDemoRuleset)).toBe(false);
+    expect(
+      isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
+    ).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
@@ -108,9 +112,13 @@ describe('tile furiten', () => {
       southDiscards: [{ tileId: TileId.HonorEast, isTsumogiri: false }],
       westMelds: [],
     });
-    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast)).toBe(true);
-    expect(isPlayerInTileFuriten(state, OriginalSeat.South)).toBe(true);
-    expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast)).toBe(false);
+    expect(
+      isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
+    ).toBe(true);
+    expect(isPlayerInTileFuriten(state, OriginalSeat.South, drawDiscardDemoRuleset)).toBe(true);
+    expect(
+      isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
+    ).toBe(false);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(false);
   });
@@ -121,9 +129,9 @@ describe('tile furiten', () => {
       westMelds: [],
     });
     const lastDiscard = { seat: OriginalSeat.East, tileId: TileId.HonorEast };
-    expect(() => applyRonWin(state, OriginalSeat.South, lastDiscard)).toThrow(
-      'ron while in tile furiten',
-    );
+    expect(() =>
+      applyRonWin(state, OriginalSeat.South, lastDiscard, drawDiscardDemoRuleset),
+    ).toThrow('ron while in tile furiten');
   });
 
   it('blocks ron when a current wait was called off the pond', () => {
@@ -145,7 +153,9 @@ describe('tile furiten', () => {
     const state = buildRonWaitingFixture({ southDiscards: [], westMelds });
     const handDiscards = getPlayerHandDiscardTileIdsForFuriten(state, OriginalSeat.South);
     expect(handDiscards).toContain(TileId.HonorEast);
-    expect(isPlayerInTileFuriten(state, OriginalSeat.South)).toBe(true);
-    expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast)).toBe(false);
+    expect(isPlayerInTileFuriten(state, OriginalSeat.South, drawDiscardDemoRuleset)).toBe(true);
+    expect(
+      isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
+    ).toBe(false);
   });
 });

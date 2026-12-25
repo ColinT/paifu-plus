@@ -180,7 +180,7 @@ export function getLegalClaimWindowActions(
 
   if (
     policy.callKindPriorityHighestFirst.includes(GameActionKind.Ron) &&
-    isPlayerRonLegal(state, player.originalSeat, calledTile)
+    isPlayerRonLegal(state, player.originalSeat, calledTile, ruleset)
   ) {
     actions.push({ kind: GameActionKind.Ron });
   }
@@ -285,7 +285,7 @@ function applyWinningOpenCall(
   ruleset: MatchRuleset,
 ): KyokuState {
   if (action.kind === GameActionKind.Ron) {
-    return applyRonWin(state, winnerSeat, lastDiscard);
+    return applyRonWin(state, winnerSeat, lastDiscard, ruleset);
   }
   acceptPendingRiichiDeclaration(state);
   clearRiichiDeclaredThisTurnOnKyoku(state);

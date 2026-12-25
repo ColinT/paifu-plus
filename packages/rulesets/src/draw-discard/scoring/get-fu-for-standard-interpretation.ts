@@ -1,28 +1,22 @@
 import { getRoundWindForRoundIndex, getSeatWindForOriginalSeat } from '@paifu/game-protocol';
-import type { KyokuState, OriginalSeat } from '@paifu/riichi-core';
+import type { KyokuState, MatchRuleset, OriginalSeat } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from '../agari/agari-interpretation.js';
 import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
 import { AgariStandardWaitKind } from '../agari/agari-standard-wait-kind.js';
-import { getAgariCanonicalTileId } from '../agari/agari-canonical-tile-id.js';
 import { getStandardWaitKindForInterpretation } from '../agari/get-standard-wait-kind-for-interpretation.js';
 import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
 import { isStandardPinfuShapeForInterpretation } from '../agari/is-standard-pinfu-shape-for-interpretation.js';
+import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import type { AgariYakuContext } from '../agari/agari-yaku-context.js';
 import { isTerminalOrHonorAgariTile } from '../agari/agari-tile-sets.js';
 
 function isDragonPairTile(tileId: TileId): boolean {
-  const canonical = getAgariCanonicalTileId(tileId);
-  return (
-    canonical === TileId.HonorHaku ||
-    canonical === TileId.HonorHatsu ||
-    canonical === TileId.HonorChun
-  );
+  return tileId === TileId.HonorHaku || tileId === TileId.HonorHatsu || tileId === TileId.HonorChun;
 }
 
-function fuForTriplet(isOpen: boolean, tripletTileId: TileId): number {
-  const canonical = getAgariCanonicalTileId(tripletTileId);
-  const terminalOrHonor = isTerminalOrHonorAgariTile(canonical);
+function fuForTriplet(isOpen: boolean, tripletTileId: TileId, ruleset: MatchRuleset): number {
+  const terminalOrHonor = isTerminalOrHonorAgariTile(tripletTileId, ruleset);
   if (isOpen) {
     return 4;
   }
@@ -30,15 +24,20 @@ function fuForTriplet(isOpen: boolean, tripletTileId: TileId): number {
 }
 
 export function getFuForStandardInterpretation(
+  ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   interpretation: StandardAgariInterpretation,
   context: AgariYakuContext,
 ): number {
   const isTsumo = context.isTsumo;
-  const waitKind = getStandardWaitKindForInterpretation(interpretation, context.winningTileId);
+  const waitKind = getStandardWaitKindForInterpretation(
+    ruleset,
+    interpretation,
+    context.winningTileId,
+  );
   if (
-    isStandardPinfuShapeForInterpretation(interpretation, context) &&
+    isStandardPinfuShapeForInterpretation(ruleset, interpretation, context) &&
     waitKind === AgariStandardWaitKind.Ryanmen
   ) {
     return isTsumo ? 20 : 30;
@@ -53,7 +52,7 @@ export function getFuForStandardInterpretation(
     if (group.kind === AgariMeldGroupKind.Triplet) {
       const tileId = group.tileIds[0];
       if (tileId !== undefined) {
-        fu += fuForTriplet(true, tileId);
+        fu += fuForTriplet(true, tileId, ruleset);
       }
     }
   }
@@ -61,12 +60,12 @@ export function getFuForStandardInterpretation(
     if (group.kind === AgariMeldGroupKind.Triplet) {
       const tileId = group.tileIds[0];
       if (tileId !== undefined) {
-        fu += fuForTriplet(false, tileId);
+        fu += fuForTriplet(false, tileId, ruleset);
       }
     }
   }
 
-  const pairTileId = getAgariCanonicalTileId(interpretation.pairTileId);
+  const pairTileId = ruleset.getAgariCanonicalTileId(interpretation.pairTileId);
   const roundWind = getRoundWindForRoundIndex(kyoku.round);
   const seatWind = getSeatWindForOriginalSeat(winnerOriginalSeat, kyoku.dealerOriginalSeat);
   if (

@@ -9,6 +9,7 @@ export { TileId } from '@paifu/tiles';
 export { TileCatalog } from './tile-catalog.js';
 export { getStandardKanCompleteHandSizeForMelds } from './complete-hand-size.js';
 export type { MatchTileset } from './match-tileset.js';
+export { createMatchTileset } from './create-match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';

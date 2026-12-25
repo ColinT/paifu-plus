@@ -136,8 +136,8 @@ function stateFromDeal(
   };
 }
 
-function endExhaustive(state: KyokuState): KyokuState {
-  const scoreFields = getRyuukyokuHandEndScoreFields(state);
+function endExhaustive(state: KyokuState, ruleset: MatchRuleset): KyokuState {
+  const scoreFields = getRyuukyokuHandEndScoreFields(state, ruleset);
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.Ended,
@@ -160,7 +160,7 @@ function drawForSeat(
   clearRiichiDeclaredThisTurnOnKyoku(state);
   const deadWallTileCount = getDeadWallTileCountForRuleset(ruleset);
   if (getWallLiveTileIds(state.wall, deadWallTileCount).length === 0) {
-    return endExhaustive(state);
+    return endExhaustive(state, ruleset);
   }
   const catalog = state.tileCatalog;
   const drawn = drawFromWall(state.wall, 1, deadWallTileCount);
@@ -243,7 +243,7 @@ function applyRiichiDeclareAndDiscard(
   source: DiscardSource,
   ruleset: MatchRuleset,
 ): KyokuState {
-  if (!isLegalRiichiDeclaration(state, originalSeat, tileId, source)) {
+  if (!isLegalRiichiDeclaration(state, originalSeat, tileId, source, ruleset)) {
     throw new Error('illegal riichi declaration');
   }
   applyRiichiDeclaration(state, originalSeat);
@@ -325,7 +325,7 @@ function applyPlayerActionToState(
     return getStateAfterResolvingClaimWindowIfReady(afterCall, ruleset, drawForSeat);
   }
   if (action.kind === GameActionKind.Tsumo) {
-    return applyTsumoWin(state, originalSeat);
+    return applyTsumoWin(state, originalSeat, ruleset);
   }
   if (action.kind === GameActionKind.Riichi) {
     return applyRiichiDeclareAndDiscard(state, originalSeat, action.tileId, action.source, ruleset);
@@ -352,7 +352,7 @@ export function replayDrawDiscardKyoku(record: MatchRecord, ruleset: MatchRulese
     }
     if (event.kind === KyokuEventKind.HandEnd) {
       if (state.phase !== KyokuTurnPhase.Ended) {
-        const scoreFields = getRyuukyokuHandEndScoreFields(state);
+        const scoreFields = getRyuukyokuHandEndScoreFields(state, ruleset);
         state = {
           ...kyokuStateSharedFields(state),
           phase: KyokuTurnPhase.Ended,
@@ -403,7 +403,11 @@ export function getLegalDiscardActions(
   return actions;
 }
 
-function getLegalRiichiActions(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+function getLegalRiichiActions(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  ruleset: MatchRuleset,
+): TileGameAction[] {
   const player = state.players[originalSeat];
   if (isPlayerInRiichi(player.riichiDeclaration) || !isPlayerMenzen(player)) {
     return [];
@@ -416,7 +420,7 @@ function getLegalRiichiActions(state: KyokuState, originalSeat: OriginalSeat): T
     return [];
   }
   const discardActions = getLegalDiscardActions(state, originalSeat);
-  const tenpaiDiscardTileIds = new Set(getLegalRiichiDiscardTileIds(state, originalSeat));
+  const tenpaiDiscardTileIds = new Set(getLegalRiichiDiscardTileIds(state, originalSeat, ruleset));
   const actions: TileGameAction[] = [];
   for (const discardAction of discardActions) {
     if (discardAction.kind !== GameActionKind.Discard) {
@@ -454,12 +458,16 @@ function getLegalSelfKanActions(state: KyokuState, originalSeat: OriginalSeat): 
   return actions;
 }
 
-function getLegalTsumoAction(state: KyokuState, originalSeat: OriginalSeat): TileGameAction[] {
+function getLegalTsumoAction(
+  state: KyokuState,
+  originalSeat: OriginalSeat,
+  ruleset: MatchRuleset,
+): TileGameAction[] {
   if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== originalSeat) {
     return [];
   }
   const player = state.players[originalSeat];
-  if (!isPlayerAgariOnTsumo(state, player.originalSeat)) {
+  if (!isPlayerAgariOnTsumo(state, player.originalSeat, ruleset)) {
     return [];
   }
   return [{ kind: GameActionKind.Tsumo }];
@@ -473,9 +481,9 @@ export function getLegalDrawDiscardActions(
   const discardActions = getLegalDiscardActions(state, originalSeat);
   if (discardActions.length > 0) {
     return [
-      ...getLegalTsumoAction(state, originalSeat),
+      ...getLegalTsumoAction(state, originalSeat, ruleset),
       ...discardActions,
-      ...getLegalRiichiActions(state, originalSeat),
+      ...getLegalRiichiActions(state, originalSeat, ruleset),
       ...getLegalSelfKanActions(state, originalSeat),
     ];
   }

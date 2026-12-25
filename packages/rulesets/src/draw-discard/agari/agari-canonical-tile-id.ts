@@ -80,7 +80,8 @@ const NUMBERED_SUIT_SEQUENCES: readonly (readonly TileId[])[] = [
   SOU_SUIT_SEQUENCE,
 ];
 
-export function getAgariCanonicalTileId(tileId: TileId): TileId {
+/** Default riichi mapper for ladder presets; wire on {@link MatchRuleset.getAgariCanonicalTileId}. */
+export function getStandardRiichiAgariCanonicalTileId(tileId: TileId): TileId {
   switch (tileId) {
     case TileId.Man5Red:
       return TileId.Man5;
@@ -101,7 +102,11 @@ export function createEmptyAgariTileCounts(): Map<TileId, number> {
   return counts;
 }
 
-export function addTileToAgariCounts(counts: Map<TileId, number>, tileId: TileId): void {
+export function addTileToAgariCounts(
+  counts: Map<TileId, number>,
+  tileId: TileId,
+  getAgariCanonicalTileId: (tileId: TileId) => TileId,
+): void {
   const canonicalTileId = getAgariCanonicalTileId(tileId);
   const current = counts.get(canonicalTileId);
   if (current === undefined) {

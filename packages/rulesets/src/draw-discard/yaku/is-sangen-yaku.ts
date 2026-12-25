@@ -13,13 +13,13 @@ const DRAGON_CANONICAL_TRIPLET_TILE_IDS: readonly TileId[] = [
 
 export function isSangenYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
   return DRAGON_CANONICAL_TRIPLET_TILE_IDS.some((tileId) =>
-    doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId),
+    doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId, ruleset),
   );
 }

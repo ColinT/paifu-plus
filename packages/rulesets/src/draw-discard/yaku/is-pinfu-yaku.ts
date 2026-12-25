@@ -8,17 +8,17 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isPinfuYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  if (!isStandardPinfuShapeForInterpretation(interpretation, context)) {
+  if (!isStandardPinfuShapeForInterpretation(ruleset, interpretation, context)) {
     return false;
   }
   return (
-    getStandardWaitKindForInterpretation(interpretation, context.winningTileId) ===
+    getStandardWaitKindForInterpretation(ruleset, interpretation, context.winningTileId) ===
     AgariStandardWaitKind.Ryanmen
   );
 }

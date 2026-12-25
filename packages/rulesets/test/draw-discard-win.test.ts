@@ -96,7 +96,7 @@ function buildTsumoReadyState(): KyokuState {
 describe('draw-discard wins', () => {
   it('ends the hand on tsumo with table scoring', () => {
     const state = buildTsumoReadyState();
-    const ended = applyTsumoWin(state, OriginalSeat.East);
+    const ended = applyTsumoWin(state, OriginalSeat.East, drawDiscardDemoRuleset);
     expect(ended.phase).toBe(KyokuTurnPhase.Ended);
     if (ended.phase !== KyokuTurnPhase.Ended) {
       throw new Error('expected ended phase');
@@ -146,7 +146,9 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.HonorEast);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast)).toBe(true);
+    expect(
+      isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
+    ).toBe(true);
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
@@ -198,7 +200,9 @@ describe('draw-discard wins', () => {
     };
     state = openClaimWindowAfterDiscard(state, OriginalSeat.East, TileId.Pin5);
     const south = state.players[OriginalSeat.South];
-    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.Pin5)).toBe(true);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.Pin5, drawDiscardDemoRuleset)).toBe(
+      true,
+    );
     const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });

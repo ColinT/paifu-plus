@@ -1,3 +1,4 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { StandardAgariInterpretation } from './agari-interpretation.js';
 import { AgariMeldGroupKind } from './agari-meld-group-kind.js';
 import { isMenzenAgariInterpretation } from './is-menzen-agari-interpretation.js';
@@ -6,6 +7,7 @@ import { isYakuhaiPairTileIdForContext } from './is-yakuhai-pair-tile-id-for-con
 
 /** Menzen four-sequence shape; ryanmen wait is checked in {@link isPinfuYaku}. */
 export function isStandardPinfuShapeForInterpretation(
+  ruleset: MatchRuleset,
   interpretation: StandardAgariInterpretation,
   context: AgariYakuContext,
 ): boolean {
@@ -20,7 +22,7 @@ export function isStandardPinfuShapeForInterpretation(
       return false;
     }
   }
-  if (isYakuhaiPairTileIdForContext(interpretation.pairTileId, context)) {
+  if (isYakuhaiPairTileIdForContext(ruleset, interpretation.pairTileId, context)) {
     return false;
   }
   return true;

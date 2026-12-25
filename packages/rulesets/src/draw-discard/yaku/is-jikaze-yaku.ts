@@ -8,7 +8,7 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isJikazeYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
@@ -21,5 +21,6 @@ export function isJikazeYaku(
   return doesStandardInterpretationHaveTripletOfTileId(
     interpretation,
     getHonorTileIdForWind(seatWind),
+    ruleset,
   );
 }

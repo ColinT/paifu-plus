@@ -15,6 +15,7 @@ import type { OriginalSeat } from './seats/original-seat.js';
 import type { OpenCallSeatRelation } from './seats/open-call-seat-relation.js';
 import type { OpenCallMeldPreviewContext } from './open-call-meld-preview-context.js';
 import type { MeldFormingTileGameAction } from './wire-game-action.js';
+import type { TileId } from '@paifu/tiles';
 
 /** Match preset for draw/discard and future full riichi (scoring hooks come in a follow-up PR). */
 export interface MatchRuleset {
@@ -51,6 +52,8 @@ export interface MatchRuleset {
    * other rulesets may grow a hand for their own meld kinds (e.g. Chinese flowers, sanma kita).
    */
   getCompleteHandSizeForMelds(melds: readonly Meld[]): number;
+  /** Maps variant catalog members (e.g. red five) to agari multiset bucket ids for this preset. */
+  getAgariCanonicalTileId(tileId: TileId): TileId;
   /**
    * The wire `tiles` shape for a meld-forming action (Pon, Chi, Ankan, Daiminkan, Kakan):
    * which of `candidateTiles` it uses, and whether each resulting tile will be shown to other

@@ -1,3 +1,4 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import {
   addTileToAgariCounts,
@@ -9,20 +10,24 @@ import { KOKUSHI_AGARI_TILE_IDS } from './agari-tile-sets.js';
 
 export function getAgariTileCountsForHandTileIds(
   handTileIds: readonly TileId[],
+  ruleset: MatchRuleset,
 ): Map<TileId, number> {
   const counts = createEmptyAgariTileCounts();
   for (const tileId of handTileIds) {
-    addTileToAgariCounts(counts, tileId);
+    addTileToAgariCounts(counts, tileId, ruleset.getAgariCanonicalTileId);
   }
   return counts;
 }
 
-export function buildAgariTileCountsForContext(context: AgariYakuContext): Map<TileId, number> {
+export function buildAgariTileCountsForContext(
+  context: AgariYakuContext,
+  ruleset: MatchRuleset,
+): Map<TileId, number> {
   const tileIds: TileId[] = [...context.player.concealedTileIds];
   if (!context.isTsumo) {
     tileIds.push(context.winningTileId);
   }
-  return getAgariTileCountsForHandTileIds(tileIds);
+  return getAgariTileCountsForHandTileIds(tileIds, ruleset);
 }
 
 export function isChiitoitsuAgariCounts(counts: Map<TileId, number>): boolean {

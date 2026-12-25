@@ -9,7 +9,7 @@ import {
   type MatchRuleset,
 } from '@paifu/riichi-core';
 import { RulesetId } from '../ruleset-id.js';
-import { getAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
+import { getStandardRiichiAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari/agari-tile-sets.js';
 import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './draw-discard-agari-yaku-definitions.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
@@ -36,7 +36,6 @@ export type DrawDiscardRuleset = MatchRuleset & {
   readonly matchLength: DrawDiscardMatchLength;
   readonly chiitoitsuMode: ChiitoitsuModeId;
   readonly kokushiMusouTileIds: readonly TileId[];
-  readonly getAgariCanonicalTileId: (tileId: TileId) => TileId;
   readonly chiSequences: readonly DrawDiscardChiSequenceTriple[];
   readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
 };
@@ -59,7 +58,7 @@ export const drawDiscardDemoRuleset: DrawDiscardRuleset = {
   matchLength: DrawDiscardMatchLength.OneKyoku,
   chiitoitsuMode: ChiitoitsuMode.Standard,
   kokushiMusouTileIds: KOKUSHI_AGARI_TILE_IDS,
-  getAgariCanonicalTileId,
+  getAgariCanonicalTileId: getStandardRiichiAgariCanonicalTileId,
   chiSequences: DRAW_DISCARD_CHI_SEQUENCE_TRIPLES,
   agariYakuDefinitions: DRAW_DISCARD_AGARI_YAKU_DEFINITIONS,
   getCompleteHandSizeForMelds(melds) {

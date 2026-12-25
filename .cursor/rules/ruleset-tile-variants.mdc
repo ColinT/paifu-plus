@@ -1,0 +1,75 @@
+---
+description: Tileset and ruleset presets self-report aka dora and canonical tile mapping — no ruleset-id lookups
+alwaysApply: true
+---
+
+# Ruleset tile variants (aka dora + canonical mapping)
+
+**Non-canonical / variant `TileId` members** (red fives, future washizu tiles, etc.) are declared on the
+**preset object** (`MatchTileset` + `MatchRuleset`), not recovered from **`ruleset.id`** switches,
+parallel `RulesetId` helper lists, or parsing enum string payloads.
+
+**Mahjong-web and PlayCanvas** use `snapshot.tileCatalog` and tile ids on the wire — they do **not**
+branch on ruleset id to decide aka scoring or canonical buckets.
+
+## Tile manifest (`MatchTileset`)
+
+Each tileset factory sets:
+
+- `catalog` — ordered legal `TileId` members for the match format
+- `wallTileIds` — pre-shuffle wall multiset
+- **`akaDoraTileIds`** — explicit subset of catalog members that score as **aka dora** when held in hand
+  (may be empty even if the catalog lists red-five ids for wall/deal purposes)
+
+Validate at preset build time that every `akaDoraTileIds` entry is in `catalog` (throw if not — same
+spirit as trust-boundary `*OrThrow`, but on in-memory preset assembly).
+
+## Canonical mapping (`MatchRuleset`)
+
+Every `MatchRuleset` implements:
+
+```typescript
+getAgariCanonicalTileId(tileId: TileId): TileId;
+```
+
+**Agari**, **dora**, **tenpai**, **furiten**, and **scoring** use **`ruleset.getAgariCanonicalTileId`**
+(or a `MatchRuleset` passed through the call stack) — not a file-local import of a global canonical
+function at call sites.
+
+Shared **default riichi** implementation (e.g. red five → plain five) may live in one rulesets module
+and be **wired on the preset**; only that wiring and the implementation module may reference it.
+
+## Pure helpers (`@paifu/rulesets`)
+
+Use **`get*`** helpers that take **`MatchRuleset`** or **`(catalog, akaDoraTileIds)`** — never
+`getRedTileIdsForRulesetId(rulesetId: string)` or `switch (ruleset.id)` to pick tile-variant policy.
+
+Example:
+
+- `getAkaDoraTileIdsForRuleset(ruleset)` → filter `ruleset.tileset.akaDoraTileIds` to catalog membership
+- `getAkaDoraHan(handTileIds, akaDoraTileIds)` unchanged at the han layer
+
+## Do
+
+- Add new variant tiles on the **tileset factory** (`akaDoraTileIds`) and **ruleset preset**
+  (`getAgariCanonicalTileId`) when introducing a format.
+- Reuse an existing tileset factory (e.g. `ladderYonmaDrawDiscardTileset()`) for multiple registered
+  rulesets that share the same wall/catalog/aka policy — no duplicate id lists per `RulesetId`.
+- Thread `MatchRuleset` into agari/scoring functions when canonical or aka behavior is needed.
+
+## Do not
+
+- Map `RulesetId` → `LADDER_YONMA_RED_TILE_IDS` (or any variant table) in a central registry module.
+- Infer reds or canonical peers by **parsing** `TileId` enum strings (`startsWith`, `split`, `.red`
+  suffix hacks) — see `no-parse-enum-string-values.mdc`.
+- Import a static `getAgariCanonicalTileId` in agari/yaku/scoring call sites when a `MatchRuleset` is
+  already available (or should be narrowed in).
+
+## Wire / snapshot
+
+**`match_snapshot.tileCatalog`** remains the format manifest for which ids may appear on the wire.
+Aka dora **scoring** reads preset `akaDoraTileIds` via the ruleset loaded for `record.rulesetId` on the
+server/replay path unless/until a snapshot field is added for client-only presentation.
+
+Complements `wire-as-rule.mdc`, `no-tenhou-tile-codec-in-match.mdc`, `no-parse-enum-string-values.mdc`,
+and `no-loose-domain-string-literals.mdc`.

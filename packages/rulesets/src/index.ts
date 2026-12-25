@@ -16,9 +16,9 @@ export {
 } from './draw-discard/draw-discard-ruleset.js';
 export { LADDER_YONMA_RED_TILE_IDS } from './draw-discard/yonma-ladder-catalog.js';
 export {
-  getRedTileIdsForRulesetId,
-  getRedTileIdsInCatalog,
-  isRedTileId,
-} from './ruleset-red-tile-ids.js';
+  getAkaDoraTileIdsForRuleset,
+  getAkaDoraTileIdsInCatalog,
+  isAkaDoraTileId,
+} from './match-tile-variants.js';
 export { isSameGameAction } from './game-action-equality.js';
 export { getAutoRiichiTsumogiriDiscardGameAction } from './draw-discard/get-auto-riichi-tsumogiri-discard-game-action.js';

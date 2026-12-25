@@ -11,6 +11,7 @@ import {
   ORIGINAL_SEATS_COMPASS_ORDER,
   originalSeatOrdinal,
   type KyokuState,
+  type MatchRuleset,
   type OriginalSeat,
   type TileId,
 } from '@paifu/riichi-core';
@@ -51,6 +52,7 @@ export function isLegalRiichiDeclaration(
   originalSeat: OriginalSeat,
   tileId: TileId,
   source: DiscardSource,
+  ruleset: MatchRuleset,
 ): boolean {
   if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== originalSeat) {
     return false;
@@ -76,7 +78,7 @@ export function isLegalRiichiDeclaration(
   } else if (!player.concealedTileIds.includes(tileId)) {
     return false;
   }
-  return isPlayerTenpaiAfterDiscard(state, originalSeat, tileId);
+  return isPlayerTenpaiAfterDiscard(state, originalSeat, tileId, ruleset);
 }
 
 export function acceptPendingRiichiDeclaration(state: KyokuState): void {
@@ -138,12 +140,15 @@ export function getHandEndPaymentsWithRiichiDeposits(
   return [...agariPayments, ...getRiichiDepositPayments(getRiichiDeclaredOriginalSeats(state))];
 }
 
-export function getRyuukyokuHandEndScoreFields(state: KyokuState): {
+export function getRyuukyokuHandEndScoreFields(
+  state: KyokuState,
+  ruleset: MatchRuleset,
+): {
   readonly payments: HandEndPayment[];
   readonly scoreDeltas: readonly [number, number, number, number];
   readonly tenpaiSeats: readonly OriginalSeat[];
 } {
-  const isTenpaiByOriginalSeat = getTenpaiOriginalSeatsForKyoku(state);
+  const isTenpaiByOriginalSeat = getTenpaiOriginalSeatsForKyoku(state, ruleset);
   const tenpaiSeats = ORIGINAL_SEATS_COMPASS_ORDER.filter(
     (originalSeat) => isTenpaiByOriginalSeat[originalSeat],
   );

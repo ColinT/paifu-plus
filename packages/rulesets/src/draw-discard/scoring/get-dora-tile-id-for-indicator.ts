@@ -1,8 +1,8 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
-import { getAgariCanonicalTileId } from '../agari/agari-canonical-tile-id.js';
 
-export function getDoraTileIdForIndicator(indicatorTileId: TileId): TileId {
-  const canonical = getAgariCanonicalTileId(indicatorTileId);
+export function getDoraTileIdForIndicator(indicatorTileId: TileId, ruleset: MatchRuleset): TileId {
+  const canonical = ruleset.getAgariCanonicalTileId(indicatorTileId);
   switch (canonical) {
     case TileId.Man1:
       return TileId.Man2;

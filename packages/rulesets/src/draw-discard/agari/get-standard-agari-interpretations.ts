@@ -1,4 +1,4 @@
-import type { PlayerOpenMeld } from '@paifu/riichi-core';
+import type { MatchRuleset, PlayerOpenMeld } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
@@ -88,6 +88,7 @@ function getStandardInterpretationDedupKey(
 }
 
 export function getStandardAgariInterpretations(
+  ruleset: MatchRuleset,
   context: AgariYakuContext,
   agariHandTileIds: readonly TileId[],
 ): readonly StandardAgariInterpretation[] {
@@ -100,7 +101,7 @@ export function getStandardAgariInterpretations(
     return [];
   }
 
-  const counts = buildAgariTileCountsForContext(context);
+  const counts = buildAgariTileCountsForContext(context, ruleset);
   const interpretations: StandardAgariInterpretation[] = [];
   const seenKeys = new Set<string>();
 
