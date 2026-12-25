@@ -17,7 +17,7 @@ function isDragonPairTile(tileId: TileId): boolean {
 function fuForTriplet(isOpen: boolean, tripletTileId: TileId, ruleset: MatchRuleset): number {
   const terminalOrHonor = isTerminalOrHonorAgariTile(tripletTileId, ruleset);
   if (isOpen) {
-    return 4;
+    return terminalOrHonor ? 4 : 2;
   }
   return terminalOrHonor ? 8 : 4;
 }
@@ -43,7 +43,7 @@ export function getFuForStandardInterpretation(
   }
 
   let fu = 20;
-  if (interpretation.openMeldGroups.length > 0) {
+  if (!isTsumo && interpretation.openMeldGroups.length === 0) {
     fu += 10;
   }
 
