@@ -16,22 +16,18 @@ and call those helpers — they do **not** embed house-rule policy.
 1. **`string enum`** (or structured field) on `MatchRuleset` in the ruleset preset.
 2. **Snapshot build** copies it onto `MatchSnapshot` (`buildMatchSnapshotFromRecord` / `toSnapshot` paths).
 3. **`parseMatchSnapshot`** validates the wire field with `parseStringFromEnumOrThrow` (or matching `parse*`).
-4. **Legality** uses ruleset + engine; optional **`get*`** / **`is*`** helpers in `@paifu/rulesets` encode
-   “given this policy + legal actions, what should happen?”
-5. **Client** gates UX (auto-submit, overlays, labels) on **`snapshot.*`** + helpers — never on ruleset id
-   strings, venue, or duplicated riichi logic.
+4. **Legality** uses ruleset + engine; optional **`get*`** / **`is*`** helpers in `@paifu/rulesets` encode “given this policy + legal actions, what should happen?”
+5. **Client** gates UX (auto-submit, overlays, labels) on **`snapshot.*`** + helpers — never on ruleset id strings, venue, or duplicated riichi logic.
 
 ## Do
 
 - Add new preset knobs on `MatchRuleset` and the same fields on `match_snapshot`.
 - Keep **one** implementation of “is this action allowed / should we auto-send?” in rulesets or riichi-core.
-- Use **`hand.legalActions`** as authority for what may be sent; snapshot policy only chooses **client
-  automation** or presentation, not secret extra moves.
+- Use **`hand.legalActions`** as authority for what may be sent; snapshot policy only chooses **client automation** or presentation, not secret extra moves.
 
 ## Do not
 
-- Hardcode match policy in `apps/mahjong-web` or `packages/playcanvas-table` (e.g. “always tsumogiri after
-  riichi”) without a wire field and ruleset default.
+- Hardcode match policy in `apps/mahjong-web` or `packages/playcanvas-table` (e.g. “always tsumogiri after riichi”) without a wire field and ruleset default.
 - Branch on `ruleset.id` / room name in the client to infer rules.
 - Put preset-only policy only in client env or feature flags with no snapshot mirror.
 
