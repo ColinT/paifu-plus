@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Yaku } from '@paifu/game-protocol';
-import { AgariInterpretationKind } from '../src/draw-discard/agari/agari-interpretation-kind.js';
-import { getYakuLinesAfterExclusions } from '../src/draw-discard/yaku/get-yaku-lines-after-exclusions.js';
+import { AgariInterpretationKind } from '../src/riichi/agari/agari-interpretation-kind.js';
+import { getYakuLinesAfterExclusions } from '../src/riichi/yaku/get-yaku-lines-after-exclusions.js';
 
 describe('getYakuLinesAfterExclusions', () => {
   it('removes iipeikou when ryanpeikou is present', () => {

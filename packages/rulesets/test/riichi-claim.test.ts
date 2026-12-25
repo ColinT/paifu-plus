@@ -15,19 +15,19 @@ import {
   type MatchRuleset,
   type PlayerMeldedTile,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
 import {
   applyClaimWindowCall,
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
   getStateAfterResolvingClaimWindowIfReady,
-} from '../src/draw-discard/draw-discard-claim-replay.js';
+} from '../src/riichi/claim-replay.js';
 import {
   getChiCallPairsFromConcealed,
   getRankOrderedChiMeldTiles,
-} from '../src/draw-discard/chi-call-detection.js';
-import { getPonTileCombinationsFromConcealed } from '../src/draw-discard/pon-call-detection.js';
-import { drawForSeat } from '../src/draw-discard/draw-discard-replay.js';
+} from '../src/riichi/chi-call-detection.js';
+import { getPonTileCombinationsFromConcealed } from '../src/riichi/pon-call-detection.js';
+import { drawForSeat } from '../src/riichi/replay.js';
 
 /** Same ruleset, but open-call melds never rotate or special-case the called tile's position. */
 const unrotatedOpenCallRuleset: MatchRuleset = {

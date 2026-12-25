@@ -19,15 +19,15 @@ import {
   type KyokuState,
   type MatchRecord,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
 import {
   applyRiichiDeclaration,
   voidIppatsuIfDeclarerDiscards,
   voidIppatsuOnOpenCall,
-} from '../src/draw-discard/draw-discard-riichi-replay.js';
-import { getLegalDrawDiscardActions } from '../src/draw-discard/draw-discard-replay.js';
+} from '../src/riichi/riichi-replay.js';
+import { getLegalDrawDiscardActions } from '../src/riichi/replay.js';
 
 function baseKyoku(overrides: Partial<KyokuState> = {}): KyokuState {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;

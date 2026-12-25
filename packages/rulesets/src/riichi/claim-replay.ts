@@ -29,14 +29,14 @@ import {
 } from './open-call-meld-tiles.js';
 import { getPonTileCombinationsFromConcealed } from './pon-call-detection.js';
 import { getDaiminkanTileCombinationsFromConcealed } from './kan-call-detection.js';
-import { withWallAndDeadWallSynced } from './draw-discard-wall-state.js';
-import { drawKanReplacementTileForKyokuState } from './draw-discard-kan-wall-effects.js';
+import { withWallAndDeadWallSynced } from './wall-state.js';
+import { drawKanReplacementTileForKyokuState } from './kan-wall-effects.js';
 import {
   acceptPendingRiichiDeclaration,
   clearRiichiDeclaredThisTurnOnKyoku,
   voidIppatsuOnOpenCall,
-} from './draw-discard-riichi-replay.js';
-import { applyRonWin, isPlayerRonLegal } from './draw-discard-win-replay.js';
+} from './riichi-replay.js';
+import { applyRonWin, isPlayerRonLegal } from './win-replay.js';
 import { getTileEquivalentOptions } from './tile-equivalence.js';
 
 function getOpenCallPolicy(ruleset: MatchRuleset): MatchOpenCallPolicy | null {

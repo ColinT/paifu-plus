@@ -6,7 +6,7 @@ import {
   type GameAction,
 } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
-import { getAutoRiichiTsumogiriDiscardGameAction } from '../src/draw-discard/get-auto-riichi-tsumogiri-discard-game-action.js';
+import { getAutoRiichiTsumogiriDiscardGameAction } from '../src/riichi/get-auto-riichi-tsumogiri-discard-game-action.js';
 
 describe('getAutoRiichiTsumogiriDiscardGameAction', () => {
   const soleDiscard: GameAction = {

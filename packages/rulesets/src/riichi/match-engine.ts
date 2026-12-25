@@ -18,21 +18,21 @@ import {
   type StartMatchResult,
   type TileGameAction,
 } from '@paifu/riichi-core';
-import { createKanDoraRevealEventsIfKanMeldIncreased } from './draw-discard-kan-wall-effects.js';
+import { createKanDoraRevealEventsIfKanMeldIncreased } from './kan-wall-effects.js';
 import {
   generateDrawDiscardDealForMatch,
   generateInitialDrawDiscardDealForMatch,
-} from './generate-draw-discard-deal-for-match.js';
+} from './generate-deal-for-match.js';
 import {
   getLegalClaimWindowActions,
   getStateAfterResolvingClaimWindowIfReady,
-} from './draw-discard-claim-replay.js';
+} from './claim-replay.js';
 import {
   drawForSeat,
   getDealerOriginalSeat,
   getLegalDrawDiscardActions,
   replayDrawDiscardKyoku,
-} from './draw-discard-replay.js';
+} from './replay.js';
 import { originalSeatOrdinal } from '@paifu/riichi-core';
 import { isSameTileGameAction } from './tile-game-action-equality.js';
 

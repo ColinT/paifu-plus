@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { getAkaDoraHanForHandTileIds } from '../src/draw-discard/scoring/get-dora-han.js';
-import { LADDER_YONMA_RED_TILE_IDS } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { getAkaDoraHanForHandTileIds } from '../src/riichi/scoring/get-dora-han.js';
+import { LADDER_YONMA_RED_TILE_IDS } from '../src/riichi/yonma-ladder-catalog.js';
 
 describe('getAkaDoraHanForHandTileIds', () => {
   it('counts each red five tile id in the hand', () => {

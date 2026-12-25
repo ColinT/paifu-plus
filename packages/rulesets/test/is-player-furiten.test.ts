@@ -17,16 +17,12 @@ import {
 import {
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
-} from '../src/draw-discard/draw-discard-claim-replay.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import {
-  applyRonWin,
-  isPlayerAgariOnRon,
-  isPlayerRonLegal,
-} from '../src/draw-discard/draw-discard-win-replay.js';
-import { getPlayerHandDiscardTileIdsForFuriten } from '../src/draw-discard/get-player-hand-discard-tile-ids-for-furiten.js';
-import { isPlayerInTileFuriten } from '../src/draw-discard/is-player-in-tile-furiten.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+} from '../src/riichi/claim-replay.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { applyRonWin, isPlayerAgariOnRon, isPlayerRonLegal } from '../src/riichi/win-replay.js';
+import { getPlayerHandDiscardTileIdsForFuriten } from '../src/riichi/get-player-hand-discard-tile-ids-for-furiten.js';
+import { isPlayerInTileFuriten } from '../src/riichi/is-player-in-tile-furiten.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 function buildRonWaitingFixture(options: {
   readonly southDiscards: KyokuState['players'][OriginalSeat]['discards'];

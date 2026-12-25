@@ -8,11 +8,11 @@ import {
   type PlayerOpenMeld,
   type PlayerState,
 } from '@paifu/riichi-core';
-import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
-import { isKokushiMusouYaku } from '../src/draw-discard/yaku/is-kokushi-musou-yaku.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { getAgariInterpretations } from '../src/riichi/agari/get-agari-interpretations.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { createAgariYakuContext } from '../src/riichi/agari/agari-yaku-context.js';
+import { isKokushiMusouYaku } from '../src/riichi/yaku/is-kokushi-musou-yaku.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 const catalog = ladderYonmaDrawDiscardTileset().catalog;
 const ruleset = drawDiscardDemoRuleset;

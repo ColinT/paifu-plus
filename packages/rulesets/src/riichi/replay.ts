@@ -36,22 +36,22 @@ import {
   type TileGameAction,
   type TileId,
 } from '@paifu/riichi-core';
-import { createWallFromDealEvent } from './draw-discard-wall.js';
+import { createWallFromDealEvent } from './wall.js';
 import {
   applyDoraRevealedEvent,
   drawKanReplacementTileForKyokuState,
-} from './draw-discard-kan-wall-effects.js';
+} from './kan-wall-effects.js';
 import {
   getDeadWallTileCountForRuleset,
   withWallAndDeadWallSynced,
-} from './draw-discard-wall-state.js';
+} from './wall-state.js';
 import {
   applyClaimWindowCall,
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
   openClaimWindowAfterKakan,
   getStateAfterResolvingClaimWindowIfReady,
-} from './draw-discard-claim-replay.js';
+} from './claim-replay.js';
 import {
   getAnkanTileGroupsFromConcealed,
   getKakanTileIdsForExistingPonMelds,
@@ -65,8 +65,8 @@ import {
   getRyuukyokuHandEndScoreFields,
   isLegalRiichiDeclaration,
   voidIppatsuIfDeclarerDiscards,
-} from './draw-discard-riichi-replay.js';
-import { applyTsumoWin, isPlayerAgariOnTsumo } from './draw-discard-win-replay.js';
+} from './riichi-replay.js';
+import { applyTsumoWin, isPlayerAgariOnTsumo } from './win-replay.js';
 import { getForbiddenKuikaeDiscardTileIds } from './get-forbidden-kuikae-discard-tile-ids.js';
 import { getLegalRiichiDiscardTileIds } from './is-player-tenpai.js';
 import { RIICHI_MINIMUM_LIVE_WALL_TILE_COUNT, RIICHI_STICK_POINTS } from './riichi-stick.js';

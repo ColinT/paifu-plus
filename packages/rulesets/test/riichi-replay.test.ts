@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DiscardSource, GameActionKind, HandEndKind, KyokuTurnPhase } from '@paifu/game-protocol';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat, sortHand } from '@paifu/riichi-core';
-import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
+import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
 
 describe('draw-discard match engine', () => {
   it('starts with dealer discard phase and ends when wall is empty', () => {

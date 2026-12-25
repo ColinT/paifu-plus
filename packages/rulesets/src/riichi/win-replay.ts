@@ -14,7 +14,7 @@ import { isStandardAgari } from './agari/is-standard-agari.js';
 import {
   getHandEndPaymentsWithRiichiDeposits,
   revertPendingRiichiDeclaration,
-} from './draw-discard-riichi-replay.js';
+} from './riichi-replay.js';
 import { getScoreDeltasFromHandEndPayments } from './scoring/get-agari-hand-end-payments.js';
 import { isPlayerInTileFuriten } from './is-player-in-tile-furiten.js';
 import {

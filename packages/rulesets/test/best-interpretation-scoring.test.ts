@@ -9,9 +9,9 @@ import {
   type KyokuState,
 } from '@paifu/riichi-core';
 import { KyokuTurnPhase } from '@paifu/game-protocol';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getBestWinningAgariOutcome } from '../src/draw-discard/scoring/get-best-winning-agari-outcome.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getBestWinningAgariOutcome } from '../src/riichi/scoring/get-best-winning-agari-outcome.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 function baseKyoku(players: KyokuState['players']): KyokuState {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;

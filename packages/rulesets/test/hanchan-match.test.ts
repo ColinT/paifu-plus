@@ -6,8 +6,8 @@ import {
   type KyokuState,
   type MatchContext,
 } from '@paifu/riichi-core';
-import { drawDiscardHanchanYonmaRuleset } from '../src/draw-discard/draw-discard-hanchan-yonma-ruleset.js';
-import { getHanchanMatchProgressAfterHandEnd } from '../src/draw-discard/get-tonpu-match-progress-after-hand-end.js';
+import { drawDiscardHanchanYonmaRuleset } from '../src/riichi/hanchan-ruleset.js';
+import { getHanchanMatchProgressAfterHandEnd } from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
 
 function createEndedKyokuStub(options: {
   readonly dealerOriginalSeat: OriginalSeat;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getPairs } from '../src/draw-discard/agari/get-pairs.js';
-import { HandTileExposure } from '../src/draw-discard/agari/hand-tile.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getPairs } from '../src/riichi/agari/get-pairs.js';
+import { HandTileExposure } from '../src/riichi/agari/hand-tile.js';
 
 function closed(tileId: TileId) {
   return { exposure: HandTileExposure.Closed, tileId } as const;

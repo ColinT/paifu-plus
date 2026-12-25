@@ -7,8 +7,8 @@ import {
   MatchSeatBindingKind,
   OriginalSeat,
 } from '@paifu/riichi-core';
-import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
-import { drawDiscardDemoGameRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
+import { drawDiscardDemoGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 function getLegalActionKindsForViewer(
   viewerOriginalSeat: OriginalSeat,

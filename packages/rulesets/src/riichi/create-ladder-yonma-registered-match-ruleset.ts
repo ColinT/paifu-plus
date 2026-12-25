@@ -11,16 +11,16 @@ import type { RegisteredMatchRuleset } from '../registered-match-ruleset.js';
 import type { AgariYakuDefinition } from '@paifu/riichi-core';
 import { getStandardRiichiAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
 import { KOKUSHI_AGARI_TILE_IDS } from './agari/agari-tile-sets.js';
-import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './draw-discard-agari-yaku-definitions.js';
-import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
-import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
-import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
-import { LADDER_YONMA_OPEN_CALL_POLICY } from './draw-discard-open-call-policy.js';
+import { DRAW_DISCARD_AGARI_YAKU_DEFINITIONS } from './ladder-agari-yaku-definitions.js';
+import { getDrawDiscardGameActionMeldTiles } from './game-action-meld-tiles.js';
+import { getDrawDiscardSnapshotMeldForViewer } from './snapshot-meld.js';
+import { drawDiscardMatchEngine } from './match-engine.js';
+import { LADDER_YONMA_OPEN_CALL_POLICY } from './open-call-policy.js';
 import {
   DRAW_DISCARD_DEMO_WALL_POLICY,
   isStandardRiichiKanDoraIndicatorRevealedForKan,
-} from './draw-discard-ruleset-wall-policy.js';
-import { DRAW_DISCARD_CHI_SEQUENCE_TRIPLES } from './draw-discard-chi-sequence-triple.js';
+} from './wall-policy.js';
+import { DRAW_DISCARD_CHI_SEQUENCE_TRIPLES } from './chi-sequence-triple.js';
 import { getLadderYonmaAkaDoraHan } from './scoring/get-ladder-yonma-aka-dora-han.js';
 import { ladderYonmaDrawDiscardTileset } from './yonma-ladder-catalog.js';
 import { isAllOccupiedAndReady, type LobbySeatSnapshot } from '../lobby-ruleset.js';

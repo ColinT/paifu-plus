@@ -1,5 +1,5 @@
 import type { TileId } from '@paifu/tiles';
-import type { DrawDiscardChiSequenceTriple } from '../draw-discard-chi-sequence-triple.js';
+import type { DrawDiscardChiSequenceTriple } from '../chi-sequence-triple.js';
 import type { MatchRuleset } from '@paifu/riichi-core';
 import type { HandTile } from './hand-tile.js';
 import {

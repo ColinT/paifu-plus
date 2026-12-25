@@ -4,7 +4,7 @@ import type {
   MatchNextKyokuDealParams,
   MatchRuleset,
 } from '@paifu/riichi-core';
-import { generateDrawDiscardDeal } from './draw-discard-wall.js';
+import { generateDrawDiscardDeal } from './wall.js';
 
 export function generateDrawDiscardDealForMatch(
   matchRuleset: MatchRuleset,

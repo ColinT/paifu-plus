@@ -16,13 +16,13 @@ import {
   sortHand,
   type KyokuState,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { applyTsumoWin, isPlayerAgariOnRon } from '../src/draw-discard/draw-discard-win-replay.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { applyTsumoWin, isPlayerAgariOnRon } from '../src/riichi/win-replay.js';
 import {
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
-} from '../src/draw-discard/draw-discard-claim-replay.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+} from '../src/riichi/claim-replay.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 function buildTsumoReadyState(): KyokuState {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;

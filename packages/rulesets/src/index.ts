@@ -11,16 +11,16 @@ export {
 } from './ruleset-service.js';
 export { registerMatchRuleset } from './register-match-ruleset.js';
 export type { RegisteredMatchRuleset } from './registered-match-ruleset.js';
-export { getHandEndRonWinnersInDealInOrder } from './draw-discard/get-hand-end-ron-winners-in-deal-in-order.js';
+export { getHandEndRonWinnersInDealInOrder } from './riichi/get-hand-end-ron-winners-in-deal-in-order.js';
 export { OpenCallTilePlacementMode } from '@paifu/riichi-core';
 export {
   drawDiscardDemoRuleset,
   drawDiscardDemoGameRuleset,
   drawDiscardDemoDisplayName,
   drawDiscardDemoRulesetWireId,
-} from './draw-discard/draw-discard-ruleset.js';
-export { drawDiscardTonpuEastGameRuleset } from './draw-discard/draw-discard-tonpu-ruleset.js';
-export { drawDiscardHanchanYonmaGameRuleset } from './draw-discard/draw-discard-hanchan-yonma-ruleset.js';
-export { LADDER_YONMA_RED_TILE_IDS } from './draw-discard/yonma-ladder-catalog.js';
+} from './riichi/kyoku-ruleset.js';
+export { drawDiscardTonpuEastGameRuleset } from './riichi/tonpu-ruleset.js';
+export { drawDiscardHanchanYonmaGameRuleset } from './riichi/hanchan-ruleset.js';
+export { LADDER_YONMA_RED_TILE_IDS } from './riichi/yonma-ladder-catalog.js';
 export { isSameGameAction } from './game-action-equality.js';
-export { getAutoRiichiTsumogiriDiscardGameAction } from './draw-discard/get-auto-riichi-tsumogiri-discard-game-action.js';
+export { getAutoRiichiTsumogiriDiscardGameAction } from './riichi/get-auto-riichi-tsumogiri-discard-game-action.js';

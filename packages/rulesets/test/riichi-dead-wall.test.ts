@@ -13,19 +13,19 @@ import {
 import {
   createKanDoraRevealEventsForRuleset,
   drawKanReplacementTileForKyokuState,
-} from '../src/draw-discard/draw-discard-kan-wall-effects.js';
+} from '../src/riichi/kan-wall-effects.js';
 import {
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
   getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
   RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE,
-} from '../src/draw-discard/riichi-dead-wall-layout.js';
-import { WALL_TILES_PER_STACK } from '../src/draw-discard/wall-break.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
-import { replayDrawDiscardKyoku } from '../src/draw-discard/draw-discard-replay.js';
-import { createWallFromDealEvent } from '../src/draw-discard/draw-discard-wall.js';
+} from '../src/riichi/riichi-dead-wall-layout.js';
+import { WALL_TILES_PER_STACK } from '../src/riichi/wall-break.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
+import { replayDrawDiscardKyoku } from '../src/riichi/replay.js';
+import { createWallFromDealEvent } from '../src/riichi/wall.js';
 
 describe('riichi dead wall deal', () => {
   it('splits fourteen trailing tiles and reveals the first dora indicator on start', () => {

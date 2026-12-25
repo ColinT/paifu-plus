@@ -3,13 +3,13 @@ import { OriginalSeat, WallTilePosition, type WallBreak } from '@paifu/riichi-co
 import {
   getBrokenWallStackPerimeterIndex,
   WALL_TILES_PER_STACK,
-} from '../src/draw-discard/wall-break.js';
+} from '../src/riichi/wall-break.js';
 import {
   getRiichiRulesetSpecialWallSlotsFromWallBreak,
   getWallStackTilePositionForRiichiDeadWallSlot,
   RiichiDeadWallSlotIndex,
-} from '../src/draw-discard/riichi-dead-wall-layout.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+} from '../src/riichi/riichi-dead-wall-layout.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 describe('riichi dead wall perimeter layout from wall break', () => {
   const stacksPerSide =

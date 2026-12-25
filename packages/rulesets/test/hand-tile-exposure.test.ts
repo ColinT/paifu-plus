@@ -3,7 +3,7 @@ import { TileId } from '@paifu/tiles';
 import {
   HandTileExposure,
   isConcealedHandTileForFuAndAnkou,
-} from '../src/draw-discard/agari/hand-tile.js';
+} from '../src/riichi/agari/hand-tile.js';
 
 describe('HandTileExposure semantics', () => {
   it('treats ron as open for fu and ankou', () => {

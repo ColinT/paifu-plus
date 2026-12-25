@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { sortHand } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
-import { getSequencesInterpretations } from '../src/draw-discard/agari/get-sequences-interpretations.js';
-import { HandTileExposure } from '../src/draw-discard/agari/hand-tile.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { getSequencesInterpretations } from '../src/riichi/agari/get-sequences-interpretations.js';
+import { HandTileExposure } from '../src/riichi/agari/hand-tile.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 describe('getSequencesInterpretations', () => {
   const catalog = ladderYonmaDrawDiscardTileset().catalog;

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { OriginalSeat, type PlayerState } from '@paifu/riichi-core';
-import { createAgariYakuContext } from '../src/draw-discard/agari/agari-yaku-context.js';
-import { isStandardAgari } from '../src/draw-discard/agari/is-standard-agari.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+import { createAgariYakuContext } from '../src/riichi/agari/agari-yaku-context.js';
+import { isStandardAgari } from '../src/riichi/agari/is-standard-agari.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 function player(concealedTileIds: readonly TileId[]): PlayerState {
   return {

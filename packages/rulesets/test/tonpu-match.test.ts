@@ -9,14 +9,14 @@ import {
   type MatchContext,
 } from '@paifu/riichi-core';
 import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
-import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
-import { generateDrawDiscardDealForMatch } from '../src/draw-discard/generate-draw-discard-deal-for-match.js';
-import { drawDiscardTonpuEastRuleset } from '../src/draw-discard/draw-discard-tonpu-ruleset.js';
+import { drawDiscardMatchEngine } from '../src/riichi/match-engine.js';
+import { generateDrawDiscardDealForMatch } from '../src/riichi/generate-deal-for-match.js';
+import { drawDiscardTonpuEastRuleset } from '../src/riichi/tonpu-ruleset.js';
 import {
   getFirstPlaceOriginalSeatForMatchEnd,
   getTonpuMatchProgressAfterHandEnd,
-} from '../src/draw-discard/get-tonpu-match-progress-after-hand-end.js';
-import { replayDrawDiscardKyoku } from '../src/draw-discard/draw-discard-replay.js';
+} from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
+import { replayDrawDiscardKyoku } from '../src/riichi/replay.js';
 
 function createEndedKyokuStub(options: {
   readonly dealerOriginalSeat: OriginalSeat;

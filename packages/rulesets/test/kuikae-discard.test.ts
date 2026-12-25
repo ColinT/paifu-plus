@@ -10,8 +10,8 @@ import {
 } from '@paifu/game-protocol';
 import { createKyokuPlayers, createWall, OriginalSeat, type KyokuState } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getLegalDiscardActions } from '../src/draw-discard/draw-discard-replay.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getLegalDiscardActions } from '../src/riichi/replay.js';
 
 describe('kuikae discard restriction', () => {
   it('forbids discarding tiles from an alternate chi after calling chi on a 5', () => {

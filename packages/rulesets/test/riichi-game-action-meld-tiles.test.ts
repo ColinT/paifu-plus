@@ -7,7 +7,7 @@ import {
   getStandardCalledTileSlotIndexForSeatRelation,
   OriginalSeat,
 } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 describe('getDrawDiscardGameActionMeldTiles via drawDiscardDemoRuleset', () => {
   it('places the called tile in the seat-relation slot for a pon preview (toimen)', () => {

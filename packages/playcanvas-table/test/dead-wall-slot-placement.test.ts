@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ConcealedTileVisibility, OriginalSeat, WallTileStackPosition } from '@paifu/game-protocol';
 import { RIICHI_DEAD_WALL_TILE_COUNT, toKyoku } from '@paifu/riichi-core';
-import { drawDiscardDemoRuleset } from '../../rulesets/src/draw-discard/draw-discard-ruleset.js';
-import { drawDiscardMatchEngine } from '../../rulesets/src/draw-discard/draw-discard-match-engine.js';
-import { replayDrawDiscardKyoku } from '../../rulesets/src/draw-discard/draw-discard-replay.js';
-import { getInitialDoraIndicatorStackIndex } from '../../rulesets/src/draw-discard/riichi-dead-wall-layout.js';
-import { WALL_TILES_PER_STACK } from '../../rulesets/src/draw-discard/wall-break.js';
+import { drawDiscardDemoRuleset } from '../../rulesets/src/riichi/kyoku-ruleset.js';
+import { drawDiscardMatchEngine } from '../../rulesets/src/riichi/match-engine.js';
+import { replayDrawDiscardKyoku } from '../../rulesets/src/riichi/replay.js';
+import { getInitialDoraIndicatorStackIndex } from '../../rulesets/src/riichi/riichi-dead-wall-layout.js';
+import { WALL_TILES_PER_STACK } from '../../rulesets/src/riichi/wall-break.js';
 
 describe('remaining wall slots for table rendering', () => {
   it('lists revealed dora at (wallBreak stack − 2) mod total stacks (top tile)', () => {

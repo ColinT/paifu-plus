@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TileId } from '@paifu/tiles';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getAkaDoraHanForHandTileIds } from '../src/draw-discard/scoring/get-dora-han.js';
-import { LADDER_YONMA_RED_TILE_IDS } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getAkaDoraHanForHandTileIds } from '../src/riichi/scoring/get-dora-han.js';
+import { LADDER_YONMA_RED_TILE_IDS } from '../src/riichi/yonma-ladder-catalog.js';
 
 describe('drawDiscardDemoRuleset.getAkaDoraHan', () => {
   it('counts ladder red fives in the winning hand', () => {

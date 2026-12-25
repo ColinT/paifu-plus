@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { MeldKind, MeldedTileOrigin, PlayerRiichiDeclaration, Yaku } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
-import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
-import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
-import { AgariWinSituation } from '../src/draw-discard/agari/agari-win-situation.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getYakuLinesForHighestHanAgariInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-best-agari-interpretation.js';
+import { getAgariInterpretations } from '../src/riichi/agari/get-agari-interpretations.js';
+import { ladderYonmaDrawDiscardTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { createAgariYakuContext } from '../src/riichi/yaku/agari-yaku-context.js';
+import { AgariWinSituation } from '../src/riichi/agari/agari-win-situation.js';
+import { drawDiscardDemoRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getYakuLinesForHighestHanAgariInterpretation } from '../src/riichi/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
 function eastPlayer(
   concealedTileIds: readonly TileId[],
