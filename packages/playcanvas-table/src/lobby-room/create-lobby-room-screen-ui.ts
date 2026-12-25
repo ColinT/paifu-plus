@@ -1,6 +1,7 @@
 import {
   Color,
   type AppBase,
+  ELEMENTTYPE_GROUP,
   ELEMENTTYPE_IMAGE,
   ElementComponent,
   Entity,
@@ -17,6 +18,7 @@ import {
   ScreenLabelTextureStyle,
 } from '../screen-ui/create-screen-label-texture.js';
 import { createSolidColorTexture } from '../screen-ui/create-solid-color-texture.js';
+import { createHtmlOverlayTextInput } from '../screen-ui/create-html-overlay-text-input.js';
 import {
   SCREEN_UI_BACKGROUND_COLOR_HEX,
   SCREEN_UI_BUTTON_COLOR_HEX,
@@ -27,7 +29,6 @@ import {
   SCREEN_UI_BUTTON_MIN_WIDTH_PX,
   SCREEN_UI_BUTTON_SELECTED_COLOR_HEX,
   SCREEN_UI_ERROR_COLOR_HEX,
-  SCREEN_UI_JOIN_FIELD_BORDER_HEX,
   SCREEN_UI_MUTED_TEXT_COLOR_HEX,
   SCREEN_UI_PANEL_COLOR_HEX,
   SCREEN_UI_REFERENCE_HEIGHT_PX,
@@ -237,14 +238,15 @@ function setTextEntityTexture(
   element.height = heightPx;
 }
 
+const LOBBY_JOIN_ROOM_ID_MAX_LENGTH = 5;
+
 export type LobbyRoomScreenUiSetup = {
   readonly setViewModel: (viewModel: LobbyRoomViewModel) => void;
-  readonly isJoinFieldFocused: () => boolean;
-  readonly applyKeyboardDigit: (digit: string) => void;
-  readonly applyKeyboardBackspace: () => void;
+  readonly destroy: () => void;
 };
 
 export function createLobbyRoomScreenUi(
+  canvas: HTMLCanvasElement,
   application: AppBase,
   handlers: LobbyRoomSceneHandlers,
 ): LobbyRoomScreenUiSetup {
@@ -343,19 +345,21 @@ export function createLobbyRoomScreenUi(
     SCREEN_UI_BUTTON_HEIGHT_PX,
   );
 
-  const joinField = createScreenButton(
-    lobbyPanel,
-    graphicsDevice,
-    'Room number',
-    new Vec3(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_FIELD_Y_PX, 0),
-    SCREEN_UI_JOIN_FIELD_WIDTH_PX,
-    SCREEN_UI_BUTTON_HEIGHT_PX,
-  );
-  joinField.onClick = () => {
-    isJoinFieldFocused = !isJoinFieldFocused;
-    handlers.onJoinFieldFocusChange(isJoinFieldFocused);
-    refreshJoinFieldTexture(cachedJoinRoomId);
-  };
+  const joinFieldHitEntity = new Entity('join-field-hit');
+  lobbyPanel.addChild(joinFieldHitEntity);
+  joinFieldHitEntity.setLocalPosition(LOBBY_ACTION_COLUMN_X_PX, LOBBY_JOIN_FIELD_Y_PX, 0);
+  joinFieldHitEntity.addComponent(PlayCanvasEntityComponentName.Element, {
+    type: ELEMENTTYPE_GROUP,
+    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
+    pivot: new Vec2(0.5, 0.5),
+    width: SCREEN_UI_JOIN_FIELD_WIDTH_PX,
+    height: SCREEN_UI_BUTTON_HEIGHT_PX,
+    useInput: true,
+  });
+  const joinFieldHitElement = joinFieldHitEntity.element;
+  if (joinFieldHitElement === undefined) {
+    throw new Error('Join field hit entity is missing an element component');
+  }
 
   const numpadButtons: ScreenButtonSlot[] = [];
   const numpadLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clr', '0', 'Bksp'];
@@ -502,29 +506,33 @@ export function createLobbyRoomScreenUi(
     handlers.onNavigateLobby();
   };
 
-  let isJoinFieldFocused = false;
   let cachedJoinRoomId = '';
 
-  function refreshJoinFieldTexture(joinRoomId: string): void {
-    const displayLabel = joinRoomId.length > 0 ? joinRoomId : 'Room number';
-    const borderHex = isJoinFieldFocused
-      ? SCREEN_UI_BUTTON_SELECTED_COLOR_HEX
-      : SCREEN_UI_JOIN_FIELD_BORDER_HEX;
-    joinField.entity.name = displayLabel;
-    setButtonTexture(
-      graphicsDevice,
-      joinField,
-      displayLabel,
-      borderHex,
-      SCREEN_UI_JOIN_FIELD_WIDTH_PX,
-      SCREEN_UI_BUTTON_HEIGHT_PX,
-    );
-  }
+  const joinRoomHtmlInput = createHtmlOverlayTextInput({
+    canvas,
+    anchorElement: joinFieldHitElement,
+    maxLength: LOBBY_JOIN_ROOM_ID_MAX_LENGTH,
+    onValueChange: (joinRoomId: string) => {
+      cachedJoinRoomId = joinRoomId;
+      handlers.onJoinRoomIdChange(joinRoomId);
+    },
+  });
+
+  joinFieldHitElement.on(ElementComponent.EVENT_CLICK, () => {
+    joinRoomHtmlInput.syncPosition();
+    joinRoomHtmlInput.focus();
+  });
+  joinRoomHtmlInput.setVisible(false);
+
+  const onResizeCanvas = (): void => {
+    joinRoomHtmlInput.syncPosition();
+  };
+  application.graphicsDevice.on('resizecanvas', onResizeCanvas);
 
   function applyJoinRoomId(nextJoinRoomId: string): void {
     cachedJoinRoomId = nextJoinRoomId;
+    joinRoomHtmlInput.setValue(nextJoinRoomId);
     handlers.onJoinRoomIdChange(nextJoinRoomId);
-    refreshJoinFieldTexture(nextJoinRoomId);
   }
 
   createRoomButton.onClick = () => {
@@ -629,7 +637,9 @@ export function createLobbyRoomScreenUi(
         400,
       );
       cachedJoinRoomId = viewModel.joinRoomId;
-      refreshJoinFieldTexture(viewModel.joinRoomId);
+      joinRoomHtmlInput.setValue(viewModel.joinRoomId);
+      joinRoomHtmlInput.setVisible(true);
+      joinRoomHtmlInput.syncPosition();
 
       while (rulesetButtons.length < viewModel.rulesetOptions.length) {
         const optionIndex = rulesetButtons.length;
@@ -698,6 +708,8 @@ export function createLobbyRoomScreenUi(
       }
       return;
     }
+
+    joinRoomHtmlInput.setVisible(false);
 
     if (viewModel.kind === LobbyRoomScreenKind.RoomConnecting) {
       setTextEntityTexture(
@@ -820,12 +832,9 @@ export function createLobbyRoomScreenUi(
 
   return {
     setViewModel,
-    isJoinFieldFocused: () => isJoinFieldFocused,
-    applyKeyboardDigit: (digit: string) => {
-      applyJoinRoomId(getJoinRoomIdAfterDigit(cachedJoinRoomId, digit));
-    },
-    applyKeyboardBackspace: () => {
-      applyJoinRoomId(getJoinRoomIdAfterBackspace(cachedJoinRoomId));
+    destroy: () => {
+      application.graphicsDevice.off('resizecanvas', onResizeCanvas);
+      joinRoomHtmlInput.destroy();
     },
   };
 }

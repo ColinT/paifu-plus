@@ -3,7 +3,6 @@ export type LobbyRoomSceneHandlers = {
   readonly onJoinRoom: () => void;
   readonly onSelectRulesetWireId: (rulesetWireId: string) => void;
   readonly onJoinRoomIdChange: (joinRoomId: string) => void;
-  readonly onJoinFieldFocusChange: (isJoinFieldFocused: boolean) => void;
   readonly onReady: () => void;
   readonly onCancelReady: () => void;
   readonly onStartMatch: () => void;

@@ -38,9 +38,6 @@ export class GameLobbyRoomBridge {
         onJoinRoomIdChange: (joinRoomId: string) => {
           this.uiState.joinRoomId.set(joinRoomId);
         },
-        onJoinFieldFocusChange: () => {
-          // Focus state lives in PlayCanvas; view model unchanged.
-        },
         onReady: () => {
           this.room.setReady();
         },

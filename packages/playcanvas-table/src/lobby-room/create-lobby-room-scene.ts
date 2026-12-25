@@ -2,7 +2,6 @@ import {
   Application,
   ElementInput,
   FILLMODE_NONE,
-  Keyboard,
   Mouse,
   RESOLUTION_AUTO,
   TouchDevice,
@@ -24,11 +23,9 @@ export type LobbyRoomSceneHandle = {
 
 export function createLobbyRoomScene(options: LobbyRoomSceneOptions): LobbyRoomSceneHandle {
   const canvas = options.canvas;
-  const keyboard = new Keyboard(window);
   const app = new Application(canvas, {
     mouse: new Mouse(canvas),
     touch: new TouchDevice(canvas),
-    keyboard,
     elementInput: new ElementInput(canvas, { useMouse: true, useTouch: true, useXr: false }),
     graphicsDeviceOptions: { antialias: true, alpha: false, preserveDrawingBuffer: false },
   });
@@ -37,31 +34,14 @@ export function createLobbyRoomScene(options: LobbyRoomSceneOptions): LobbyRoomS
   app.start();
 
   createLobbyRoomUiCamera(app);
-  const screenUi = createLobbyRoomScreenUi(app, options.handlers);
-
-  const keyDownHandler = (event: KeyboardEvent): void => {
-    if (!screenUi.isJoinFieldFocused()) {
-      return;
-    }
-    if (event.key >= '0' && event.key <= '9') {
-      screenUi.applyKeyboardDigit(event.key);
-      event.preventDefault();
-      return;
-    }
-    if (event.key === 'Backspace') {
-      screenUi.applyKeyboardBackspace();
-      event.preventDefault();
-    }
-  };
-
-  keyboard.on(Keyboard.EVENT_KEYDOWN, keyDownHandler);
+  const screenUi = createLobbyRoomScreenUi(canvas, app, options.handlers);
 
   return {
     setViewModel: (viewModel: LobbyRoomViewModel) => {
       screenUi.setViewModel(viewModel);
     },
     destroy: () => {
-      keyboard.off(Keyboard.EVENT_KEYDOWN, keyDownHandler);
+      screenUi.destroy();
       app.destroy();
     },
   };
