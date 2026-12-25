@@ -2,6 +2,7 @@
 export enum DrawDiscardMatchLength {
   OneKyoku = 'one-kyoku',
   TonpuEast = 'tonpu-east',
+  HanchanYonma = 'hanchan-yonma',
 }
 
 /** East 4 (`kyoku.round` 3). East is always played in full; no 30k cutoff during East. */

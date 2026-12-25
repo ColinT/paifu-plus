@@ -24,7 +24,7 @@ import {
   generateDrawDiscardDealForMatch,
   generateInitialDrawDiscardDealForMatch,
 } from './generate-draw-discard-deal-for-match.js';
-import { getTonpuMatchProgressAfterHandEnd } from './get-tonpu-match-progress-after-hand-end.js';
+import { getDrawDiscardMultiKyokuMatchProgressAfterHandEnd } from './get-tonpu-match-progress-after-hand-end.js';
 import { getDrawDiscardMatchLengthForRuleset } from './is-draw-discard-ruleset.js';
 import {
   getLegalClaimWindowActions,
@@ -185,29 +185,30 @@ export const drawDiscardMatchEngine: MatchEnginePolicy = {
       };
     }
 
-    const tonpuProgress = getTonpuMatchProgressAfterHandEnd({
+    const multiKyokuProgress = getDrawDiscardMultiKyokuMatchProgressAfterHandEnd({
+      matchLength,
       matchBeforeScores: scores,
       match: matchAfterScores,
       endedKyoku: state,
       handEnd: state.handEnd,
     });
-    if (!tonpuProgress.isMatchContinuing || tonpuProgress.dealParams === null) {
+    if (!multiKyokuProgress.isMatchContinuing || multiKyokuProgress.dealParams === null) {
       return {
-        match: tonpuProgress.match,
+        match: multiKyokuProgress.match,
         isMatchContinuing: false,
         nextKyokuEvents: [],
         handEndEvents,
-        matchEndPayments: tonpuProgress.matchEndPayments,
+        matchEndPayments: multiKyokuProgress.matchEndPayments,
       };
     }
 
     const nextDeal = generateDrawDiscardDealForMatch(
       ruleset,
-      tonpuProgress.match,
-      tonpuProgress.dealParams,
+      multiKyokuProgress.match,
+      multiKyokuProgress.dealParams,
     );
     return {
-      match: tonpuProgress.match,
+      match: multiKyokuProgress.match,
       isMatchContinuing: true,
       nextKyokuEvents: [nextDeal],
       handEndEvents,

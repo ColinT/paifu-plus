@@ -8,6 +8,7 @@ import {
   type OriginalSeat,
 } from '@paifu/riichi-core';
 import {
+  DrawDiscardMatchLength,
   TONPU_EAST_LAST_ROUND_INDEX,
   TONPU_SOUTH_FIRST_ROUND_INDEX,
   TONPU_SUDDEN_DEATH_SCORE,
@@ -114,11 +115,35 @@ function createMatchEndProgress(options: {
   };
 }
 
-export function getTonpuMatchProgressAfterHandEnd(options: {
+type DrawDiscardMultiKyokuEarlyEndContext = {
+  readonly renchan: boolean;
+  readonly justEndedRoundIndex: number;
+  readonly scores: ReadonlyMap<OriginalSeat, number>;
+};
+
+function isTonpuEastEarlyMatchEnd(context: DrawDiscardMultiKyokuEarlyEndContext): boolean {
+  if (
+    context.justEndedRoundIndex >= TONPU_SOUTH_FIRST_ROUND_INDEX &&
+    isSuddenDeathScoreReached(context.scores)
+  ) {
+    return true;
+  }
+  if (
+    !context.renchan &&
+    context.justEndedRoundIndex === TONPU_EAST_LAST_ROUND_INDEX &&
+    isSuddenDeathScoreReached(context.scores)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function getMultiKyokuMatchProgressAfterHandEnd(options: {
   readonly matchBeforeScores: ReadonlyMap<OriginalSeat, number>;
   readonly match: MatchContext;
   readonly endedKyoku: KyokuState;
   readonly handEnd: HandEndSummary;
+  readonly isEarlyMatchEndAfterHand: (context: DrawDiscardMultiKyokuEarlyEndContext) => boolean;
 }): TonpuMatchProgressAfterHandEnd {
   const dealerOriginalSeat = options.endedKyoku.dealerOriginalSeat;
   const riichiSticksAfterHand = getMatchRiichiSticksAfterHandEnd(
@@ -154,14 +179,12 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
     return endMatch(roundIndex, honba);
   }
 
-  if (justEndedRoundIndex >= TONPU_SOUTH_FIRST_ROUND_INDEX && isSuddenDeathScoreReached(scores)) {
-    return endMatch(roundIndex, honba);
-  }
-
   if (
-    !renchan &&
-    justEndedRoundIndex === TONPU_EAST_LAST_ROUND_INDEX &&
-    isSuddenDeathScoreReached(scores)
+    options.isEarlyMatchEndAfterHand({
+      renchan,
+      justEndedRoundIndex,
+      scores,
+    })
   ) {
     return endMatch(roundIndex, honba);
   }
@@ -185,4 +208,46 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
       riichiSticks: riichiSticksAfterHand,
     },
   };
+}
+
+export function getTonpuMatchProgressAfterHandEnd(options: {
+  readonly matchBeforeScores: ReadonlyMap<OriginalSeat, number>;
+  readonly match: MatchContext;
+  readonly endedKyoku: KyokuState;
+  readonly handEnd: HandEndSummary;
+}): TonpuMatchProgressAfterHandEnd {
+  return getMultiKyokuMatchProgressAfterHandEnd({
+    ...options,
+    isEarlyMatchEndAfterHand: isTonpuEastEarlyMatchEnd,
+  });
+}
+
+export function getHanchanYonmaMatchProgressAfterHandEnd(options: {
+  readonly matchBeforeScores: ReadonlyMap<OriginalSeat, number>;
+  readonly match: MatchContext;
+  readonly endedKyoku: KyokuState;
+  readonly handEnd: HandEndSummary;
+}): TonpuMatchProgressAfterHandEnd {
+  return getMultiKyokuMatchProgressAfterHandEnd({
+    ...options,
+    isEarlyMatchEndAfterHand: () => false,
+  });
+}
+
+/** @internal — resolves multi-kyoku progression for draw/discard match engine. */
+export function getDrawDiscardMultiKyokuMatchProgressAfterHandEnd(options: {
+  readonly matchLength: DrawDiscardMatchLength;
+  readonly matchBeforeScores: ReadonlyMap<OriginalSeat, number>;
+  readonly match: MatchContext;
+  readonly endedKyoku: KyokuState;
+  readonly handEnd: HandEndSummary;
+}): TonpuMatchProgressAfterHandEnd {
+  switch (options.matchLength) {
+    case DrawDiscardMatchLength.TonpuEast:
+      return getTonpuMatchProgressAfterHandEnd(options);
+    case DrawDiscardMatchLength.HanchanYonma:
+      return getHanchanYonmaMatchProgressAfterHandEnd(options);
+    default:
+      throw new Error(`Unsupported multi-kyoku match length "${options.matchLength}"`);
+  }
 }

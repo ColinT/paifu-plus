@@ -7,6 +7,7 @@ export function isDrawDiscardRuleset(ruleset: MatchRuleset): ruleset is DrawDisc
   switch (ruleset.id) {
     case RulesetId.DrawDiscardDemo:
     case RulesetId.DrawDiscardTonpuEast:
+    case RulesetId.DrawDiscardHanchanYonma:
       return true;
     default:
       return false;
