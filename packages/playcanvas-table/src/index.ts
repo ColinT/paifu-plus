@@ -10,6 +10,7 @@ export {
 } from './lobby-room/create-lobby-room-scene.js';
 export {
   LobbyRoomFormStatusKind,
+  LobbyRoomPendingActionKind,
   LobbyRoomScreenKind,
   LobbyRoomSeatHostActionKind,
   type LobbyRoomFormStatus,

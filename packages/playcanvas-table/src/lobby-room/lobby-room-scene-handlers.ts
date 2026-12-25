@@ -1,6 +1,7 @@
 export type LobbyRoomSceneHandlers = {
   readonly onCreateRoomWithRulesetWireId: (rulesetWireId: string) => void;
   readonly onJoinRoom: () => void;
+  readonly onCancelPendingRoomLink: () => void;
   readonly onJoinRoomIdChange: (joinRoomId: string) => void;
   readonly onReady: () => void;
   readonly onCancelReady: () => void;

@@ -54,6 +54,7 @@ import {
   LOBBY_JOIN_ROOM_HEADER_Y_PX,
   LOBBY_RULESET_COLUMN_X_PX,
 } from './lobby-room-lobby-layout.js';
+import { getLobbyRoomPendingStatusLabel } from './get-lobby-room-pending-status-label.js';
 import { getJoinRoomIdAfterClear, getJoinRoomIdAfterDigit } from './get-join-room-id-after-key.js';
 import {
   LobbyRoomFormStatusKind,
@@ -272,18 +273,9 @@ export function createLobbyRoomScreenUi(
   lobbyPanel.setLocalPosition(0, 0, 0);
   const roomPanel = createPanelBackground(screenRoot, graphicsDevice, 'room-panel', 820, 640);
   roomPanel.setLocalPosition(0, 0, 0);
-  const connectingPanel = createPanelBackground(
-    screenRoot,
-    graphicsDevice,
-    'connecting-panel',
-    520,
-    200,
-  );
-  connectingPanel.setLocalPosition(0, 0, 0);
   const errorPanel = createPanelBackground(screenRoot, graphicsDevice, 'error-panel', 620, 280);
   errorPanel.setLocalPosition(0, 0, 0);
   roomPanel.enabled = false;
-  connectingPanel.enabled = false;
   errorPanel.enabled = false;
 
   const createRoomHeader = new Entity('create-room-header');
@@ -451,25 +443,6 @@ export function createLobbyRoomScreenUi(
     SCREEN_UI_BUTTON_HEIGHT_PX,
   );
 
-  const lobbyBusySpinner = createScreenLoadingSpinner(application, lobbyPanel, {
-    position: new Vec3(0, 0, 0),
-  });
-  const connectingSpinner = createScreenLoadingSpinner(application, connectingPanel, {
-    position: new Vec3(0, 36, 0),
-  });
-
-  const connectingText = new Entity('connecting-text');
-  connectingPanel.addChild(connectingText);
-  connectingText.setLocalPosition(0, -32, 0);
-  connectingText.addComponent(PlayCanvasEntityComponentName.Element, {
-    type: ELEMENTTYPE_IMAGE,
-    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
-    pivot: new Vec2(0.5, 0.5),
-    width: 480,
-    height: 48,
-    useInput: false,
-  });
-
   const errorText = new Entity('error-text');
   errorPanel.addChild(errorText);
   errorText.setLocalPosition(0, 40, 0);
@@ -491,6 +464,48 @@ export function createLobbyRoomScreenUi(
   );
   backToLobbyButton.onClick = () => {
     handlers.onNavigateLobby();
+  };
+
+  const pendingPanel = new Entity('pending-panel');
+  pendingPanel.addComponent(PlayCanvasEntityComponentName.Element, {
+    type: ELEMENTTYPE_IMAGE,
+    anchor: new Vec4(0, 0, 1, 1),
+    pivot: new Vec2(0, 0),
+    width: SCREEN_UI_REFERENCE_WIDTH_PX,
+    height: SCREEN_UI_REFERENCE_HEIGHT_PX,
+    color: Color.WHITE,
+    useInput: true,
+  });
+  screenRoot.addChild(pendingPanel);
+  setElementSolidTexture(graphicsDevice, pendingPanel, SCREEN_UI_BACKGROUND_COLOR_HEX);
+  pendingPanel.enabled = false;
+
+  const pendingSpinner = createScreenLoadingSpinner(application, pendingPanel, {
+    position: new Vec3(0, 56, 0),
+  });
+
+  const pendingStatusText = new Entity('pending-status');
+  pendingPanel.addChild(pendingStatusText);
+  pendingStatusText.setLocalPosition(0, -16, 0);
+  pendingStatusText.addComponent(PlayCanvasEntityComponentName.Element, {
+    type: ELEMENTTYPE_IMAGE,
+    anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
+    pivot: new Vec2(0.5, 0.5),
+    width: 560,
+    height: 40,
+    useInput: false,
+  });
+
+  const pendingCancelButton = createScreenButton(
+    pendingPanel,
+    graphicsDevice,
+    'Cancel',
+    new Vec3(0, -96, 0),
+    SCREEN_UI_ACTION_BUTTON_WIDTH_PX,
+    SCREEN_UI_BUTTON_HEIGHT_PX,
+  );
+  pendingCancelButton.onClick = () => {
+    handlers.onCancelPendingRoomLink();
   };
 
   let cachedJoinRoomId = '';
@@ -598,10 +613,27 @@ export function createLobbyRoomScreenUi(
   }
 
   function setViewModel(viewModel: LobbyRoomViewModel): void {
+    const isPending = viewModel.kind === LobbyRoomScreenKind.Pending;
+    pendingPanel.enabled = isPending;
     lobbyPanel.enabled = viewModel.kind === LobbyRoomScreenKind.Lobby;
     roomPanel.enabled = viewModel.kind === LobbyRoomScreenKind.Room;
-    connectingPanel.enabled = viewModel.kind === LobbyRoomScreenKind.RoomConnecting;
     errorPanel.enabled = viewModel.kind === LobbyRoomScreenKind.RoomError;
+
+    if (isPending) {
+      joinRoomHtmlInput.setVisible(false);
+      pendingSpinner.setVisible(true);
+      setTextEntityTexture(
+        pendingStatusText,
+        graphicsDevice,
+        getLobbyRoomPendingStatusLabel(viewModel.pendingAction, viewModel.roomId),
+        ScreenLabelTextureStyle.Body,
+        SCREEN_UI_TEXT_COLOR_HEX,
+        560,
+      );
+      return;
+    }
+
+    pendingSpinner.setVisible(false);
 
     if (viewModel.kind === LobbyRoomScreenKind.Lobby) {
       setTextEntityTexture(
@@ -622,12 +654,8 @@ export function createLobbyRoomScreenUi(
       );
       cachedJoinRoomId = viewModel.joinRoomId;
       joinRoomHtmlInput.setValue(viewModel.joinRoomId);
-      const isLobbyBusy = viewModel.isBusy;
-      lobbyBusySpinner.setVisible(isLobbyBusy);
-      joinRoomHtmlInput.setVisible(!isLobbyBusy);
-      if (!isLobbyBusy) {
-        joinRoomHtmlInput.syncPosition();
-      }
+      joinRoomHtmlInput.setVisible(true);
+      joinRoomHtmlInput.syncPosition();
 
       while (rulesetButtons.length < viewModel.rulesetOptions.length) {
         const optionIndex = rulesetButtons.length;
@@ -661,18 +689,16 @@ export function createLobbyRoomScreenUi(
           SCREEN_UI_RULESET_BUTTON_WIDTH_PX,
           SCREEN_UI_BUTTON_HEIGHT_PX,
         );
-        button.isEnabled = !viewModel.isBusy;
+        button.isEnabled = true;
         const rulesetWireId = option.rulesetWireId;
-        button.onClick = viewModel.isBusy
-          ? undefined
-          : () => {
-              handlers.onCreateRoomWithRulesetWireId(rulesetWireId);
-            };
+        button.onClick = () => {
+          handlers.onCreateRoomWithRulesetWireId(rulesetWireId);
+        };
       }
 
       for (const numpadButton of numpadButtons) {
-        numpadButton.isEnabled = !isLobbyBusy;
-        numpadButton.entity.enabled = !isLobbyBusy;
+        numpadButton.isEnabled = true;
+        numpadButton.entity.enabled = true;
       }
 
       if (viewModel.formStatus.kind === LobbyRoomFormStatusKind.Error) {
@@ -692,22 +718,6 @@ export function createLobbyRoomScreenUi(
     }
 
     joinRoomHtmlInput.setVisible(false);
-    lobbyBusySpinner.setVisible(false);
-
-    if (viewModel.kind === LobbyRoomScreenKind.RoomConnecting) {
-      connectingSpinner.setVisible(true);
-      setTextEntityTexture(
-        connectingText,
-        graphicsDevice,
-        `Connecting to room ${viewModel.roomId}…`,
-        ScreenLabelTextureStyle.Body,
-        SCREEN_UI_TEXT_COLOR_HEX,
-        480,
-      );
-      return;
-    }
-
-    connectingSpinner.setVisible(false);
 
     if (viewModel.kind === LobbyRoomScreenKind.RoomError) {
       setTextEntityTexture(
@@ -820,8 +830,7 @@ export function createLobbyRoomScreenUi(
     setViewModel,
     destroy: () => {
       application.graphicsDevice.off('resizecanvas', onResizeCanvas);
-      lobbyBusySpinner.destroy();
-      connectingSpinner.destroy();
+      pendingSpinner.destroy();
       joinRoomHtmlInput.destroy();
     },
   };

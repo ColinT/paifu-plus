@@ -39,6 +39,7 @@ export class PlayerPlayCanvasShellComponent implements AfterViewInit {
       this.uiState.joinRoomId();
       this.uiState.createRulesetWireId();
       this.uiState.isBusy();
+      this.uiState.pendingAction();
       this.uiState.formStatus();
       this.navigationUrl();
       this.applyRouteContextFromUrl(this.navigationUrl());

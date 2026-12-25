@@ -1,8 +1,14 @@
 export enum LobbyRoomScreenKind {
   Lobby = 'lobby',
   Room = 'room',
-  RoomConnecting = 'room_connecting',
+  Pending = 'pending',
   RoomError = 'room_error',
+}
+
+export enum LobbyRoomPendingActionKind {
+  CreateRoom = 'create_room',
+  JoinRoom = 'join_room',
+  ConnectRoom = 'connect_room',
 }
 
 export enum LobbyRoomFormStatusKind {
@@ -39,12 +45,12 @@ export type LobbyRoomViewModel =
       readonly kind: LobbyRoomScreenKind.Lobby;
       readonly rulesetOptions: readonly LobbyRoomRulesetOptionViewModel[];
       readonly joinRoomId: string;
-      readonly isBusy: boolean;
       readonly formStatus: LobbyRoomFormStatus;
     }
   | {
-      readonly kind: LobbyRoomScreenKind.RoomConnecting;
-      readonly roomId: string;
+      readonly kind: LobbyRoomScreenKind.Pending;
+      readonly pendingAction: LobbyRoomPendingActionKind;
+      readonly roomId?: string;
     }
   | {
       readonly kind: LobbyRoomScreenKind.RoomError;

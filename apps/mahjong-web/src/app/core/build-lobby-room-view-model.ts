@@ -8,6 +8,7 @@ import {
 } from '@paifu/game-protocol';
 import {
   LobbyRoomFormStatusKind,
+  LobbyRoomPendingActionKind,
   LobbyRoomScreenKind,
   LobbyRoomSeatHostActionKind,
   type LobbyRoomFormStatus,
@@ -87,9 +88,22 @@ export function buildLobbyRoomViewModel(options: {
   readonly createRulesetWireId: string;
   readonly joinRoomId: string;
   readonly isBusy: boolean;
+  readonly pendingAction: LobbyRoomPendingActionKind | null;
   readonly formStatus: LobbyFormStatus;
 }): LobbyRoomViewModel {
   if (options.routeSegment === PlayerShellRouteSegment.Lobby) {
+    if (options.isBusy && options.pendingAction !== null) {
+      const trimmedJoinRoomId = options.joinRoomId.trim();
+      return {
+        kind: LobbyRoomScreenKind.Pending,
+        pendingAction: options.pendingAction,
+        roomId:
+          options.pendingAction === LobbyRoomPendingActionKind.JoinRoom &&
+          trimmedJoinRoomId.length > 0
+            ? trimmedJoinRoomId
+            : undefined,
+      };
+    }
     const rulesetOptions: LobbyRoomRulesetOptionViewModel[] = options.registeredRulesets.map(
       (ruleset) => ({
         rulesetWireId: ruleset.id,
@@ -101,7 +115,6 @@ export function buildLobbyRoomViewModel(options: {
       kind: LobbyRoomScreenKind.Lobby,
       rulesetOptions,
       joinRoomId: options.joinRoomId,
-      isBusy: options.isBusy,
       formStatus: mapLobbyFormStatusToViewModel(options.formStatus),
     };
   }
@@ -117,7 +130,8 @@ export function buildLobbyRoomViewModel(options: {
       };
     }
     return {
-      kind: LobbyRoomScreenKind.RoomConnecting,
+      kind: LobbyRoomScreenKind.Pending,
+      pendingAction: LobbyRoomPendingActionKind.ConnectRoom,
       roomId: roomIdFromRoute,
     };
   }
@@ -131,7 +145,8 @@ export function buildLobbyRoomViewModel(options: {
 
   if (link.room.roomId !== roomIdFromRoute) {
     return {
-      kind: LobbyRoomScreenKind.RoomConnecting,
+      kind: LobbyRoomScreenKind.Pending,
+      pendingAction: LobbyRoomPendingActionKind.ConnectRoom,
       roomId: roomIdFromRoute,
     };
   }

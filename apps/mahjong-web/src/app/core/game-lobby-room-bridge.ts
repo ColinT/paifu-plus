@@ -1,6 +1,10 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { createLobbyRoomScene, type LobbyRoomSceneHandle } from '@paifu/playcanvas-table';
+import {
+  createLobbyRoomScene,
+  LobbyRoomPendingActionKind,
+  type LobbyRoomSceneHandle,
+} from '@paifu/playcanvas-table';
 import { getRulesetService } from '@paifu/rulesets';
 import { buildLobbyRoomViewModel } from './build-lobby-room-view-model.js';
 import { GameRoomSessionService } from './game-room-session.service.js';
@@ -19,6 +23,7 @@ export class GameLobbyRoomBridge {
   private scene: LobbyRoomSceneHandle | null = null;
   private routeSegment: PlayerShellRouteSegment = PlayerShellRouteSegment.Lobby;
   private roomIdFromRoute: string | undefined;
+  private isPendingRoomLinkCancelled = false;
 
   mountLobbyRoomCanvas(canvas: HTMLCanvasElement): void {
     this.scene?.destroy();
@@ -32,6 +37,9 @@ export class GameLobbyRoomBridge {
         },
         onJoinRoom: () => {
           void this.joinRoom();
+        },
+        onCancelPendingRoomLink: () => {
+          this.cancelPendingRoomLink();
         },
         onJoinRoomIdChange: (joinRoomId: string) => {
           this.uiState.joinRoomId.set(joinRoomId);
@@ -92,26 +100,53 @@ export class GameLobbyRoomBridge {
       createRulesetWireId: this.uiState.createRulesetWireId(),
       joinRoomId: this.uiState.joinRoomId(),
       isBusy: this.uiState.isBusy(),
+      pendingAction: this.uiState.pendingAction(),
       formStatus: this.uiState.formStatus(),
     });
     scene.setViewModel(viewModel);
+  }
+
+  private cancelPendingRoomLink(): void {
+    this.isPendingRoomLinkCancelled = true;
+    this.room.disconnect();
+    this.uiState.isBusy.set(false);
+    this.uiState.pendingAction.set(null);
+    if (this.routeSegment === PlayerShellRouteSegment.Room) {
+      void this.router.navigate(['/lobby']);
+    }
+    this.pushViewModel();
+  }
+
+  private clearPendingRoomLinkState(): void {
+    this.uiState.isBusy.set(false);
+    this.uiState.pendingAction.set(null);
+    this.isPendingRoomLinkCancelled = false;
   }
 
   private async createRoom(): Promise<void> {
     if (this.uiState.isBusy()) {
       return;
     }
+    this.isPendingRoomLinkCancelled = false;
     this.uiState.isBusy.set(true);
+    this.uiState.pendingAction.set(LobbyRoomPendingActionKind.CreateRoom);
     this.uiState.formStatus.set(idleLobbyFormStatus());
+    this.pushViewModel();
     try {
       const assignedRoomId = await this.room.connectCreateRoom(this.uiState.createRulesetWireId());
+      if (this.isPendingRoomLinkCancelled) {
+        return;
+      }
       await this.router.navigate(['/room', assignedRoomId]);
     } catch {
+      if (this.isPendingRoomLinkCancelled) {
+        return;
+      }
       const message = getUnlinkedErrorMessage(this.room.roomLink()) ?? 'Could not create room';
       this.uiState.formStatus.set({ kind: LobbyFormStatusKind.Error, message });
       this.pushViewModel();
     } finally {
-      this.uiState.isBusy.set(false);
+      this.clearPendingRoomLinkState();
       this.pushViewModel();
     }
   }
@@ -120,27 +155,35 @@ export class GameLobbyRoomBridge {
     if (this.uiState.isBusy()) {
       return;
     }
-    this.uiState.isBusy.set(true);
-    this.uiState.formStatus.set(idleLobbyFormStatus());
     const roomId = this.uiState.joinRoomId().trim();
     if (!roomId) {
       this.uiState.formStatus.set({
         kind: LobbyFormStatusKind.Error,
         message: 'Enter a room number',
       });
-      this.uiState.isBusy.set(false);
       this.pushViewModel();
       return;
     }
+    this.isPendingRoomLinkCancelled = false;
+    this.uiState.isBusy.set(true);
+    this.uiState.pendingAction.set(LobbyRoomPendingActionKind.JoinRoom);
+    this.uiState.formStatus.set(idleLobbyFormStatus());
+    this.pushViewModel();
     try {
       await this.room.connectJoinRoom(roomId);
+      if (this.isPendingRoomLinkCancelled) {
+        return;
+      }
       await this.router.navigate(['/room', roomId]);
     } catch {
+      if (this.isPendingRoomLinkCancelled) {
+        return;
+      }
       const message = getUnlinkedErrorMessage(this.room.roomLink()) ?? 'Could not join room';
       this.uiState.formStatus.set({ kind: LobbyFormStatusKind.Error, message });
       this.pushViewModel();
     } finally {
-      this.uiState.isBusy.set(false);
+      this.clearPendingRoomLinkState();
       this.pushViewModel();
     }
   }

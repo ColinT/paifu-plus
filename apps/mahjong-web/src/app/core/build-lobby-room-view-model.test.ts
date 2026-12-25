@@ -5,7 +5,11 @@ import {
   ServerMessageType,
   type RoomStateServerMessage,
 } from '@paifu/game-protocol';
-import { LobbyRoomScreenKind, LobbyRoomSeatHostActionKind } from '@paifu/playcanvas-table';
+import {
+  LobbyRoomPendingActionKind,
+  LobbyRoomScreenKind,
+  LobbyRoomSeatHostActionKind,
+} from '@paifu/playcanvas-table';
 import { kyokuGameRuleset, tonpuGameRuleset } from '@paifu/rulesets';
 import { buildLobbyRoomViewModel } from './build-lobby-room-view-model.js';
 import { idleLobbyFormStatus } from './lobby-form-status.js';
@@ -53,6 +57,7 @@ describe('buildLobbyRoomViewModel', () => {
       createRulesetWireId: tonpuGameRuleset.id,
       joinRoomId: '12',
       isBusy: false,
+      pendingAction: null,
       formStatus: idleLobbyFormStatus(),
     });
     expect(viewModel.kind).toBe(LobbyRoomScreenKind.Lobby);
@@ -78,6 +83,7 @@ describe('buildLobbyRoomViewModel', () => {
       createRulesetWireId: kyokuGameRuleset.id,
       joinRoomId: '',
       isBusy: false,
+      pendingAction: null,
       formStatus: idleLobbyFormStatus(),
     });
     expect(viewModel.kind).toBe(LobbyRoomScreenKind.RoomError);
@@ -101,6 +107,7 @@ describe('buildLobbyRoomViewModel', () => {
       createRulesetWireId: kyokuGameRuleset.id,
       joinRoomId: '',
       isBusy: false,
+      pendingAction: null,
       formStatus: idleLobbyFormStatus(),
     });
     expect(viewModel.kind).toBe(LobbyRoomScreenKind.Room);
@@ -109,5 +116,24 @@ describe('buildLobbyRoomViewModel', () => {
     }
     expect(viewModel.isStartHandButtonShown).toBe(true);
     expect(viewModel.seatRows[1]?.hostActionKind).toBe(LobbyRoomSeatHostActionKind.AddCpu);
+  });
+
+  it('shows pending screen while creating a room from lobby', () => {
+    const viewModel = buildLobbyRoomViewModel({
+      routeSegment: PlayerShellRouteSegment.Lobby,
+      roomIdFromRoute: undefined,
+      roomLink: unlinkedRoomLink(),
+      registeredRulesets: [kyokuGameRuleset],
+      createRulesetWireId: kyokuGameRuleset.id,
+      joinRoomId: '',
+      isBusy: true,
+      pendingAction: LobbyRoomPendingActionKind.CreateRoom,
+      formStatus: idleLobbyFormStatus(),
+    });
+    expect(viewModel.kind).toBe(LobbyRoomScreenKind.Pending);
+    if (viewModel.kind !== LobbyRoomScreenKind.Pending) {
+      return;
+    }
+    expect(viewModel.pendingAction).toBe(LobbyRoomPendingActionKind.CreateRoom);
   });
 });
