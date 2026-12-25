@@ -1,5 +1,4 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import {
   createTableScene,
   TableHandEndOverlayKind,
@@ -8,7 +7,6 @@ import {
 import {
   GameActionKind,
   KyokuTurnPhase,
-  MatchGamePhase,
   MatchSnapshotHandKind,
   type GameAction,
   type MatchSnapshotHandShown,
@@ -30,7 +28,6 @@ import { getHandEndOverlaySessionIdentity } from './hand-end-overlay-session-ide
 @Injectable()
 export class GameTableBridge {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
   private readonly room = inject(GameRoomSessionService);
   private scene: TableSceneHandle | null = null;
   private uiActions: readonly GameAction[] = [];
@@ -101,10 +98,6 @@ export class GameTableBridge {
       return;
     }
     scene.setViewModel(tableViewModel);
-
-    if (link.room.gamePhase === MatchGamePhase.Waiting && link.room.roomId.length > 0) {
-      void this.router.navigate(['/room', link.room.roomId]);
-    }
   }
 
   private getShownMatchHand(link: RoomLinkState): MatchSnapshotHandShown | undefined {
