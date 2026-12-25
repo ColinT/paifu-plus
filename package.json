@@ -31,7 +31,9 @@
     "check:no-numeric-tile-id-index": "node scripts/check-no-numeric-tile-id-index.mjs",
     "check:lint": "npm run check:naming && npm run check:no-string-unions && npm run check:no-numeric-enums && npm run check:no-numeric-tile-id-index",
     "check:pre-commit": "node scripts/check-staged-prettier.mjs && node scripts/check-staged-editorconfig.mjs && npm run check:lint",
-    "check:static": "npm run format:check && npm run check:editorconfig && npm run check:lint",
+    "check:format-git": "node scripts/check-git-tree-prettier.mjs",
+    "check:editorconfig-git": "node scripts/check-git-tree-editorconfig.mjs",
+    "check:static": "npm run check:format-git && npm run check:editorconfig-git && npm run check:lint",
     "check:ci": "npm run check:static && npm run build:game-server && npm run test -w @paifu/mahjong-web -- --watch=false && npm run build -w @paifu/mahjong-web",
     "smoke:game-server": "node scripts/smoke-game-server.mjs",
     "prepare": "husky"

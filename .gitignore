@@ -1,3 +1,4 @@
+.paifu-ci-staging/
 node_modules/
 .env
 **/.env

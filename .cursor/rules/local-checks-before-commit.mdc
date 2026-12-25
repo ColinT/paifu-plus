@@ -9,7 +9,7 @@ Mahjong-web PR CI runs **`npm run check:ci`** after `npm ci` (see `.github/workf
 
 `check:static` → `build:game-server` → `test -w @paifu/mahjong-web` → `build -w @paifu/mahjong-web`
 
-`check:static` = `format:check` + `check:editorconfig` + `check:lint`
+`check:static` = `check:format-git` + `check:editorconfig-git` + `check:lint` (validates tracked blobs at `HEAD`, not CRLF-noisy working-tree copies on Windows)
 
 `check:lint` = `check:naming` + `check:no-string-unions` + `check:no-numeric-enums` + `check:no-numeric-tile-id-index`
 
@@ -46,4 +46,4 @@ Do not use `--no-verify` to bypass hooks unless the user explicitly asks.
 
 ## Windows note
 
-`npm run check:ci` runs **whole-repo** `format:check` / `check:editorconfig` (same as GitHub). If the working tree has CRLF on files you did not touch, pre-push may fail while CI would pass — use `core.autocrlf=input` (or clone/checkout with LF), and run `prettier --write` on paths you change so the index stays LF. Staged pre-commit hooks remain the reliable check for **files in the commit**.
+`check:static` reads **git tree blobs** (`scripts/check-git-tree-*.mjs`), so pre-push `check:ci` matches Linux CI even when the working tree has CRLF. Use staged pre-commit hooks to format **what you commit** (`format-staged-prettier` writes through to the index). `npm run format:check` on the working tree may still warn on CRLF-only drift — prefer `npm run check:static` / hooks for gates.
