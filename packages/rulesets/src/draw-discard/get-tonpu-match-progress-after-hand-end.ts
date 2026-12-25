@@ -116,7 +116,7 @@ function createMatchEndProgress(options: {
 }
 
 type DrawDiscardMultiKyokuEarlyEndContext = {
-  readonly renchan: boolean;
+  readonly isRenchan: boolean;
   readonly justEndedRoundIndex: number;
   readonly scores: ReadonlyMap<OriginalSeat, number>;
 };
@@ -129,7 +129,7 @@ function isTonpuEastEarlyMatchEnd(context: DrawDiscardMultiKyokuEarlyEndContext)
     return true;
   }
   if (
-    !context.renchan &&
+    !context.isRenchan &&
     context.justEndedRoundIndex === TONPU_EAST_LAST_ROUND_INDEX &&
     isSuddenDeathScoreReached(context.scores)
   ) {
@@ -151,13 +151,13 @@ function getMultiKyokuMatchProgressAfterHandEnd(options: {
     options.endedKyoku,
   );
   const justEndedRoundIndex = options.endedKyoku.round;
-  const renchan = isTonpuRenchan(options.handEnd, dealerOriginalSeat);
+  const isRenchan = isTonpuRenchan(options.handEnd, dealerOriginalSeat);
 
   let roundIndex = options.match.roundIndex;
   let honba = options.match.honba;
   let nextDealer = dealerOriginalSeat;
 
-  if (renchan) {
+  if (isRenchan) {
     honba += 1;
   } else {
     honba = 0;
@@ -181,7 +181,7 @@ function getMultiKyokuMatchProgressAfterHandEnd(options: {
 
   if (
     options.isEarlyMatchEndAfterHand({
-      renchan,
+      isRenchan,
       justEndedRoundIndex,
       scores,
     })
