@@ -13,36 +13,36 @@ import {
 import {
   createKanDoraRevealEventsForRuleset,
   drawKanReplacementTileForKyokuState,
-} from '../src/draw-discard/draw-discard-kan-wall-effects.js';
+} from '../src/riichi/kan-wall-effects.js';
 import {
   getInitialDoraIndicatorStackIndex,
   getInitialDoraIndicatorWallTile,
   getRulesetSpecialWallSlotPosition,
   RiichiDeadWallSlotIndex,
   RIICHI_DEAD_WALL_SLOTS_FROM_LIVE_WALL_SIDE,
-} from '../src/draw-discard/riichi-dead-wall-layout.js';
-import { WALL_TILES_PER_STACK } from '../src/draw-discard/wall-break.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { drawDiscardMatchEngine } from '../src/draw-discard/draw-discard-match-engine.js';
-import { replayDrawDiscardKyoku } from '../src/draw-discard/draw-discard-replay.js';
-import { createWallFromDealEvent } from '../src/draw-discard/draw-discard-wall.js';
+} from '../src/riichi/riichi-dead-wall-layout.js';
+import { WALL_TILES_PER_STACK } from '../src/riichi/wall-break.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { replayRiichiKyoku } from '../src/riichi/replay.js';
+import { createWallFromDealEvent } from '../src/riichi/wall.js';
 
 describe('riichi dead wall deal', () => {
   it('splits fourteen trailing tiles and reveals the first dora indicator on start', () => {
-    const started = drawDiscardMatchEngine.startMatch(
+    const started = riichiMatchEngine.startMatch(
       {
         seed: 'riichi-dead-wall-deal',
         opponentTedashiAnimationSeed: 'tedashi',
         startingScores: new Map(),
       },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     const deal = started.events[0]!;
     expect(deal.deadWallTileIds).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
     expect(deal.doraIndicatorTileIds).toHaveLength(1);
-    const wallFromDeal = createWallFromDealEvent(deal, drawDiscardDemoRuleset);
+    const wallFromDeal = createWallFromDealEvent(deal, kyokuGameRuleset);
     const stacksPerSideCount =
-      drawDiscardDemoRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
+      kyokuGameRuleset.tileset.wallTileIds.length / (4 * WALL_TILES_PER_STACK);
     const expectedDoraStackIndex = getInitialDoraIndicatorStackIndex(
       deal.wallBreak,
       stacksPerSideCount,
@@ -57,13 +57,13 @@ describe('riichi dead wall deal', () => {
     expect(deal.uraIndicatorTileIds).toHaveLength(1);
 
     const record = { ...started.record, kyokuLog: [deal] };
-    const state = replayDrawDiscardKyoku(record, drawDiscardDemoRuleset);
+    const state = replayRiichiKyoku(record, kyokuGameRuleset);
     expect(state.deadWallTileIds).toEqual(deal.deadWallTileIds);
     expect(state.doraIndicatorTileIds).toEqual(deal.doraIndicatorTileIds);
     const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
     expect(getWallLiveTileIds(state.wall, deadCount)).toEqual([...deal.wallTileIds]);
     expect(getWallDeadWallTileIds(state.wall, deadCount)).toEqual([...deal.deadWallTileIds]);
-    expect(drawDiscardDemoRuleset.wallPolicy).toBe(MatchWallPolicyKind.RiichiFourteenTileDeadWall);
+    expect(kyokuGameRuleset.wallPolicy).toBe(MatchWallPolicyKind.RiichiFourteenTileDeadWall);
 
     const kyokuWire = toKyoku(state, OriginalSeat.East);
     expect(kyokuWire.doraIndicatorTileIds).toEqual(deal.doraIndicatorTileIds);
@@ -85,17 +85,17 @@ describe('riichi dead wall deal', () => {
   });
 
   it.each([1, 2, 3, 4])('kan %i draws the tile at its frozen physical rinshan slot', (kanCount) => {
-    const started = drawDiscardMatchEngine.startMatch(
+    const started = riichiMatchEngine.startMatch(
       {
         seed: 'frozen-rinshan',
         opponentTedashiAnimationSeed: 'tedashi',
         startingScores: new Map(),
       },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
-    const state = replayDrawDiscardKyoku(
+    const state = replayRiichiKyoku(
       { ...started.record, kyokuLog: [started.events[0]!] },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     const slots = [
       RiichiDeadWallSlotIndex.Rinshan0,
@@ -128,7 +128,7 @@ describe('riichi dead wall deal', () => {
         stackPosition.positionInStack,
       );
       const expectedTileId = wall.orderedTiles[expectedIndex]!.tileId;
-      const draw = drawKanReplacementTileForKyokuState(kanState, drawDiscardDemoRuleset);
+      const draw = drawKanReplacementTileForKyokuState(kanState, kyokuGameRuleset);
       expect(draw.drawn).toBe(expectedTileId);
       expect(
         getOrderedIndexOfWallTileAtPerimeterStack(
@@ -142,18 +142,18 @@ describe('riichi dead wall deal', () => {
   });
 
   it('freezes special wall slots on deal and uses them for kan-dora after rinshan', () => {
-    const started = drawDiscardMatchEngine.startMatch(
+    const started = riichiMatchEngine.startMatch(
       {
         seed: 'kan-dora-after-rinshan',
         opponentTedashiAnimationSeed: 'tedashi',
         startingScores: new Map(),
       },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     const deal = started.events[0]!;
     expect(Object.keys(deal.rulesetSpecialWallSlots)).toHaveLength(RIICHI_DEAD_WALL_TILE_COUNT);
     const record = { ...started.record, kyokuLog: [deal] };
-    const state = replayDrawDiscardKyoku(record, drawDiscardDemoRuleset);
+    const state = replayRiichiKyoku(record, kyokuGameRuleset);
     expect(state.rulesetSpecialWallSlots).toEqual(deal.rulesetSpecialWallSlots);
 
     const deadCount = RIICHI_DEAD_WALL_TILE_COUNT;
@@ -168,7 +168,7 @@ describe('riichi dead wall deal', () => {
           },
         },
       },
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
     );
     const wallAfterRinshan = rinshanDraw.wall;
     const kanDoraStackPosition = getRulesetSpecialWallSlotPosition(
@@ -185,7 +185,7 @@ describe('riichi dead wall deal', () => {
     const events = createKanDoraRevealEventsForRuleset(
       state,
       wallAfterRinshan,
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
       MeldKind.Ankan,
     );
     expect(events).toHaveLength(1);

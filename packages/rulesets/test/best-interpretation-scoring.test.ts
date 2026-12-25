@@ -9,15 +9,15 @@ import {
   type KyokuState,
 } from '@paifu/riichi-core';
 import { KyokuTurnPhase } from '@paifu/game-protocol';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getBestWinningAgariOutcome } from '../src/draw-discard/scoring/get-best-winning-agari-outcome.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getBestWinningAgariOutcome } from '../src/riichi/scoring/get-best-winning-agari-outcome.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 function baseKyoku(players: KyokuState['players']): KyokuState {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
   return {
     tileCatalog: catalog,
-    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
+    chiitoitsuMode: kyokuGameRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,
@@ -44,7 +44,7 @@ function baseKyoku(players: KyokuState['players']): KyokuState {
 }
 
 describe('getBestWinningAgariOutcome', () => {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
 
   it('prefers standard ryanpeikou over seven pairs on points', () => {
     const concealed = sortHand(catalog, [
@@ -75,7 +75,7 @@ describe('getBestWinningAgariOutcome', () => {
       riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     const outcome = getBestWinningAgariOutcome(
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
       baseKyoku(players),
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.Sou7 },
@@ -115,7 +115,7 @@ describe('getBestWinningAgariOutcome', () => {
       riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     const outcome = getBestWinningAgariOutcome(
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
       baseKyoku(players),
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.HonorChun },
@@ -162,7 +162,7 @@ describe('getBestWinningAgariOutcome', () => {
     const kyoku = baseKyoku(players);
     kyoku.ippatsuEligibleOriginalSeat = OriginalSeat.East;
     const outcome = getBestWinningAgariOutcome(
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
       kyoku,
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.HonorChun },
@@ -208,7 +208,7 @@ describe('getBestWinningAgariOutcome', () => {
     const kyoku = baseKyoku(players);
     kyoku.uraIndicatorTileIds = [TileId.Pin4];
     const outcome = getBestWinningAgariOutcome(
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
       kyoku,
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.Pin5 },
@@ -247,7 +247,7 @@ describe('getBestWinningAgariOutcome', () => {
       riichiDeclaration: PlayerRiichiDeclaration.None,
     }));
     const outcome = getBestWinningAgariOutcome(
-      drawDiscardDemoRuleset,
+      kyokuGameRuleset,
       baseKyoku(players),
       OriginalSeat.East,
       { isTsumo: true, winningTileId: TileId.Pin5Red },

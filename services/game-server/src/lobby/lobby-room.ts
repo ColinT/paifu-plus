@@ -8,7 +8,7 @@ import {
   type RoomSeatState,
   type RoomStateServerMessage,
 } from '@paifu/game-protocol';
-import type { GameRulesetRegistration } from '@paifu/rulesets';
+import type { RegisteredMatchRuleset } from '@paifu/rulesets';
 import { gameActionFromWire, originalSeatFromCompassIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { FinishHandOutcomeKind } from './finish-hand-outcome-kind.js';
@@ -56,7 +56,7 @@ export class LobbyRoom {
 
   constructor(
     readonly roomId: string,
-    readonly ruleset: GameRulesetRegistration,
+    readonly ruleset: RegisteredMatchRuleset,
   ) {
     this.slots = Array.from({ length: ruleset.seatCount }, () => ({ kind: LobbySlotKind.Empty }));
   }
@@ -231,7 +231,7 @@ export class LobbyRoom {
       return;
     }
     const record = this.activeHand.record;
-    const matchRuleset = this.ruleset.matchRuleset;
+    const matchRuleset = this.ruleset;
     const engine = matchRuleset.matchEngine;
     const originalSeat = originalSeatFromCompassIndex(player.seat);
     const decoded = gameActionFromWire(record.tileCatalog, action);
@@ -309,11 +309,7 @@ export class LobbyRoom {
   }
 
   private startMatchInternal(): void {
-    this.activeHand = startActiveHand(
-      this.roomId,
-      this.ruleset.seatCount,
-      this.ruleset.matchRuleset,
-    );
+    this.activeHand = startActiveHand(this.roomId, this.ruleset.seatCount, this.ruleset);
     this.gamePhase = MatchGamePhase.Playing;
     this.matchRevision += 1;
     this.finishHandIfNeeded();
@@ -402,7 +398,7 @@ export class LobbyRoom {
   }
 
   private finishHandIfNeeded(): void {
-    const outcome = finishHandIfEnded(this.activeHand, this.ruleset.matchRuleset, this.slots);
+    const outcome = finishHandIfEnded(this.activeHand, this.ruleset, this.slots);
     if (outcome.kind === FinishHandOutcomeKind.Unchanged) return;
 
     this.activeHand = outcome.activeHand;

@@ -12,10 +12,11 @@ alwaysApply: true
 - Add new members to `packages/game-protocol/src/yaku.ts` with romaji wire values; keep TypeScript member names in PascalCase English for code clarity.
 - Implement yaku checkers as `is{Romaji}Yaku` in `packages/rulesets/.../yaku/is-{romaji}-yaku.ts` (same romaji as the `Yaku` wire value: `isSanankouYaku`, `isIttsuuYaku`, `isSanshokuDoujunYaku`, …). **Colocate** each checker with its shape logic in that file (`function` helpers below the export); keep `agari/` for interpretation enumeration and shared primitives used across many checkers (e.g. `doesStandardInterpretationHaveTripletOfTileId`), not one-off yaku predicates.
 - Parse inbound yaku only via `parseStringFromEnumOrThrow(..., Yaku, ...)`.
-- Present yaku in **UI** the same as on the wire: `getYakuRomanizedName(yaku)` (or `Record<Yaku, string>` keyed by `Yaku` whose values are the enum’s romaji strings). Do not invent parallel English gloss tables or humanized English labels for hand-end / score screens.
+- Present yaku in **UI** exactly as on the wire: `getYakuRomanizedName(yaku)` returns the `Yaku` enum’s romaji string (wire id). **Wire as rule** — no parallel display maps, shortened aliases, or English gloss tables for hand-end / score screens.
 
 ## Do not
 
+- Add `getYakuDisplayName`, `Record<Yaku, string>` UI gloss tables, or labels that differ from the wire id (`tsumo` instead of `menzen_tsumo`, `All simples`, …).
 - Use English phrase wire ids for yaku (`full_flush`, `dragon_triplet`, `mixed_triple_sequence`, …).
 - Name yaku checkers or modules with English glosses (`isStraightYaku`, `is-three-concealed-triplets-yaku.ts`, `isAllSimplesYaku`, …).
 - Parse or branch on `yaku` enum string payloads (`split`, `startsWith`, deriving han/names from the slug).

@@ -6,7 +6,7 @@ import {
   getAnkanTileGroupsFromConcealed,
   getDaiminkanTileCombinationsFromConcealed,
   getKakanTileIdsForExistingPonMelds,
-} from '../src/draw-discard/kan-call-detection.js';
+} from '../src/riichi/kan-call-detection.js';
 
 describe('getAnkanTileGroupsFromConcealed', () => {
   it('finds a group of exactly 4 matching concealed tiles', () => {

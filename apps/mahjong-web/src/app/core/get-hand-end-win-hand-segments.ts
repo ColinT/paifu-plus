@@ -51,7 +51,10 @@ function isWinningTileShownInSeparateSegment(reveal: HandEndWinReveal): boolean 
   return !isWinningTileShownInRevealMelds(reveal);
 }
 
-/** Left-to-right: concealed hand, open melds (table layout), winning tile. */
+/**
+ * Left-to-right: concealed hand, open melds (table layout, claim order read right-to-left),
+ * winning tile.
+ */
 export function getHandEndWinHandSegments(
   reveal: HandEndWinReveal,
   openCallTilePlacementMode: OpenCallTilePlacementMode,
@@ -67,7 +70,8 @@ export function getHandEndWinHandSegments(
   }
 
   const tableMelds = mapWireMeldsToTableOpenMelds(reveal.melds, openCallTilePlacementMode);
-  for (const tableMeld of tableMelds) {
+  for (let meldIndex = tableMelds.length - 1; meldIndex >= 0; meldIndex -= 1) {
+    const tableMeld = tableMelds[meldIndex]!;
     segments.push({
       kind: HandEndWinHandSegmentKind.OpenMeld,
       previewSlots: getMeldPreviewSlotsForTableOpenMeld(tableMeld),

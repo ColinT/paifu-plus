@@ -19,7 +19,7 @@ import {
 
 /**
  * One registration per wire {@link ClientMessageType} — authentication policy plus handler
- * (same pattern as {@link DRAW_DISCARD_AGARI_YAKU_DEFINITIONS} for yakus).
+ * (same pattern as {@link LADDER_AGARI_YAKU_DEFINITIONS} for yakus).
  */
 export const GAME_CLIENT_MESSAGE_HANDLER_REGISTRY: GameClientMessageHandlerRegistry = {
   [ClientMessageType.Ping]: {

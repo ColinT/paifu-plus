@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { PlayerRiichiDeclaration, Yaku } from '@paifu/game-protocol';
 import { TileId } from '@paifu/tiles';
 import { createKyokuPlayers, OriginalSeat, sortHand } from '@paifu/riichi-core';
-import { isChuurenPoutouForHandTileIds } from '../src/draw-discard/yaku/is-chuuren-poutou-yaku.js';
-import { getAgariInterpretations } from '../src/draw-discard/agari/get-agari-interpretations.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
-import { createAgariYakuContext } from '../src/draw-discard/yaku/agari-yaku-context.js';
-import { getYakuLinesForHighestHanAgariInterpretation } from '../src/draw-discard/yaku/get-yaku-lines-for-best-agari-interpretation.js';
+import { isChuurenPoutouForHandTileIds } from '../src/riichi/yaku/is-chuuren-poutou-yaku.js';
+import { getAgariInterpretations } from '../src/riichi/agari/get-agari-interpretations.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
+import { createAgariYakuContext } from '../src/riichi/yaku/agari-yaku-context.js';
+import { getYakuLinesForHighestHanAgariInterpretation } from '../src/riichi/yaku/get-yaku-lines-for-best-agari-interpretation.js';
 
 function yakuForEastConcealed(
   concealedTileIds: readonly TileId[],
@@ -25,12 +25,8 @@ function yakuForEastConcealed(
     riichiDeclaration: PlayerRiichiDeclaration.None,
   }));
   const context = createAgariYakuContext(players[OriginalSeat.East], winCompletion);
-  const interpretations = getAgariInterpretations(drawDiscardDemoRuleset, context);
-  return getYakuLinesForHighestHanAgariInterpretation(
-    drawDiscardDemoRuleset,
-    context,
-    interpretations,
-  );
+  const interpretations = getAgariInterpretations(kyokuGameRuleset, context);
+  return getYakuLinesForHighestHanAgariInterpretation(kyokuGameRuleset, context, interpretations);
 }
 
 describe('isChuurenPoutouForHandTileIds', () => {
@@ -51,12 +47,12 @@ describe('isChuurenPoutouForHandTileIds', () => {
       TileId.Man9,
       TileId.Man5,
     ];
-    expect(isChuurenPoutouForHandTileIds(hand, drawDiscardDemoRuleset)).toBe(true);
+    expect(isChuurenPoutouForHandTileIds(hand, kyokuGameRuleset)).toBe(true);
   });
 });
 
 describe('yakuman yaku checkers', () => {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
 
   it('detects daisangen', () => {
     const concealed = sortHand(catalog, [

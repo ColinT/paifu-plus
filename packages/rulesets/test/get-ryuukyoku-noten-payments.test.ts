@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getRyuukyokuNotenPayments,
   getScoreDeltasFromHandEndPayments,
-} from '../src/draw-discard/scoring/get-agari-hand-end-payments.js';
+} from '../src/riichi/scoring/get-agari-hand-end-payments.js';
 
 describe('getRyuukyokuNotenPayments', () => {
   it('exchanges 3000 between noten and tenpai', () => {

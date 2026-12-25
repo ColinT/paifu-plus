@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runEditorconfigCheckerOrThrow } from './run-editorconfig-checker.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const checkerCli = join(repoRoot, 'node_modules', 'editorconfig-checker', 'dist', 'index.js');
 
 const skipExtensionPattern =
   /\.(png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|eot|mp4|webm|zip|gz|br|avif|sqlite|bin)$/i;
@@ -38,13 +38,6 @@ if (stagedFiles.length === 0) {
   process.exit(0);
 }
 
-if (!existsSync(checkerCli)) {
-  console.error(
-    'check-staged-editorconfig: editorconfig-checker is not installed. Run npm install.',
-  );
-  process.exit(1);
-}
-
 const stagingRoot = join(tmpdir(), `paifu-editorconfig-staged-${process.pid}`);
 rmSync(stagingRoot, { recursive: true, force: true });
 
@@ -68,10 +61,7 @@ if (checkerPaths.length === 0) {
 }
 
 try {
-  execFileSync(process.execPath, [checkerCli, ...checkerPaths], {
-    stdio: 'inherit',
-    cwd: repoRoot,
-  });
+  runEditorconfigCheckerOrThrow(checkerPaths);
 } finally {
   rmSync(stagingRoot, { recursive: true, force: true });
 }

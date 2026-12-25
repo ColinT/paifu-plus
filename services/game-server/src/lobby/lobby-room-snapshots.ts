@@ -5,7 +5,7 @@ import {
   MatchGamePhase,
   ServerMessageType,
 } from '@paifu/game-protocol';
-import type { GameRulesetRegistration } from '@paifu/rulesets';
+import type { RegisteredMatchRuleset } from '@paifu/rulesets';
 import {
   buildMatchSnapshotFromRecord,
   mapMatchSeatBindings,
@@ -59,7 +59,7 @@ export function getLobbySeatBindings(
 /** One {@link buildMatchSnapshotFromRecord} per recipient — legal actions stay per viewer seat. */
 export function broadcastMatchSnapshots(options: {
   readonly roomId: string;
-  readonly ruleset: GameRulesetRegistration;
+  readonly ruleset: RegisteredMatchRuleset;
   readonly matchRevision: number;
   readonly gamePhase: MatchGamePhase;
   readonly activeHand: ActiveHandState;
@@ -73,7 +73,7 @@ export function broadcastMatchSnapshots(options: {
   const record = options.activeHand.record;
   const handEndReview = getHandEndReviewFromActiveHand(options.activeHand);
   const seatBindings = getLobbySeatBindings(options.slots, options.getHumanProfile);
-  const matchRuleset = options.ruleset.matchRuleset;
+  const matchRuleset = options.ruleset;
   for (const recipient of options.recipients) {
     const snapshot = buildMatchSnapshotFromRecord(
       options.ruleset.id,

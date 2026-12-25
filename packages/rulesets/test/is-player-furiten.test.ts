@@ -17,22 +17,18 @@ import {
 import {
   getLegalClaimWindowActions,
   openClaimWindowAfterDiscard,
-} from '../src/draw-discard/draw-discard-claim-replay.js';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import {
-  applyRonWin,
-  isPlayerAgariOnRon,
-  isPlayerRonLegal,
-} from '../src/draw-discard/draw-discard-win-replay.js';
-import { getPlayerHandDiscardTileIdsForFuriten } from '../src/draw-discard/get-player-hand-discard-tile-ids-for-furiten.js';
-import { isPlayerInTileFuriten } from '../src/draw-discard/is-player-in-tile-furiten.js';
-import { ladderYonmaDrawDiscardTileset } from '../src/draw-discard/yonma-ladder-catalog.js';
+} from '../src/riichi/claim-replay.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { applyRonWin, isPlayerAgariOnRon, isPlayerRonLegal } from '../src/riichi/win-replay.js';
+import { getPlayerHandDiscardTileIdsForFuriten } from '../src/riichi/get-player-hand-discard-tile-ids-for-furiten.js';
+import { isPlayerInTileFuriten } from '../src/riichi/is-player-in-tile-furiten.js';
+import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 
 function buildRonWaitingFixture(options: {
   readonly southDiscards: KyokuState['players'][OriginalSeat]['discards'];
   readonly westMelds: KyokuState['players'][OriginalSeat]['melds'];
 }): KyokuState {
-  const catalog = ladderYonmaDrawDiscardTileset().catalog;
+  const catalog = ladderYonmaTileset().catalog;
   const waiting = sortHand(catalog, [
     TileId.Man2,
     TileId.Man2,
@@ -66,7 +62,7 @@ function buildRonWaitingFixture(options: {
   }));
   let state: KyokuState = {
     tileCatalog: catalog,
-    chiitoitsuMode: drawDiscardDemoRuleset.chiitoitsuMode,
+    chiitoitsuMode: kyokuGameRuleset.chiitoitsuMode,
     round: 0,
     honba: 0,
     riichiSticks: 0,
@@ -96,14 +92,14 @@ function buildRonWaitingFixture(options: {
 describe('tile furiten', () => {
   it('allows ron when no current wait was discarded this hand', () => {
     const state = buildRonWaitingFixture({ southDiscards: [], westMelds: [] });
-    expect(
-      isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
-    ).toBe(true);
-    expect(isPlayerInTileFuriten(state, OriginalSeat.South, drawDiscardDemoRuleset)).toBe(false);
-    expect(
-      isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
-    ).toBe(true);
-    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, kyokuGameRuleset)).toBe(
+      true,
+    );
+    expect(isPlayerInTileFuriten(state, OriginalSeat.South, kyokuGameRuleset)).toBe(false);
+    expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, kyokuGameRuleset)).toBe(
+      true,
+    );
+    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, kyokuGameRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(true);
   });
 
@@ -112,14 +108,14 @@ describe('tile furiten', () => {
       southDiscards: [{ tileId: TileId.HonorEast, isTsumogiri: false }],
       westMelds: [],
     });
-    expect(
-      isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
-    ).toBe(true);
-    expect(isPlayerInTileFuriten(state, OriginalSeat.South, drawDiscardDemoRuleset)).toBe(true);
-    expect(
-      isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
-    ).toBe(false);
-    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, drawDiscardDemoRuleset);
+    expect(isPlayerAgariOnRon(state, OriginalSeat.South, TileId.HonorEast, kyokuGameRuleset)).toBe(
+      true,
+    );
+    expect(isPlayerInTileFuriten(state, OriginalSeat.South, kyokuGameRuleset)).toBe(true);
+    expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, kyokuGameRuleset)).toBe(
+      false,
+    );
+    const legal = getLegalClaimWindowActions(state, OriginalSeat.South, kyokuGameRuleset);
     expect(legal.some((action) => action.kind === GameActionKind.Ron)).toBe(false);
   });
 
@@ -129,9 +125,9 @@ describe('tile furiten', () => {
       westMelds: [],
     });
     const lastDiscard = { seat: OriginalSeat.East, tileId: TileId.HonorEast };
-    expect(() =>
-      applyRonWin(state, OriginalSeat.South, lastDiscard, drawDiscardDemoRuleset),
-    ).toThrow('ron while in tile furiten');
+    expect(() => applyRonWin(state, OriginalSeat.South, lastDiscard, kyokuGameRuleset)).toThrow(
+      'ron while in tile furiten',
+    );
   });
 
   it('blocks ron when a current wait was called off the pond', () => {
@@ -153,9 +149,9 @@ describe('tile furiten', () => {
     const state = buildRonWaitingFixture({ southDiscards: [], westMelds });
     const handDiscards = getPlayerHandDiscardTileIdsForFuriten(state, OriginalSeat.South);
     expect(handDiscards).toContain(TileId.HonorEast);
-    expect(isPlayerInTileFuriten(state, OriginalSeat.South, drawDiscardDemoRuleset)).toBe(true);
-    expect(
-      isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, drawDiscardDemoRuleset),
-    ).toBe(false);
+    expect(isPlayerInTileFuriten(state, OriginalSeat.South, kyokuGameRuleset)).toBe(true);
+    expect(isPlayerRonLegal(state, OriginalSeat.South, TileId.HonorEast, kyokuGameRuleset)).toBe(
+      false,
+    );
   });
 });

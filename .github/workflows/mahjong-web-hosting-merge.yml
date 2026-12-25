@@ -12,7 +12,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci && npm run check:ci
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/editorconfig-checker/bin
+          key: editorconfig-checker-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm run check:ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

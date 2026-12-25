@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HandEndKind, OriginalSeat, type HandEnd } from '@paifu/game-protocol';
-import { drawDiscardDemoRuleset } from '../src/draw-discard/draw-discard-ruleset.js';
-import { getHandEndRonWinnersInDealInOrder } from '../src/draw-discard/get-hand-end-ron-winners-in-deal-in-order.js';
+import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getHandEndRonWinnersInDealInOrder } from '../src/riichi/get-hand-end-ron-winners-in-deal-in-order.js';
 
 const baseRonHandEnd = (
   winner: OriginalSeat,
@@ -46,7 +46,7 @@ describe('getHandEndRonWinnersInDealInOrder', () => {
       ],
     };
 
-    const ordered = getHandEndRonWinnersInDealInOrder(handEnd, drawDiscardDemoRuleset.seatCount);
+    const ordered = getHandEndRonWinnersInDealInOrder(handEnd, kyokuGameRuleset.seatCount);
     expect(ordered.map((entry) => entry.winner)).toEqual([
       OriginalSeat.South,
       OriginalSeat.West,
