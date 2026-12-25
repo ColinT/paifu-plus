@@ -1,6 +1,6 @@
 import { getRoundWindForRoundIndex, getSeatWindForOriginalSeat } from '@paifu/game-protocol';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import { TileId } from '@paifu/tiles';
-import { getAgariCanonicalTileId } from './agari-canonical-tile-id.js';
 import type { AgariYakuContext } from './agari-yaku-context.js';
 import { getHonorTileIdForWind } from './get-honor-tile-id-for-wind.js';
 
@@ -13,10 +13,11 @@ function isDragonPairTileId(canonicalPairTileId: TileId): boolean {
 }
 
 export function isYakuhaiPairTileIdForContext(
+  ruleset: MatchRuleset,
   pairTileId: TileId,
   context: AgariYakuContext,
 ): boolean {
-  const canonicalPairTileId = getAgariCanonicalTileId(pairTileId);
+  const canonicalPairTileId = ruleset.getAgariCanonicalTileId(pairTileId);
   if (isDragonPairTileId(canonicalPairTileId)) {
     return true;
   }

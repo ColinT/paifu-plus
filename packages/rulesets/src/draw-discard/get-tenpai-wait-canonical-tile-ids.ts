@@ -1,3 +1,4 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import {
   addTileToAgariCounts,
@@ -10,14 +11,16 @@ export function getTenpaiWaitCanonicalTileIds(
   counts: Map<TileId, number>,
   meldCount: number,
   isChiitoitsuEnabled: boolean,
+  ruleset: MatchRuleset,
 ): readonly TileId[] {
   const waitCanonicalTileIds: TileId[] = [];
+  const getAgariCanonicalTileId = ruleset.getAgariCanonicalTileId;
   for (const canonicalTileId of AGARI_CANONICAL_TILE_IDS_IN_ORDER) {
     const currentCount = counts.get(canonicalTileId) ?? 0;
     if (currentCount >= 4) {
       continue;
     }
-    addTileToAgariCounts(counts, canonicalTileId);
+    addTileToAgariCounts(counts, canonicalTileId, getAgariCanonicalTileId);
     if (isAgariShapeFromCountsForChiitoitsuMode(counts, meldCount, isChiitoitsuEnabled)) {
       waitCanonicalTileIds.push(canonicalTileId);
     }

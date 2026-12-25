@@ -73,7 +73,7 @@ export function getAgariInterpretations(
   context: AgariYakuContext,
 ): readonly AgariInterpretation[] {
   const player: PlayerState = context.player;
-  const counts = buildAgariTileCountsForContext(context);
+  const counts = buildAgariTileCountsForContext(context, ruleset);
   const isOpenMeldsPresent = player.melds.length > 0;
   const agariHandTileIds = getAgariHandTileIdsForContext(context);
   const interpretations: AgariInterpretation[] = [];
@@ -93,7 +93,7 @@ export function getAgariInterpretations(
     interpretations.push(sevenPairs);
   }
 
-  const standard = getStandardAgariInterpretations(context, agariHandTileIds);
+  const standard = getStandardAgariInterpretations(ruleset, context, agariHandTileIds);
   interpretations.push(...standard);
 
   return interpretations;

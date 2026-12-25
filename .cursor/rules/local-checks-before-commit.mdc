@@ -1,5 +1,5 @@
 ---
-description: Husky enforces CI locally on commit (staged format + lint) and push (full verify)
+description: Husky enforces CI locally on commit (staged format + lint) and push (static gates only)
 alwaysApply: true
 ---
 
@@ -23,7 +23,9 @@ Mahjong-web PR CI runs **`npm run check:ci`** after `npm ci` (see `.github/workf
 - `scripts/check-staged-editorconfig.mjs` — EditorConfig on staged index blobs (LF)
 - `npm run check:lint` — repo-wide naming / union / enum / tile-index gates (same as CI)
 
-**pre-push** (every push): `npm run check:ci` — full PR verify locally before the remote runs it.
+**pre-push** (every push): `npm run check:static` — format/editorconfig/lint at `HEAD` (no game-server or mahjong-web build/test).
+
+Full **`check:ci`** (build + tests) runs on GitHub only; do not run it locally on every push unless you are debugging CI.
 
 Do not use `--no-verify` to bypass hooks unless the user explicitly asks.
 
@@ -35,8 +37,8 @@ Do not use `--no-verify` to bypass hooks unless the user explicitly asks.
 
 ## Agents: before `git push`
 
-1. **`git push`** — Husky pre-push runs `npm run check:ci`. Fix failures locally; do not push with `--no-verify` unless the user explicitly requests it.
-2. You do **not** need a separate manual “run CI static checks” step when hooks are installed — pre-push **is** CI parity.
+1. **`git push`** — Husky pre-push runs `npm run check:static`. Fix failures locally; do not push with `--no-verify` unless the user explicitly requests it.
+2. PR **build/test** parity is on GitHub (`check:ci` in workflow); hooks intentionally skip local builds to keep push fast.
 
 ## Patterns that fail CI lint
 
@@ -46,4 +48,4 @@ Do not use `--no-verify` to bypass hooks unless the user explicitly asks.
 
 ## Windows note
 
-`check:static` reads **git tree blobs** (`scripts/check-git-tree-*.mjs`), so pre-push `check:ci` matches Linux CI even when the working tree has CRLF. Use staged pre-commit hooks to format **what you commit** (`format-staged-prettier` writes through to the index). `npm run format:check` on the working tree may still warn on CRLF-only drift — prefer `npm run check:static` / hooks for gates.
+`check:static` reads **git tree blobs** (`scripts/check-git-tree-*.mjs`), so pre-push matches Linux CI static gates even when the working tree has CRLF. Use staged pre-commit hooks to format **what you commit** (`format-staged-prettier` writes through to the index). `npm run format:check` on the working tree may still warn on CRLF-only drift — prefer `npm run check:static` / hooks for gates.

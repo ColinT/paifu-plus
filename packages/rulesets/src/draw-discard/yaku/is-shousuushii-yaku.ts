@@ -20,7 +20,11 @@ export function isShousuushiiYaku(
   let windTriplets = 0;
   for (const wind of WINDS_FOR_SHOUSUUSHII) {
     if (
-      doesStandardInterpretationHaveTripletOfTileId(interpretation, getHonorTileIdForWind(wind))
+      doesStandardInterpretationHaveTripletOfTileId(
+        interpretation,
+        getHonorTileIdForWind(wind),
+        ruleset,
+      )
     ) {
       windTriplets += 1;
     }
@@ -29,7 +33,7 @@ export function isShousuushiiYaku(
     return false;
   }
   const pairTileId = ruleset.getAgariCanonicalTileId(interpretation.pairTileId);
-  if (!isHonorAgariTile(pairTileId)) {
+  if (!isHonorAgariTile(pairTileId, ruleset)) {
     return false;
   }
   return WINDS_FOR_SHOUSUUSHII.some(

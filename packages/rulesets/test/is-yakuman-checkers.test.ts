@@ -51,7 +51,7 @@ describe('isChuurenPoutouForHandTileIds', () => {
       TileId.Man9,
       TileId.Man5,
     ];
-    expect(isChuurenPoutouForHandTileIds(hand)).toBe(true);
+    expect(isChuurenPoutouForHandTileIds(hand, drawDiscardDemoRuleset)).toBe(true);
   });
 });
 

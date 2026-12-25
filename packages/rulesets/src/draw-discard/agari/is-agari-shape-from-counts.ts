@@ -1,7 +1,7 @@
 import type { TileId } from '@paifu/tiles';
+import type { MatchRuleset } from '@paifu/riichi-core';
 import {
   AGARI_CANONICAL_TILE_IDS_IN_ORDER,
-  getAgariCanonicalTileId,
   getNumberedSuitSequenceTripleAfter,
 } from './agari-canonical-tile-id.js';
 import {
@@ -113,8 +113,12 @@ export function isAgariShapeFromCountsForChiitoitsuMode(
   return isStandardAgariFromCounts(counts, 4 - meldCount);
 }
 
-export function removeTileFromAgariCounts(counts: Map<TileId, number>, tileId: TileId): boolean {
-  const canonicalTileId = getAgariCanonicalTileId(tileId);
+export function removeTileFromAgariCounts(
+  counts: Map<TileId, number>,
+  tileId: TileId,
+  ruleset: MatchRuleset,
+): boolean {
+  const canonicalTileId = ruleset.getAgariCanonicalTileId(tileId);
   const currentCount = counts.get(canonicalTileId) ?? 0;
   if (currentCount <= 0) {
     return false;

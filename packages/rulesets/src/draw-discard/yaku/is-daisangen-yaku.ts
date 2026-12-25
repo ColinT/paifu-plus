@@ -13,13 +13,13 @@ const DAISANGEN_DRAGON_TRIPLET_TILE_IDS: readonly TileId[] = [
 
 export function isDaisangenYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
   return DAISANGEN_DRAGON_TRIPLET_TILE_IDS.every((tileId) =>
-    doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId),
+    doesStandardInterpretationHaveTripletOfTileId(interpretation, tileId, ruleset),
   );
 }

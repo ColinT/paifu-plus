@@ -12,6 +12,7 @@ import { getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation } from 
 import type { AgariYakuContext } from './agari-yaku-context.js';
 
 function isSanshokuDoujunShapeOnStandardInterpretation(
+  ruleset: DrawDiscardRuleset,
   interpretation: StandardAgariInterpretation,
 ): boolean {
   const suitsInOrder = getNumberedSuitsInOrder();
@@ -25,9 +26,11 @@ function isSanshokuDoujunShapeOnStandardInterpretation(
         break;
       }
       if (
-        !getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(interpretation, suit).has(
-          startTileId,
-        )
+        !getSequenceStartCanonicalTileIdsForSuitOnStandardInterpretation(
+          ruleset,
+          interpretation,
+          suit,
+        ).has(startTileId)
       ) {
         matchesAllSuits = false;
         break;
@@ -42,11 +45,11 @@ function isSanshokuDoujunShapeOnStandardInterpretation(
 
 export function isSanshokuDoujunYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
-  return isSanshokuDoujunShapeOnStandardInterpretation(interpretation);
+  return isSanshokuDoujunShapeOnStandardInterpretation(ruleset, interpretation);
 }

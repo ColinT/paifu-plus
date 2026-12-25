@@ -6,7 +6,7 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isTsuuiisouYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind === AgariInterpretationKind.ThirteenOrphans) {
@@ -16,5 +16,5 @@ export function isTsuuiisouYaku(
   if (handTileIds.length === 0) {
     return false;
   }
-  return handTileIds.every((tileId) => isHonorAgariTile(tileId));
+  return handTileIds.every((tileId) => isHonorAgariTile(tileId, ruleset));
 }

@@ -1,11 +1,12 @@
+import type { MatchRuleset } from '@paifu/riichi-core';
 import type { TileId } from '@paifu/tiles';
 import type { StandardAgariInterpretation } from './agari-interpretation.js';
-import { getAgariCanonicalTileId } from './agari-canonical-tile-id.js';
 import { AgariMeldGroupKind } from './agari-meld-group-kind.js';
 
 export function doesStandardInterpretationHaveTripletOfTileId(
   interpretation: StandardAgariInterpretation,
   canonicalTripletTileId: TileId,
+  ruleset: MatchRuleset,
 ): boolean {
   for (const group of [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups]) {
     if (group.kind !== AgariMeldGroupKind.Triplet) {
@@ -15,7 +16,7 @@ export function doesStandardInterpretationHaveTripletOfTileId(
     if (tripletTileId === undefined) {
       continue;
     }
-    if (getAgariCanonicalTileId(tripletTileId) === canonicalTripletTileId) {
+    if (ruleset.getAgariCanonicalTileId(tripletTileId) === canonicalTripletTileId) {
       return true;
     }
   }

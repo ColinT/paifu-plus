@@ -10,13 +10,17 @@ const WINDS_FOR_DAISUUSHII: readonly Wind[] = [Wind.East, Wind.South, Wind.West,
 
 export function isDaisuushiiYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
   return WINDS_FOR_DAISUUSHII.every((wind) =>
-    doesStandardInterpretationHaveTripletOfTileId(interpretation, getHonorTileIdForWind(wind)),
+    doesStandardInterpretationHaveTripletOfTileId(
+      interpretation,
+      getHonorTileIdForWind(wind),
+      ruleset,
+    ),
   );
 }

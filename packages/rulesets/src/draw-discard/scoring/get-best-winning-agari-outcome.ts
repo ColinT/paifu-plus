@@ -11,8 +11,7 @@ import {
 import { getAgariInterpretations } from '../agari/get-agari-interpretations.js';
 import type { DrawDiscardRuleset } from '../draw-discard-ruleset.js';
 import { getYakuLinesForInterpretation } from '../yaku/get-yaku-lines-for-interpretation.js';
-import { getAkaDoraHan, getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
-import { getRedTileIdsForRulesetId, getRedTileIdsInCatalog } from '../../ruleset-red-tile-ids.js';
+import { getDoraHan, getYakuLinesWithDoraHan } from './get-dora-han.js';
 import { getFuForStandardInterpretation } from './get-fu-for-standard-interpretation.js';
 import {
   getAgariHandEndPayments,
@@ -38,6 +37,7 @@ const NOMINAL_FU_WHEN_YAKUMAN = 30;
 const FU_FOR_CHIITOITSU = 25;
 
 function getFuForInterpretation(
+  ruleset: DrawDiscardRuleset,
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   interpretation: AgariInterpretation,
@@ -49,7 +49,13 @@ function getFuForInterpretation(
     case AgariInterpretationKind.SevenPairs:
       return FU_FOR_CHIITOITSU;
     case AgariInterpretationKind.Standard:
-      return getFuForStandardInterpretation(kyoku, winnerOriginalSeat, interpretation, context);
+      return getFuForStandardInterpretation(
+        ruleset,
+        kyoku,
+        winnerOriginalSeat,
+        interpretation,
+        context,
+      );
   }
 }
 
@@ -61,19 +67,21 @@ function scoreOutcomeForInterpretation(
   loser: OriginalSeat | null,
 ): { readonly outcome: WinningAgariOutcome; readonly winnerGain: number } {
   const baseYaku = getYakuLinesForInterpretation(ruleset, context, interpretation);
-  let doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds);
+  let doraHan = getDoraHan(interpretation.agariHandTileIds, kyoku.doraIndicatorTileIds, ruleset);
   if (isPlayerInRiichi(context.player.riichiDeclaration)) {
-    doraHan += getDoraHan(interpretation.agariHandTileIds, kyoku.uraIndicatorTileIds);
+    doraHan += getDoraHan(interpretation.agariHandTileIds, kyoku.uraIndicatorTileIds, ruleset);
   }
-  const redTileIds = getRedTileIdsInCatalog(
-    kyoku.tileCatalog.definitionTileIds,
-    getRedTileIdsForRulesetId(ruleset.id),
-  );
-  doraHan += getAkaDoraHan(interpretation.agariHandTileIds, redTileIds);
+  doraHan += ruleset.getAkaDoraHan(interpretation.agariHandTileIds);
   const yaku = getYakuLinesWithDoraHan(baseYaku, doraHan);
   const han = getTotalHanFromYakuLines(yaku);
   const yakumanCount = getYakumanCountFromYakuLines(yaku);
-  let fu = getFuForInterpretation(kyoku, context.winnerOriginalSeat, interpretation, context);
+  let fu = getFuForInterpretation(
+    ruleset,
+    kyoku,
+    context.winnerOriginalSeat,
+    interpretation,
+    context,
+  );
   if (yakumanCount > 0) {
     fu = NOMINAL_FU_WHEN_YAKUMAN;
   }

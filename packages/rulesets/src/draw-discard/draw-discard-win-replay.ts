@@ -5,12 +5,13 @@ import {
   type HandEndSummary,
   type KyokuLastDiscard,
   type KyokuState,
+  type MatchRuleset,
   type OriginalSeat,
   type TileId,
 } from '@paifu/riichi-core';
 import { createAgariYakuContextFromKyoku } from './agari/agari-yaku-context.js';
 import { isStandardAgari } from './agari/is-standard-agari.js';
-import { drawDiscardDemoRuleset } from './draw-discard-ruleset.js';
+import type { DrawDiscardRuleset } from './draw-discard-ruleset.js';
 import {
   getHandEndPaymentsWithRiichiDeposits,
   revertPendingRiichiDeclaration,
@@ -22,14 +23,27 @@ import {
   getHandEndWinRevealsForTsumo,
 } from './get-hand-end-win-reveals.js';
 import { getBestWinningAgariOutcome } from './scoring/get-best-winning-agari-outcome.js';
+import { isDrawDiscardRuleset } from './is-draw-discard-ruleset.js';
 
-export function isPlayerAgariOnTsumo(kyoku: KyokuState, winnerOriginalSeat: OriginalSeat): boolean {
+function requireDrawDiscardRuleset(ruleset: MatchRuleset): DrawDiscardRuleset {
+  if (!isDrawDiscardRuleset(ruleset)) {
+    throw new Error(`ruleset ${ruleset.id as string} does not support draw/discard agari wins`);
+  }
+  return ruleset;
+}
+
+export function isPlayerAgariOnTsumo(
+  kyoku: KyokuState,
+  winnerOriginalSeat: OriginalSeat,
+  ruleset: MatchRuleset,
+): boolean {
+  const drawDiscardRuleset = requireDrawDiscardRuleset(ruleset);
   const player = kyoku.players[winnerOriginalSeat];
   if (player.lastDrawnTile === null) {
     return false;
   }
   return isStandardAgari(
-    drawDiscardDemoRuleset,
+    drawDiscardRuleset,
     createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, {
       isTsumo: true,
       winningTileId: player.lastDrawnTile,
@@ -41,9 +55,11 @@ export function isPlayerAgariOnRon(
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   calledTileId: TileId,
+  ruleset: MatchRuleset,
 ): boolean {
+  const drawDiscardRuleset = requireDrawDiscardRuleset(ruleset);
   return isStandardAgari(
-    drawDiscardDemoRuleset,
+    drawDiscardRuleset,
     createAgariYakuContextFromKyoku(kyoku, winnerOriginalSeat, {
       isTsumo: false,
       winningTileId: calledTileId,
@@ -55,21 +71,26 @@ export function isPlayerRonLegal(
   kyoku: KyokuState,
   winnerOriginalSeat: OriginalSeat,
   calledTileId: TileId,
+  ruleset: MatchRuleset,
 ): boolean {
   return (
-    isPlayerAgariOnRon(kyoku, winnerOriginalSeat, calledTileId) &&
-    !isPlayerInTileFuriten(kyoku, winnerOriginalSeat)
+    isPlayerAgariOnRon(kyoku, winnerOriginalSeat, calledTileId, ruleset) &&
+    !isPlayerInTileFuriten(kyoku, winnerOriginalSeat, ruleset)
   );
 }
 
-function buildTsumoHandEnd(state: KyokuState, winner: OriginalSeat): HandEndSummary {
+function buildTsumoHandEnd(
+  state: KyokuState,
+  winner: OriginalSeat,
+  ruleset: DrawDiscardRuleset,
+): HandEndSummary {
   const player = state.players[winner];
   const winningTileId = player.lastDrawnTile;
   if (winningTileId === null) {
     throw new Error('tsumo without last drawn tile');
   }
   const scoring = getBestWinningAgariOutcome(
-    drawDiscardDemoRuleset,
+    ruleset,
     state,
     winner,
     { isTsumo: true, winningTileId },
@@ -94,9 +115,10 @@ function buildRonHandEnd(
   state: KyokuState,
   winner: OriginalSeat,
   lastDiscard: KyokuLastDiscard,
+  ruleset: DrawDiscardRuleset,
 ): HandEndSummary {
   const scoring = getBestWinningAgariOutcome(
-    drawDiscardDemoRuleset,
+    ruleset,
     state,
     winner,
     { isTsumo: false, winningTileId: lastDiscard.tileId },
@@ -118,17 +140,22 @@ function buildRonHandEnd(
   };
 }
 
-export function applyTsumoWin(state: KyokuState, winner: OriginalSeat): KyokuState {
+export function applyTsumoWin(
+  state: KyokuState,
+  winner: OriginalSeat,
+  ruleset: MatchRuleset,
+): KyokuState {
+  const drawDiscardRuleset = requireDrawDiscardRuleset(ruleset);
   if (state.phase !== KyokuTurnPhase.Discard || state.turnOriginalSeat !== winner) {
     throw new Error('tsumo outside own discard phase');
   }
-  if (!isPlayerAgariOnTsumo(state, winner)) {
+  if (!isPlayerAgariOnTsumo(state, winner, ruleset)) {
     throw new Error('tsumo on non-agari hand');
   }
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.Ended,
-    handEnd: buildTsumoHandEnd(state, winner),
+    handEnd: buildTsumoHandEnd(state, winner, drawDiscardRuleset),
   };
 }
 
@@ -136,11 +163,13 @@ export function applyRonWin(
   state: KyokuState,
   winner: OriginalSeat,
   lastDiscard: KyokuLastDiscard,
+  ruleset: MatchRuleset,
 ): KyokuState {
-  if (!isPlayerAgariOnRon(state, winner, lastDiscard.tileId)) {
+  const drawDiscardRuleset = requireDrawDiscardRuleset(ruleset);
+  if (!isPlayerAgariOnRon(state, winner, lastDiscard.tileId, ruleset)) {
     throw new Error('ron on non-agari hand');
   }
-  if (isPlayerInTileFuriten(state, winner)) {
+  if (isPlayerInTileFuriten(state, winner, ruleset)) {
     throw new Error('ron while in tile furiten');
   }
   const isChankan =
@@ -157,6 +186,6 @@ export function applyRonWin(
   return {
     ...kyokuStateSharedFields(state),
     phase: KyokuTurnPhase.Ended,
-    handEnd: buildRonHandEnd(state, winner, lastDiscard),
+    handEnd: buildRonHandEnd(state, winner, lastDiscard, drawDiscardRuleset),
   };
 }

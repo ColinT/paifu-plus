@@ -10,7 +10,7 @@ export function isStandardAgari(ruleset: DrawDiscardRuleset, context: AgariYakuC
   }
   return isAgariShapeFromCounts(
     ruleset,
-    getAgariTileCountsForHandTileIds(tileIds),
+    getAgariTileCountsForHandTileIds(tileIds, ruleset),
     context.player.melds.length,
   );
 }

@@ -13,6 +13,8 @@ import {
   isStandardRiichiKanDoraIndicatorRevealedForKan,
   NARROW_KAN_TEST_WALL_POLICY,
 } from './draw-discard-ruleset-wall-policy.js';
+import { getStandardRiichiAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
+import { getZeroAkaDoraHan } from './scoring/get-zero-aka-dora-han.js';
 import { narrowKanTestDrawDiscardTileset } from './narrow-kan-test-catalog.js';
 
 const NARROW_KAN_TEST_NORMAL_HAND_SIZE = 14;
@@ -40,6 +42,8 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
   getCompleteHandSizeForMelds(melds) {
     return getStandardKanCompleteHandSizeForMelds(NARROW_KAN_TEST_NORMAL_HAND_SIZE, melds);
   },
+  getAgariCanonicalTileId: getStandardRiichiAgariCanonicalTileId,
+  getAkaDoraHan: getZeroAkaDoraHan,
   getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
     return getDrawDiscardGameActionMeldTiles(
       narrowKanTestDrawDiscardRuleset.tileset.catalog,

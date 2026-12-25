@@ -7,14 +7,14 @@ import type { AgariYakuContext } from './agari-yaku-context.js';
 
 export function isHonroutouYaku(
   interpretation: AgariInterpretation,
-  _ruleset: DrawDiscardRuleset,
+  ruleset: DrawDiscardRuleset,
   _context: AgariYakuContext,
 ): boolean {
   if (interpretation.kind !== AgariInterpretationKind.Standard) {
     return false;
   }
   const handTileIds = interpretation.agariHandTileIds;
-  if (!handTileIds.every((tileId) => isTerminalOrHonorAgariTile(tileId))) {
+  if (!handTileIds.every((tileId) => isTerminalOrHonorAgariTile(tileId, ruleset))) {
     return false;
   }
   const meldGroups = [...interpretation.openMeldGroups, ...interpretation.concealedMeldGroups];
