@@ -1,4 +1,4 @@
-import { createMatchTileset, TileId, type MatchTileset } from '@paifu/riichi-core';
+import { getMatchTileset, TileId, type MatchTileset } from '@paifu/riichi-core';
 
 /**
  * Narrow kan-testing tileset: man suit plus honors only (no pin, no sou) — 17 catalog types
@@ -45,10 +45,9 @@ export function narrowKanTestDrawDiscardTileset(): MatchTileset {
       `expected ${expectedWallTileCount} wall tiles, got ${NARROW_KAN_TEST_WALL_TILE_IDS.length}`,
     );
   }
-  /** `Man5Red` is in the catalog for wall variety; aka han is off until `akaDoraTileIds` is set. */
-  return createMatchTileset({
+  /** `Man5Red` may appear in the catalog/wall; aka dora han is disabled on {@link narrowKanTestDrawDiscardRuleset}. */
+  return getMatchTileset({
     catalogTileIds: NARROW_KAN_TEST_CATALOG_TILE_IDS,
     wallTileIds: NARROW_KAN_TEST_WALL_TILE_IDS,
-    akaDoraTileIds: [],
   });
 }

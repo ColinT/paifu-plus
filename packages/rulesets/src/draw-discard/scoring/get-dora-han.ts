@@ -18,15 +18,15 @@ function countTileInHand(
   return count;
 }
 
-/** Each aka dora catalog member in the winning 14 counts one aka han. */
-export function getAkaDoraHan(
+/** Count aka han for held `scoringAkaTileIds` (wired by the ruleset preset, not `MatchTileset`). */
+export function getAkaDoraHanForHandTileIds(
   handTileIds: readonly TileId[],
-  akaDoraTileIds: readonly TileId[],
+  scoringAkaTileIds: readonly TileId[],
 ): number {
-  if (akaDoraTileIds.length === 0) {
+  if (scoringAkaTileIds.length === 0) {
     return 0;
   }
-  const akaDoraTileIdSet = new Set(akaDoraTileIds);
+  const akaDoraTileIdSet = new Set(scoringAkaTileIds);
   let count = 0;
   for (const handTileId of handTileIds) {
     if (akaDoraTileIdSet.has(handTileId)) {

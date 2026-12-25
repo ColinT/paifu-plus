@@ -4,7 +4,7 @@ import {
   getStandardKanCompleteHandSizeForMelds,
   type MatchRuleset,
 } from '@paifu/riichi-core';
-import { RulesetId } from '../ruleset-id.js';
+import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
 import { getDrawDiscardGameActionMeldTiles } from './draw-discard-game-action-meld-tiles.js';
 import { getDrawDiscardSnapshotMeldForViewer } from './draw-discard-snapshot-meld.js';
 import { drawDiscardMatchEngine } from './draw-discard-match-engine.js';
@@ -14,7 +14,10 @@ import {
   NARROW_KAN_TEST_WALL_POLICY,
 } from './draw-discard-ruleset-wall-policy.js';
 import { getStandardRiichiAgariCanonicalTileId } from './agari/agari-canonical-tile-id.js';
+import { getZeroAkaDoraHan } from './scoring/get-zero-aka-dora-han.js';
 import { narrowKanTestDrawDiscardTileset } from './narrow-kan-test-catalog.js';
+
+export const narrowKanTestDrawDiscardRulesetWireId = 'narrow-kan-test-demo' as const;
 
 const NARROW_KAN_TEST_NORMAL_HAND_SIZE = 14;
 const NARROW_KAN_TEST_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
@@ -25,7 +28,7 @@ const NARROW_KAN_TEST_CPU_MOVE_DELAY_MILLISECONDS = 2_000;
  * exercising ankan/daiminkan/kakan without relying on a long, unlikely random draw sequence.
  */
 export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
-  id: RulesetId.NarrowKanTestDemo,
+  id: narrowKanTestDrawDiscardRulesetWireId,
   tileset: narrowKanTestDrawDiscardTileset(),
   seatCount: 4,
   normalHandSize: NARROW_KAN_TEST_NORMAL_HAND_SIZE,
@@ -42,6 +45,7 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
     return getStandardKanCompleteHandSizeForMelds(NARROW_KAN_TEST_NORMAL_HAND_SIZE, melds);
   },
   getAgariCanonicalTileId: getStandardRiichiAgariCanonicalTileId,
+  getAkaDoraHan: getZeroAkaDoraHan,
   getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
     return getDrawDiscardGameActionMeldTiles(
       narrowKanTestDrawDiscardRuleset.tileset.catalog,
@@ -71,3 +75,9 @@ export const narrowKanTestDrawDiscardRuleset: MatchRuleset = {
 };
 
 export const narrowKanTestDrawDiscardDisplayName = 'Narrow kan test (man + honors, one kyoku)';
+
+export const narrowKanTestGameRulesetRegistration = createGameRulesetRegistration({
+  registryMember: 'NarrowKanTestDemo',
+  displayName: narrowKanTestDrawDiscardDisplayName,
+  matchRuleset: narrowKanTestDrawDiscardRuleset,
+});

@@ -1,6 +1,8 @@
-import { RulesetId } from '../ruleset-id.js';
+import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
 import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from './draw-discard-ruleset.js';
 import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
+
+export const drawDiscardTonpuEastRulesetWireId = 'draw-discard-tonpu-east' as const;
 
 const DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS = 600;
 
@@ -12,7 +14,7 @@ const DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS = 600;
  */
 export const drawDiscardTonpuEastRuleset: DrawDiscardRuleset = {
   ...drawDiscardDemoRuleset,
-  id: RulesetId.DrawDiscardTonpuEast,
+  id: drawDiscardTonpuEastRulesetWireId,
   matchLength: DrawDiscardMatchLength.TonpuEast,
   cpuMoveDelayMilliseconds: DRAW_DISCARD_TONPU_CPU_MOVE_DELAY_MILLISECONDS,
   getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
@@ -33,3 +35,9 @@ export const drawDiscardTonpuEastRuleset: DrawDiscardRuleset = {
 };
 
 export const drawDiscardTonpuEastDisplayName = 'Draw/discard tonpu (East only)';
+
+export const drawDiscardTonpuEastGameRulesetRegistration = createGameRulesetRegistration({
+  registryMember: 'DrawDiscardTonpuEast',
+  displayName: drawDiscardTonpuEastDisplayName,
+  matchRuleset: drawDiscardTonpuEastRuleset,
+});

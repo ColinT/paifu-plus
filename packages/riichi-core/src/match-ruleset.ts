@@ -54,6 +54,8 @@ export interface MatchRuleset {
   getCompleteHandSizeForMelds(melds: readonly Meld[]): number;
   /** Maps variant catalog members (e.g. red five) to agari multiset bucket ids for this preset. */
   getAgariCanonicalTileId(tileId: TileId): TileId;
+  /** Aka dora han contributed by special tiles in the winning hand; ruleset-specific policy. */
+  getAkaDoraHan(handTileIds: readonly TileId[]): number;
   /**
    * The wire `tiles` shape for a meld-forming action (Pon, Chi, Ankan, Daiminkan, Kakan):
    * which of `candidateTiles` it uses, and whether each resulting tile will be shown to other

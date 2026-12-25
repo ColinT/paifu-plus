@@ -1,6 +1,8 @@
-import { RulesetId } from '../ruleset-id.js';
+import { createGameRulesetRegistration } from '../game-ruleset-registration.js';
 import { drawDiscardDemoRuleset, type DrawDiscardRuleset } from './draw-discard-ruleset.js';
 import { DrawDiscardMatchLength } from './draw-discard-match-length.js';
+
+export const drawDiscardHanchanYonmaRulesetWireId = 'draw-discard-hanchan-yonma' as const;
 
 const DRAW_DISCARD_HANCHAN_YONMA_CPU_MOVE_DELAY_MILLISECONDS = 600;
 
@@ -13,7 +15,7 @@ const DRAW_DISCARD_HANCHAN_YONMA_CPU_MOVE_DELAY_MILLISECONDS = 600;
  */
 export const drawDiscardHanchanYonmaRuleset: DrawDiscardRuleset = {
   ...drawDiscardDemoRuleset,
-  id: RulesetId.DrawDiscardHanchanYonma,
+  id: drawDiscardHanchanYonmaRulesetWireId,
   matchLength: DrawDiscardMatchLength.HanchanYonma,
   cpuMoveDelayMilliseconds: DRAW_DISCARD_HANCHAN_YONMA_CPU_MOVE_DELAY_MILLISECONDS,
   getGameActionMeldTiles(action, candidateTiles, existingMelds, meldPreviewContext) {
@@ -34,3 +36,9 @@ export const drawDiscardHanchanYonmaRuleset: DrawDiscardRuleset = {
 };
 
 export const drawDiscardHanchanYonmaDisplayName = 'Riichi hanchan (East + South, yonma)';
+
+export const drawDiscardHanchanYonmaGameRulesetRegistration = createGameRulesetRegistration({
+  registryMember: 'DrawDiscardHanchanYonma',
+  displayName: drawDiscardHanchanYonmaDisplayName,
+  matchRuleset: drawDiscardHanchanYonmaRuleset,
+});
