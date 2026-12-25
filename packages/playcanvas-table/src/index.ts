@@ -4,6 +4,25 @@ export {
   type TableSceneOptions,
 } from './create-table-scene.js';
 export {
+  createLobbyRoomScene,
+  type LobbyRoomSceneHandle,
+  type LobbyRoomSceneOptions,
+} from './lobby-room/create-lobby-room-scene.js';
+export {
+  LobbyRoomFormStatusKind,
+  LobbyRoomScreenKind,
+  LobbyRoomSeatHostActionKind,
+  type LobbyRoomFormStatus,
+  type LobbyRoomRulesetOptionViewModel,
+  type LobbyRoomSeatRowViewModel,
+  type LobbyRoomViewModel,
+} from './lobby-room/lobby-room-view-model.js';
+export {
+  getJoinRoomIdAfterBackspace,
+  getJoinRoomIdAfterClear,
+  getJoinRoomIdAfterDigit,
+} from './lobby-room/get-join-room-id-after-key.js';
+export {
   HandTileSlotKind,
   TableOpenMeldTileFace,
   TableOpenMeldTileOrientation,
