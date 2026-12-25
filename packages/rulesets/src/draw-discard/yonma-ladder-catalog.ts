@@ -1,4 +1,4 @@
-import { createMatchTileset, TileId, type MatchTileset } from '@paifu/riichi-core';
+import { getMatchTileset, TileId, type MatchTileset } from '@paifu/riichi-core';
 
 /** Ladder yonma: 37 catalog types, 136 wall tiles (three `TileId.*Red` members today). */
 export const LADDER_YONMA_RED_TILE_IDS: readonly TileId[] = [
@@ -190,7 +190,7 @@ export function ladderYonmaDrawDiscardTileset(): MatchTileset {
   if (LADDER_YONMA_WALL_TILE_IDS.length !== 136) {
     throw new Error(`expected 136 wall tiles, got ${LADDER_YONMA_WALL_TILE_IDS.length}`);
   }
-  return createMatchTileset({
+  return getMatchTileset({
     catalogTileIds: LADDER_YONMA_CATALOG_TILE_IDS,
     wallTileIds: LADDER_YONMA_WALL_TILE_IDS,
   });
