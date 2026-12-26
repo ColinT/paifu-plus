@@ -7,8 +7,380 @@
   overflow: hidden;
 }
 
+/* A claim/self-kan preview tile's upright footprint — `.claim-tile-rotated` swaps these to
+  depict a tile rotated in-plane, same as the table render's `CalledInPlane` orientation. */
+$claim-tile-width: 33px;
+$claim-tile-height: 44px;
+
+.table-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-table-canvas);
+}
+
 .table-canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.hand-end-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--color-table-overlay-scrim);
+}
+
+.hand-end-overlay-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(36rem, 100%);
+  max-height: min(92%, 42rem);
+  padding: 1.25rem 1.35rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-table-panel);
+  color: var(--color-table-panel-foreground);
+  box-shadow: 0 12px 40px var(--color-table-panel-shadow);
+}
+
+.hand-end-header {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hand-end-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.hand-end-step-label {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.hand-end-overlay-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.hand-end-scoring,
+.hand-end-settlement {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.hand-end-scoring-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hand-end-indicator-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  align-items: flex-start;
+}
+
+.hand-end-section {
+  margin: 0;
+}
+
+.hand-end-section-indicators {
+  flex: 0 1 auto;
+}
+
+.hand-end-score-text {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+.hand-end-yaku {
+  margin: 0.15rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.hand-end-section h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.hand-end-section-winning-hand .hand-end-win-hand {
+  margin-top: 0.1rem;
+}
+
+.hand-end-payments,
+.hand-end-net {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.hand-end-payments {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 4.5rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hand-end-payments > li,
+.hand-end-net > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding: 0.15rem 0;
+}
+
+.hand-end-net {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 4.5rem 5.5rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hand-end-payments-header,
+.hand-end-net-header {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.hand-end-payments-kind,
+.hand-end-payments-from,
+.hand-end-payments-to {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-end-payments-kind {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.hand-end-payments-points {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+.hand-end-net-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-end-net-before,
+.hand-end-net-delta,
+.hand-end-net-after {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hand-end-net-before {
+  opacity: 0.65;
+}
+
+.hand-end-net-after {
+  font-weight: 600;
+}
+
+.hand-end-net-delta {
+  font-weight: 600;
+}
+
+.hand-end-net-delta-positive {
+  color: var(--color-score-positive);
+}
+
+.hand-end-net-delta-negative {
+  color: var(--color-score-negative);
+}
+
+.hand-end-indicator-tiles,
+.hand-end-win-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  align-items: flex-end;
+}
+
+.hand-end-open-meld {
+  margin-left: 0.35rem;
+}
+
+.hand-end-winning-tile-slot {
+  margin-left: 0.45rem;
+}
+
+.hand-end-dismiss {
+  align-self: flex-end;
+  margin-top: 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hand-end-waiting {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.table-hint {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  margin: 0;
+  color: var(--color-table-overlay-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 1px 2px var(--color-table-hint-shadow);
+}
+
+.claim-actions {
+  position: absolute;
+  right: 0.75rem;
+  /* Sits above the 2D hand row (bottom-anchored inside the canvas), clear of its hover lift. */
+  bottom: 20%;
+  left: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.claim-action {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-claim-action-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-claim-action-background);
+  color: var(--color-table-overlay-foreground);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-claim-action-background-hover);
+    border-color: var(--color-claim-accent);
+  }
+}
+
+.claim-action-pass {
+  padding: 0.55rem 0.9rem;
+}
+
+/* Bottom-align every tile/slot in the resolved meld — the called tile (and a kakan stack) are
+  shorter than an upright tile's footprint once rotated, so this keeps their near edge flush
+  with the other tiles', matching the table render. No gap: the tiles sit flush against each
+  other, same as on the table. */
+.claim-meld-tiles {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+
+/* Same two-layer (face symbol over tile body) image technique as the paifu-plus log viewer. */
+.claim-tile {
+  position: relative;
+  display: inline-flex;
+}
+
+.claim-tile-face {
+  display: block;
+  width: $claim-tile-width;
+  height: $claim-tile-height;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 74%, contain;
+}
+
+/* A flat copy of the 3D latest-discard indicator (bright cyan floating diamond) over the
+  called tile, so the claim popup shows which tile in the shape was the one discarded. */
+.claim-tile-called-indicator {
+  position: absolute;
+  top: -0.4rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--color-called-indicator);
+  border: 1px solid var(--color-table-overlay-foreground);
+  border-radius: 1px;
+}
+
+/* Flat 2D copy of the 3D table's `TableOpenMeldTileOrientation.CalledInPlane` — the called tile
+  is rotated in-plane to mark it as the claimed discard, same as the table render. Swap the box's
+  width/height to the rotated footprint so the rotated face doesn't overflow the box, and
+  bottom-align it with the upright tiles in `.claim-action` (its near edge, the meld's bottom
+  edge, matches the table render). */
+.claim-tile-rotated {
+  width: $claim-tile-height;
+  height: $claim-tile-width;
+  align-items: center;
+  justify-content: center;
+}
+
+.claim-tile-rotated .claim-tile-face {
+  transform: rotate(-90deg);
+}
+
+/* Kakan preview: the called tile and its added (4th) tile occupy one slot, both rotated the
+  same way, with the added tile directly on top of the called tile it upgrades. */
+.claim-tile-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Non-tile "no call" icon for Pass: a plain forbidden-sign circle, not text. */
+.claim-pass-icon {
+  display: block;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid var(--color-pass-icon);
+  border-radius: 50%;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--color-pass-icon) calc(50% - 1px) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
 }
