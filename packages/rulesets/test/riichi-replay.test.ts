@@ -3,6 +3,7 @@ import { DiscardSource, GameActionKind, HandEndKind, KyokuTurnPhase } from '@pai
 import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { ORIGINAL_SEATS_COMPASS_ORDER, OriginalSeat, sortHand } from '@paifu/riichi-core';
 import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { createRiichiStartMatchParams } from '../src/riichi/create-riichi-start-match-params.js';
 
 describe('riichi match engine', () => {
   it('starts with dealer discard phase and ends when wall is empty', () => {
@@ -14,7 +15,11 @@ describe('riichi match engine', () => {
       [OriginalSeat.North, 25_000],
     ]);
     const started = engine.startMatch(
-      { seed: 'test-seed', opponentTedashiAnimationSeed: 'test-tedashi-animation', startingScores },
+      createRiichiStartMatchParams(kyokuGameRuleset, {
+        seed: 'test-seed',
+        opponentTedashiAnimationSeed: 'test-tedashi-animation',
+        startingScores,
+      }),
       kyokuGameRuleset,
     );
     let record = { ...started.record, kyokuLog: [...started.events] };
@@ -94,11 +99,11 @@ describe('riichi match engine', () => {
       [OriginalSeat.North, 25_000],
     ]);
     const started = engine.startMatch(
-      {
+      createRiichiStartMatchParams(kyokuGameRuleset, {
         seed: 'tedashi-sort-seed',
         opponentTedashiAnimationSeed: 'tedashi-sort-animation',
         startingScores,
-      },
+      }),
       kyokuGameRuleset,
     );
     let record = { ...started.record, kyokuLog: [...started.events] };

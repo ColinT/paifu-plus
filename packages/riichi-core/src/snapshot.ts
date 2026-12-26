@@ -168,6 +168,8 @@ export function buildMatchSnapshotFromRecord(
     tileCatalog,
     exhaustiveDrawDeclarationMode: ruleset.exhaustiveDrawDeclarationMode,
     riichiInPlayDiscardMode: ruleset.riichiInPlayDiscardMode,
+    originalSeatAssignmentMode: ruleset.originalSeatAssignmentMode,
+    originalSeatRandomizationMethod: ruleset.originalSeatRandomizationMethod,
     seats,
     hand,
   };

@@ -1,8 +1,8 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import type { MatchRuleset } from '@paifu/riichi-core';
 import {
-  originalSeatFromCompassIndex,
-  originalSeatOrdinal,
+  getLobbyChairIndexForOriginalSeat,
+  getOriginalSeatForLobbyChairIndex,
   type KyokuEvent,
   type KyokuState,
   type MatchRecord,
@@ -57,13 +57,18 @@ export async function runCpuDiscardTurns(options: {
       return;
     }
 
+    const originalSeatByLobbyChairIndex = record.match.originalSeatByLobbyChairIndex;
+
     if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
       let progressed = false;
-      for (let chairIndex = 0; chairIndex < options.slots.length; chairIndex += 1) {
-        if (options.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) {
+      for (let lobbyChairIndex = 0; lobbyChairIndex < options.slots.length; lobbyChairIndex += 1) {
+        if (options.slots[lobbyChairIndex]!.kind !== LobbySlotKind.Cpu) {
           continue;
         }
-        const originalSeat = originalSeatFromCompassIndex(chairIndex);
+        const originalSeat = getOriginalSeatForLobbyChairIndex(
+          originalSeatByLobbyChairIndex,
+          lobbyChairIndex,
+        );
         const legal = engine.legalTileActions(record, originalSeat, options.matchRuleset);
         if (legal.length === 0) {
           continue;
@@ -95,8 +100,11 @@ export async function runCpuDiscardTurns(options: {
       return;
     }
     const turnOriginalSeat: OriginalSeat = kyoku.turnOriginalSeat;
-    const chairIndex = originalSeatOrdinal(turnOriginalSeat);
-    if (options.slots[chairIndex]!.kind !== LobbySlotKind.Cpu) {
+    const lobbyChairIndex = getLobbyChairIndexForOriginalSeat(
+      originalSeatByLobbyChairIndex,
+      turnOriginalSeat,
+    );
+    if (options.slots[lobbyChairIndex]!.kind !== LobbySlotKind.Cpu) {
       return;
     }
     const legal = engine.legalTileActions(record, turnOriginalSeat, options.matchRuleset);

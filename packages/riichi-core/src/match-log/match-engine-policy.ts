@@ -1,6 +1,7 @@
 import type { MatchRuleset } from '../match-ruleset.js';
 import type { KyokuState } from '../kyoku-state.js';
 import type { TileGameAction } from '../wire-game-action.js';
+import type { OriginalSeatByLobbyChairIndex } from '../match-lobby-original-seat-layout.js';
 import type { OriginalSeat } from '../seats/original-seat.js';
 import type { KyokuEvent } from './kyoku-event.js';
 import type { MatchContext } from './match-context.js';
@@ -11,6 +12,7 @@ export interface StartMatchParams {
   readonly seed: string;
   readonly opponentTedashiAnimationSeed: string;
   readonly startingScores: ReadonlyMap<OriginalSeat, number>;
+  readonly originalSeatByLobbyChairIndex: OriginalSeatByLobbyChairIndex;
 }
 
 export interface StartMatchResult {

@@ -1,4 +1,9 @@
-import { ExhaustiveDrawDeclarationMode, RiichiInPlayDiscardMode } from '@paifu/game-protocol';
+import {
+  ExhaustiveDrawDeclarationMode,
+  OriginalSeatAssignmentMode,
+  OriginalSeatRandomizationMethod,
+  RiichiInPlayDiscardMode,
+} from '@paifu/game-protocol';
 import {
   ChiitoitsuMode,
   getStandardCalledTileSlotIndexForSeatRelation,
@@ -48,6 +53,8 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
     startingScore: 25_000,
     exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode.Automatic,
     riichiInPlayDiscardMode: RiichiInPlayDiscardMode.AutomaticTsumogiri,
+    originalSeatAssignmentMode: OriginalSeatAssignmentMode.Randomized,
+    originalSeatRandomizationMethod: OriginalSeatRandomizationMethod.Automatic,
     openCallPolicy: LADDER_YONMA_OPEN_CALL_POLICY,
     cpuMoveDelayMilliseconds: options.cpuMoveDelayMilliseconds,
     wallPolicy: LADDER_YONMA_WALL_POLICY,

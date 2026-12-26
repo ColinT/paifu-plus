@@ -25,6 +25,11 @@ import {
   TableHandEndWinHandSegmentKind,
   type TableHandEndOverlayViewModel,
 } from './table-action-view-model.js';
+import { getTableMeldPreviewSlotsRowWidthPx } from './get-table-meld-preview-button-width-px.js';
+import {
+  TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
+  getTableHandEndContentRowLeftOffsetPx,
+} from './table-hand-end-overlay-layout.js';
 import {
   TABLE_MELD_PREVIEW_TILE_HEIGHT_PX,
   TABLE_MELD_PREVIEW_TILE_WIDTH_PX,
@@ -148,7 +153,7 @@ function appendWinHandSegmentsToRow(
       tileTextureCache,
       segment.meldPreviewSlots,
     );
-    cursorX += segment.meldPreviewSlots.length * TABLE_MELD_PREVIEW_TILE_WIDTH_PX + 4;
+    cursorX += getTableMeldPreviewSlotsRowWidthPx(segment.meldPreviewSlots) + 4;
   }
 }
 
@@ -163,7 +168,7 @@ export function createTableHandEndOverlayContentEntities(
       type: ELEMENTTYPE_IMAGE,
       anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
       pivot: new Vec2(0.5, 0.5),
-      width: 580,
+      width: TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
       height: 48,
       useInput: false,
     });
@@ -172,36 +177,37 @@ export function createTableHandEndOverlayContentEntities(
 
   const winHandRow = new Entity('hand-end-win-hand-row');
   handEndPanel.addChild(winHandRow);
-  winHandRow.setLocalPosition(-260, 60, 0);
+  const contentRowLeft = getTableHandEndContentRowLeftOffsetPx();
+  winHandRow.setLocalPosition(contentRowLeft, 60, 0);
   winHandRow.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_GROUP,
     anchor: new Vec4(0, 0.5, 0, 0.5),
     pivot: new Vec2(0, 0.5),
-    width: 520,
+    width: TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
     height: TABLE_MELD_PREVIEW_TILE_HEIGHT_PX,
     useInput: false,
   });
 
   const doraRow = new Entity('hand-end-dora-row');
   handEndPanel.addChild(doraRow);
-  doraRow.setLocalPosition(-260, 8, 0);
+  doraRow.setLocalPosition(contentRowLeft, 8, 0);
   doraRow.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_GROUP,
     anchor: new Vec4(0, 0.5, 0, 0.5),
     pivot: new Vec2(0, 0.5),
-    width: 520,
+    width: TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
     height: TABLE_MELD_PREVIEW_TILE_HEIGHT_PX,
     useInput: false,
   });
 
   const uraRow = new Entity('hand-end-ura-row');
   handEndPanel.addChild(uraRow);
-  uraRow.setLocalPosition(-260, -44, 0);
+  uraRow.setLocalPosition(contentRowLeft, -44, 0);
   uraRow.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_GROUP,
     anchor: new Vec4(0, 0.5, 0, 0.5),
     pivot: new Vec2(0, 0.5),
-    width: 520,
+    width: TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
     height: TABLE_MELD_PREVIEW_TILE_HEIGHT_PX,
     useInput: false,
   });
@@ -237,7 +243,7 @@ export function syncTableHandEndOverlayContent(
       graphicsDevice,
       viewModel.ryuukyokuSummaryLines.join('\n'),
       ScreenLabelTextureStyle.Body,
-      580,
+      TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
     );
     entities.winHandRow.enabled = false;
     entities.doraRow.enabled = false;
@@ -255,7 +261,7 @@ export function syncTableHandEndOverlayContent(
         graphicsDevice,
         scoringStep.summaryLines.join('\n'),
         ScreenLabelTextureStyle.Body,
-        580,
+        TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
       );
       entities.winHandRow.enabled = true;
       appendWinHandSegmentsToRow(entities.winHandRow, graphicsDevice, tileTextureCache, viewModel);
@@ -286,7 +292,7 @@ export function syncTableHandEndOverlayContent(
           graphicsDevice,
           yakuBlock,
           ScreenLabelTextureStyle.Body,
-          580,
+          TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
         );
       }
     }
@@ -316,6 +322,6 @@ export function syncTableHandEndOverlayContent(
     graphicsDevice,
     lines.join('\n'),
     ScreenLabelTextureStyle.Body,
-    580,
+    TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
   );
 }
