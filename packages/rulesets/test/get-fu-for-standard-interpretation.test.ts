@@ -135,6 +135,51 @@ describe('getFuForStandardInterpretation (via getBestWinningAgariOutcome)', () =
     expect(outcome.fu).toBe(40);
   });
 
+  it('scores menzen ron with ankan as still menzen (+10 menzen-kafu on open meld groups)', () => {
+    const ankanPin3Meld = [
+      {
+        kind: MeldKind.Ankan,
+        tiles: [
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+          { origin: MeldedTileOrigin.FromHand, tileId: TileId.Pin3, isTsumogiri: false },
+        ],
+      },
+    ] as const;
+    const concealedWithAnkan = [
+      TileId.Man2,
+      TileId.Man2,
+      TileId.Man2,
+      TileId.Man4,
+      TileId.Man4,
+      TileId.Man4,
+      TileId.Man6,
+      TileId.Man7,
+      TileId.Man8,
+      TileId.Pin5,
+    ] as const;
+    const players = createKyokuPlayers((originalSeat) => ({
+      originalSeat,
+      playerId: '',
+      displayName: '',
+      score: 25_000,
+      concealedTileIds: originalSeat === OriginalSeat.South ? [...concealedWithAnkan] : [],
+      melds: originalSeat === OriginalSeat.South ? [...ankanPin3Meld] : [],
+      discards: [],
+      lastDrawnTile: null,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
+    }));
+    const outcome = getBestWinningAgariOutcome(
+      kyokuGameRuleset,
+      baseKyoku(players),
+      OriginalSeat.South,
+      { isTsumo: false, winningTileId: TileId.Pin5 },
+      OriginalSeat.East,
+    );
+    expect(outcome.fu).toBe(50);
+  });
+
   it('scores menzen ron with +10 menzen-kafu', () => {
     const menzenConcealed = [
       TileId.Man2,

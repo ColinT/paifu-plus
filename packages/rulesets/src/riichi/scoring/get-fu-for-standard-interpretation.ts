@@ -43,8 +43,8 @@ export function getFuForStandardInterpretation(
   }
 
   let fu = 20;
-  const isMenzenHand = context.player.melds.length === 0;
-  if (!isTsumo && isMenzenHand) {
+  // Menzen-kafu (+10 ron): no open chi/pon/called kan; ankans stay menzen and still earn +10.
+  if (!isTsumo && interpretation.openMeldGroups.length === 0) {
     fu += 10;
   }
 
