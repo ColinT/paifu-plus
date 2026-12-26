@@ -23,6 +23,7 @@ export {
   getJoinRoomIdAfterClear,
   getJoinRoomIdAfterDigit,
 } from './lobby-room/get-join-room-id-after-key.js';
+export { getLobbyRoomPendingStatusLabel } from './lobby-room/get-lobby-room-pending-status-label.js';
 export {
   TableActionButtonPresentationKind,
   TableHandEndOverlayKind,

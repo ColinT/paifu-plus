@@ -1,28 +1,25 @@
-import { AfterViewInit, Component, effect, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { MatchGamePhase } from '@paifu/game-protocol';
 import { filter, map, startWith } from 'rxjs';
 import { GameLobbyRoomBridge } from '../core/game-lobby-room-bridge.js';
 import { GameRoomSessionService } from '../core/game-room-session.service.js';
-import { LobbyRoomUiStateService } from '../core/lobby-room-ui-state.service.js';
 import { RoomLinkKind } from '../core/game-room-link-state.js';
 import { PlayerShellRouteSegment } from '../core/player-shell-route-segment.js';
+import { LobbyRoomOverlayComponent } from './lobby-room-overlay.component.js';
 
 @Component({
   selector: 'app-player-play-canvas-shell',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, LobbyRoomOverlayComponent],
   providers: [GameLobbyRoomBridge],
   styleUrl: './player-play-canvas-shell.component.scss',
   templateUrl: './player-play-canvas-shell.component.html',
 })
-export class PlayerPlayCanvasShellComponent implements AfterViewInit {
+export class PlayerPlayCanvasShellComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly bridge = inject(GameLobbyRoomBridge);
   private readonly room = inject(GameRoomSessionService);
-  private readonly uiState = inject(LobbyRoomUiStateService);
-
-  readonly playerCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('playerCanvas');
 
   private readonly navigationUrl = toSignal(
     this.router.events.pipe(
@@ -36,14 +33,8 @@ export class PlayerPlayCanvasShellComponent implements AfterViewInit {
   constructor() {
     effect(() => {
       this.room.roomLink();
-      this.uiState.joinRoomId();
-      this.uiState.createRulesetWireId();
-      this.uiState.isBusy();
-      this.uiState.pendingAction();
-      this.uiState.formStatus();
       this.navigationUrl();
       this.applyRouteContextFromUrl(this.navigationUrl());
-      this.bridge.pushViewModel();
     });
 
     effect(() => {
@@ -68,10 +59,8 @@ export class PlayerPlayCanvasShellComponent implements AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    this.bridge.mountLobbyRoomCanvas(this.playerCanvas().nativeElement);
+  ngOnInit(): void {
     this.applyRouteContextFromUrl(this.navigationUrl());
-    this.bridge.pushViewModel();
   }
 
   private applyRouteContextFromUrl(url: string): void {
