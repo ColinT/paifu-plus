@@ -12,10 +12,21 @@ import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
 import { riichiMatchEngine } from '../src/riichi/match-engine.js';
 import { generateRiichiDealForMatch } from '../src/riichi/generate-deal-for-match.js';
 import { tonpuGameRuleset } from '../src/riichi/tonpu-ruleset.js';
+import { isLadderYonmaRenchanAfterHandEnd } from '../src/riichi/is-ladder-yonma-renchan-after-hand-end.js';
 import {
   getFirstPlaceOriginalSeatForMatchEnd,
   getTonpuMatchProgressAfterHandEnd,
+  type TonpuMatchProgressAfterHandEnd,
 } from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
+
+function getLadderTonpuMatchProgressAfterHandEnd(
+  options: Omit<Parameters<typeof getTonpuMatchProgressAfterHandEnd>[0], 'isRenchanAfterHandEnd'>,
+): TonpuMatchProgressAfterHandEnd {
+  return getTonpuMatchProgressAfterHandEnd({
+    ...options,
+    isRenchanAfterHandEnd: isLadderYonmaRenchanAfterHandEnd,
+  });
+}
 import { replayRiichiKyoku } from '../src/riichi/replay.js';
 
 function createEndedKyokuStub(options: {
@@ -101,7 +112,7 @@ describe('tonpu match progression', () => {
       payments: [],
       tenpaiSeats: [OriginalSeat.South],
     };
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: new Map(
         createMatchContext({ roundIndex: 1, honba: 2, riichiSticks: 0 }).scores,
       ),
@@ -128,7 +139,7 @@ describe('tonpu match progression', () => {
       payments: [],
       tenpaiSeats: [OriginalSeat.West],
     };
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: new Map(
         createMatchContext({ roundIndex: 1, honba: 2, riichiSticks: 0 }).scores,
       ),
@@ -154,7 +165,7 @@ describe('tonpu match progression', () => {
       [OriginalSeat.West, 23_000],
       [OriginalSeat.North, 23_000],
     ]);
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 1, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -176,7 +187,7 @@ describe('tonpu match progression', () => {
       [OriginalSeat.West, 27_000],
       [OriginalSeat.North, 23_000],
     ]);
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -199,7 +210,7 @@ describe('tonpu match progression', () => {
       [OriginalSeat.West, 30_000],
       [OriginalSeat.North, 20_000],
     ]);
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -221,7 +232,7 @@ describe('tonpu match progression', () => {
       [OriginalSeat.West, 30_000],
       [OriginalSeat.North, 14_000],
     ]);
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 5, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -242,7 +253,7 @@ describe('tonpu match progression', () => {
       [OriginalSeat.West, 26_000],
       [OriginalSeat.North, 22_000],
     ]);
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 7, honba: 0, riichiSticks: 2, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -265,7 +276,7 @@ describe('tonpu match progression', () => {
       [OriginalSeat.West, 20_000],
       [OriginalSeat.North, 25_000],
     ]);
-    const progress = getTonpuMatchProgressAfterHandEnd({
+    const progress = getLadderTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 5, honba: 0, riichiSticks: 2, scores }),
       endedKyoku: createEndedKyokuStub({

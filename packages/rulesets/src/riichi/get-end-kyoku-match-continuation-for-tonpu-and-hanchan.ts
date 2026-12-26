@@ -1,6 +1,7 @@
 import type {
   EndKyokuMatchContinuation,
   EndKyokuMatchContinuationContext,
+  MatchRuleset,
 } from '@paifu/riichi-core';
 import {
   getHanchanMatchProgressAfterHandEnd,
@@ -20,15 +21,25 @@ function getEndKyokuMatchContinuationFromMatchProgress(
 }
 
 export function getEndKyokuMatchContinuationForTonpu(
-  context: EndKyokuMatchContinuationContext,
-): EndKyokuMatchContinuation {
-  return getEndKyokuMatchContinuationFromMatchProgress(getTonpuMatchProgressAfterHandEnd(context));
-}
-
-export function getEndKyokuMatchContinuationForHanchan(
+  ruleset: MatchRuleset,
   context: EndKyokuMatchContinuationContext,
 ): EndKyokuMatchContinuation {
   return getEndKyokuMatchContinuationFromMatchProgress(
-    getHanchanMatchProgressAfterHandEnd(context),
+    getTonpuMatchProgressAfterHandEnd({
+      ...context,
+      isRenchanAfterHandEnd: ruleset.isRenchanAfterHandEnd.bind(ruleset),
+    }),
+  );
+}
+
+export function getEndKyokuMatchContinuationForHanchan(
+  ruleset: MatchRuleset,
+  context: EndKyokuMatchContinuationContext,
+): EndKyokuMatchContinuation {
+  return getEndKyokuMatchContinuationFromMatchProgress(
+    getHanchanMatchProgressAfterHandEnd({
+      ...context,
+      isRenchanAfterHandEnd: ruleset.isRenchanAfterHandEnd.bind(ruleset),
+    }),
   );
 }

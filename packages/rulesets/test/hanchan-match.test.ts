@@ -7,7 +7,20 @@ import {
   type MatchContext,
 } from '@paifu/riichi-core';
 import { hanchanGameRuleset } from '../src/riichi/hanchan-ruleset.js';
-import { getHanchanMatchProgressAfterHandEnd } from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
+import { isLadderYonmaRenchanAfterHandEnd } from '../src/riichi/is-ladder-yonma-renchan-after-hand-end.js';
+import {
+  getHanchanMatchProgressAfterHandEnd,
+  type TonpuMatchProgressAfterHandEnd,
+} from '../src/riichi/get-tonpu-match-progress-after-hand-end.js';
+
+function getLadderHanchanMatchProgressAfterHandEnd(
+  options: Omit<Parameters<typeof getHanchanMatchProgressAfterHandEnd>[0], 'isRenchanAfterHandEnd'>,
+): TonpuMatchProgressAfterHandEnd {
+  return getHanchanMatchProgressAfterHandEnd({
+    ...options,
+    isRenchanAfterHandEnd: isLadderYonmaRenchanAfterHandEnd,
+  });
+}
 
 function createEndedKyokuStub(options: {
   readonly dealerOriginalSeat: OriginalSeat;
@@ -92,7 +105,7 @@ describe('hanchan yonma match progression', () => {
       [OriginalSeat.West, 30_000],
       [OriginalSeat.North, 20_000],
     ]);
-    const progress = getHanchanMatchProgressAfterHandEnd({
+    const progress = getLadderHanchanMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 3, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -115,7 +128,7 @@ describe('hanchan yonma match progression', () => {
       [OriginalSeat.West, 30_000],
       [OriginalSeat.North, 14_000],
     ]);
-    const progress = getHanchanMatchProgressAfterHandEnd({
+    const progress = getLadderHanchanMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 5, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
@@ -137,7 +150,7 @@ describe('hanchan yonma match progression', () => {
       [OriginalSeat.West, 26_000],
       [OriginalSeat.North, 22_000],
     ]);
-    const progress = getHanchanMatchProgressAfterHandEnd({
+    const progress = getLadderHanchanMatchProgressAfterHandEnd({
       matchBeforeScores: scores,
       match: createMatchContext({ roundIndex: 7, honba: 0, riichiSticks: 0, scores }),
       endedKyoku: createEndedKyokuStub({
