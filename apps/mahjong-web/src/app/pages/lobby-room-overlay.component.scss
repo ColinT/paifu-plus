@@ -1,0 +1,298 @@
+/* Matches PlayCanvas lobby Screen UI (`screen-ui-dimensions` + lobby-room-lobby-layout). */
+$lobby-bg: #1a1f2e;
+$lobby-panel: #252b3d;
+$lobby-button: #3d4f7c;
+$lobby-button-hover: #4a60a0;
+$lobby-button-selected: #5c7fd6;
+$lobby-text: #f2f4fa;
+$lobby-muted: #a8b0c8;
+$lobby-error: #f87171;
+$lobby-field-border: #6b7fad;
+
+$lobby-panel-width: 920px;
+$lobby-panel-height: 600px;
+$lobby-room-panel-width: 820px;
+$lobby-room-panel-height: 640px;
+$lobby-error-panel-width: 620px;
+$lobby-error-panel-height: 280px;
+
+$button-height: 44px;
+$button-gap: 12px;
+$ruleset-button-width: 300px;
+$action-button-width: 220px;
+$join-field-width: 220px;
+$numpad-cell-width: 76px;
+$numpad-cell-height: 48px;
+
+:host {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background: $lobby-bg;
+  color: $lobby-text;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+}
+
+.lobby-room-stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding: 1.5rem;
+}
+
+.lobby-ui-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.35rem;
+  background: $lobby-panel;
+}
+
+.lobby-lobby-panel {
+  width: min($lobby-panel-width, 100%);
+  min-height: min($lobby-panel-height, calc(100vh - 3rem));
+  padding: 2.5rem 3rem 2rem;
+}
+
+.lobby-room-panel {
+  width: min($lobby-room-panel-width, 100%);
+  min-height: min($lobby-room-panel-height, calc(100vh - 3rem));
+  padding: 2rem 2.5rem 2.5rem;
+  gap: 1rem;
+}
+
+.lobby-error-panel {
+  width: min($lobby-error-panel-width, 100%);
+  min-height: $lobby-error-panel-height;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.lobby-lobby-columns {
+  display: flex;
+  flex: 1;
+  gap: 3.5rem;
+  justify-content: center;
+}
+
+.lobby-column {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: $button-gap;
+  min-width: 0;
+}
+
+.lobby-column-create {
+  width: $ruleset-button-width;
+}
+
+.lobby-column-join {
+  width: max($join-field-width, $numpad-cell-width * 3 + $button-gap * 2);
+  align-items: center;
+}
+
+.lobby-column-heading {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lobby-ruleset-list {
+  display: flex;
+  flex-direction: column;
+  gap: $button-gap;
+}
+
+.lobby-ui-button {
+  box-sizing: border-box;
+  min-height: $button-height;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 0.35rem;
+  background: $lobby-button;
+  color: $lobby-text;
+  font-size: 1.125rem;
+  font-weight: 650;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $lobby-button-hover;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.lobby-ui-button-selected {
+  background: $lobby-button-selected;
+
+  &:hover:not(:disabled) {
+    background: $lobby-button-selected;
+  }
+}
+
+.lobby-ruleset-button {
+  width: 100%;
+}
+
+.lobby-join-field {
+  box-sizing: border-box;
+  width: $join-field-width;
+  height: $button-height;
+  padding: 0 0.75rem;
+  border: 1px solid $lobby-field-border;
+  border-radius: 0.35rem;
+  background: rgb(0 0 0 / 25%);
+  color: $lobby-text;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: center;
+
+  &::placeholder {
+    color: $lobby-muted;
+  }
+
+  &:focus {
+    outline: 2px solid $lobby-button-selected;
+    outline-offset: 1px;
+  }
+}
+
+.lobby-numpad {
+  display: grid;
+  grid-template-columns: repeat(3, $numpad-cell-width);
+  gap: 8px $button-gap;
+  justify-content: center;
+}
+
+.lobby-numpad-button {
+  width: $numpad-cell-width;
+  min-height: $numpad-cell-height;
+  font-size: 1rem;
+}
+
+.lobby-form-error {
+  margin: 1.25rem 0 0;
+  color: $lobby-error;
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.lobby-room-header {
+  text-align: center;
+}
+
+.lobby-room-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.lobby-room-subtitle {
+  margin: 0.35rem 0 0;
+  color: $lobby-muted;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.lobby-room-banner {
+  margin: 0;
+  text-align: center;
+  font-size: 1.125rem;
+}
+
+.lobby-seat-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lobby-seat-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0.25rem 0;
+}
+
+.lobby-seat-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.125rem;
+}
+
+.lobby-seat-action-button {
+  flex-shrink: 0;
+  width: $action-button-width;
+}
+
+.lobby-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $button-gap;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 1.5rem;
+
+  .lobby-ui-button {
+    width: $action-button-width;
+  }
+}
+
+.lobby-pending {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: $lobby-bg;
+}
+
+.lobby-pending-spinner {
+  width: 56px;
+  height: 56px;
+  border: 4px solid rgb(255 255 255 / 15%);
+  border-top-color: $lobby-text;
+  border-radius: 50%;
+  animation: lobby-pending-spin 0.85s linear infinite;
+}
+
+@keyframes lobby-pending-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lobby-pending-status {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.lobby-pending .lobby-ui-button {
+  width: $action-button-width;
+}
+
+.lobby-room-error-message {
+  margin: 0;
+}

@@ -4,6 +4,46 @@ export {
   type TableSceneOptions,
 } from './create-table-scene.js';
 export {
+  createLobbyRoomScene,
+  type LobbyRoomSceneHandle,
+  type LobbyRoomSceneOptions,
+} from './lobby-room/create-lobby-room-scene.js';
+export {
+  LobbyRoomFormStatusKind,
+  LobbyRoomPendingActionKind,
+  LobbyRoomScreenKind,
+  LobbyRoomSeatHostActionKind,
+  type LobbyRoomFormStatus,
+  type LobbyRoomRulesetOptionViewModel,
+  type LobbyRoomSeatRowViewModel,
+  type LobbyRoomViewModel,
+} from './lobby-room/lobby-room-view-model.js';
+export {
+  getJoinRoomIdAfterBackspace,
+  getJoinRoomIdAfterClear,
+  getJoinRoomIdAfterDigit,
+} from './lobby-room/get-join-room-id-after-key.js';
+export { getLobbyRoomPendingStatusLabel } from './lobby-room/get-lobby-room-pending-status-label.js';
+export {
+  TableActionButtonPresentationKind,
+  TableHandEndOverlayKind,
+  TableHandEndOverlayStepPresentationKind,
+  TableHandEndWinHandSegmentKind,
+  TableMeldPreviewSlotKind,
+  type TableActionBarViewModel,
+  type TableActionButtonViewModel,
+  type TableActionScreenViewModel,
+  type TableHandEndNetRowViewModel,
+  type TableHandEndOverlayViewModel,
+  type TableHandEndPaymentRowViewModel,
+  type TableHandEndScoringStepViewModel,
+  type TableHandEndSettlementStepViewModel,
+  type TableHandEndWinHandSegmentViewModel,
+  type TableMeldPreviewSlotViewModel,
+  type TableMeldPreviewTileViewModel,
+  type TableOverlayViewModel,
+} from './table-action/table-action-view-model.js';
+export {
   HandTileSlotKind,
   TableOpenMeldTileFace,
   TableOpenMeldTileOrientation,

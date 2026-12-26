@@ -8,7 +8,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   GameActionKind,
@@ -32,7 +34,9 @@ import {
 } from '@paifu/game-protocol';
 import { GameRoomSessionService } from '../core/game-room-session.service';
 import { GameTableBridge } from '../core/game-table-bridge';
-import { HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
+import { bootTableToLobbyWithMessage } from '../core/boot-table-to-lobby-with-message.js';
+import { getUnlinkedErrorMessage, HandViewKind, RoomLinkKind } from '../core/game-room-link-state';
+import { LobbyRoomUiStateService } from '../core/lobby-room-ui-state.service.js';
 import { getClaimActionTrackKey } from '../core/get-claim-action-track-key';
 import { getHandEndPaymentKindLabel } from '../core/get-hand-end-payment-kind-label';
 import {
@@ -71,7 +75,7 @@ import { originalSeatOrdinal } from '@paifu/riichi-core';
 
 @Component({
   selector: 'app-table',
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [NgTemplateOutlet],
   providers: [GameTableBridge],
   templateUrl: './table-page.component.html',
   styleUrl: './table-page.component.scss',
@@ -80,11 +84,17 @@ export class TablePageComponent implements AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tableBridge = inject(GameTableBridge);
+  private readonly lobbyUiState = inject(LobbyRoomUiStateService);
   readonly room = inject(GameRoomSessionService);
 
   readonly tableCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('tableCanvas');
 
-  readonly roomId = computed(() => this.route.snapshot.paramMap.get('roomId') ?? '');
+  private readonly roomIdFromRoute = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('roomId'))),
+    { initialValue: this.route.snapshot.paramMap.get('roomId') },
+  );
+
+  readonly roomId = computed(() => this.roomIdFromRoute() ?? '');
 
   protected readonly handEndKind = HandEndKind;
   protected readonly handEndOverlayStepKind = HandEndOverlayStepKind;
@@ -458,45 +468,43 @@ export class TablePageComponent implements AfterViewInit {
     return getMeldPreviewSlotsForGameActionMeldTiles(this.getMeldTilesForAction(action));
   }
 
-  readonly statusLine = computed(() => {
-    const link = this.room.roomLink();
-    const matchHand = this.shownMatchHand();
-    if (matchHand !== undefined) {
-      const claimCount = this.claimWindowActions().length;
-      const claimHint =
-        matchHand.kyoku.phase === KyokuTurnPhase.ClaimWindow && claimCount > 0
-          ? ` · ${claimCount} call option(s)`
-          : '';
-      return `Phase: ${matchHand.kyoku.phase} · Seat: ${matchHand.selfOriginalSeat}${claimHint}`;
-    }
-    if (link.kind === RoomLinkKind.Linked && link.room.gamePhase === MatchGamePhase.Playing) {
-      return 'Syncing match…';
-    }
-    return 'Waiting for match state…';
-  });
-
   constructor() {
     effect(() => {
       const link = this.room.roomLink();
-      this.room.isRiichiArmed();
-      if (
-        link.kind !== RoomLinkKind.Linked ||
-        link.hand.kind !== HandViewKind.Shown ||
-        link.hand.snapshot.hand.kind !== MatchSnapshotHandKind.Shown ||
-        !link.hand.snapshot.hand.legalActions.some(
-          (action) => action.kind === GameActionKind.Riichi,
-        )
-      ) {
-        this.room.setRiichiArmed(false);
+      const roomIdFromRoute = this.roomIdFromRoute();
+
+      const unlinkedErrorMessage = getUnlinkedErrorMessage(link);
+      if (unlinkedErrorMessage !== undefined) {
+        bootTableToLobbyWithMessage(this.router, this.lobbyUiState, unlinkedErrorMessage);
+        return;
       }
-      this.tableBridge.pushRoomLink(link);
+
+      if (link.kind === RoomLinkKind.Kicked) {
+        bootTableToLobbyWithMessage(this.router, this.lobbyUiState, link.reason);
+        return;
+      }
+
       if (
         link.kind === RoomLinkKind.Linked &&
-        link.room.gamePhase === MatchGamePhase.Waiting &&
-        link.room.roomId === this.roomId()
+        roomIdFromRoute !== null &&
+        link.room.roomId !== roomIdFromRoute
       ) {
-        void this.router.navigate(['/room', link.room.roomId]);
+        bootTableToLobbyWithMessage(this.router, this.lobbyUiState, 'Could not join room');
+        return;
       }
+
+      if (
+        link.kind === RoomLinkKind.Linked &&
+        roomIdFromRoute !== null &&
+        link.room.roomId === roomIdFromRoute &&
+        link.room.gamePhase === MatchGamePhase.Waiting
+      ) {
+        void this.router.navigate(['/room', roomIdFromRoute]);
+        return;
+      }
+
+      this.tableBridge.pushRoomLink(link);
+      this.room.isRiichiArmed();
     });
   }
 

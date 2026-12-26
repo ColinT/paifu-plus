@@ -2,22 +2,28 @@ import { Routes } from '@angular/router';
 import { authenticationGuard } from './core/authentication.guard';
 import { AuthCallbackPageComponent } from './pages/auth-callback-page.component';
 import { HomePageComponent } from './pages/home-page.component';
-import { LobbyPageComponent } from './pages/lobby-page.component';
 import { ensureRoomSessionResolver } from './core/ensure-room-session.resolver';
-import { RoomPageComponent } from './pages/room-page.component';
+import { PlayerPlayCanvasRouteAnchorComponent } from './pages/player-play-canvas-route-anchor.component';
+import { PlayerPlayCanvasShellComponent } from './pages/player-play-canvas-shell.component';
 import { TablePageComponent } from './pages/table-page.component';
 import { LoginPageComponent } from './pages/login-page.component';
 
 export const routes: Routes = [
-  { path: '', component: HomePageComponent },
+  { path: '', component: HomePageComponent, pathMatch: 'full' },
   { path: 'login', component: LoginPageComponent },
   { path: 'auth/callback/:providerId', component: AuthCallbackPageComponent },
-  { path: 'lobby', component: LobbyPageComponent, canActivate: [authenticationGuard] },
   {
-    path: 'room/:roomId',
-    component: RoomPageComponent,
+    path: '',
+    component: PlayerPlayCanvasShellComponent,
     canActivate: [authenticationGuard],
-    resolve: { roomSession: ensureRoomSessionResolver },
+    children: [
+      { path: 'lobby', component: PlayerPlayCanvasRouteAnchorComponent },
+      {
+        path: 'room/:roomId',
+        component: PlayerPlayCanvasRouteAnchorComponent,
+        resolve: { roomSession: ensureRoomSessionResolver },
+      },
+    ],
   },
   {
     path: 'room/:roomId/table',

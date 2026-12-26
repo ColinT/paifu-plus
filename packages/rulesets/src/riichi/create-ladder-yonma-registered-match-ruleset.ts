@@ -22,6 +22,7 @@ import {
 } from './wall-policy.js';
 import { LADDER_YONMA_CHI_SEQUENCE_TRIPLES } from './chi-sequence-triple.js';
 import { getLadderYonmaAkaDoraHan } from './scoring/get-ladder-yonma-aka-dora-han.js';
+import { isLadderYonmaRenchanAfterHandEnd } from './is-ladder-yonma-renchan-after-hand-end.js';
 import { ladderYonmaTileset } from './yonma-ladder-catalog.js';
 import { isAllOccupiedAndReady, type LobbySeatSnapshot } from '../lobby-ruleset.js';
 
@@ -32,6 +33,7 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
   readonly displayName: string;
   readonly cpuMoveDelayMilliseconds: number;
   readonly getEndKyokuMatchContinuation: (
+    ruleset: MatchRuleset,
     context: EndKyokuMatchContinuationContext,
   ) => EndKyokuMatchContinuation;
   readonly isReadyToStart?: (seats: readonly LobbySeatSnapshot[]) => boolean;
@@ -57,7 +59,10 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
     getAkaDoraHan: getLadderYonmaAkaDoraHan,
     chiSequences: LADDER_YONMA_CHI_SEQUENCE_TRIPLES,
     agariYakuDefinitions: LADDER_AGARI_YAKU_DEFINITIONS as readonly AgariYakuDefinition[],
-    getEndKyokuMatchContinuation: options.getEndKyokuMatchContinuation,
+    isRenchanAfterHandEnd: isLadderYonmaRenchanAfterHandEnd,
+    getEndKyokuMatchContinuation(context) {
+      return options.getEndKyokuMatchContinuation(ruleset, context);
+    },
     getCompleteHandSizeForMelds(melds) {
       return getStandardKanCompleteHandSizeForMelds(LADDER_YONMA_NORMAL_HAND_SIZE, melds);
     },

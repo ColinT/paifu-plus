@@ -1,8 +1,9 @@
 :host {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -11,20 +12,11 @@
 $claim-tile-width: 33px;
 $claim-tile-height: 44px;
 
-.table-toolbar {
-  display: flex;
-  flex-shrink: 0;
-  gap: 1rem;
-  align-items: center;
-  padding: 0 0 0.5rem;
-}
-
 .table-canvas-wrap {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-sm);
   background: var(--color-table-canvas);
 }
 

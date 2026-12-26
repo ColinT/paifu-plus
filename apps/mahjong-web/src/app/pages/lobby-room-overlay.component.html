@@ -1,0 +1,129 @@
+@let model = viewModel();
+
+@if (model.kind === lobbyRoomScreenKind.Pending) {
+  <div class="lobby-pending" role="status" aria-live="polite">
+    <div class="lobby-pending-spinner" aria-hidden="true"></div>
+    <p class="lobby-pending-status">
+      {{ getLobbyRoomPendingStatusLabel(model.pendingAction, model.roomId) }}
+    </p>
+    <button type="button" class="lobby-ui-button" (click)="bridge.cancelPendingRoomLink()">
+      Cancel
+    </button>
+  </div>
+} @else {
+  <div class="lobby-room-stage">
+    @switch (model.kind) {
+      @case (lobbyRoomScreenKind.Lobby) {
+        <div class="lobby-ui-panel lobby-lobby-panel">
+          <div class="lobby-lobby-columns">
+            <section
+              class="lobby-column lobby-column-create"
+              aria-labelledby="lobby-create-heading"
+            >
+              <h2 id="lobby-create-heading" class="lobby-column-heading">Create room</h2>
+              <div class="lobby-ruleset-list">
+                @for (option of model.rulesetOptions; track option.rulesetWireId) {
+                  <button
+                    type="button"
+                    class="lobby-ui-button lobby-ruleset-button"
+                    [class.lobby-ui-button-selected]="option.isSelected"
+                    (click)="onRulesetTap(option.rulesetWireId)"
+                  >
+                    {{ option.displayName }}
+                  </button>
+                }
+              </div>
+            </section>
+            <section class="lobby-column lobby-column-join" aria-labelledby="lobby-join-heading">
+              <h2 id="lobby-join-heading" class="lobby-column-heading">Join room</h2>
+              <input
+                class="lobby-join-field"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                autocomplete="off"
+                [attr.maxlength]="joinRoomIdMaxLength"
+                [placeholder]="joinRoomInputPlaceholder"
+                [value]="model.joinRoomId"
+                (input)="onJoinFieldInput($any($event.target).value)"
+              />
+              <div class="lobby-numpad" role="group" aria-label="Room number keypad">
+                @for (label of numpadLabels; track label) {
+                  <button
+                    type="button"
+                    class="lobby-ui-button lobby-numpad-button"
+                    (click)="onNumpadTap(label)"
+                  >
+                    {{ label }}
+                  </button>
+                }
+              </div>
+            </section>
+          </div>
+          @if (model.formStatus.kind === lobbyRoomFormStatusKind.Error) {
+            <p class="lobby-form-error" role="alert">{{ model.formStatus.message }}</p>
+          }
+        </div>
+      }
+      @case (lobbyRoomScreenKind.Room) {
+        <div class="lobby-ui-panel lobby-room-panel">
+          <header class="lobby-room-header">
+            <h2 class="lobby-room-title">Room {{ model.roomId }}</h2>
+            <p class="lobby-room-subtitle">
+              {{ model.rulesetDisplayName }} · {{ model.phaseLine }}
+            </p>
+          </header>
+          @if (model.isReadyToStartBannerShown) {
+            <p class="lobby-room-banner">Everyone is ready — host can start the hand.</p>
+          }
+          <ul class="lobby-seat-list">
+            @for (row of model.seatRows; track row.wireSeatIndex) {
+              <li class="lobby-seat-row">
+                <span class="lobby-seat-label">{{ row.label }}</span>
+                @if (getLobbySeatHostActionLabel(row.hostActionKind); as actionLabel) {
+                  <button
+                    type="button"
+                    class="lobby-ui-button lobby-seat-action-button"
+                    (click)="onSeatHostAction(row.wireSeatIndex, row.hostActionKind)"
+                  >
+                    {{ actionLabel }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+          <div class="lobby-room-actions">
+            @if (model.isReadyButtonShown) {
+              <button type="button" class="lobby-ui-button" (click)="bridge.onReady()">
+                Ready
+              </button>
+            }
+            @if (model.isCancelReadyButtonShown) {
+              <button type="button" class="lobby-ui-button" (click)="bridge.onCancelReady()">
+                Cancel ready
+              </button>
+            }
+            @if (model.isStartHandButtonShown) {
+              <button type="button" class="lobby-ui-button" (click)="bridge.onStartMatch()">
+                Start hand
+              </button>
+            }
+            @if (model.isLeaveRoomButtonShown) {
+              <button type="button" class="lobby-ui-button" (click)="bridge.onLeaveRoom()">
+                Leave room
+              </button>
+            }
+          </div>
+        </div>
+      }
+      @case (lobbyRoomScreenKind.RoomError) {
+        <div class="lobby-ui-panel lobby-error-panel">
+          <p class="lobby-form-error lobby-room-error-message" role="alert">{{ model.message }}</p>
+          <button type="button" class="lobby-ui-button" (click)="bridge.navigateLobby()">
+            Back to lobby
+          </button>
+        </div>
+      }
+    }
+  </div>
+}

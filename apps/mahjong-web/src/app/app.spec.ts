@@ -32,11 +32,11 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render shell heading', async () => {
+  it('should render router outlet shell', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     await fixture.whenStable();
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand')?.textContent).toContain('Mahjong online');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });

@@ -1,7 +1,3 @@
-<header class="table-toolbar">
-  <a [routerLink]="['/room', roomId()]">← Room</a>
-  <span>{{ statusLine() }}</span>
-</header>
 <div class="table-canvas-wrap">
   <canvas #tableCanvas class="table-canvas" aria-label="Mahjong table"></canvas>
   @if (isRiichiDeclarationOffered()) {

@@ -117,12 +117,29 @@ export function getBestWinningAgariOutcome(
   }
 
   let bestOutcome: WinningAgariOutcome | null = null;
-  let bestWinnerGain = -1;
   for (const interpretation of interpretations) {
     const scored = scoreOutcomeForInterpretation(ruleset, kyoku, context, interpretation, loser);
-    if (scored.winnerGain > bestWinnerGain) {
-      bestWinnerGain = scored.winnerGain;
+    if (bestOutcome === null) {
       bestOutcome = scored.outcome;
+      continue;
+    }
+    const candidate = scored.outcome;
+    const candidateYakuman = getYakumanCountFromYakuLines(candidate.yaku);
+    const bestYakuman = getYakumanCountFromYakuLines(bestOutcome.yaku);
+    if (candidateYakuman !== bestYakuman) {
+      if (candidateYakuman > bestYakuman) {
+        bestOutcome = candidate;
+      }
+      continue;
+    }
+    if (candidate.han !== bestOutcome.han) {
+      if (candidate.han > bestOutcome.han) {
+        bestOutcome = candidate;
+      }
+      continue;
+    }
+    if (candidate.fu < bestOutcome.fu) {
+      bestOutcome = candidate;
     }
   }
   if (bestOutcome === null) {

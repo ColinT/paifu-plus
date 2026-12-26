@@ -36,13 +36,6 @@ export type TonpuMatchProgressAfterHandEnd = {
   readonly matchEndPayments: readonly HandEndPayment[];
 };
 
-function isTonpuRenchan(handEnd: HandEndSummary, dealerOriginalSeat: OriginalSeat): boolean {
-  if (handEnd.kind === HandEndKind.Ryuukyoku) {
-    return true;
-  }
-  return handEnd.winner === dealerOriginalSeat;
-}
-
 function getMatchRiichiSticksAfterHandEnd(handEnd: HandEndSummary, endedKyoku: KyokuState): number {
   if (handEnd.kind === HandEndKind.Tsumo || handEnd.kind === HandEndKind.Ron) {
     return 0;
@@ -147,6 +140,10 @@ function getMultiKyokuMatchProgressAfterHandEnd(options: {
   readonly match: MatchContext;
   readonly endedKyoku: KyokuState;
   readonly handEnd: HandEndSummary;
+  readonly isRenchanAfterHandEnd: (
+    handEnd: HandEndSummary,
+    dealerOriginalSeat: OriginalSeat,
+  ) => boolean;
   readonly isEarlyMatchEndAfterHand: (context: MultiKyokuEarlyEndContext) => boolean;
 }): TonpuMatchProgressAfterHandEnd {
   const dealerOriginalSeat = options.endedKyoku.dealerOriginalSeat;
@@ -155,7 +152,7 @@ function getMultiKyokuMatchProgressAfterHandEnd(options: {
     options.endedKyoku,
   );
   const justEndedRoundIndex = options.endedKyoku.round;
-  const isRenchan = isTonpuRenchan(options.handEnd, dealerOriginalSeat);
+  const isRenchan = options.isRenchanAfterHandEnd(options.handEnd, dealerOriginalSeat);
 
   let roundIndex = options.match.roundIndex;
   let honba = options.match.honba;
@@ -219,6 +216,10 @@ export function getTonpuMatchProgressAfterHandEnd(options: {
   readonly match: MatchContext;
   readonly endedKyoku: KyokuState;
   readonly handEnd: HandEndSummary;
+  readonly isRenchanAfterHandEnd: (
+    handEnd: HandEndSummary,
+    dealerOriginalSeat: OriginalSeat,
+  ) => boolean;
 }): TonpuMatchProgressAfterHandEnd {
   return getMultiKyokuMatchProgressAfterHandEnd({
     ...options,
@@ -231,6 +232,10 @@ export function getHanchanMatchProgressAfterHandEnd(options: {
   readonly match: MatchContext;
   readonly endedKyoku: KyokuState;
   readonly handEnd: HandEndSummary;
+  readonly isRenchanAfterHandEnd: (
+    handEnd: HandEndSummary,
+    dealerOriginalSeat: OriginalSeat,
+  ) => boolean;
 }): TonpuMatchProgressAfterHandEnd {
   return getMultiKyokuMatchProgressAfterHandEnd({
     ...options,

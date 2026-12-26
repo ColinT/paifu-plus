@@ -53,7 +53,6 @@ import type { TableViewModel } from './table-view-model.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createTileMoveAnimator } from './tile-move-animator.js';
 import { createOpponentDrawFlyInWallOriginFromWallSnapshots } from './opponent-draw-fly-in-wall-origin.js';
-
 export type TableSceneOptions = {
   readonly canvas: HTMLCanvasElement;
   /** HTTP base URL for paifu-plus tile SVGs (no trailing slash). */
@@ -173,7 +172,6 @@ export function createTableScene(options: TableSceneOptions): TableSceneHandle {
     },
     tileMoveAnimator,
   );
-
   const resizeCanvasToElement = (): void => {
     const width = Math.max(1, Math.floor(canvas.clientWidth));
     const height = Math.max(1, Math.floor(canvas.clientHeight));

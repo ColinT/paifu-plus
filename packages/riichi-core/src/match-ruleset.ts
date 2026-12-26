@@ -23,6 +23,7 @@ import type {
   EndKyokuMatchContinuation,
   EndKyokuMatchContinuationContext,
 } from './end-kyoku-match-continuation.js';
+import type { HandEndSummary } from './hand-end-summary.js';
 
 /** Match preset for draw/discard and future full riichi (scoring hooks come in a follow-up PR). */
 export interface MatchRuleset {
@@ -105,6 +106,8 @@ export interface MatchRuleset {
     relation: OpenCallSeatRelation,
     meldTileCount: number,
   ): number;
+  /** Whether honba increments and dealership repeats for this ended kyoku. */
+  isRenchanAfterHandEnd(handEnd: HandEndSummary, dealerOriginalSeat: OriginalSeat): boolean;
   getEndKyokuMatchContinuation(
     context: EndKyokuMatchContinuationContext,
   ): EndKyokuMatchContinuation;
