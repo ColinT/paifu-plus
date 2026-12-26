@@ -38,7 +38,7 @@ export type TonpuMatchProgressAfterHandEnd = {
 
 function isTonpuRenchan(handEnd: HandEndSummary, dealerOriginalSeat: OriginalSeat): boolean {
   if (handEnd.kind === HandEndKind.Ryuukyoku) {
-    return true;
+    return handEnd.tenpaiSeats.includes(dealerOriginalSeat);
   }
   return handEnd.winner === dealerOriginalSeat;
 }

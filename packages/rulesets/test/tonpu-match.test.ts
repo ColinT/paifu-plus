@@ -94,12 +94,12 @@ const ronHandEnd = (winner: OriginalSeat, loser: OriginalSeat): HandEndSummary =
 });
 
 describe('tonpu match progression', () => {
-  it('renchan keeps dealer and increments honba on exhaustive draw', () => {
+  it('renchan keeps dealer and increments honba when dealer is tenpai on exhaustive draw', () => {
     const handEnd: HandEndSummary = {
       kind: HandEndKind.Ryuukyoku,
       scoreDeltas: [0, 0, 0, 0],
       payments: [],
-      tenpaiSeats: [],
+      tenpaiSeats: [OriginalSeat.South],
     };
     const progress = getTonpuMatchProgressAfterHandEnd({
       matchBeforeScores: new Map(
@@ -119,6 +119,32 @@ describe('tonpu match progression', () => {
     expect(progress.match.honba).toBe(3);
     expect(progress.dealParams?.dealerOriginalSeat).toBe(OriginalSeat.South);
     expect(progress.dealParams?.riichiSticks).toBe(1);
+  });
+
+  it('passes dealer on exhaustive draw when dealer is noten', () => {
+    const handEnd: HandEndSummary = {
+      kind: HandEndKind.Ryuukyoku,
+      scoreDeltas: [0, 0, 0, 0],
+      payments: [],
+      tenpaiSeats: [OriginalSeat.West],
+    };
+    const progress = getTonpuMatchProgressAfterHandEnd({
+      matchBeforeScores: new Map(
+        createMatchContext({ roundIndex: 1, honba: 2, riichiSticks: 0 }).scores,
+      ),
+      match: createMatchContext({ roundIndex: 1, honba: 2, riichiSticks: 0 }),
+      endedKyoku: createEndedKyokuStub({
+        dealerOriginalSeat: OriginalSeat.South,
+        round: 1,
+        honba: 2,
+        riichiSticks: 0,
+      }),
+      handEnd,
+    });
+    expect(progress.isMatchContinuing).toBe(true);
+    expect(progress.match.roundIndex).toBe(2);
+    expect(progress.match.honba).toBe(0);
+    expect(progress.dealParams?.dealerOriginalSeat).toBe(OriginalSeat.West);
   });
 
   it('does not end during East when a seat is already at 30k before East 4 completes', () => {
