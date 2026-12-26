@@ -65,7 +65,54 @@ const openPonMeld = [
   },
 ] as const;
 
+/** Ten closed tiles after open 456m chi (ron completes 678m on Man8). */
+const openChiRonConcealed = [
+  TileId.Man6,
+  TileId.Man7,
+  TileId.Sou2,
+  TileId.Sou2,
+  TileId.Sou3,
+  TileId.Sou4,
+  TileId.Sou5,
+  TileId.Sou6,
+  TileId.Sou7,
+  TileId.Sou8,
+] as const;
+
+const openChiMeld456Man = [
+  {
+    kind: MeldKind.Chi,
+    tiles: [
+      { origin: MeldedTileOrigin.FromHand, tileId: TileId.Man4, isTsumogiri: false },
+      { origin: MeldedTileOrigin.FromHand, tileId: TileId.Man5, isTsumogiri: false },
+      { origin: MeldedTileOrigin.FromDiscard, tileId: TileId.Man6, isTsumogiri: false },
+    ],
+  },
+] as const;
+
 describe('getFuForStandardInterpretation (via getBestWinningAgariOutcome)', () => {
+  it('scores open chi ron pinfu fu-shape at 30 fu (1 han tanyao)', () => {
+    const players = createKyokuPlayers((originalSeat) => ({
+      originalSeat,
+      playerId: '',
+      displayName: '',
+      score: 25_000,
+      concealedTileIds: originalSeat === OriginalSeat.South ? [...openChiRonConcealed] : [],
+      melds: originalSeat === OriginalSeat.South ? [...openChiMeld456Man] : [],
+      discards: [],
+      lastDrawnTile: null,
+      riichiDeclaration: PlayerRiichiDeclaration.None,
+    }));
+    const outcome = getBestWinningAgariOutcome(
+      kyokuGameRuleset,
+      baseKyoku(players),
+      OriginalSeat.South,
+      { isTsumo: false, winningTileId: TileId.Man8 },
+      OriginalSeat.East,
+    );
+    expect(outcome.han).toBe(1);
+    expect(outcome.fu).toBe(30);
+  });
   it('scores open ron without menzen-kafu and counts open simple triplet at 2 fu', () => {
     const players = createKyokuPlayers((originalSeat) => ({
       originalSeat,

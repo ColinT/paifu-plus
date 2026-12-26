@@ -6,7 +6,7 @@ import { AgariMeldGroupKind } from '../agari/agari-meld-group-kind.js';
 import { AgariStandardWaitKind } from '../agari/agari-standard-wait-kind.js';
 import { getStandardWaitKindForInterpretation } from '../agari/get-standard-wait-kind-for-interpretation.js';
 import { getHonorTileIdForWind } from '../agari/get-honor-tile-id-for-wind.js';
-import { isStandardPinfuShapeForInterpretation } from '../agari/is-standard-pinfu-shape-for-interpretation.js';
+import { isKuipinfuFuShapeForInterpretation } from '../agari/is-kuipinfu-fu-shape-for-interpretation.js';
 import type { AgariYakuContext } from '../agari/agari-yaku-context.js';
 import { isTerminalOrHonorAgariTile } from '../agari/agari-tile-sets.js';
 
@@ -36,14 +36,15 @@ export function getFuForStandardInterpretation(
     context.winningTileId,
   );
   if (
-    isStandardPinfuShapeForInterpretation(ruleset, interpretation, context) &&
+    isKuipinfuFuShapeForInterpretation(ruleset, interpretation, context) &&
     waitKind === AgariStandardWaitKind.Ryanmen
   ) {
     return isTsumo ? 20 : 30;
   }
 
   let fu = 20;
-  if (!isTsumo && interpretation.openMeldGroups.length === 0) {
+  const isMenzenHand = context.player.melds.length === 0;
+  if (!isTsumo && isMenzenHand) {
     fu += 10;
   }
 
