@@ -1,8 +1,6 @@
 import {
   MatchGamePhase,
   RoomSeatKind,
-  getWindDisplayLabel,
-  getWindForCompassSeatIndex,
   type RoomSeatState,
   type RoomStateServerMessage,
 } from '@paifu/game-protocol';
@@ -20,6 +18,7 @@ import { getRulesetDisplayNameForRulesetId, type RegisteredMatchRuleset } from '
 import { LobbyFormStatusKind, type LobbyFormStatus } from './lobby-form-status.js';
 import { RoomLinkKind, UnlinkedOutcomeKind, type RoomLinkState } from './game-room-link-state.js';
 import { isLinkedRoomHost, isSelfReadyInLinkedRoom } from './linked-room-queries.js';
+import { getLobbyChairDisplayLabel } from './get-lobby-chair-display-label.js';
 import { PlayerShellRouteSegment } from './player-shell-route-segment.js';
 
 function mapLobbyFormStatusToViewModel(status: LobbyFormStatus): LobbyRoomFormStatus {
@@ -29,9 +28,8 @@ function mapLobbyFormStatusToViewModel(status: LobbyFormStatus): LobbyRoomFormSt
   return { kind: LobbyRoomFormStatusKind.Idle };
 }
 
-function getSeatRowLabel(seat: RoomSeatState, compassSeatIndex: number): string {
-  const wind = getWindForCompassSeatIndex(compassSeatIndex);
-  const chair = wind === undefined ? `Seat ${compassSeatIndex}` : getWindDisplayLabel(wind);
+function getSeatRowLabel(seat: RoomSeatState, lobbyChairIndex: number): string {
+  const chair = getLobbyChairDisplayLabel(lobbyChairIndex);
   if (!seat.occupied) {
     return `${chair}: empty`;
   }
