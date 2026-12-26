@@ -1,8 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { KyokuTurnPhase, MatchGamePhase, type OriginalSeat } from '@paifu/game-protocol';
-import type { RegisteredMatchRuleset } from '@paifu/rulesets';
+import {
+  KyokuTurnPhase,
+  MatchGamePhase,
+  ORIGINAL_SEATS_COMPASS_ORDER,
+  type OriginalSeat,
+} from '@paifu/game-protocol';
+import {
+  createRiichiStartMatchParams,
+  getOriginalSeatByLobbyChairIndexForMatchStart,
+  type RegisteredMatchRuleset,
+} from '@paifu/rulesets';
 import type { KyokuEvent, MatchRecord, MatchRuleset } from '@paifu/riichi-core';
-import { originalSeatFromCompassIndex } from '@paifu/riichi-core';
+import {
+  getOriginalSeatForLobbyChairIndex,
+  type OriginalSeatByLobbyChairIndex,
+} from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
@@ -32,18 +44,29 @@ export function startActiveHand(
   roomId: string,
   seatCount: number,
   matchRuleset: MatchRuleset,
+  hostSelectedOriginalSeatByLobbyChairIndex?: OriginalSeatByLobbyChairIndex,
 ): ActiveHandState {
   const engine = matchRuleset.matchEngine;
-  const startingScores = new Map<OriginalSeat, number>();
-  for (let seat = 0; seat < seatCount; seat += 1) {
-    startingScores.set(originalSeatFromCompassIndex(seat), matchRuleset.startingScore);
-  }
+  const matchSeed = `${roomId}:${Date.now()}`;
+  const startingScores = new Map(
+    ORIGINAL_SEATS_COMPASS_ORDER.slice(0, seatCount).map((originalSeat) => [
+      originalSeat,
+      matchRuleset.startingScore,
+    ]),
+  );
+  const originalSeatByLobbyChairIndex = getOriginalSeatByLobbyChairIndexForMatchStart(
+    matchRuleset,
+    seatCount,
+    matchSeed,
+    hostSelectedOriginalSeatByLobbyChairIndex,
+  );
   const started = engine.startMatch(
-    {
-      seed: `${roomId}:${Date.now()}`,
+    createRiichiStartMatchParams(matchRuleset, {
+      seed: matchSeed,
       opponentTedashiAnimationSeed: randomUUID(),
       startingScores,
-    },
+      originalSeatByLobbyChairIndex,
+    }),
     matchRuleset,
   );
   return {
@@ -63,12 +86,17 @@ export type FinishHandOutcome =
       readonly gamePhaseAfterBroadcast: MatchGamePhase.HandEnd;
     };
 
-function getCpuDismissedOriginalSeats(slots: readonly SlotState[]): OriginalSeat[] {
+function getCpuDismissedOriginalSeats(
+  slots: readonly SlotState[],
+  originalSeatByLobbyChairIndex: OriginalSeatByLobbyChairIndex,
+): OriginalSeat[] {
   const dismissed: OriginalSeat[] = [];
-  for (let chairIndex = 0; chairIndex < slots.length; chairIndex += 1) {
-    const slot = slots[chairIndex];
+  for (let lobbyChairIndex = 0; lobbyChairIndex < slots.length; lobbyChairIndex += 1) {
+    const slot = slots[lobbyChairIndex];
     if (slot !== undefined && slot.kind === LobbySlotKind.Cpu) {
-      dismissed.push(originalSeatFromCompassIndex(chairIndex));
+      dismissed.push(
+        getOriginalSeatForLobbyChairIndex(originalSeatByLobbyChairIndex, lobbyChairIndex),
+      );
     }
   }
   return dismissed;
@@ -98,7 +126,10 @@ export function finishHandIfEnded(
     nextKyokuEvents: ended.nextKyokuEvents,
     isMatchEnded: !ended.isMatchContinuing,
     matchEndPayments: ended.matchEndPayments,
-    dismissedOriginalSeats: getCpuDismissedOriginalSeats(slots),
+    dismissedOriginalSeats: getCpuDismissedOriginalSeats(
+      slots,
+      record.match.originalSeatByLobbyChairIndex,
+    ),
   };
 
   return {
@@ -138,15 +169,19 @@ export function dismissHandEndForSeat(
 
 export function getHumanOriginalSeatsAwaitingHandEndDismiss(
   slots: readonly SlotState[],
+  originalSeatByLobbyChairIndex: OriginalSeatByLobbyChairIndex,
   dismissedOriginalSeats: readonly OriginalSeat[],
 ): OriginalSeat[] {
   const awaiting: OriginalSeat[] = [];
-  for (let chairIndex = 0; chairIndex < slots.length; chairIndex += 1) {
-    const slot = slots[chairIndex];
+  for (let lobbyChairIndex = 0; lobbyChairIndex < slots.length; lobbyChairIndex += 1) {
+    const slot = slots[lobbyChairIndex];
     if (slot === undefined || slot.kind !== LobbySlotKind.Human) {
       continue;
     }
-    const originalSeat = originalSeatFromCompassIndex(chairIndex);
+    const originalSeat = getOriginalSeatForLobbyChairIndex(
+      originalSeatByLobbyChairIndex,
+      lobbyChairIndex,
+    );
     if (!dismissedOriginalSeats.includes(originalSeat)) {
       awaiting.push(originalSeat);
     }
@@ -156,9 +191,16 @@ export function getHumanOriginalSeatsAwaitingHandEndDismiss(
 
 export function isHandEndDismissComplete(
   slots: readonly SlotState[],
+  originalSeatByLobbyChairIndex: OriginalSeatByLobbyChairIndex,
   dismissedOriginalSeats: readonly OriginalSeat[],
 ): boolean {
-  return getHumanOriginalSeatsAwaitingHandEndDismiss(slots, dismissedOriginalSeats).length === 0;
+  return (
+    getHumanOriginalSeatsAwaitingHandEndDismiss(
+      slots,
+      originalSeatByLobbyChairIndex,
+      dismissedOriginalSeats,
+    ).length === 0
+  );
 }
 
 export function completeHandEndAfterDismiss(activeHand: ActiveHandState): {

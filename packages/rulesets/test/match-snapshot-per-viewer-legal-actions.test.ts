@@ -8,6 +8,7 @@ import {
   OriginalSeat,
 } from '@paifu/riichi-core';
 import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { createRiichiStartMatchParams } from '../src/riichi/create-riichi-start-match-params.js';
 import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 
 function getLegalActionKindsForViewer(
@@ -22,7 +23,7 @@ function getLegalActionKindsForViewer(
   const snapshot = buildMatchSnapshotFromRecord(
     kyokuGameRuleset.id,
     1,
-    MatchGamePhase.InHand,
+    MatchGamePhase.Playing,
     seatBindings,
     record,
     viewerOriginalSeat,
@@ -38,11 +39,10 @@ function getLegalActionKindsForViewer(
 describe('match snapshot legalActions', () => {
   it('includes self-kan only on the acting seat viewer snapshot', () => {
     const started = riichiMatchEngine.startMatch(
-      {
+      createRiichiStartMatchParams(kyokuGameRuleset, {
         seed: 'legal-actions-viewer-test',
         opponentTedashiAnimationSeed: 'legal-actions-viewer-tedashi',
-        startingScores: new Map(),
-      },
+      }),
       kyokuGameRuleset,
     );
     const dealEvent = started.events[0]!;

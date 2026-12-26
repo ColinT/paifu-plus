@@ -10,6 +10,7 @@ import {
 } from '@paifu/riichi-core';
 import { DiscardSource, GameActionKind } from '@paifu/game-protocol';
 import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { createRiichiStartMatchParams } from '../src/riichi/create-riichi-start-match-params.js';
 import { generateRiichiDealForMatch } from '../src/riichi/generate-deal-for-match.js';
 import { tonpuGameRuleset } from '../src/riichi/tonpu-ruleset.js';
 import { isLadderYonmaRenchanAfterHandEnd } from '../src/riichi/is-ladder-yonma-renchan-after-hand-end.js';
@@ -316,11 +317,11 @@ describe('tonpu match progression', () => {
       [OriginalSeat.North, 25_000],
     ]);
     const started = engine.startMatch(
-      {
+      createRiichiStartMatchParams(tonpuGameRuleset, {
         seed: 'multi-deal-seed',
         opponentTedashiAnimationSeed: 'multi-deal-tedashi',
         startingScores,
-      },
+      }),
       tonpuGameRuleset,
     );
     const firstDeal = started.events[0]!;

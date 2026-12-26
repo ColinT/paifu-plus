@@ -24,17 +24,17 @@ import {
 import { WALL_TILES_PER_STACK } from '../src/riichi/wall-break.js';
 import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
 import { riichiMatchEngine } from '../src/riichi/match-engine.js';
+import { createRiichiStartMatchParams } from '../src/riichi/create-riichi-start-match-params.js';
 import { replayRiichiKyoku } from '../src/riichi/replay.js';
 import { createWallFromDealEvent } from '../src/riichi/wall.js';
 
 describe('riichi dead wall deal', () => {
   it('splits fourteen trailing tiles and reveals the first dora indicator on start', () => {
     const started = riichiMatchEngine.startMatch(
-      {
+      createRiichiStartMatchParams(kyokuGameRuleset, {
         seed: 'riichi-dead-wall-deal',
         opponentTedashiAnimationSeed: 'tedashi',
-        startingScores: new Map(),
-      },
+      }),
       kyokuGameRuleset,
     );
     const deal = started.events[0]!;
@@ -86,11 +86,10 @@ describe('riichi dead wall deal', () => {
 
   it.each([1, 2, 3, 4])('kan %i draws the tile at its frozen physical rinshan slot', (kanCount) => {
     const started = riichiMatchEngine.startMatch(
-      {
+      createRiichiStartMatchParams(kyokuGameRuleset, {
         seed: 'frozen-rinshan',
         opponentTedashiAnimationSeed: 'tedashi',
-        startingScores: new Map(),
-      },
+      }),
       kyokuGameRuleset,
     );
     const state = replayRiichiKyoku(
@@ -143,11 +142,10 @@ describe('riichi dead wall deal', () => {
 
   it('freezes special wall slots on deal and uses them for kan-dora after rinshan', () => {
     const started = riichiMatchEngine.startMatch(
-      {
+      createRiichiStartMatchParams(kyokuGameRuleset, {
         seed: 'kan-dora-after-rinshan',
         opponentTedashiAnimationSeed: 'tedashi',
-        startingScores: new Map(),
-      },
+      }),
       kyokuGameRuleset,
     );
     const deal = started.events[0]!;

@@ -20,3 +20,6 @@ export { hanchanGameRuleset, hanchanRulesetWireId } from './riichi/hanchan-rules
 export { LADDER_YONMA_RED_TILE_IDS } from './riichi/yonma-ladder-catalog.js';
 export { isSameGameAction } from './game-action-equality.js';
 export { getAutoRiichiTsumogiriDiscardGameAction } from './riichi/get-auto-riichi-tsumogiri-discard-game-action.js';
+export { createRiichiStartMatchParams } from './riichi/create-riichi-start-match-params.js';
+export { getOriginalSeatByLobbyChairIndexForMatchStart } from './riichi/get-original-seat-by-lobby-chair-index-for-match-start.js';
+export { getShuffledOriginalSeatByLobbyChairIndex } from './riichi/get-shuffled-original-seat-by-lobby-chair-index.js';

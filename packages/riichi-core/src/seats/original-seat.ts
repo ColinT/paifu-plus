@@ -11,7 +11,10 @@ export function getNextOriginalSeat(seat: OriginalSeat): OriginalSeat {
   return ORIGINAL_SEATS_COMPASS_ORDER[(ordinal + 1) % ORIGINAL_SEATS_COMPASS_ORDER.length]!;
 }
 
-/** Lobby / snapshot chair slot 0..3 maps to fixed compass {@link OriginalSeat}. */
+/**
+ * Identity layout only: lobby chair {@code i} → {@link ORIGINAL_SEATS_COMPASS_ORDER}[{@code i}].
+ * In-match mapping uses {@link getOriginalSeatForLobbyChairIndex} on {@link MatchContext.originalSeatByLobbyChairIndex}.
+ */
 export function originalSeatFromCompassIndex(chairIndex: number): OriginalSeat {
   const originalSeat = ORIGINAL_SEATS_COMPASS_ORDER[chairIndex];
   if (originalSeat === undefined) {

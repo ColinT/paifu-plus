@@ -1,15 +1,19 @@
 import type WebSocket from 'ws';
 import {
   encodeJson,
-  getWindDisplayLabelForCompassSeatIndex,
+  getSeatWindForOriginalSeat,
+  getWindDisplayLabel,
   MatchGamePhase,
+  OriginalSeat,
   ServerMessageType,
 } from '@paifu/game-protocol';
 import type { RegisteredMatchRuleset } from '@paifu/rulesets';
 import {
   buildMatchSnapshotFromRecord,
+  getLobbyChairIndexForOriginalSeat,
+  getOriginalSeatForLobbyChairIndex,
   mapMatchSeatBindings,
-  originalSeatFromCompassIndex,
+  type OriginalSeatByLobbyChairIndex,
 } from '@paifu/riichi-core';
 import type { MatchSeatBindings } from '@paifu/riichi-core';
 import { LobbySlotKind } from './lobby-slot-kind.js';
@@ -24,24 +28,34 @@ export type LobbyHumanProfile = {
 };
 
 export type MatchSnapshotRecipient = {
-  readonly seat: number;
+  readonly lobbyChairIndex: number;
   readonly socket: WebSocket;
 };
 
+function getCpuDisplayLabelForOriginalSeat(originalSeat: OriginalSeat): string {
+  const seatWind = getSeatWindForOriginalSeat(originalSeat, OriginalSeat.East);
+  return `CPU ${getWindDisplayLabel(seatWind)}`;
+}
+
 export function getLobbySeatBindings(
   slots: readonly SlotState[],
+  originalSeatByLobbyChairIndex: OriginalSeatByLobbyChairIndex,
   getHumanProfile: (connectionId: string) => LobbyHumanProfile | undefined,
 ): MatchSeatBindings {
-  return mapMatchSeatBindings((_originalSeat, chairIndex) => {
-    const slot = slots[chairIndex];
+  return mapMatchSeatBindings((originalSeat) => {
+    const lobbyChairIndex = getLobbyChairIndexForOriginalSeat(
+      originalSeatByLobbyChairIndex,
+      originalSeat,
+    );
+    const slot = slots[lobbyChairIndex];
     if (slot === undefined || slot.kind === LobbySlotKind.Empty) {
       return { kind: SeatBindingKind.Vacant };
     }
     if (slot.kind === LobbySlotKind.Cpu) {
       return {
         kind: SeatBindingKind.Bound,
-        playerId: `cpu-${chairIndex}`,
-        displayName: `CPU ${getWindDisplayLabelForCompassSeatIndex(chairIndex)}`,
+        playerId: `cpu-${lobbyChairIndex}`,
+        displayName: getCpuDisplayLabelForOriginalSeat(originalSeat),
       };
     }
     const profile = getHumanProfile(slot.connectionId);
@@ -72,16 +86,25 @@ export function broadcastMatchSnapshots(options: {
   }
   const record = options.activeHand.record;
   const handEndReview = getHandEndReviewFromActiveHand(options.activeHand);
-  const seatBindings = getLobbySeatBindings(options.slots, options.getHumanProfile);
+  const originalSeatByLobbyChairIndex = record.match.originalSeatByLobbyChairIndex;
+  const seatBindings = getLobbySeatBindings(
+    options.slots,
+    originalSeatByLobbyChairIndex,
+    options.getHumanProfile,
+  );
   const matchRuleset = options.ruleset;
   for (const recipient of options.recipients) {
+    const viewerOriginalSeat = getOriginalSeatForLobbyChairIndex(
+      originalSeatByLobbyChairIndex,
+      recipient.lobbyChairIndex,
+    );
     const snapshot = buildMatchSnapshotFromRecord(
       options.ruleset.id,
       options.matchRevision,
       options.gamePhase,
       seatBindings,
       record,
-      originalSeatFromCompassIndex(recipient.seat),
+      viewerOriginalSeat,
       matchRuleset,
       handEndReview,
     );
