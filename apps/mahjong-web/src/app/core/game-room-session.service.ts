@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Auth as FirebaseAuth } from '@angular/fire/auth';
 import {
   ClientMessageType,
   GameActionKind,
@@ -24,6 +25,10 @@ import { environment } from '../../environments/environment';
 import { AuthenticationService } from './authentication.service';
 import { authenticateGameServerWebSocket } from './authenticate-game-server-web-socket';
 import {
+  getFirebaseUserForGameServer,
+  getGameServerConnectionErrorMessage,
+} from './get-firebase-user-for-game-server.js';
+import {
   HandViewKind,
   RoomLinkKind,
   UnlinkedOutcomeKind,
@@ -36,6 +41,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class GameRoomSessionService {
   private readonly auth = inject(AuthenticationService);
+  private readonly firebaseAuthentication = inject(FirebaseAuth, { optional: true });
   private socket: WebSocket | null = null;
   private lastAutoRiichiDiscardSnapshotRevision: number | null = null;
 
@@ -73,7 +79,7 @@ export class GameRoomSessionService {
       await this.connectJoinRoom(roomId);
       await this.waitForHandViewAfterJoin(roomId);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not join room';
+      const message = getGameServerConnectionErrorMessage(error);
       this.roomLink.set({
         kind: RoomLinkKind.Unlinked,
         outcome: { kind: UnlinkedOutcomeKind.Error, message },
@@ -200,15 +206,18 @@ export class GameRoomSessionService {
   private async getOpenWebSocket(): Promise<WebSocket> {
     this.disconnect();
     this.roomLink.set(unlinkedRoomLink());
-    const user = this.auth.user();
-    if (!user) {
+    let firebaseUser;
+    try {
+      firebaseUser = await getFirebaseUserForGameServer(this.auth, this.firebaseAuthentication);
+    } catch (sessionError) {
+      const message = getGameServerConnectionErrorMessage(sessionError);
       this.roomLink.set({
         kind: RoomLinkKind.Unlinked,
-        outcome: { kind: UnlinkedOutcomeKind.Error, message: 'Sign in required' },
+        outcome: { kind: UnlinkedOutcomeKind.Error, message },
       });
-      throw new Error('Sign in required');
+      throw new Error(message);
     }
-    const token = await user.getIdToken();
+    const token = await firebaseUser.getIdToken();
     const base = environment.gameServerUrl;
     if (!base) {
       this.roomLink.set({
@@ -228,10 +237,7 @@ export class GameRoomSessionService {
     try {
       await authenticateGameServerWebSocket(socket, token);
     } catch (authenticationError) {
-      const message =
-        authenticationError instanceof Error
-          ? authenticationError.message
-          : 'Authentication failed';
+      const message = getGameServerConnectionErrorMessage(authenticationError);
       this.roomLink.set({
         kind: RoomLinkKind.Unlinked,
         outcome: { kind: UnlinkedOutcomeKind.Error, message },
