@@ -1,25 +1,36 @@
-<section class="page">
-  <h1>Home</h1>
-  @if (authentication.user()) {
-    <p>Signed in.</p>
-    <p><a routerLink="/lobby">Open lobby</a></p>
-  } @else {
-    <p>Sign in with Twitch to reach the lobby.</p>
-    <p><a routerLink="/login">Go to sign in</a></p>
-  }
+<div class="home-play-canvas-shell">
+  <canvas #homeCanvas class="home-canvas" aria-hidden="true"></canvas>
+  <section class="home-overlay">
+    <div class="home-menu-stage">
+      <div class="home-ui-panel">
+        <h1 class="home-title">Paifu+</h1>
+        @if (authentication.user()) {
+          <p class="home-lead">Signed in.</p>
+          <div class="home-actions">
+            <a class="home-ui-button" routerLink="/lobby">Open lobby</a>
+          </div>
+        } @else {
+          <p class="home-lead">Sign in with Twitch to play.</p>
+          <div class="home-actions">
+            <a class="home-ui-button" routerLink="/login">Sign in</a>
+          </div>
+        }
 
-  @if (gameServer.isGameServerPingEnabled) {
-    <div class="ping">
-      <h2>Game server (dev)</h2>
-      <p>
-        Optional WebSocket ping to <code>services/game-server</code> at
-        <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
-      </p>
-      <button type="button" (click)="gameServer.ping()">Ping</button>
-      <p class="status">Status: {{ gameServer.status() }}</p>
-      @if (gameServer.isLastServerMessageReceived()) {
-        <p class="status">Last event: {{ gameServer.lastServerMessageType() }}</p>
-      }
+        @if (gameServer.isGameServerPingEnabled) {
+          <section class="home-dev-panel" aria-labelledby="home-dev-heading">
+            <h2 id="home-dev-heading" class="home-dev-heading">Game server (dev)</h2>
+            <p class="home-dev-copy">
+              Optional WebSocket ping to <code>services/game-server</code> at
+              <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
+            </p>
+            <button type="button" class="home-ui-button" (click)="gameServer.ping()">Ping</button>
+            <p class="home-dev-status">Status: {{ gameServer.status() }}</p>
+            @if (gameServer.isLastServerMessageReceived()) {
+              <p class="home-dev-status">Last event: {{ gameServer.lastServerMessageType() }}</p>
+            }
+          </section>
+        }
+      </div>
     </div>
-  }
-</section>
+  </section>
+</div>
