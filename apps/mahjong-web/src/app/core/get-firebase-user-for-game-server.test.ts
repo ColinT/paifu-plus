@@ -10,7 +10,11 @@ describe('getGameServerConnectionErrorMessage', () => {
 
   it('maps websocket connectivity failures to game-server reachability guidance', () => {
     expect(getGameServerConnectionErrorMessage(new Error('WebSocket failed'))).toBe(
-      'Could not reach the game server. Confirm it is running and gameServerUrl is configured.',
+      'Could not reach the game server. Confirm it is running and the game server URL is configured.',
     );
+  });
+
+  it('capitalizes lowercase server join failure messages', () => {
+    expect(getGameServerConnectionErrorMessage(new Error('room not found'))).toBe('Room not found');
   });
 });

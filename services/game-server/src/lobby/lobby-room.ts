@@ -2,6 +2,7 @@ import type WebSocket from 'ws';
 import type { GameAction } from '@paifu/game-protocol';
 import {
   encodeJson,
+  getSentenceCaseUserMessage,
   MatchGamePhase,
   RoomSeatKind,
   ServerMessageType,
@@ -257,7 +258,7 @@ export class LobbyRoom {
       encodeJson({
         type: ServerMessageType.ActionRejected,
         roomId: this.roomId,
-        reason,
+        reason: getSentenceCaseUserMessage(reason),
       }),
     );
   }

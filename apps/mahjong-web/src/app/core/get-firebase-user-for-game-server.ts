@@ -1,4 +1,5 @@
 import { Auth as FirebaseAuth, type User } from '@angular/fire/auth';
+import { getSentenceCaseUserMessage } from '@paifu/game-protocol';
 import type { AuthenticationService } from './authentication.service.js';
 
 export async function getFirebaseUserForGameServer(
@@ -30,10 +31,10 @@ export function getGameServerConnectionErrorMessage(error: unknown): string {
     case 'WebSocket closed before authentication':
       return 'Lost connection to the game server before sign-in completed. Check your network and try again.';
     case 'WebSocket failed':
-      return 'Could not reach the game server. Confirm it is running and gameServerUrl is configured.';
+      return 'Could not reach the game server. Confirm it is running and the game server URL is configured.';
     case 'WebSocket closed before room state':
       return 'Disconnected from the game server before the room loaded. Try again.';
     default:
-      return error.message;
+      return getSentenceCaseUserMessage(error.message);
   }
 }

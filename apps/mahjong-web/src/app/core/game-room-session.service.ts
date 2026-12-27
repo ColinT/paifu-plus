@@ -7,6 +7,7 @@ import {
   MatchSnapshotHandKind,
   ORIGINAL_SEATS_COMPASS_ORDER,
   encodeJson,
+  getSentenceCaseUserMessage,
   isPlayerInRiichi,
   parseServerMessage,
   type GameAction,
@@ -222,9 +223,12 @@ export class GameRoomSessionService {
     if (!base) {
       this.roomLink.set({
         kind: RoomLinkKind.Unlinked,
-        outcome: { kind: UnlinkedOutcomeKind.Error, message: 'gameServerUrl not configured' },
+        outcome: {
+          kind: UnlinkedOutcomeKind.Error,
+          message: 'Game server URL is not configured.',
+        },
       });
-      throw new Error('gameServerUrl not configured');
+      throw new Error('Game server URL is not configured.');
     }
     const socket = new WebSocket(base);
     this.socket = socket;
@@ -415,7 +419,7 @@ export class GameRoomSessionService {
           }
           if (message.type === ServerMessageType.ProtocolError) {
             cleanup();
-            const errorMessage = message.message;
+            const errorMessage = getSentenceCaseUserMessage(message.message);
             session.roomLink.set({
               kind: RoomLinkKind.Unlinked,
               outcome: { kind: UnlinkedOutcomeKind.Error, message: errorMessage },

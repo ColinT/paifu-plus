@@ -122,6 +122,8 @@ export {
 export { parsePlayer } from './parse-player.js';
 export { PlayerRiichiDeclaration, isPlayerInRiichi } from './player-riichi-declaration.js';
 
+export { getSentenceCaseUserMessage } from './get-sentence-case-user-message.js';
+
 export { encodeJson } from './encode-json.js';
 
 export { parseClientMessage } from './parse-client-message.js';

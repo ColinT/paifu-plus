@@ -1,4 +1,5 @@
 import {
+  getSentenceCaseUserMessage,
   MatchGamePhase,
   RoomSeatKind,
   type RoomSeatState,
@@ -22,7 +23,10 @@ import { PlayerShellRouteSegment } from './player-shell-route-segment.js';
 
 function mapLobbyFormStatusToViewModel(status: LobbyFormStatus): LobbyRoomFormStatus {
   if (status.kind === LobbyFormStatusKind.Error) {
-    return { kind: LobbyRoomFormStatusKind.Error, message: status.message };
+    return {
+      kind: LobbyRoomFormStatusKind.Error,
+      message: getSentenceCaseUserMessage(status.message),
+    };
   }
   return { kind: LobbyRoomFormStatusKind.Idle };
 }
@@ -115,7 +119,7 @@ export function buildLobbyRoomViewModel(options: {
     if (link.outcome.kind === UnlinkedOutcomeKind.Error) {
       return {
         kind: LobbyRoomScreenKind.RoomError,
-        message: link.outcome.message,
+        message: getSentenceCaseUserMessage(link.outcome.message),
       };
     }
     return {
@@ -128,7 +132,7 @@ export function buildLobbyRoomViewModel(options: {
   if (link.kind === RoomLinkKind.Kicked) {
     return {
       kind: LobbyRoomScreenKind.RoomError,
-      message: link.reason,
+      message: getSentenceCaseUserMessage(link.reason),
     };
   }
 
