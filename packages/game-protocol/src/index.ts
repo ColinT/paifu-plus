@@ -69,6 +69,8 @@ export type {
 } from './parse-match-snapshot-seat-state.js';
 export { KyokuTurnPhase } from './kyoku-turn-phase.js';
 export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
+export { OriginalSeatAssignmentMode } from './original-seat-assignment-mode.js';
+export { OriginalSeatRandomizationMethod } from './original-seat-randomization-method.js';
 export { RiichiInPlayDiscardMode } from './riichi-in-play-discard-mode.js';
 export { ExhaustiveDrawDeclarationStatus } from './exhaustive-draw-declaration-status.js';
 export { HandEndKind } from './hand-end-kind.js';
@@ -119,6 +121,8 @@ export {
 } from './parse-kyoku.js';
 export { parsePlayer } from './parse-player.js';
 export { PlayerRiichiDeclaration, isPlayerInRiichi } from './player-riichi-declaration.js';
+
+export { getSentenceCaseUserMessage } from './get-sentence-case-user-message.js';
 
 export { encodeJson } from './encode-json.js';
 

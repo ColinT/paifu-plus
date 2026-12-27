@@ -1,5 +1,7 @@
 import type {
   ExhaustiveDrawDeclarationMode,
+  OriginalSeatAssignmentMode,
+  OriginalSeatRandomizationMethod,
   RiichiInPlayDiscardMode,
   GameActionCandidateTile,
   GameActionMeldTile,
@@ -42,6 +44,8 @@ export interface MatchRuleset {
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   /** After riichi, whether the sole legal tsumogiri discard is client-auto-sent or hand-tapped. */
   readonly riichiInPlayDiscardMode: RiichiInPlayDiscardMode;
+  readonly originalSeatAssignmentMode: OriginalSeatAssignmentMode;
+  readonly originalSeatRandomizationMethod: OriginalSeatRandomizationMethod;
   /** When set, discards open a claim window with these call kinds and priority. */
   readonly openCallPolicy: MatchOpenCallPolicy | null;
   readonly matchEngine: MatchEnginePolicy;

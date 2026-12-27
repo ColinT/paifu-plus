@@ -1,5 +1,7 @@
 export type LobbyRoomOk = { readonly ok: true };
 
+import { getSentenceCaseUserMessage } from '@paifu/game-protocol';
+
 export type LobbyRoomFail = { readonly ok: false; readonly message: string };
 
 export type LobbyRoomResult = LobbyRoomOk | LobbyRoomFail;
@@ -17,7 +19,7 @@ export function createLobbyRoomOk(): LobbyRoomOk {
 }
 
 export function createLobbyRoomFail(message: string): LobbyRoomFail {
-  return { ok: false, message };
+  return { ok: false, message: getSentenceCaseUserMessage(message) };
 }
 
 export function createKickPlayerOk(kickedConnectionId: string): KickPlayerOk {

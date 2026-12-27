@@ -5,6 +5,8 @@
 
 import { TileId } from '@paifu/tiles';
 import { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
+import { OriginalSeatAssignmentMode } from './original-seat-assignment-mode.js';
+import { OriginalSeatRandomizationMethod } from './original-seat-randomization-method.js';
 import { RiichiInPlayDiscardMode } from './riichi-in-play-discard-mode.js';
 import { MatchGamePhase } from './match-game-phase.js';
 import { MatchSnapshotHandKind } from './match-snapshot-hand-kind.js';
@@ -35,6 +37,8 @@ export type MatchSnapshot = {
   readonly tileCatalog: readonly TileId[];
   readonly exhaustiveDrawDeclarationMode: ExhaustiveDrawDeclarationMode;
   readonly riichiInPlayDiscardMode: RiichiInPlayDiscardMode;
+  readonly originalSeatAssignmentMode: OriginalSeatAssignmentMode;
+  readonly originalSeatRandomizationMethod: OriginalSeatRandomizationMethod;
   readonly seats: readonly SnapshotSeatState[];
   readonly hand: MatchSnapshotHand;
   /** Present on in-hand snapshots only (opponent tedashi discard animation). */
@@ -72,6 +76,16 @@ export function parseMatchSnapshot(raw: unknown): MatchSnapshot {
       record['riichiInPlayDiscardMode'],
       RiichiInPlayDiscardMode,
       `snapshot.riichiInPlayDiscardMode must be one of: ${stringEnumAllowedList(RiichiInPlayDiscardMode)}`,
+    ),
+    originalSeatAssignmentMode: parseStringFromEnumOrThrow(
+      record['originalSeatAssignmentMode'],
+      OriginalSeatAssignmentMode,
+      `snapshot.originalSeatAssignmentMode must be one of: ${stringEnumAllowedList(OriginalSeatAssignmentMode)}`,
+    ),
+    originalSeatRandomizationMethod: parseStringFromEnumOrThrow(
+      record['originalSeatRandomizationMethod'],
+      OriginalSeatRandomizationMethod,
+      `snapshot.originalSeatRandomizationMethod must be one of: ${stringEnumAllowedList(OriginalSeatRandomizationMethod)}`,
     ),
     seats,
     hand,

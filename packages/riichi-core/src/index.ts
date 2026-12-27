@@ -34,6 +34,13 @@ export {
   type MatchSeatBinding,
   type MatchSeatBindings,
 } from './match-seat-binding.js';
+export {
+  assertOriginalSeatByLobbyChairIndexIsPermutation,
+  getIdentityOriginalSeatByLobbyChairIndex,
+  getLobbyChairIndexForOriginalSeat,
+  getOriginalSeatForLobbyChairIndex,
+  type OriginalSeatByLobbyChairIndex,
+} from './match-lobby-original-seat-layout.js';
 
 export { MatchWallPolicyKind, RIICHI_DEAD_WALL_TILE_COUNT } from './match-wall-policy-kind.js';
 export { getDeadWallTileCountForWallPolicy } from './match-wall-policy-kind.js';

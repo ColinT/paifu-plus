@@ -17,6 +17,7 @@ import {
   type MatchRuleset,
   type StartMatchResult,
   type TileGameAction,
+  assertOriginalSeatByLobbyChairIndexIsPermutation,
 } from '@paifu/riichi-core';
 import { createKanDoraRevealEventsIfKanMeldIncreased } from './kan-wall-effects.js';
 import {
@@ -127,6 +128,10 @@ export const riichiMatchEngine: MatchEnginePolicy = {
   },
 
   startMatch(params, ruleset): StartMatchResult {
+    assertOriginalSeatByLobbyChairIndexIsPermutation(
+      params.originalSeatByLobbyChairIndex,
+      ruleset.seatCount,
+    );
     const deal = generateInitialRiichiDealForMatch(ruleset, params.seed);
     const record: MatchRecord = {
       rulesetId: ruleset.id,
@@ -138,6 +143,7 @@ export const riichiMatchEngine: MatchEnginePolicy = {
         riichiSticks: 0,
         seed: params.seed,
         opponentTedashiAnimationSeed: params.opponentTedashiAnimationSeed,
+        originalSeatByLobbyChairIndex: params.originalSeatByLobbyChairIndex,
       },
       kyokuLog: [],
     };

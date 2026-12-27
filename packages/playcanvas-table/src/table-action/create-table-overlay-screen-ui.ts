@@ -62,6 +62,12 @@ import {
   syncTableHandEndOverlayContent,
 } from './sync-table-hand-end-overlay-content.js';
 import {
+  TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
+  TABLE_HAND_END_PANEL_HEIGHT_PX,
+  TABLE_HAND_END_PANEL_WIDTH_PX,
+  getTableHandEndStepLabelCenterOffsetPx,
+} from './table-hand-end-overlay-layout.js';
+import {
   TableActionButtonPresentationKind,
   TableHandEndOverlayKind,
   type TableActionButtonViewModel,
@@ -498,8 +504,8 @@ export function createTableOverlayScreenUi(
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
     pivot: new Vec2(0.5, 0.5),
-    width: 640,
-    height: 420,
+    width: TABLE_HAND_END_PANEL_WIDTH_PX,
+    height: TABLE_HAND_END_PANEL_HEIGHT_PX,
     color: Color.WHITE,
     useInput: false,
   });
@@ -512,14 +518,14 @@ export function createTableOverlayScreenUi(
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
     pivot: new Vec2(0.5, 0.5),
-    width: 520,
+    width: TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
     height: 36,
     useInput: false,
   });
 
   const handEndStepLabel = new Entity('hand-end-step');
   handEndPanel.addChild(handEndStepLabel);
-  handEndStepLabel.setLocalPosition(200, 168, 0);
+  handEndStepLabel.setLocalPosition(getTableHandEndStepLabelCenterOffsetPx(), 168, 0);
   handEndStepLabel.addComponent(PlayCanvasEntityComponentName.Element, {
     type: ELEMENTTYPE_IMAGE,
     anchor: new Vec4(0.5, 0.5, 0.5, 0.5),
@@ -578,7 +584,7 @@ export function createTableOverlayScreenUi(
         viewModel.handEnd.title,
         ScreenLabelTextureStyle.Title,
         SCREEN_UI_TEXT_COLOR_HEX,
-        520,
+        TABLE_HAND_END_LABEL_MAX_WIDTH_PX,
       );
       if (viewModel.handEnd.stepLabel !== undefined) {
         handEndStepLabel.enabled = true;

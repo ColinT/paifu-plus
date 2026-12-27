@@ -73,12 +73,10 @@
               {{ model.rulesetDisplayName }} · {{ model.phaseLine }}
             </p>
           </header>
-          @if (model.isReadyToStartBannerShown) {
-            <p class="lobby-room-banner">Everyone is ready — host can start the hand.</p>
-          }
           <ul class="lobby-seat-list">
             @for (row of model.seatRows; track row.wireSeatIndex) {
               <li class="lobby-seat-row">
+                <span class="lobby-seat-index">{{ row.wireSeatIndex + 1 }}</span>
                 <span class="lobby-seat-label">{{ row.label }}</span>
                 @if (getLobbySeatHostActionLabel(row.hostActionKind); as actionLabel) {
                   <button

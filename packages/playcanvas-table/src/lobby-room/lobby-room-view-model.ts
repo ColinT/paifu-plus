@@ -61,7 +61,6 @@ export type LobbyRoomViewModel =
       readonly roomId: string;
       readonly rulesetDisplayName: string;
       readonly phaseLine: string;
-      readonly isReadyToStartBannerShown: boolean;
       readonly seatRows: readonly LobbyRoomSeatRowViewModel[];
       readonly isReadyButtonShown: boolean;
       readonly isCancelReadyButtonShown: boolean;

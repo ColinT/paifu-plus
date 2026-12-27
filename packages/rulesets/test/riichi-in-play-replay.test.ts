@@ -20,6 +20,7 @@ import {
   type MatchRecord,
 } from '@paifu/riichi-core';
 import { kyokuGameRuleset } from '../src/riichi/kyoku-ruleset.js';
+import { getIdentityOriginalSeatByLobbyChairIndex } from '@paifu/riichi-core';
 import { riichiMatchEngine } from '../src/riichi/match-engine.js';
 import { ladderYonmaTileset } from '../src/riichi/yonma-ladder-catalog.js';
 import {
@@ -175,6 +176,7 @@ function buildDealRecord(concealed: Partial<Record<OriginalSeat, readonly TileId
       riichiSticks: 0,
       seed: 'riichi-declare-seed',
       opponentTedashiAnimationSeed: 'riichi-declare-animation',
+      originalSeatByLobbyChairIndex: getIdentityOriginalSeatByLobbyChairIndex(4),
     },
     kyokuLog: [deal],
   };

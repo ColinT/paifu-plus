@@ -2,6 +2,7 @@ import type WebSocket from 'ws';
 import type { GameAction } from '@paifu/game-protocol';
 import {
   encodeJson,
+  getSentenceCaseUserMessage,
   MatchGamePhase,
   RoomSeatKind,
   ServerMessageType,
@@ -9,7 +10,7 @@ import {
   type RoomStateServerMessage,
 } from '@paifu/game-protocol';
 import type { RegisteredMatchRuleset } from '@paifu/rulesets';
-import { gameActionFromWire, originalSeatFromCompassIndex } from '@paifu/riichi-core';
+import { gameActionFromWire, getOriginalSeatForLobbyChairIndex } from '@paifu/riichi-core';
 import { ActiveHandKind, type ActiveHandState } from './active-hand-state.js';
 import { FinishHandOutcomeKind } from './finish-hand-outcome-kind.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
@@ -233,7 +234,10 @@ export class LobbyRoom {
     const record = this.activeHand.record;
     const matchRuleset = this.ruleset;
     const engine = matchRuleset.matchEngine;
-    const originalSeat = originalSeatFromCompassIndex(player.seat);
+    const originalSeat = getOriginalSeatForLobbyChairIndex(
+      record.match.originalSeatByLobbyChairIndex,
+      player.seat,
+    );
     const decoded = gameActionFromWire(record.tileCatalog, action);
     const applied = engine.applyPlayerAction(record, originalSeat, decoded, matchRuleset);
     if (!applied.ok) {
@@ -254,7 +258,7 @@ export class LobbyRoom {
       encodeJson({
         type: ServerMessageType.ActionRejected,
         roomId: this.roomId,
-        reason,
+        reason: getSentenceCaseUserMessage(reason),
       }),
     );
   }
@@ -356,7 +360,13 @@ export class LobbyRoom {
     if (!player || this.gamePhase !== MatchGamePhase.HandEnd) {
       return;
     }
-    const originalSeat = originalSeatFromCompassIndex(player.seat);
+    if (this.activeHand.kind !== ActiveHandKind.Present) {
+      return;
+    }
+    const originalSeat = getOriginalSeatForLobbyChairIndex(
+      this.activeHand.record.match.originalSeatByLobbyChairIndex,
+      player.seat,
+    );
     this.activeHand = dismissHandEndForSeat(this.activeHand, originalSeat);
     this.tryCompleteHandEndDismiss();
   }
@@ -371,7 +381,13 @@ export class LobbyRoom {
     this.matchRevision += 1;
     this.broadcastSnapshots();
     const pending = this.activeHand.pendingAfterHandEnd;
-    if (!isHandEndDismissComplete(this.slots, pending.dismissedOriginalSeats)) {
+    if (
+      !isHandEndDismissComplete(
+        this.slots,
+        this.activeHand.record.match.originalSeatByLobbyChairIndex,
+        pending.dismissedOriginalSeats,
+      )
+    ) {
       return;
     }
     const completed = completeHandEndAfterDismiss(this.activeHand);
@@ -510,7 +526,7 @@ export class LobbyRoom {
         if (!player) return undefined;
         return { playerId: player.playerId, displayName: player.displayName };
       },
-      recipients: [{ seat, socket }],
+      recipients: [{ lobbyChairIndex: seat, socket }],
     });
   }
 
@@ -529,7 +545,7 @@ export class LobbyRoom {
         return { playerId: player.playerId, displayName: player.displayName };
       },
       recipients: [...this.players.values()].map((player) => ({
-        seat: player.seat,
+        lobbyChairIndex: player.seat,
         socket: player.socket,
       })),
     });

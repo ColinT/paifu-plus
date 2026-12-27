@@ -3,6 +3,7 @@ import { ConcealedTileVisibility, OriginalSeat, WallTileStackPosition } from '@p
 import { RIICHI_DEAD_WALL_TILE_COUNT, toKyoku } from '@paifu/riichi-core';
 import { kyokuGameRuleset } from '../../rulesets/src/riichi/kyoku-ruleset.js';
 import { riichiMatchEngine } from '../../rulesets/src/riichi/match-engine.js';
+import { createRiichiStartMatchParams } from '../../rulesets/src/riichi/create-riichi-start-match-params.js';
 import { replayRiichiKyoku } from '../../rulesets/src/riichi/replay.js';
 import { getInitialDoraIndicatorStackIndex } from '../../rulesets/src/riichi/riichi-dead-wall-layout.js';
 import { WALL_TILES_PER_STACK } from '../../rulesets/src/riichi/wall-break.js';
@@ -10,11 +11,10 @@ import { WALL_TILES_PER_STACK } from '../../rulesets/src/riichi/wall-break.js';
 describe('remaining wall slots for table rendering', () => {
   it('lists revealed dora at (wallBreak stack − 2) mod total stacks (top tile)', () => {
     const started = riichiMatchEngine.startMatch(
-      {
+      createRiichiStartMatchParams(kyokuGameRuleset, {
         seed: 'riichi-dead-wall-deal',
         opponentTedashiAnimationSeed: 'tedashi',
-        startingScores: new Map(),
-      },
+      }),
       kyokuGameRuleset,
     );
     const deal = started.events[0]!;

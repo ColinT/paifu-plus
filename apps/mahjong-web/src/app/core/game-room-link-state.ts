@@ -1,4 +1,8 @@
-import type { MatchSnapshot, RoomStateServerMessage } from '@paifu/game-protocol';
+import {
+  getSentenceCaseUserMessage,
+  type MatchSnapshot,
+  type RoomStateServerMessage,
+} from '@paifu/game-protocol';
 
 export enum RoomLinkKind {
   Unlinked = 'unlinked',
@@ -43,7 +47,7 @@ export function unlinkedRoomLink(): RoomLinkState {
 export function getUnlinkedErrorMessage(state: RoomLinkState): string | undefined {
   if (state.kind !== RoomLinkKind.Unlinked) return undefined;
   if (state.outcome.kind !== UnlinkedOutcomeKind.Error) return undefined;
-  return state.outcome.message;
+  return getSentenceCaseUserMessage(state.outcome.message);
 }
 
 export function getLinkedRoomId(state: RoomLinkState): string | undefined {
