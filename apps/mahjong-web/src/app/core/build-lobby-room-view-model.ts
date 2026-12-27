@@ -18,7 +18,6 @@ import { getRulesetDisplayNameForRulesetId, type RegisteredMatchRuleset } from '
 import { LobbyFormStatusKind, type LobbyFormStatus } from './lobby-form-status.js';
 import { RoomLinkKind, UnlinkedOutcomeKind, type RoomLinkState } from './game-room-link-state.js';
 import { isLinkedRoomHost, isSelfReadyInLinkedRoom } from './linked-room-queries.js';
-import { getLobbyChairDisplayLabel } from './get-lobby-chair-display-label.js';
 import { PlayerShellRouteSegment } from './player-shell-route-segment.js';
 
 function mapLobbyFormStatusToViewModel(status: LobbyFormStatus): LobbyRoomFormStatus {
@@ -28,15 +27,14 @@ function mapLobbyFormStatusToViewModel(status: LobbyFormStatus): LobbyRoomFormSt
   return { kind: LobbyRoomFormStatusKind.Idle };
 }
 
-function getSeatRowLabel(seat: RoomSeatState, lobbyChairIndex: number): string {
-  const chair = getLobbyChairDisplayLabel(lobbyChairIndex);
+function getSeatRowLabel(seat: RoomSeatState): string {
   if (!seat.occupied) {
-    return `${chair}: empty`;
+    return '';
   }
   if (seat.kind === RoomSeatKind.Cpu) {
-    return `${chair}: CPU`;
+    return 'CPU';
   }
-  return `${chair}: ${seat.displayName}`;
+  return seat.displayName;
 }
 
 function getSeatHostActionKind(
@@ -62,19 +60,12 @@ function getSeatHostActionKind(
 function buildSeatRowViewModel(
   room: RoomStateServerMessage,
   seat: RoomSeatState,
-  compassSeatIndex: number,
+  lobbySeatIndex: number,
 ): LobbyRoomSeatRowViewModel {
-  let label = getSeatRowLabel(seat, compassSeatIndex);
-  if (seat.occupied && seat.kind === RoomSeatKind.Human) {
-    label += seat.isReady ? ' (ready)' : ' (not ready)';
-  }
-  if (compassSeatIndex === room.selfSeat) {
-    label += ' — you';
-  }
   return {
-    label,
-    hostActionKind: getSeatHostActionKind(room, seat, compassSeatIndex),
-    wireSeatIndex: compassSeatIndex,
+    label: getSeatRowLabel(seat),
+    hostActionKind: getSeatHostActionKind(room, seat, lobbySeatIndex),
+    wireSeatIndex: lobbySeatIndex,
   };
 }
 
@@ -150,8 +141,8 @@ export function buildLobbyRoomViewModel(options: {
   }
 
   const room = link.room;
-  const seatRows = room.seats.map((seat, compassSeatIndex) =>
-    buildSeatRowViewModel(room, seat, compassSeatIndex),
+  const seatRows = room.seats.map((seat, lobbySeatIndex) =>
+    buildSeatRowViewModel(room, seat, lobbySeatIndex),
   );
 
   return {
@@ -159,7 +150,6 @@ export function buildLobbyRoomViewModel(options: {
     roomId: room.roomId,
     rulesetDisplayName: getRulesetDisplayNameForRulesetId(room.rulesetId),
     phaseLine: room.gamePhase,
-    isReadyToStartBannerShown: room.isReadyToStart && room.gamePhase === MatchGamePhase.Waiting,
     seatRows,
     isReadyButtonShown: !isSelfReadyInLinkedRoom(room),
     isCancelReadyButtonShown: isSelfReadyInLinkedRoom(room),

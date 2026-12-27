@@ -116,8 +116,8 @@ describe('buildLobbyRoomViewModel', () => {
     }
     expect(viewModel.isStartHandButtonShown).toBe(true);
     expect(viewModel.seatRows[1]?.hostActionKind).toBe(LobbyRoomSeatHostActionKind.AddCpu);
-    expect(viewModel.seatRows[0]?.label).toBe('Chair 1: Host (ready) — you');
-    expect(viewModel.seatRows[1]?.label).toBe('Chair 2: empty');
+    expect(viewModel.seatRows[0]?.label).toBe('Host');
+    expect(viewModel.seatRows[1]?.label).toBe('');
   });
 
   it('shows pending screen while creating a room from lobby', () => {

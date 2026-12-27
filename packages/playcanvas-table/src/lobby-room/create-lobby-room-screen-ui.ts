@@ -748,19 +748,7 @@ export function createLobbyRoomScreenUi(
         SCREEN_UI_MUTED_TEXT_COLOR_HEX,
         700,
       );
-      if (viewModel.isReadyToStartBannerShown) {
-        roomBanner.enabled = true;
-        setTextEntityTexture(
-          roomBanner,
-          graphicsDevice,
-          'Everyone is ready — host can start the hand.',
-          ScreenLabelTextureStyle.Body,
-          SCREEN_UI_TEXT_COLOR_HEX,
-          600,
-        );
-      } else {
-        roomBanner.enabled = false;
-      }
+      roomBanner.enabled = false;
 
       for (let seatIndex = 0; seatIndex < seatRowLabels.length; seatIndex += 1) {
         const row = viewModel.seatRows[seatIndex];
@@ -772,10 +760,13 @@ export function createLobbyRoomScreenUi(
           continue;
         }
         labelEntity.enabled = true;
+        const lobbySeatNumber = row.wireSeatIndex + 1;
+        const seatLine =
+          row.label.length > 0 ? `${lobbySeatNumber}  ${row.label}` : `${lobbySeatNumber}`;
         setTextEntityTexture(
           labelEntity,
           graphicsDevice,
-          row.label,
+          seatLine,
           ScreenLabelTextureStyle.Body,
           SCREEN_UI_TEXT_COLOR_HEX,
           440,
