@@ -333,7 +333,7 @@ export function createLobbyRoomScreenUi(
   }
 
   const numpadButtons: ScreenButtonSlot[] = [];
-  const numpadLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clr', '0', 'Enter'];
+  const numpadLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', 'Enter'];
   for (let index = 0; index < numpadLayout.length; index += 1) {
     const digitLabel = numpadLayout[index]!;
     const button = createScreenButton(
@@ -545,7 +545,7 @@ export function createLobbyRoomScreenUi(
     const button = numpadButtons[index]!;
     const digitLabel = numpadLayout[index]!;
     button.onClick = () => {
-      if (digitLabel === 'Clr') {
+      if (digitLabel === 'Clear') {
         applyJoinRoomId(getJoinRoomIdAfterClear());
         return;
       }

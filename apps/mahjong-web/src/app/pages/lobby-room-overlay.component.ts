@@ -21,7 +21,7 @@ const LOBBY_NUMPAD_LABELS = [
   '7',
   '8',
   '9',
-  'Clr',
+  'Clear',
   '0',
   'Enter',
 ] as const;
@@ -56,7 +56,7 @@ export class LobbyRoomOverlayComponent {
       return;
     }
     const currentJoinRoomId = viewModel.joinRoomId;
-    if (label === 'Clr') {
+    if (label === 'Clear') {
       this.bridge.setJoinRoomId(getJoinRoomIdAfterClear());
       return;
     }
