@@ -1,4 +1,8 @@
 export {
+  createHomeBackdropScene,
+  type HomeBackdropSceneHandle,
+} from './create-home-backdrop-scene.js';
+export {
   createTableScene,
   type TableSceneHandle,
   type TableSceneOptions,
