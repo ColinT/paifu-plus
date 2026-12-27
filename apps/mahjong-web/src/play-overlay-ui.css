@@ -1,7 +1,7 @@
 @layer components {
   .play-ui-control {
     @apply box-border flex min-h-11 cursor-pointer items-center justify-center rounded-sm border-none px-4 text-lg font-semibold no-underline;
-    @apply bg-play-overlay-button text-play-overlay-foreground;
+    @apply bg-play-overlay-button !text-play-overlay-foreground;
     @apply hover:bg-play-overlay-button-hover disabled:cursor-default disabled:opacity-55;
   }
 

@@ -17,30 +17,6 @@
             <app-play-ui-link label="Sign in" hrefRoute="/login" />
           </div>
         }
-
-        @if (gameServer.isGameServerPingEnabled) {
-          <section
-            class="mt-2 grid gap-3 border-t border-play-overlay-muted/25 pt-5"
-            aria-labelledby="home-dev-heading"
-          >
-            <h2 id="home-dev-heading" class="m-0 text-base font-semibold">Game server (dev)</h2>
-            <p class="m-0 text-sm leading-relaxed text-play-overlay-muted">
-              Optional WebSocket ping to
-              <code class="font-mono text-sm">services/game-server</code> at
-              <code class="font-mono text-sm">ws://localhost:8080</code>. Start it with
-              <code class="font-mono text-sm">npm run dev:game-server</code>.
-            </p>
-            <app-play-ui-button label="Ping" (click)="gameServer.ping()" />
-            <p class="m-0 font-mono text-sm text-play-overlay-muted">
-              Status: {{ gameServer.status() }}
-            </p>
-            @if (gameServer.isLastServerMessageReceived()) {
-              <p class="m-0 font-mono text-sm text-play-overlay-muted">
-                Last event: {{ gameServer.lastServerMessageType() }}
-              </p>
-            }
-          </section>
-        }
       </app-play-ui-panel>
     </app-play-overlay-stage>
   </app-play-overlay-frame>
