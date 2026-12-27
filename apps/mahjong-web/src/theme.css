@@ -38,6 +38,32 @@
   --color-called-indicator: #49d6f2;
   --color-pass-icon: #f2f4f6;
 
+  /* PlayCanvas lobby / home HTML overlay — matches screen-ui-dimensions */
+  --color-play-overlay-background: #1a1f2e;
+  --color-play-overlay-panel: #252b3d;
+  --color-play-overlay-button: #3d4f7c;
+  --color-play-overlay-button-hover: #4a60a0;
+  --color-play-overlay-button-selected: #5c7fd6;
+  --color-play-overlay-foreground: #f2f4fa;
+  --color-play-overlay-muted: #a8b0c8;
+  --color-play-overlay-error: #f87171;
+  --color-play-overlay-field-border: #6b7fad;
+  --play-overlay-button-height: 44px;
+  --play-overlay-gap: 12px;
+  --play-overlay-panel-width-menu: 520px;
+  --play-overlay-panel-width-lobby: 920px;
+  --play-overlay-panel-height-lobby: 600px;
+  --play-overlay-panel-width-room: 820px;
+  --play-overlay-panel-height-room: 640px;
+  --play-overlay-panel-width-error: 620px;
+  --play-overlay-panel-height-error: 280px;
+  --play-overlay-ruleset-button-width: 300px;
+  --play-overlay-action-button-width: 220px;
+  --play-overlay-join-field-width: 220px;
+  --play-overlay-numpad-cell-width: 76px;
+  --play-overlay-numpad-cell-height: 48px;
+  --play-overlay-spinner-size: 56px;
+
   --radius-sm: 0.35rem;
   --radius-md: 0.4rem;
   --radius-lg: 0.5rem;

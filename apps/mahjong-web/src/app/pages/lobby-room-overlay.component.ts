@@ -10,6 +10,13 @@ import {
 } from '@paifu/playcanvas-table';
 import { GameLobbyRoomBridge } from '../core/game-lobby-room-bridge.js';
 import { getLobbySeatHostActionLabel } from '../core/get-lobby-seat-host-action-label.js';
+import { PlayOverlayFrameComponent } from '../ui/play-overlay-frame.component.js';
+import { PlayOverlayPendingComponent } from '../ui/play-overlay-pending.component.js';
+import { PlayOverlayStageComponent } from '../ui/play-overlay-stage.component.js';
+import { PlayUiButtonLayout } from '../ui/play-ui-button-layout.js';
+import { PlayUiButtonComponent } from '../ui/play-ui-button.component.js';
+import { PlayUiPanelLayout } from '../ui/play-ui-panel-layout.js';
+import { PlayUiPanelComponent } from '../ui/play-ui-panel.component.js';
 
 const LOBBY_NUMPAD_LABELS = [
   '1',
@@ -27,6 +34,13 @@ const LOBBY_NUMPAD_LABELS = [
 ] as const;
 
 @Component({
+  imports: [
+    PlayOverlayFrameComponent,
+    PlayOverlayPendingComponent,
+    PlayOverlayStageComponent,
+    PlayUiButtonComponent,
+    PlayUiPanelComponent,
+  ],
   selector: 'app-lobby-room-overlay',
   templateUrl: './lobby-room-overlay.component.html',
   styleUrl: './lobby-room-overlay.component.scss',
@@ -40,6 +54,8 @@ export class LobbyRoomOverlayComponent {
   protected readonly numpadLabels = LOBBY_NUMPAD_LABELS;
   protected readonly getLobbySeatHostActionLabel = getLobbySeatHostActionLabel;
   protected readonly getLobbyRoomPendingStatusLabel = getLobbyRoomPendingStatusLabel;
+  protected readonly playUiButtonLayout = PlayUiButtonLayout;
+  protected readonly playUiPanelLayout = PlayUiPanelLayout;
 
   protected readonly joinRoomInputPlaceholder = 'Room number';
   protected readonly joinRoomIdMaxLength = 5;

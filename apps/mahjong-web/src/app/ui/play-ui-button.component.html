@@ -1,0 +1,24 @@
+@if (hrefRoute(); as route) {
+  <a
+    class="play-ui-button"
+    [class.play-ui-button-selected]="isSelected()"
+    [class.play-ui-button-full-width]="layout() === playUiButtonLayout.FullWidth"
+    [class.play-ui-button-action]="layout() === playUiButtonLayout.Action"
+    [class.play-ui-button-numpad]="layout() === playUiButtonLayout.Numpad"
+    [routerLink]="route"
+  >
+    <ng-content />
+  </a>
+} @else {
+  <button
+    type="button"
+    class="play-ui-button"
+    [class.play-ui-button-selected]="isSelected()"
+    [class.play-ui-button-full-width]="layout() === playUiButtonLayout.FullWidth"
+    [class.play-ui-button-action]="layout() === playUiButtonLayout.Action"
+    [class.play-ui-button-numpad]="layout() === playUiButtonLayout.Numpad"
+    [disabled]="isDisabled()"
+  >
+    <ng-content />
+  </button>
+}

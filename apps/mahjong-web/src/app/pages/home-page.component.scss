@@ -1,74 +1,3 @@
-$lobby-bg: #1a1f2e;
-$lobby-panel: #252b3d;
-$lobby-button: #3d4f7c;
-$lobby-button-hover: #4a60a0;
-$lobby-text: #f2f4fa;
-$lobby-muted: #a8b0c8;
-
-$button-height: 44px;
-$button-gap: 12px;
-$home-panel-width: 520px;
-
-:host {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-}
-
-.home-play-canvas-shell {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: $lobby-bg;
-}
-
-.home-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.home-overlay {
-  box-sizing: border-box;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: auto;
-  padding: 1.5rem;
-  background: $lobby-bg;
-  color: $lobby-text;
-  font-family: system-ui, 'Segoe UI', sans-serif;
-  pointer-events: none;
-}
-
-.home-menu-stage {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 100%;
-  pointer-events: auto;
-}
-
-.home-ui-panel {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  width: min($home-panel-width, 100%);
-  padding: 2.5rem 2.75rem 2rem;
-  border-radius: 0.35rem;
-  background: $lobby-panel;
-}
-
 .home-title {
   margin: 0;
   font-size: 1.75rem;
@@ -78,7 +7,7 @@ $home-panel-width: 520px;
 
 .home-lead {
   margin: 0;
-  color: $lobby-muted;
+  color: var(--color-play-overlay-muted);
   font-size: 1.125rem;
   text-align: center;
 }
@@ -86,28 +15,7 @@ $home-panel-width: 520px;
 .home-actions {
   display: flex;
   flex-direction: column;
-  gap: $button-gap;
-}
-
-.home-ui-button {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: $button-height;
-  padding: 0 1rem;
-  border: none;
-  border-radius: 0.35rem;
-  background: $lobby-button;
-  color: $lobby-text;
-  font-size: 1.125rem;
-  font-weight: 650;
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover {
-    background: $lobby-button-hover;
-  }
+  gap: var(--play-overlay-gap);
 }
 
 .home-dev-panel {
@@ -126,7 +34,7 @@ $home-panel-width: 520px;
 
 .home-dev-copy {
   margin: 0;
-  color: $lobby-muted;
+  color: var(--color-play-overlay-muted);
   font-size: 0.9rem;
   line-height: 1.45;
 
@@ -138,7 +46,7 @@ $home-panel-width: 520px;
 
 .home-dev-status {
   margin: 0;
-  color: $lobby-muted;
+  color: var(--color-play-overlay-muted);
   font-family: var(--font-mono);
   font-size: 0.85rem;
 }

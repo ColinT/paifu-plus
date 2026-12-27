@@ -1,0 +1,9 @@
+<div
+  class="play-ui-panel"
+  [class.play-ui-panel-menu]="layout() === playUiPanelLayout.Menu"
+  [class.play-ui-panel-lobby]="layout() === playUiPanelLayout.Lobby"
+  [class.play-ui-panel-room]="layout() === playUiPanelLayout.Room"
+  [class.play-ui-panel-error]="layout() === playUiPanelLayout.Error"
+>
+  <ng-content />
+</div>

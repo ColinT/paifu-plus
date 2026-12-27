@@ -1,18 +1,18 @@
-<div class="home-play-canvas-shell">
-  <canvas #homeCanvas class="home-canvas" aria-hidden="true"></canvas>
-  <section class="home-overlay">
-    <div class="home-menu-stage">
-      <div class="home-ui-panel">
+<app-play-canvas-shell>
+  <canvas #homeCanvas aria-hidden="true"></canvas>
+  <app-play-overlay-frame playOverlay [isCanvasInteractionPassthrough]="true">
+    <app-play-overlay-stage>
+      <app-play-ui-panel>
         <h1 class="home-title">Paifu+</h1>
         @if (authentication.user()) {
           <p class="home-lead">Signed in.</p>
           <div class="home-actions">
-            <a class="home-ui-button" routerLink="/lobby">Open lobby</a>
+            <app-play-ui-button [hrefRoute]="'/lobby'">Open lobby</app-play-ui-button>
           </div>
         } @else {
           <p class="home-lead">Sign in with Twitch to play.</p>
           <div class="home-actions">
-            <a class="home-ui-button" routerLink="/login">Sign in</a>
+            <app-play-ui-button [hrefRoute]="'/login'">Sign in</app-play-ui-button>
           </div>
         }
 
@@ -23,14 +23,14 @@
               Optional WebSocket ping to <code>services/game-server</code> at
               <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
             </p>
-            <button type="button" class="home-ui-button" (click)="gameServer.ping()">Ping</button>
+            <app-play-ui-button (click)="gameServer.ping()">Ping</app-play-ui-button>
             <p class="home-dev-status">Status: {{ gameServer.status() }}</p>
             @if (gameServer.isLastServerMessageReceived()) {
               <p class="home-dev-status">Last event: {{ gameServer.lastServerMessageType() }}</p>
             }
           </section>
         }
-      </div>
-    </div>
-  </section>
-</div>
+      </app-play-ui-panel>
+    </app-play-overlay-stage>
+  </app-play-overlay-frame>
+</app-play-canvas-shell>
