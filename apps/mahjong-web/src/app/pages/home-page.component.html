@@ -7,12 +7,12 @@
         @if (authentication.user()) {
           <p class="home-lead">Signed in.</p>
           <div class="home-actions">
-            <app-play-ui-button [hrefRoute]="'/lobby'">Open lobby</app-play-ui-button>
+            <app-play-ui-button label="Open lobby" [hrefRoute]="'/lobby'" />
           </div>
         } @else {
           <p class="home-lead">Sign in with Twitch to play.</p>
           <div class="home-actions">
-            <app-play-ui-button [hrefRoute]="'/login'">Sign in</app-play-ui-button>
+            <app-play-ui-button label="Sign in" [hrefRoute]="'/login'" />
           </div>
         }
 
@@ -23,7 +23,7 @@
               Optional WebSocket ping to <code>services/game-server</code> at
               <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
             </p>
-            <app-play-ui-button (click)="gameServer.ping()">Ping</app-play-ui-button>
+            <app-play-ui-button label="Ping" (click)="gameServer.ping()" />
             <p class="home-dev-status">Status: {{ gameServer.status() }}</p>
             @if (gameServer.isLastServerMessageReceived()) {
               <p class="home-dev-status">Last event: {{ gameServer.lastServerMessageType() }}</p>

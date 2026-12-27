@@ -7,7 +7,7 @@
     [class.play-ui-button-numpad]="layout() === playUiButtonLayout.Numpad"
     [routerLink]="route"
   >
-    <ng-content />
+    {{ label() }}
   </a>
 } @else {
   <button
@@ -19,6 +19,6 @@
     [class.play-ui-button-numpad]="layout() === playUiButtonLayout.Numpad"
     [disabled]="isDisabled()"
   >
-    <ng-content />
+    {{ label() }}
   </button>
 }

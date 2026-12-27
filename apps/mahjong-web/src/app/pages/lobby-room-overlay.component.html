@@ -7,11 +7,10 @@
         {{ getLobbyRoomPendingStatusLabel(model.pendingAction, model.roomId) }}
       </p>
       <app-play-ui-button
+        label="Cancel"
         [layout]="playUiButtonLayout.Action"
         (click)="bridge.cancelPendingRoomLink()"
-      >
-        Cancel
-      </app-play-ui-button>
+      />
     </app-play-overlay-pending>
   } @else {
     <app-play-overlay-stage>
@@ -28,12 +27,11 @@
                   <div class="lobby-ruleset-list">
                     @for (option of model.rulesetOptions; track option.rulesetWireId) {
                       <app-play-ui-button
+                        [label]="option.displayName"
                         [layout]="playUiButtonLayout.FullWidth"
                         [isSelected]="option.isSelected"
                         (click)="onRulesetTap(option.rulesetWireId)"
-                      >
-                        {{ option.displayName }}
-                      </app-play-ui-button>
+                      />
                     }
                   </div>
                 </section>
@@ -54,13 +52,12 @@
                     (input)="onJoinFieldInput($any($event.target).value)"
                   />
                   <div class="lobby-numpad" role="group" aria-label="Room number keypad">
-                    @for (label of numpadLabels; track label) {
+                    @for (numpadLabel of numpadLabels; track numpadLabel) {
                       <app-play-ui-button
+                        [label]="numpadLabel"
                         [layout]="playUiButtonLayout.Numpad"
-                        (click)="onNumpadTap(label)"
-                      >
-                        {{ label }}
-                      </app-play-ui-button>
+                        (click)="onNumpadTap(numpadLabel)"
+                      />
                     }
                   </div>
                 </section>
@@ -85,11 +82,10 @@
                     <span class="lobby-seat-label">{{ row.label }}</span>
                     @if (getLobbySeatHostActionLabel(row.hostActionKind); as actionLabel) {
                       <app-play-ui-button
+                        [label]="actionLabel"
                         [layout]="playUiButtonLayout.Action"
                         (click)="onSeatHostAction(row.wireSeatIndex, row.hostActionKind)"
-                      >
-                        {{ actionLabel }}
-                      </app-play-ui-button>
+                      />
                     }
                   </li>
                 }
@@ -97,35 +93,31 @@
               <div class="lobby-room-actions">
                 @if (model.isReadyButtonShown) {
                   <app-play-ui-button
+                    label="Ready"
                     [layout]="playUiButtonLayout.Action"
                     (click)="bridge.onReady()"
-                  >
-                    Ready
-                  </app-play-ui-button>
+                  />
                 }
                 @if (model.isCancelReadyButtonShown) {
                   <app-play-ui-button
+                    label="Cancel ready"
                     [layout]="playUiButtonLayout.Action"
                     (click)="bridge.onCancelReady()"
-                  >
-                    Cancel ready
-                  </app-play-ui-button>
+                  />
                 }
                 @if (model.isStartHandButtonShown) {
                   <app-play-ui-button
+                    label="Start hand"
                     [layout]="playUiButtonLayout.Action"
                     (click)="bridge.onStartMatch()"
-                  >
-                    Start hand
-                  </app-play-ui-button>
+                  />
                 }
                 @if (model.isLeaveRoomButtonShown) {
                   <app-play-ui-button
+                    label="Leave room"
                     [layout]="playUiButtonLayout.Action"
                     (click)="bridge.onLeaveRoom()"
-                  >
-                    Leave room
-                  </app-play-ui-button>
+                  />
                 }
               </div>
             </app-play-ui-panel>
@@ -135,9 +127,7 @@
               <p class="lobby-form-error lobby-room-error-message" role="alert">
                 {{ model.message }}
               </p>
-              <app-play-ui-button (click)="bridge.navigateLobby()"
-                >Back to lobby</app-play-ui-button
-              >
+              <app-play-ui-button label="Back to lobby" (click)="bridge.navigateLobby()" />
             </app-play-ui-panel>
           }
         }

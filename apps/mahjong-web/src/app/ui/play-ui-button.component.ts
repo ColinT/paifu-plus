@@ -9,6 +9,7 @@ import { PlayUiButtonLayout } from './play-ui-button-layout.js';
   styleUrl: './play-ui-button.component.scss',
 })
 export class PlayUiButtonComponent {
+  readonly label = input.required<string>();
   readonly hrefRoute = input<string | undefined>(undefined);
   readonly isSelected = input(false, { transform: booleanAttribute });
   readonly isDisabled = input(false, { transform: booleanAttribute });
