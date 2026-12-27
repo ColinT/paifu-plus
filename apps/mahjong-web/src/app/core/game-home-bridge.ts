@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { createHomeBackdropScene, type HomeBackdropSceneHandle } from '@paifu/playcanvas-table';
 
-/** Mounts the home PlayCanvas table backdrop behind the HTML overlay. */
+/** Mounts the home PlayCanvas solid menu backdrop behind the HTML overlay. */
 @Injectable()
 export class GameHomeBridge {
   private readonly destroyRef = inject(DestroyRef);
