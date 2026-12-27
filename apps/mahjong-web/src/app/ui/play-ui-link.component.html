@@ -1,0 +1,9 @@
+<a
+  class="play-ui-control"
+  [class.play-ui-control-full-width]="layout() === playUiControlLayout.FullWidth"
+  [class.play-ui-control-action]="layout() === playUiControlLayout.Action"
+  [class.play-ui-control-numpad]="layout() === playUiControlLayout.Numpad"
+  [routerLink]="hrefRoute()"
+>
+  {{ label() }}
+</a>

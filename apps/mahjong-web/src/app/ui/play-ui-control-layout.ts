@@ -1,4 +1,4 @@
-export enum PlayUiButtonLayout {
+export enum PlayUiControlLayout {
   Default = 'default',
   FullWidth = 'full_width',
   Action = 'action',

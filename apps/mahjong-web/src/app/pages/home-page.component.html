@@ -7,12 +7,12 @@
         @if (authentication.user()) {
           <p class="home-lead">Signed in.</p>
           <div class="home-actions">
-            <app-play-ui-button label="Open lobby" [hrefRoute]="'/lobby'" />
+            <app-play-ui-link label="Open lobby" hrefRoute="/lobby" />
           </div>
         } @else {
           <p class="home-lead">Sign in with Twitch to play.</p>
           <div class="home-actions">
-            <app-play-ui-button label="Sign in" [hrefRoute]="'/login'" />
+            <app-play-ui-link label="Sign in" hrefRoute="/login" />
           </div>
         }
 

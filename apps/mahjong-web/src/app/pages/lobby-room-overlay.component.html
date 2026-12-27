@@ -8,7 +8,7 @@
       </p>
       <app-play-ui-button
         label="Cancel"
-        [layout]="playUiButtonLayout.Action"
+        [layout]="playUiControlLayout.Action"
         (click)="bridge.cancelPendingRoomLink()"
       />
     </app-play-overlay-pending>
@@ -28,7 +28,7 @@
                     @for (option of model.rulesetOptions; track option.rulesetWireId) {
                       <app-play-ui-button
                         [label]="option.displayName"
-                        [layout]="playUiButtonLayout.FullWidth"
+                        [layout]="playUiControlLayout.FullWidth"
                         [isSelected]="option.isSelected"
                         (click)="onRulesetTap(option.rulesetWireId)"
                       />
@@ -55,7 +55,7 @@
                     @for (numpadLabel of numpadLabels; track numpadLabel) {
                       <app-play-ui-button
                         [label]="numpadLabel"
-                        [layout]="playUiButtonLayout.Numpad"
+                        [layout]="playUiControlLayout.Numpad"
                         (click)="onNumpadTap(numpadLabel)"
                       />
                     }
@@ -83,7 +83,7 @@
                     @if (getLobbySeatHostActionLabel(row.hostActionKind); as actionLabel) {
                       <app-play-ui-button
                         [label]="actionLabel"
-                        [layout]="playUiButtonLayout.Action"
+                        [layout]="playUiControlLayout.Action"
                         (click)="onSeatHostAction(row.wireSeatIndex, row.hostActionKind)"
                       />
                     }
@@ -94,28 +94,28 @@
                 @if (model.isReadyButtonShown) {
                   <app-play-ui-button
                     label="Ready"
-                    [layout]="playUiButtonLayout.Action"
+                    [layout]="playUiControlLayout.Action"
                     (click)="bridge.onReady()"
                   />
                 }
                 @if (model.isCancelReadyButtonShown) {
                   <app-play-ui-button
                     label="Cancel ready"
-                    [layout]="playUiButtonLayout.Action"
+                    [layout]="playUiControlLayout.Action"
                     (click)="bridge.onCancelReady()"
                   />
                 }
                 @if (model.isStartHandButtonShown) {
                   <app-play-ui-button
                     label="Start hand"
-                    [layout]="playUiButtonLayout.Action"
+                    [layout]="playUiControlLayout.Action"
                     (click)="bridge.onStartMatch()"
                   />
                 }
                 @if (model.isLeaveRoomButtonShown) {
                   <app-play-ui-button
                     label="Leave room"
-                    [layout]="playUiButtonLayout.Action"
+                    [layout]="playUiControlLayout.Action"
                     (click)="bridge.onLeaveRoom()"
                   />
                 }

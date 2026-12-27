@@ -6,6 +6,7 @@ import { PlayCanvasShellComponent } from '../ui/play-canvas-shell.component.js';
 import { PlayOverlayFrameComponent } from '../ui/play-overlay-frame.component.js';
 import { PlayOverlayStageComponent } from '../ui/play-overlay-stage.component.js';
 import { PlayUiButtonComponent } from '../ui/play-ui-button.component.js';
+import { PlayUiLinkComponent } from '../ui/play-ui-link.component.js';
 import { PlayUiPanelComponent } from '../ui/play-ui-panel.component.js';
 
 @Component({
@@ -14,6 +15,7 @@ import { PlayUiPanelComponent } from '../ui/play-ui-panel.component.js';
     PlayOverlayFrameComponent,
     PlayOverlayStageComponent,
     PlayUiButtonComponent,
+    PlayUiLinkComponent,
     PlayUiPanelComponent,
   ],
   providers: [GameHomeBridge],

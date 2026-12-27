@@ -1,24 +1,11 @@
-@if (hrefRoute(); as route) {
-  <a
-    class="play-ui-button"
-    [class.play-ui-button-selected]="isSelected()"
-    [class.play-ui-button-full-width]="layout() === playUiButtonLayout.FullWidth"
-    [class.play-ui-button-action]="layout() === playUiButtonLayout.Action"
-    [class.play-ui-button-numpad]="layout() === playUiButtonLayout.Numpad"
-    [routerLink]="route"
-  >
-    {{ label() }}
-  </a>
-} @else {
-  <button
-    type="button"
-    class="play-ui-button"
-    [class.play-ui-button-selected]="isSelected()"
-    [class.play-ui-button-full-width]="layout() === playUiButtonLayout.FullWidth"
-    [class.play-ui-button-action]="layout() === playUiButtonLayout.Action"
-    [class.play-ui-button-numpad]="layout() === playUiButtonLayout.Numpad"
-    [disabled]="isDisabled()"
-  >
-    {{ label() }}
-  </button>
-}
+<button
+  type="button"
+  class="play-ui-control"
+  [class.play-ui-control-selected]="isSelected()"
+  [class.play-ui-control-full-width]="layout() === playUiControlLayout.FullWidth"
+  [class.play-ui-control-action]="layout() === playUiControlLayout.Action"
+  [class.play-ui-control-numpad]="layout() === playUiControlLayout.Numpad"
+  [disabled]="isDisabled()"
+>
+  {{ label() }}
+</button>
