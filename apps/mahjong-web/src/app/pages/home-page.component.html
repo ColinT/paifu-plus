@@ -3,30 +3,41 @@
   <app-play-overlay-frame playOverlay [isCanvasInteractionPassthrough]="true">
     <app-play-overlay-stage>
       <app-play-ui-panel>
-        <h1 class="home-title">Paifu+</h1>
+        <h1 class="m-0 text-center text-3xl font-semibold">Paifu+</h1>
         @if (authentication.user()) {
-          <p class="home-lead">Signed in.</p>
-          <div class="home-actions">
+          <p class="m-0 text-center text-lg text-play-overlay-muted">Signed in.</p>
+          <div class="flex flex-col gap-3">
             <app-play-ui-link label="Open lobby" hrefRoute="/lobby" />
           </div>
         } @else {
-          <p class="home-lead">Sign in with Twitch to play.</p>
-          <div class="home-actions">
+          <p class="m-0 text-center text-lg text-play-overlay-muted">
+            Sign in with Twitch to play.
+          </p>
+          <div class="flex flex-col gap-3">
             <app-play-ui-link label="Sign in" hrefRoute="/login" />
           </div>
         }
 
         @if (gameServer.isGameServerPingEnabled) {
-          <section class="home-dev-panel" aria-labelledby="home-dev-heading">
-            <h2 id="home-dev-heading" class="home-dev-heading">Game server (dev)</h2>
-            <p class="home-dev-copy">
-              Optional WebSocket ping to <code>services/game-server</code> at
-              <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
+          <section
+            class="mt-2 grid gap-3 border-t border-play-overlay-muted/25 pt-5"
+            aria-labelledby="home-dev-heading"
+          >
+            <h2 id="home-dev-heading" class="m-0 text-base font-semibold">Game server (dev)</h2>
+            <p class="m-0 text-sm leading-relaxed text-play-overlay-muted">
+              Optional WebSocket ping to
+              <code class="font-mono text-sm">services/game-server</code> at
+              <code class="font-mono text-sm">ws://localhost:8080</code>. Start it with
+              <code class="font-mono text-sm">npm run dev:game-server</code>.
             </p>
             <app-play-ui-button label="Ping" (click)="gameServer.ping()" />
-            <p class="home-dev-status">Status: {{ gameServer.status() }}</p>
+            <p class="m-0 font-mono text-sm text-play-overlay-muted">
+              Status: {{ gameServer.status() }}
+            </p>
             @if (gameServer.isLastServerMessageReceived()) {
-              <p class="home-dev-status">Last event: {{ gameServer.lastServerMessageType() }}</p>
+              <p class="m-0 font-mono text-sm text-play-overlay-muted">
+                Last event: {{ gameServer.lastServerMessageType() }}
+              </p>
             }
           </section>
         }

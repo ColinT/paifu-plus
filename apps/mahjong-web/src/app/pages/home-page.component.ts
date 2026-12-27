@@ -20,7 +20,6 @@ import { PlayUiPanelComponent } from '../ui/play-ui-panel.component.js';
   ],
   providers: [GameHomeBridge],
   selector: 'app-home',
-  styleUrl: './home-page.component.scss',
   templateUrl: './home-page.component.html',
 })
 export class HomePageComponent implements AfterViewInit {

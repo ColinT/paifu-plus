@@ -13,10 +13,10 @@ import { getLobbySeatHostActionLabel } from '../core/get-lobby-seat-host-action-
 import { PlayOverlayFrameComponent } from '../ui/play-overlay-frame.component.js';
 import { PlayOverlayPendingComponent } from '../ui/play-overlay-pending.component.js';
 import { PlayOverlayStageComponent } from '../ui/play-overlay-stage.component.js';
-import { PlayUiControlLayout } from '../ui/play-ui-control-layout.js';
 import { PlayUiButtonComponent } from '../ui/play-ui-button.component.js';
-import { PlayUiPanelLayout } from '../ui/play-ui-panel-layout.js';
+import { PlayUiControlLayout } from '../ui/play-ui-control-layout.js';
 import { PlayUiPanelComponent } from '../ui/play-ui-panel.component.js';
+import { PlayUiPanelLayout } from '../ui/play-ui-panel-layout.js';
 
 const LOBBY_NUMPAD_LABELS = [
   '1',
@@ -34,6 +34,9 @@ const LOBBY_NUMPAD_LABELS = [
 ] as const;
 
 @Component({
+  host: {
+    class: 'absolute inset-0 z-[1]',
+  },
   imports: [
     PlayOverlayFrameComponent,
     PlayOverlayPendingComponent,
@@ -43,7 +46,6 @@ const LOBBY_NUMPAD_LABELS = [
   ],
   selector: 'app-lobby-room-overlay',
   templateUrl: './lobby-room-overlay.component.html',
-  styleUrl: './lobby-room-overlay.component.scss',
 })
 export class LobbyRoomOverlayComponent {
   protected readonly bridge = inject(GameLobbyRoomBridge);

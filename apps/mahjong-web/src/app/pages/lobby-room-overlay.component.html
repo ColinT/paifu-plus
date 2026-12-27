@@ -3,7 +3,7 @@
 <app-play-overlay-frame>
   @if (model.kind === lobbyRoomScreenKind.Pending) {
     <app-play-overlay-pending>
-      <p class="lobby-pending-status">
+      <p class="m-0 text-xl font-medium">
         {{ getLobbyRoomPendingStatusLabel(model.pendingAction, model.roomId) }}
       </p>
       <app-play-ui-button
@@ -14,17 +14,19 @@
     </app-play-overlay-pending>
   } @else {
     <app-play-overlay-stage>
-      <div class="lobby-room-stage">
+      <div class="flex w-full flex-1 items-center justify-center">
         @switch (model.kind) {
           @case (lobbyRoomScreenKind.Lobby) {
             <app-play-ui-panel [layout]="playUiPanelLayout.Lobby">
-              <div class="lobby-lobby-columns">
+              <div class="flex flex-col gap-8 lg:flex-row lg:justify-center lg:gap-14">
                 <section
-                  class="lobby-column lobby-column-create"
+                  class="flex w-full min-w-0 flex-col gap-3 lg:w-72"
                   aria-labelledby="lobby-create-heading"
                 >
-                  <h2 id="lobby-create-heading" class="lobby-column-heading">Create room</h2>
-                  <div class="lobby-ruleset-list">
+                  <h2 id="lobby-create-heading" class="m-0 text-center text-3xl font-semibold">
+                    Create room
+                  </h2>
+                  <div class="flex flex-col gap-3">
                     @for (option of model.rulesetOptions; track option.rulesetWireId) {
                       <app-play-ui-button
                         [label]="option.displayName"
@@ -36,12 +38,14 @@
                   </div>
                 </section>
                 <section
-                  class="lobby-column lobby-column-join"
+                  class="flex w-full min-w-0 flex-col items-center gap-3 lg:w-auto"
                   aria-labelledby="lobby-join-heading"
                 >
-                  <h2 id="lobby-join-heading" class="lobby-column-heading">Join room</h2>
+                  <h2 id="lobby-join-heading" class="m-0 text-center text-3xl font-semibold">
+                    Join room
+                  </h2>
                   <input
-                    class="lobby-join-field"
+                    class="box-border h-11 w-full max-w-56 rounded-sm border border-play-overlay-field-border bg-black/25 px-3 text-center text-lg font-medium text-play-overlay-foreground placeholder:text-play-overlay-muted focus:outline-2 focus:outline-offset-1 focus:outline-play-overlay-button-selected"
                     type="text"
                     inputmode="numeric"
                     pattern="[0-9]*"
@@ -51,7 +55,11 @@
                     [value]="model.joinRoomId"
                     (input)="onJoinFieldInput($any($event.target).value)"
                   />
-                  <div class="lobby-numpad" role="group" aria-label="Room number keypad">
+                  <div
+                    class="grid w-full max-w-xs grid-cols-3 gap-x-3 gap-y-2 justify-items-center sm:max-w-none"
+                    role="group"
+                    aria-label="Room number keypad"
+                  >
                     @for (numpadLabel of numpadLabels; track numpadLabel) {
                       <app-play-ui-button
                         [label]="numpadLabel"
@@ -63,23 +71,34 @@
                 </section>
               </div>
               @if (model.formStatus.kind === lobbyRoomFormStatusKind.Error) {
-                <p class="lobby-form-error" role="alert">{{ model.formStatus.message }}</p>
+                <p
+                  class="m-5 mb-0 text-center text-xl font-medium text-play-overlay-error"
+                  role="alert"
+                >
+                  {{ model.formStatus.message }}
+                </p>
               }
             </app-play-ui-panel>
           }
           @case (lobbyRoomScreenKind.Room) {
             <app-play-ui-panel [layout]="playUiPanelLayout.Room">
-              <header class="lobby-room-header">
-                <h2 class="lobby-room-title">Room {{ model.roomId }}</h2>
-                <p class="lobby-room-subtitle">
+              <header class="text-center">
+                <h2 class="m-0 text-3xl font-semibold">Room {{ model.roomId }}</h2>
+                <p class="mt-1.5 mb-0 text-xl font-medium text-play-overlay-muted">
                   {{ model.rulesetDisplayName }} · {{ model.phaseLine }}
                 </p>
               </header>
-              <ul class="lobby-seat-list">
+              <ul class="m-2 mb-0 list-none p-0">
                 @for (row of model.seatRows; track row.wireSeatIndex) {
-                  <li class="lobby-seat-row">
-                    <span class="lobby-seat-index">{{ row.wireSeatIndex + 1 }}</span>
-                    <span class="lobby-seat-label">{{ row.label }}</span>
+                  <li
+                    class="flex min-h-14 flex-col gap-2 py-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                  >
+                    <div class="flex min-w-0 flex-1 items-center gap-4">
+                      <span class="w-7 shrink-0 text-right text-lg tabular-nums opacity-65">{{
+                        row.wireSeatIndex + 1
+                      }}</span>
+                      <span class="min-w-0 flex-1 text-lg">{{ row.label }}</span>
+                    </div>
                     @if (getLobbySeatHostActionLabel(row.hostActionKind); as actionLabel) {
                       <app-play-ui-button
                         [label]="actionLabel"
@@ -90,7 +109,7 @@
                   </li>
                 }
               </ul>
-              <div class="lobby-room-actions">
+              <div class="mt-auto flex flex-wrap justify-center gap-3 pt-6">
                 @if (model.isReadyButtonShown) {
                   <app-play-ui-button
                     label="Ready"
@@ -124,7 +143,7 @@
           }
           @case (lobbyRoomScreenKind.RoomError) {
             <app-play-ui-panel [layout]="playUiPanelLayout.Error">
-              <p class="lobby-form-error lobby-room-error-message" role="alert">
+              <p class="m-0 text-center text-xl font-medium text-play-overlay-error" role="alert">
                 {{ model.message }}
               </p>
               <app-play-ui-button label="Back to lobby" (click)="bridge.navigateLobby()" />

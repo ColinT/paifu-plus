@@ -1,4 +1,11 @@
-<div class="play-overlay-pending" role="status" aria-live="polite">
-  <div class="play-overlay-pending-spinner" aria-hidden="true"></div>
+<div
+  class="flex h-full w-full flex-col items-center justify-center gap-5 bg-play-overlay-background"
+  role="status"
+  aria-live="polite"
+>
+  <div
+    class="size-14 animate-spin rounded-full border-4 border-white/15 border-t-play-overlay-foreground"
+    aria-hidden="true"
+  ></div>
   <ng-content />
 </div>

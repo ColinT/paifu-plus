@@ -1,10 +1,7 @@
 <button
   type="button"
-  class="play-ui-control"
+  [class]="'play-ui-control ' + getPlayUiControlLayoutClassNames(layout())"
   [class.play-ui-control-selected]="isSelected()"
-  [class.play-ui-control-full-width]="layout() === playUiControlLayout.FullWidth"
-  [class.play-ui-control-action]="layout() === playUiControlLayout.Action"
-  [class.play-ui-control-numpad]="layout() === playUiControlLayout.Numpad"
   [disabled]="isDisabled()"
 >
   {{ label() }}
