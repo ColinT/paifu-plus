@@ -10,11 +10,11 @@ body {
   line-height: 1.45;
 }
 
-a {
+a:not(.play-ui-control) {
   color: var(--color-link);
 }
 
-button {
+button:not(.play-ui-control) {
   font: inherit;
   cursor: pointer;
   border: 1px solid var(--color-border-subtle);
@@ -23,7 +23,7 @@ button {
   padding: 0.4rem 0.75rem;
 }
 
-button:hover {
+button:not(.play-ui-control):hover {
   background: var(--color-surface-hover);
 }
 

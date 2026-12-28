@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { take } from 'rxjs';
 import {
   Auth as FirebaseAuthentication,
   type User,
@@ -26,6 +27,8 @@ export class AuthenticationService {
   private readonly providersById: Map<AuthenticationProviderId, AuthenticationProvider>;
 
   readonly isConfigured = isFirebaseConfigured && Boolean(this.firebaseAuthentication);
+  /** False until Firebase emits the initial auth session (avoids treating loading as signed out). */
+  readonly isAuthSessionReady = signal(!this.firebaseAuthentication);
   readonly signInPhase = signal(SignInPhase.Idle);
   readonly isSignInBusy = computed(() => this.signInPhase() !== SignInPhase.Idle);
   readonly error = signal<string | null>(null);
@@ -40,6 +43,14 @@ export class AuthenticationService {
       inject(GoogleAuthenticationProvider),
     ];
     this.providersById = new Map(configuredProviders.map((provider) => [provider.id, provider]));
+
+    if (this.firebaseAuthentication) {
+      user(this.firebaseAuthentication)
+        .pipe(take(1))
+        .subscribe(() => {
+          this.isAuthSessionReady.set(true);
+        });
+    }
   }
 
   beginSignIn(providerId: AuthenticationProviderId): void {

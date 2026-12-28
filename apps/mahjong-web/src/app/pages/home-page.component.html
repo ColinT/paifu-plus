@@ -1,36 +1,36 @@
-<div class="home-play-canvas-shell">
-  <canvas #homeCanvas class="home-canvas" aria-hidden="true"></canvas>
-  <section class="home-overlay">
-    <div class="home-menu-stage">
-      <div class="home-ui-panel">
-        <h1 class="home-title">Paifu+</h1>
-        @if (authentication.user()) {
-          <p class="home-lead">Signed in.</p>
-          <div class="home-actions">
-            <a class="home-ui-button" routerLink="/lobby">Open lobby</a>
+<app-play-canvas-shell>
+  <canvas #homeCanvas aria-hidden="true"></canvas>
+  <app-play-overlay-frame playOverlay [isCanvasInteractionPassthrough]="true">
+    <app-play-overlay-stage>
+      <app-play-ui-panel>
+        <h1 class="m-0 text-center text-3xl font-semibold">Paifu+</h1>
+        @if (!authentication.isAuthSessionReady()) {
+          <div
+            class="flex flex-col items-center gap-4 py-2"
+            role="status"
+            aria-live="polite"
+            aria-label="Checking sign-in"
+          >
+            <div
+              class="size-14 animate-spin rounded-full border-4 border-white/15 border-t-play-overlay-foreground"
+              aria-hidden="true"
+            ></div>
+            <p class="m-0 text-center text-lg text-play-overlay-muted">Checking sign-in…</p>
+          </div>
+        } @else if (authentication.user()) {
+          <p class="m-0 text-center text-lg text-play-overlay-muted">Signed in.</p>
+          <div class="flex flex-col gap-3">
+            <app-play-ui-link label="Open lobby" hrefRoute="/lobby" />
           </div>
         } @else {
-          <p class="home-lead">Sign in with Twitch to play.</p>
-          <div class="home-actions">
-            <a class="home-ui-button" routerLink="/login">Sign in</a>
+          <p class="m-0 text-center text-lg text-play-overlay-muted">
+            Sign in with Twitch to play.
+          </p>
+          <div class="flex flex-col gap-3">
+            <app-play-ui-link label="Sign in" hrefRoute="/login" />
           </div>
         }
-
-        @if (gameServer.isGameServerPingEnabled) {
-          <section class="home-dev-panel" aria-labelledby="home-dev-heading">
-            <h2 id="home-dev-heading" class="home-dev-heading">Game server (dev)</h2>
-            <p class="home-dev-copy">
-              Optional WebSocket ping to <code>services/game-server</code> at
-              <code>ws://localhost:8080</code>. Start it with <code>npm run dev:game-server</code>.
-            </p>
-            <button type="button" class="home-ui-button" (click)="gameServer.ping()">Ping</button>
-            <p class="home-dev-status">Status: {{ gameServer.status() }}</p>
-            @if (gameServer.isLastServerMessageReceived()) {
-              <p class="home-dev-status">Last event: {{ gameServer.lastServerMessageType() }}</p>
-            }
-          </section>
-        }
-      </div>
-    </div>
-  </section>
-</div>
+      </app-play-ui-panel>
+    </app-play-overlay-stage>
+  </app-play-overlay-frame>
+</app-play-canvas-shell>

@@ -1,0 +1,8 @@
+<button
+  type="button"
+  [class]="'play-ui-control ' + getPlayUiControlLayoutClassNames(layout())"
+  [class.play-ui-control-selected]="isSelected()"
+  [disabled]="isDisabled()"
+>
+  {{ label() }}
+</button>
