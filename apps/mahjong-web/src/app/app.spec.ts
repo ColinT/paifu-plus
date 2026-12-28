@@ -14,6 +14,7 @@ describe('AppComponent', () => {
         {
           provide: AuthenticationService,
           useValue: {
+            isAuthSessionReady: signal(true),
             user: signal(null),
             userId: () => null,
             error: signal(null),
