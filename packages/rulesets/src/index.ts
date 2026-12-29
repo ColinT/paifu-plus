@@ -23,3 +23,5 @@ export { getAutoRiichiTsumogiriDiscardGameAction } from './riichi/get-auto-riich
 export { createRiichiStartMatchParams } from './riichi/create-riichi-start-match-params.js';
 export { getOriginalSeatByLobbyChairIndexForMatchStart } from './riichi/get-original-seat-by-lobby-chair-index-for-match-start.js';
 export { getShuffledOriginalSeatByLobbyChairIndex } from './riichi/get-shuffled-original-seat-by-lobby-chair-index.js';
+export { pickCpuTileGameAction } from './riichi/cpu/pick-cpu-tile-game-action.js';
+export { isCpuTileGameActionPolicySupported } from './riichi/cpu/pick-cpu-tile-game-action.js';

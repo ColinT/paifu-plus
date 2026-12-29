@@ -1,36 +1,18 @@
-import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
+import { KyokuTurnPhase } from '@paifu/game-protocol';
 import type { MatchRuleset } from '@paifu/riichi-core';
 import {
   getLobbyChairIndexForOriginalSeat,
   getOriginalSeatForLobbyChairIndex,
   type KyokuEvent,
-  type KyokuState,
   type MatchRecord,
   type OriginalSeat,
-  type TileGameAction,
 } from '@paifu/riichi-core';
-import { getRandomArrayElement } from '@paifu/array';
+import { pickCpuTileGameAction } from '@paifu/rulesets';
 import { delayMilliseconds } from './delay-milliseconds.js';
 import { LobbySlotKind } from './lobby-slot-kind.js';
 import type { SlotState } from './lobby-slot-state.js';
 
 const MAX_CPU_TURN_GUARD = 400;
-
-function pickCpuCallAction(legal: readonly TileGameAction[]): TileGameAction {
-  const ponAction = legal.find((action) => action.kind === GameActionKind.Pon);
-  if (ponAction !== undefined) {
-    return ponAction;
-  }
-  const chiAction = legal.find((action) => action.kind === GameActionKind.Chi);
-  if (chiAction !== undefined) {
-    return chiAction;
-  }
-  const passAction = legal.find((action) => action.kind === GameActionKind.Pass);
-  if (passAction !== undefined) {
-    return passAction;
-  }
-  return legal[0]!;
-}
 
 export async function runCpuDiscardTurns(options: {
   readonly slots: readonly SlotState[];
@@ -52,7 +34,7 @@ export async function runCpuDiscardTurns(options: {
     }
 
     record = options.getRecord();
-    const kyoku: KyokuState = engine.project(record, options.matchRuleset);
+    const kyoku = engine.project(record, options.matchRuleset);
     if (kyoku.phase === KyokuTurnPhase.Ended) {
       return;
     }
@@ -75,7 +57,14 @@ export async function runCpuDiscardTurns(options: {
         }
         // A CPU with any legal claim-window action must answer (pon/chi, else pass). Skipping seats
         // whose only options are e.g. daiminkan + pass would leave the window open forever.
-        const action = pickCpuCallAction(legal);
+        const claimKyoku = engine.project(record, options.matchRuleset);
+        const action = pickCpuTileGameAction(
+          claimKyoku,
+          originalSeat,
+          legal,
+          options.matchRuleset,
+          record.tileCatalog.definitionTileIds,
+        );
         const applied = engine.applyPlayerAction(
           record,
           originalSeat,
@@ -115,7 +104,15 @@ export async function runCpuDiscardTurns(options: {
     // animate the drawn tile arriving before the (separately paced) discard.
     await options.onCpuActionApplied();
     await delayMilliseconds(cpuMoveDelayMilliseconds);
-    const action = getRandomArrayElement(legal);
+    record = options.getRecord();
+    const kyokuForTurn = engine.project(record, options.matchRuleset);
+    const action = pickCpuTileGameAction(
+      kyokuForTurn,
+      turnOriginalSeat,
+      legal,
+      options.matchRuleset,
+      record.tileCatalog.definitionTileIds,
+    );
     const applied = engine.applyPlayerAction(
       record,
       turnOriginalSeat,
