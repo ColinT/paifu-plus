@@ -41,9 +41,19 @@ export function pickCpuTileGameAction(
     return getRandomLegalAction(legalActions);
   }
 
+  const cpuCharacterId = ruleset.getDefaultCpuCharacterId();
+  const cpuDecisionProfile = ruleset.getCpuDecisionProfile(cpuCharacterId);
+
   if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
     const observation = createCpuSeatObservation(kyoku, originalSeat, tileCatalog);
-    return pickCpuClaimWindowAction(kyoku, originalSeat, legalActions, ruleset, observation);
+    return pickCpuClaimWindowAction(
+      kyoku,
+      originalSeat,
+      legalActions,
+      ruleset,
+      observation,
+      cpuDecisionProfile,
+    );
   }
 
   const tsumoAction = legalActions.find((action) => action.kind === GameActionKind.Tsumo);
@@ -72,6 +82,7 @@ export function pickCpuTileGameAction(
     ruleset,
     observation,
     pushFoldMode,
+    cpuDecisionProfile,
   );
   if (riichi !== null) {
     return riichi;
@@ -86,6 +97,7 @@ export function pickCpuTileGameAction(
       ruleset,
       observation,
       pushFoldMode,
+      cpuDecisionProfile,
     );
   }
 

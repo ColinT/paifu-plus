@@ -1,5 +1,12 @@
 import { GameActionKind } from '@paifu/game-protocol';
-import type { KyokuState, MatchRuleset, OriginalSeat, TileGameAction } from '@paifu/riichi-core';
+import type {
+  CpuDecisionProfile,
+  KyokuState,
+  MatchRuleset,
+  OriginalSeat,
+  TileGameAction,
+} from '@paifu/riichi-core';
+import { pickWeightedCpuCandidate } from './pick-weighted-cpu-candidate.js';
 import { isChiitoitsuAgariEnabledForChiitoitsuMode } from '../agari/is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getAgariTileCountsForHandTileIds } from '../agari/agari-tile-counts.js';
 import { removeTileFromAgariCounts } from '../agari/is-agari-shape-from-counts.js';
@@ -32,6 +39,7 @@ export function pickCpuDiscardAction(
   ruleset: MatchRuleset,
   observation: CpuSeatObservation,
   pushFoldMode: CpuPushFoldMode,
+  profile: CpuDecisionProfile,
 ): Extract<TileGameAction, { kind: GameActionKind.Discard }> {
   const discardActions = legalActions.filter(
     (action): action is Extract<TileGameAction, { kind: GameActionKind.Discard }> =>
@@ -75,18 +83,9 @@ export function pickCpuDiscardAction(
     scoredCandidates.push({ action, shanten, ukeire, objective });
   }
 
-  scoredCandidates.sort((left, right) => {
-    if (left.objective !== right.objective) {
-      return right.objective - left.objective;
-    }
-    if (left.shanten !== right.shanten) {
-      return left.shanten - right.shanten;
-    }
-    if (left.ukeire !== right.ukeire) {
-      return right.ukeire - left.ukeire;
-    }
-    return 0;
-  });
-
-  return scoredCandidates[0]!.action;
+  const bestObjective = Math.max(...scoredCandidates.map((candidate) => candidate.objective));
+  const eligibleCandidates = scoredCandidates.filter(
+    (candidate) => candidate.objective >= bestObjective - profile.decisionRandomnessWeight,
+  );
+  return pickWeightedCpuCandidate(eligibleCandidates, (candidate) => candidate.objective).action;
 }

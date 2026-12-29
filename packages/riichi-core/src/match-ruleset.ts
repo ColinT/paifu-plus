@@ -1,4 +1,5 @@
 import type {
+  CpuCharacterId,
   ExhaustiveDrawDeclarationMode,
   OriginalSeatAssignmentMode,
   OriginalSeatRandomizationMethod,
@@ -8,6 +9,7 @@ import type {
   Meld,
   MeldKind,
 } from '@paifu/game-protocol';
+import type { CpuDecisionProfile } from './cpu-decision-profile.js';
 import type { MatchWallPolicyKind } from './match-wall-policy-kind.js';
 import type { MatchEnginePolicy } from './match-log/match-engine-policy.js';
 import type { MatchOpenCallPolicy } from './match-open-call-policy.js';
@@ -55,6 +57,9 @@ export interface MatchRuleset {
   readonly agariYakuDefinitions: readonly AgariYakuDefinition[];
   /** How long a CPU seat pauses before each of its actions, so the table reads as "thinking". */
   readonly cpuMoveDelayMilliseconds: number;
+  /** Default CPU character for seats when no per-seat id is wired yet. */
+  getDefaultCpuCharacterId(): CpuCharacterId;
+  getCpuDecisionProfile(cpuCharacterId: CpuCharacterId): CpuDecisionProfile;
   /** Live wall vs dead-wall / dora layout (e.g. Chinese variants use {@link MatchWallPolicyKind.NoDeadWall}). */
   readonly wallPolicy: MatchWallPolicyKind;
   /**

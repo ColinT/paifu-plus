@@ -1,11 +1,13 @@
 import { GameActionKind } from '@paifu/game-protocol';
 import type {
+  CpuDecisionProfile,
   KyokuState,
   MatchRuleset,
   OriginalSeat,
   TileGameAction,
   TileId,
 } from '@paifu/riichi-core';
+import { pickWeightedCpuCandidate } from './pick-weighted-cpu-candidate.js';
 import { isChiitoitsuAgariEnabledForChiitoitsuMode } from '../agari/is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getAgariTileCountsForHandTileIds } from '../agari/agari-tile-counts.js';
 import {
@@ -122,6 +124,7 @@ export function pickCpuDaiminkanActionIfWorthwhile(
   legalActions: readonly TileGameAction[],
   ruleset: MatchRuleset,
   observation: CpuSeatObservation,
+  profile: CpuDecisionProfile,
 ): Extract<TileGameAction, { kind: GameActionKind.Daiminkan }> | null {
   const daiminkanActions = legalActions.filter(
     (action): action is Extract<TileGameAction, { kind: GameActionKind.Daiminkan }> =>
@@ -132,8 +135,11 @@ export function pickCpuDaiminkanActionIfWorthwhile(
   }
   const beforeContext = createCpuOpenHandYakuContextFromKyoku(kyoku, originalSeat);
 
-  let best: Extract<TileGameAction, { kind: GameActionKind.Daiminkan }> | null = null;
-  let bestScore = Number.NEGATIVE_INFINITY;
+  type DaiminkanCandidate = {
+    readonly action: Extract<TileGameAction, { kind: GameActionKind.Daiminkan }>;
+    readonly rankScore: number;
+  };
+  const worthwhileDaiminkan: DaiminkanCandidate[] = [];
   for (const action of daiminkanActions) {
     const afterContext = getCpuOpenHandYakuContextAfterOpenCall(
       kyoku,
@@ -142,7 +148,15 @@ export function pickCpuDaiminkanActionIfWorthwhile(
       ruleset,
     );
     if (
-      !isCpuOpenCallWorthwhile(ruleset, kyoku, beforeContext, afterContext, observation, action)
+      !isCpuOpenCallWorthwhile(
+        ruleset,
+        profile,
+        kyoku,
+        beforeContext,
+        afterContext,
+        observation,
+        action,
+      )
     ) {
       continue;
     }
@@ -153,11 +167,14 @@ export function pickCpuDaiminkanActionIfWorthwhile(
       afterContext.melds.length,
       ruleset,
     );
-    const score = afterValue * 1000 - afterShanten;
-    if (score > bestScore) {
-      bestScore = score;
-      best = action;
-    }
+    worthwhileDaiminkan.push({ action, rankScore: afterValue * 1000 - afterShanten });
   }
-  return best;
+  if (worthwhileDaiminkan.length === 0) {
+    return null;
+  }
+  const bestRankScore = Math.max(...worthwhileDaiminkan.map((candidate) => candidate.rankScore));
+  const eligible = worthwhileDaiminkan.filter(
+    (candidate) => candidate.rankScore >= bestRankScore - profile.decisionRandomnessWeight,
+  );
+  return pickWeightedCpuCandidate(eligible, (candidate) => candidate.rankScore).action;
 }

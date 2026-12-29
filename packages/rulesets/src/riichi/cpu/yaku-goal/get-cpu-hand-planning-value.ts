@@ -2,7 +2,7 @@ import type { Yaku } from '@paifu/game-protocol';
 import type { MatchRuleset } from '@paifu/riichi-core';
 import type { CpuOpenHandYakuContext } from './cpu-open-hand-yaku-context.js';
 import {
-  getCpuAchievableMenzenYakuGoals,
+  getCpuAchievableClosedYakuGoals,
   getCpuAchievableOpenYakuGoals,
 } from './get-cpu-achievable-yaku-goals.js';
 
@@ -23,13 +23,13 @@ function getHanWeightForGoals(
   return hanSum;
 }
 
-export function getCpuMenzenHandPlanningValue(
+export function getCpuClosedHandPlanningValue(
   ruleset: MatchRuleset,
   context: CpuOpenHandYakuContext,
   closedShapeShanten: number,
   ukeire: number,
 ): number {
-  const goals = getCpuAchievableMenzenYakuGoals(ruleset, context);
+  const goals = getCpuAchievableClosedYakuGoals(ruleset, context);
   const hanWeight = getHanWeightForGoals(ruleset, goals, false);
   const shapeTerm = (8 - closedShapeShanten) * CPU_SHAPE_VALUE_SCALE;
   return hanWeight * CPU_SHAPE_VALUE_SCALE + shapeTerm + ukeire;

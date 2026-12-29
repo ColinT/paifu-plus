@@ -1,6 +1,13 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
-import type { KyokuState, MatchRuleset, OriginalSeat, TileGameAction } from '@paifu/riichi-core';
+import type {
+  CpuDecisionProfile,
+  KyokuState,
+  MatchRuleset,
+  OriginalSeat,
+  TileGameAction,
+} from '@paifu/riichi-core';
 import type { CpuSeatObservation } from './cpu-seat-observation.js';
+import { pickWeightedCpuCandidate } from './pick-weighted-cpu-candidate.js';
 import { createCpuOpenHandYakuContextFromKyoku } from './yaku-goal/create-cpu-open-hand-yaku-context-from-kyoku.js';
 import { getCpuOpenHandYakuContextAfterOpenCall } from './yaku-goal/get-cpu-open-hand-yaku-context-after-open-call.js';
 import {
@@ -16,12 +23,18 @@ type OpenCallAction =
   | Extract<TileGameAction, { kind: GameActionKind.Chi }>
   | Extract<TileGameAction, { kind: GameActionKind.Daiminkan }>;
 
+type WorthwhileOpenCallCandidate = {
+  readonly action: OpenCallAction;
+  readonly rankScore: number;
+};
+
 export function pickCpuClaimWindowAction(
   kyoku: KyokuState,
   originalSeat: OriginalSeat,
   legalActions: readonly TileGameAction[],
   ruleset: MatchRuleset,
   observation: CpuSeatObservation,
+  profile: CpuDecisionProfile,
 ): TileGameAction {
   const ronAction = legalActions.find((action) => action.kind === GameActionKind.Ron);
   if (ronAction !== undefined) {
@@ -38,6 +51,7 @@ export function pickCpuClaimWindowAction(
       legalActions,
       ruleset,
       observation,
+      profile,
     );
     if (daiminkan !== null) {
       return daiminkan;
@@ -51,8 +65,7 @@ export function pickCpuClaimWindowAction(
       action.kind === GameActionKind.Daiminkan,
   );
 
-  let bestCall: OpenCallAction | null = null;
-  let bestScore = Number.NEGATIVE_INFINITY;
+  const worthwhileCalls: WorthwhileOpenCallCandidate[] = [];
   for (const action of callActions) {
     const afterContext = getCpuOpenHandYakuContextAfterOpenCall(
       kyoku,
@@ -61,7 +74,15 @@ export function pickCpuClaimWindowAction(
       ruleset,
     );
     if (
-      !isCpuOpenCallWorthwhile(ruleset, kyoku, beforeContext, afterContext, observation, action)
+      !isCpuOpenCallWorthwhile(
+        ruleset,
+        profile,
+        kyoku,
+        beforeContext,
+        afterContext,
+        observation,
+        action,
+      )
     ) {
       continue;
     }
@@ -72,15 +93,15 @@ export function pickCpuClaimWindowAction(
       afterContext.melds.length,
       ruleset,
     );
-    const score = afterValue * 1000 - afterShanten;
-    if (score > bestScore) {
-      bestScore = score;
-      bestCall = action;
-    }
+    worthwhileCalls.push({ action, rankScore: afterValue * 1000 - afterShanten });
   }
 
-  if (bestCall !== null) {
-    return bestCall;
+  if (worthwhileCalls.length > 0) {
+    const bestRankScore = Math.max(...worthwhileCalls.map((candidate) => candidate.rankScore));
+    const eligibleCalls = worthwhileCalls.filter(
+      (candidate) => candidate.rankScore >= bestRankScore - profile.decisionRandomnessWeight,
+    );
+    return pickWeightedCpuCandidate(eligibleCalls, (candidate) => candidate.rankScore).action;
   }
 
   if (passAction !== undefined) {

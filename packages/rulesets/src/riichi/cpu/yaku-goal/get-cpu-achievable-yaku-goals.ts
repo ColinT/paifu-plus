@@ -7,7 +7,7 @@ import {
   isCpuOpenYakuGoalStillPossible,
 } from './is-cpu-yaku-goal-still-possible.js';
 
-export function getCpuAchievableMenzenYakuGoals(
+export function getCpuAchievableClosedYakuGoals(
   ruleset: MatchRuleset,
   context: CpuOpenHandYakuContext,
 ): readonly Yaku[] {

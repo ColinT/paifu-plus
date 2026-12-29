@@ -25,3 +25,13 @@ export { getOriginalSeatByLobbyChairIndexForMatchStart } from './riichi/get-orig
 export { getShuffledOriginalSeatByLobbyChairIndex } from './riichi/get-shuffled-original-seat-by-lobby-chair-index.js';
 export { pickCpuTileGameAction } from './riichi/cpu/pick-cpu-tile-game-action.js';
 export { isCpuTileGameActionPolicySupported } from './riichi/cpu/pick-cpu-tile-game-action.js';
+export { getCpuHandPlanningMetrics } from './riichi/cpu/get-cpu-hand-planning-metrics.js';
+export type { CpuHandPlanningMetrics } from './riichi/cpu/get-cpu-hand-planning-metrics.js';
+export {
+  getClosedHandShantenFromAgariCounts,
+  getOpenHandShantenFromAgariCounts,
+} from './riichi/cpu/get-shanten-from-agari-counts.js';
+export {
+  getCpuClosedHandPlanningValue,
+  getCpuOpenHandPlanningValue,
+} from './riichi/cpu/yaku-goal/get-cpu-hand-planning-value.js';

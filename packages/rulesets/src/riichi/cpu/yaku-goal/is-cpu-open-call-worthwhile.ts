@@ -2,6 +2,7 @@ import { GameActionKind } from '@paifu/game-protocol';
 import type { KyokuState, MatchRuleset, OriginalSeat, TileGameAction } from '@paifu/riichi-core';
 import { isChiitoitsuAgariEnabledForChiitoitsuMode } from '../../agari/is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getAgariTileCountsForHandTileIds } from '../../agari/agari-tile-counts.js';
+import type { CpuDecisionProfile } from '@paifu/riichi-core';
 import type { CpuSeatObservation } from '../cpu-seat-observation.js';
 import {
   getClosedHandShantenFromAgariCounts,
@@ -12,12 +13,10 @@ import { getUkeireCountForThirteenTileCounts } from '../get-ukeire-count.js';
 import type { CpuOpenHandYakuContext } from './cpu-open-hand-yaku-context.js';
 import { getCpuAchievableOpenYakuGoals } from './get-cpu-achievable-yaku-goals.js';
 import {
-  getCpuMenzenHandPlanningValue,
+  getCpuClosedHandPlanningValue,
   getCpuOpenHandPlanningValue,
 } from './get-cpu-hand-planning-value.js';
 import { isCpuYakuhaiLockInFromOpenCall } from './is-cpu-yakuhai-lock-in-from-open-call.js';
-
-const OPEN_SHAPE_TOLERANCE = 1;
 
 type OpenCallAction =
   | Extract<TileGameAction, { kind: GameActionKind.Pon }>
@@ -44,7 +43,7 @@ function getMenzenShapeAndValue(
   context: CpuOpenHandYakuContext,
   kyoku: KyokuState,
   observation: CpuSeatObservation,
-): { readonly closedShapeShanten: number; readonly menzenValue: number } {
+): { readonly closedShapeShanten: number; readonly closedPlanningValue: number } {
   const isChiitoitsuEnabled = isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode);
   const counts = getAgariTileCountsForHandTileIds(context.concealedTileIds, ruleset);
   const closedShapeShanten = getClosedHandShantenFromAgariCounts(
@@ -60,8 +59,13 @@ function getMenzenShapeAndValue(
     ruleset,
     unseen,
   );
-  const menzenValue = getCpuMenzenHandPlanningValue(ruleset, context, closedShapeShanten, ukeire);
-  return { closedShapeShanten, menzenValue };
+  const closedPlanningValue = getCpuClosedHandPlanningValue(
+    ruleset,
+    context,
+    closedShapeShanten,
+    ukeire,
+  );
+  return { closedShapeShanten, closedPlanningValue };
 }
 
 export function getCpuOpenCallAfterPlanningValue(
@@ -75,6 +79,7 @@ export function getCpuOpenCallAfterPlanningValue(
 
 export function isCpuOpenCallWorthwhile(
   ruleset: MatchRuleset,
+  profile: CpuDecisionProfile,
   kyoku: KyokuState,
   beforeContext: CpuOpenHandYakuContext,
   afterContext: CpuOpenHandYakuContext,
@@ -94,15 +99,18 @@ export function isCpuOpenCallWorthwhile(
     action,
   );
 
+  const shapeTolerance = profile.openCallOpenShapeTolerance;
+
   if (beforeContext.isMenzen) {
+    const valueMargin = profile.closedToOpenPlanningValueMargin;
     const before = getMenzenShapeAndValue(ruleset, beforeContext, kyoku, observation);
     if (isYakuhaiLockIn) {
-      return after.openShapeShanten <= before.closedShapeShanten + OPEN_SHAPE_TOLERANCE;
+      return after.openShapeShanten <= before.closedShapeShanten + shapeTolerance;
     }
-    if (after.openValue <= before.menzenValue) {
+    if (after.openValue < before.closedPlanningValue + valueMargin) {
       return false;
     }
-    if (after.openShapeShanten > before.closedShapeShanten + OPEN_SHAPE_TOLERANCE) {
+    if (after.openShapeShanten > before.closedShapeShanten + shapeTolerance) {
       return false;
     }
     return true;
@@ -131,12 +139,12 @@ export function isCpuOpenCallWorthwhile(
   );
 
   if (isYakuhaiLockIn) {
-    return after.openShapeShanten <= beforeOpenShapeShanten + OPEN_SHAPE_TOLERANCE;
+    return after.openShapeShanten <= beforeOpenShapeShanten + shapeTolerance;
   }
   if (after.openValue <= beforeOpenValue) {
     return false;
   }
-  if (after.openShapeShanten > beforeOpenShapeShanten + OPEN_SHAPE_TOLERANCE) {
+  if (after.openShapeShanten > beforeOpenShapeShanten + shapeTolerance) {
     return false;
   }
   return true;

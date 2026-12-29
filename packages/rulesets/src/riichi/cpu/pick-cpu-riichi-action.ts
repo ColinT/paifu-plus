@@ -2,6 +2,7 @@ import { GameActionKind } from '@paifu/game-protocol';
 import {
   getLiveWallTileCount,
   originalSeatOrdinal,
+  type CpuDecisionProfile,
   type KyokuState,
   type MatchRuleset,
   type OriginalSeat,
@@ -27,6 +28,7 @@ function getDamatenDiscardObjectiveEstimate(
   ruleset: MatchRuleset,
   observation: CpuSeatObservation,
   pushFoldMode: CpuPushFoldMode,
+  profile: CpuDecisionProfile,
 ): number {
   const discard = pickCpuDiscardAction(
     kyoku,
@@ -35,6 +37,7 @@ function getDamatenDiscardObjectiveEstimate(
     ruleset,
     observation,
     pushFoldMode,
+    profile,
   );
   const player = kyoku.players[originalSeat];
   const isChiitoitsuEnabled = isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode);
@@ -104,6 +107,7 @@ export function pickCpuRiichiActionIfWorthwhile(
   ruleset: MatchRuleset,
   observation: CpuSeatObservation,
   pushFoldMode: CpuPushFoldMode,
+  profile: CpuDecisionProfile,
 ): Extract<TileGameAction, { kind: GameActionKind.Riichi }> | null {
   if (pushFoldMode === CpuPushFoldMode.Fold) {
     return null;
@@ -123,6 +127,7 @@ export function pickCpuRiichiActionIfWorthwhile(
     ruleset,
     observation,
     pushFoldMode,
+    profile,
   );
 
   let bestRiichi: Extract<TileGameAction, { kind: GameActionKind.Riichi }> | null = null;

@@ -13,6 +13,7 @@ export { getMatchTileset } from './get-match-tileset.js';
 export { ChiitoitsuMode, defaultChiitoitsuMode, type ChiitoitsuModeId } from './chiitoitsu-mode.js';
 export { bindPlayerIds } from './bind-player-ids.js';
 export type { MatchRuleset } from './match-ruleset.js';
+export type { CpuDecisionProfile } from './cpu-decision-profile.js';
 export type { AgariYakuDefinition } from './agari-yaku-definition.js';
 export type { ChiSequenceTriple } from './chi-sequence-triple.js';
 export type {

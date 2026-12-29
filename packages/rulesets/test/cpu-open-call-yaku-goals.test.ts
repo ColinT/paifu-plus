@@ -9,7 +9,8 @@ import {
 } from '../src/riichi/claim-replay.js';
 import { createCpuSeatObservation } from '../src/riichi/cpu/cpu-seat-observation.js';
 import { pickCpuClaimWindowAction } from '../src/riichi/cpu/pick-cpu-claim-window-action.js';
-import { createCpuOpenHandYakuContext } from '../src/riichi/cpu/yaku-goal/cpu-open-hand-yaku-context.js';
+import { createCpuOpenHandYakuContextFromKyoku } from '../src/riichi/cpu/yaku-goal/create-cpu-open-hand-yaku-context-from-kyoku.js';
+import { LADDER_CPU_DECISION_PROFILE } from '../src/riichi/cpu/ladder-cpu-decision-profile.js';
 import { getCpuAchievableOpenYakuGoals } from '../src/riichi/cpu/yaku-goal/get-cpu-achievable-yaku-goals.js';
 import { getCpuOpenHandYakuContextAfterOpenCall } from '../src/riichi/cpu/yaku-goal/get-cpu-open-hand-yaku-context-after-open-call.js';
 import { isCpuOpenCallWorthwhile } from '../src/riichi/cpu/yaku-goal/is-cpu-open-call-worthwhile.js';
@@ -79,6 +80,7 @@ describe('cpu open call yaku goals', () => {
       legal,
       kyokuGameRuleset,
       observation,
+      LADDER_CPU_DECISION_PROFILE,
     );
     expect(action.kind).toBe(GameActionKind.Pon);
   });
@@ -117,6 +119,7 @@ describe('cpu open call yaku goals', () => {
       legal,
       kyokuGameRuleset,
       observation,
+      LADDER_CPU_DECISION_PROFILE,
     );
     expect(action.kind).toBe(GameActionKind.Pass);
   });
@@ -154,14 +157,7 @@ describe('cpu open call yaku goals', () => {
     if (chiAction === undefined || chiAction.kind !== GameActionKind.Chi) {
       throw new Error('expected chi');
     }
-    const beforeContext = createCpuOpenHandYakuContext({
-      originalSeat: OriginalSeat.South,
-      concealedTileIds: kyoku.players[OriginalSeat.South].concealedTileIds,
-      melds: [],
-      dealerOriginalSeat: kyoku.dealerOriginalSeat,
-      round: kyoku.round,
-      doraIndicatorTileIds: kyoku.doraIndicatorTileIds,
-    });
+    const beforeContext = createCpuOpenHandYakuContextFromKyoku(kyoku, OriginalSeat.South);
     const afterContext = getCpuOpenHandYakuContextAfterOpenCall(
       kyoku,
       OriginalSeat.South,
@@ -173,6 +169,7 @@ describe('cpu open call yaku goals', () => {
     expect(
       isCpuOpenCallWorthwhile(
         kyokuGameRuleset,
+        LADDER_CPU_DECISION_PROFILE,
         kyoku,
         beforeContext,
         afterContext,
@@ -186,6 +183,7 @@ describe('cpu open call yaku goals', () => {
       legal,
       kyokuGameRuleset,
       observation,
+      LADDER_CPU_DECISION_PROFILE,
     );
     expect(action.kind).toBe(GameActionKind.Pass);
   });
