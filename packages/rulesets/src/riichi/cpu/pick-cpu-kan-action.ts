@@ -8,10 +8,19 @@ import type {
 } from '@paifu/riichi-core';
 import { isChiitoitsuAgariEnabledForChiitoitsuMode } from '../agari/is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
 import { getAgariTileCountsForHandTileIds } from '../agari/agari-tile-counts.js';
-import { getShantenFromAgariCounts } from './get-shanten-from-agari-counts.js';
+import {
+  getClosedHandShantenFromAgariCounts,
+  getOpenHandShantenFromAgariCounts,
+} from './get-shanten-from-agari-counts.js';
 import type { CpuSeatObservation } from './cpu-seat-observation.js';
 import { getUnseenCanonicalTileCountsForObservation } from './get-unseen-tile-counts.js';
 import { getUkeireCountForThirteenTileCounts } from './get-ukeire-count.js';
+import { createCpuOpenHandYakuContextFromKyoku } from './yaku-goal/create-cpu-open-hand-yaku-context-from-kyoku.js';
+import { getCpuOpenHandYakuContextAfterOpenCall } from './yaku-goal/get-cpu-open-hand-yaku-context-after-open-call.js';
+import {
+  getCpuOpenCallAfterPlanningValue,
+  isCpuOpenCallWorthwhile,
+} from './yaku-goal/is-cpu-open-call-worthwhile.js';
 
 type SelfKanAction =
   | Extract<TileGameAction, { kind: GameActionKind.Ankan }>
@@ -25,12 +34,12 @@ function getSelfKanShantenDelta(
 ): number {
   const player = kyoku.players[originalSeat];
   const isChiitoitsuEnabled = isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode);
-  const before = getShantenFromAgariCounts(
-    getAgariTileCountsForHandTileIds(player.concealedTileIds, ruleset),
-    player.melds.length,
-    isChiitoitsuEnabled,
-    ruleset,
-  );
+  const meldCount = player.melds.length;
+  const beforeCounts = getAgariTileCountsForHandTileIds(player.concealedTileIds, ruleset);
+  const before =
+    meldCount === 0
+      ? getClosedHandShantenFromAgariCounts(beforeCounts, isChiitoitsuEnabled, ruleset)
+      : getOpenHandShantenFromAgariCounts(beforeCounts, meldCount, ruleset);
 
   let nextConcealed = [...player.concealedTileIds];
   let nextMeldCount = player.melds.length;
@@ -50,12 +59,11 @@ function getSelfKanShantenDelta(
     nextMeldCount += 0;
   }
 
-  const after = getShantenFromAgariCounts(
-    getAgariTileCountsForHandTileIds(nextConcealed, ruleset),
-    nextMeldCount,
-    isChiitoitsuEnabled,
-    ruleset,
-  );
+  const afterCounts = getAgariTileCountsForHandTileIds(nextConcealed, ruleset);
+  const after =
+    nextMeldCount === 0
+      ? getClosedHandShantenFromAgariCounts(afterCounts, isChiitoitsuEnabled, ruleset)
+      : getOpenHandShantenFromAgariCounts(afterCounts, nextMeldCount, ruleset);
   return after - before;
 }
 
@@ -113,6 +121,7 @@ export function pickCpuDaiminkanActionIfWorthwhile(
   originalSeat: OriginalSeat,
   legalActions: readonly TileGameAction[],
   ruleset: MatchRuleset,
+  observation: CpuSeatObservation,
 ): Extract<TileGameAction, { kind: GameActionKind.Daiminkan }> | null {
   const daiminkanActions = legalActions.filter(
     (action): action is Extract<TileGameAction, { kind: GameActionKind.Daiminkan }> =>
@@ -121,38 +130,34 @@ export function pickCpuDaiminkanActionIfWorthwhile(
   if (daiminkanActions.length === 0) {
     return null;
   }
-  const player = kyoku.players[originalSeat];
-  const isChiitoitsuEnabled = isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode);
-  const before = getShantenFromAgariCounts(
-    getAgariTileCountsForHandTileIds(player.concealedTileIds, ruleset),
-    player.melds.length,
-    isChiitoitsuEnabled,
-    ruleset,
-  );
+  const beforeContext = createCpuOpenHandYakuContextFromKyoku(kyoku, originalSeat);
 
   let best: Extract<TileGameAction, { kind: GameActionKind.Daiminkan }> | null = null;
-  let bestAfter = before;
+  let bestScore = Number.NEGATIVE_INFINITY;
   for (const action of daiminkanActions) {
-    const nextConcealed: TileId[] = [...player.concealedTileIds];
-    for (const tileId of action.tileIds) {
-      const index = nextConcealed.indexOf(tileId);
-      if (index >= 0) {
-        nextConcealed.splice(index, 1);
-      }
-    }
-    const after = getShantenFromAgariCounts(
-      getAgariTileCountsForHandTileIds(nextConcealed, ruleset),
-      player.melds.length + 1,
-      isChiitoitsuEnabled,
+    const afterContext = getCpuOpenHandYakuContextAfterOpenCall(
+      kyoku,
+      originalSeat,
+      action,
       ruleset,
     );
-    if (after < bestAfter) {
-      bestAfter = after;
+    if (
+      !isCpuOpenCallWorthwhile(ruleset, kyoku, beforeContext, afterContext, observation, action)
+    ) {
+      continue;
+    }
+    const afterValue = getCpuOpenCallAfterPlanningValue(ruleset, afterContext, kyoku, observation);
+    const afterCounts = getAgariTileCountsForHandTileIds(afterContext.concealedTileIds, ruleset);
+    const afterShanten = getOpenHandShantenFromAgariCounts(
+      afterCounts,
+      afterContext.melds.length,
+      ruleset,
+    );
+    const score = afterValue * 1000 - afterShanten;
+    if (score > bestScore) {
+      bestScore = score;
       best = action;
     }
   }
-  if (best !== null && bestAfter <= before) {
-    return best;
-  }
-  return null;
+  return best;
 }

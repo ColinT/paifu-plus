@@ -42,7 +42,8 @@ export function pickCpuTileGameAction(
   }
 
   if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
-    return pickCpuClaimWindowAction(kyoku, originalSeat, legalActions, ruleset);
+    const observation = createCpuSeatObservation(kyoku, originalSeat, tileCatalog);
+    return pickCpuClaimWindowAction(kyoku, originalSeat, legalActions, ruleset, observation);
   }
 
   const tsumoAction = legalActions.find((action) => action.kind === GameActionKind.Tsumo);

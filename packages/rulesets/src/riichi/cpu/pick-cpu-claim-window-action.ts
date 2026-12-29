@@ -1,9 +1,14 @@
 import { GameActionKind, KyokuTurnPhase } from '@paifu/game-protocol';
 import type { KyokuState, MatchRuleset, OriginalSeat, TileGameAction } from '@paifu/riichi-core';
-import { isChiitoitsuAgariEnabledForChiitoitsuMode } from '../agari/is-chiitoitsu-agari-enabled-for-chiitoitsu-mode.js';
+import type { CpuSeatObservation } from './cpu-seat-observation.js';
+import { createCpuOpenHandYakuContextFromKyoku } from './yaku-goal/create-cpu-open-hand-yaku-context-from-kyoku.js';
+import { getCpuOpenHandYakuContextAfterOpenCall } from './yaku-goal/get-cpu-open-hand-yaku-context-after-open-call.js';
+import {
+  getCpuOpenCallAfterPlanningValue,
+  isCpuOpenCallWorthwhile,
+} from './yaku-goal/is-cpu-open-call-worthwhile.js';
 import { getAgariTileCountsForHandTileIds } from '../agari/agari-tile-counts.js';
-import { getShantenFromAgariCounts } from './get-shanten-from-agari-counts.js';
-import { getConcealedTileIdsAfterOpenCall } from './get-concealed-tile-ids-after-open-call.js';
+import { getOpenHandShantenFromAgariCounts } from './get-shanten-from-agari-counts.js';
 import { pickCpuDaiminkanActionIfWorthwhile } from './pick-cpu-kan-action.js';
 
 type OpenCallAction =
@@ -11,29 +16,12 @@ type OpenCallAction =
   | Extract<TileGameAction, { kind: GameActionKind.Chi }>
   | Extract<TileGameAction, { kind: GameActionKind.Daiminkan }>;
 
-function getOpenCallShantenAfterAction(
-  kyoku: KyokuState,
-  originalSeat: OriginalSeat,
-  action: OpenCallAction,
-  ruleset: MatchRuleset,
-): number {
-  const player = kyoku.players[originalSeat];
-  const isChiitoitsuEnabled = isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode);
-  const nextConcealed = getConcealedTileIdsAfterOpenCall(player.concealedTileIds, action);
-  const meldDelta = action.kind === GameActionKind.Daiminkan ? 1 : 1;
-  return getShantenFromAgariCounts(
-    getAgariTileCountsForHandTileIds(nextConcealed, ruleset),
-    player.melds.length + meldDelta,
-    isChiitoitsuEnabled,
-    ruleset,
-  );
-}
-
 export function pickCpuClaimWindowAction(
   kyoku: KyokuState,
   originalSeat: OriginalSeat,
   legalActions: readonly TileGameAction[],
   ruleset: MatchRuleset,
+  observation: CpuSeatObservation,
 ): TileGameAction {
   const ronAction = legalActions.find((action) => action.kind === GameActionKind.Ron);
   if (ronAction !== undefined) {
@@ -41,14 +29,7 @@ export function pickCpuClaimWindowAction(
   }
 
   const passAction = legalActions.find((action) => action.kind === GameActionKind.Pass);
-  const player = kyoku.players[originalSeat];
-  const isChiitoitsuEnabled = isChiitoitsuAgariEnabledForChiitoitsuMode(kyoku.chiitoitsuMode);
-  const beforeShanten = getShantenFromAgariCounts(
-    getAgariTileCountsForHandTileIds(player.concealedTileIds, ruleset),
-    player.melds.length,
-    isChiitoitsuEnabled,
-    ruleset,
-  );
+  const beforeContext = createCpuOpenHandYakuContextFromKyoku(kyoku, originalSeat);
 
   if (kyoku.phase === KyokuTurnPhase.ClaimWindow) {
     const daiminkan = pickCpuDaiminkanActionIfWorthwhile(
@@ -56,6 +37,7 @@ export function pickCpuClaimWindowAction(
       originalSeat,
       legalActions,
       ruleset,
+      observation,
     );
     if (daiminkan !== null) {
       return daiminkan;
@@ -70,11 +52,29 @@ export function pickCpuClaimWindowAction(
   );
 
   let bestCall: OpenCallAction | null = null;
-  let bestShanten = beforeShanten;
+  let bestScore = Number.NEGATIVE_INFINITY;
   for (const action of callActions) {
-    const afterShanten = getOpenCallShantenAfterAction(kyoku, originalSeat, action, ruleset);
-    if (afterShanten < bestShanten) {
-      bestShanten = afterShanten;
+    const afterContext = getCpuOpenHandYakuContextAfterOpenCall(
+      kyoku,
+      originalSeat,
+      action,
+      ruleset,
+    );
+    if (
+      !isCpuOpenCallWorthwhile(ruleset, kyoku, beforeContext, afterContext, observation, action)
+    ) {
+      continue;
+    }
+    const afterValue = getCpuOpenCallAfterPlanningValue(ruleset, afterContext, kyoku, observation);
+    const afterCounts = getAgariTileCountsForHandTileIds(afterContext.concealedTileIds, ruleset);
+    const afterShanten = getOpenHandShantenFromAgariCounts(
+      afterCounts,
+      afterContext.melds.length,
+      ruleset,
+    );
+    const score = afterValue * 1000 - afterShanten;
+    if (score > bestScore) {
+      bestScore = score;
       bestCall = action;
     }
   }
@@ -86,5 +86,10 @@ export function pickCpuClaimWindowAction(
   if (passAction !== undefined) {
     return passAction;
   }
-  return legalActions[0]!;
+
+  const fallbackPass = legalActions.find((action) => action.kind === GameActionKind.Pass);
+  if (fallbackPass !== undefined) {
+    return fallbackPass;
+  }
+  throw new Error('pickCpuClaimWindowAction could not choose pass or call');
 }

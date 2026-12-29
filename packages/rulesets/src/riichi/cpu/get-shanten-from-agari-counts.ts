@@ -161,8 +161,7 @@ function getThirteenTileShanten(
 
 const allCountsShantenMemo = new Map<string, number>();
 
-/** Minimum shanten for concealed tile counts plus open meld count. */
-export function getShantenFromAgariCounts(
+function getShantenFromAgariCountsCore(
   counts: Map<TileId, number>,
   meldCount: number,
   isChiitoitsuEnabled: boolean,
@@ -186,7 +185,7 @@ export function getShantenFromAgariCounts(
         working.set(canonicalTileId, (working.get(canonicalTileId) ?? 0) + 1);
         minShanten = Math.min(
           minShanten,
-          getShantenFromAgariCounts(working, meldCount, isChiitoitsuEnabled, ruleset),
+          getShantenFromAgariCountsCore(working, meldCount, isChiitoitsuEnabled, ruleset),
         );
       }
       computed = minShanten;
@@ -203,7 +202,7 @@ export function getShantenFromAgariCounts(
           }
           minShanten = Math.min(
             minShanten,
-            getShantenFromAgariCounts(afterSecond, meldCount, isChiitoitsuEnabled, ruleset),
+            getShantenFromAgariCountsCore(afterSecond, meldCount, isChiitoitsuEnabled, ruleset),
           );
         }
       }
@@ -229,7 +228,7 @@ export function getShantenFromAgariCounts(
       counts.set(canonicalTileId, currentCount - 1);
       minShanten = Math.min(
         minShanten,
-        getShantenFromAgariCounts(counts, meldCount, isChiitoitsuEnabled, ruleset),
+        getShantenFromAgariCountsCore(counts, meldCount, isChiitoitsuEnabled, ruleset),
       );
       counts.set(canonicalTileId, currentCount);
     }
@@ -254,11 +253,45 @@ export function getShantenFromAgariCounts(
         break;
       }
     }
-    computed = getShantenFromAgariCounts(working, meldCount, isChiitoitsuEnabled, ruleset);
+    computed = getShantenFromAgariCountsCore(working, meldCount, isChiitoitsuEnabled, ruleset);
     allCountsShantenMemo.set(memoKey, computed);
     return computed;
   }
   computed = 8;
   allCountsShantenMemo.set(memoKey, computed);
   return computed;
+}
+
+/** Menzen shape shanten (standard plus chiitoitsu when enabled). */
+export function getClosedHandShantenFromAgariCounts(
+  counts: Map<TileId, number>,
+  isChiitoitsuEnabled: boolean,
+  ruleset: MatchRuleset,
+): number {
+  return getShantenFromAgariCountsCore(counts, 0, isChiitoitsuEnabled, ruleset);
+}
+
+/** Open-hand standard shanten only. */
+export function getOpenHandShantenFromAgariCounts(
+  counts: Map<TileId, number>,
+  openMeldCount: number,
+  ruleset: MatchRuleset,
+): number {
+  if (openMeldCount < 1) {
+    throw new Error('getOpenHandShantenFromAgariCounts requires openMeldCount >= 1');
+  }
+  return getShantenFromAgariCountsCore(counts, openMeldCount, false, ruleset);
+}
+
+/** Minimum shanten for concealed tile counts plus open meld count. */
+export function getShantenFromAgariCounts(
+  counts: Map<TileId, number>,
+  meldCount: number,
+  isChiitoitsuEnabled: boolean,
+  ruleset: MatchRuleset,
+): number {
+  if (meldCount === 0) {
+    return getClosedHandShantenFromAgariCounts(counts, isChiitoitsuEnabled, ruleset);
+  }
+  return getOpenHandShantenFromAgariCounts(counts, meldCount, ruleset);
 }
