@@ -1,4 +1,5 @@
 import {
+  CpuCharacterId,
   ExhaustiveDrawDeclarationMode,
   OriginalSeatAssignmentMode,
   OriginalSeatRandomizationMethod,
@@ -30,6 +31,7 @@ import { getLadderYonmaAkaDoraHan } from './scoring/get-ladder-yonma-aka-dora-ha
 import { isLadderYonmaRenchanAfterHandEnd } from './is-ladder-yonma-renchan-after-hand-end.js';
 import { ladderYonmaTileset } from './yonma-ladder-catalog.js';
 import { isAllOccupiedAndReady, type LobbySeatSnapshot } from '../lobby-ruleset.js';
+import { getLadderCpuDecisionProfile } from './cpu/ladder-cpu-decision-profile.js';
 
 const LADDER_YONMA_NORMAL_HAND_SIZE = 14;
 
@@ -107,6 +109,12 @@ export function createLadderYonmaRegisteredMatchRuleset(options: {
         return false;
       }
       return isAllOccupiedAndReady(seats);
+    },
+    getDefaultCpuCharacterId() {
+      return CpuCharacterId.Ladder;
+    },
+    getCpuDecisionProfile(cpuCharacterId) {
+      return getLadderCpuDecisionProfile(cpuCharacterId);
     },
   };
   return ruleset;

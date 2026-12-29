@@ -67,6 +67,7 @@ export type {
   OccupiedSnapshotSeatState,
   SnapshotSeatState,
 } from './parse-match-snapshot-seat-state.js';
+export { CpuCharacterId } from './cpu-character-id.js';
 export { KyokuTurnPhase } from './kyoku-turn-phase.js';
 export { ExhaustiveDrawDeclarationMode } from './exhaustive-draw-declaration-mode.js';
 export { OriginalSeatAssignmentMode } from './original-seat-assignment-mode.js';
